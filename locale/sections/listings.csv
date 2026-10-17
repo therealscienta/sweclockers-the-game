@@ -1,0 +1,81 @@
+key,sv,_context,_max_chars
+listing_l01_title,Kopp kaffe,"Title of listing template L01 (unet, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l01_desc,Lagersaldo: tre. Jag räknade själv.,"Body text of listing template L01 (unet, clerk, legit, hidden award bra_produkt).",72
+listing_l02_title,"Hyfsad quadcore, ny","Title of listing template L02 (unet, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l02_desc,Ny i kartong. Fast pris.\nLagersaldo: fyra.,"Body text of listing template L02 (unet, clerk, legit, hidden award bra_produkt).",72
+listing_l03_title,Nätagg Stabil 750,"Title of listing template L03 (unet, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l03_desc,Ny. Lagersaldo: två. Kvitto ingår.,"Body text of listing template L03 (unet, clerk, legit, hidden award bra_produkt).",72
+listing_l04_title,"Intal Kärna 9, lagerrensning","Title of listing template L04 (unet, clerk, bargain, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l04_desc,Sista exemplaren. Lagersaldo: ett.\nJag räknade tre gånger.,"Body text of listing template L04 (unet, clerk, bargain, hidden award bra_produkt).",72
+listing_l05_title,Ignoreringslista,"Title of listing template L05 (webhallon, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l05_desc,Hallå! Alltid i lager!\nIgnorera med stil.,"Body text of listing template L05 (webhallon, clerk, legit, hidden award bra_produkt).",72
+listing_l06_title,GrillForce Spis 60,"Title of listing template L06 (webhallon, clerk, legit, hidden award bra_produkt). Candidate for the Webhallon flash deal. Title text kept as in data/listings.csv.",30
+listing_l06_desc,"Hallå! Dagens deal, bara idag!\nHett pris på ett hett kort.","Body text of listing template L06 (webhallon, clerk, legit, hidden award bra_produkt). Candidate for the Webhallon flash deal.",72
+listing_l07_title,Energidryck,"Title of listing template L07 (webhallon, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l07_desc,Hallå! Ny deal varje timme!,"Body text of listing template L07 (webhallon, clerk, legit, hidden award bra_produkt).",72
+listing_l08_title,Hyfsad quadcore GRATIS!!!,"Title of listing template L08 (webhallon, botacct, bot, hidden award none). Bot post in the Webhallon thread: KLICKA HÄR, GRATIS. Title text kept as in data/listings.csv.",30
+listing_l08_desc,KLICKA HÄR FÖR GRATIS UPPGRADERING,"Body text of listing template L08 (webhallon, botacct, bot, hidden award none). Bot post in the Webhallon thread: KLICKA HÄR, GRATIS.",72
+listing_l09_title,LAN-pizza,"Title of listing template L09 (eljatten, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l09_desc,Förlängd garanti? Klart du vill.\nGäller även pizzan.,"Body text of listing template L09 (eljatten, clerk, legit, hidden award bra_produkt).",72
+listing_l10_title,Luftkylare Orkan,"Title of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l10_desc,Kyler som ett kylskåp. Nästan.,"Body text of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt).",72
+listing_l11_title,Garantibevis,"Title of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc. Title text kept as in data/listings.csv.",30
+listing_l11_desc,Gäller annonser. Inte egen dumhet.,"Body text of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc.",72
+listing_l12_title,Kärnkraft 8,"Title of listing template L12 (eljatten, clerk, legit, hidden award utmarkt). Title text kept as in data/listings.csv.",30
+listing_l12_desc,Garanti rekommenderas starkt.\nElräkning ingår inte.,"Body text of listing template L12 (eljatten, clerk, legit, hidden award utmarkt).",72
+listing_l13_title,Strömkabel,"Title of listing template L13 (inkomplett, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l13_desc,Kablarna? Säljs separat. Alltid.,"Body text of listing template L13 (inkomplett, clerk, legit, hidden award bra_produkt).",72
+listing_l14_title,Guldkabeln Järv 3000,"Title of listing template L14 (inkomplett, clerk, legit, hidden award missar_malet). SweCable Wolverine 3000 April Fools theme, parody name, no article text. Title text kept as in data/listings.csv.",30
+listing_l14_desc,Objektivt testad. Skillnad: noll.,"Body text of listing template L14 (inkomplett, clerk, legit, hidden award missar_malet). SweCable Wolverine 3000 April Fools theme, parody name, no article text.",72
+listing_l15_title,"Hyfsad quadcore, nedsatt","Title of listing template L15 (inkomplett, clerk, bargain, hidden award bra_produkt). Inkomplett gear sold without a cable runs at x0.8 (Strömkabel fixes it). Title text kept as in data/listings.csv.",30
+listing_l15_desc,Utan kabel. Rejält nedsatt.\nKabeln säljs separat.,"Body text of listing template L15 (inkomplett, clerk, bargain, hidden award bra_produkt). Inkomplett gear sold without a cable runs at x0.8 (Strömkabel fixes it).",72
+listing_l16_title,Guldkabeln Järv 3000 REA,"Title of listing template L16 (inkomplett, botacct, bot, hidden award none). Bot post in the Inkomplett thread: GULDKABEL GRATIS, KLICKA HÄR. Title text kept as in data/listings.csv.",30
+listing_l16_desc,GULDKABEL GRATIS!!! KLICKA HÄR!!!,"Body text of listing template L16 (inkomplett, botacct, bot, hidden award none). Bot post in the Inkomplett thread: GULDKABEL GRATIS, KLICKA HÄR.",72
+listing_l17_title,Omstartsknapp,"Title of listing template L17 (netoffnet, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l17_desc,Har du provat att starta om?,"Body text of listing template L17 (netoffnet, clerk, legit, hidden award bra_produkt).",72
+listing_l18_title,Spamfilter,"Title of listing template L18 (netoffnet, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_l18_desc,Funkar efter omstart.,"Body text of listing template L18 (netoffnet, clerk, legit, hidden award bra_produkt).",72
+listing_l19_title,"AMDÖ Trådrivaren, kampanj","Title of listing template L19 (netoffnet, clerk, bargain, hidden award bra_produkt). Comes with the Returkvitto (one return per cycle). Title text kept as in data/listings.csv.",30
+listing_l19_desc,Kan returneras. Starta om först.\nReturkvitto ingår.,"Body text of listing template L19 (netoffnet, clerk, bargain, hidden award bra_produkt). Comes with the Returkvitto (one return per cycle).",72
+listing_l20_title,"Nätagg Stabil 750, 5 st","Title of listing template L20 (netoffnet, botacct, bot, hidden award none). Bot post in the NetOffNet thread: 'besök min profil'. Title text kept as in data/listings.csv.",30
+listing_l20_desc,Besök min profil för fler fynd!!!,"Body text of listing template L20 (netoffnet, botacct, bot, hidden award none). Bot post in the NetOffNet thread: 'besök min profil'.",72
+listing_m01_title,"Monsterkortet, trippelfläkt","Title of listing template M01 (marknad, veteran, legit, hidden award toppklass). The real Toppklass card: a veteran, price near fair, mentions kvitto. Same title as M11 on purpose. Title text kept as in data/listings.csv.",30
+listing_m01_desc,"Begagnat, kvitto finns. Rökfritt.\nKör Crysis. Jag har provat.","Body text of listing template M01 (marknad, veteran, legit, hidden award toppklass). The real Toppklass card: a veteran, price near fair, mentions kvitto. Same title as M11 on purpose.",72
+listing_m02_title,Överklockad dualcore,"Title of listing template M02 (marknad, veteran, legit, hidden award missar_malet). Title text kept as in data/listings.csv.",30
+listing_m02_desc,Stabil tills den inte är det.,"Body text of listing template M02 (marknad, veteran, legit, hidden award missar_malet).",72
+listing_m03_title,"Intal Kärna 9, begagnad","Title of listing template M03 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m03_desc,Köpt i våras. Kvitto och kartong.,"Body text of listing template M03 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m04_title,"AMDÖ Trådrivaren, begagnad","Title of listing template M04 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m04_desc,Fungerar fint. Pris kan diskuteras.,"Body text of listing template M04 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m05_title,"GrillForce Spis 60, begagnad","Title of listing template M05 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m05_desc,Har aldrig kokat. Ärligt talat.,"Body text of listing template M05 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m06_title,"Nätagg Stabil 750, begagnad","Title of listing template M06 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m06_desc,Ett år gammal. Kvitto finns.,"Body text of listing template M06 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m07_title,"Luftkylare Orkan, begagnad","Title of listing template M07 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m07_desc,Lite damm. Fläkten surrar fint.,"Body text of listing template M07 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m08_title,"LAN-pizza, oöppnad","Title of listing template M08 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m08_desc,Bäst före: igår. Smakar ändå.,"Body text of listing template M08 (marknad, veteran, legit, hidden award bra_produkt).",72
+listing_m09_title,"Kärnkraft 8, måste bort","Title of listing template M09 (marknad, veteran, bargain, hidden award utmarkt). Title text kept as in data/listings.csv.",30
+listing_m09_desc,Bytte till större. Kvitto finns.,"Body text of listing template M09 (marknad, veteran, bargain, hidden award utmarkt).",72
+listing_m10_title,"Hyfsad quadcore, billig","Title of listing template M10 (marknad, veteran, bargain, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m10_desc,Utrensning av lådan. Funkar.,"Body text of listing template M10 (marknad, veteran, bargain, hidden award bra_produkt).",72
+listing_m11_title,"Monsterkortet, trippelfläkt","Title of listing template M11 (marknad, fakefive, scam, hidden award undvik). The Undvik decoy for the Crysis gate. Same title as M01. Tells: price far under, 'Betala först', fakefive seller. Title text kept as in data/listings.csv.",30
+listing_m11_desc,"NYTT!! Betala först, skickas sen.","Body text of listing template M11 (marknad, fakefive, scam, hidden award undvik). The Undvik decoy for the Crysis gate. Same title as M01. Tells: price far under, 'Betala först', fakefive seller.",72
+listing_m12_title,Kärnkraft 8: 8 kärnor!!!,"Title of listing template M12 (marknad, lowstar, scam, hidden award undvik). Scam tells: CAPS, !!!, price far under. Title text kept as in data/listings.csv.",30
+listing_m12_desc,SNABBAST I VÄRLDEN! KÖP NU!!!,"Body text of listing template M12 (marknad, lowstar, scam, hidden award undvik). Scam tells: CAPS, !!!, price far under.",72
+listing_m13_title,"GrillForce Spis 60, NY!!","Title of listing template M13 (marknad, lowstar, scam, hidden award undvik). Scam tell: förskott only. Title text kept as in data/listings.csv.",30
+listing_m13_desc,"Endast förskott. Inga frågor, tack.","Body text of listing template M13 (marknad, lowstar, scam, hidden award undvik). Scam tell: förskott only.",72
+listing_m14_title,"Nätagg 750W, nästan ny","Title of listing template M14 (marknad, fakefive, scam, hidden award undvik). Scam tell: förlorat kvittot. Title text kept as in data/listings.csv.",30
+listing_m14_desc,Aldrig använd. Förlorat kvittot.,"Body text of listing template M14 (marknad, fakefive, scam, hidden award undvik). Scam tell: förlorat kvittot.",72
+listing_m15_title,Intal Kärna 9: ENDAST IDAG,"Title of listing template M15 (marknad, lowstar, scam, hidden award undvik). Scam tells: ENDAST IDAG, utomlands. Title text kept as in data/listings.csv.",30
+listing_m15_desc,Skickas från lager utomlands.,"Body text of listing template M15 (marknad, lowstar, scam, hidden award undvik). Scam tells: ENDAST IDAG, utomlands.",72
+listing_m16_title,"AMDÖ Trådrivaren, som ny","Title of listing template M16 (marknad, fakefive, scam, hidden award undvik). Scam tell: betala först. Title text kept as in data/listings.csv.",30
+listing_m16_desc,Obruten kartong. Betala först.,"Body text of listing template M16 (marknad, fakefive, scam, hidden award undvik). Scam tell: betala först.",72
+listing_m17_title,"Luftkylare Orkan, ny","Title of listing template M17 (marknad, fakefive, scam, hidden award undvik). Scam tell: kvittot försvann. Title text kept as in data/listings.csv.",30
+listing_m17_desc,Kvittot försvann i flytten.,"Body text of listing template M17 (marknad, fakefive, scam, hidden award undvik). Scam tell: kvittot försvann.",72
+listing_m18_title,"GrillForce Spis 60, sista!","Title of listing template M18 (marknad, botacct, bot, hidden award none). Bot tell: scalper line, 0 sales, name repeated on up to 3 annonser. Title text kept as in data/listings.csv.",30
+listing_m18_desc,Slutsålt överallt. Utom hos mig.,"Body text of listing template M18 (marknad, botacct, bot, hidden award none). Bot tell: scalper line, 0 sales, name repeated on up to 3 annonser.",72
+listing_m19_title,"Intal Kärna 9, 2 kvar","Title of listing template M19 (marknad, botacct, bot, hidden award none). Bot tell: 'se min profil'. Title text kept as in data/listings.csv.",30
+listing_m19_desc,Sista chansen!!! Se min profil.,"Body text of listing template M19 (marknad, botacct, bot, hidden award none). Bot tell: 'se min profil'.",72
+listing_m20_title,"Luftkylare Orkan, 3 st","Title of listing template M20 (marknad, botacct, bot, hidden award none). Bot tell: link in the profile, Gratis. Title text kept as in data/listings.csv.",30
+listing_m20_desc,Se länk i min profil! Gratis!,"Body text of listing template M20 (marknad, botacct, bot, hidden award none). Bot tell: link in the profile, Gratis.",72
