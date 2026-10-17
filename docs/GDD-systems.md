@@ -25,13 +25,13 @@ A typical first playthrough takes 19 min (15 fast).
 | Area | Ends | Likes earned | Points | Rank |
 |---|---|---|---|---|
 | Startsidan | 2:06 | 66 | 174 | Medlem |
-| Marknad | 3:59 | 96 | 236 | Medlem |
+| Marknad and Fyndtrådar | 3:59 | 96 | 236 | Medlem |
 | Stationära datorer | 7:10 | 198 | 645 | Veteran |
 | Grafikkort | 11:33 | 339 | 1,131 | Hedersmedlem |
 | Kylning och överklockning | 15:24 | 478 | 1,542 | Entusiast |
 | Övriga ämnen | 19:20 | 644 | 2,041 | Entusiast |
 
-Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
+Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
 
 ## 2. Likes, Points, ranks, health
 
