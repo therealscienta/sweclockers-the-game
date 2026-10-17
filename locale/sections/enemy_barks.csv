@@ -1,0 +1,57 @@
+key,sv,_context,_max_chars
+enemy_bait_name,Betestrollet,"Enemy name (smug bait troll with a fishing rod). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_bait_intro,Bevisa att jag har fel då!,"Betestrollet: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_bait_bark_1,Jag undrar bara. Svara om du vågar.,"Betestrollet: bark on its turn, variant 1 of 2.",36
+enemy_bait_bark_2,"Det är en fråga, inte ett bete.","Betestrollet: bark on its turn, variant 2 of 2.",36
+enemy_bait_low,Jag menade ju inte så!,Betestrollet: line when its HP drops under a quarter.,36
+enemy_bait_defeat,Du har tråkigt. Jag byter tråd.,Betestrollet: last line when its HP reaches 0.,36
+enemy_bait_win,Du gick på det. Som alla andra.,Betestrollet: line when it wins and the player's HP reaches 0.,36
+enemy_pedant_name,Pedanten,"Enemy name (prim pedant troll with a monocle and ruler). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_pedant_intro,Det heter faktiskt gibibyte.,"Pedanten: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_pedant_bark_1,Det heter egentligen kibibyte.,"Pedanten: bark on its turn, variant 1 of 2.",36
+enemy_pedant_bark_2,Din kommatering är en katastrof.,"Pedanten: bark on its turn, variant 2 of 2.",36
+enemy_pedant_low,Jag har faktiskt rätt. Fortfarande.,Pedanten: line when its HP drops under a quarter.,36
+enemy_pedant_defeat,Jag ska bara rätta en sista sak...,Pedanten: last line when its HP reaches 0.,36
+enemy_pedant_win,"Rättat. Du förlorade, faktiskt.",Pedanten: line when it wins and the player's HP reaches 0.,36
+enemy_whiner_name,Gnällspiken,"Enemy name (bitter whiner troll under a rain cloud). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_whiner_intro,Det här forumet har gått åt skogen.,"Gnällspiken: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_whiner_bark_1,Förr var allt bättre. Alltid.,"Gnällspiken: bark on its turn, variant 1 of 2.",36
+enemy_whiner_bark_2,Ingen gillar något längre.,"Gnällspiken: bark on its turn, variant 2 of 2.",36
+enemy_whiner_low,Det här är typiskt. Typiskt!,Gnällspiken: line when its HP drops under a quarter.,36
+enemy_whiner_defeat,Jag sa det. Forumet är dött.,Gnällspiken: last line when its HP reaches 0.,36
+enemy_whiner_win,Jag visste det. Förutsägbart.,Gnällspiken: line when it wins and the player's HP reaches 0.,36
+enemy_spam_name,Spambotten,"Enemy name (frantic spam bot, an envelope with a red banner; speaks in CAPS and !!!). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_spam_intro,KLICKA HÄR!!! GRATIS GRAFIKKORT!!!,"Spambotten: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_spam_bark_1,DU HAR VUNNIT!!! KLICKA NU!!!,"Spambotten: bark on its turn, variant 1 of 2.",36
+enemy_spam_bark_2,GRATIS GRAFIK KORT!!! ENDAST IDAG!,"Spambotten: bark on its turn, variant 2 of 2. [gag] deliberate särskrivning.",36
+enemy_spam_low,FELMEDDELANDE!!! OMSTART KRÄVS!!!,Spambotten: line when its HP drops under a quarter.,36
+enemy_spam_defeat,SPAMFILTER AKTIVERAT. ADJÖ!!!,Spambotten: last line when its HP reaches 0.,36
+enemy_spam_win,TACK FÖR DIN UPPMÄRKSAMHET!!!,Spambotten: line when it wins and the player's HP reaches 0.,36
+enemy_scalper_name,Skalpbotten,"Enemy name (cold, quick scalper bot with a price-tag head). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_scalper_intro,Slutsålt överallt. Utom hos mig.,"Skalpbotten: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_scalper_bark_1,Pris på förfrågan. Alltid högre.,"Skalpbotten: bark on its turn, variant 1 of 2.",36
+enemy_scalper_bark_2,Din väska ser tung ut.,"Skalpbotten: bark on its turn, variant 2 of 2.",36
+enemy_scalper_low,Det här blir inte lönsamt.,Skalpbotten: line when its HP drops under a quarter.,36
+enemy_scalper_defeat,"Okej, den här affären är avslutad.",Skalpbotten: last line when its HP reaches 0.,36
+enemy_scalper_win,Tack för affären. Ingen retur.,Skalpbotten: line when it wins and the player's HP reaches 0.,36
+enemy_intal_name,Intal-fanboy,"Enemy name (proud blue-camp fanboy who marches in formation). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_intal_intro,Blått är snabbast. Punkt slut.,"Intal-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_intal_bark_1,"Högre klockfrekvens, högre rätt.","Intal-fanboy: bark on its turn, variant 1 of 2.",36
+enemy_intal_bark_2,Vi marscherar i takt. Du inte.,"Intal-fanboy: bark on its turn, variant 2 of 2.",36
+enemy_intal_low,Min klockfrekvens... sjunker...,Intal-fanboy: line when its HP drops under a quarter.,36
+enemy_intal_defeat,Blått är... fortfarande snabbast.,Intal-fanboy: last line when its HP reaches 0.,36
+enemy_intal_win,Benchmarken talar för sig själv.,Intal-fanboy: line when it wins and the player's HP reaches 0.,36
+enemy_amdo_name,AMDÖ-fanboy,"Enemy name (thrifty red-camp fanboy who haggles and hoards coupons). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_amdo_intro,"Fler kärnor, lägre pris. Bevisat.","AMDÖ-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_amdo_bark_1,Jag har kupong. Har du kupong?,"AMDÖ-fanboy: bark on its turn, variant 1 of 2.",36
+enemy_amdo_bark_2,Värde för pengarna slår allt.,"AMDÖ-fanboy: bark on its turn, variant 2 of 2.",36
+enemy_amdo_low,Kan jag få rabatt på nederlaget?,AMDÖ-fanboy: line when its HP drops under a quarter.,36
+enemy_amdo_defeat,"Jag förlorade, men billigt.",AMDÖ-fanboy: last line when its HP reaches 0.,36
+enemy_amdo_win,Du betalade för mycket. Som vanligt.,AMDÖ-fanboy: line when it wins and the player's HP reaches 0.,36
+enemy_nvidja_name,Nvidja-fanboy,"Enemy name (smug green-camp fanboy who flaunts premium gear). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_nvidja_intro,Dyrt? Det kallas premium.,"Nvidja-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_nvidja_bark_1,Min grafik har exklusiva funktioner.,"Nvidja-fanboy: bark on its turn, variant 1 of 2.",36
+enemy_nvidja_bark_2,Jag har råd. Du har åsikter.,"Nvidja-fanboy: bark on its turn, variant 2 of 2.",36
+enemy_nvidja_low,Premium... borde... hålla längre.,Nvidja-fanboy: line when its HP drops under a quarter.,36
+enemy_nvidja_defeat,Jag uppgraderar. Kom tillbaka sen.,Nvidja-fanboy: last line when its HP reaches 0.,36
+enemy_nvidja_win,Premium vinner. Som alltid.,Nvidja-fanboy: line when it wins and the player's HP reaches 0.,36
