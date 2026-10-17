@@ -1,0 +1,229 @@
+# GDD systems chapter (P-02)
+
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.6. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job.
+
+## 1. Core loop and timing
+
+Loop: Explore, Contribute, Argue, Spend, Run. One area takes about 3 minutes.
+
+| Step | Mode | Time |
+|---|---|---|
+| Explore | Overworld | 30s walking; a room crosses in 5s (`OW_SPEED` (64px/s)) |
+| Contribute | Overworld | `ACTION_SEC_AVG` (17s) per news comment, forum help or Dagens fynd |
+| Argue | Battle | `BATTLE_SEC_AVG` (26s) per wild encounter, about 2 per area |
+| Spend | Overworld | 15 to 40s at the stalls |
+| Run | Stage | 60 to 90s clean plus about 15s of retries |
+
+A typical first playthrough takes 19 min (15 fast).
+
+| Mode | Share | Per minute in this mode |
+|---|---|---|
+| Overworld | 44% (8.6 min) | 22s walking, 5s talk, 9s shop, 24s actions; 32 Likes, 93 Points |
+| Battle | 25% (4.8 min) | 2.3 fights; 37 Likes, 67 Points |
+| Stage | 31% (6.0 min) | 32 Likes, 154 Points |
+
+| Area | Ends | Likes earned | Points | Rank |
+|---|---|---|---|---|
+| Startsidan | 2:06 | 66 | 174 | Medlem |
+| Marknad | 3:59 | 96 | 236 | Medlem |
+| Stationära datorer | 7:10 | 198 | 645 | Veteran |
+| Grafikkort | 11:33 | 339 | 1,131 | Hedersmedlem |
+| Kylning och överklockning | 15:24 | 478 | 1,542 | Entusiast |
+| Övriga ämnen | 19:20 | 644 | 2,041 | Entusiast |
+
+Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
+
+## 2. Likes, Points, ranks, health
+
+**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* stalls, warranty. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, and battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
+
+**Points** only rise and come from the same sources as Likes.
+
+| Rank | Points | Max HP | ATK | DEF | Perk |
+|---|---|---|---|---|---|
+| Nybörjare | 0 | 30 | 8 | 2 | none |
+| Medlem | 100 | 35 | 9 | 2 | haggling |
+| Veteran | 300 | 40 | 10 | 3 | +1 bargain listing per cycle |
+| Hedersmedlem | 800 | 45 | 11 | 3 | +5% sell rate |
+| Entusiast | 1,400 | 50 | 12 | 4 | encounter chance x0.8 |
+| Legend | 2,200 | 55 | 13 | 4 | +1 stage life |
+
+Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and `ATK_PER_RANK` (1); DEF = `DEF_BASE` (2) + floor(rank / `DEF_RANK_STEP` (2)). Gear adds on top. A rank-up heals fully.
+
+**Health** is one HP bar in all three modes. Full heals: rank-up, the Kaffemaskin (a free rest point, unlimited, in each area's first room; also cures statuses), the stage door and stage checkpoints. Otherwise only Defend and items heal. At 0 HP in a battle you lose Likes as above and wake at the last Kaffemaskin with full HP. There is no hard game over.
+
+## 3. Encounter flow
+
+1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (6%); a zone may scale it 0.5 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (12) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. P-03 makes about `ENC_ZONE_SHARE` (25%) of floor tiles zones in non-safe rooms, which gives about 10 fights per playthrough. Enemies are never drawn on the overworld.
+2. **Transition.** Input lock, flash and "A wild {enemy} appears!" (`ENC_TRANSITION_SEC` (1.2s)). Enemy and level come from the zone's weighted table.
+3. **Mode.** `EncounterManager` loads the scene named in the encounter data and passes `{hp, max_hp, likes, points, rank, inventory, equipment, flags}` plus `{mode, enemy_id, level, area}`.
+4. **Result.** The mode returns `{outcome, hp, likes_delta, points_delta, items_gained, items_lost, tier}`. Outcomes: win, lose, flee, timeout (battle); clear, fail (stage).
+5. **Rewards and return.** Rewards apply once (order: result tier, repeat decay, area multiplier), then autosave, rank-up check, fade back to the same tile and start the cooldown.
+6. **Game over.** Battle defeat: Section 2. Stage fail (out of lives): back to the stage door, no Like loss, free retry. Boss stages are entered at fixed doors and never roll.
+
+## 4. Turn-based battle
+
+**Round:** the enemy shows its intent ("!" for special moves), you choose, then both act in speed order. Higher SPD acts first; ties go to you (`SPD_PLAYER` (5)). Enemies hit at `B_ACC_ENEMY` (90%).
+
+| Action | Effect |
+|---|---|
+| Attack | power 1, hit `B_ACC_ATTACK` (95%), targets the enemy |
+| Defend | incoming `B_DEFEND_REDUCTION` (x0.5), heal `B_DEFEND_HEAL_PCT` (10%) of max HP (min 2), FOCUS +`B_FOCUS_GAIN_DEFEND` (2) |
+| Special | costs `B_SPECIAL_COST` (3) FOCUS, power `B_SPECIAL_POWER` (x2), hit `B_ACC_SPECIAL` (85%), also removes all spam copies |
+| Item | use one consumable; takes the turn |
+
+FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at `B_FOCUS_MAX` (6). Hold B for `B_FLEE_HOLD_SEC` (1s) to flee (`B_FLEE_CHANCE` (60%), costs the turn, no reward). After `B_TURN_LIMIT` (12) rounds the enemy logs off: no reward, no penalty.
+
+**Damage** = floor(ATK x power x variance x crit x faction x k / (k + DEF)), at least 1, with k = `B_DEF_K` (15) and variance `B_VAR_MIN` (x0.9) to `B_VAR_MAX` (x1.1). A crit (`B_CRIT_CHANCE` (10%), `B_CRIT_MULT` (x1.5)) shows the Toppklass popup; a miss shows Missar målet. Enemy stats at level L: HP x(1 + `LVL_HP_STEP` (20%) x (L-1)), ATK likewise with `LVL_ATK_STEP` (20%), DEF + floor((L-1) / `LVL_DEF_STEP` (3)).
+
+| Enemy | HP | ATK | DEF | SPD | AI (one pattern each) |
+|---|---|---|---|---|---|
+| Betestrollet | 20 | 5 | 1 | 4 | Two weak hits, then "!". A plain Attack on "!" is countered (`TRICK_BAIT_COUNTER_MULT` (x1.5)). Defend on "!" staggers it: your next Attack `TRICK_BAIT_STAGGER_MULT` (x1.5) |
+| Pedanten | 24 | 5 | 2 | 3 | Hits every turn; from round 2 it blocks the action you used last turn |
+| Gnällspiken | 22 | 4 | 2 | 3 | Hits and steals `TRICK_WHINER_STEAL` (1) Like; Gnäll every `TRICK_WHINER_PERIOD` (3) actions: Tilt, no damage |
+| Spambotten | 12 | 4 | 0 | 7 | Adds a copy each round (max `TRICK_SPAM_COPY_MAX` (3), 1 HP, ATK `TRICK_SPAM_COPY_ATK` (3)); Attack hits only the original; 3 copies apply Lagg |
+| Skalpbotten | 15 | 5 | 1 | 8 | Round 1 it lines up, round `TRICK_SCALPER_STEAL_ROUND` (2) it snatches, then flees. Kill it in two actions to keep or recover the item |
+| Intal-fanboy | 26 | 5 | 2 | 4 | Klockfrekvens: +1 stack per action, +`TRICK_INTAL_STACK_DMG` (15%) damage each, max `TRICK_INTAL_STACK_MAX` (5); Defend resets |
+| AMDÖ-fanboy | 30 | 4 | 3 | 4 | Heals `TRICK_AMDO_HEAL_PCT` (20%) of its max HP whenever you use an Item |
+| Nvidja-fanboy | 26 | 6 | 2 | 5 | Every `TRICK_NVIDJA_PERIOD` (3) actions a "!" raises Exklusiv funktion for `TRICK_NVIDJA_REFLECT_ROUNDS` (2) rounds; a Special then bounces back at full damage |
+
+**Statuses:** Tilt (your hit chance -`TILT_ACC_PENALTY` (30%) for `TILT_ROUNDS` (2) rounds), Lagg (your damage -`LAGG_DAMAGE_PENALTY` (25%) for `LAGG_ROUNDS` (2) rounds), Överklockad (Intal stacks), Reflekt (Nvidja), Spärrad (Pedanten's block). All clear when the battle ends.
+
+**Faction triangle** (Should; `TRI_ENABLED` (1)): the Chip slot (CPU or GPU gear) can carry a camp. Intal beats AMDÖ, AMDÖ beats Nvidja, Nvidja beats Intal. Damage in both directions uses `TRI_ADV` (x1.25) when your camp beats theirs and `TRI_DIS` (x0.8) when it loses; same camp or a neutral chip is x1. At Övriga ämnen HP lost per fight is about 30% with the right chip, 45% neutral, 75% with the wrong one. P-04: at least half the chips are neutral.
+
+**Awards in battle:**
+- Gear and consumable effect is multiplied by the grade's `GRADE_POWER_*`, from x1.5 (Toppklass) to x0.2 (Undvik: junk, not cursed).
+- Result tier from the finishing HP share and rounds: Toppklass (`B_TIER_TOPPKLASS_HP` (80%) HP, at most `B_TIER_TOPPKLASS_ROUNDS` (5) rounds), Utmärkt (`B_TIER_UTMARKT_HP` (60%)), Bra produkt (`B_TIER_BRA_HP` (30%)), else Missar målet. Likes and Points get `RESULT_MULT_*`: x1.5, x1.25, x1, x0.7. Defeat, flee and timeout are Undvik: x0.
+- Careful play averages x1.25. Attack-only play wins too, but loses 36 to 56% HP per fight against 23 to 39%.
+
+**Rewards (regular encounters only):** Likes = `E_*_LIKES` x area multiplier x tier x repeat; Points use `E_*_POINTS`. The nth win over one enemy type in one area scales by `REPEAT_DECAY` (x0.8) to the power n-1. Likes never drop below `REPEAT_FLOOR_LIKES` (10%); Points drop to 0 below `REPEAT_POINTS_CUTOFF` (x0.2). Area multipliers are the `AREA_MULT_*` rows (1.0 up to 1.75). Wins also drop a consumable at `DROP_CHANCE` (15%) x repeat.
+
+## 5. Side-scrolling boss stages
+
+Movement: run `ST_RUN_SPEED` (80px/s), accel `ST_ACCEL` (800px/s²), friction `ST_FRICTION` (1000px/s²), air control `ST_AIR_CONTROL` (80%), gravity `ST_GRAVITY` (900px/s²), jump `ST_JUMP_VEL` (320px/s) (3.5 tiles high, 0.71s airtime), early release multiplies upward speed by `ST_JUMP_CUT` (x0.5), fall cap `ST_MAX_FALL` (400px/s), coyote `ST_COYOTE_SEC` (0.08s), jump buffer `ST_JUMP_BUFFER_SEC` (0.1s). Layouts keep gaps at most `ST_MAX_GAP_TILES` (3) tiles and ledges at most `ST_MAX_STEP_TILES` (3).
+
+**Stomp:** landing on an enemy while falling kills it (every stage troll and bot has 1 HP) and bounces you (`ST_STOMP_BOUNCE` (240px/s), or `ST_JUMP_VEL` with jump held).
+
+**Damage** is a share of max HP: contact `ST_CONTACT_PCT` (20%), spike `ST_SPIKE_PCT` (25%), fire `ST_FIRE_PCT` (25%) plus burn (`ST_BURN_PCT_PER_SEC` (4%) per second for `ST_BURN_SEC` (3s)), heat zone `ST_HEAT_ZONE_PCT_PER_SEC` (5%) per second after 1s inside, steam jet `ST_STEAM_PCT` (15%) (1s on, 2s off), boss hit `ST_BOSS_HIT_PCT` (30%). A hit gives `ST_INVULN_SEC` (1.2s) of invulnerability and knockback. Pits cost a life.
+
+**Lives and checkpoints:** `ST_LIVES` (3) lives (Legend +1). Losing one respawns you at the last checkpoint with full HP and drops unbanked coins. Checkpoints bank coins and heal; the boss arena entrance is the last one. Out of lives is a stage fail.
+
+**Like coins:** `ST_COIN_LIKES` (1) Like each, paid at exit on the first clear only; replays pay nothing. First clear also pays `ST*_CLEAR_LIKES`, `ST_CLEAR_POINTS` (180) Points and `ST_TIME_POINTS_PER_SEC` (2) Points per second under par (`ST*_PAR_SEC`, max `ST_TIME_POINTS_MAX` (100)), plus `ST_COIN_POINTS` (1) Point per coin. The battle tier ladder multiplies the clear rewards by hits taken (0, 1, up to 3, more).
+
+| Stage | Tiles | Clean | Par | Coins | Clear Likes | Checkpoints |
+|---|---|---|---|---|---|---|
+| 1 Beigetornet | 70 | 60s | 75s | 24 | 15 | 1 |
+| 2 GrillForce Ugn 9000 | 80 | 70s | 85s | 28 | 20 | 2 |
+| 3 Glödvolt 850 | 90 | 80s | 95s | 32 | 25 | 2 |
+| 4 Stortrollet | 100 | 90s | 105s | 36 | 35 | 2 |
+
+**Stage enemies** (one stomp each, each telegraphs before acting): Betestrollet pops out within 5 tiles and lunges (`SE_BAIT_LUNGE_SPEED` (60px/s)); Pedanten walks and throws rulers every `SE_PEDANT_SHOT_SEC` (2.5s); Gnällspiken crawls and its contact drops `SE_WHINER_COIN_LOSS` (3) unbanked coins; Spambotten flies in packs of 3; Skalpbotten darts along the floor and steals `SE_SCALPER_COIN_STEAL` (5) coins, returned if stomped. Each stage's mix follows the Concept Pack.
+
+| Boss | Pattern | Hits |
+|---|---|---|
+| Beigetornet | Telegraphs, rams the wall, is dazed for `BOSS_BEIGE_DAZE_SEC` (3s); floppy disks fall every `BOSS_BEIGE_DISK_SEC` (2s). Stomp the top fan. | `BOSS_BEIGE_HITS` (3) |
+| GrillForce Ugn 9000 | Heat climbs 0 to 100 in `BOSS_GPU_HEAT_RISE_SEC` (6s). Past `BOSS_GPU_VENT_AT` (50) steam jets fire and a shimmer zone covers the centre. At 100 it throttles (blue) for `BOSS_GPU_THROTTLE_SEC` (4s): one stomp resets heat. | `BOSS_GPU_HITS` (3) |
+| Glödvolt 850 | Floor lanes spark for `BOSS_PSU_LANE_WARN_SEC` (0.8s), then burn for `BOSS_PSU_LANE_ON_SEC` (1.2s). Stomp `BOSS_PSU_CAPS` (3) capacitors from moving platforms, then the core. | 3 + 1 |
+| Stortrollet | Throws a bait coin every `BOSS_TROLL_THROW_SEC` (1.6s); `BOSS_TROLL_UNDVIK_SHARE` (40%) of them are red Undvik coins that hurt. Catch `BOSS_TROLL_CHARGE_LIKES` (3) gold coins to charge one stomp. A bot spam wall sweeps every `BOSS_TROLL_WALL_SEC` (8s). | `BOSS_TROLL_HITS` (3) charged |
+
+## 6. Community actions
+
+Each takes 15 to 30s. Payouts are capped per save.
+
+| | News comment | Daily find | Forum help |
+|---|---|---|---|
+| Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | The Dagens fynd board in Marknad; one try per cycle (`DAILY_MAX_PAYOUTS` (6) per save) | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
+| Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) listings (1 bargain, 1 scam or bot, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
+| Success | Best tone x1 (Syrlig x1.4); other tone: Saklig x0.7, Snäll x0.5 | Gilla the bargain; it is held for you at its price | The correct answer |
+| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a scam or bot: lose `DAILY_FAIL_LIKES` (6). A legit listing pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5) |
+| Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
+
+## 7. Marketplace
+
+**Fair value** of an item instance = the item's base value x `GRADE_PRICE_*` of its true grade: Toppklass x2, Utmärkt x1.5, Bra produkt x1, Missar målet x0.5, Undvik x0.2. `fair_value_likes` in `items.csv` is the grade-neutral base (the price at Bra produkt); its `award` column is the item's grade.
+
+**Listing** (an instance of a `listings.csv` template): `id, template_id, item_id, stall, seller_id, shown_award, true_award, flag, ask, cycle, state`. Ask = fair value x a random draw in the flag's band, rounded.
+
+| Flag | Ask band | Truth |
+|---|---|---|
+| legit | `ASK_LEGIT_MIN` (x0.9) to `ASK_LEGIT_MAX` (x1.15) of fair | as shown; haggling allowed |
+| bargain | `ASK_BARGAIN_MIN` (x0.6) to `ASK_BARGAIN_MAX` (x0.75) | as shown; fixed price |
+| scam | `ASK_SCAM_MIN` (x0.35) to `ASK_SCAM_MAX` (x0.6) of the shown grade's fair | arrives as Undvik |
+| bot | `ASK_BOT_RATIO` (x0.9) of the shown grade's fair | nothing ever arrives |
+
+**Tells** a player can learn: a price far under the shown grade; a seller with 1 to 2 stars, or 5 stars and 2 sales or fewer; a bot seller with 0 sales and the same name on 3 listings; text tells in `desc_sv` (P-04). Seller stars rise `REP_GAIN_PURCHASE` (1) after a delivered purchase; at 5 stars the seller asks `REP_DISCOUNT_5STAR` (5%) less.
+
+| Stall | Quirk (2 listings per cycle plus staples at 1.0 x fair) |
+|---|---|
+| Unet | Fixed prices, no haggling, no scams |
+| Webhallon | One legit flash deal per cycle at `FLASH_DEAL_MULT` (x0.75) |
+| Eljätten | Optional warranty: `WARRANTY_PCT` (15%) extra, refunds `WARRANTY_REFUND` (80%) of the price if the item is Undvik or never arrives |
+| Inkomplett | Gear arrives without cable, power `CABLE_PENALTY` (x0.8) until you buy a Kabel (fair `CABLE_FAIR_VALUE` (6)) |
+| NetOffNet | One return per cycle at `RETURN_RATE` (80%) of the price |
+
+**Cycle:** `SHOP_LISTINGS_PER_CYCLE` (8) listings, at most 2 per stall. A new cycle starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad. Cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam. Every cycle has a legit consumable; after boss 1 it also has a legit Toppklass GPU and an Undvik decoy for the Crysis gate.
+
+**Haggle** (Medlem and up): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try; failing withdraws the listing. Bargains and flash deals cannot be haggled.
+
+**Sell:** any non-key item at `SELL_RATE` (50%) of its fair value at the true grade.
+
+## 8. Konami cheat
+
+Input ↑↑↓↓←→←→ then B, A. A rolling buffer of `KONAMI_BUFFER_LEN` (10) inputs counts directions, `btn_b` and `btn_a`, and clears after `KONAMI_TIMEOUT_SEC` (1s) without input. On a match the final A is swallowed so it cannot select a menu item. It works in the overworld, battle menus and stages, not on title, settings, or while a Marketplace screen or dialogue is open. Effect: `KONAMI_LIKES` (99) Likes (first activation per save), full HP, invincibility toggled (damage becomes 0), a joke message, `flags.cheat_konami = true`. Later activations only toggle invincibility and heal.
+
+## 9. Difficulty curve and gates
+
+Monte Carlo, 1,500 fights per enemy and level, with affordable gear.
+
+| Area | Enemy level | Rank on entry | HP / ATK / DEF | Careful HP lost per fight | Attack-only |
+|---|---|---|---|---|---|
+| Startsidan | 1 to 2 | Nybörjare | 30 / 8 / 2 | 27% | 48% |
+| Marknad | 2 to 3 | Medlem | 35 / 9 / 2 | 29% | 41% |
+| Stationära datorer | 3 to 4 | Medlem | 40 / 12 / 3 | 23% | 39% |
+| Grafikkort | 5 to 6 | Veteran | 51 / 14 / 4 | 27% | 36% |
+| Kylning och överklockning | 7 to 8 | Hedersmedlem | 60 / 17 / 5 | 39% | 56% |
+| Övriga ämnen | 9 to 10 | Entusiast | 67 / 18 / 6 | 36% | 55% |
+
+Design target for stage hits per attempt: 2 in stage 1 rising to 5 in stage 4.
+
+**Gates:** Stationära datorer needs Medlem (`GATE_RANK_STATIONARA`). Grafikkort needs boss 1 cleared and, at Grindvakten, a GPU item whose true grade is Toppklass (`GATE_CRYSIS_GRADE`); the Undvik decoy fails. Kylning och överklockning needs boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). Övriga ämnen needs boss 3 cleared. Each boss door opens once its area's last room is reached.
+
+## 10. Save data
+
+One slot, `user://save.json`, autosaved after room changes, battles, stage clears and purchases.
+
+| Key | Contents |
+|---|---|
+| version, playtime_sec | `SAVE_VERSION` (1); seconds of play |
+| likes, points, hp | ints; rank is derived from Points |
+| inventory | `{item_id, grade, qty}`, at most `INV_SLOTS` (12) stacks of `STACK_MAX` (9) |
+| equipment | `{chip, cooler, psu}` item ids |
+| position | room id, tile, last Kaffemaskin room |
+| flags | bosses cleared, doors opened, `cheat_konami`, `invincible` |
+| payouts | counts per action type; ids of finished news boards and help threads |
+| stage_clears | per stage: first-clear flag, best time, best tier |
+| repeat | win counter per `area:enemy` |
+| encounter | steps and zone steps since the last fight |
+| market | cycle number, play seconds at the last cycle, listings, seller stars and sales |
+
+## 11. Constants and repeat-action audit
+
+`data/constants.csv` has the columns `name,value,unit,notes`; GitHub renders it as a table.
+
+| Repeated action | Result |
+|---|---|
+| Farm one zone | Likes floor at 10%, about 5 per minute against 33 on the route; Points stop after 8 wins per enemy and area |
+| Redo news, help or Dagens fynd | One payout per board or thread; `NEWS_MAX_PAYOUTS` (5), `HELP_MAX_REQUESTS` (5) and `DAILY_MAX_PAYOUTS` (6) per save |
+| Buy then sell | Cheapest buy is `MIN_BUY_RATIO` (57%) of fair, best sell `SELL_RATE` (50%) plus the 5% perk, so every loop loses |
+| Warranty, return, haggle | Always end below the price paid; a failed haggle withdraws the listing |
+| Replay a stage, stall with Defend | Pays nothing |
+| Konami | Likes once per save |
+
+ASSUMED:
+- Output files are `docs/GDD-systems.md` and `data/constants.csv`; `docs/GDD.md` is assembled at M2 from the P-02, P-03, P-04 and P-09 chapters.
+- Battle and stage share one HP pool; stage hits are a share of max HP.
+- Gear has three slots (Chip, Cooler, PSU); consumables heal `HEAL_SMALL` (15) or `HEAL_BIG` (30). Both are guidance for P-04.
+- The Kaffemaskin is a free rest point in each area's first room.
+- Rank perks, thresholds and the Legend gap are mine, tuned to the Section 1 route.
+- The faction triangle works through the Chip slot.
+- Words are counted as in P-01: tokens with a letter or digit, whole file.

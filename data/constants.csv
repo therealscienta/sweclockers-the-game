@@ -1,0 +1,319 @@
+name,value,unit,notes
+OW_SPEED,64,px/s,Overworld walk speed; a 20-tile room (320 px) takes 5 s edge to edge
+BATTLE_SEC_AVG,26,s,Wild encounter from flash to results; used for pacing only
+ACTION_SEC_AVG,17,s,Community action; used for pacing only
+STAGE_SEC_MIN,60,s,Clean-run time of the shortest boss stage
+STAGE_SEC_MAX,90,s,Clean-run time of the longest boss stage
+STAGE_TILES_MAX,100,tiles,Widest boss stage
+START_LIKES,20,likes,Likes in a new save
+HP_BASE,30,hp,Max HP at Nybörjare
+HP_PER_RANK,5,hp,Added per rank index 0 to 5; Legend has 55
+ATK_BASE,8,atk,ATK at Nybörjare
+ATK_PER_RANK,1,atk,Added per rank index
+DEF_BASE,2,def,DEF at Nybörjare
+DEF_RANK_STEP,2,ranks,DEF +1 for every 2 rank indexes (floor)
+SPD_PLAYER,5,spd,Player speed in battle; ties go to the player
+RANK_POINTS_MEDLEM,100,points,Threshold for rank index 1
+RANK_POINTS_VETERAN,300,points,Threshold for rank index 2
+RANK_POINTS_HEDERSMEDLEM,800,points,Threshold for rank index 3
+RANK_POINTS_ENTUSIAST,1400,points,Threshold for rank index 4
+RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; the typical route ends near 2,040"
+PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling
+PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain listing per Marknad cycle
+PERK_HEDERSMEDLEM_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
+PERK_ENTUSIAST_ENC_REDUCTION,0.2,ratio,Multiplies the encounter chance by 0.8
+PERK_LEGEND_LIVES,1,lives,Extra life in boss stages
+DEFEAT_LIKES_PCT,0.25,ratio,Share of Likes lost on a battle defeat
+DEFEAT_LIKES_CAP,60,likes,Maximum Likes lost on a defeat
+INV_SLOTS,12,slots,Inventory stacks
+STACK_MAX,9,items,Per stack
+ENC_CHANCE_STEP,0.06,ratio,Roll per tile stepped onto in a zone; zones may scale it by 0.5 to 1.5
+ENC_COOLDOWN_STEPS,12,steps,No rolls after a fight
+ENC_PITY_STEPS,40,steps,Zone steps without a fight before one is forced
+ENC_ROOM_GRACE_STEPS,5,steps,No rolls after entering a room
+ENC_TRANSITION_SEC,1.2,s,"Input lock, flash and the 'A wild X appears!' line"
+REPEL_STEPS,100,steps,Repel consumable duration (P-04)
+REPEL_MULT,0.3,ratio,Encounter chance multiplier while repelled
+B_ACC_ATTACK,0.95,ratio,Hit chance; a miss shows the Missar målet popup
+B_ACC_SPECIAL,0.85,ratio,Hit chance
+B_ACC_ENEMY,0.9,ratio,Default enemy hit chance
+B_CRIT_CHANCE,0.1,ratio,Critical hit shows the Toppklass popup
+B_CRIT_MULT,1.5,ratio,Critical damage
+B_VAR_MIN,0.9,ratio,Damage variance low
+B_VAR_MAX,1.1,ratio,Damage variance high
+B_DEF_K,15,k,damage = atk*power*var*k/(k+def)
+B_FOCUS_START,3,focus,FOCUS at battle start
+B_FOCUS_MAX,6,focus,Cap
+B_FOCUS_GAIN,1,focus,Per round
+B_FOCUS_GAIN_DEFEND,2,focus,Per round when Defending
+B_SPECIAL_COST,3,focus,Special cost
+B_SPECIAL_POWER,2.0,ratio,"Hits every enemy, copies included"
+B_DEFEND_REDUCTION,0.5,ratio,Incoming damage multiplier while Defending
+B_DEFEND_HEAL_PCT,0.1,ratio,"Of max HP, minimum 2"
+B_TURN_LIMIT,12,rounds,"After this the enemy logs off: no rewards, no penalty"
+B_FLEE_HOLD_SEC,1.0,s,Hold btn_b to flee; costs the turn
+B_FLEE_CHANCE,0.6,ratio,Fleeing gives no rewards and no penalty
+B_TIER_TOPPKLASS_HP,0.8,ratio,"HP share left at the end, with rounds <= B_TIER_TOPPKLASS_ROUNDS"
+B_TIER_TOPPKLASS_ROUNDS,5,rounds,
+B_TIER_UTMARKT_HP,0.6,ratio,"HP share left, with rounds <= B_TIER_UTMARKT_ROUNDS"
+B_TIER_UTMARKT_ROUNDS,8,rounds,
+B_TIER_BRA_HP,0.3,ratio,"HP share left, with rounds <= B_TIER_BRA_ROUNDS; otherwise Missar målet"
+B_TIER_BRA_ROUNDS,10,rounds,
+RESULT_MULT_TOPPKLASS,1.5,ratio,Reward multiplier
+RESULT_MULT_UTMARKT,1.25,ratio,
+RESULT_MULT_BRA,1.0,ratio,
+RESULT_MULT_MISSAR,0.7,ratio,
+RESULT_MULT_UNDVIK,0.0,ratio,"Defeat, flee or turn limit"
+TILT_ACC_PENALTY,0.3,ratio,Player hit chance reduction
+TILT_ROUNDS,2,rounds,
+LAGG_DAMAGE_PENALTY,0.25,ratio,Player damage reduction
+LAGG_ROUNDS,2,rounds,
+TRICK_BAIT_PERIOD,3,turns,Betestrollet '!' every 3rd action
+TRICK_BAIT_COUNTER_MULT,1.5,ratio,Counter damage on a plain Attack; Defend halves it and staggers
+TRICK_BAIT_STAGGER_MULT,1.5,ratio,Your next Attack after a stagger
+TRICK_WHINER_PERIOD,3,turns,"Every 3rd action is Gnäll: Tilt, no damage"
+TRICK_WHINER_STEAL,1,likes,Per undefended hit; returned on a win
+TRICK_SPAM_COPY_MAX,3,copies,Copies alive at once; each has 1 HP
+TRICK_SPAM_COPY_ATK,3,atk,Before level scaling
+TRICK_SCALPER_STEAL_ROUND,2,round,Round 1 it lines up; round 2 it snatches and flees
+TRICK_SCALPER_LIKES_PCT,0.08,ratio,Of Likes if you hold no consumable
+TRICK_SCALPER_LIKES_CAP,20,likes,
+TRICK_INTAL_STACK_DMG,0.15,ratio,Damage per Klockfrekvens stack
+TRICK_INTAL_STACK_MAX,5,stacks,Defend resets to 0
+TRICK_AMDO_HEAL_PCT,0.2,ratio,Of its max HP when you use an Item
+TRICK_NVIDJA_PERIOD,3,turns,'!' every 3rd action raises Exklusiv funktion
+TRICK_NVIDJA_REFLECT_ROUNDS,2,rounds,A Special in this window is reflected at full damage
+TRI_ENABLED,1,flag,0 turns the triangle off (Should tier)
+TRI_ADV,1.25,ratio,"Intal > AMDÖ > Nvidja > Intal, by the Chip slot's camp, both directions"
+TRI_DIS,0.8,ratio,
+LVL_HP_STEP,0.2,ratio,Enemy HP x(1+step*(L-1))
+LVL_ATK_STEP,0.2,ratio,Enemy ATK x(1+step*(L-1))
+LVL_DEF_STEP,3,levels,Enemy DEF +1 per 3 levels
+AREA_MULT_STARTSIDAN,1.0,ratio,Reward multiplier
+AREA_MULT_MARKNAD,1.0,ratio,
+AREA_MULT_STATIONARA,1.0,ratio,
+AREA_MULT_GRAFIKKORT,1.25,ratio,
+AREA_MULT_KYLNING,1.5,ratio,
+AREA_MULT_OVRIGA,1.75,ratio,
+REPEAT_DECAY,0.8,ratio,Reward x0.8^(n-1) for the nth win over one enemy type in one area
+REPEAT_FLOOR_LIKES,0.1,ratio,Likes never decay below this
+REPEAT_POINTS_CUTOFF,0.2,ratio,Below this multiplier Points drop to 0
+DROP_CHANCE,0.15,ratio,Consumable drop per win; multiplied by the repeat multiplier
+E_TROLL_BAIT_HP,20,hp,Level 1
+E_TROLL_BAIT_ATK,5,atk,Level 1
+E_TROLL_BAIT_DEF,1,def,Level 1
+E_TROLL_BAIT_SPD,4,spd,Acts before the player if higher than SPD_PLAYER
+E_TROLL_BAIT_LIKES,8,likes,"Base reward before area, tier and repeat multipliers"
+E_TROLL_BAIT_POINTS,14,points,Base reward
+E_TROLL_PEDANT_HP,24,hp,Level 1
+E_TROLL_PEDANT_ATK,5,atk,Level 1
+E_TROLL_PEDANT_DEF,2,def,Level 1
+E_TROLL_PEDANT_SPD,3,spd,Acts before the player if higher than SPD_PLAYER
+E_TROLL_PEDANT_LIKES,10,likes,"Base reward before area, tier and repeat multipliers"
+E_TROLL_PEDANT_POINTS,18,points,Base reward
+E_TROLL_WHINER_HP,22,hp,Level 1
+E_TROLL_WHINER_ATK,4,atk,Level 1
+E_TROLL_WHINER_DEF,2,def,Level 1
+E_TROLL_WHINER_SPD,3,spd,Acts before the player if higher than SPD_PLAYER
+E_TROLL_WHINER_LIKES,9,likes,"Base reward before area, tier and repeat multipliers"
+E_TROLL_WHINER_POINTS,16,points,Base reward
+E_BOT_SPAM_HP,12,hp,Level 1
+E_BOT_SPAM_ATK,4,atk,Level 1
+E_BOT_SPAM_DEF,0,def,Level 1
+E_BOT_SPAM_SPD,7,spd,Acts before the player if higher than SPD_PLAYER
+E_BOT_SPAM_LIKES,7,likes,"Base reward before area, tier and repeat multipliers"
+E_BOT_SPAM_POINTS,12,points,Base reward
+E_BOT_SCALPER_HP,15,hp,Level 1
+E_BOT_SCALPER_ATK,5,atk,Level 1
+E_BOT_SCALPER_DEF,1,def,Level 1
+E_BOT_SCALPER_SPD,8,spd,Acts before the player if higher than SPD_PLAYER
+E_BOT_SCALPER_LIKES,12,likes,"Base reward before area, tier and repeat multipliers"
+E_BOT_SCALPER_POINTS,20,points,Base reward
+E_FAN_INTAL_HP,26,hp,Level 1
+E_FAN_INTAL_ATK,5,atk,Level 1
+E_FAN_INTAL_DEF,2,def,Level 1
+E_FAN_INTAL_SPD,4,spd,Acts before the player if higher than SPD_PLAYER
+E_FAN_INTAL_LIKES,11,likes,"Base reward before area, tier and repeat multipliers"
+E_FAN_INTAL_POINTS,20,points,Base reward
+E_FAN_AMDO_HP,30,hp,Level 1
+E_FAN_AMDO_ATK,4,atk,Level 1
+E_FAN_AMDO_DEF,3,def,Level 1
+E_FAN_AMDO_SPD,4,spd,Acts before the player if higher than SPD_PLAYER
+E_FAN_AMDO_LIKES,11,likes,"Base reward before area, tier and repeat multipliers"
+E_FAN_AMDO_POINTS,20,points,Base reward
+E_FAN_NVIDJA_HP,26,hp,Level 1
+E_FAN_NVIDJA_ATK,6,atk,Level 1
+E_FAN_NVIDJA_DEF,2,def,Level 1
+E_FAN_NVIDJA_SPD,5,spd,Acts before the player if higher than SPD_PLAYER
+E_FAN_NVIDJA_LIKES,12,likes,"Base reward before area, tier and repeat multipliers"
+E_FAN_NVIDJA_POINTS,22,points,Base reward
+GEAR_CHIP_ATK_MIN,2,atk,"Chip slot at Bra produkt: CPU or GPU, carries a camp tag or none"
+GEAR_CHIP_ATK_MAX,6,atk,
+GEAR_COOLER_DEF_MIN,1,def,Cooler slot at Bra produkt
+GEAR_COOLER_DEF_MAX,3,def,
+GEAR_PSU_HP_MIN,6,hp,PSU slot at Bra produkt
+GEAR_PSU_HP_MAX,14,hp,
+GRADE_POWER_TOPPKLASS,1.5,ratio,Multiplies item effect and gear bonus
+GRADE_POWER_UTMARKT,1.25,ratio,
+GRADE_POWER_BRA,1.0,ratio,
+GRADE_POWER_MISSAR,0.6,ratio,
+GRADE_POWER_UNDVIK,0.2,ratio,"Undvik gear is junk, not cursed"
+HEAL_SMALL,15,hp,"Small heal at Bra produkt, fair value 12"
+HEAL_BIG,30,hp,"Big heal at Bra produkt, fair value 24"
+PRICE_CONSUMABLE_MIN,6,likes,Fair value at Bra produkt
+PRICE_CONSUMABLE_MAX,30,likes,
+PRICE_GEAR_MIN,40,likes,Fair value at Bra produkt
+PRICE_GEAR_MAX,140,likes,
+PRICE_KEY_GPU,55,likes,"Base value of the Crysis GPU key item, so 110 at Toppklass"
+PRICE_JUNK_MIN,5,likes,Collectibles and junk
+PRICE_JUNK_MAX,30,likes,
+REST_HEAL_PCT,1.0,ratio,"Kaffemaskin in the first room of each area: full HP, cures statuses, free, unlimited"
+GATE_RANK_STATIONARA,1,rank index,Door to Stationära datorer needs Medlem
+GATE_RANK_KYLNING,3,rank index,Door to Kylning och överklockning needs Hedersmedlem (and boss 2 cleared)
+GATE_CRYSIS_GRADE,toppklass,grade,Grindvakten opens for a GPU item whose true grade is Toppklass
+ENC_ZONE_SHARE,0.25,ratio,Target share of floor tiles that are zone tiles in non-safe rooms (P-03)
+ST_MAX_GAP_TILES,3,tiles,Widest jumpable gap (P-03)
+ST_MAX_STEP_TILES,3,tiles,Highest jumpable ledge (P-03)
+ST_CHECKPOINT_HEAL_PCT,1.0,ratio,Checkpoint and stage door restore full HP; checkpoints also bank coins
+ST_RUN_SPEED,80,px/s,Max run speed (5 tiles/s)
+ST_ACCEL,800,px/s2,Ground acceleration
+ST_FRICTION,1000,px/s2,Ground deceleration
+ST_AIR_CONTROL,0.8,ratio,Air acceleration as share of ST_ACCEL
+ST_GRAVITY,900,px/s2,
+ST_JUMP_VEL,320,px/s,"Apex 57 px (3.5 tiles), airtime 0.71 s, 57 px forward at full speed"
+ST_JUMP_CUT,0.5,ratio,Upward velocity multiplier when jump is released early
+ST_MAX_FALL,400,px/s,
+ST_COYOTE_SEC,0.08,s,
+ST_JUMP_BUFFER_SEC,0.1,s,
+ST_STOMP_BOUNCE,240,px/s,Upward velocity after a stomp; ST_JUMP_VEL if jump is held
+ST_INVULN_SEC,1.2,s,After any hit
+ST_KNOCKBACK_X,120,px/s,
+ST_KNOCKBACK_Y,150,px/s,
+ST_LIVES,3,lives,Per stage attempt
+ST_CONTACT_PCT,0.2,ratio,"Enemy contact damage, share of max HP"
+ST_SPIKE_PCT,0.25,ratio,
+ST_FIRE_PCT,0.25,ratio,Plus burn
+ST_BURN_PCT_PER_SEC,0.04,ratio,
+ST_BURN_SEC,3,s,
+ST_HEAT_ZONE_PCT_PER_SEC,0.05,ratio,After 1 s inside a heat-shimmer zone
+ST_STEAM_PCT,0.15,ratio,"Steam jet: 1 s on, 2 s off"
+ST_BOSS_HIT_PCT,0.3,ratio,Boss attack damage
+ST_COIN_LIKES,1,likes,"Paid at stage exit, first clear only"
+ST_COIN_POINTS,1,points,Per coin collected
+ST_CLEAR_POINTS,180,points,First clear
+ST_TIME_POINTS_PER_SEC,2,points,"Per second under par, max ST_TIME_POINTS_MAX"
+ST_TIME_POINTS_MAX,100,points,
+ST_GRADE_HITS_TOPPKLASS,0,hits,Hits taken for stage tier Toppklass (x1.5)
+ST_GRADE_HITS_UTMARKT,1,hits,Utmärkt x1.25
+ST_GRADE_HITS_BRA,3,hits,Bra produkt x1.0; more is Missar målet x0.7
+ST1_TILES,70,tiles,Layout width
+ST1_CLEAN_SEC,60,s,Clean-run time
+ST1_PAR_SEC,75,s,Time bonus starts below this
+ST1_COINS,24,coins,Placed in layout
+ST1_CLEAR_LIKES,15,likes,First clear bonus
+ST1_CHECKPOINTS,1,count,Boss arena entrance is the last one
+ST2_TILES,80,tiles,Layout width
+ST2_CLEAN_SEC,70,s,Clean-run time
+ST2_PAR_SEC,85,s,Time bonus starts below this
+ST2_COINS,28,coins,Placed in layout
+ST2_CLEAR_LIKES,20,likes,First clear bonus
+ST2_CHECKPOINTS,2,count,Boss arena entrance is the last one
+ST3_TILES,90,tiles,Layout width
+ST3_CLEAN_SEC,80,s,Clean-run time
+ST3_PAR_SEC,95,s,Time bonus starts below this
+ST3_COINS,32,coins,Placed in layout
+ST3_CLEAR_LIKES,25,likes,First clear bonus
+ST3_CHECKPOINTS,2,count,Boss arena entrance is the last one
+ST4_TILES,100,tiles,Layout width
+ST4_CLEAN_SEC,90,s,Clean-run time
+ST4_PAR_SEC,105,s,Time bonus starts below this
+ST4_COINS,36,coins,Placed in layout
+ST4_CLEAR_LIKES,35,likes,First clear bonus
+ST4_CHECKPOINTS,2,count,Boss arena entrance is the last one
+SE_BAIT_LUNGE_SPEED,60,px/s,Pops up within 5 tiles after a 0.4 s tell
+SE_PEDANT_SHOT_SPEED,100,px/s,Ruler projectile
+SE_PEDANT_SHOT_SEC,2.5,s,Shot interval
+SE_WHINER_SPEED,20,px/s,Contact drops SE_WHINER_COIN_LOSS unbanked coins
+SE_WHINER_COIN_LOSS,3,coins,
+SE_SPAM_SPEED,50,px/s,"Packs of 3 on a sine path, amplitude 24 px"
+SE_SCALPER_SPEED,110,px/s,"Floor dart; contact steals SE_SCALPER_COIN_STEAL coins, stomp returns them"
+SE_SCALPER_COIN_STEAL,5,coins,
+SE_ENEMY_HP,1,hits,Every stage troll and bot dies to one stomp
+BOSS_BEIGE_CHARGE_SPEED,140,px/s,After a 0.6 s telegraph
+BOSS_BEIGE_DAZE_SEC,3.0,s,Top fan exposed after hitting the wall
+BOSS_BEIGE_RECOVER_SEC,1.5,s,
+BOSS_BEIGE_DISK_SEC,2.0,s,Floppy disk spawn interval
+BOSS_BEIGE_HITS,3,stomps,
+BOSS_GPU_HEAT_RISE_SEC,6,s,Heat 0 to 100
+BOSS_GPU_VENT_AT,50,heat,Steam jets start; shimmer zone covers the arena centre
+BOSS_GPU_THROTTLE_SEC,4,s,"Blue, stompable; one stomp ends it and resets heat"
+BOSS_GPU_HITS,3,stomps,
+BOSS_PSU_LANE_WARN_SEC,0.8,s,Spark warning
+BOSS_PSU_LANE_ON_SEC,1.2,s,Electrified
+BOSS_PSU_CAPS,3,capacitors,Stomp from above on moving platforms
+BOSS_PSU_CORE_HITS,1,stomps,After all capacitors
+BOSS_TROLL_THROW_SEC,1.6,s,Bait coin interval
+BOSS_TROLL_UNDVIK_SHARE,0.4,ratio,"Share of thrown coins marked Undvik (red, ST_CONTACT_PCT damage)"
+BOSS_TROLL_CHARGE_LIKES,3,likes,Real Likes caught per charged stomp
+BOSS_TROLL_HITS,3,charged stomps,9 real Likes in total
+BOSS_TROLL_WALL_SEC,8,s,Bot spam wall interval
+NEWS_LIKES_BASE,16,likes,Times tone multiplier
+NEWS_POINTS_BASE,60,points,Times tone multiplier
+NEWS_MULT_BEST_SAKLIG,1.0,ratio,
+NEWS_MULT_BEST_SNALL,1.0,ratio,
+NEWS_MULT_BEST_SYRLIG,1.4,ratio,
+NEWS_MULT_OTHER_SAKLIG,0.7,ratio,
+NEWS_MULT_OTHER_SNALL,0.5,ratio,
+NEWS_MULT_OTHER_SYRLIG,0.0,ratio,And NEWS_FAIL_LIKES is lost
+NEWS_FAIL_LIKES,4,likes,
+NEWS_MAX_PAYOUTS,5,count,One article at start and one after each boss
+DAILY_LIKES_BASE,20,likes,Times (1 + DAILY_RANK_BONUS * rank index)
+DAILY_POINTS_BASE,60,points,
+DAILY_RANK_BONUS,0.1,ratio,
+DAILY_FAIL_LIKES,6,likes,Gilla on a scam or bot listing
+DAILY_MAX_PAYOUTS,6,count,Per save
+HELP_LIKES_BASE,18,likes,Times area multiplier
+HELP_POINTS_BASE,70,points,Times area multiplier
+HELP_SECOND_TRY_MULT,0.5,ratio,Correct on the second answer
+HELP_MAX_REQUESTS,5,count,One per forum region plus one in Startsidan
+HELP_TONE_MATCH_MULT,1.2,ratio,Tone fits the asker
+GRADE_PRICE_TOPPKLASS,2.0,ratio,Fair value multiplier
+GRADE_PRICE_UTMARKT,1.5,ratio,
+GRADE_PRICE_BRA,1.0,ratio,
+GRADE_PRICE_MISSAR,0.5,ratio,
+GRADE_PRICE_UNDVIK,0.2,ratio,
+ASK_LEGIT_MIN,0.9,ratio,Of fair value at the true grade
+ASK_LEGIT_MAX,1.15,ratio,
+ASK_BARGAIN_MIN,0.6,ratio,"Fixed price, no haggling"
+ASK_BARGAIN_MAX,0.75,ratio,
+ASK_SCAM_MIN,0.35,ratio,Of fair value at the shown grade; true grade is Undvik
+ASK_SCAM_MAX,0.6,ratio,
+ASK_BOT_RATIO,0.9,ratio,Of fair value at the shown grade; nothing is ever delivered
+SELL_RATE,0.5,ratio,Of fair value at the true grade
+MIN_BUY_RATIO,0.57,ratio,Lowest possible effective buy price; must stay above SELL_RATE + PERK_HEDERSMEDLEM_SELL_BONUS
+HAGGLE_FLOOR,0.765,ratio,Legit ask minimum after the biggest haggle
+HAGGLE_P_5,0.8,ratio,Success chance for 5% off
+HAGGLE_P_10,0.55,ratio,10% off
+HAGGLE_P_15,0.3,ratio,15% off
+HAGGLE_TONE_SNALL,0.1,ratio,Added to the chance
+HAGGLE_TONE_SYRLIG,-0.1,ratio,
+HAGGLE_MAX_TRIES,1,tries,A failed haggle withdraws the listing
+SHOP_LISTINGS_PER_CYCLE,8,listings,"Spread over 5 stalls, max 2 each"
+BOARD_LISTINGS,4,listings,"Subset shown on Dagens fynd: 1 bargain, 1 scam or bot, 2 legit"
+MARKET_REFRESH_SEC,300,s,"Play time since the last cycle, checked on entering Marknad"
+MARKET_REFRESH_ON_BOSS,1,flag,Each boss defeat also starts a cycle
+MARKET_FIRST_CYCLE_SCAM,1,count,"Cycle 1 always has one Undvik scam, to teach the Awards"
+REP_START_LEGIT_MIN,3,stars,Seller stars
+REP_START_SCAM_MAX,2,stars,Or 5 stars with 2 sales or fewer
+REP_GAIN_PURCHASE,1,stars,"After a delivered purchase, max 5"
+REP_DISCOUNT_5STAR,0.05,ratio,Off asks from that seller
+WARRANTY_PCT,0.15,ratio,"Eljätten, added to the price"
+WARRANTY_REFUND,0.8,ratio,Of price if the item is Undvik or never arrives
+RETURN_RATE,0.8,ratio,"NetOffNet, one return per cycle"
+FLASH_DEAL_MULT,0.75,ratio,"Webhallon, one legit listing per cycle"
+CABLE_PENALTY,0.8,ratio,Inkomplett gear power until a Kabel is bought
+CABLE_FAIR_VALUE,6,likes,Kabel item
+KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
+KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
+KONAMI_LIKES,99,likes,First activation only
+SAVE_VERSION,1,int,Bump on any schema change
