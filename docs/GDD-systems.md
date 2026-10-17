@@ -200,10 +200,10 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 |---|---|
 | version, playtime_sec | `SAVE_VERSION` (1); seconds of play |
 | likes, points, hp | ints; rank is derived from Points |
-| inventory | `{item_id, grade, qty}`, at most `INV_SLOTS` (12) stacks of `STACK_MAX` (9) |
+| inventory | `{item_id, grade, qty}`, at most `INV_SLOTS` (12) stacks of `STACK_MAX` (9); key items excluded |
 | equipment | `{chip, cooler, psu}` item ids |
 | position | room id, tile, last Kaffemaskin room |
-| flags | bosses cleared, doors opened, `cheat_konami`, `invincible` |
+| flags | bosses cleared, doors opened, key items, `cheat_konami`, `invincible` |
 | payouts | counts per action type; ids of finished news boards and help threads |
 | stage_clears | per stage: first-clear flag, best time, best tier |
 | repeat | win counter per `area:enemy` |

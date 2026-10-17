@@ -1,29 +1,29 @@
 # GDD level breakdown (P-03)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/GDD-systems.md`, `data/constants.csv`, Core Block v0.5. Numbers are copies of `data/constants.csv`; this chapter adds one row, `OW_HAZARD_PCT`. Working names are English, and Swedish text is P-08's job.
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.3, `docs/GDD-systems.md`, `data/constants.csv`, Core Block v0.6. Numbers are copies of `data/constants.csv`; this chapter adds one row, `OW_HAZARD_PCT`. Working names are English, and Swedish text is P-08's job.
 
 ## 1. Frame and legend
 
-Sajten is the forum itself (Core Block v0.5). Startsidan is the forum index with the news board, every other area is a forum section, and each area's first room is its safe pinned thread (klistrad tråd) with the Kaffemaskin. *Room* is the technical term for one 20×11 screen: the index, a pinned thread or one page of a thread. In-game Swedish says tråd, sida and inlägg, never "rum".
+Sajten is the forum itself (Core Block v0.6). Startsidan is the forum index with the news board, and every other area is a forum section except Marknad, the site's separate second-hand marketplace off the hub, where members list used hardware (annons). The parody retailers post their deals in Dagens fynd threads, which live in the forum subsection Fyndtrådar, and Webhallon and Unet also keep a small subsection of their own with an official store rep. Each area's first room is its safe pinned thread (klistrad tråd) with the Kaffemaskin. *Room* is the technical term for one 20×11 screen: the index, a pinned thread or one page of a thread. In-game Swedish says tråd, sida and inlägg, never "rum".
 
-**Exits.** A *page turn* is an E or W door inside a thread. A *section link* is a door from the index into a section, or from a thread's last page into the next section, and walking back through it is the *breadcrumb link*. A *boss link* (`B`) enters a stage and returns to the same tile. *Derail links* (Ö only) are crossed doors that loop. Coordinates are (column, row) from the top left, zero-based. Door pairs: S1(19,5)–S2(0,5) · S2(2,0)–M1(10,10) · S2(6,0)–D1(10,10) · S2(10,0)–G1(4,10) · S2(14,0)–K1(10,10) · S2(18,0)–O1(4,10) · M1(19,5)–M2(0,5) · D1(19,5)–D2(0,5) · D2(19,5)–D3(0,5) · D3(19,5)–G1(0,5) · G1(19,5)–G2(0,5) · G2(19,5)–G3(0,5) · G3(19,5)–K1(0,5) · K1(19,5)–K2(0,5) · K2(19,5)–K3(0,5) · K3(19,5)–O1(0,5) · O1(19,5)–O2(0,5) · O1(10,0)–O2(10,10) · O1(10,10)–O2(10,0) · O2(19,5)–O3(0,5).
+**Exits.** A *page turn* is an E or W door inside a thread. A *section link* is a door from the index into a section (in Fyndtrådar, from the pinned thread into a store subsection), or from a thread's last page into the next section, and walking back through it is the *breadcrumb link*. A *boss link* (`B`) enters a stage and returns to the same tile. *Derail links* (Ö only) are crossed doors that loop. Coordinates are (column, row) from the top left, zero-based. Door pairs: S1(19,5)–S2(0,5) · S2(2,0)–M1(10,10) · S2(6,0)–D1(10,10) · S2(10,0)–G1(4,10) · S2(14,0)–K1(10,10) · S2(18,0)–O1(4,10) · M1(19,5)–M2(0,5) · S2(19,5)–F1(0,5) · F1(5,10)–F2(10,0) · F1(14,10)–F3(10,0) · D1(19,5)–D2(0,5) · D2(19,5)–D3(0,5) · D3(19,5)–G1(0,5) · G1(19,5)–G2(0,5) · G2(19,5)–G3(0,5) · G3(19,5)–K1(0,5) · K1(19,5)–K2(0,5) · K2(19,5)–K3(0,5) · K3(19,5)–O1(0,5) · O1(19,5)–O2(0,5) · O1(10,0)–O2(10,10) · O1(10,10)–O2(10,0) · O2(19,5)–O3(0,5).
 
-**Overworld legend** (1 character = one 16×16 tile): `#` wall, `.` floor, `D` door, `N` NPC, `Z` encounter zone (floor; nothing is drawn), `I` one-time pickup, `A` community action, `S` shop stall, `B` boss link, `K` Kaffemaskin, `~` hazard, `P` new-game start. Every tile is reachable without stepping on a `~` tile. Help posts, the M2 stalls and the boss links sit inside or behind zones on purpose, and K2 makes you pick between vents and lanes.
+**Overworld legend** (1 character = one 16×16 tile): `#` wall, `.` floor, `D` door, `N` NPC, `Z` encounter zone (floor; nothing is drawn), `I` one-time pickup, `A` community action, `S` shop point (an annonstavla or the sell spot in Marknad, a deal post in Fyndtrådar), `B` boss link, `K` Kaffemaskin, `~` hazard, `P` new-game start. Every tile is reachable without stepping on a `~` tile. Help posts, the M2 boards and the boss links sit inside or behind zones on purpose, and K2 makes you pick between vents and lanes.
 
 **Stage legend:** `#` solid, `=` one-way platform, `^` spike, `F` fire, `o` Like coin, `b` troll or bot spawn, `C` checkpoint, `P` start, `X` exit, `.` air, plus `B` boss spawn, `s` steam jet (solid emitter in the floor), `~` heat shimmer (air), `m` moving platform (home position) and `u` Undvik bait coin (hurts like contact, `ST_CONTACT_PCT`). The arena locks at its `C` while the boss lives, and `X` opens when it is beaten.
 
 ## 2. Overworld (A)
 
-The areas sum to 19:20 on the P-02 route. Typical route: 8.5 wild fights and about 3 min of walking (P-02 expects about 10 and 3 min); see section 6. A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids). Page names are working English and the thread titles are Swedish proposals.
+The areas sum to 19:20 on the P-02 route. Typical route: 10.0 wild fights and about 3:20 of walking (P-02 expects about 10 and 3 min); see section 6. A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids). Page names are working English and the thread titles are Swedish proposals.
 
 ### S. Startsidan (forum index)
 
-**Purpose** Start hub. Stammisen points at the news board, and the reply lane hides the first wild debate. **Chain** Stammisen, news comment (S1), help post (S2), section link to Marknad. **Gating** none. **Time** 2:06 on the P-02 route. **Teaching beat** Zones. A lane of `Z` tiles hides debates, and nothing on screen shows it.
+**Purpose** Start hub. Stammisen points at the news board, and the reply lane hides the first wild debate. **Chain** Stammisen, news comment (S1), help post (S2), section links to Marknad and Fyndtrådar. **Gating** none. **Time** 2:06 on the P-02 route. **Teaching beat** Zones. A lane of `Z` tiles hides debates, and nothing on screen shows it.
 
 | Room | Page | Thread title (sv) | Zones | Placed | Exits |
 |---|---|---|---|---|---|
 | S1 | Front page, pinned welcome thread | Klistrad: Välkommen till Sajten | safe | P start (3,9) · K (2,1) · N Stammisen (9,4) · A news board (15,1) · I collectible (18,8) | (19,5)→S2 |
-| S2 | Forum index, section list | Forumöversikt | 35 Z, 24.5%, ×1.0 | A help post (12,8) · I consumable (18,2) | (2,0)→M1, (6,0)→D1, (10,0)→G1, (14,0)→K1, (18,0)→O1, (0,5)→S1 |
+| S2 | Forum index, section list | Forumöversikt | 35 Z, 24.5%, ×1.0 | A help post (12,8) · I consumable (18,2) | (2,0)→M1, (6,0)→D1, (10,0)→G1, (14,0)→K1, (18,0)→O1, (0,5)→S1, (19,5)→F1 |
 
 `S1` Front page, pinned welcome thread · safe
 ```
@@ -47,7 +47,7 @@ The areas sum to 19:20 on the P-02 route. Typical route: 8.5 wild fights and abo
 #.................I#
 #...##........##...#
 #..................#
-D..................#
+D..................D
 #..###########.....#
 #ZZZZZZZZZZZZ#.....#
 #ZZZZZZZZZZZA#.....#
@@ -57,17 +57,17 @@ D..................#
 
 ### M. Marknad
 
-**Purpose** The Dagens fynd board and five stalls. Teaches reading Award grades. **Chain** Gilla the bargain on the Dagens fynd board (M1), shop at three stalls (M1) and two (M2). After boss 1, return for the Toppklass GPU. **Gating** none. **Time** 1:53 on the P-02 route. **Teaching beat** Grades. Price and Award tell the truth, and cycle 1 holds one Undvik scam.
+**Purpose** The second-hand marketplace, its own site section off the hub. Members list used hardware as annonser on four boards, and a sell spot takes yours. Teaches reading Award grades. **Chain** Read the annonser (M1, M2) and sell spare items at the sell spot (M1). After boss 1, return for the Toppklass GPU annons; its Undvik decoy is on sale in the same cycle. **Gating** none. **Time** 1:13 on the P-02 route. **Teaching beat** Grades. Price and Award tell the truth, and cycle 1 holds one Undvik scam.
 
 | Room | Page | Thread title (sv) | Zones | Placed | Exits |
 |---|---|---|---|---|---|
-| M1 | Pinned: Dagens fynd | Klistrad: Dagens fynd | safe | K (1,1) · S Unet (4,1), Webhallon (9,1), Eljätten (14,1) · A Dagens fynd board (18,1) | (19,5)→M2, (10,10)→S2 |
-| M2 | Thread: for sale, odds and ends | Säljes: diverse prylar | 38 Z, 24.4%, ×1.0 | S Inkomplett (4,1), NetOffNet (15,1) · I consumable (2,8), (17,8) | (0,5)→M1 |
+| M1 | Pinned: Safe trading | Klistrad: Handla säkert på Marknad | safe | K (1,1) · S annonstavla (4,1), sell spot (9,1), annonstavla (14,1) | (19,5)→M2, (10,10)→S2 |
+| M2 | Thread: for sale, odds and ends | Säljes: diverse prylar | 38 Z, 24.4%, ×1.0 | S annonstavla (4,1), (15,1) · I consumable (2,8), (17,8) | (0,5)→M1 |
 
-`M1` Pinned: Dagens fynd · safe
+`M1` Pinned: Safe trading · safe
 ```
 ####################
-#K.#S#..#S#..#S#..A#
+#K.#S#..#S#..#S#...#
 #..................#
 #..................#
 #..................#
@@ -91,6 +91,61 @@ D..................#
 #..................#
 #.I.....ZZZ......I.#
 #.......ZZZ........#
+####################
+```
+
+### F. Fyndtrådar
+
+**Purpose** The forum subsection for Dagens fynd threads. The five parody retailers post new-product deals at retail prices, and Webhallon and Unet also keep a small subsection with an official store rep. No wild encounters. **Chain** Gilla the real bargain on the Dagens fynd board (F1), buy the basic gear at the five deal posts (F1). Optional: a hint from the Webhallon or Unet rep (F2, F3). **Gating** none. **Time** 0:40 on the P-02 route. **Teaching beat** Deals. A clerk's post is always real, retail prices are fair, and spotting the bargain pays.
+
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| F1 | Pinned: Dagens fynd | Klistrad: Dagens fynd | safe | K (1,1) · A Dagens fynd board (1,3) · S deal posts Unet (4,1), Webhallon (7,1), Eljätten (10,1), Inkomplett (13,1), NetOffNet (16,1) | (0,5)→S2, (5,10)→F2, (14,10)→F3 |
+| F2 | Webhallon subsection | Webhallon: frågor till butiken | safe | N Webhallon rep (10,4) | (10,0)→F1 |
+| F3 | Unet subsection | Unet: frågor till butiken | safe | N Unet rep (10,3) | (10,0)→F1 |
+
+`F1` Pinned: Dagens fynd · safe
+```
+####################
+#K..S..S..S..S..S..#
+#..................#
+#A.................#
+#......######......#
+D......######......#
+#..................#
+#..................#
+#..................#
+#..................#
+#####D########D#####
+```
+
+`F2` Webhallon subsection · safe
+```
+##########D#########
+#####..........#####
+#####.##....##.#####
+#####.##....##.#####
+#####.....N....#####
+#####..........#####
+#####..........#####
+####################
+####################
+####################
+####################
+```
+
+`F3` Unet subsection · safe
+```
+##########D#########
+#####..........#####
+#####..........#####
+#####.....N....#####
+#####.##....##.#####
+#####.##....##.#####
+#####..........#####
+####################
+####################
+####################
 ####################
 ```
 
@@ -391,22 +446,22 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 
 ## 4. Wild encounter table (C)
 
-Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (6%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. Zone ids are room ids; D2 and G2 split into west and east halves at x 12/13 and x 11/12.
+Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. Zone ids are room ids; D2 and G2 split into west and east halves at x 12/13 and x 11/12.
 
 | Zone | Z tiles | Chance per step | Level | Enemy (weight) |
 |---|---|---|---|---|
-| S2 | 35 | 6% | 1–2 | Betestrollet 6, Intal-fanboy 4 |
-| M2 | 38 | 6% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
-| D2w | 18 | 9% | 3 | Intal-fanboy 5, Betestrollet 3, Pedanten 2 |
-| D2e | 19 | 9% | 3 | AMDÖ-fanboy 5, Spambotten 3, Pedanten 2 |
-| D3 | 39 | 9% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Pedanten 2, Betestrollet 1, Spambotten 1 |
-| G2w | 17 | 9% | 5 | Nvidja-fanboy 5, Skalpbotten 3, Gnällspiken 2 |
-| G2e | 18 | 9% | 5 | AMDÖ-fanboy 5, Gnällspiken 3, Skalpbotten 2 |
-| G3 | 39 | 9% | 6 | Nvidja-fanboy 3, AMDÖ-fanboy 3, Gnällspiken 2, Skalpbotten 2 |
-| K2 | 33 | 3.6% | 7 | Pedanten 4, Skalpbotten 3, Intal-fanboy 3 |
-| K3 | 39 | 9% | 8 | Nvidja-fanboy 4, Pedanten 3, Intal-fanboy 2, Skalpbotten 1 |
-| O2 | 43 | 9% | 9 | Betestrollet 3, Pedanten 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
-| O3 | 39 | 9% | 10 | Betestrollet 2, Pedanten 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
+| S2 | 35 | 8% | 1–2 | Betestrollet 6, Intal-fanboy 4 |
+| M2 | 38 | 8% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
+| D2w | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Pedanten 2 |
+| D2e | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Pedanten 2 |
+| D3 | 39 | 12% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Pedanten 2, Betestrollet 1, Spambotten 1 |
+| G2w | 17 | 12% | 5 | Nvidja-fanboy 5, Skalpbotten 3, Gnällspiken 2 |
+| G2e | 18 | 12% | 5 | AMDÖ-fanboy 5, Gnällspiken 3, Skalpbotten 2 |
+| G3 | 39 | 12% | 6 | Nvidja-fanboy 3, AMDÖ-fanboy 3, Gnällspiken 2, Skalpbotten 2 |
+| K2 | 33 | 4.8% | 7 | Pedanten 4, Skalpbotten 3, Intal-fanboy 3 |
+| K3 | 39 | 12% | 8 | Nvidja-fanboy 4, Pedanten 3, Intal-fanboy 2, Skalpbotten 1 |
+| O2 | 43 | 12% | 9 | Betestrollet 3, Pedanten 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
+| O3 | 39 | 12% | 10 | Betestrollet 2, Pedanten 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
 
 Reward at Bra produkt on a first win, Likes/Points, from `E_*_LIKES` and `E_*_POINTS` times `AREA_MULT_*`, rounded half up. Other tiers multiply by `RESULT_MULT_*`, repeats decay (`REPEAT_DECAY`), and a win drops a consumable at `DROP_CHANCE` (15%).
 
@@ -429,8 +484,11 @@ Safe rooms hold no `Z`, and the first room of every area holds the `K`. Zone sha
 |---|---|---|---|---|---|
 | S1 | safe | 142 | 0 | 0.0% | K |
 | S2 | zone | 143 | 35 | 24.5% |  |
-| M1 | safe | 147 | 0 | 0.0% | K |
+| M1 | safe | 148 | 0 | 0.0% | K |
 | M2 | zone | 156 | 38 | 24.4% |  |
+| F1 | safe | 143 | 0 | 0.0% | K |
+| F2 | safe | 51 | 0 | 0.0% |  |
+| F3 | safe | 51 | 0 | 0.0% |  |
 | D1 | safe | 139 | 0 | 0.0% | K |
 | D2 | zone | 155 | 37 | 23.9% |  |
 | D3 | zone | 146 | 39 | 26.7% |  |
@@ -455,19 +513,23 @@ Gates follow `GDD-systems.md` section 9: Medlem for Stationära datorer, boss 1 
 
 ## 6. Playtime and encounter model
 
-A route model walks the typical first run: grace of `ENC_ROOM_GRACE_STEPS`, cooldown, pity, shortest paths that avoid `~`, pickups within 13 steps. Per area, S/M/D/G/K/Ö: walking 19/27/33/30/48/32 s, fights 0.7/0.9/1.6/1.5/2.1/1.7. The run takes 751 steps, 166 of them on zones (22%), so 6% gives about 10 rolls, but `ENC_COOLDOWN_STEPS` (12) eats some of them and the model ends at 8.5 fights. The grace costs only 0.2 fights, and with no cooldown the model gives 11.8. A chance of 7.5% gives 9.6 and 8% gives 9.9. K walks longest because the route skips the vent shortcut.
+A route model walks the typical first run: grace of `ENC_ROOM_GRACE_STEPS`, cooldown, pity, shortest paths that avoid `~`, pickups within 13 steps; Fyndtrådar costs one visit to F1. Per area, S/M/F/D/G/K/Ö: walking 27/26/3/33/30/48/32 s, fights 0.86/1.06/0/1.87/1.81/2.41/1.97. The run takes 793 steps, 166 of them on zones (21%), so 8% gives about 13 rolls, but `ENC_COOLDOWN_STEPS` (12) eats some of them and the model ends at 10.0 fights. The grace costs only 0.3 fights, and with no cooldown the model gives 14.9. A chance of 6% gives 8.5 and 10% gives 11.3. K walks longest because the route skips the vent shortcut.
 
 ## 7. Hand-offs
 
-- **P-04:** five stalls (Unet, Webhallon, Eljätten in M1; Inkomplett, NetOffNet in M2); 22 pickups, 5 collectibles and 17 consumables; a legit Toppklass GPU and an Undvik decoy sold in Marknad after boss 1; Grindvakten checks the true grade.
-- **P-05:** `Z` uses the floor tile and has no sprite. New tiles: wall, floor, door, stall, Kaffemaskin, news board, help post, boss link, hazard vent and pool for the overworld; steam jet, moving platform, heat shimmer, Undvik coin, floppy disk and spam wall for stages.
-- **P-08:** the Swedish thread titles in section 2 are proposals to polish; board headlines, help-post questions and link labels still need writing.
+- **P-04:** Marknad has four annonstavlor (M1 (4,1), (14,1); M2 (4,1), (15,1)) and a sell spot (M1 (9,1)); the legit Toppklass GPU annons and its Undvik decoy sit in Marknad after boss 1 and Grindvakten checks the true grade. Fyndtrådar has five deal posts in F1, one per retailer thread, in the order Unet (4,1), Webhallon (7,1), Eljätten (10,1), Inkomplett (13,1), NetOffNet (16,1), and the Webhallon and Unet reps in F2 and F3 (hint NPCs, no items). The 22 pickups are unchanged: no `I` tile moved, and F1 to F3 hold none.
+- **P-05:** `Z` uses the floor tile and has no sprite. New tiles: wall, floor, door, shop point (annonstavla, sell spot and deal post), Kaffemaskin, news board, help post, Dagens fynd board, boss link, hazard vent and pool for the overworld; steam jet, moving platform, heat shimmer, Undvik coin, floppy disk and spam wall for stages. The two rep NPCs reuse the Webhallon and Unet clerk sprites.
+- **P-08:** the Swedish thread titles in section 2 are proposals to polish, including the three Fyndtrådar titles and the Marknad pinned thread; board headlines, help-post questions, link labels and the rep hints still need writing, with annons in Marknad and inlägg in the threads.
 
 ASSUMED:
 - File `docs/GDD-levels.md`; one new constant, `OW_HAZARD_PCT` (10% of max HP per step onto a `~` tile, never below 1 HP).
 - Zone scales (0.6 to 1.5), enemy weights and the level-per-page rule are mine; K2 is 0.6 because its lanes are the detour.
-- Stammisen also stands in D1 and O1 as the hint NPC, since the Concept Pack has only eight NPCs. Stall order: Unet, Webhallon, Eljätten in M1; Inkomplett, NetOffNet in M2.
+- Stammisen also stands in D1 and O1 as the hint NPC, since the Concept Pack has only eight NPCs.
 - Pickups give items, not free Likes: 5 collectibles and 17 consumables in total, for P-04 to spread over its ids.
 - Boss fight lengths are design targets built from the pattern rows in `GDD-systems.md`; tune them in the build.
 - Section links from the index lock until their gate is met, and the thread-end links in D3, G3 and K3 lock until the boss is cleared. A stage returns you to its boss link tile.
+- Marknad and Fyndtrådar follow Core Block v0.6. Fyndtrådar is a small area of its own with three safe rooms, reached by a new east door (19,5) in S2, and its rep rooms hang off F1's south doors. This takes the overworld from 16 to 19 rooms in 7 areas; the Marknad rooms keep their size and both M2 pickups.
+- The two reps are the Webhallon and Unet clerks speaking from their store's own subsection, so the NPC count stays at 8. They give hints, never fight and have no gate.
+- The P-02 time for Marknad (1:53) is split 1:13 Marknad and 0:40 Fyndtrådar, keeping 19:20; wild fights stay in Marknad and the hub.
+- Refreshed to 8%: section 4 and section 6 still carried the old 6% chance after the plan raised `ENC_CHANCE_STEP`.
 - Words are counted as in P-01: tokens with a letter or digit, whole file.
