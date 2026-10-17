@@ -1,0 +1,100 @@
+key,sv,_context,_max_chars
+ui_title,SweClockers: The Game,Game title on the title screen. Working title (plan section 10); change here if a Swedish title is picked.,24
+ui_title_press,Tryck på valfri tangent,Title screen prompt. The first key press also unlocks browser audio.,36
+ui_menu_continue,Fortsätt,Title menu: load the autosave.,16
+ui_menu_new,Nytt spel,Title menu: new game.,16
+ui_menu_settings,Inställningar,Title and pause menu: settings.,16
+ui_menu_about,Om spelet,Title menu: About screen.,16
+ui_new_confirm,Nytt spel raderar din sparfil.\nVill du fortsätta?,Confirm shown when a save exists and New game is chosen.,72
+ui_yes,Ja,Confirm answer.,8
+ui_no,Nej,Confirm answer.,8
+ui_back,Tillbaka,Back entry in menus.,16
+ui_ok,OK,Dismiss button on notices.,8
+ui_save_toast,Sparat.,Autosave toast.,16
+ui_save_corrupt,Sparfilen gick inte att läsa.\nEtt nytt spel startar.,Shown when user://save.json fails to load.,72
+ui_loading,Laddar...,Loading screen.,16
+ui_pause_title,Pausad,Pause overlay title.,16
+ui_pause_resume,Fortsätt,Pause menu: resume.,16
+ui_pause_to_title,Till titelskärmen,Pause menu: back to the title screen.,24
+ui_pause_quit_confirm,Tillbaka till titelskärmen?\nDu fortsätter från senaste autospar.,Confirm for the entry above.,72
+ui_settings_title,Inställningar,Settings screen title.,24
+ui_settings_music,Musik,Settings: music volume.,16
+ui_settings_sfx,Ljudeffekter,Settings: sound effects volume.,16
+ui_settings_fullscreen,Helskärm,Settings: fullscreen toggle (web and Windows).,16
+ui_settings_on,På,Toggle value.,8
+ui_settings_off,Av,Toggle value.,8
+ui_settings_controls,Kontroller,Settings: opens the controls list.,16
+ui_controls_move,Pilar eller WASD: gå,Controls list: btn_up/down/left/right.,36
+ui_controls_a,Z eller mellanslag: välj,Controls list: btn_a.,36
+ui_controls_b,"X: avbryt, håll för att fly",Controls list: btn_b (hold in battle to flee).,36
+ui_controls_pause,"Esc, Enter eller P: paus","Controls list: btn_pause. Esc leaves browser fullscreen, hence the alternatives.",36
+ui_about_title,Om spelet,About screen title.,24
+ui_about_fan,Ett fanprojekt för SweClockers\ncommunity.,About: what this is.,72
+ui_about_contest,Ett bidrag till SweClockers\ntävling.,About: the contest entry.,72
+ui_about_parody,Alla företag och märken i spelet\när parodier.,About: disclaimer. No real person is meant.,72
+ui_about_credits,"Av Dennis, med hjälp av Claude.",About: credit line. [CHECK] with Dennis: name and AI credit are his call.,36
+ui_about_engine,Byggt i Godot.,About: engine credit.,36
+ui_about_code_label,Tävlingskod,About: label of the contest code slot (top 3 get a personal code).,24
+ui_about_code_none,(ingen kod ännu),About: shown while the code constant is empty.,24
+ui_hud_hp,HP,HUD label: health.,8
+ui_hud_likes,Upp-tummar,HUD label: the currency.,16
+ui_hud_points,Poäng,HUD label: score.,16
+ui_hud_rank,Rang: {rank},HUD label: current rank.,24
+ui_hud_invincible,Odödlig,HUD tag while the Konami invincibility is on.,12
+ui_likes_one,{n} upp-tumme,"Currency, singular. The currency is upp-tummar; the button is Gilla.",24
+ui_likes_other,{n} upp-tummar,"Currency, plural.",24
+ui_points,{points} poäng,Points. Same form in singular and plural.,24
+ui_rank_1,Nybörjare,"Rank 1, 0 Points.",14
+ui_rank_2,Medlem,"Rank 2, 100 Points.",14
+ui_rank_3,Veteran,"Rank 3, 300 Points.",14
+ui_rank_4,Hedersmedlem,"Rank 4, 800 Points.",14
+ui_rank_5,Entusiast,"Rank 5, 1,400 Points.",14
+ui_rank_6,Legend,"Rank 6, 2,200 Points.",14
+ui_rank_next,Nästa rang om {points} poäng,Stats screen: Points left to the next rank.,36
+ui_rank_up_title,Ny rang!,Rank-up banner title (with the jingle).,24
+ui_rank_up_body,Du är nu {rank}.\nHP fylldes på.,Rank-up banner body; a rank-up heals fully.,72
+ui_perk_2,Du kan pruta på Marknad.,Perk line for Medlem: haggling.,36
+ui_perk_3,Fler fyndannonser på Marknad.,Perk line for Veteran: +1 bargain annons per cycle.,36
+ui_perk_4,Du får {percent} % mer när du säljer.,Perk line for Hedersmedlem. {percent} is the sell bonus.,36
+ui_perk_5,Färre diskussioner längs vägen.,Perk line for Entusiast: encounter chance x0.8.,36
+ui_perk_6,Ett extra liv i banorna.,Perk line for Legend: +1 stage life.,36
+ui_stat_atk,Attack: {n},Stats screen.,24
+ui_stat_def,Försvar: {n},Stats screen.,24
+ui_stat_hp,Max HP: {n},Stats screen.,24
+ui_award_toppklass,Toppklass,Product Award grade 1 (orange star).,14
+ui_award_utmarkt,Utmärkt,Product Award grade 2 (blue double thumbs-up).,14
+ui_award_bra,Bra produkt,Product Award grade 3 (black thumbs-up).,14
+ui_award_missar,Missar målet,"Product Award grade 4 (target, arrow misses).",14
+ui_award_undvik,Undvik,Product Award grade 5 (red thumbs-down).,14
+ui_tone_prompt,Välj ton,"Dialogue choice header: Swec-gubben is silent, the tone is the choice.",24
+ui_tone_saklig,Saklig,Tone 1.,12
+ui_tone_syrlig,Syrlig,Tone 2.,12
+ui_tone_snall,Snäll,Tone 3.,12
+ui_player_name,Swec-gubben,Speaker tag for the player in text boxes.,16
+ui_inv_title,Väskan {count}/{n},Inventory title. {count} stacks used of {n} (INV_SLOTS).,24
+ui_inv_empty,Väskan är tom.,Inventory with no stacks.,36
+ui_inv_use,Använd,Inventory action.,12
+ui_inv_equip,Utrusta,Inventory action.,12
+ui_inv_unequip,Ta av,Inventory action.,12
+ui_inv_equipped,Utrustad,Tag on an equipped item.,12
+ui_inv_qty,Antal: {n},Item box: stack size.,24
+ui_inv_value,Värde: {price},Item box: fair value in Likes at the item's grade; the Like icon is drawn next to it.,24
+ui_inv_grade,Betyg: {grade},Item box: Award grade.,24
+ui_inv_gear_title,Utrustning,Equipment screen title.,24
+ui_inv_slot_empty,(tom),Equipment slot with no item.,12
+ui_inv_full,Väskan är full.,No free stack.,36
+ui_inv_cant_use,Det går inte att använda nu.,Item has no use here.,36
+ui_inv_hp_full,Du har redan full HP.,Healing item with nothing to heal.,36
+ui_pickup_item,Du tog {item}.,One-time overworld pickup.,36
+ui_pickup_collectible,Ett samlarobjekt!\n{item},Pickup of a collectible.,72
+ui_pickup_full,Väskan är full.\n{item} blev kvar.,Pickup refused because the 12 stacks are full; the pickup stays.,72
+ui_coffee_use,"Du dricker en kopp.\nHP fylld, status botad.","Kaffemaskin used: full heal and cure, free and unlimited.",72
+ui_hazard_vent,En ventil fräser till!\n-{hp} HP.,"Overworld vent tile (OW_HAZARD_PCT of max HP, never below 1).",72
+ui_hazard_pool,Du klev i en pöl kylvätska.\n-{hp} HP.,Overworld pool tile.,72
+ui_trade_poor,Du har för få upp-tummar.,Any purchase the player cannot afford.,36
+ui_trade_full,Väskan är full. Sälj något först.,Purchase refused because the 12 stacks are full.,36
+ui_trade_bought,Köpt: {item}.,Generic purchase confirmation.,36
+ui_trade_sold,Sålt: {item}.,Generic sale confirmation.,36
+ui_konami_first,"Konami-koden! Ingen kan stoppa dig.\n+{n} upp-tummar, full HP.","First activation per save: KONAMI_LIKES, full HP, invincibility on.",72
+ui_konami_on,"Odödlighet: på. Fusk, men snyggt.","Later activation, invincibility turned on.",36
+ui_konami_off,Odödlighet: av. Nu gäller det.,"Later activation, invincibility turned off.",36
