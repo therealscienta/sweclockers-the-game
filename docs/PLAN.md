@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.5 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.6 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.4: culture sheet v0.2 synced (Gilla, upp-tummar, Dagens fynd, six rank names), settled names from the approved Concept Pack added (bosses, silent mascot), and M1 marked done. The Core Block is unchanged (v0.4). Sections 3, 4.2, 9 and 10 changed.
+Changes since v0.5: enemies are hidden on the overworld and trigger as wild encounters in encounter zones (Pokémon-style: "A wild Intal-fanboy appears!"), then the turn-based debate. Affects sections 3.1, 5 (art list, S2, S4), 9 (P-02, P-03, P-05) and 10. The Core Block is unchanged (v0.4). Earlier in v0.5: culture sheet v0.2 synced, settled names added, M1 marked done.
 
 ## 0. Understanding
 
@@ -57,9 +57,11 @@ All earlier open questions are settled with these defaults (section 10). Overrid
 
 | Mode | When it runs | Controls | Build cost | Scope control |
 |---|---|---|---|---|
-| Overworld (top-down) | Exploration, NPC dialogue, shops, community actions | 4-direction move, interact | Medium | Zelda-style room screens, 16 rooms |
-| Debate battle (turn-based RPG) | Regular troll, bot and fanboy encounters met while exploring | Menu (Pokémon-style) | Low to medium | Data-driven: 8 enemy types, 4 player actions |
+| Overworld (top-down) | Exploration, NPC dialogue, shops, community actions. Enemies are never visible: walking in an encounter zone can trigger a wild encounter. | 4-direction move, interact | Medium | Zelda-style room screens, 16 rooms, zones marked in the room layouts |
+| Debate battle (turn-based RPG) | Wild encounters with regular trolls, bots and fanboys ("A wild Intal-fanboy appears!") | Menu (Pokémon-style) | Low to medium | Data-driven: 8 enemy types, 4 player actions |
 | Side-scroll run (action-platformer) | Boss stages. Forum trolls and bots appear on the way to the boss. | Run, jump, stomp | Medium to high | 4 boss stages (60 to 90 s each), layouts loaded from text files |
+
+Wild encounters work like in Pokémon: zone tiles roll a chance per step, with a short cooldown after a fight and no zones in safe rooms. Chance, cooldown and per-zone enemy tables are set in P-02 and P-03. Boss stages are entered at fixed doors, never by chance.
 
 Architecture rule: an `EncounterManager` loads the mode scene named in the encounter data, passes in the player state and gets back a result (win, lose, rewards). Because mode is data, any encounter can be switched to another mode without code changes. That is the fallback if the platformer slips: boss stages become multi-phase turn-based battles.
 
@@ -175,7 +177,7 @@ Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged 
 |---|---|---|
 | Mascot (player) | 1 character, 3 views | Redrawn from your reference. Overworld 16×16: 4 directions × (idle, 4-frame walk). Side view 16×16: run 4 frames, jump, fall, stomp, hurt. Battle portrait 32×32: idle 2 frames, attack, hurt. The original bitmap is never shipped. |
 | NPCs | 8 | 16×16, 2-frame idle. 5 parody retailer clerks, hub guide, 2 others. |
-| Trolls, bots and fanboys | 8 types | One 16×16 sprite each (4-frame walk, hurt). Trolls and bots are also used in boss stages, fanboys are not. Battle portrait 32×32 each (idle 2 frames, hurt). Fanboy camps are colour-coded: Intal blue, AMDÖ red, Nvidja green. |
+| Trolls, bots and fanboys | 8 types | Battle portrait 32×32 each (idle 2 frames, hurt). Fanboy camps are colour-coded: Intal blue, AMDÖ red, Nvidja green. Trolls and bots also get a 16×16 sprite (4-frame walk, hurt) for boss stages. No overworld sprites, since enemies are hidden there. |
 | Bosses | 4 | Side-scroll sprites with 2 to 3 attack frames: Stationära mini-boss 32×32, overheating GPU 32×32, burnt PSU 32×32, final troll boss 48×48. |
 | Tilesets | 6 overworld + 4 boss-stage | Overworld about 48 tiles each: Hub, Marknad, Stationära, Grafikkort, Kylning och överklockning, Övriga. Boss-stage sets reuse region palettes with about 24 tiles each. |
 | Battle backdrops | 4 | 320×180, limited colours with dither. |
@@ -220,9 +222,9 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 | ID | System | Depends on | Milestone | Done when |
 |---|---|---|---|---|
 | S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test | none | M0 | Empty scene runs in browser with Swedish test string. |
-| S2 | Overworld: player, camera, collision, room transitions, interact, visible enemy sprites that trigger encounters | S1 | M2 | Walk between two rooms and touch an enemy. |
+| S2 | Overworld: player, camera, collision, room transitions, interact, encounter zones (hidden tiles that can trigger a wild encounter) | S1 | M2 | Walk between two rooms and trigger a wild encounter in a zone. |
 | S3 | Dialogue and localization: dialogue box with typewriter, choices, CSV import | S1 | M2 | NPC speaks Swedish from `strings.csv`. |
-| S4 | `EncounterManager`: trigger, transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
+| S4 | `EncounterManager`: zone trigger (chance per step, cooldown), transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
 | S5 | Turn-based battle for regular trolls and bots: menu, 4 actions, enemy AI, status effects, Awards as outcome tiers, rewards | S3, S4 | M3 | One troll fought, won and lost. |
 | S6 | Likes, Points, rank, HUD, save and load | S1 | M3 | Counters change from events and survive reload. |
 | S7 | Side-scroll boss stages: movement, stomp, hazards, Like coins, checkpoints, trolls and bots as stage enemies, stage loader from text layouts, 4 bosses | S4 | M4 (boss 1), M5 (bosses 2 to 4) | Boss stage playable start to finish. |
@@ -391,7 +393,7 @@ INPUT: <<PASTE: docs/CONCEPT.md (approved Concept Pack v1)>>
 TASK: Write the GDD systems chapter:
 1. Core loop with timings per minute of play across the three modes.
 2. Likes (in-game Swedish: Gilla for the button, upp-tummar for the currency): how earned, spent, lost. Points and the 6-rank ladder Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend, with thresholds. Player health.
-3. Encounter flow: trigger, transition, mode, result, rewards, return, game over.
+3. Encounter flow: wild-encounter trigger in zones (chance per step, cooldown after a fight, safe rooms, no visible enemies), transition, mode, result, rewards, return, game over.
 4. Turn-based battle: turn order, 4 player actions (attack, defend or heal, special, item), damage formula, status effects, how Awards grades affect outcomes, enemy AI per troll, bot and fanboy type, an optional faction advantage triangle between the three fanboy camps (Pokemon-style type chart), rewards (regular encounters only).
 5. Side-scrolling boss stages (4): movement constants (speed, jump height, gravity), stomp, hazards, Like coins, checkpoints, lives, stage length 60 to 90 s, how trolls and bots behave as stage enemies, and one boss pattern each (Stationära mini-boss, overheating GPU with heat hazards, burnt PSU with fire, final troll boss).
 6. Community actions as 15 to 30 s overworld dialogue-choice interactions: news comment, Daily find (spot the real bargain), forum help. For each: trigger, choices, success and fail, reward formula.
@@ -412,9 +414,9 @@ ROLE: Level designer for top-down 8-bit adventures and side-scrolling platformer
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
 INPUT: <<PASTE: Concept Pack v1 (lore beats, archetypes, encounter matrix) and the systems chapter summary (movement constants, gating rules, community actions)>>
 TASK: Level breakdown.
-A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: visible enemy encounters (enemy, count; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, E enemy, I item, A community action, S shop, B boss, ~ hazard.
+A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: wild encounter zones (zone tiles, enemy table with weights, trigger chance; enemies are never visible; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, Z encounter zone (floor tile where wild encounters can trigger; no visible enemy), I item, A community action, S shop, B boss, ~ hazard.
 B. Side-scroll boss stages, 4: Stationära datorer (mini-boss, tutorial), Grafikkort (overheating GPU), Kylning och överklockning (burnt PSU), Övriga ämnen (final troll boss). Per stage: theme, new hazard, which trolls and bots appear, boss pattern, length 60 to 90 s, checkpoint count. Then one ASCII layout per stage, 11 rows high and up to 100 columns wide. Legend: # solid, = one-way platform, ^ spike, F fire, o Like coin, b troll or bot spawn, C checkpoint, P start, X exit, . air.
-C. Battle encounter table: area, enemy (trolls, bots, fanboy camps; each Must area has at least one camp, Grafikkort is the Nvidja vs AMDÖ GPU war, Stationära datorer the Intal vs AMDÖ CPU war), level, reward.
+C. Wild encounter table: area, zone, enemy (trolls, bots, fanboy camps; each Must area has at least one camp, Grafikkort is the Nvidja vs AMDÖ GPU war, Stationära datorer the Intal vs AMDÖ CPU war), weight, level, reward.
 Total playtime about 15 to 20 minutes.
 OUTPUT: Markdown, max 4,000 words including layouts. One table per area, layouts in code blocks.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end.
@@ -447,7 +449,7 @@ TASK: Produce the Art Bible:
 2. Tech spec: sprite sizes, frame counts, animation fps, outline rule, max 3 shading tones, naming `spr_<type>_<id>_<anim>.png`, atlas layout.
 3. Mascot redraw spec: 3 views (overworld 16x16, side-view 16x16, battle portrait 32x32) built from the traits bald head with side tufts, round glasses, wide smile, white shirt, dark tie. Describe each frame in words. The original bitmap is never used.
 4. Awards and Likes: pixel redesign of the 5 badges and the thumbs-up icon at 16x16, no text.
-5. Master asset list as CSV: id, type, size, frames, area, priority (P0 vertical slice / P1 / P2), description (max 15 words). Cover: mascot, 8 NPCs, 8 regular enemies (3 trolls, 2 bots, 3 fanboy camps; one 16x16 sprite and one 32x32 battle portrait each; only trolls and bots appear in boss stages), 4 bosses (32x32, final 48x48), 6 overworld tilesets, 4 boss-stage tilesets, 4 battle backdrops, 5 awards, Likes coin, 24 item icons, UI set, 11 FX.
+5. Master asset list as CSV: id, type, size, frames, area, priority (P0 vertical slice / P1 / P2), description (max 15 words). Cover: mascot, 8 NPCs, 8 regular enemies (3 trolls, 2 bots, 3 fanboy camps; one 32x32 battle portrait each; trolls and bots also get a 16x16 sprite for boss stages, fanboys do not; no enemy sprites on the overworld because enemies are hidden there), 4 bosses (32x32, final 48x48), 6 overworld tilesets, 4 boss-stage tilesets, 4 battle backdrops, 5 awards, Likes coin, 24 item icons, UI set, 11 FX.
 6. Font spec that supports å ä ö Å Ä Ö, 8x8 cell.
 7. UI layout in ASCII for HUD, dialogue box, battle screen, Marketplace screen, title.
 8. Five do and don't rules.
@@ -564,6 +566,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 |---|---|
 | Genre | Hybrid: top-down overworld, turn-based battles for regular trolls and bots, side-scrolling boss stages that also contain trolls and bots |
 | Bosses | 4: Stationära datorer mini-boss, overheating GPU, burnt PSU, final troll boss |
+| Encounters | Enemies are hidden on the overworld. Wild encounters trigger in encounter zones ("A wild Intal-fanboy appears!"), then the turn-based debate. Boss stages are entered at fixed doors. |
 | Community actions | Short overworld dialogue interactions |
 | World | Hub, Marknad and 4 forum regions Must; CPU/motherboard/memory and mods Could |
 | Brand assets | Redraw as own pixel art; SweClockers not asked |
