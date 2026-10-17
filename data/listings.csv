@@ -1,0 +1,41 @@
+id,title_sv,desc_sv,item_id,venue,price_multiplier_min,price_multiplier_max,seller_archetype,flag,hidden_award
+L01,Kopp kaffe,Lagersaldo: tre. Jag räknade själv.,con_kaffe,unet,1.0,1.0,clerk,legit,bra_produkt
+L02,"Hyfsad quadcore, ny",Ny i kartong. Fast pris.,chip_quadcore,unet,1.0,1.0,clerk,legit,bra_produkt
+L03,Nätagg Stabil 750,Ny. Lagersaldo: två. Kvitto ingår.,psu_stabil,unet,1.0,1.0,clerk,legit,bra_produkt
+L04,"Intal Kärna 9, lagerrensning",Sista exemplaren. Fast pris.,chip_intal,unet,0.65,0.75,clerk,bargain,bra_produkt
+L05,Ignoreringslista,Hallå! Alltid i lager!,con_ignorelista,webhallon,1.0,1.0,clerk,legit,bra_produkt
+L06,GrillForce Spis 60,"Hallå! Dagens deal, bara idag!",chip_nvidja,webhallon,0.95,1.1,clerk,legit,bra_produkt
+L07,Energidryck,Hallå! Ny deal varje timme!,con_energi,webhallon,1.0,1.1,clerk,legit,bra_produkt
+L08,Hyfsad quadcore GRATIS!!!,KLICKA HÄR FÖR GRATIS UPPGRADERING,chip_quadcore,webhallon,0.9,0.9,botacct,bot,none
+L09,LAN-pizza,Förlängd garanti? Klart du vill.,con_pizza,eljatten,1.0,1.0,clerk,legit,bra_produkt
+L10,Luftkylare Orkan,Kyler som ett kylskåp. Nästan.,cool_orkan,eljatten,1.0,1.0,clerk,legit,bra_produkt
+L11,Garantibevis,Gäller annonser. Inte egen dumhet.,key_garantibevis,eljatten,1.0,1.0,clerk,legit,bra_produkt
+L12,Kärnkraft 8,Garanti rekommenderas starkt.,chip_karnkraft,eljatten,1.0,1.15,clerk,legit,utmarkt
+L13,Strömkabel,Kablarna? Säljs separat. Alltid.,key_kabel,inkomplett,1.0,1.0,clerk,legit,bra_produkt
+L14,Guldkabeln Järv 3000,Objektivt testad. Skillnad: noll.,junk_guldkabel,inkomplett,1.0,1.15,clerk,legit,missar_malet
+L15,"Hyfsad quadcore, nedsatt",Utan kabel. Rejält nedsatt.,chip_quadcore,inkomplett,0.6,0.7,clerk,bargain,bra_produkt
+L16,Guldkabeln Järv 3000 REA,GULDKABEL GRATIS!!! KLICKA HÄR!!!,junk_guldkabel,inkomplett,0.9,0.9,botacct,bot,none
+L17,Omstartsknapp,Har du provat att starta om?,con_omstart,netoffnet,1.0,1.0,clerk,legit,bra_produkt
+L18,Spamfilter,Funkar efter omstart.,con_spamfilter,netoffnet,1.0,1.1,clerk,legit,bra_produkt
+L19,"AMDÖ Trådrivaren, kampanj",Kan returneras. Starta om först.,chip_amdo,netoffnet,0.65,0.75,clerk,bargain,bra_produkt
+L20,"Nätagg Stabil 750, 5 st",Besök min profil för fler fynd!!!,psu_stabil,netoffnet,0.9,0.9,botacct,bot,none
+M01,"Monsterkortet, trippelfläkt","Begagnat, kvitto finns. Rökfritt.",key_monsterkort,marknad,0.9,1.0,veteran,legit,toppklass
+M02,Överklockad dualcore,Stabil tills den inte är det.,chip_dualcore,marknad,0.9,1.05,veteran,legit,missar_malet
+M03,"Intal Kärna 9, begagnad",Köpt i våras. Kvitto och kartong.,chip_intal,marknad,0.9,1.0,veteran,legit,bra_produkt
+M04,"AMDÖ Trådrivaren, begagnad",Fungerar fint. Pris kan diskuteras.,chip_amdo,marknad,0.9,1.0,veteran,legit,bra_produkt
+M05,"GrillForce Spis 60, begagnad",Har aldrig kokat. Ärligt talat.,chip_nvidja,marknad,0.9,1.0,veteran,legit,bra_produkt
+M06,"Nätagg Stabil 750, begagnad",Ett år gammal. Kvitto finns.,psu_stabil,marknad,0.9,1.0,veteran,legit,bra_produkt
+M07,"Luftkylare Orkan, begagnad",Lite damm. Fläkten surrar fint.,cool_orkan,marknad,0.9,1.0,veteran,legit,bra_produkt
+M08,"LAN-pizza, oöppnad",Bäst före: igår. Smakar ändå.,con_pizza,marknad,0.9,1.15,veteran,legit,bra_produkt
+M09,"Kärnkraft 8, måste bort",Bytte till större. Kvitto finns.,chip_karnkraft,marknad,0.65,0.75,veteran,bargain,utmarkt
+M10,"Hyfsad quadcore, billig",Utrensning av lådan. Funkar.,chip_quadcore,marknad,0.6,0.7,veteran,bargain,bra_produkt
+M11,"Monsterkortet, trippelfläkt","NYTT!! Betala först, skickas sen.",key_monsterkort,marknad,0.35,0.5,fakefive,scam,undvik
+M12,Kärnkraft 8: 8 kärnor!!!,SNABBAST I VÄRLDEN! KÖP NU!!!,chip_karnkraft,marknad,0.4,0.5,lowstar,scam,undvik
+M13,"GrillForce Spis 60, NY!!","Endast förskott. Inga frågor, tack.",chip_nvidja,marknad,0.4,0.55,lowstar,scam,undvik
+M14,"Nätagg 750W, nästan ny",Aldrig använd. Förlorat kvittot.,psu_stabil,marknad,0.4,0.5,fakefive,scam,undvik
+M15,Intal Kärna 9: ENDAST IDAG,Skickas från lager utomlands.,chip_intal,marknad,0.35,0.5,lowstar,scam,undvik
+M16,"AMDÖ Trådrivaren, som ny",Obruten kartong. Betala först.,chip_amdo,marknad,0.4,0.55,fakefive,scam,undvik
+M17,"Luftkylare Orkan, ny",Kvittot försvann i flytten.,cool_orkan,marknad,0.4,0.55,fakefive,scam,undvik
+M18,"GrillForce Spis 60, sista!",Slutsålt överallt. Utom hos mig.,chip_nvidja,marknad,0.9,0.9,botacct,bot,none
+M19,"Intal Kärna 9, 2 kvar",Sista chansen!!! Se min profil.,chip_intal,marknad,0.9,0.9,botacct,bot,none
+M20,"Luftkylare Orkan, 3 st",Se länk i min profil! Gratis!,cool_orkan,marknad,0.9,0.9,botacct,bot,none
