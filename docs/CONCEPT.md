@@ -104,7 +104,7 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 |---|---|
 | Must | 16 rooms in 6 areas. Overworld, `EncounterManager`, turn-based battle (8 enemy types, 4 actions). 4 boss stages. Likes, Points, 6 ranks, save. 3 community actions. Marketplace with Award grades, 24 items, 40 listings. Konami cheat. 5 music tracks and core SFX. Swedish text pass. Web and Windows builds. About screen with code slot. Dev log and write-up |
 | Should | Faction triangle. 4 more tracks (9 total) and about 20 SFX. Juice (shake, particles). Haggling |
-| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Vitvaror thread |
+| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. VPS mirror. Vitvaror thread |
 | Won't | Voice acting, multiplayer, extra locales, shipping original SweClockers images, real staff or member names, a fifth boss |
 
 Cuts follow the plan's cut order; the mini-boss is the first Must cut.

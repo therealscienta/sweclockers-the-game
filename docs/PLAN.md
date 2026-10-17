@@ -2,7 +2,7 @@
 
 Version 0.10 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.9: the Windows build is promoted from an optional zip to a co-primary target next to the web build, from M3 onward. It is one Godot project with two export presets, and the web build stays the front door for voters. No scope is cut for either platform. The Core Block stays at v0.5, because its "web export" rule is still the binding one. Earlier: v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.9: the Windows build is promoted from an optional zip to a co-primary target next to the web build, from M3 onward, and a VPS mirror of the web build is recorded as a Could. It is one Godot project with two export presets, and the web build stays the front door for voters. No scope is cut for either platform. The Core Block stays at v0.5, because its "web export" rule is still the binding one. Earlier: v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -47,7 +47,7 @@ All earlier open questions are settled with these defaults (section 10). Overrid
 | Genre | Hybrid (your decision): top-down overworld, turn-based battles for regular trolls, bots and fanboys, side-scrolling boss stages | Locked. |
 | Display | 320×180 viewport in all three modes, 16×16 tiles, overworld rooms of 20×11 tiles, boss stages up to 100 tiles wide, 16-colour global palette | Integer scaling to 720p and 1080p. One resolution keeps three modes consistent. |
 | Scope | 6 areas (see section 3.3), about 15 to 20 minutes first playthrough | Realistic for about 12 h/week only if modes stay data-driven (section 3.1). |
-| Platform | Two co-primary builds from one Godot project: web (itch.io play page, the front door for voters) and Windows (zip on the same page, the full PC version). Both use the Compatibility renderer, so they look the same. The web export is the binding constraint: nothing is designed that it cannot run. | A browser link has no install step for voters or the jury. The Windows build gives a native window, fullscreen and saves on disk, at the cost of one more test pass per milestone. |
+| Platform | Two co-primary builds from one Godot project: web (itch.io play page, the front door for voters) and Windows (zip on the same page, the full PC version). Both use the Compatibility renderer, so they look the same. The web export is the binding constraint: nothing is designed that it cannot run. A self-hosted VPS mirror of the web build under its own domain is a Could (static files, itch.io stays the front door). | A browser link has no install step for voters or the jury. The Windows build gives a native window, fullscreen and saves on disk, at the cost of one more test pass per milestone. |
 | Localization | One locale (`sv`), English keys, no Swedish in code | Clean pipeline, easy proofreading. |
 | Version control | Git from day 0, private GitHub repo | Evidence trail. |
 
@@ -594,7 +594,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Parody retailers | Unet, Webhallon, Eljätten, Inkomplett, NetOffNet |
 | Konami cheat | +99 Likes, full health, invincibility toggle, joke message, save flag |
 | Engine | Godot 4.x, GDScript |
-| Platform | Web and Windows builds are co-primary, from one project. Web is the front door for voters and the binding constraint. |
+| Platform | Web and Windows builds are co-primary, from one project. Web is the front door for voters and the binding constraint. A VPS mirror is a Could. |
 | Hours per week | 12 |
 | Art workflow | Code-generated sprites plus a free pixel editor |
 | Claude interface | Chat for design and content, Claude Code in the repo for code |
