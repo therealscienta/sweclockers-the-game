@@ -12,12 +12,12 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 
 ## 2. Lore
 
-**Sajten** is the forum itself as a pixel-realm: the forum index, Marknad and four more sections. Rooms are threads or pages. Likes once kept it warm. Now trolls bait every thread, bots flood Marknad with scams and chip fanboys turn each section into a trench war, so Likes drain away. Swec-gubben, a veteran member, sets out to restore Sajten one good reply at a time.
+**Sajten** is the forum itself as a pixel-realm: the forum index, four sections and Marknad, the second-hand market. Rooms are threads or pages. Likes once kept it warm. Now trolls bait every thread, bots flood Marknad with scams and chip fanboys turn each section into a trench war, so Likes drain away. Swec-gubben, a veteran member, sets out to restore Sajten one good reply at a time.
 
 **Tone:** dry, affectionate, forum-literate. We laugh with the community, never at real people. Gags are text only and every brand is a parody.
 
 1. **Startsidan:** The forum index is buried in bait. Stammisen assigns a first thread to calm, and the first Like revives the news board.
-2. **Marknad:** The Daily finds section is half scam. Five clerks sell what the road needs, and an Undvik listing teaches the Awards.
+2. **Marknad:** The second-hand section is half scam. Member sellers list what the road needs, and an Undvik listing teaches the Awards.
 3. **Stationära datorer:** Intal and AMDÖ fanboys brawl over a dead PC until Beigetornet, the oldest machine, finishes its self-test and rampages.
 4. **Grafikkort:** Behind the gate, Nvidja and AMDÖ camps fight over frame rates while the GrillForce Ugn 9000 runs so hot the thread sweats.
 5. **Kylning och överklockning:** The fans are off. Överklockaren pushes volts for science, and the Glödvolt 850 vents a smell nobody can name.
@@ -28,7 +28,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 1. **Explore:** walk Sajten, a pixel map of the forum itself. Enemies are hidden: encounter zones can trigger "A wild Intal-fanboy appears!"
 2. **Contribute:** dialogue-choice actions (news comment, Daily find, forum help) pay Likes and Points.
 3. **Argue:** every wild encounter starts a turn-based debate.
-4. **Spend:** buy gear at five Marknad stalls. Award grades show quality, and Undvik is a trap.
+4. **Spend:** buy gear from Marknad members. Award grades show quality, and Undvik is a trap.
 5. **Run:** each forum region ends in a side-scrolling boss stage that unlocks the next.
 
 - **Likes vs Points:** Likes are spendable and losable (shops, theft, defeat). Points only rise and set rank.
@@ -42,11 +42,11 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 |---|---|---|---|---|---|---|---|
 | player_swec | Swec-gubben | Swec-gubben | player | deadpan, decent | picks a tone in every dialogue | bald, round glasses, dark tie, wide smile | Låt oss hålla oss till ämnet. (Saklig option) |
 | npc_stammisen | The Regular | Stammisen | hub guide | weary, wise | hints, never answers | grey beard, faded forum tee, cold coffee | Läs tråden innan du svarar. |
-| npc_unet | Unet Clerk | Unet-expediten | shop | precise | counts stock aloud | apron, clipboard, tower of parcels | Lagersaldo: tre. Jag räknade själv. |
-| npc_webhallon | Webhallon Clerk | Webhallon-säljaren | shop | loud, upbeat | shouts an hourly flash deal | cap, megaphone, flashing price tags | Hallå! Dagens deal, bara idag! |
-| npc_eljatten | Eljätten Clerk | Eljätten-säljaren | shop | smooth | upsells warranties | oversized vest, huge smile, brochure | Förlängd garanti? Klart du vill. |
-| npc_inkomplett | Inkomplett Clerk | Inkomplett-kassören | shop | cheerful, vague | sells the part, withholds the cable | cash register, loose cable in pocket | Kablarna? Säljs separat. Alltid. |
-| npc_netoffnet | NetOffNet Clerk | NetOffNet-expediten | shop | tired, flat | fixes everything by restarting it | headset, tangled cable, tired eyes | Har du provat att starta om? |
+| npc_unet | Unet Clerk | Unet-expediten | deals | precise | counts stock aloud | apron, clipboard, tower of parcels | Lagersaldo: tre. Jag räknade själv. |
+| npc_webhallon | Webhallon Clerk | Webhallon-säljaren | deals | loud, upbeat | shouts an hourly flash deal | cap, megaphone, flashing price tags | Hallå! Dagens deal, bara idag! |
+| npc_eljatten | Eljätten Clerk | Eljätten-säljaren | deals | smooth | upsells warranties | oversized vest, huge smile, brochure | Förlängd garanti? Klart du vill. |
+| npc_inkomplett | Inkomplett Clerk | Inkomplett-kassören | deals | cheerful, vague | sells the part, withholds the cable | cash register, loose cable in pocket | Kablarna? Säljs separat. Alltid. |
+| npc_netoffnet | NetOffNet Clerk | NetOffNet-expediten | deals | tired, flat | fixes everything by restarting it | headset, tangled cable, tired eyes | Har du provat att starta om? |
 | npc_gatekeeper | Gatekeeper | Grindvakten | gate | stern | blocks until you own a Crysis-class card | helmet, tiny gate, huge monitor | Kan den köra Crysis? Nej? Vänd om. |
 | npc_overclocker | The Overclocker | Överklockaren | quest giver | manic, cheerful | sells volt gear that backfires | frosted goggles, thermos, singed eyebrows | Mer volt! Vad kan gå fel? |
 | troll_bait | Bait Troll | Betestrollet | troll | smug | springs from threads, ambushes | small green troll, fishing rod, speech-bubble lure | Bevisa att jag har fel då! |
@@ -121,6 +121,6 @@ ASSUMED:
 - Mascot: silent, three tone choices.
 - "Sajten", the 8 NPCs and "Stortrollet" are original names.
 - Boss brands, picked by Dennis 2026-10-17: GrillForce Ugn 9000 (GPU), Glödvolt 850 (PSU).
-- Swedish terms, decided by Dennis 2026-10-17: "Gilla" for the button, "upp-tummar" for the currency, "Dagens fynd" for the Daily finds board.
+- Swedish terms, decided by Dennis 2026-10-17: "Gilla" for the button, "upp-tummar" for the currency, "Dagens fynd" for the Daily finds threads.
 - Startsidan holds two easy encounters so every Must area has a camp.
 - Clerk gags are generic retail clichés on parody names, not claims about the real retailers.
