@@ -1,4 +1,4 @@
-key,sv,context,max_chars
+key,sv,_context,_max_chars
 npc_marknad_rules_1,Välkommen till Marknad. Här lägger\nmedlemmar ut begagnad hårdvara.,"M1 pinned post, shown as a tutorial popup on first entry, box 1 of 5.",72
 npc_marknad_rules_2,Regel 1: priset ska passa betyget.\nToppklass för en spottstyver är\ninte Toppklass.,"M1 pinned post, box 2 of 5. Teaches: price far below the shown grade is a scam tell.",108
 npc_marknad_rules_3,Regel 2: titta på säljaren. Några få\naffärer och fem stjärnor luktar\nkonstigt.,"M1 pinned post, box 3 of 5. Teaches the seller tell: 5 stars with 2 sales or fewer.",108
