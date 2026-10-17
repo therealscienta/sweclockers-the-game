@@ -6,10 +6,11 @@ Usage:
     python tools/check_strings.py FILE [FILE...]  check only these files
     python tools/check_strings.py --assemble      check, then write locale/strings.csv
 
-Each section file has the columns key,sv,context,max_chars. In `sv` a line break
-is the two characters \\n, never a real newline. `max_chars` counts visible
-characters (line breaks excluded). Placeholders like {rank} are counted at their
-worst-case width (PLACEHOLDER_WIDTH below).
+Each section file has the columns key,sv,_context,_max_chars (Godot imports every
+other column of a translation CSV as a locale, so the dev columns start with an
+underscore). In `sv` a line break is the two characters \\n, never a real newline.
+`_max_chars` counts visible characters (line breaks excluded). Placeholders like
+{rank} are counted at their worst-case width (PLACEHOLDER_WIDTH below).
 
 Prints one line per file: "CHECK: <row count>, <rows over max_chars: none or list>".
 Exits 1 on any error.
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SECTION_DIR = ROOT / "locale" / "sections"
 ASSEMBLED = ROOT / "locale" / "strings.csv"
 
-HEADER = ["key", "sv", "context", "max_chars"]
+HEADER = ["key", "sv", "_context", "_max_chars"]
 LINE_MAX = 36
 LINES_MAX = 3
 ROWS_MAX = 120

@@ -1,4 +1,4 @@
-key,sv,context,max_chars
+key,sv,_context,_max_chars
 thread_area_startsidan,Startsidan,"Area name: the hub, the forum index. Also the section link label.",36
 thread_area_marknad,Marknad,"Area name: the second-hand marketplace, its own site section off the hub.",36
 thread_area_fyndtradar,Fyndtrådar,Area name: forum subsection with the Dagens fynd threads and the store subsections.,36
