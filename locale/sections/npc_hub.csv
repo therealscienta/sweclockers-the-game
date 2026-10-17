@@ -1,4 +1,4 @@
-key,sv,context,max_chars
+key,sv,_context,_max_chars
 npc_hub_stammisen_name,Stammisen,"Name tag of Stammisen, the hub guide. He also speaks in D1 and O1 (lines live in those area sections). Weary, wise, dry; hints, never answers.",16
 npc_hub_stammisen_intro_1,Ett nytt ansikte. Eller ett gammalt\nmed ny avatar. Jag minns inte.,"Stammisen, S1, first talk, box 1 of 5.",72
 npc_hub_stammisen_intro_2,Sajten har sett bättre dagar. Bete i\nvarje tråd och bottar i varje hörn.,"Stammisen, S1, first talk, box 2 of 5. Sets the premise: trolls (bait) and bots.",72
