@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.6 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.7 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.5: enemies are hidden on the overworld and trigger as wild encounters in encounter zones (Pokémon-style: "A wild Intal-fanboy appears!"), then the turn-based debate. Affects sections 3.1, 5 (art list, S2, S4), 9 (P-02, P-03, P-05) and 10. The Core Block is unchanged (v0.4). Culture sheet v0.2 in section 9 now matches `docs/CULTURE.md` on main, including the two April Fools running jokes. Earlier in v0.5: culture sheet v0.2 synced, settled names added, M1 marked done.
+Changes since v0.6: the P-02 systems chapter is drafted (`docs/GDD-systems.md`, `data/constants.csv`) and its defaults flow into P-03, P-04 and section 10 (zone share, level ranges, gates, jump limits, price base, rest points, gear slots). Godot install added as an open item. The Core Block is unchanged (v0.4). Earlier: v0.6 added hidden wild encounters and the April Fools jokes in the culture block, v0.5 synced culture sheet v0.2.
 
 ## 0. Understanding
 
@@ -61,7 +61,7 @@ All earlier open questions are settled with these defaults (section 10). Overrid
 | Debate battle (turn-based RPG) | Wild encounters with regular trolls, bots and fanboys ("A wild Intal-fanboy appears!") | Menu (Pokémon-style) | Low to medium | Data-driven: 8 enemy types, 4 player actions |
 | Side-scroll run (action-platformer) | Boss stages. Forum trolls and bots appear on the way to the boss. | Run, jump, stomp | Medium to high | 4 boss stages (60 to 90 s each), layouts loaded from text files |
 
-Wild encounters work like in Pokémon: zone tiles roll a chance per step, with a short cooldown after a fight and no zones in safe rooms. Chance, cooldown and per-zone enemy tables are set in P-02 and P-03. Boss stages are entered at fixed doors, never by chance.
+Wild encounters work like in Pokémon: zone tiles roll a chance per step (6%), with a 12-step cooldown after a fight and no zones in safe rooms (`docs/GDD-systems.md`). P-03 places the zones and sets the enemy tables. Boss stages are entered at fixed doors, never by chance.
 
 Architecture rule: an `EncounterManager` loads the mode scene named in the encounter data, passes in the player state and gets back a result (win, lose, rewards). Because mode is data, any encounter can be switched to another mode without code changes. That is the fallback if the platformer slips: boss stages become multi-phase turn-based battles.
 
@@ -162,11 +162,13 @@ Exit gate: you approve the Concept Pack (M1). The Core Block moves to the next v
 
 | Deliverable | Contents | Module | Size cap |
 |---|---|---|---|
-| Systems chapter | Core loop, Likes and Points, rank ladder, turn-based battle rules (with the optional fanboy faction triangle), boss-stage rules, encounter flow, community actions, Konami cheat, difficulty curve, tunable constants | P-02 | 3,000 words + `constants.csv` |
+| Systems chapter | Core loop, Likes and Points, rank ladder, turn-based battle rules (with the optional fanboy faction triangle), boss-stage rules, encounter flow, community actions, Konami cheat, difficulty curve, tunable constants | P-02 (drafted) | 3,000 words in `docs/GDD-systems.md` + `data/constants.csv` |
 | Marketplace system | Listing data model, fair value vs price, Awards as quality grades, parody retailer stalls, bargain, scam and bot listings, haggling, buy and sell, refresh rules | P-02 | In systems chapter |
 | Level breakdown | 16 overworld rooms (ASCII, 20×11), 4 boss stages (ASCII, up to 100×11), battle encounter tables, objectives, gating, NPC and item placement | P-03 | 4,000 words |
 | Items | 24 items plus 40 Marketplace listing templates, graded by Awards | P-04 | `items.csv`, `listings.csv` |
 | Technical design | Scene tree, autoloads, `EncounterManager` contract, data formats | P-09 (S1) | 1 page in `docs/GDD.md` |
+
+`docs/GDD.md` is assembled at M2 from `docs/GDD-systems.md` and the P-03, P-04 and P-09 outputs.
 
 Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged change request.
 
@@ -272,7 +274,9 @@ Repo: private GitHub repo `therealscienta/sweclockers-the-game`, cloned at `C:\U
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Core Block plus coding conventions. Claude Code reads it automatically, so you never paste the Core Block again for code work. |
-| `docs/GDD.md` | Approved design. |
+| `docs/GDD-systems.md` | Systems chapter from P-02 (rules, economy, gates, difficulty curve). |
+| `data/constants.csv` | Every tunable number (name, value, unit, notes). The code reads it. |
+| `docs/GDD.md` | Approved design, assembled at M2 from the chapter files. |
 | `docs/CULTURE.md` | Culture sheet (section 9). |
 | `docs/LOG.md` | One entry per session: date, module, what I tried, what went wrong, fix, lesson. Feeds the contest write-up. |
 | `docs/TOKENS.md` | Token ledger. |
@@ -387,7 +391,7 @@ RULES: One response, complete. No questions, no preamble, no recap, no apologies
 ACCEPTANCE: All 21 characters present; each area has at least one lore beat; every boss has a signature mechanic; Swedish lines read like a native wrote them.
 ```
 
-### P-02 Systems Designer (Phase 2: mechanics and Marketplace rules)
+### P-02 Systems Designer (Phase 2: mechanics and Marketplace rules; drafted in `docs/GDD-systems.md`)
 
 ```
 ROLE: Senior systems and economy designer for 2D action-adventure and RPG games.
@@ -415,15 +419,16 @@ ACCEPTANCE: A programmer can implement every system from this text without askin
 ```
 ROLE: Level designer for top-down 8-bit adventures and side-scrolling platformers.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Concept Pack v1 (lore beats, archetypes, encounter matrix) and the systems chapter summary (movement constants, gating rules, community actions)>>
+INPUT: <<PASTE: Concept Pack v1 (lore beats, archetypes, encounter matrix) and `docs/GDD-systems.md` (movement constants, enemy levels, gates, community actions)>>
 TASK: Level breakdown.
-A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: wild encounter zones (zone tiles, enemy table with weights, trigger chance; enemies are never visible; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, Z encounter zone (floor tile where wild encounters can trigger; no visible enemy), I item, A community action, S shop, B boss, ~ hazard.
+A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: wild encounter zones (zone tiles, enemy table with weights, trigger chance; enemies are never visible; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, Z encounter zone (floor tile where wild encounters can trigger; no visible enemy), I item, A community action, S shop, B boss, K Kaffemaskin (free rest point), ~ hazard.
 B. Side-scroll boss stages, 4: Stationära datorer (mini-boss, tutorial), Grafikkort (overheating GPU), Kylning och överklockning (burnt PSU), Övriga ämnen (final troll boss). Per stage: theme, new hazard, which trolls and bots appear, boss pattern, length 60 to 90 s, checkpoint count. Then one ASCII layout per stage, 11 rows high and up to 100 columns wide. Legend: # solid, = one-way platform, ^ spike, F fire, o Like coin, b troll or bot spawn, C checkpoint, P start, X exit, . air.
 C. Wild encounter table: area, zone, enemy (trolls, bots, fanboy camps; each Must area has at least one camp, Grafikkort is the Nvidja vs AMDÖ GPU war, Stationära datorer the Intal vs AMDÖ CPU war), weight, level, reward.
+D. Rules from the systems chapter: flag each room `safe` (no zone tiles) or not; in non-safe rooms about 25% of floor tiles are Z (`ENC_ZONE_SHARE`); every area's first room has a Kaffemaskin; use each area's enemy level range and the gates in section 9 of `docs/GDD-systems.md` (Stationära datorer needs Medlem; Grafikkort needs boss 1 and a Toppklass GPU at Grindvakten; Kylning och överklockning needs boss 2 and Hedersmedlem; Övriga ämnen needs boss 3); in boss stages keep gaps at most 3 tiles and ledges at most 3 tiles high (`ST_MAX_GAP_TILES`, `ST_MAX_STEP_TILES`).
 Total playtime about 15 to 20 minutes.
 OUTPUT: Markdown, max 4,000 words including layouts. One table per area, layouts in code blocks.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end.
-ACCEPTANCE: All 16 rooms have a 20x11 layout; all 4 stages have layouts of 11 rows; every door and exit connects to a defined room or stage; each area introduces exactly one new idea.
+ACCEPTANCE: All 16 rooms have a 20x11 layout; all 4 stages have layouts of 11 rows; every door and exit connects to a defined room or stage; each area introduces exactly one new idea; zone share is about 25% in non-safe rooms; every stage gap and ledge is within the jump limits.
 ```
 
 ### P-04 Item and Marketplace Content Designer (Phase 2: items)
@@ -431,14 +436,14 @@ ACCEPTANCE: All 16 rooms have a 20x11 layout; all 4 stages have layouts of 11 ro
 ```
 ROLE: Content designer for RPG-style item and shop systems.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Culture sheet v0.2; systems chapter with constants.csv and Marketplace rules; Concept Pack archetypes>>
+INPUT: <<PASTE: Culture sheet v0.2; `docs/GDD-systems.md` with `data/constants.csv` (Marketplace rules); Concept Pack archetypes>>
 TASK: Output two CSV files.
 1. `items.csv`: 24 items (6 consumables, 8 gear and upgrades with a PC-hardware theme, 4 key items, 6 collectibles or junk). Columns: id, name_en, name_sv, type, effect, fair_value_likes, award (toppklass/utmarkt/bra_produkt/missar_malet/undvik), rarity, source, icon_description (max 8 words). Swedish names max 20 characters. Use parody names, never real trademarks.
 2. `listings.csv`: 40 Marketplace listing templates. Columns: id, title_sv, desc_sv (one line, max 36 characters), item_id, stall (unet/webhallon/eljatten/inkomplett/netoffnet), price_multiplier_min, price_multiplier_max, seller_archetype, flag (legit/bargain/scam/bot), hidden_award. Plus a pool of 20 fictional seller names.
-Swedish must be native-level, dry and tech-literate. Numbers must follow the constants table.
+Swedish must be native-level, dry and tech-literate. Numbers must follow the constants table. `fair_value_likes` is the grade-neutral base price (the price at Bra produkt); the `award` column sets the true grade and its multiplier (Toppklass x2, Utmärkt x1.5, Bra produkt x1, Missar målet x0.5, Undvik x0.2). For example, a key-item GPU with fair_value_likes 55 costs 110 at Toppklass. Include a legit Toppklass GPU for the Grafikkort gate and an Undvik decoy GPU in Marknad. Gear has three slots (Chip, Cooler, PSU); the Chip slot can carry a fanboy camp for the faction triangle.
 OUTPUT: Two CSV code blocks and the seller name list. No prose.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end.
-ACCEPTANCE: Every listing's item_id exists in items.csv; at least 10 scam or bot listings with clear tells a player can learn to spot (for example a hidden Undvik award); all 5 stalls have at least 6 listings.
+ACCEPTANCE: Every listing's item_id exists in items.csv; at least 10 scam or bot listings with clear tells a player can learn to spot (for example a hidden Undvik award); all 5 stalls have at least 6 listings; the Toppklass GPU and the Undvik decoy exist and differ only in hidden award.
 ```
 
 ### P-05 Art Director (Phase 3: art bible and asset list)
@@ -570,6 +575,9 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Genre | Hybrid: top-down overworld, turn-based battles for regular trolls and bots, side-scrolling boss stages that also contain trolls and bots |
 | Bosses | 4: Stationära datorer mini-boss, overheating GPU, burnt PSU, final troll boss |
 | Encounters | Enemies are hidden on the overworld. Wild encounters trigger in encounter zones ("A wild Intal-fanboy appears!"), then the turn-based debate. Boss stages are entered at fixed doors. |
+| Rest points | Free Kaffemaskin in each area's first room: full heal, cures statuses |
+| Gear | Three slots (Chip, Cooler, PSU). The Chip slot carries a fanboy camp for the faction triangle. |
+| Gates | Stationära datorer: Medlem. Grafikkort: boss 1 cleared plus a true Toppklass GPU at Grindvakten (the Undvik decoy in Marknad fails). Kylning och överklockning: boss 2 cleared plus Hedersmedlem. Övriga ämnen: boss 3 cleared. |
 | Community actions | Short overworld dialogue interactions |
 | World | Hub, Marknad and 4 forum regions Must; CPU/motherboard/memory and mods Could |
 | Brand assets | Redraw as own pixel art; SweClockers not asked |
@@ -592,7 +600,8 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 
 | Item | When |
 |---|---|
+| Install Godot 4.x on your PC and run the web export smoke test (not installed yet) | By M0, Sun 18 Oct |
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 
-Next step: P-02 (systems chapter and Marketplace rules), then P-03, P-04, P-05 and P-08 with culture sheet v0.2.
+Next step: review the P-02 draft, then P-03, P-04, P-05 and P-08 with culture sheet v0.2 and `docs/GDD-systems.md`.
