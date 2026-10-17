@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.9 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.10 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.8: the P-03 level breakdown is drafted (`docs/GDD-levels.md`) and its hand-offs flow into P-04, P-05 and P-08; the wild-encounter chance is raised from 6% to 8% per zone step so the typical route gives about 10 fights (the route model gave 8.5 at 6%); exits and hazards get their level terms. The Core Block stays at v0.5. Earlier: v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.9: the Windows build is promoted from an optional zip to a co-primary target next to the web build, from M3 onward. It is one Godot project with two export presets, and the web build stays the front door for voters. No scope is cut for either platform. The Core Block stays at v0.5, because its "web export" rule is still the binding one. Earlier: v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -20,7 +20,7 @@ Sources: `projekt.sweclockers.com/asus/utmaningen` and `/asus/villkor`, read 202
 
 | # | Finding | Impact | Action |
 |---|---|---|---|
-| 1 | The winner is picked by public community vote (1 to 13 Dec). The jury only removes obvious errors. | The first minute of play, the write-up, and a trailer decide the vote. | Browser-playable build, strong hook, trailer, polished write-up. |
+| 1 | The winner is picked by public community vote (1 to 13 Dec). The jury only removes obvious errors. | The first minute of play, the write-up, and a trailer decide the vote. | Browser-playable build as the front door, a Windows build next to it, strong hook, trailer, polished write-up. |
 | 2 | The entry must be made with AI and must show "what went wrong along the way". | Process is part of the product. | Keep a dev log from day 1 (`docs/LOG.md`). |
 | 3 | Report tokens: local vs cloud. Estimates are allowed with a "≈" and a method note. Top 3 must show evidence. | Tokens are reported, not scored. The page states no scoring criterion for them. | Token ledger plus weekly usage screenshots (section 8). |
 | 4 | AI work must be done from 16 Oct. Earlier material is allowed if disclosed. | Clean start. | List anything that pre-dates 16 Oct in the write-up. |
@@ -47,7 +47,7 @@ All earlier open questions are settled with these defaults (section 10). Overrid
 | Genre | Hybrid (your decision): top-down overworld, turn-based battles for regular trolls, bots and fanboys, side-scrolling boss stages | Locked. |
 | Display | 320×180 viewport in all three modes, 16×16 tiles, overworld rooms of 20×11 tiles, boss stages up to 100 tiles wide, 16-colour global palette | Integer scaling to 720p and 1080p. One resolution keeps three modes consistent. |
 | Scope | 6 areas (see section 3.3), about 15 to 20 minutes first playthrough | Realistic for about 12 h/week only if modes stay data-driven (section 3.1). |
-| Platform | Web build (itch.io) as primary, optional Windows zip | Voters play in the browser. |
+| Platform | Two co-primary builds from one Godot project: web (itch.io play page, the front door for voters) and Windows (zip on the same page, the full PC version). Both use the Compatibility renderer, so they look the same. The web export is the binding constraint: nothing is designed that it cannot run. | A browser link has no install step for voters or the jury. The Windows build gives a native window, fullscreen and saves on disk, at the cost of one more test pass per milestone. |
 | Localization | One locale (`sv`), English keys, no Swedish in code | Clean pipeline, easy proofreading. |
 | Version control | Git from day 0, private GitHub repo | Evidence trail. |
 
@@ -123,13 +123,13 @@ The whole overworld is the forum itself (Sajten). The hub is the forum index, ea
 
 | ID | Date | Milestone | Exit criteria |
 |---|---|---|---|
-| M0 | Sun 18 Oct | Kickoff locked | Questions settled (section 10). Private repo cloned (done). Godot project created in the repo and starter docs moved into it. Web export smoke test passes in a browser. Font shows å ä ö. Mascot redraw test (one 16×16 sprite). Ledger and dev log started. |
+| M0 | Sun 18 Oct | Kickoff locked | Questions settled (section 10). Private repo cloned (done). Godot project created in the repo and starter docs moved into it. Web export smoke test passes in a browser, and the Windows export runs once. Font shows å ä ö. Mascot redraw test (one 16×16 sprite). Ledger and dev log started. |
 | M1 | Fri 23 Oct | Concept Lock (P1 done) | Done 17 Oct: Concept Pack v1 approved (`docs/CONCEPT.md`): lore, core loop, archetypes, encounter matrix, MoSCoW scope. |
 | M2 | Fri 30 Oct | GDD v1 + Art Bible (P2 done) | Levels, items, Marketplace, battle and stage rules and numbers done. Palette and sprite spec locked. Walking skeleton runs (move, collide, dialogue box, Swedish string). |
-| M3 | Fri 6 Nov | Vertical Slice | Hub + Stationära datorer playable. `EncounterManager` works. One troll fought turn-based start to finish. Likes and Points HUD with save. News comment action. Konami cheat. Web build #1 online. |
+| M3 | Fri 6 Nov | Vertical Slice | Hub + Stationära datorer playable. `EncounterManager` works. One troll fought turn-based start to finish. Likes and Points HUD with save. News comment action. Konami cheat. Web build #1 online and a Windows zip next to it. |
 | M4 | Fri 13 Nov | Boss stage mode + Marknad (critical week) | Side-scroll mode with boss 1 playable (trolls and bots as stage enemies). Marknad with Daily finds and shop. Three music tracks. If the stage mode is late, boss stages become multi-phase battles (section 3.1). |
 | M5 | Fri 20 Nov | Content Complete / Feature Freeze | All 6 Must areas, 4 boss stages, all strings, all sprites (placeholders ≤10%). Title to ending is playable. |
-| M6 | Wed 25 Nov | Release Candidate | Zero blockers. Swedish proofread. Balance pass. At least 3 external playtests done. Web and Windows builds. |
+| M6 | Wed 25 Nov | Release Candidate | Zero blockers. Swedish proofread. Balance pass. At least 3 external playtests done. Web and Windows builds, both in the playtests. |
 | M7 | Fri 27 Nov | Submission | Write-up, 1 to 10 images, optional trailer, token figures and tool list entered. Email confirmation code used. |
 | | Sat 28 to Mon 30 Nov | Buffer | Bugfix and entry edits only. |
 | | 1 to 13 Dec | Voting | Entry locked from 1 Dec. |
@@ -224,7 +224,7 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 
 | ID | System | Depends on | Milestone | Done when |
 |---|---|---|---|---|
-| S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test | none | M0 | Empty scene runs in browser with Swedish test string. |
+| S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test and one Windows export | none | M0 | Empty scene runs in the browser and as a Windows exe with the Swedish test string. |
 | S2 | Overworld: player, camera, collision, room transitions, interact, encounter zones (hidden tiles that can trigger a wild encounter) | S1 | M2 | Walk between two rooms and trigger a wild encounter in a zone. |
 | S3 | Dialogue and localization: dialogue box with typewriter, choices, CSV import | S1 | M2 | NPC speaks Swedish from `strings.csv`. |
 | S4 | `EncounterManager`: zone trigger (chance per step, cooldown), transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
@@ -236,9 +236,9 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 | S10 | Audio manager: music crossfade, SFX pool | S1 | M4 | Music switches cleanly between modes. |
 | S11 | Title, settings, About screen with contest code slot | S1 | M5 | Code constant visible in About. |
 | S12 | Konami cheat and debug shortcuts | S2 | M3 | Sequence triggers in overworld, battle and stage. |
-| S13 | Build and release: web export, itch.io upload, version stamp | S1 | M3 onward | Every milestone has a playable URL. |
+| S13 | Build and release: web and Windows export presets, itch.io upload (play page plus Windows zip), version stamp | S1 | M3 onward | Every milestone has a playable URL and a Windows zip. |
 
-Polish list (M6): juice (screen shake, particles on +Like), difficulty tuning, Swedish proofread, controller option if time allows, 3 external playtests, performance check in the browser.
+Polish list (M6): juice (screen shake, particles on +Like), difficulty tuning, Swedish proofread, controller option if time allows, 3 external playtests, performance and audio-latency check in the browser and on Windows.
 
 ## 6. Risks and cut list
 
@@ -251,7 +251,8 @@ Polish list (M6): juice (screen shake, particles on +Like), difficulty tuning, S
 | Real brand jokes | Parody names only. Never state invented facts about real companies. |
 | Swedish text quality | You proofread each batch. Style guide in P-08. |
 | Usage limits hit mid-project | Ledger, percentage budget, one-shot modules (section 8). |
-| Godot web export surprises | Test every milestone build in a browser, not just the editor. |
+| Godot web export surprises | Test every milestone build in a browser, not just the editor. Known traps are handled in P-09 (audio start, Esc and fullscreen, saves). |
+| Windows exe flagged by SmartScreen or antivirus (unsigned) | The web build stays the front door. The itch.io page carries a short Swedish how-to for the warning (P-08 writes it). If the Windows export misbehaves, ship web only, since no design depends on it. |
 | Illness or time loss | Internal deadline Fri 27 Nov, buffer 28 to 30 Nov. |
 | Weekly hours (12 assumed) | Under 8 h/week, drop to 2 boss stages and 3 regions. |
 
@@ -524,7 +525,8 @@ TASK: Implement the system in Godot 4.x GDScript.
 - Typed GDScript, signals for decoupling, data loaded from CSV or JSON (constants.csv, items.csv, listings.csv), no hardcoded Swedish (use tr("key")).
 - Modes are scenes loaded by EncounterManager, which passes in player state and receives a result dictionary. No mode may reference another mode directly.
 - Pixel-perfect rendering: integer scaling, no texture filtering.
-- Must run in the web export: no threads, no native extensions.
+- Must run in both the web export and the Windows export from one project: no threads, no native extensions, Compatibility renderer, saves through `user://` only.
+- Web traps: audio starts only after the first key press (the title screen takes it), and Esc leaves browser fullscreen (pause also on Enter and P).
 - Give each file a header comment `# res://path`. Provide the exact scene tree and node settings as a numbered checklist, plus a small test scene script.
 OUTPUT: File list, then each file in full, then a 5-line "How to verify" checklist. Max 600 lines of code.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end.
@@ -552,7 +554,7 @@ ACCEPTANCE: Every blocker has a repro and an owner; no balance change without a 
 ```
 ROLE: Technical writer for a public contest entry.
 CORE v0.5: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld that is the forum itself (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. World: Sajten, the SweClockers forum itself. The hub Startsidan is the forum index with the news board. Every other area is a forum section: Marknad, Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Rooms are threads or pages of their section, exits are links or page turns, and each area's first room is its safe pinned thread (klistrad tråd). Player-facing Swedish uses forum words (tråd, sida, inlägg), never "rum". Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: docs/LOG.md; docs/TOKENS.md; docs/ASSETS.md; hardware list; list of available screenshots; web build URL>>
+INPUT: <<PASTE: docs/LOG.md; docs/TOKENS.md; docs/ASSETS.md; hardware list; list of available screenshots; web build URL and Windows zip link>>
 TASK: Draft the contest entry in Swedish (switch to English if Dennis chose that):
 1. Title and one-sentence hook.
 2. What was built (max 150 words).
@@ -592,6 +594,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Parody retailers | Unet, Webhallon, Eljätten, Inkomplett, NetOffNet |
 | Konami cheat | +99 Likes, full health, invincibility toggle, joke message, save flag |
 | Engine | Godot 4.x, GDScript |
+| Platform | Web and Windows builds are co-primary, from one project. Web is the front door for voters and the binding constraint. |
 | Hours per week | 12 |
 | Art workflow | Code-generated sprites plus a free pixel editor |
 | Claude interface | Chat for design and content, Claude Code in the repo for code |
@@ -607,7 +610,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 
 | Item | When |
 |---|---|
-| Install Godot 4.x on your PC and run the web export smoke test (not installed yet) | By M0, Sun 18 Oct |
+| Install Godot 4.x on your PC and run the web export smoke test and one Windows export (not installed yet) | By M0, Sun 18 Oct |
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 
