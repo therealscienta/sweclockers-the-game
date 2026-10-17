@@ -167,7 +167,7 @@ PRICE_GEAR_MAX,140,likes,
 PRICE_KEY_GPU,55,likes,"Base value of the Crysis GPU key item, so 110 at Toppklass"
 PRICE_JUNK_MIN,5,likes,Collectibles and junk
 PRICE_JUNK_MAX,30,likes,
-REST_HEAL_PCT,1.0,ratio,"Kaffemaskin in the first room of each area: full HP, cures statuses, free, unlimited"
+REST_HEAL_PCT,1.0,ratio,"Kaffemaskin in each area's pinned thread (first room): full HP, cures statuses, free, unlimited"
 GATE_RANK_STATIONARA,1,rank index,Door to Stationära datorer needs Medlem
 GATE_RANK_KYLNING,3,rank index,Door to Kylning och överklockning needs Hedersmedlem (and boss 2 cleared)
 GATE_CRYSIS_GRADE,toppklass,grade,Grindvakten opens for a GPU item whose true grade is Toppklass
