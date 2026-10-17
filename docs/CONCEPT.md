@@ -12,12 +12,12 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 
 ## 2. Lore
 
-**Sajten** is a pixel-realm built from forum threads: a front-page plaza, a retail bazaar and four districts named after forum sections. Likes once kept it warm. Now trolls bait every thread, bots flood the bazaar with scams and chip fanboys turn each district into a trench war, so Likes drain away. Swec-gubben, a veteran member, sets out to restore Sajten one good reply at a time.
+**Sajten** is the forum itself as a pixel-realm: the forum index, Marknad and four more sections. Rooms are threads or pages. Likes once kept it warm. Now trolls bait every thread, bots flood Marknad with scams and chip fanboys turn each section into a trench war, so Likes drain away. Swec-gubben, a veteran member, sets out to restore Sajten one good reply at a time.
 
 **Tone:** dry, affectionate, forum-literate. We laugh with the community, never at real people. Gags are text only and every brand is a parody.
 
-1. **Startsidan:** The front page is buried in bait. Stammisen assigns a first thread to calm, and the first Like revives the news board.
-2. **Marknad:** The Daily finds bazaar is half scam. Five clerks sell what the road needs, and an Undvik listing teaches the Awards.
+1. **Startsidan:** The forum index is buried in bait. Stammisen assigns a first thread to calm, and the first Like revives the news board.
+2. **Marknad:** The Daily finds section is half scam. Five clerks sell what the road needs, and an Undvik listing teaches the Awards.
 3. **Stationära datorer:** Intal and AMDÖ fanboys brawl over a dead PC until Beigetornet, the oldest machine, finishes its self-test and rampages.
 4. **Grafikkort:** Behind the gate, Nvidja and AMDÖ camps fight over frame rates while the GrillForce Ugn 9000 runs so hot the thread sweats.
 5. **Kylning och överklockning:** The fans are off. Överklockaren pushes volts for science, and the Glödvolt 850 vents a smell nobody can name.
@@ -58,7 +58,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 | fan_amdo | AMDÖ Fanboy | AMDÖ-fanboy | red camp | thrifty | haggles, hoards coupons | red cap and scarf, tiny red flag | Fler kärnor, lägre pris. Bevisat. |
 | fan_nvidja | Nvidja Fanboy | Nvidja-fanboy | green camp | smug | flaunts premium gear | green cap and scarf, tiny green flag | Dyrt? Det kallas premium. |
 | boss_beige | Beige Tower | Beigetornet | boss 1 | stubborn | lumbers and rams | giant beige tower case, angry floppy-drive eyes | Piip! Självtest misslyckat: du. |
-| boss_gpu | GrillForce Ugn 9000 | GrillForce Ugn 9000 | boss 2 | in denial | glows redder as it fights | triple-fan graphics card, red glow, steam | Jag är inte varm. Det är rummet. |
+| boss_gpu | GrillForce Ugn 9000 | GrillForce Ugn 9000 | boss 2 | in denial | glows redder as it fights | triple-fan graphics card, red glow, steam | Jag är inte varm. Det är tråden. |
 | boss_psu | Glödvolt 850 | Glödvolt 850 | boss 3 | oily, calm | vents smoke, sparks | boxy power supply, swollen capacitors, cable tentacles | Ingen rök. Det är bara doft. |
 | boss_troll | The Big Troll | Stortrollet | boss 4 | polite, vile | feigns innocence | huge troll on gaming-chair throne, cracked crown | Jag är bara här för diskussionen. |
 
@@ -95,7 +95,7 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 - **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it.
 - **Overheating GPU:** boss 2, with fan-whirr SFX and steam. No real product named.
 - **Burnt PSU:** boss 3 puffs "doft" clouds. Smell only, no real fire claimed.
-- **Vitvaror:** Eljätten's back room treats appliances as hardware: overclock the oven, benchmark the fridge. Theme only (2007 April Fools).
+- **Vitvaror:** Eljätten links to the old thread where appliances are hardware: overclock the oven, benchmark the fridge. Theme only (2007 April Fools).
 - **Konami code:** ↑↑↓↓←→←→BA works in all three modes (+99 Likes, full HP, invincibility toggle, joke message). Stammisen drops a hint.
 
 ## 7. Scope (MoSCoW)
@@ -104,7 +104,7 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 |---|---|
 | Must | 16 rooms in 6 areas. Overworld, `EncounterManager`, turn-based battle (8 enemy types, 4 actions). 4 boss stages. Likes, Points, 6 ranks, save. 3 community actions. Marketplace with Award grades, 24 items, 40 listings. Konami cheat. 5 music tracks and core SFX. Swedish text pass. Web build. About screen with code slot. Dev log and write-up |
 | Should | Faction triangle. 4 more tracks (9 total) and about 20 SFX. Juice (shake, particles). Haggling |
-| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build. Vitvaror back room |
+| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build. Vitvaror thread |
 | Won't | Voice acting, multiplayer, extra locales, shipping original SweClockers images, real staff or member names, a fifth boss |
 
 Cuts follow the plan's cut order; the mini-boss is the first Must cut.

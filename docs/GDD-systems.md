@@ -1,10 +1,10 @@
 # GDD systems chapter (P-02)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.6. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job.
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.8. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job.
 
 ## 1. Core loop and timing
 
-Loop: Explore, Contribute, Argue, Spend, Run. One area takes about 3 minutes.
+Loop: Explore, Contribute, Argue, Spend, Run. One area, a forum section, takes about 3 minutes.
 
 | Step | Mode | Time |
 |---|---|---|
@@ -50,7 +50,7 @@ Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entu
 
 Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and `ATK_PER_RANK` (1); DEF = `DEF_BASE` (2) + floor(rank / `DEF_RANK_STEP` (2)). Gear adds on top. A rank-up heals fully.
 
-**Health** is one HP bar in all three modes. Full heals: rank-up, the Kaffemaskin (a free rest point, unlimited, in each area's first room; also cures statuses), the stage door and stage checkpoints. Otherwise only Defend and items heal. At 0 HP in a battle you lose Likes as above and wake at the last Kaffemaskin with full HP. There is no hard game over.
+**Health** is one HP bar in all three modes. Full heals: rank-up, the Kaffemaskin (a free rest point, unlimited, in each area's pinned thread; also cures statuses), the stage door and stage checkpoints. Otherwise only Defend and items heal. At 0 HP in a battle you lose Likes as above and wake at the last Kaffemaskin with full HP. There is no hard game over.
 
 ## 3. Encounter flow
 
@@ -220,10 +220,10 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | Konami | Likes once per save |
 
 ASSUMED:
-- Output files are `docs/GDD-systems.md` and `data/constants.csv`; `docs/GDD.md` is assembled at M2 from the P-02, P-03, P-04 and P-09 chapters.
+- Files: `docs/GDD-systems.md` and `data/constants.csv`; `docs/GDD.md` is assembled at M2 from the P-02, P-03, P-04 and P-09 chapters.
 - Battle and stage share one HP pool; stage hits are a share of max HP.
-- Gear has three slots (Chip, Cooler, PSU); consumables heal `HEAL_SMALL` (15) or `HEAL_BIG` (30). Both are guidance for P-04.
-- The Kaffemaskin is a free rest point in each area's first room.
+- Gear has three slots (Chip, Cooler, PSU); consumables heal `HEAL_SMALL` (15) or `HEAL_BIG` (30). Both guide P-04.
+- The Kaffemaskin is a free rest point in each area's pinned thread (its first room).
 - Rank perks, thresholds and the Legend gap are mine, tuned to the Section 1 route.
 - The faction triangle works through the Chip slot.
 - Words are counted as in P-01: tokens with a letter or digit, whole file.
