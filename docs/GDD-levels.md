@@ -1,6 +1,6 @@
 # GDD level breakdown (P-03)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/GDD-systems.md`, `data/constants.csv`, Core Block v0.5 (PR #7). Numbers are copies of `data/constants.csv`; this chapter adds one row, `OW_HAZARD_PCT`. Working names are English, and Swedish text is P-08's job.
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/GDD-systems.md`, `data/constants.csv`, Core Block v0.5. Numbers are copies of `data/constants.csv`; this chapter adds one row, `OW_HAZARD_PCT`. Working names are English, and Swedish text is P-08's job.
 
 ## 1. Frame and legend
 
@@ -14,16 +14,16 @@ Sajten is the forum itself (Core Block v0.5). Startsidan is the forum index with
 
 ## 2. Overworld (A)
 
-The areas sum to 19:20 on the P-02 route. Typical route: 8.5 wild fights and about 3 min of walking (P-02 expects about 10 and 3 min); see section 6. A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids).
+The areas sum to 19:20 on the P-02 route. Typical route: 8.5 wild fights and about 3 min of walking (P-02 expects about 10 and 3 min); see section 6. A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids). Page names are working English and the thread titles are Swedish proposals.
 
 ### S. Startsidan (forum index)
 
 **Purpose** Start hub. Stammisen points at the news board, and the reply lane hides the first wild debate. **Chain** Stammisen, news comment (S1), help post (S2), section link to Marknad. **Gating** none. **Time** 2:06 on the P-02 route. **Teaching beat** Zones. A lane of `Z` tiles hides debates, and nothing on screen shows it.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| S1 | Front page, pinned welcome thread | safe | P start (3,9) · K (2,1) · N Stammisen (9,4) · A news board (15,1) · I collectible (18,8) | (19,5)→S2 |
-| S2 | Forum index, section list | 35 Z, 24.5%, ×1.0 | A help post (12,8) · I consumable (18,2) | (2,0)→M1, (6,0)→D1, (10,0)→G1, (14,0)→K1, (18,0)→O1, (0,5)→S1 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| S1 | Front page, pinned welcome thread | Klistrad: Välkommen till Sajten | safe | P start (3,9) · K (2,1) · N Stammisen (9,4) · A news board (15,1) · I collectible (18,8) | (19,5)→S2 |
+| S2 | Forum index, section list | Forumöversikt | 35 Z, 24.5%, ×1.0 | A help post (12,8) · I consumable (18,2) | (2,0)→M1, (6,0)→D1, (10,0)→G1, (14,0)→K1, (18,0)→O1, (0,5)→S1 |
 
 `S1` Front page, pinned welcome thread · safe
 ```
@@ -59,10 +59,10 @@ D..................#
 
 **Purpose** The Dagens fynd board and five stalls. Teaches reading Award grades. **Chain** Gilla the bargain on the Dagens fynd board (M1), shop at three stalls (M1) and two (M2). After boss 1, return for the Toppklass GPU. **Gating** none. **Time** 1:53 on the P-02 route. **Teaching beat** Grades. Price and Award tell the truth, and cycle 1 holds one Undvik scam.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| M1 | Pinned: Dagens fynd | safe | K (1,1) · S Unet (4,1), Webhallon (9,1), Eljätten (14,1) · A Dagens fynd board (18,1) | (19,5)→M2, (10,10)→S2 |
-| M2 | Thread: for sale, odds and ends | 38 Z, 24.4%, ×1.0 | S Inkomplett (4,1), NetOffNet (15,1) · I consumable (2,8), (17,8) | (0,5)→M1 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| M1 | Pinned: Dagens fynd | Klistrad: Dagens fynd | safe | K (1,1) · S Unet (4,1), Webhallon (9,1), Eljätten (14,1) · A Dagens fynd board (18,1) | (19,5)→M2, (10,10)→S2 |
+| M2 | Thread: for sale, odds and ends | Säljes: diverse prylar | 38 Z, 24.4%, ×1.0 | S Inkomplett (4,1), NetOffNet (15,1) · I consumable (2,8), (17,8) | (0,5)→M1 |
 
 `M1` Pinned: Dagens fynd · safe
 ```
@@ -98,11 +98,11 @@ D..................#
 
 **Purpose** CPU war. Intal holds the west half of page 1, AMDÖ the east. Beigetornet waits at the boss link. **Chain** Stammisen's hint, news comment (D1), help post (D2), boss link (D3), Stage 1. **Gating** Medlem at the section link (6,0) in S2 (`GATE_RANK_STATIONARA`). **Time** 3:11 on the P-02 route. **Teaching beat** The platformer. Stage 1 teaches run, jump, spike and stomp, then returns you to D3.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| D1 | Pinned: Stationära datorer | safe | K (2,1) · N Stammisen (10,3) · A news board (17,1) · I collectible (17,9) | (19,5)→D2, (10,10)→S2 |
-| D2 | Thread "Intal or AMDÖ?", p1 | 37 Z (w 18 · e 19), 23.9%, ×1.5 | A help post (10,5) · I consumable (18,9) | (0,5)→D1, (19,5)→D3 |
-| D3 | Same thread, p2 | 39 Z, 26.7%, ×1.5 | B boss link to B1 (16,0) · I consumable (18,8), (1,9) | (0,5)→D2, (19,5)→G1 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| D1 | Pinned: Stationära datorer | Klistrad: Läs innan du bygger | safe | K (2,1) · N Stammisen (10,3) · A news board (17,1) · I collectible (17,9) | (19,5)→D2, (10,10)→S2 |
+| D2 | Thread "Intal or AMDÖ?", p1 | Intal eller AMDÖ? (sida 1) | 37 Z (w 18 · e 19), 23.9%, ×1.5 | A help post (10,5) · I consumable (18,9) | (0,5)→D1, (19,5)→D3 |
+| D3 | Same thread, p2 | Intal eller AMDÖ? (sida 2) | 39 Z, 26.7%, ×1.5 | B boss link to B1 (16,0) · I consumable (18,8), (1,9) | (0,5)→D2, (19,5)→G1 |
 
 `D1` Pinned: Stationära datorer · safe
 ```
@@ -153,11 +153,11 @@ D.......ZZZZZZZZZZ.D
 
 **Purpose** GPU war. Nvidja holds the west half of page 1, AMDÖ the east. The Crysis gate splits the pinned thread. **Chain** Grindvakten refuses. Buy the legit Toppklass GPU in Marknad (the Undvik decoy fails), pass the gate, help post (G2), boss link (G3), Stage 2. **Gating** Boss 1 cleared opens both section links. Grindvakten (11,5) needs a Toppklass GPU (`GATE_CRYSIS_GRADE`). **Time** 4:23 on the P-02 route. **Teaching beat** Keys. An item of the right grade opens a gate.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| G1 | Pinned: Grafikkort | safe | K (2,1) · N Grindvakten (11,5) · A news board (7,1) · I collectible (17,8) | (0,5)→D3, (19,5)→G2, (4,10)→S2 |
-| G2 | Thread "Nvidja or AMDÖ?", p1 | 35 Z (w 17 · e 18), 22.9%, ×1.5 | A help post (9,5) · I consumable (18,1), (1,9) | (0,5)→G1, (19,5)→G3 |
-| G3 | Same thread, p2 | 39 Z, 26.7%, ×1.5 | B boss link to B2 (10,0) · I consumable (1,1), (18,9) | (0,5)→G2, (19,5)→K1 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| G1 | Pinned: Grafikkort | Klistrad: Grafikkort, läs först | safe | K (2,1) · N Grindvakten (11,5) · A news board (7,1) · I collectible (17,8) | (0,5)→D3, (19,5)→G2, (4,10)→S2 |
+| G2 | Thread "Nvidja or AMDÖ?", p1 | Nvidja eller AMDÖ? (sida 1) | 35 Z (w 17 · e 18), 22.9%, ×1.5 | A help post (9,5) · I consumable (18,1), (1,9) | (0,5)→G1, (19,5)→G3 |
+| G3 | Same thread, p2 | Nvidja eller AMDÖ? (sida 2) | 39 Z, 26.7%, ×1.5 | B boss link to B2 (10,0) · I consumable (1,1), (18,9) | (0,5)→G2, (19,5)→K1 |
 
 `G1` Pinned: Grafikkort · safe
 ```
@@ -208,11 +208,11 @@ D.......ZZZZZZZZZZ.D
 
 **Purpose** Cooling and volts. Överklockaren sells volt gear that backfires. **Chain** News comment (K1), help post (K2) past three baffles, boss link (K3), Stage 3. **Gating** Boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). **Time** 3:51 on the P-02 route. **Teaching beat** Hazard tiles. Each K2 baffle has a one-tile vent `~`: the short way costs `OW_HAZARD_PCT` of max HP, the lanes cost encounters.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| K1 | Pinned: Kylning och överklockning | safe | K (2,1) · N Överklockaren (9,3) · A news board (17,1) · I collectible (1,9) | (0,5)→G3, (19,5)→K2, (10,10)→S2 |
-| K2 | Thread "More volts?", p1 | 33 Z, 23.6%, ×0.6 | A help post (8,9) · I consumable (18,2), (1,9) · 3 vents `~` | (0,5)→K1, (19,5)→K3 |
-| K3 | Same thread, p2 | 39 Z, 26.7%, ×1.5 | B boss link to B3 (16,0) · I consumable (18,9) · 8 pool tiles `~` | (0,5)→K2, (19,5)→O1 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| K1 | Pinned: Kylning och överklockning | Klistrad: Kylning och säkra volt | safe | K (2,1) · N Överklockaren (9,3) · A news board (17,1) · I collectible (1,9) | (0,5)→G3, (19,5)→K2, (10,10)→S2 |
+| K2 | Thread "More volts?", p1 | Mer volt? (sida 1) | 33 Z, 23.6%, ×0.6 | A help post (8,9) · I consumable (18,2), (1,9) · 3 vents `~` | (0,5)→K1, (19,5)→K3 |
+| K3 | Same thread, p2 | Mer volt? (sida 2) | 39 Z, 26.7%, ×1.5 | B boss link to B3 (16,0) · I consumable (18,9) · 8 pool tiles `~` | (0,5)→K2, (19,5)→O1 |
 
 `K1` Pinned: Kylning och överklockning · safe
 ```
@@ -263,11 +263,11 @@ D.......ZZZZZZZZZZ.D
 
 **Purpose** The off-topic lair. Stortrollet feeds on bait. **Chain** Stammisen's hint, news comment (O1), help post (O2), boss link (O3), Stage 4. **Gating** Boss 3 cleared. **Time** 3:56 on the P-02 route. **Teaching beat** Bait. Pickups sit beside derail links that loop you between O1 and O2. The way on is the E page turn.
 
-| Room | Page | Zones | Placed | Exits |
-|---|---|---|---|---|
-| O1 | Pinned: Övriga ämnen | safe | K (2,1) · N Stammisen (7,4) · A news board (17,1) · I collectible (18,9) | (10,0)→O2, (0,5)→K3, (19,5)→O2, (4,10)→S2, (10,10)→O2 |
-| O2 | Thread "random", p1 | 43 Z, 26.7%, ×1.5 | A help post (14,2) · I consumable (10,1), (10,9) beside the derail links | (10,0)→O1, (0,5)→O1, (19,5)→O3, (10,10)→O1 |
-| O3 | Same thread, p2 | 39 Z, 26.7%, ×1.5 | B boss link to B4 (16,0) · I consumable (18,8), (1,9) | (0,5)→O2 |
+| Room | Page | Thread title (sv) | Zones | Placed | Exits |
+|---|---|---|---|---|---|
+| O1 | Pinned: Övriga ämnen | Klistrad: Vi håller oss till ämnet | safe | K (2,1) · N Stammisen (7,4) · A news board (17,1) · I collectible (18,9) | (10,0)→O2, (0,5)→K3, (19,5)→O2, (4,10)→S2, (10,10)→O2 |
+| O2 | Thread "random", p1 | Helt random (sida 1) | 43 Z, 26.7%, ×1.5 | A help post (14,2) · I consumable (10,1), (10,9) beside the derail links | (10,0)→O1, (0,5)→O1, (19,5)→O3, (10,10)→O1 |
+| O3 | Same thread, p2 | Helt random (sida 2) | 39 Z, 26.7%, ×1.5 | B boss link to B4 (16,0) · I consumable (18,8), (1,9) | (0,5)→O2 |
 
 `O1` Pinned: Övriga ämnen · safe
 ```
@@ -461,7 +461,7 @@ A route model walks the typical first run: grace of `ENC_ROOM_GRACE_STEPS`, cool
 
 - **P-04:** five stalls (Unet, Webhallon, Eljätten in M1; Inkomplett, NetOffNet in M2); 22 pickups, 5 collectibles and 17 consumables; a legit Toppklass GPU and an Undvik decoy sold in Marknad after boss 1; Grindvakten checks the true grade.
 - **P-05:** `Z` uses the floor tile and has no sprite. New tiles: wall, floor, door, stall, Kaffemaskin, news board, help post, boss link, hazard vent and pool for the overworld; steam jet, moving platform, heat shimmer, Undvik coin, floppy disk and spam wall for stages.
-- **P-08:** the page names in section 2 are working English; thread titles, board headlines and link labels need Swedish forum wording.
+- **P-08:** the Swedish thread titles in section 2 are proposals to polish; board headlines, help-post questions and link labels still need writing.
 
 ASSUMED:
 - File `docs/GDD-levels.md`; one new constant, `OW_HAZARD_PCT` (10% of max HP per step onto a `~` tile, never below 1 HP).
