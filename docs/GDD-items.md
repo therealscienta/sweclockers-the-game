@@ -80,7 +80,7 @@ A script read the final files and passed: 24 items in a 6/8/4/6 split, 40 listin
 ## 6. Hand-offs
 
 - **Plan owner:** the inventory has 12 stacks. Key items, receipts and equipped gear should sit outside them, or a player holding 6 consumables, 5 collectibles and a spare chip is already full.
-- **P-03:** `GDD-levels.md` still has five stalls and a Dagens fynd board in M1 and M2. They become Marknad annons boards, Fyndtrådar threads and two rep subsections; selling also needs a spot in Marknad. The two M2 pickups (Spamfilter, Omstartsknapp) stay on their `I` tiles; if M2 changes, `pickups.csv` follows.
+- **P-03:** applied. `GDD-levels.md` has four Marknad annonstavlor and a sell spot (M1, M2), and the Dagens fynd board and five deal posts in Fyndtrådar (F1); the `marknad` venue maps to the M1 and M2 boards and each retailer venue to its F1 deal post. The two M2 pickups (Spamfilter, Omstartsknapp) stay on their `I` tiles.
 - **P-10:** the PSU is one item (HP 12). The P-02 difficulty table assumed 15 to 17 HP of gear at Kylning and Övriga ämnen, so those fights run 3 to 5 HP lighter. Retune on the build, or raise the PSU base to 14.
 - **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six consumables. Rarity is informational; weights are left to P-09.
 - **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and listing keys; annons in Marknad, inlägg in the threads.
