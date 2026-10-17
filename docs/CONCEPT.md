@@ -29,7 +29,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 2. **Contribute:** dialogue-choice actions (news comment, Daily find, forum help) pay Likes and Points.
 3. **Argue:** touching a troll, bot or fanboy starts a turn-based debate.
 4. **Spend:** buy gear at five Marknad stalls. Award grades show quality, and Undvik is a trap.
-5. **Run:** each forum region ends in a side-scrolling boss stage that opens the next region.
+5. **Run:** each forum region ends in a side-scrolling boss stage that unlocks the next.
 
 - **Likes vs Points:** Likes are spendable and losable (shops, theft, defeat). Points only rise and set rank.
 - **What hurts:** HP loss, Like theft (Gnällspiken, Skalpbotten) and scam purchases. At 0 HP you lose a share of Likes and restart at a checkpoint, never a hard game over (numbers: P-02).
@@ -92,9 +92,10 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 
 ## 6. Gags
 
-- **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it. Text only.
-- **Overheating GPU:** boss 2 with fan-whirr SFX and steam. No real product is named.
+- **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it.
+- **Overheating GPU:** boss 2, with fan-whirr SFX and steam. No real product named.
 - **Burnt PSU:** boss 3 puffs "doft" clouds. Smell only, no real fire claimed.
+- **Vitvaror:** Eljätten's back room treats appliances as hardware: overclock the oven, benchmark the fridge. Theme only, from the 2007 April Fools section.
 - **Konami code:** ↑↑↓↓←→←→BA works in all three modes (+99 Likes, full HP, invincibility toggle, joke message). Stammisen drops a hint.
 
 ## 7. Scope (MoSCoW)
@@ -103,10 +104,10 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 |---|---|
 | Must | 16 rooms in 6 areas. Overworld, `EncounterManager`, turn-based battle (8 enemy types, 4 actions). 4 boss stages. Likes, Points, 6 ranks, save. 3 community actions. Marketplace with Award grades, 24 items, 40 listings. Konami cheat. 5 music tracks and core SFX. Swedish text pass. Web build. About screen with code slot. Dev log and write-up |
 | Should | Faction triangle. 4 more tracks (9 total) and about 20 SFX. Juice (shake, particles). Haggling |
-| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build |
+| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build. Vitvaror back room |
 | Won't | Voice acting, multiplayer, extra locales, shipping original SweClockers images, real staff or member names, a fifth boss |
 
-Cuts follow the plan's cut order. The mini-boss is the first Must item to go.
+Cuts follow the plan's cut order; the mini-boss is the first Must cut.
 
 ## 8. Titles
 
