@@ -1,6 +1,6 @@
 # GDD systems chapter (P-02)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.8. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job.
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.8. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job. Revised 2026-10-17 for the Marknad and Dagens fynd split (Core Block v0.6): sections 6 and 7 and the market constants.
 
 ## 1. Core loop and timing
 
@@ -11,7 +11,7 @@ Loop: Explore, Contribute, Argue, Spend, Run. One area, a forum section, takes a
 | Explore | Overworld | 30s walking; a room crosses in 5s (`OW_SPEED` (64px/s)) |
 | Contribute | Overworld | `ACTION_SEC_AVG` (17s) per news comment, forum help or Dagens fynd |
 | Argue | Battle | `BATTLE_SEC_AVG` (26s) per wild encounter, about 2 per area |
-| Spend | Overworld | 15 to 40s at the stalls |
+| Spend | Overworld | 15 to 40s in Marknad and the Dagens fynd threads |
 | Run | Stage | 60 to 90s clean plus about 15s of retries |
 
 A typical first playthrough takes 19 min (15 fast).
@@ -35,7 +35,7 @@ Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entu
 
 ## 2. Likes, Points, ranks, health
 
-**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* stalls, warranty. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, and battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
+**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, and battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
 
 **Points** only rise and come from the same sources as Likes.
 
@@ -43,7 +43,7 @@ Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entu
 |---|---|---|---|---|---|
 | Nybörjare | 0 | 30 | 8 | 2 | none |
 | Medlem | 100 | 35 | 9 | 2 | haggling |
-| Veteran | 300 | 40 | 10 | 3 | +1 bargain listing per cycle |
+| Veteran | 300 | 40 | 10 | 3 | +1 bargain annons per Marknad cycle |
 | Hedersmedlem | 800 | 45 | 11 | 3 | +5% sell rate |
 | Entusiast | 1,400 | 50 | 12 | 4 | encounter chance x0.8 |
 | Legend | 2,200 | 55 | 13 | 4 | +1 stage life |
@@ -130,42 +130,46 @@ Movement: run `ST_RUN_SPEED` (80px/s), accel `ST_ACCEL` (800px/s²), friction `S
 
 Each takes 15 to 30s. Payouts are capped per save.
 
-| | News comment | Daily find | Forum help |
+| | News comment | Dagens fynd | Forum help |
 |---|---|---|---|
-| Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | The Dagens fynd board in Marknad; one try per cycle (`DAILY_MAX_PAYOUTS` (6) per save) | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
-| Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) listings (1 bargain, 1 scam or bot, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
+| Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | A Dagens fynd thread in Fyndtrådar; one try per cycle (`DAILY_MAX_PAYOUTS` (6) per save) | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
+| Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) of the cycle's deal posts (1 bargain, 1 bot, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
 | Success | Best tone x1 (Syrlig x1.4); other tone: Saklig x0.7, Snäll x0.5 | Gilla the bargain; it is held for you at its price | The correct answer |
-| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a scam or bot: lose `DAILY_FAIL_LIKES` (6). A legit listing pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5) |
+| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5) |
 | Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
 
-## 7. Marketplace
+## 7. Marknad and Dagens fynd
+
+**Marknad** is the site's second-hand marketplace, an area off the hub: members list used hardware as *annonser*, with seller stars, scams, bots and haggling. **Dagens fynd** are threads in the forum subsection Fyndtrådar, one per parody retailer, where the retailer's clerk posts new-product deals at fixed prices. A retailer never scams. Both use `listings.csv`; its `venue` is `marknad` or a retailer id.
 
 **Fair value** of an item instance = the item's base value x `GRADE_PRICE_*` of its true grade: Toppklass x2, Utmärkt x1.5, Bra produkt x1, Missar målet x0.5, Undvik x0.2. `fair_value_likes` in `items.csv` is the grade-neutral base (the price at Bra produkt); its `award` column is the item's grade.
 
-**Listing** (an instance of a `listings.csv` template): `id, template_id, item_id, stall, seller_id, shown_award, true_award, flag, ask, cycle, state`. Ask = fair value x a random draw in the flag's band, rounded.
+**Listing** (an instance of a `listings.csv` template): `id, template_id, item_id, venue, seller_id, shown_award, true_award, flag, ask, cycle, state`. Ask = fair value x a random draw in the flag's band, rounded. The seller is a `sellers.csv` name in Marknad and on bot posts, otherwise the retailer's clerk.
 
-| Flag | Ask band | Truth |
-|---|---|---|
-| legit | `ASK_LEGIT_MIN` (x0.9) to `ASK_LEGIT_MAX` (x1.15) of fair | as shown; haggling allowed |
-| bargain | `ASK_BARGAIN_MIN` (x0.6) to `ASK_BARGAIN_MAX` (x0.75) | as shown; fixed price |
-| scam | `ASK_SCAM_MIN` (x0.35) to `ASK_SCAM_MAX` (x0.6) of the shown grade's fair | arrives as Undvik |
-| bot | `ASK_BOT_RATIO` (x0.9) of the shown grade's fair | nothing ever arrives |
+| Flag | Ask band | Truth | Where |
+|---|---|---|---|
+| legit | `ASK_LEGIT_MIN` (x0.9) to `ASK_LEGIT_MAX` (x1.15) of fair | as shown | both |
+| bargain | `ASK_BARGAIN_MIN` (x0.6) to `ASK_BARGAIN_MAX` (x0.75) | as shown; fixed price | both |
+| scam | `ASK_SCAM_MIN` (x0.35) to `ASK_SCAM_MAX` (x0.6) of the shown grade's fair | arrives as Undvik | Marknad |
+| bot | `ASK_BOT_RATIO` (x0.9) of the shown grade's fair | nothing ever arrives | both |
 
-**Tells** a player can learn: a price far under the shown grade; a seller with 1 to 2 stars, or 5 stars and 2 sales or fewer; a bot seller with 0 sales and the same name on 3 listings; text tells in `desc_sv` (P-04). Seller stars rise `REP_GAIN_PURCHASE` (1) after a delivered purchase; at 5 stars the seller asks `REP_DISCOUNT_5STAR` (5%) less.
+**Tells:** in Marknad, a price far under the shown grade; a seller with 1 to 2 stars, or 5 stars and 2 sales or fewer; a bot seller with 0 sales and the same name on 3 annonser; text tells in `desc_sv` (P-04). Stars rise `REP_GAIN_PURCHASE` (1) after a delivered purchase; at 5 stars the seller asks `REP_DISCOUNT_5STAR` (5%) less. In Dagens fynd, a spam account instead of the clerk; a clerk's own post is always real.
 
-| Stall | Quirk (2 listings per cycle plus staples at 1.0 x fair) |
+| Retailer | Quirk (staples at 1.0 x fair, plus `DEAL_POSTS_PER_THREAD` (2) other posts per cycle) |
 |---|---|
-| Unet | Fixed prices, no haggling, no scams |
-| Webhallon | One legit flash deal per cycle at `FLASH_DEAL_MULT` (x0.75) |
-| Eljätten | Optional warranty: `WARRANTY_PCT` (15%) extra, refunds `WARRANTY_REFUND` (80%) of the price if the item is Undvik or never arrives |
+| Unet | Legit posts only at 1.0 x fair; never a bot post |
+| Webhallon | One legit post per cycle is a flash deal at `FLASH_DEAL_MULT` (x0.75) |
+| Eljätten | Sells the Garantibevis (`WARRANTY_FAIR_VALUE` (12)): one use on a Marknad purchase you pick; if it arrives Undvik or never arrives, refunds `WARRANTY_REFUND` (80%) of the price |
 | Inkomplett | Gear arrives without cable, power `CABLE_PENALTY` (x0.8) until you buy a Kabel (fair `CABLE_FAIR_VALUE` (6)) |
-| NetOffNet | One return per cycle at `RETURN_RATE` (80%) of the price |
+| NetOffNet | A purchase brings a Returkvitto: one return per cycle at `RETURN_RATE` (80%) of the price |
 
-**Cycle:** `SHOP_LISTINGS_PER_CYCLE` (8) listings, at most 2 per stall. A new cycle starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad. Cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam. Every cycle has a legit consumable; after boss 1 it also has a legit Toppklass GPU and an Undvik decoy for the Crysis gate.
+**Store reps:** Unet and Webhallon each have a small subsection with a friendly rep NPC (hints on Awards, tells and the Kabel; no shop, no fights), as their real counterparts have official accounts. The other three retailers appear through deal posts only.
 
-**Haggle** (Medlem and up): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try; failing withdraws the listing. Bargains and flash deals cannot be haggled.
+**Cycle** (one counter): starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad or Fyndtrådar. Marknad shows `MARKET_LISTINGS_PER_CYCLE` (8) annonser, at most 2 per item; cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam; every cycle has a legit consumable; after boss 1 it adds the legit Toppklass GPU and the Undvik decoy for the Crysis gate, both annonser because only members scam. Each retailer thread shows its staples and the other posts; a cycle always includes one bargain and one bot post for the daily action.
 
-**Sell:** any non-key item at `SELL_RATE` (50%) of its fair value at the true grade.
+**Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try; failing withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
+
+**Sell** (in Marknad): any non-key item at `SELL_RATE` (50%) of its fair value at the true grade.
 
 ## 8. Konami cheat
 
@@ -204,7 +208,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | stage_clears | per stage: first-clear flag, best time, best tier |
 | repeat | win counter per `area:enemy` |
 | encounter | steps and zone steps since the last fight |
-| market | cycle number, play seconds at the last cycle, listings, seller stars and sales |
+| market | cycle number, play seconds at the last cycle, annonser and deal posts, seller stars and sales, held Garantibevis and Returkvitto |
 
 ## 11. Constants and repeat-action audit
 
@@ -215,7 +219,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | Farm one zone | Likes floor at 10%, about 5 per minute against 33 on the route; Points stop after 8 wins per enemy and area |
 | Redo news, help or Dagens fynd | One payout per board or thread; `NEWS_MAX_PAYOUTS` (5), `HELP_MAX_REQUESTS` (5) and `DAILY_MAX_PAYOUTS` (6) per save |
 | Buy then sell | Cheapest buy is `MIN_BUY_RATIO` (57%) of fair, best sell `SELL_RATE` (50%) plus the 5% perk, so every loop loses |
-| Warranty, return, haggle | Always end below the price paid; a failed haggle withdraws the listing |
+| Garantibevis, return, haggle | Always end below the price paid, with the Garantibevis cost counted; a failed haggle withdraws the annons |
 | Replay a stage, stall with Defend | Pays nothing |
 | Konami | Likes once per save |
 
@@ -227,3 +231,4 @@ ASSUMED:
 - Rank perks, thresholds and the Legend gap are mine, tuned to the Section 1 route.
 - The faction triangle works through the Chip slot.
 - Words are counted as in P-01: tokens with a letter or digit, whole file.
+- Garantibevis: the Eljätten warranty option became a one-use item covering Marknad purchases, since retailers never deliver Undvik and the old option could not pay out. Room placement of Fyndtrådar and the rep subsections is P-03's.

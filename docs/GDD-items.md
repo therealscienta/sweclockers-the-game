@@ -1,27 +1,27 @@
-# GDD items and Marketplace content (P-04)
+# GDD items and Marknad content (P-04)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CULTURE.md` v0.2, `docs/GDD-systems.md` with `data/constants.csv`, `docs/GDD-levels.md` section 7, `docs/CONCEPT.md`. The data files are the source; this page explains their format and records the choices. Swedish in the CSVs is the working text and P-08 polishes it. Item effects name the `constants.csv` constant instead of copying its value.
+Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd split (Core Block v0.6) · Inputs: `docs/CULTURE.md`, `docs/GDD-systems.md` with `data/constants.csv`, `docs/GDD-levels.md` section 7, `docs/CONCEPT.md`. The data files are the source; this page explains their format and records the choices. Swedish in the CSVs is the working text and P-08 polishes it. Item effects name the `constants.csv` constant instead of copying its value.
 
 ## 1. Files
 
 | File | Rows | Contents |
 |---|---|---|
 | `data/items.csv` | 24 | 6 consumables, 8 gear, 4 key items, 6 collectibles. Columns as P-04: `id,name_en,name_sv,type,effect,fair_value_likes,award,rarity,source,icon_description` |
-| `data/listings.csv` | 40 | Marketplace templates, 8 per stall. `id,title_sv,desc_sv,item_id,stall,price_multiplier_min,price_multiplier_max,seller_archetype,flag,hidden_award` |
+| `data/listings.csv` | 40 | 20 Marknad annonser (`M01` to `M20`) and 20 Dagens fynd deal posts (`L01` to `L20`, 4 per retailer). `id,title_sv,desc_sv,item_id,venue,price_multiplier_min,price_multiplier_max,seller_archetype,flag,hidden_award` |
 | `data/sellers.csv` | 20 | Seller name pool: `id,name,archetype` |
 | `data/pickups.csv` | 22 | The one-time overworld pickups of `GDD-levels.md`, placed on their `I` tiles: `id,room,col,row,item_id,class` |
 
-**Item columns.** `fair_value_likes` is the grade-neutral base (price at Bra produkt). `award` is the item's true grade, and the shown grade of every listing of it. `effect` is `;`-separated `key:value` tokens, where a value is a number or a `constants.csv` name: `heal:HEAL_SMALL`, `repel:REPEL_STEPS` (chance x`REPEL_MULT`), `cure:tilt+lagg`, `focus:B_SPECIAL_COST`, `clear_copies`, `slot:chip|cooler|psu` with `atk:`, `def:` or `hp:` (base values at Bra produkt, effective = base x `GRADE_POWER_*`, rounded half up), `camp:none|intal|amdo|nvidja` on chips, `gate:crysis`, `fix:cable`, `claim:warranty`, `claim:return`, `none`. `source` tags: `staple:<stall>`, `market`, `pickup`, `drop`, `service:<stall>`. It is derived from the other files.
+**Item columns.** `fair_value_likes` is the grade-neutral base (price at Bra produkt). `award` is the item's true grade, and the shown grade of every listing of it. `effect` is `;`-separated `key:value` tokens, where a value is a number or a `constants.csv` name: `heal:HEAL_SMALL`, `repel:REPEL_STEPS` (chance x`REPEL_MULT`), `cure:tilt+lagg`, `focus:B_SPECIAL_COST`, `clear_copies`, `slot:chip|cooler|psu` with `atk:`, `def:` or `hp:` (base values at Bra produkt, effective = base x `GRADE_POWER_*`, rounded half up), `camp:none|intal|amdo|nvidja` on chips, `gate:crysis`, `fix:cable`, `claim:warranty`, `claim:return`, `none`. `source` tags: `staple:<retailer>` (always in that retailer's thread), `deal` (a rotating retailer post), `marknad`, `pickup`, `drop`, `service:netoffnet` (the Returkvitto comes with a NetOffNet purchase). It is derived from the other files.
 
-**Listing columns.** The ask is the fair value at the shown grade x a draw in `price_multiplier_min` to `max`, and every range sits inside its flag's band in `constants.csv`. `hidden_award` is the grade that arrives: the item's grade for `legit` and `bargain`, `undvik` for `scam`, `none` for `bot`. A legit template with min = max = 1.0 is a staple: always on sale at its stall, outside the 8 per cycle.
+**Listing columns.** `venue` is `marknad` or one of `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`. The ask is the fair value at the shown grade x a draw in `price_multiplier_min` to `max`, and every range sits inside its flag's band in `constants.csv`. `hidden_award` is the grade that arrives: the item's grade for `legit` and `bargain`, `undvik` for `scam`, `none` for `bot`. A legit retailer template with min = max = 1.0 is a staple: always in its thread, outside the `DEAL_POSTS_PER_THREAD` other posts.
 
-| Seller archetype | Stars and history | Flags |
-|---|---|---|
-| house | the stall's own stock, 3 stars or more | legit, bargain |
-| veteran | 3 stars or more, many sales | legit |
-| lowstar | 1 to 2 stars | scam |
-| fakefive | 5 stars, 2 sales or fewer | scam |
-| botacct | 0 sales; one bot name appears on up to 3 listings in a cycle | bot |
+| Seller archetype | Where | Stars and history | Flags |
+|---|---|---|---|
+| clerk | Dagens fynd | the retailer's Concept Pack clerk; no stars | legit, bargain |
+| veteran | Marknad | 3 stars or more, many sales | legit, bargain |
+| lowstar | Marknad | 1 to 2 stars | scam |
+| fakefive | Marknad | 5 stars, 2 sales or fewer | scam |
+| botacct | both | 0 sales; one bot name appears on up to 3 posts in a cycle | bot |
 
 ## 2. Items
 
@@ -30,30 +30,34 @@ Draft for M2 · 2026-10-17 · Inputs: `docs/CULTURE.md` v0.2, `docs/GDD-systems.
 | Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies); all Bra produkt |
 | Chips (3 neutral, 3 camp) | Överklockad dualcore (Missar målet, ATK 3), Hyfsad quadcore (Bra, 4), Kärnkraft 8 (Utmärkt, 6); Intal Kärna 9 (Bra, 4), AMDÖ Trådrivaren (Bra, 4), GrillForce Spis 60 (Bra, 5) |
 | Cooler, PSU | Luftkylare Orkan (Bra, DEF 2), Nätagg Stabil 750 (Bra, HP 12) |
-| Key | Monsterkortet (Toppklass, the Crysis GPU), Strömkabel (the Kabel), Garantibevis, Returkvitto |
+| Key | Monsterkortet (Toppklass, the Crysis GPU), Strömkabel (the Kabel), Garantibevis (Eljätten sells it; one use, covers a Marknad purchase), Returkvitto (comes with a NetOffNet purchase) |
 | Collectibles | Första upp-tummen (Toppklass), Bannhammaren (Utmärkt), Diskett 1,44 MB (Bra), Trasig fläkt (Missar målet), Tom tub kylpasta (Undvik), Guldkabeln Järv 3000 (Missar målet, the SweCable joke) |
 
-Prices at the item's own grade: dualcore 20, quadcore 60, Kärnkraft 8 150, Intal 80, AMDÖ 65, Spis 110, Orkan 60, Nätagg 75, Monsterkortet 110. Chip ATK steps +3, +4, +6 follow the gear the P-02 difficulty table assumed. On the P-02 route (Likes earned 66, 96, 198, 339, 478, 644 by area end, plus 20 at the start), the basic ladder (quadcore, Orkan, Nätagg, 195) and the GPU (105 to 121) cost about 310 and are affordable by the end of Grafikkort (359). Kärnkraft 8 and the three camp chips are the late sink; buying all of them does not fit.
+Prices at the item's own grade: dualcore 20, quadcore 60, Kärnkraft 8 150, Intal 80, AMDÖ 65, Spis 110, Orkan 60, Nätagg 75, Monsterkortet 110, Garantibevis 12. Chip ATK steps +3, +4, +6 follow the gear the P-02 difficulty table assumed. On the P-02 route (Likes earned 66, 96, 198, 339, 478, 644 by area end, plus 20 at the start), the basic ladder (quadcore, Orkan, Nätagg, 195) and the GPU (99 to 110) cost about 300 and are affordable by the end of Grafikkort (359). Kärnkraft 8 and the three camp chips are the late sink; buying all of them does not fit.
 
-## 3. Marketplace
+## 3. Marknad and Dagens fynd
 
-| Stall | Legit | Bargain | Scam | Bot |
-|---|---|---|---|---|
-| Unet | 5 | 3 | 0 | 0 |
-| Webhallon | 3 | 1 | 2 | 2 |
-| Eljätten | 4 | 1 | 2 | 1 |
-| Inkomplett | 3 | 1 | 2 | 2 |
-| NetOffNet | 4 | 1 | 2 | 1 |
+**Dagens fynd** (Fyndtrådar threads, new products, fixed retail prices, no scams):
 
-14 scam and bot templates. Eight staples: Kopp kaffe, Hyfsad quadcore and Nätagg (Unet), Ignoreringslista (Webhallon), LAN-pizza and Orkan (Eljätten), Strömkabel (Inkomplett), Omstartsknapp (NetOffNet).
-
-| | Price | Seller | Text |
+| Retailer | Staples | Other posts | Flags |
 |---|---|---|---|
-| Legit and bargain | 0.9 to 1.15, bargains 0.6 to 0.75 | house, veteran | plain; mentions kvitto, garanti or kartong |
+| Unet | Kopp kaffe, quadcore, Nätagg | Intal Kärna 9 lagerrensning | 3 legit, 1 bargain |
+| Webhallon | Ignoreringslista | Spis 60 (flash deal candidate), Energidryck, a GRATIS bot | 3 legit, 1 bot |
+| Eljätten | LAN-pizza, Orkan, Garantibevis | Kärnkraft 8 | 4 legit |
+| Inkomplett | Strömkabel | Guldkabeln Järv 3000, quadcore nedsatt, a GULDKABEL bot | 2 legit, 1 bargain, 1 bot |
+| NetOffNet | Omstartsknapp | Spamfilter, AMDÖ kampanj, a "se min profil" bot | 2 legit, 1 bargain, 1 bot |
+
+14 legit, 3 bargain, 3 bot. A clerk's post is always real; the bots are spam accounts in the thread. The basic ladder (quadcore, Orkan, Nätagg) is three staples. Unet and Webhallon also get a store-rep NPC, which needs no item or listing.
+
+**Marknad** (second-hand, members, haggling): 8 legit (Monsterkortet, dualcore, Intal, AMDÖ, Spis, Nätagg, Orkan and a LAN-pizza as the guaranteed consumable), 2 bargain (Kärnkraft 8, quadcore), 7 scam and 3 bot. The cycle-1 scam is one of M14 to M17 (ask 40 or less).
+
+| Marknad | Price | Seller | Text |
+|---|---|---|---|
+| Legit and bargain | 0.9 to 1.15, bargains 0.6 to 0.75 | veteran | plain; mentions kvitto, garanti or kartong |
 | Scam | 0.35 to 0.6 of the shown grade | lowstar, fakefive | CAPS and !!!, förskott or "betala först", "förlorat kvittot", "utomlands" |
 | Bot | 0.9, looks normal | botacct, repeated name | link in the profile, KLICKA HÄR, GRATIS |
 
-**Crysis gate.** L11 (legit Toppklass, ask 105 to 121, 83 as the Webhallon flash deal) and L13 (the Undvik decoy, ask 39 to 55) are the same item, title and stall. They differ in text, price band, seller and flag, because P-02 teaches scams by those tells; hidden award is the only difference in what the player receives. Both appear only after boss 1.
+**Crysis gate: both cards are Marknad annonser.** M01 (legit Toppklass, ask 99 to 110, from a veteran) and M11 (the Undvik decoy, ask 39 to 55, from a fakefive seller) are the same item and title in the same place. They differ in text, price band, seller and flag, because P-02 teaches scams by those tells; hidden award is the only difference in what the player receives. Both appear only after boss 1. A retailer is a real shop and never delivers Undvik, so the decoy can only be a member, and the real card has to stand next to it for the contrast to teach anything. The retailers sell the cheap basics; Marknad sells the one thing that needs judgment.
 
 ## 4. Pickups
 
@@ -71,22 +75,25 @@ Selling all 22 at 50% yields 130 Likes (25 collectibles, 105 consumables), 20% o
 
 ## 5. Checks run
 
-A script read the final files and passed: 24 items in a 6/8/4/6 split, 40 listings with 8 per stall, 14 scam and bot templates, every `item_id` found, name and text limits, every multiplier inside its constants band, hidden awards by flag, no scam or bot at Unet, no buy-then-sell loop that pays (best bargain buy 0.57 of fair, best sell 0.55), the gate pair, and all 22 pickups on the `I` tiles of the `GDD-levels.md` layouts with collectibles in safe rooms. It also ran against deliberately broken copies, which it rejected.
+A script read the final files and passed: 24 items in a 6/8/4/6 split, 40 listings (20 Marknad, 20 Dagens fynd with 4 per retailer), 13 scam and bot templates, every `item_id` found, name and text limits, every multiplier inside its `constants.csv` band, hidden awards by flag, scams only in Marknad, no bot at Unet, the retailer quirks, a legit consumable in Marknad, four cycle-1 scams with an ask of 40 or less, no buy-then-sell loop that pays (also with a Garantibevis), the gate pair in Marknad, and all 22 pickups on the `I` tiles of the `GDD-levels.md` layouts with collectibles in safe rooms. A second run fed it 18 deliberately broken copies, and it rejected all of them.
 
 ## 6. Hand-offs
 
-- **Plan owner, P-02:** the inventory has 12 stacks. Key items, receipts and equipped gear should sit outside them, or a player holding 6 consumables, 5 collectibles and a spare chip is already full.
+- **Plan owner:** the inventory has 12 stacks. Key items, receipts and equipped gear should sit outside them, or a player holding 6 consumables, 5 collectibles and a spare chip is already full.
+- **P-03:** `GDD-levels.md` still has five stalls and a Dagens fynd board in M1 and M2. They become Marknad annons boards, Fyndtrådar threads and two rep subsections; selling also needs a spot in Marknad. The two M2 pickups (Spamfilter, Omstartsknapp) stay on their `I` tiles; if M2 changes, `pickups.csv` follows.
 - **P-10:** the PSU is one item (HP 12). The P-02 difficulty table assumed 15 to 17 HP of gear at Kylning and Övriga ämnen, so those fights run 3 to 5 HP lighter. Retune on the build, or raise the PSU base to 14.
-- **P-09:** a cycle holds 8 rotating listings (at most 2 per stall) plus the staples. The cycle-1 scam is one of L23, L30, L38 or L39 (ask 40 or less). Bot listings in one cycle share one `botacct` name. Battle drops are uniform over the six consumables. Rarity is informational; weights are left to P-09.
-- **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and Marketplace keys.
+- **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six consumables. Rarity is informational; weights are left to P-09.
+- **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and listing keys; annons in Marknad, inlägg in the threads.
 - **P-05:** the 24 `icon_description` rows are the icon list. Camp chips take the camp colours.
-- **Open:** Överklockaren sells "volt gear that backfires" in the Concept Pack, but no item or stall carries it.
+- **Open:** Överklockaren sells "volt gear that backfires" in the Concept Pack, but no item or listing carries it.
 
 ASSUMED:
 - Two files beyond the spec, `sellers.csv` and `pickups.csv`, because the pool needs archetypes and the 22 pickups need coordinates.
+- The `stall` column became `venue` (`marknad` or a retailer id), because stalls no longer exist.
+- The acceptance line "all 5 stalls have at least 6 listings" cannot hold with 40 templates once Marknad is separate. Each retailer has 4 and Marknad has 20; 6 per retailer would need 50 templates.
+- The Garantibevis is a bought one-use item covering a Marknad purchase, because retailers never deliver Undvik and the old option would never pay out. The Returkvitto is free with a NetOffNet purchase. Drop both if you want fewer icons.
 - Gear is 3 neutral and 3 camp chips, one cooler and one PSU: three camps plus "at least half neutral" use six slots.
-- Garantibevis and Returkvitto are my additions as tokens for the Eljätten warranty and the NetOffNet return; the Kabel is a one-time global fix for Inkomplett gear. Drop the two receipts if you want fewer icons.
-- "Differ only in hidden award" is read as the same product at the same stall with the same grade shown; making the decoy identical in price and seller as well would leave nothing to learn from.
+- "Differ only in hidden award" is read as the same product with the same title and grade shown, in Marknad; making the decoy identical in price and seller as well would leave nothing to learn from.
 - Titles are capped at 30 characters (my UI-safe limit); descriptions at the specified 36.
 - "Swish" is avoided in scam text because it is a real brand; "betala först" is used. No särskrivning. Seller names are invented handles; strike any that match a real member.
 - Rarity values are my labels.

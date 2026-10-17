@@ -18,8 +18,8 @@ RANK_POINTS_VETERAN,300,points,Threshold for rank index 2
 RANK_POINTS_HEDERSMEDLEM,800,points,Threshold for rank index 3
 RANK_POINTS_ENTUSIAST,1400,points,Threshold for rank index 4
 RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; the typical route ends near 2,040"
-PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling
-PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain listing per Marknad cycle
+PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling in Marknad
+PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain annons per Marknad cycle
 PERK_HEDERSMEDLEM_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
 PERK_ENTUSIAST_ENC_REDUCTION,0.2,ratio,Multiplies the encounter chance by 0.8
 PERK_LEGEND_LIVES,1,lives,Extra life in boss stages
@@ -270,7 +270,7 @@ NEWS_MAX_PAYOUTS,5,count,One article at start and one after each boss
 DAILY_LIKES_BASE,20,likes,Times (1 + DAILY_RANK_BONUS * rank index)
 DAILY_POINTS_BASE,60,points,
 DAILY_RANK_BONUS,0.1,ratio,
-DAILY_FAIL_LIKES,6,likes,Gilla on a scam or bot listing
+DAILY_FAIL_LIKES,6,likes,Gilla on a bot post
 DAILY_MAX_PAYOUTS,6,count,Per save
 HELP_LIKES_BASE,18,likes,Times area multiplier
 HELP_POINTS_BASE,70,points,Times area multiplier
@@ -291,26 +291,27 @@ ASK_SCAM_MAX,0.6,ratio,
 ASK_BOT_RATIO,0.9,ratio,Of fair value at the shown grade; nothing is ever delivered
 SELL_RATE,0.5,ratio,Of fair value at the true grade
 MIN_BUY_RATIO,0.57,ratio,Lowest possible effective buy price; must stay above SELL_RATE + PERK_HEDERSMEDLEM_SELL_BONUS
-HAGGLE_FLOOR,0.765,ratio,Legit ask minimum after the biggest haggle
+HAGGLE_FLOOR,0.765,ratio,Marknad legit ask minimum after the biggest haggle
 HAGGLE_P_5,0.8,ratio,Success chance for 5% off
 HAGGLE_P_10,0.55,ratio,10% off
 HAGGLE_P_15,0.3,ratio,15% off
 HAGGLE_TONE_SNALL,0.1,ratio,Added to the chance
 HAGGLE_TONE_SYRLIG,-0.1,ratio,
-HAGGLE_MAX_TRIES,1,tries,A failed haggle withdraws the listing
-SHOP_LISTINGS_PER_CYCLE,8,listings,"Spread over 5 stalls, max 2 each"
-BOARD_LISTINGS,4,listings,"Subset shown on Dagens fynd: 1 bargain, 1 scam or bot, 2 legit"
-MARKET_REFRESH_SEC,300,s,"Play time since the last cycle, checked on entering Marknad"
-MARKET_REFRESH_ON_BOSS,1,flag,Each boss defeat also starts a cycle
-MARKET_FIRST_CYCLE_SCAM,1,count,"Cycle 1 always has one Undvik scam, to teach the Awards"
-REP_START_LEGIT_MIN,3,stars,Seller stars
+HAGGLE_MAX_TRIES,1,tries,A failed haggle withdraws the annons
+MARKET_LISTINGS_PER_CYCLE,8,annonser,"Marknad annonser drawn per cycle, at most 2 per item"
+DEAL_POSTS_PER_THREAD,2,posts,"Non-staple deal posts per retailer thread per cycle; all of them if it has fewer"
+BOARD_LISTINGS,4,posts,"Dagens fynd daily action, drawn from the cycle's deal posts: 1 bargain, 1 bot, 2 legit"
+MARKET_REFRESH_SEC,300,s,"Play time since the last cycle, checked on entering Marknad or Fyndtrådar"
+MARKET_REFRESH_ON_BOSS,1,flag,Each boss defeat also starts a cycle in Marknad and Dagens fynd
+MARKET_FIRST_CYCLE_SCAM,1,count,"Cycle 1 always has one Undvik scam annons in Marknad, to teach the Awards"
+REP_START_LEGIT_MIN,3,stars,Marknad seller stars
 REP_START_SCAM_MAX,2,stars,Or 5 stars with 2 sales or fewer
-REP_GAIN_PURCHASE,1,stars,"After a delivered purchase, max 5"
+REP_GAIN_PURCHASE,1,stars,"After a delivered Marknad purchase, max 5"
 REP_DISCOUNT_5STAR,0.05,ratio,Off asks from that seller
-WARRANTY_PCT,0.15,ratio,"Eljätten, added to the price"
-WARRANTY_REFUND,0.8,ratio,Of price if the item is Undvik or never arrives
-RETURN_RATE,0.8,ratio,"NetOffNet, one return per cycle"
-FLASH_DEAL_MULT,0.75,ratio,"Webhallon, one legit listing per cycle"
+WARRANTY_FAIR_VALUE,12,likes,"Garantibevis item, sold by Eljätten in Dagens fynd; covers one Marknad purchase"
+WARRANTY_REFUND,0.8,ratio,Of the price if the covered Marknad purchase is Undvik or never arrives
+RETURN_RATE,0.8,ratio,"NetOffNet, one return per cycle of a NetOffNet purchase"
+FLASH_DEAL_MULT,0.75,ratio,"Webhallon, one legit deal post per cycle"
 CABLE_PENALTY,0.8,ratio,Inkomplett gear power until a Kabel is bought
 CABLE_FAIR_VALUE,6,likes,Kabel item
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
