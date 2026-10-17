@@ -54,7 +54,7 @@ Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and 
 
 ## 3. Encounter flow
 
-1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (6%); a zone may scale it 0.5 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (12) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. P-03 makes about `ENC_ZONE_SHARE` (25%) of floor tiles zones in non-safe rooms, which gives about 10 fights per playthrough. Enemies are never drawn on the overworld.
+1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (8%); a zone may scale it 0.5 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (12) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. P-03 makes about `ENC_ZONE_SHARE` (25%) of floor tiles zones in non-safe rooms, which gives about 10 fights per playthrough. Enemies are never drawn on the overworld.
 2. **Transition.** Input lock, flash and "A wild {enemy} appears!" (`ENC_TRANSITION_SEC` (1.2s)). Enemy and level come from the zone's weighted table.
 3. **Mode.** `EncounterManager` loads the scene named in the encounter data and passes `{hp, max_hp, likes, points, rank, inventory, equipment, flags}` plus `{mode, enemy_id, level, area}`.
 4. **Result.** The mode returns `{outcome, hp, likes_delta, points_delta, items_gained, items_lost, tier}`. Outcomes: win, lose, flee, timeout (battle); clear, fail (stage).
