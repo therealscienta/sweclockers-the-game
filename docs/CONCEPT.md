@@ -20,7 +20,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 2. **Marknad:** The Daily finds bazaar is half scam. Five clerks sell what the road needs, and an Undvik listing teaches the Awards.
 3. **Stationära datorer:** Intal and AMDÖ fanboys brawl over a dead PC until Beigetornet, the oldest machine, finishes its self-test and rampages.
 4. **Grafikkort:** Behind the gate, Nvidja and AMDÖ camps fight over frame rates while the GrillForce Ugn 9000 runs so hot the thread sweats.
-5. **Kylning och överklockning:** The fans are off. Överklockaren pushes volts for science, and the SvedWatt 850 vents a smell nobody can name.
+5. **Kylning och överklockning:** The fans are off. Överklockaren pushes volts for science, and the Glödvolt 850 vents a smell nobody can name.
 6. **Övriga ämnen:** The off-topic lair where every thread drifts. Stortrollet feeds the others from here, and beating the troll means winning without taking the bait.
 
 ## 3. Core loop and feel
@@ -59,7 +59,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 | fan_nvidja | Nvidja Fanboy | Nvidja-fanboy | green camp | smug | flaunts premium gear | green cap and scarf, tiny green flag | Dyrt? Det kallas premium. |
 | boss_beige | Beige Tower | Beigetornet | boss 1 | stubborn | lumbers and rams | giant beige tower case, angry floppy-drive eyes | Piip! Självtest misslyckat: du. |
 | boss_gpu | GrillForce Ugn 9000 | GrillForce Ugn 9000 | boss 2 | in denial | glows redder as it fights | triple-fan graphics card, red glow, steam | Jag är inte varm. Det är rummet. |
-| boss_psu | SvedWatt 850 | SvedWatt 850 | boss 3 | oily, calm | vents smoke, sparks | boxy power supply, swollen capacitors, cable tentacles | Ingen rök. Det är bara doft. |
+| boss_psu | Glödvolt 850 | Glödvolt 850 | boss 3 | oily, calm | vents smoke, sparks | boxy power supply, swollen capacitors, cable tentacles | Ingen rök. Det är bara doft. |
 | boss_troll | The Big Troll | Stortrollet | boss 4 | polite, vile | feigns innocence | huge troll on gaming-chair throne, cracked crown | Jag är bara här för diskussionen. |
 
 ## 5. Encounter matrix
@@ -119,7 +119,7 @@ Cuts follow the plan's cut order. The mini-boss is the first Must item to go.
 ASSUMED:
 - Mascot: silent, three tone choices.
 - "Sajten", the 8 NPCs and "Stortrollet" are original names. "Dagens fynd" is the working name of the Daily finds board [CHECK: real section name].
-- Boss brands: GrillForce Ugn 9000 (GPU), SvedWatt 850 (PSU). You pick.
+- Boss brands, picked by Dennis 2026-10-17: GrillForce Ugn 9000 (GPU), Glödvolt 850 (PSU).
 - "Likes" stays the Swedish word [CHECK]. Rank names [CHECK].
 - Startsidan holds two easy encounters so every Must area has a camp.
 - Clerk gags are generic retail clichés on parody names, not claims about the real retailers.
