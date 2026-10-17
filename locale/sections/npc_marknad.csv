@@ -1,0 +1,48 @@
+key,sv,context,max_chars
+npc_marknad_rules_1,Välkommen till Marknad. Här lägger\nmedlemmar ut begagnad hårdvara.,"M1 pinned post, shown as a tutorial popup on first entry, box 1 of 5.",72
+npc_marknad_rules_2,Regel 1: priset ska passa betyget.\nToppklass för en spottstyver är\ninte Toppklass.,"M1 pinned post, box 2 of 5. Teaches: price far below the shown grade is a scam tell.",108
+npc_marknad_rules_3,Regel 2: titta på säljaren. Några få\naffärer och fem stjärnor luktar\nkonstigt.,"M1 pinned post, box 3 of 5. Teaches the seller tell: 5 stars with 2 sales or fewer.",108
+npc_marknad_rules_4,Regel 3: betala aldrig först till\nnågon du inte känner. CAPS LOCK och\nutropstecken är inget bra tecken.,"M1 pinned post, box 4 of 5. Teaches the text tells (pay first, caps, exclamation marks).",108
+npc_marknad_rules_5,"Regel 4: gilla ärliga säljare.\nDe är få, men de finns.","M1 pinned post, box 5 of 5.",72
+npc_marknad_board_intro_1,"Annonstavlan sviktar under prylar,\npriser och problem.","Bark when approaching an annonstavla, variant 1 of 2.",72
+npc_marknad_board_intro_2,Någon har klistrat upp en lapp:\nkolla säljaren först.,"Bark when approaching an annonstavla, variant 2 of 2.",72
+npc_marknad_board_count_one,{n} annons,"Header of an annonstavla screen, singular.",24
+npc_marknad_board_count_other,{n} annonser,"Header of an annonstavla screen, plural.",24
+npc_marknad_card_seller,Säljare: {seller},"Annons card line: seller name (a member handle from sellers.csv, or a clerk in Fyndtrådar).",36
+npc_marknad_card_stars,Stjärnor: {stars}/5,Annons card line: seller stars.,24
+npc_marknad_card_sales_one,{n} affär,"Annons card line: number of completed sales, singular.",24
+npc_marknad_card_sales_other,{n} affärer,"Annons card line: number of completed sales, plural.",24
+npc_marknad_card_grade,Betyg: {grade},"Annons card line: the shown Award grade (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik).",36
+npc_marknad_card_ask,Pris: {price} upp-tummar,"Annons card line: asking price. A price is never 1, so no plural split.",36
+npc_marknad_act_buy,Köp,Annons menu action: buy.,12
+npc_marknad_act_haggle,Pruta,"Annons menu action: haggle (Marknad only, Medlem and up).",12
+npc_marknad_haggle_pick,Hur mycket vill du pruta?,Haggle menu prompt.,36
+npc_marknad_haggle_5,Be om 5 % rabatt,Haggle option: 5 %.,24
+npc_marknad_haggle_10,Be om 10 % rabatt,Haggle option: 10 %.,24
+npc_marknad_haggle_15,Be om 15 % rabatt,Haggle option: 15 %.,24
+npc_marknad_haggle_say_saklig,Jag kan ta den för {price}.,"The player's offer line, tone Saklig (no odds change). {price} is the discounted price.",36
+npc_marknad_haggle_say_snall,Skulle {price} funka? Tack på förhand!,"The player's offer line, tone Snäll (+10 % odds).",36
+npc_marknad_haggle_say_syrlig,{price}. Vi vet båda vad den är värd.,"The player's offer line, tone Syrlig (-10 % odds).",36
+npc_marknad_haggle_ok_1,"Okej, det går bra. Deal.","Seller accepts, variant 1 of 3. Veteran seller voice: dry, brief.",36
+npc_marknad_haggle_ok_2,"Du driver hårt, men visst. Deal.","Seller accepts, variant 2 of 3.",36
+npc_marknad_haggle_ok_3,Okej då. Men säg inte till någon.,"Seller accepts, variant 3 of 3.",36
+npc_marknad_haggle_fail_1,"Nej, det blir inte billigare. Jag\ntar bort annonsen.","Seller refuses and withdraws the annons, variant 1 of 3.",72
+npc_marknad_haggle_fail_2,Nu blev jag sur. Annonsen är\nborttagen.,"Seller refuses and withdraws the annons, variant 2 of 3.",72
+npc_marknad_haggle_fail_3,Kom tillbaka när du har seriösa\nbud. Annonsen tas bort.,"Seller refuses and withdraws the annons, variant 3 of 3.",72
+npc_marknad_haggle_fixed,Fast pris. Inga diskussioner.,Shown when haggling on a fixed-price annons (bargains cannot be haggled).,36
+npc_marknad_haggle_locked,Prutning kräver rangen Medlem.,Shown when a Nybörjare tries to haggle.,36
+npc_marknad_buy_ok,Affär gjord: {item},Purchase delivered as shown.,36
+npc_marknad_buy_scam,Paketet kom. Inuti ligger:\n{item}\nBetyg: Undvik. Du blev lurad.,"Purchase of a scam annons: the item arrives, graded Undvik. {item} on its own line.",108
+npc_marknad_buy_bot,Inget paket kom. Säljaren är borta\noch kontot är raderat.,Purchase of a bot annons: nothing arrives.,72
+npc_marknad_warranty_ask,Vill du använda ditt Garantibevis\npå det här köpet?,Prompt when buying with a Garantibevis in the inventory. Yes/No come from the generic UI.,72
+npc_marknad_warranty_refund,Garantibevis godkänt. Du får {price}\nupp-tummar tillbaka.,Garantibevis pays out after a scam or bot purchase (80 % of the price).,72
+npc_marknad_stars_up,Säljaren har nu {stars} stjärnor.,Shown after a delivered purchase raises the seller's stars.,36
+npc_marknad_discount_5star,Femstjärnig säljare: {percent} % rabatt.,Card note when a seller has five stars and asks 5 % less.,36
+npc_marknad_refresh,Nya annonser har lagts ut.,Notice when a new Marknad cycle starts.,36
+npc_marknad_gone,Annonsen finns inte kvar.,Shown when an annons was sold or withdrawn.,36
+npc_marknad_empty,Inga annonser just nu. Titta in igen\nsenare.,Shown when an annonstavla has no annonser.,72
+npc_marknad_sell_intro,Lägg ut en annons. Välj vad du\nvill sälja.,Sell spot prompt in M1.,72
+npc_marknad_sell_offer,En medlem bjuder {price} upp-tummar\nför {item}.,A buyer's offer at 50 % of fair value at the true grade.,72
+npc_marknad_sell_done,Sålt! Du fick {price} upp-tummar.,Sale completed.,36
+npc_marknad_sell_key,Det där kan du inte sälja.,Shown when the player picks a key item at the sell spot.,36
+npc_marknad_sell_none,Du har inget att sälja just nu.,Shown when the inventory has nothing sellable.,36
