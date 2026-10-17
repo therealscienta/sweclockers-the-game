@@ -1,6 +1,6 @@
 # Concept Pack v1 (P-01)
 
-Draft for M1 approval · 2026-10-17 · Inputs: Culture sheet v0.1, Plan v0.4
+Approved at M1 (PR #1) · 2026-10-17 · Inputs: Culture sheet v0.1, Plan v0.4 · Amended with Culture sheet v0.2
 
 ## 1. Pitch and pillars
 
@@ -33,7 +33,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 
 - **Likes vs Points:** Likes are spendable and losable (shops, theft, defeat). Points only rise and set rank.
 - **What hurts:** HP loss, Like theft (Gnällspiken, Skalpbotten) and scam purchases. At 0 HP you lose a share of Likes and restart at a checkpoint, never a hard game over (numbers: P-02).
-- **Rank:** six ranks, names [CHECK]. Two arrive in the first five minutes, then slower, each with a jingle, HUD title and small perk.
+- **Rank:** Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend. Two arrive in the first five minutes, then slower, each with a jingle, HUD title and small perk.
 - **Mascot:** silent, no voice. Every dialogue offers three tones (Saklig, Syrlig, Snäll) that change replies and Points.
 
 ## 4. Archetypes
@@ -118,8 +118,8 @@ Cuts follow the plan's cut order. The mini-boss is the first Must item to go.
 
 ASSUMED:
 - Mascot: silent, three tone choices.
-- "Sajten", the 8 NPCs and "Stortrollet" are original names. "Dagens fynd" is the working name of the Daily finds board [CHECK: real section name].
+- "Sajten", the 8 NPCs and "Stortrollet" are original names.
 - Boss brands, picked by Dennis 2026-10-17: GrillForce Ugn 9000 (GPU), Glödvolt 850 (PSU).
-- "Likes" stays the Swedish word [CHECK]. Rank names [CHECK].
+- Swedish terms, decided by Dennis 2026-10-17: "Gilla" for the button, "upp-tummar" for the currency, "Dagens fynd" for the Daily finds board.
 - Startsidan holds two easy encounters so every Must area has a camp.
 - Clerk gags are generic retail clichés on parody names, not claims about the real retailers.

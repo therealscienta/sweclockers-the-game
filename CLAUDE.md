@@ -17,7 +17,7 @@ CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 
 - `docs/PLAN.md`: master plan and milestones (snapshot of the plan file in the project thread).
 - `docs/CULTURE.md`: site culture sheet.
-- `docs/CONCEPT.md`: Concept Pack v1 (lore, archetypes, encounter matrix, scope). Draft until M1 approval.
+- `docs/CONCEPT.md`: Concept Pack v1 (lore, archetypes, encounter matrix, scope). Approved at M1.
 - `docs/LOG.md`: one row per session, including what went wrong. Feeds the contest write-up.
 - `docs/TOKENS.md`: token ledger (local vs cloud, mark estimates with a leading ≈).
 - `docs/ASSETS.md`: every asset with source, tool or model, and license.
