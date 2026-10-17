@@ -1,4 +1,4 @@
-key,sv,context,max_chars
+key,sv,_context,_max_chars
 npc_fynd_unet_name,Unet-expediten,Name tag: Unet clerk. Also speaks as the store rep in F3.,24
 npc_fynd_unet_greet,Välkommen till Unet. Lagret är\nräknat fyra gånger sedan i morse.,"Unet clerk, opening the Unet deal post in F1. Precise to the point of OCD.",72
 npc_fynd_unet_idle_1,Lagersaldo: tre. Jag räknade själv.,"Unet clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
