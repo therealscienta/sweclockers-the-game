@@ -234,7 +234,7 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 | S8 | Community actions: news comment, Daily find, forum help | S3, S6 | M3 (news), M4, M5 | Each takes under 30 s and pays out. |
 | S9 | Marketplace and inventory: Daily finds board, parody stalls, Award grades, buy, sell, haggle | S3, S6, items | M4 | Buy and sell a listing, scam listing penalises. |
 | S10 | Audio manager: music crossfade, SFX pool | S1 | M4 | Music switches cleanly between modes. |
-| S11 | Title, settings, About screen with contest code slot | S1 | M5 | Code constant visible in About. |
+| S11 | Title with Continue and New game, settings, About screen with contest code slot | S1 | M5 | Continue loads the autosave and puts the player back on their tile. Code constant visible in About. |
 | S12 | Konami cheat and debug shortcuts | S2 | M3 | Sequence triggers in overworld, battle and stage. |
 | S13 | Build and release: web and Windows export presets, itch.io upload (play page plus Windows zip), version stamp | S1 | M3 onward | Every milestone has a playable URL and a Windows zip. |
 
