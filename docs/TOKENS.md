@@ -1,0 +1,11 @@
+# Token ledger
+
+Contest rule: report tokens processed locally and tokens billed in the cloud. Mark estimates with ≈ and explain the method. Top-3 entries must show evidence (usage screenshots or records). Save a usage screenshot to `evidence/` every Friday (git-ignored).
+
+| Date | Module | Tool | Model | Local tokens | Cloud tokens | Method | Outcome |
+|---|---|---|---|---|---|---|---|
+| 2026-10-17 | Pre-plan test | local, tool TBC | gemma-4-12b | 5820 | 0 | counter (from `token_usage.txt`; input vs output to confirm) | |
+| 2026-10-17 | Pre-plan test | local, tool TBC | gemma-4-12b | 3406 | 0 | counter (from `token_usage.txt`) | |
+| 2026-10-17 | Pre-plan test | local, tool TBC | gemma-4-12b | 3342 | 0 | counter (from `token_usage.txt`) | |
+| 2026-10-17 | Pre-plan test | local, tool TBC | gemma-4-12b | 3427 | 0 | counter (from `token_usage.txt`) | |
+| 2026-10-17 | Master plan v0.1 to v0.3 | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | |

@@ -1,0 +1,12 @@
+# Godot 4
+.godot/
+*.tmp
+build/
+export/
+
+# Local only: usage screenshots may show account details
+evidence/
+
+# OS
+.DS_Store
+Thumbs.db

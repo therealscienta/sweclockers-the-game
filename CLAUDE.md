@@ -1,0 +1,22 @@
+# SweClockers the Game
+
+CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
+
+## Conventions
+
+- Open Claude Code in this folder. This file replaces pasting the Core Block into prompts.
+- Typed GDScript. Signals for decoupling. Pin the Godot version in `project.godot` and never upgrade mid-project.
+- All in-game text lives in `locale/strings.csv` and is read with `tr("key")`. No Swedish literals in code. Keys are English snake_case.
+- Game modes (overworld, battle, boss stage) are separate scenes loaded by `EncounterManager`. A mode never references another mode directly. The mode of each encounter is data.
+- Data (constants, items, listings, stage layouts) lives in CSV or text files under `data/`, not in code.
+- Must run in the web export: no threads, no native extensions. Test each milestone build in a browser.
+- Pixel-perfect: integer scaling, no texture filtering, 16-colour palette.
+- The original SweClockers images (mascot, Likes icon, Awards) are reference only. They live outside this repo and are never committed or shipped. Game art is own pixel redraws.
+
+## Project records (keep current)
+
+- `docs/PLAN.md`: master plan and milestones (snapshot of the plan file in the project thread).
+- `docs/CULTURE.md`: site culture sheet.
+- `docs/LOG.md`: one row per session, including what went wrong. Feeds the contest write-up.
+- `docs/TOKENS.md`: token ledger (local vs cloud, mark estimates with a leading ≈).
+- `docs/ASSETS.md`: every asset with source, tool or model, and license.
