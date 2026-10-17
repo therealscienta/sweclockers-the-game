@@ -1,0 +1,146 @@
+id,type,size,frames,area,priority,description
+swec_ov,player,16x16,idle_d:1;idle_u:1;idle_r:1;walk_d:4;walk_u:4;walk_r:4,all,P0,"Swec-gubben top-down, west by flip: bald dome, white tufts, round glasses, wide smile, dark tie"
+swec_battle,player,32x32,idle:2;attack:1;hurt:1,all,P0,"Swec-gubben battle portrait, three-quarter view facing the enemy, glasses glint, tie, dry calm stance"
+stammisen,npc,16x16,idle:2,S+D+O,P0,"The Regular: grey beard, faded forum tee, cold coffee mug, weary stance"
+troll_bait,enemy,32x32,idle:2;hurt:1,S+D+O,P0,"Betestrollet: small green troll, fishing rod, speech-bubble lure, smug grin"
+troll_pedant,enemy,32x32,idle:2;hurt:1,D+K+O,P0,"Pedanten: tall violet troll, monocle, ruler under arm, prim frown"
+bot_spam,enemy,32x32,idle:2;hurt:1,M+D+O,P0,"Spambotten: boxy robot, envelope body, red banner, frantic eyes"
+fan_intal,enemy,32x32,idle:2;hurt:1,S+D+K+O,P0,"Intal-fanboy: blue cap and scarf, square blue flag, marching stance"
+fan_amdo,enemy,32x32,idle:2;hurt:1,M+D+G+O,P0,"AMDÖ-fanboy: red cap and scarf, pennant flag with two dots, coupons"
+ov_wall,tile,16x16,auto:16,all,P0,"Wall autotile, 16 neighbour masks: lit rim, thread-frame edge, ink shadow"
+ov_floor,tile,16x16,v:4,all,P0,"Floor with two-tone dither and speck variants, kept dark under sprites"
+ov_door_pager,tile,16x16,e:2;w:2,all,P0,"Pager-button door in side walls: chunky arrow, two-frame pulse"
+ov_door_link,tile,16x16,n:2;s:2,all,P0,Section-link door in top and bottom walls: underlined link with arrow
+ov_lock,tile,16x16,idle:1,all,P0,Padlock and chain overlay drawn on a door while its gate is closed
+ov_pickup_base,tile,16x16,bob:2,all,P0,"Oval shadow under a floating pickup icon, two-frame bob"
+ov_kaffemaskin,tile,16x16,idle:2,all,P0,"Kaffemaskin: coffee machine, steam curl, green ready light, one per pinned thread"
+ov_board_news,tile,16x16,idle:2,S+D+G+K+O,P0,"News board: article card with headline lines, blinking new-post dot"
+ov_board_help,tile,16x16,idle:2,all,P0,"Help post: question bubble on a post frame, nudging bob"
+ov_hub,tileset,256x64,tiles:64,S+F,P0,"Startsidan and Fyndtrådar: forum index with post frames, quote boxes, avatar slots"
+ov_stationara,tileset,256x64,tiles:64,D,P0,"Stationära datorer: beige cases, CRTs, floppy stacks, retro cable runs"
+battle_forum,backdrop,320x180,bg:1,S+M,P0,"Battle backdrop: thread view with post frames and quote boxes, steel and mist"
+battle_stationara,backdrop,320x180,bg:1,D,P0,"Battle backdrop: beige case interior, drive bays, dithered shadow, neutral colours"
+toppklass,award,16x16,icon:1,all,P0,"Award badge, no text: orange plate, paper star"
+utmarkt,award,16x16,icon:1,all,P0,"Award badge, no text: blue plate, double thumbs-up"
+bra_produkt,award,16x16,icon:1,all,P0,"Award badge, no text: dark plate, paper thumbs-up"
+missar_malet,award,16x16,icon:1,all,P0,"Award badge, no text: paper plate, target, red arrow near the bullseye"
+undvik,award,16x16,icon:1,all,P0,"Award badge, no text: red plate, paper thumbs-down"
+likes_coin,like,16x16,icon:1;spin:4,all,P0,Likes: gold thumbs-up with ink outline; four-frame spin as stage coin
+con_kaffe,item,16x16,icon:1,all,P0,white coffee mug with steam curl
+con_spamfilter,item,16x16,icon:1,all,P0,envelope dropping into a funnel
+col_forsta_gilla,item,16x16,icon:1,all,P0,framed thumbs-up on a wall
+col_diskett,item,16x16,icon:1,all,P0,blue floppy disk with metal shutter
+main,font,128x64,glyphs:112,all,P0,"Bitmap font, 8x8 cell, å ä ö Å Ä Ö é, arrows, 16x8 sheet"
+dialogue_box,ui,24x24,nine:1,all,P0,"Dialogue box nine-slice, 8 px border, post-frame look, ink shadow"
+nameplate,ui,24x16,tab:1,all,P0,"Speaker name tab above the dialogue box, left cap, middle, right cap"
+dialogue_arrow,ui,8x8,blink:2,all,P0,Continue arrow: small blinking down triangle in paper
+cursor,ui,8x8,idle:2,all,P0,"Menu cursor: right-pointing triangle, two-frame nudge"
+interact_prompt,ui,16x16,bob:2,all,P0,"A-button bubble over interactable tiles and NPCs, two-frame bob"
+hud_panel,ui,8x16,cap_l:1;mid:1;cap_r:1,all,P0,"HUD band pieces drawn over a wall row, ink panel with mist rim"
+hud_like,ui,8x8,icon:1,all,P0,Small gold thumbs-up for the HUD Likes counter
+hp_bar,ui,8x8,cap_l:1;cap_r:1;empty:1;fill_hi:1;fill_mid:1;fill_lo:1,all,P0,"HP bar pieces: lime above half, gold above a quarter, red below"
+focus_pips,ui,8x8,empty:1;full:1,all,P0,"FOCUS pip, hollow and filled, six per battle"
+battle_menu,ui,24x24,nine:1,all,P0,"Battle menu frame nine-slice for the 2 by 2 action grid, cursor row bar"
+battle_plate,ui,24x24,nine:1,all,P0,"Status plate nine-slice for enemy and player name, level and HP"
+intent_marker,ui,8x8,idle:2,all,P0,Red exclamation mark for enemy intent; also the stage telegraph
+hit_spark,fx,16x16,burst:4,all,P0,"Hit spark: paper and gold burst, four frames"
+like_plus,fx,16x16,pop:4,all,P0,Plus-one Like popup: small gold thumbs-up rising; digits come from the font
+pickup_glint,fx,16x16,glint:4,all,P0,"Pickup glint: four-point paper sparkle, loops over pickups"
+poof,fx,16x16,poof:5,all,P0,"Enemy poof: mist puff, five frames; battle plays four around the portrait"
+door,fx,16x16,ripple:4,all,P0,Door link ripple: sky-blue rings on entering a link door
+rankup,fx,32x32,burst:6,all,P0,Rank-up burst: gold star ring around the mascot
+cheat_flash,fx,32x32,burst:4,all,P0,"Cheat-on flash: radial gold and sky burst, original, no Konami logo"
+miss_popup,fx,32x32,miss:6,all,P0,Missar målet popup: red arrow flies past a small target
+swec_side,player,16x16,idle:1;run:4;jump:1;fall:1;stomp:1;hurt:1,all,P1,"Swec-gubben in profile for boss stages, facing right, west by flip, tie flaps when running"
+unet,npc,16x16,idle:2,F,P1,"Unet clerk: apron, clipboard, tower of parcels; also the F3 store rep"
+webhallon,npc,16x16,idle:2,F,P1,"Webhallon clerk: cap, megaphone, flashing price tags; also the F2 store rep"
+eljatten,npc,16x16,idle:2,F,P1,"Eljätten clerk: oversized vest, huge smile, brochure; also a post avatar"
+inkomplett,npc,16x16,idle:2,F,P1,"Inkomplett clerk: cash register, loose cable poking from pocket; also a post avatar"
+netoffnet,npc,16x16,idle:2,F,P1,"NetOffNet clerk: headset, tangled cable, tired eyes; also a post avatar"
+grindvakten,npc,16x16,idle:2,G,P1,"Grindvakten: stern helmet, tiny gate, huge monitor, arms crossed"
+overklockaren,npc,16x16,idle:2,K,P1,"Överklockaren: frosted goggles, thermos, singed eyebrows, manic grin"
+troll_whiner,enemy,32x32,idle:2;hurt:1,G+O,P1,"Gnällspiken: hunched slate troll under a small rain cloud, bitter"
+bot_scalper,enemy,32x32,idle:2;hurt:1,M+G+K,P1,"Skalpbotten: slim robot, gold price-tag head, sack of parts"
+fan_nvidja,enemy,32x32,idle:2;hurt:1,G+K+O,P1,"Nvidja-fanboy: green cap and scarf, swallowtail flag, smug chin up"
+troll_bait_st,enemy,16x16,walk:4;act:2;hurt:1,D+O,P1,Betestrollet stage sprite: act frames are pop-out and lunge
+troll_pedant_st,enemy,16x16,walk:4;act:2;hurt:1,K+O,P1,Pedanten stage sprite: act frames are ruler wind-up and throw
+troll_whiner_st,enemy,16x16,walk:4;hurt:1,G+O,P1,"Gnällspiken stage sprite: crawling, rain cloud overhead"
+bot_spam_st,enemy,16x16,walk:4;hurt:1,D+K+O,P1,"Spambotten stage sprite: flying envelope, flaps; also the 16 px battle copy"
+bot_scalper_st,enemy,16x16,walk:4;act:2;hurt:1,G+K+O,P1,Skalpbotten stage sprite: act frames are crouch and dash
+boss_beige,boss,32x32,idle:2;telegraph:1;ram:2;dazed:2;hurt:1,D,P1,"Beigetornet: beige tower case, angry floppy-drive eyes, spinning top fan when dazed"
+boss_gpu,boss,32x32,idle:2;hot:2;throttle:2;hurt:1,G,P1,"GrillForce Ugn 9000: triple-fan card, red glow, steam; blue and slow when throttled"
+boss_psu,boss,32x32,idle:2;lane:2;vent:2;core:1;hurt:1,K,P1,"Glödvolt 850: scorched boxy supply, swollen capacitors, cable tentacles, smoke puffs"
+boss_troll,boss,48x48,idle:2;throw:3;taunt:1;hurt:1,O,P1,"Stortrollet: huge troll on gaming-chair throne, cracked gold crown, innocent smile"
+ov_board_fynd,tile,16x16,idle:2,F,P1,Dagens fynd board: pinned deal list with gold price tags
+ov_shop_annons,tile,16x16,idle:2,M,P1,Annonstavla: classifieds board of pinned ads with orange price tags
+ov_shop_sell,tile,16x16,idle:2,M,P1,"Sell spot: member desk with small scale, open crate and gold coin"
+ov_shop_deal_unet,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: clipboard and parcel stack"
+ov_shop_deal_webhallon,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: megaphone and flashing price tags"
+ov_shop_deal_eljatten,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: brochure rack and warranty banner"
+ov_shop_deal_inkomplett,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: cash register and loose cable"
+ov_shop_deal_netoffnet,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: headset and tangled cable"
+ov_boss_link,tile,16x16,idle:4,D+G+K+O,P1,"Boss link: red hyperlink portal on a thread's last page, pulsing"
+ov_vent,tile,16x16,idle:3,K,P1,"Hazard vent: slatted floor grille, orange glow, steam puff cycle"
+ov_pool,tile,16x16,idle:3,K,P1,"Hazard pool: spilled coolant with sparks, ripples, orange warning edge"
+st_ground,tile,16x16,auto:16,D+G+K+O,P1,"Stage ground autotile: lit top edge, plated fill, ink underside"
+st_oneway,tile,16x16,l:1;m:1;r:1,D+G+K+O,P1,"One-way platform: thin riveted plate, left, middle and right pieces"
+st_spike,tile,16x16,idle:1,D+G+K+O,P1,Floor spike strip: steel teeth with red tips on an ink base
+st_checkpoint,tile,16x16,idle:2;active:2,D+G+K+O,P1,"Checkpoint: bookmark flag on a post, grey idle, waving gold when active"
+st_exit,tile,16x16,idle:2,D+G+K+O,P1,"Stage exit: link door with arrow, opens when the boss is beaten"
+st_steam_jet,tile,16x16,off:1;warn:2;on:4,G,P1,"Steam jet emitter: solid floor vent with warning puffs, then a mist plume"
+st_moving_platform,tile,16x16,l:1;m:1;r:1,K,P1,"Moving platform pieces with cog underside, built three tiles wide"
+st_undvik_coin,tile,16x16,spin:4,O,P1,"Red Undvik bait coin with thumbs-down, four-frame spin, hurts on contact"
+st_floppy,tile,16x16,roll:4,D,P1,"Rolling floppy disk hazard: blue shell, metal shutter, tumbling"
+st_spam_wall,tile,16x16,scroll:4,O,P1,"Spam wall segment: stacked envelopes with red banners, scrolling, tiles vertically"
+st_ruler,tile,16x16,fly:2,K+O,P1,Pedanten's thrown ruler: spinning yellow ruler with tick marks
+st_capacitor,tile,16x16,idle:2;popped:1,K,P1,"Swollen capacitor on a platform: bulging top, shaking; popped frame leaks smoke"
+st_lane,tile,16x16,idle:1;spark:2;burn:2,K,P1,"Arena floor lane: dull plate, spark warning, then a burning orange strip"
+ov_marknad,tileset,256x64,tiles:64,M,P1,"Marknad: market threads with listing cards, crates, price-tag flags, scales"
+ov_grafikkort,tileset,256x64,tiles:64,G,P1,"Grafikkort: heatsink fins, GPU fans, glowing slots, hot vent grilles"
+ov_kylning,tileset,256x64,tiles:64,K,P1,"Kylning och överklockning: radiators, tubes, fan walls, voltage warning stripes"
+ov_ovriga,tileset,256x64,tiles:64,O,P1,"Övriga ämnen: drifting threads, crossed doors, bait barrels, bin of random things"
+st_beige,tileset,256x48,tiles:48,D,P1,"Stage 1: beige case interior, drive bays, cable bundles, floppy ledges"
+st_gpu,tileset,256x48,tiles:48,G,P1,"Stage 2: card heatsinks, fan housings, steam pipes, glowing fins"
+st_psu,tileset,256x48,tiles:48,K,P1,"Stage 3: scorched casing, capacitor rows, cable looms, sooty vents"
+st_troll,tileset,256x48,tiles:48,O,P1,"Stage 4: derailed thread, quote-box bridges, spam walls, bait pits"
+battle_hardware,backdrop,320x180,bg:1,G+K,P1,"Battle backdrop: card heatsinks and radiator tubes, one thin accent band"
+battle_ovriga,backdrop,320x180,bg:1,O,P1,"Battle backdrop: dim off-topic lair, drifting speech bubbles, gold sparks"
+con_pizza,item,16x16,icon:1,all,P1,pizza box with one slice missing
+con_ignorelista,item,16x16,icon:1,all,P1,"scroll of blocked names, red cross"
+con_omstart,item,16x16,icon:1,all,P1,round red button with circular arrow
+con_energi,item,16x16,icon:1,all,P1,tall can with lightning bolt
+chip_dualcore,item,16x16,icon:1,all,P1,scorched square chip with two cores
+chip_quadcore,item,16x16,icon:1,all,P1,square chip with four tidy dots
+chip_karnkraft,item,16x16,icon:1,all,P1,large chip with eight glowing cores
+chip_intal,item,16x16,icon:1,all,P1,blue-capped chip with tiny flag in Intal blue
+chip_amdo,item,16x16,icon:1,all,P1,red-capped chip with coupon corner in AMDÖ red
+chip_nvidja,item,16x16,icon:1,all,P1,green graphics card shaped like a stove in Nvidja green
+cool_orkan,item,16x16,icon:1,all,P1,tower cooler with large spinning fan
+psu_stabil,item,16x16,icon:1,all,P1,grey power supply box with cable bundle
+key_monsterkort,item,16x16,icon:1,all,P1,"huge triple-fan graphics card, gold trim"
+key_kabel,item,16x16,icon:1,all,P1,coiled black cable with plug
+key_garantibevis,item,16x16,icon:1,all,P1,folded certificate with red stamp
+key_returkvitto,item,16x16,icon:1,all,P1,receipt with curved return arrow
+col_flakt,item,16x16,icon:1,all,P1,cracked fan missing one blade
+col_kylpasta,item,16x16,icon:1,all,P1,flat empty tube with cap off
+col_bannhammare,item,16x16,icon:1,all,P1,small gavel with red band
+junk_guldkabel,item,16x16,icon:1,all,P1,"gold-plated cable with price tag, sparkle"
+status_icons,ui,8x8,tilt:1;lagg:1;overclocked:1;reflect:1;blocked:1,all,P1,"Status icons: Tilt, Lagg, Överklockad, Reflekt, Spärrad"
+stars,ui,8x8,empty:1;full:1,all,P1,"Seller rating star, hollow and gold"
+market_panel,ui,24x24,nine:1,all,P1,Marketplace panel nine-slice for list and detail areas
+market_row,ui,24x16,row:1;row_sel:1,all,P1,"Listing row strip with icon slot, normal and selected"
+button,ui,24x16,up:1;down:1;disabled:1,all,P1,"Button nine-slice for buy, haggle and back, pressed and disabled states"
+life,ui,8x8,full:1;empty:1,all,P1,"Stage life: small mascot head, filled and empty"
+boss_pips,ui,8x8,full:1;empty:1,all,P1,"Boss hit pip, filled and empty"
+heat_meter,ui,8x8,cap:1;cool:1;hot:1;throttle:1;empty:1,all,P1,"GPU boss heat gauge cells: cool, hot, throttled, empty, cap"
+title_logo,ui,160x48,logo:1,all,P1,"Title logo: original blocky lettering with chip bevel, the only baked text"
+fire,fx,16x16,flame:4,all,P1,"Fire: orange and gold flame, four frames; also the F stage tile and lane burn"
+heat_shimmer,fx,16x16,wave:4,all,P1,Heat shimmer: wavy mist dither lines; also the stage zone tile
+title_screen,backdrop,320x180,bg:1,all,P2,Title and entry art: mascot in front of the forum index skyline
+toppklass_big,award,32x32,icon:1,all,P2,"32 px badge, no text: orange plate, paper star"
+utmarkt_big,award,32x32,icon:1,all,P2,"32 px badge, no text: blue plate, double thumbs-up"
+bra_produkt_big,award,32x32,icon:1,all,P2,"32 px badge, no text: dark plate, paper thumbs-up"
+missar_malet_big,award,32x32,icon:1,all,P2,"32 px badge, no text: paper plate, target, red arrow near the bullseye"
+undvik_big,award,32x32,icon:1,all,P2,"32 px badge, no text: red plate, paper thumbs-down"
+avatar_member,ui,16x16,a1:1;a2:1;a3:1;a4:1;a5:1;a6:1,all,P2,"Six generic member avatars assigned by seller id, never reveal the archetype"
+explosion,fx,32x32,boom:6,all,P2,"Boss explosion: orange and paper blast, six frames"
