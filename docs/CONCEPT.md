@@ -1,6 +1,6 @@
 # Concept Pack v1 (P-01)
 
-Draft for M1 approval · 2026-10-17 · Inputs: Culture sheet v0.1, Plan v0.4
+Approved at M1 (PR #1) · 2026-10-17 · Inputs: Culture sheet v0.1, Plan v0.4 · Amended with Culture sheet v0.2
 
 ## 1. Pitch and pillars
 
@@ -8,7 +8,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 
 1. **Forum culture first.** Every area, item and joke comes from the culture sheet. Where it is silent, mark [CHECK].
 2. **Argue, explore, run.** Three modes in one 15 to 20 minute run, and each area teaches one new idea.
-3. **Likes are loot.** Good-faith replies, smart purchases and clean stomps earn Likes. Bait costs you.
+3. **Likes are loot.** Good-faith replies, smart purchases and clean stomps earn Likes.
 
 ## 2. Lore
 
@@ -25,15 +25,15 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 
 ## 3. Core loop and feel
 
-1. **Explore:** walk Sajten's rooms. Visible enemy sprites let you pick your fights.
+1. **Explore:** walk Sajten, a pixel map of the forum itself. Enemies are hidden: encounter zones can trigger "A wild Intal-fanboy appears!"
 2. **Contribute:** dialogue-choice actions (news comment, Daily find, forum help) pay Likes and Points.
-3. **Argue:** touching a troll, bot or fanboy starts a turn-based debate.
+3. **Argue:** every wild encounter starts a turn-based debate.
 4. **Spend:** buy gear at five Marknad stalls. Award grades show quality, and Undvik is a trap.
-5. **Run:** each forum region ends in a side-scrolling boss stage that opens the next region.
+5. **Run:** each forum region ends in a side-scrolling boss stage that unlocks the next.
 
 - **Likes vs Points:** Likes are spendable and losable (shops, theft, defeat). Points only rise and set rank.
 - **What hurts:** HP loss, Like theft (Gnällspiken, Skalpbotten) and scam purchases. At 0 HP you lose a share of Likes and restart at a checkpoint, never a hard game over (numbers: P-02).
-- **Rank:** six ranks, names [CHECK]. Two arrive in the first five minutes, then slower, each with a jingle, HUD title and small perk.
+- **Rank:** Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend. Two arrive in the first five minutes, then slower, each with a jingle, HUD title and small perk.
 - **Mascot:** silent, no voice. Every dialogue offers three tones (Saklig, Syrlig, Snäll) that change replies and Points.
 
 ## 4. Archetypes
@@ -49,11 +49,11 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 | npc_netoffnet | NetOffNet Clerk | NetOffNet-expediten | shop | tired, flat | fixes everything by restarting it | headset, tangled cable, tired eyes | Har du provat att starta om? |
 | npc_gatekeeper | Gatekeeper | Grindvakten | gate | stern | blocks until you own a Crysis-class card | helmet, tiny gate, huge monitor | Kan den köra Crysis? Nej? Vänd om. |
 | npc_overclocker | The Overclocker | Överklockaren | quest giver | manic, cheerful | sells volt gear that backfires | frosted goggles, thermos, singed eyebrows | Mer volt! Vad kan gå fel? |
-| troll_bait | Bait Troll | Betestrollet | troll | smug | lurks in doorways, ambushes | small green troll, fishing rod, speech-bubble lure | Bevisa att jag har fel då! |
-| troll_pedant | Pedant Troll | Pedanten | troll | prim | stops you to correct you | tall troll, monocle, ruler | Det heter faktiskt gibibyte. |
-| troll_whiner | Whiner Troll | Gnällspiken | troll | bitter | trails you, muttering | hunched troll under a rain cloud | Det här forumet har gått åt skogen. |
-| bot_spam | Spam Bot | Spambotten | bot | frantic | duplicates, patrols in packs | boxy robot, envelope body, red banner | KLICKA HÄR!!! GRATIS GRAFIKKORT!!! |
-| bot_scalper | Scalper Bot | Skalpbotten | bot | cold, quick | dashes at pickups | slim robot, price-tag head, sack of parts | Slutsålt överallt. Utom hos mig. |
+| troll_bait | Bait Troll | Betestrollet | troll | smug | springs from threads, ambushes | small green troll, fishing rod, speech-bubble lure | Bevisa att jag har fel då! |
+| troll_pedant | Pedant Troll | Pedanten | troll | prim | interrupts to correct you | tall troll, monocle, ruler | Det heter faktiskt gibibyte. |
+| troll_whiner | Whiner Troll | Gnällspiken | troll | bitter | complains before it attacks | hunched troll under a rain cloud | Det här forumet har gått åt skogen. |
+| bot_spam | Spam Bot | Spambotten | bot | frantic | arrives in packs | boxy robot, envelope body, red banner | KLICKA HÄR!!! GRATIS GRAFIKKORT!!! |
+| bot_scalper | Scalper Bot | Skalpbotten | bot | cold, quick | snatches, then bolts | slim robot, price-tag head, sack of parts | Slutsålt överallt. Utom hos mig. |
 | fan_intal | Intal Fanboy | Intal-fanboy | blue camp | proud | marches in formation | blue cap and scarf, tiny blue flag | Blått är snabbast. Punkt slut. |
 | fan_amdo | AMDÖ Fanboy | AMDÖ-fanboy | red camp | thrifty | haggles, hoards coupons | red cap and scarf, tiny red flag | Fler kärnor, lägre pris. Bevisat. |
 | fan_nvidja | Nvidja Fanboy | Nvidja-fanboy | green camp | smug | flaunts premium gear | green cap and scarf, tiny green flag | Dyrt? Det kallas premium. |
@@ -92,9 +92,10 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 
 ## 6. Gags
 
-- **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it. Text only.
-- **Overheating GPU:** boss 2 with fan-whirr SFX and steam. No real product is named.
+- **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it.
+- **Overheating GPU:** boss 2, with fan-whirr SFX and steam. No real product named.
 - **Burnt PSU:** boss 3 puffs "doft" clouds. Smell only, no real fire claimed.
+- **Vitvaror:** Eljätten's back room treats appliances as hardware: overclock the oven, benchmark the fridge. Theme only (2007 April Fools).
 - **Konami code:** ↑↑↓↓←→←→BA works in all three modes (+99 Likes, full HP, invincibility toggle, joke message). Stammisen drops a hint.
 
 ## 7. Scope (MoSCoW)
@@ -103,10 +104,10 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 |---|---|
 | Must | 16 rooms in 6 areas. Overworld, `EncounterManager`, turn-based battle (8 enemy types, 4 actions). 4 boss stages. Likes, Points, 6 ranks, save. 3 community actions. Marketplace with Award grades, 24 items, 40 listings. Konami cheat. 5 music tracks and core SFX. Swedish text pass. Web build. About screen with code slot. Dev log and write-up |
 | Should | Faction triangle. 4 more tracks (9 total) and about 20 SFX. Juice (shake, particles). Haggling |
-| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build |
+| Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. Windows build. Vitvaror back room |
 | Won't | Voice acting, multiplayer, extra locales, shipping original SweClockers images, real staff or member names, a fifth boss |
 
-Cuts follow the plan's cut order. The mini-boss is the first Must item to go.
+Cuts follow the plan's cut order; the mini-boss is the first Must cut.
 
 ## 8. Titles
 
@@ -118,8 +119,8 @@ Cuts follow the plan's cut order. The mini-boss is the first Must item to go.
 
 ASSUMED:
 - Mascot: silent, three tone choices.
-- "Sajten", the 8 NPCs and "Stortrollet" are original names. "Dagens fynd" is the working name of the Daily finds board [CHECK: real section name].
+- "Sajten", the 8 NPCs and "Stortrollet" are original names.
 - Boss brands, picked by Dennis 2026-10-17: GrillForce Ugn 9000 (GPU), Glödvolt 850 (PSU).
-- "Likes" stays the Swedish word [CHECK]. Rank names [CHECK].
+- Swedish terms, decided by Dennis 2026-10-17: "Gilla" for the button, "upp-tummar" for the currency, "Dagens fynd" for the Daily finds board.
 - Startsidan holds two easy encounters so every Must area has a camp.
 - Clerk gags are generic retail clichés on parody names, not claims about the real retailers.
