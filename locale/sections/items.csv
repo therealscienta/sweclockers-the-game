@@ -1,0 +1,73 @@
+key,sv,_context,_max_chars
+item_con_kaffe_name,Kopp kaffe,"Item name for con_kaffe (from data/items.csv name_sv, kept as written).",24
+item_con_pizza_name,LAN-pizza,"Item name for con_pizza (from data/items.csv name_sv, kept as written).",24
+item_con_ignorelista_name,Ignoreringslista,"Item name for con_ignorelista (from data/items.csv name_sv, kept as written).",24
+item_con_omstart_name,Omstartsknapp,"Item name for con_omstart (from data/items.csv name_sv, kept as written).",24
+item_con_energi_name,Energidryck,"Item name for con_energi (from data/items.csv name_sv, kept as written).",24
+item_con_spamfilter_name,Spamfilter,"Item name for con_spamfilter (from data/items.csv name_sv, kept as written).",24
+item_chip_dualcore_name,Överklockad dualcore,"Item name for chip_dualcore (from data/items.csv name_sv, kept as written).",24
+item_chip_quadcore_name,Hyfsad quadcore,"Item name for chip_quadcore (from data/items.csv name_sv, kept as written).",24
+item_chip_karnkraft_name,Kärnkraft 8,"Item name for chip_karnkraft (from data/items.csv name_sv, kept as written).",24
+item_chip_intal_name,Intal Kärna 9,"Item name for chip_intal (from data/items.csv name_sv, kept as written).",24
+item_chip_amdo_name,AMDÖ Trådrivaren,"Item name for chip_amdo (from data/items.csv name_sv, kept as written).",24
+item_chip_nvidja_name,GrillForce Spis 60,"Item name for chip_nvidja (from data/items.csv name_sv, kept as written).",24
+item_cool_orkan_name,Luftkylare Orkan,"Item name for cool_orkan (from data/items.csv name_sv, kept as written).",24
+item_psu_stabil_name,Nätagg Stabil 750,"Item name for psu_stabil (from data/items.csv name_sv, kept as written).",24
+item_key_monsterkort_name,Monsterkortet,"Item name for key_monsterkort (from data/items.csv name_sv, kept as written).",24
+item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv name_sv, kept as written).",24
+item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
+item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
+item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
+item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
+item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
+item_col_kylpasta_name,Tom tub kylpasta,"Item name for col_kylpasta (from data/items.csv name_sv, kept as written).",24
+item_col_bannhammare_name,Bannhammaren,"Item name for col_bannhammare (from data/items.csv name_sv, kept as written).",24
+item_junk_guldkabel_name,Guldkabeln Järv 3000,"Item name for junk_guldkabel (from data/items.csv name_sv, kept as written).",24
+item_con_kaffe_desc,"Varm, svart och lagom bränd.\nHjälper mot det mesta.","Inventory description for con_kaffe, two lines max.",72
+item_con_pizza_desc,En skiva fattas. Ingen erkänner\nnågot.,"Inventory description for con_pizza, two lines max.",72
+item_con_ignorelista_desc,Namn du slipper se. Betet håller sig\nborta en stund.,"Inventory description for con_ignorelista, two lines max.",72
+item_con_omstart_desc,Lösningen på det mesta. Enligt\nNetOffNet.,"Inventory description for con_omstart, two lines max.",72
+item_con_energi_desc,Ger fokus. Och lite hjärtklappning.,"Inventory description for con_energi, two lines max.",72
+item_con_spamfilter_desc,Skickar KLICKA HÄR rakt i tratten.,"Inventory description for con_spamfilter, two lines max.",72
+item_chip_dualcore_desc,"Två kärnor, ett brännmärke och stor\ntro på framtiden.","Inventory description for chip_dualcore, two lines max. Missar målet grade.",72
+item_chip_quadcore_desc,Fyra kärnor och inga överraskningar.\nPrecis som tanken var.,"Inventory description for chip_quadcore, two lines max.",72
+item_chip_karnkraft_desc,Åtta kärnor och en elräkning som\nsyns från rymden.,"Inventory description for chip_karnkraft, two lines max.",72
+item_chip_intal_desc,Blå kåpa och liten flagga. Fansen\ntar hand om resten.,"Inventory description for chip_intal, two lines max.",72
+item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Mer\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
+item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"Inventory description for chip_nvidja, two lines max.",72
+item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
+item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
+item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. Troligen.,"Inventory description for key_monsterkort, two lines max. Both the real Toppklass card and the Undvik decoy share this name and text.",72
+item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72
+item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72
+item_key_returkvitto_desc,"Ett kvitto med pil. Lämna tillbaka\nett köp, en gång.","Inventory description for key_returkvitto, two lines max.",72
+item_col_forsta_gilla_desc,"Din första upp-tumme, inramad. Där\nbörjade allt.","Inventory description for col_forsta_gilla, two lines max.",72
+item_col_diskett_desc,"1,44 MB ren nostalgi. Går inte att\nläsa.","Inventory description for col_diskett, two lines max.",72
+item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory description for col_flakt, two lines max.",72
+item_col_kylpasta_desc,Tom tub. Pastan gick åt. Kylningen\nockså.,"Inventory description for col_kylpasta, two lines max.",72
+item_col_bannhammare_desc,Liten klubba med rött band. Använd\nmed måtta.,"Inventory description for col_bannhammare, two lines max.",72
+item_junk_guldkabel_desc,Guldpläterad och objektivt testad.\nSkillnad: noll.,"Inventory description for junk_guldkabel, two lines max. The SweCable Wolverine 3000 April Fools theme, parody name, no article text.",72
+item_type_consumable,Förbrukning,Item type label: consumable.,16
+item_type_gear,Utrustning,Item type label: gear.,16
+item_type_key,Nyckelföremål,Item type label: key item (outside the 12 inventory stacks).,16
+item_type_collectible,Samlarobjekt,Item type label: collectible.,16
+item_slot_chip,Chip,"Gear slot label: Chip (CPU or GPU, carries the camp).",12
+item_slot_cooler,Kylare,Gear slot label: Cooler.,12
+item_slot_psu,Nätagg,Gear slot label: PSU.,12
+item_effect_heal,Läker {n} HP,Effect line: heal. {n} is the healed amount.,36
+item_effect_repel,Färre diskussioner i {n} steg,Effect line: Repel (encounter chance x0.3). {n} is the step count.,36
+item_effect_cure,Botar Tilt och Lagg,Effect line: cures the Tilt and Lagg statuses.,36
+item_effect_focus,+{n} Fokus i strid,Effect line: restores battle Focus. {n} is the amount.,36
+item_effect_clear_copies,Tar bort alla spamkopior,Effect line: clears all Spambotten copies in a battle.,36
+item_effect_atk,Attack +{n},Effect line: gear attack bonus at the item's grade.,24
+item_effect_def,Försvar +{n},Effect line: gear defence bonus at the item's grade.,24
+item_effect_hp,Max HP +{n},Effect line: gear max HP bonus at the item's grade.,24
+item_effect_camp_none,Läger: neutral,Effect line: chip with no camp (faction triangle factor 1).,24
+item_effect_camp_intal,Läger: Intal,Effect line: Intal chip.,24
+item_effect_camp_amdo,Läger: AMDÖ,Effect line: AMDÖ chip.,24
+item_effect_camp_nvidja,Läger: Nvidja,Effect line: Nvidja chip.,24
+item_effect_gate_crysis,Öppnar grinden i Grafikkort,Effect line: Monsterkortet opens Grindvakten's gate if its true grade is Toppklass.,36
+item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömkabel removes the Inkomplett power penalty.,36
+item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
+item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36
+item_effect_none,"Ingen effekt, bara stolthet",Effect line for collectibles.,36
