@@ -1,0 +1,99 @@
+key,sv,_context,_max_chars
+battle_encounter_1,{enemy} dyker upp i tråden!,"Encounter transition, variant 1 of 3. Replaces 'A wild {enemy} appears!'. {enemy} is the enemy name without article.",36
+battle_encounter_2,{enemy} har läst ditt inlägg!,"Encounter transition, variant 2 of 3.",36
+battle_encounter_3,{enemy} vill diskutera!,"Encounter transition, variant 3 of 3.",36
+battle_prompt,Vad svarar du?,Battle menu prompt (the 'What will you do?' line).,36
+battle_menu_attack,Argumentera,Menu: Attack. Max 14 characters.,14
+battle_menu_defend,Håll god ton,Menu: Defend. Max 14 characters.,14
+battle_menu_special,Källhänvisning,Menu: Special (costs FOCUS). Max 14 characters.,14
+battle_menu_item,Prylar,Menu: Item. Max 14 characters.,14
+battle_menu_flee,Lämna tråden,Menu: Flee (hold B). Max 14 characters.,14
+battle_desc_attack,Argumentera sakligt.,Menu help for Attack.,36
+battle_desc_defend,Halv skada. Du läker lite\noch får +{n} Fokus.,Menu help for Defend. {n} is B_FOCUS_GAIN_DEFEND.,72
+battle_desc_special,Dubbel skada. Rensar alla\nspamkopior. Kostar {n} Fokus.,Menu help for Special. {n} is B_SPECIAL_COST.,72
+battle_desc_item,Använd en pryl. Tar hela turen.,Menu help for Item.,36
+battle_desc_flee,Håll B för att lämna tråden.,Menu help for Flee; the game also shows a fill bar while B is held.,36
+battle_item_header,Välj en pryl,Item list header.,20
+battle_item_back,Tillbaka,Item list: back entry.,14
+battle_hud_focus,Fokus,"HUD label for FOCUS, next to the pips.",8
+battle_hud_round,Omgång {turn}/{n},"HUD round counter. {turn} is the round, {n} is B_TURN_LIMIT.",20
+battle_hud_level,Nivå {level},Enemy level tag.,12
+battle_hud_copies,Spamkopior: {count},HUD line while Spambotten copies are on the board.,24
+battle_intent_plain,{enemy} förbereder ett svar.,Intent line on a normal enemy turn.,36
+battle_intent_special,Se upp! {enemy} laddar något!,Intent line when the enemy shows '!' (a special move).,36
+battle_log_attack_1,Du argumenterar sakligt.\n{n} i skada.,"Player hit, variant 1 of 3. {n} is the damage.",72
+battle_log_attack_2,Ditt inlägg sitter. {n} i skada.,"Player hit, variant 2 of 3.",36
+battle_log_attack_3,Tydligt och sakligt. {n} i skada.,"Player hit, variant 3 of 3.",36
+battle_log_crit,Toppklass! Alla gillar det här.\n{n} i skada.,Player critical hit (the Toppklass popup). {n} is the damage.,72
+battle_log_miss_1,Missar målet! Ingen läste inlägget.,"Player miss, variant 1 of 2 (the Missar målet popup).",36
+battle_log_miss_2,Missar målet! Du glömde källan.,"Player miss, variant 2 of 2.",36
+battle_log_defend,"Du håller god ton.\n+{hp} HP, +{n} Fokus.","Defend result. {hp} is the HP healed, {n} the FOCUS gained.",72
+battle_log_special,Källhänvisning! Länken fungerar.\n{n} i skada.,Special hit. {n} is the damage.,72
+battle_log_special_clear,Alla spamkopior rensas bort.,Special removed the Spambotten copies.,36
+battle_log_special_miss,Länken var död. Missar målet!,Special miss.,36
+battle_log_focus_low,För lite Fokus. Special kostar {n}.,Special chosen without enough FOCUS. {n} is B_SPECIAL_COST.,36
+battle_log_item_use,Du använder {item}.,Item used. Followed by the item's own effect line.,36
+battle_log_item_heal,Du återfår {hp} HP.,Healing item result.,36
+battle_log_item_none,Du har inga prylar att använda.,Item menu chosen with no consumables.,36
+battle_log_flee_ok,Du lämnar tråden i tysthet.,Flee succeeded.,36
+battle_log_flee_fail,Tråden släpper inte taget!,Flee failed; it costs the turn.,36
+battle_log_enemy_hit_1,{enemy} svarar.\n-{hp} HP.,"Enemy hit, variant 1 of 3. {hp} is the HP lost.",72
+battle_log_enemy_hit_2,{enemy} citerar dig fel.\n-{hp} HP.,"Enemy hit, variant 2 of 3.",72
+battle_log_enemy_hit_3,{enemy} svarar i versaler.\n-{hp} HP.,"Enemy hit, variant 3 of 3.",72
+battle_log_enemy_miss_1,{enemy} svarar bredvid ämnet.,"Enemy miss, variant 1 of 2.",36
+battle_log_enemy_miss_2,{enemy} missar hela poängen.,"Enemy miss, variant 2 of 2.",36
+battle_log_turn_limit,{enemy} loggar ut mitt i\nen mening. Ingen belöning.,"After B_TURN_LIMIT rounds the enemy leaves: no reward, no penalty.",72
+battle_log_enemy_out,{enemy} har inget mer\natt tillägga.,Enemy HP reached 0.,72
+battle_trick_bait_intent,Betestrollet kastar ut betet!,"Betestrollet's '!' turn. A plain Attack is countered, Defend staggers it.",36
+battle_trick_bait_counter,Du bet på betet.\nDet kostade {hp} HP.,Betestrollet counters a plain Attack on '!' (x1.5). {hp} is the HP lost.,72
+battle_trick_bait_stagger,Du ignorerar betet. Trollet vacklar.,"Defend on '!': the troll is staggered, the next Attack deals x1.5.",36
+battle_trick_pedant_block,Pedanten spärrar din senaste\nhandling!,Pedanten blocks the action used last turn; the blocked menu entry also gets the Spärrad badge.,72
+battle_trick_pedant_blocked,Den handlingen är spärrad.\nVälj något annat.,Shown when the player picks the blocked action.,72
+battle_trick_whiner_steal_one,Gnällspiken snor {n} upp-tumme.,Gnällspiken steals Likes on a hit. {n} is TRICK_WHINER_STEAL (1 as shipped).,36
+battle_trick_whiner_steal_other,Gnällspiken snor {n} upp-tummar.,Plural of the line above.,36
+battle_trick_whiner_gnall,Gnällspiken gnäller. Du får Tilt!,"Gnällspiken's Gnäll turn: Tilt, no damage.",36
+battle_trick_spam_clone,Spambotten klonar sig!,Spambotten adds a copy.,36
+battle_trick_spam_lagg,Maxat med kopior! Tråden laggar.,Three copies apply Lagg.,36
+battle_trick_scalper_aim,Skalpbotten siktar på din väska.,Skalpbotten round 1 (lines up).,36
+battle_trick_scalper_steal_item,Skalpbotten snor\n{item}!,"Skalpbotten round 2, steals an item.",72
+battle_trick_scalper_steal_likes_one,Skalpbotten snor {n} upp-tumme!,Skalpbotten steals Likes when you hold no item. {n} is the amount.,36
+battle_trick_scalper_steal_likes_other,Skalpbotten snor {n} upp-tummar!,Plural of the line above.,36
+battle_trick_scalper_flee,Skalpbotten sticker med bytet!,Skalpbotten flees after the steal.,36
+battle_trick_scalper_recover_item,Du får tillbaka\n{item}.,Win against Skalpbotten after a steal: the item returns.,72
+battle_trick_scalper_recover_likes,Du tar tillbaka dina upp-tummar.,Win against Skalpbotten after a Like steal.,36
+battle_trick_intal_stack,{enemy} höjer klockfrekvensen!,Intal-fanboy gains a Klockfrekvens stack (+15 % damage each).,36
+battle_trick_intal_reset,Du sänker tempot. Klockan\nåterställs.,Defend resets the Intal stacks.,72
+battle_trick_amdo_heal,Värde för pengarna! {enemy}\nläker {hp} HP.,AMDÖ-fanboy heals after you use an item. {hp} is the HP healed.,72
+battle_trick_nvidja_up,Exklusiv funktion! Special studsar.,Nvidja-fanboy '!' turn: the next Special is reflected for two rounds.,36
+battle_trick_nvidja_reflect,Specialen studsar tillbaka!\n-{hp} HP.,A Special hit Reflekt. {hp} is the HP lost.,72
+battle_status_tilt,Tilt,Status badge: hit chance down.,12
+battle_status_lagg,Lagg,Status badge: damage down.,12
+battle_status_klock,Överklockad,Status badge: Intal stacks.,12
+battle_status_reflect,Reflekt,Status badge: Nvidja reflect.,12
+battle_status_blocked,Spärrad,Status badge: the action blocked by Pedanten.,12
+battle_status_tilt_on,Tilt! Du träffar sämre\ni {n} omgångar.,Tilt applied. {n} is TILT_ROUNDS.,72
+battle_status_lagg_on,Lagg! Mindre skada\ni {n} omgångar.,Lagg applied. {n} is LAGG_ROUNDS.,72
+battle_status_tilt_off,Tilt gick över.,Tilt ended.,36
+battle_status_lagg_off,Lagg gick över.,Lagg ended.,36
+battle_faction_adv,Ditt läger har övertaget!,Chip camp beats the enemy's camp (x1.25).,36
+battle_faction_dis,Fel läger. Mindre skada.,Chip camp loses to the enemy's camp (x0.8).,36
+battle_win_header,Du vann diskussionen!,"Result screen header, win.",36
+battle_win_grade,Betyg: {grade},"Result tier: Toppklass, Utmärkt, Bra produkt or Missar målet.",24
+battle_win_flavor_toppklass,Rent och sakligt. Tråden applåderar.,Tier flavour for Toppklass (x1.5 rewards).,36
+battle_win_flavor_utmarkt,Stark insats. Tråden är nöjd.,Tier flavour for Utmärkt (x1.25).,36
+battle_win_flavor_bra,Du vann. Ingen klagade högt.,Tier flavour for Bra produkt (x1).,36
+battle_win_flavor_missar,"Du vann, men tråden suckade.",Tier flavour for Missar målet (x0.7).,36
+battle_win_likes_one,+{n} upp-tumme,Reward line. {n} is the Likes earned.,24
+battle_win_likes_other,+{n} upp-tummar,Plural of the line above.,24
+battle_win_points,+{points} poäng,Reward line. {points} is the Points earned.,24
+battle_win_drop,Du hittade {item}!,Battle drop (15 % chance).,36
+battle_win_drop_full,Fullt i väskan.\n{item} blev kvar.,Battle drop lost because the 12 stacks are full.,72
+battle_lose_header,Du förlorade diskussionen.,"Result screen header, defeat.",36
+battle_lose_likes_one,Du mister {n} upp-tumme.,"Defeat penalty. {n} is the Likes lost (25 %, capped).",36
+battle_lose_likes_other,Du mister {n} upp-tummar.,Plural of the line above.,36
+battle_lose_nothing,Du hade inga upp-tummar att mista.,Defeat with 0 Likes.,36
+battle_lose_wake,Du kvicknar till vid Kaffemaskinen.,Defeat: wake at the last Kaffemaskin with full HP.,36
+battle_flee_header,Du lämnade tråden.,"Result screen header, flee.",36
+battle_flee_note,Ingen belöning.,Flee and timeout note.,24
+battle_timeout_header,Tråden dog av sig själv.,"Result screen header, timeout (turn limit).",36
+battle_timeout_note,"Ingen belöning, inget straff.",Timeout note.,36
