@@ -1,0 +1,37 @@
+key,sv,_context,_max_chars
+quest_menu_title,Uppdrag,Pause menu entry and screen title: the objective list.,16
+quest_menu_log,Logg,Tab on the same screen: the run statistics.,16
+quest_empty,Inga uppdrag ännu.,Shown when no quest has started.,36
+quest_status_open,Pågår,Quest status tag.,12
+quest_status_done,Klart,Quest status tag.,12
+quest_status_locked,Låst,Quest status tag: the gate is not met yet.,12
+quest_toast_new,Nytt uppdrag:\n{title},Toast when a quest starts. {title} is a quest title (up to 24 characters).,72
+quest_toast_step,Uppdraget har uppdaterats.,Toast when a step is ticked off.,36
+quest_toast_done,Uppdrag klart:\n{title},Toast when a quest is finished.,72
+quest_stat_time,Speltid: {time},Log tab: play time.,24
+quest_stat_collect,Samlarobjekt: {count}/{n},Log tab: collectibles found of five.,24
+quest_stat_stages,Bossbanor: {count}/{n},Log tab: stages cleared of four.,24
+quest_stat_wins,Vunna diskussioner: {count},Log tab: battles won.,28
+quest_s_title,Kom igång,Startsidan quest title.,24
+quest_m_title,Läs annonserna,Marknad quest title.,24
+quest_f_title,Dagens fynd,Fyndtrådar quest title.,24
+quest_d_title,Intal eller AMDÖ?,Stationära datorer quest title; echoes the D3 thread title.,24
+quest_g_title,Kan den köra Crysis?,Grafikkort quest title.,24
+quest_k_title,Mer volt!,Kylning och överklockning quest title.,24
+quest_o_title,Håll dig till ämnet,Övriga ämnen quest title; Stammisen's pinned-thread line.,24
+quest_step_news,Kommentera nyhetsartikeln.,"Step: the area's news board (S1, D1, G1, K1, O1).",36
+quest_step_help,Svara på den obesvarade frågan.,"Step: the area's help post (S2, D2, G2, K2, O2).",36
+quest_step_rank,Nå rangen {rank}.,"Step: a rank gate (Medlem for Stationära datorer, Hedersmedlem for Kylning).",36
+quest_step_link_boss,Följ länken: {boss}.,Step: the boss link at the end of the area. {boss} is a boss name.,36
+quest_step_beat_boss,Besegra {boss}.,Step: clear the stage. {boss} is a boss name.,36
+quest_s_talk,Prata med Stammisen.,Startsidan step: the hub guide.,36
+quest_s_link,Ta en länk vidare till en sektion.,Startsidan step: leave the index through a section link.,36
+quest_m_read,Läs annonserna på tavlorna.,Marknad step: the four annonstavlor.,36
+quest_m_sell,Lägg ut en egen annons.,Marknad step: sell an item at the sell spot.,36
+quest_m_gpu,Köp Toppklass-kortet. Läs betyget!,"Marknad step, after boss 1: the legit Toppklass GPU; its Undvik decoy is in the same cycle.",36
+quest_f_bargain,Gilla det riktiga fyndet på listan.,Fyndtrådar step: pick the bargain on the Dagens fynd board.,36
+quest_f_buy,Köp grundutrustning i fyndtrådarna.,Fyndtrådar step: the basic gear at the deal posts.,36
+quest_g_gpu,Köp ett Toppklass-kort på Marknad.,Grafikkort step: the Crysis gate needs a true Toppklass GPU.,36
+quest_g_gate,Visa kortet för Grindvakten.,Grafikkort step: talk to the gatekeeper with the card.,36
+quest_k_baffles,Ta dig förbi bafflarna till frågan.,Kylning step: the help post sits past three baffles with vents.,36
+quest_o_derail,"Ignorera sidospåren, bläddra vidare.",Övriga ämnen step: derail links loop between O1 and O2; the way on is the page turn east.,36
