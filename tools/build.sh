@@ -15,6 +15,9 @@ done
 mkdir -p build/web build/windows
 touch build/.gdignore  # keeps the editor and the exporter out of build/
 
+# A fresh clone logs harmless errors on the first import (the theme needs the font that is still
+# importing), so import once quietly, then again to surface real problems.
+"$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 "$GODOT" --headless --path . --import
 case "$target" in
 	web|all) "$GODOT" --headless --path . --export-release "Web" build/web/index.html ;;&
