@@ -1,8 +1,8 @@
 # Audio (P-07)
 
-Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, ffmpeg with libvorbis for the OGG step). The output is identical on every run. Change the patterns in `tools/chip.py` and re-render, never edit the files. `manifest.csv` has length, loop points and levels per file. Music is 44.1 kHz mono. The WAV masters stay out of git (`audio/music/*.wav` is ignored), OGG q6 is what ships.
+Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, ffmpeg with libvorbis for the OGG step). Repeated runs give the same bytes. Change the patterns in `tools/chip.py` and re-render, never edit the files. `manifest.csv` has length, loop points and levels per file. Music is 44.1 kHz mono. The WAV masters stay out of git (`assets/audio/music/*.wav` is ignored), OGG q6 is what ships.
 
-## Music
+## Music (`assets/audio/music/*.ogg`)
 
 | File | Plays in | BPM | Key | Bars | Length |
 |---|---|---|---|---|---|
@@ -22,8 +22,9 @@ Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, f
 - The three `hardware_*` files are the same tune with different instruments and are exactly the same length. On a region change, start the new one at `get_playback_position()` of the old one for a seamless swap.
 - Music sits at about -19 dBFS RMS (Marknad and Övriga ämnen are 2 to 3 dB lower, see `rms_db`). SFX sit at about -14 dBFS RMS, so default bus volumes can stay at 0 dB.
 - Web build: audio starts only after the first key press, which the title screen takes.
+- Open the project in Godot once to generate the `.import` files for these audio files, then commit them like the other imports. `manifest.csv` has a stub `.import` (`importer="keep"`) so Godot does not read it as a translation.
 
-## SFX (`audio/sfx/*.wav`, 21 files)
+## SFX (`assets/audio/sfx/*.wav`, 21 files)
 
 `like_earned`, `points_tick`, `hit`, `hurt`, `enemy_defeated`, `door`, `menu_move`, `menu_select`, `buy`, `sell`, `error`, `rank_up`, `dialogue_blip`, `fan_whirr`, `dialup_burst`, `overheat_hiss`, `jump`, `stomp`, `award_miss` (Missar målet), `award_avoid` (Undvik), `cheat_on`.
 

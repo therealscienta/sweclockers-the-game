@@ -3,7 +3,7 @@
 
 4-channel synth (2 pulse with selectable duty, 1 triangle, 1 noise) plus a pattern sequencer.
 Every melody is original text in this file. No samples, no external audio. Needs numpy only.
-  python tools/chip.py                   writes audio/music/*.wav, audio/sfx/*.wav, audio/manifest.csv
+  python tools/chip.py                   writes assets/audio/music/*.wav, assets/audio/sfx/*.wav, assets/audio/manifest.csv
   python tools/chip.py --ogg             also encodes music to OGG (needs ffmpeg with libvorbis)
   python tools/chip.py --only title hit  render only the named tracks or SFX
 Music: 44.1 kHz, 16-bit, mono. Loops carry a WAV smpl chunk and end exactly on the bar line, with
@@ -458,7 +458,7 @@ def seam(y):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default="audio")
+    ap.add_argument("--out", default="assets/audio")
     ap.add_argument("--only", nargs="*", help="track or SFX names (hardware_stationara, hit, ...)")
     ap.add_argument("--ogg", action="store_true", help="also encode music as OGG Vorbis (ffmpeg)")
     args = ap.parse_args()
@@ -477,7 +477,7 @@ def main():
             write_wav(path, y, loop)
             if args.ogg:
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-ac", "1", "-c:a", "libvorbis",
-                                "-q:a", "6", str(path.with_suffix(".ogg"))], check=True)
+                                "-q:a", "6", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(path.with_suffix(".ogg"))], check=True)
             rows.append([f"music/{name}.{'ogg' if args.ogg else 'wav'}", "music", spec["bpm"], spec["key"], bars, round(len(y) / SR, 2), int(loop),
                          0, len(y) - 1 if loop else 0, db(np.abs(y).max()), db(np.sqrt((y ** 2).mean())), seam(y) if loop else "", spec["motif"]])
     for name, spec in SFX.items():
@@ -493,6 +493,7 @@ def main():
             w = csv.writer(f, lineterminator="\n")
             w.writerow("file kind bpm key bars seconds loop loop_start loop_end peak_db rms_db seam_ratio motif".split())
             w.writerows(rows)
+        (out / "manifest.csv.import").write_text('[remap]\n\nimporter="keep"\n')   # Godot must not read it as a translation
     for r in rows:
         print(f"{r[0]:<40} {r[5]:>6.2f}s  peak {r[9]:>6} dB  rms {r[10]:>6} dB  loop {r[6]}  seam {r[11]}")
 

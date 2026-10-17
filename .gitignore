@@ -12,5 +12,5 @@ evidence/
 Thumbs.db
 
 # Music WAV masters are rendered by tools/chip.py (OGG is what ships)
-audio/music/*.wav
+assets/audio/music/*.wav
 __pycache__/
