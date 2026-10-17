@@ -9,7 +9,7 @@ CORE v0.5: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 - All in-game text lives in `locale/strings.csv` and is read with `tr("key")`. No Swedish literals in code. Keys are English snake_case.
 - Game modes (overworld, battle, boss stage) are separate scenes loaded by `EncounterManager`. A mode never references another mode directly. The mode of each encounter is data.
 - Data (constants, items, listings, stage layouts) lives in CSV or text files under `data/`, not in code.
-- Must run in the web export: no threads, no native extensions. Test each milestone build in a browser.
+- Must run in both the web export and the Windows export from one project: no threads, no native extensions, Compatibility renderer, saves through `user://` only. Test each milestone build in a browser and run the Windows build.
 - Pixel-perfect: integer scaling, no texture filtering, 16-colour palette.
 - The original SweClockers images (mascot, Likes icon, Awards) are reference only. They live outside this repo and are never committed or shipped. Game art is own pixel redraws.
 
