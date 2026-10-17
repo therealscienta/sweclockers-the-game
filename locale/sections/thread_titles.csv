@@ -1,0 +1,64 @@
+key,sv,context,max_chars
+thread_area_startsidan,Startsidan,"Area name: the hub, the forum index. Also the section link label.",36
+thread_area_marknad,Marknad,"Area name: the second-hand marketplace, its own site section off the hub.",36
+thread_area_fyndtradar,Fyndtrådar,Area name: forum subsection with the Dagens fynd threads and the store subsections.,36
+thread_area_stationara,Stationära datorer,"Area name: forum section, boss 1 Beigetornet.",36
+thread_area_grafikkort,Grafikkort,"Area name: forum section, boss 2 GrillForce Ugn 9000.",36
+thread_area_kylning,Kylning och överklockning,"Area name: forum section, boss 3 Glödvolt 850. Short form of the real section name, per Core Block.",36
+thread_area_ovriga,Övriga ämnen,"Area name: forum section, boss 4 Stortrollet.",36
+thread_s1_title,Klistrad: Välkommen till Sajten,"S1 title bar: Startsidan front page, the safe pinned welcome thread. Room ids follow docs/GDD-levels.md.",36
+thread_s2_title,Forumöversikt,S2 title bar: the forum index with the section list. Also the label of every link back to it.,36
+thread_m1_title,Klistrad: Handla säkert på Marknad,"M1 title bar: Marknad pinned thread, safe. Its text teaches the annons tells (npc_marknad).",36
+thread_m2_title,Säljes: diverse prylar,M2 title bar: Marknad thread of member annonser.,36
+thread_f1_title,Klistrad: Dagens fynd,F1 title bar: Fyndtrådar pinned thread with the Dagens fynd board and the five deal posts.,36
+thread_f2_title,Webhallon: frågor till butiken,"F2 title bar: Webhallon store subsection, friendly store rep. Also the label of the link from F1.",36
+thread_f3_title,Unet: frågor till butiken,"F3 title bar: Unet store subsection, friendly store rep. Also the label of the link from F1.",36
+thread_d1_title,Klistrad: Läs innan du bygger,"D1 title bar: Stationära datorer pinned thread, safe.",36
+thread_d2_title,Intal eller AMDÖ?,"D2 title bar, page 1 of the CPU-war thread. The page counter comes from thread_page_label.",36
+thread_d3_title,Intal eller AMDÖ?,"D3 title bar, page 2 of the same thread as D2.",36
+thread_g1_title,"Klistrad: Grafikkort, läs först","G1 title bar: Grafikkort pinned thread, safe. Grindvakten stands here.",36
+thread_g2_title,Nvidja eller AMDÖ?,"G2 title bar, page 1 of the GPU-war thread.",36
+thread_g3_title,Nvidja eller AMDÖ?,"G3 title bar, page 2 of the same thread as G2.",36
+thread_k1_title,Klistrad: Kylning och säkra volt,"K1 title bar: Kylning och överklockning pinned thread, safe. Överklockaren stands here.",36
+thread_k2_title,Mer volt?,"K2 title bar, page 1 of the overclocking thread.",36
+thread_k3_title,Mer volt?,"K3 title bar, page 2 of the same thread as K2.",36
+thread_o1_title,Klistrad: Vi håller oss till ämnet,"O1 title bar: Övriga ämnen pinned thread, safe. The title is ironic, the section is the off-topic lair.",36
+thread_o2_title,Helt random,"O2 title bar, page 1 of the off-topic thread.",36
+thread_o3_title,Helt random,"O3 title bar, page 2 of the same thread as O2.",36
+thread_page_label,Sida {page} av {pages},"Page counter shown with the title of a multi-page thread (D2/D3, G2/G3, K2/K3, O2/O3).",24
+thread_s1_headline,Sajten fyller år:\ntack för alla inlägg!,"S1 news board headline, two lines. Best tone: Snäll (a birthday thank-you). Article body and replies: npc_hub.",72
+thread_d1_headline,Test: Intal Kärna 9 mot\nAMDÖ Trådrivaren,D1 news board headline. Best tone: Saklig (a head-to-head test). Article body and replies: npc_stationara.,72
+thread_g1_headline,"GrillForce Spis 60 lanseras:\n""svalare än någonsin""",G1 news board headline. Best tone: Syrlig (a launch claim against the overheating-GPU gag). Article body and replies: npc_grafikkort.,72
+thread_k1_headline,Fläkten går i pension efter\n11 år utan en enda paus,K1 news board headline. Best tone: Snäll (a farewell). Article body and replies: npc_kylning.,72
+thread_o1_headline,Tråden om bästa LAN-pizzan\nnår sida 91,O1 news board headline. Best tone: Syrlig (a thread that never ends). Article body and replies: npc_ovriga.,72
+thread_s2_help_subject,Hjälp! Datorn startar inte,S2 help post subject. Correct answer: check that the power cable is plugged in (Stammisen hints it). Question and answers: npc_hub.,36
+thread_d2_help_subject,Svart skärm på nybyggd dator,"D2 help post subject. Correct answer: plug the monitor into the graphics card, not the motherboard. Question and answers: npc_stationara.",36
+thread_g2_help_subject,"Kortet kokar i spel, vad gör jag?",G2 help post subject. Correct answer: clean out the dust and set a fan curve. Question and answers: npc_grafikkort.,36
+thread_k2_help_subject,"Ny kylare, men CPU:n blir varm",K2 help post subject. Correct answer: remove the protective plastic film from the cooler base. Question and answers: npc_kylning.,36
+thread_o2_help_subject,Vad gör jag med 40 disketter?,O2 help post subject. Off-topic by design; the correct answer is decided in npc_ovriga.,36
+thread_b1_title,Beigetornet piper vid start,"B1 boss link label and stage intro title: Beigetornet, entered from D3. Echoes its self-test line.",36
+thread_b2_title,GrillForce Ugn 9000: 94 grader?,"B2 boss link label and stage intro title: GrillForce Ugn 9000, entered from G3. Parody brand, running gag.",36
+thread_b3_title,Glödvolt 850 luktar. Normalt?,"B3 boss link label and stage intro title: Glödvolt 850, entered from K3. Smell only, never fire.",36
+thread_b4_title,Jag ställer bara en fråga,"B4 boss link label and stage intro title: Stortrollet, entered from O3. The just-asking-questions pose.",36
+thread_f1_post_unet,Unet: fynd med lagersaldo,F1 deal post label for Unet. The clerk counts stock aloud.,36
+thread_f1_post_webhallon,Webhallon: DAGENS DEAL!,F1 deal post label for Webhallon. Capitals on purpose: the clerk shouts.,36
+thread_f1_post_eljatten,Eljätten: erbjudanden och garanti,F1 deal post label for Eljätten. The clerk upsells warranties.,36
+thread_f1_post_inkomplett,Inkomplett: delar (kablar ej inkl.),F1 deal post label for Inkomplett. The cable is sold separately.,36
+thread_f1_post_netoffnet,NetOffNet: fynd efter omstart,F1 deal post label for NetOffNet. The clerk fixes everything by restarting.,36
+thread_obj_coffee,Kaffemaskinen,"Interact label: the free Kaffemaskin, rest point in each area's pinned thread.",24
+thread_obj_news,Nyheter,"Interact label: news board with one article (S1, D1, G1, K1, O1).",24
+thread_obj_help,Obesvarad fråga,"Interact label: help post (S2, D2, G2, K2, O2).",24
+thread_obj_daily,Dagens fynd-lista,"Interact label: the Dagens fynd board in F1, where you Gilla one of the cycle's deal posts.",24
+thread_obj_ads,Annonstavla,"Interact label: annonstavla in Marknad (M1, M2).",24
+thread_obj_sell,Lägg ut annons,Interact label: the sell spot in M1.,24
+thread_link_next_page,Nästa sida >,Door label: page turn east inside a thread.,24
+thread_link_prev_page,< Föregående sida,Door label: page turn west inside a thread.,24
+thread_link_back,Tillbaka: {place},Door label: breadcrumb link back. {place} is an area name or a thread title.,36
+thread_link_next_section,Vidare: {area},Door label: link from a section's last thread into the next section. {area} is an area name.,36
+thread_locked_title,Ingen behörighet,Heading of the notice shown when a locked link is used.,24
+thread_locked_body,Du har inte behörighet att läsa\nden här sektionen ännu.,Notice body for a locked section link or locked thread-end link. The reason lines below follow.,72
+thread_locked_need_rank,Krävs: rangen {rank}.,"Reason line under the locked notice: rank gate (Medlem for Stationära datorer, Hedersmedlem for Kylning och överklockning). {rank} is a rank name.",36
+thread_locked_need_boss,Krävs: besegra {boss}.,"Reason line under the locked notice: boss gate. An imperative, so it needs no gender agreement with the boss name. {boss} is a boss name.",36
+thread_link_derail_1,Apropå: vad äter ni till LAN?,"Door label for a derail link in O1 and O2 (crossed doors that loop between the two). Three variants, spread over the four derail doors.",36
+thread_link_derail_2,"Sidospår: kaffe, sida 47","Derail door label, variant 2 of 3.",36
+thread_link_derail_3,Se även: min nya vattenkokare,"Derail door label, variant 3 of 3.",36
