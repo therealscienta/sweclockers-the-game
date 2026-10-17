@@ -2,7 +2,7 @@
 
 Version 0.6 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.5: enemies are hidden on the overworld and trigger as wild encounters in encounter zones (Pokémon-style: "A wild Intal-fanboy appears!"), then the turn-based debate. Affects sections 3.1, 5 (art list, S2, S4), 9 (P-02, P-03, P-05) and 10. The Core Block is unchanged (v0.4). Earlier in v0.5: culture sheet v0.2 synced, settled names added, M1 marked done.
+Changes since v0.5: enemies are hidden on the overworld and trigger as wild encounters in encounter zones (Pokémon-style: "A wild Intal-fanboy appears!"), then the turn-based debate. Affects sections 3.1, 5 (art list, S2, S4), 9 (P-02, P-03, P-05) and 10. The Core Block is unchanged (v0.4). Culture sheet v0.2 in section 9 now matches `docs/CULTURE.md` on main, including the two April Fools running jokes. Earlier in v0.5: culture sheet v0.2 synced, settled names added, M1 marked done.
 
 ## 0. Understanding
 
@@ -104,6 +104,7 @@ The forum sections you listed become regions. Post counts are as you gave them.
 | Awards as quality grades | Toppklass (best), Utmärkt, Bra produkt, Missar målet, Undvik (worst). They grade items and Marketplace listings. Missar målet is also the "miss" popup in battle. Undvik is the scam and curse marker. |
 | Konami cheat | ↑↑↓↓←→←→BA works in all three modes. Effect: +99 Likes, full health, invincibility toggle, a joke message, and a flag in the save. It also serves as a playtest shortcut. |
 | Fanboy camps | Intel, AMD and Nvidia fans as regular enemies, with parody names Intal (blue), AMDÖ (red) and Nvidja (green). Each Must area has at least one camp. Stationära datorer is the Intal vs AMDÖ CPU war, Grafikkort the Nvidja vs AMDÖ GPU war. They never appear in boss stages. |
+| Running jokes | Themes only, no real titles, article text or member names: the 2007 April Fools forum section "Vitvaror" (appliances discussed like PC hardware; Could-tier back room at Eljätten per the Concept Pack) and the 2008 "SweCable Wolverine 3000" gold SATA cable (cables as the overlooked bottleneck; parody name). |
 | Parody retailers | Unet (Inet), Webhallon (Webhallen), Eljätten (Elgiganten), Inkomplett (Komplett), NetOffNet (NetOnNet). Five Marknad stalls with five clerk NPCs. |
 | Meme gags | "Kan den köra Crysis?" as text only (no logos or art). Overheating GPU boss with a parody brand (working names Nvidja and GrillForce). Burnt PSU boss with a parody brand name. |
 
@@ -332,15 +333,17 @@ Whenever the Core Block changes, every prompt below must carry the new text. Ask
 ### Culture sheet v0.2 (paste into P-04, P-05, P-08)
 
 ```
-CULTURE SHEET v0.2 (from Dennis, 2026-10-17; extend as more comes to mind). Changes since v0.1: Swedish words for Likes, in-game name of Daily finds, rank names.
+CULTURE SHEET v0.2 (from Dennis, 2026-10-17; extend as more comes to mind). Changes since v0.1: Swedish words for Likes, in-game name of Daily finds, rank names, two April Fools jokes.
 Mascot: "swec-gubben", a bald man with round glasses and a tie. Playable character.
 Likes: the site's thumbs-up icon is the "likes" button. Game currency and boss-stage coin. Swedish: the site's button is "Gilla"; the in-game currency noun is "upp-tummar" (Dennis's choice).
 Product Awards (review verdict badges): Toppklass (orange star), Utmärkt (blue double thumbs-up), Bra produkt (black thumbs-up), Missar målet (target, arrow misses the bullseye), Undvik (red thumbs-down). Used as item and listing quality grades.
 Forum sections by post count: Stationära datorer (1,748k), Grafikkort (1,479k), Processorer, moderkort och minnen (997k), Kylning och överklockning av processorer (804k), Modifikationer och egna konstruktioner (782k), Övriga ämnen (794k). Used as game regions.
 Daily finds: a forum section for deals, mostly from large Swedish tech retailers. Parody names used in the game: Unet (Inet), Webhallon (Webhallen), Eljätten (Elgiganten), Inkomplett (Komplett), NetOffNet (NetOnNet). In-game name: "Dagens fynd" (Dennis's choice).
 Memes and jokes: "Kan den köra Crysis?" (text only, no logos). A power supply from a Swedish PSU brand that gave off a burnt-electronics smell in a SweClockers roast test (use a parody brand name, never claim real fire). Overheating Nvidia GPUs as a running gag (use a parody brand, working names Nvidja and GrillForce; no real incidents stated as fact). Intel, AMD and Nvidia fanboys as regular enemies (parody names Intal, AMDÖ, Nvidja; poke fun at fan tribalism, not at the companies or real people). Konami code ↑↑↓↓←→←→BA as a built-in cheat.
+Running joke: the archived 2007 April Fools forum section "Aprilskämt 2007: Vitvaror" (white goods: stoves, fridges, washing machines and more), where appliances are discussed like PC hardware (Dennis, 2026-10-17). Use the theme only: no real thread titles or member names.
+Running joke: the 2008 April Fools news item "SweClockers lanserar SweCable Wolverine 3000" (a fake exclusive SATA cable with gold conductors, "objective tests" and a 1,499 SEK price; cables as the overlooked bottleneck) (Dennis, 2026-10-17). Use the theme with a parody name and no article text.
 Ranks, lowest to highest: Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend.
-Unknown, mark [CHECK]: running jokes beyond the above. Never use real staff or member names.
+Unknown, mark [CHECK]: other running jokes beyond the above. Never use real staff or member names.
 ```
 
 ### Core Block v0.4 (already included in every prompt)
