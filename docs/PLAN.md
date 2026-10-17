@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.4 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.6 · 2026-10-17 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.3: Intel, AMD and Nvidia fanboys are added as regular turn-based enemies (8 enemy types in total). Bosses are unchanged: side-scrolling stages with forum trolls and bots on the way to the boss, and no fanboys. Sections 3, 5 and 9 changed most.
+Changes since v0.5: enemies are hidden on the overworld and trigger as wild encounters in encounter zones (Pokémon-style: "A wild Intal-fanboy appears!"), then the turn-based debate. Affects sections 3.1, 5 (art list, S2, S4), 9 (P-02, P-03, P-05) and 10. The Core Block is unchanged (v0.4). Earlier in v0.5: culture sheet v0.2 synced, settled names added, M1 marked done.
 
 ## 0. Understanding
 
@@ -57,9 +57,11 @@ All earlier open questions are settled with these defaults (section 10). Overrid
 
 | Mode | When it runs | Controls | Build cost | Scope control |
 |---|---|---|---|---|
-| Overworld (top-down) | Exploration, NPC dialogue, shops, community actions | 4-direction move, interact | Medium | Zelda-style room screens, 16 rooms |
-| Debate battle (turn-based RPG) | Regular troll, bot and fanboy encounters met while exploring | Menu (Pokémon-style) | Low to medium | Data-driven: 8 enemy types, 4 player actions |
+| Overworld (top-down) | Exploration, NPC dialogue, shops, community actions. Enemies are never visible: walking in an encounter zone can trigger a wild encounter. | 4-direction move, interact | Medium | Zelda-style room screens, 16 rooms, zones marked in the room layouts |
+| Debate battle (turn-based RPG) | Wild encounters with regular trolls, bots and fanboys ("A wild Intal-fanboy appears!") | Menu (Pokémon-style) | Low to medium | Data-driven: 8 enemy types, 4 player actions |
 | Side-scroll run (action-platformer) | Boss stages. Forum trolls and bots appear on the way to the boss. | Run, jump, stomp | Medium to high | 4 boss stages (60 to 90 s each), layouts loaded from text files |
+
+Wild encounters work like in Pokémon: zone tiles roll a chance per step, with a short cooldown after a fight and no zones in safe rooms. Chance, cooldown and per-zone enemy tables are set in P-02 and P-03. Boss stages are entered at fixed doors, never by chance.
 
 Architecture rule: an `EncounterManager` loads the mode scene named in the encounter data, passes in the player state and gets back a result (win, lose, rewards). Because mode is data, any encounter can be switched to another mode without code changes. That is the fallback if the platformer slips: boss stages become multi-phase turn-based battles.
 
@@ -70,10 +72,10 @@ Architecture rule: an `EncounterManager` loads the mode scene named in the encou
 | Regular trolls (3 types) | Turn-based | Trolls bait you into arguments, which suits a menu duel. |
 | Regular bots (2 types) | Turn-based | Same battle system, different tricks (spam, scalping, phishing). |
 | Regular fanboys (3 camps: Intal, AMDÖ, Nvidja) | Turn-based | Tribal loyalty duels. Optional faction advantage triangle between the camps, Pokémon-style. |
-| Boss 1: Stationära datorer mini-boss | Side-scroll | Teaches the mode. Easy. Forum trolls and bots on the way. |
-| Boss 2: Grafikkort, overheating GPU | Side-scroll | Heat hazards. The "Kan den köra Crysis?" gate comes right before it. |
-| Boss 3: Kylning och överklockning, burnt PSU | Side-scroll | Fire hazards and moving platforms. |
-| Boss 4: Övriga ämnen, final troll boss | Side-scroll | Trolls and bots all the way to the end. |
+| Boss 1: Beigetornet (Stationära datorer mini-boss) | Side-scroll | Teaches the mode. Easy. Forum trolls and bots on the way. |
+| Boss 2: GrillForce Ugn 9000 (Grafikkort, overheating GPU) | Side-scroll | Heat hazards. The "Kan den köra Crysis?" gate comes right before it. |
+| Boss 3: Glödvolt 850 (Kylning och överklockning, burnt PSU) | Side-scroll | Fire hazards and moving platforms. |
+| Boss 4: Stortrollet (Övriga ämnen, final troll boss) | Side-scroll | Trolls and bots all the way to the end. |
 | Combined-mode boss | Both | Could, only if time allows. |
 
 ### 3.3 World (settled)
@@ -83,7 +85,7 @@ The forum sections you listed become regions. Post counts are as you gave them.
 | Area | Source | Role | Tier |
 |---|---|---|---|
 | Startsidan (hub) | Site front page | Spawn, news board (comment action), guide NPC. 2 rooms. | Must |
-| Marknad | Daily finds forum section | Marketplace with parody retailer stalls. 2 rooms. | Must |
+| Marknad | Daily finds forum section (in-game: Dagens fynd) | Marketplace with parody retailer stalls. 2 rooms. | Must |
 | Stationära datorer (1,748k) | Forum | Tutorial region: first troll and bot battles, boss 1. 3 rooms. | Must |
 | Grafikkort (1,479k) | Forum | "Kan den köra Crysis?" gate, overheating GPU boss (boss 2). 3 rooms. | Must |
 | Kylning och överklockning (804k) | Forum | Hot and cold hazards, burnt PSU boss (boss 3). 3 rooms. | Must |
@@ -96,7 +98,9 @@ The forum sections you listed become regions. Post counts are as you gave them.
 | Feature | Design |
 |---|---|
 | Community actions | News comment, Daily find (spot the real bargain), forum help. Each is a 15 to 30 s overworld interaction built from dialogue choices, not a separate mini-game. Rewards Likes and Points. |
-| Likes | The thumbs-up icon is the currency. In boss stages it is the coin you collect. |
+| Likes | The thumbs-up icon is the currency. In boss stages it is the coin you collect. In-game Swedish: the button is "Gilla", the currency is "upp-tummar". |
+| Ranks | Six ranks, lowest to highest: Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend. |
+| Mascot | Silent. Every dialogue offers three tones (Saklig, Syrlig, Snäll) that change replies and Points. |
 | Awards as quality grades | Toppklass (best), Utmärkt, Bra produkt, Missar målet, Undvik (worst). They grade items and Marketplace listings. Missar målet is also the "miss" popup in battle. Undvik is the scam and curse marker. |
 | Konami cheat | ↑↑↓↓←→←→BA works in all three modes. Effect: +99 Likes, full health, invincibility toggle, a joke message, and a flag in the save. It also serves as a playtest shortcut. |
 | Fanboy camps | Intel, AMD and Nvidia fans as regular enemies, with parody names Intal (blue), AMDÖ (red) and Nvidja (green). Each Must area has at least one camp. Stationära datorer is the Intal vs AMDÖ CPU war, Grafikkort the Nvidja vs AMDÖ GPU war. They never appear in boss stages. |
@@ -119,7 +123,7 @@ The forum sections you listed become regions. Post counts are as you gave them.
 | ID | Date | Milestone | Exit criteria |
 |---|---|---|---|
 | M0 | Sun 18 Oct | Kickoff locked | Questions settled (section 10). Private repo cloned (done). Godot project created in the repo and starter docs moved into it. Web export smoke test passes in a browser. Font shows å ä ö. Mascot redraw test (one 16×16 sprite). Ledger and dev log started. |
-| M1 | Fri 23 Oct | Concept Lock (P1 done) | Concept Pack v1 approved: lore, core loop, archetypes, encounter matrix, MoSCoW scope. |
+| M1 | Fri 23 Oct | Concept Lock (P1 done) | Done 17 Oct: Concept Pack v1 approved (`docs/CONCEPT.md`): lore, core loop, archetypes, encounter matrix, MoSCoW scope. |
 | M2 | Fri 30 Oct | GDD v1 + Art Bible (P2 done) | Levels, items, Marketplace, battle and stage rules and numbers done. Palette and sprite spec locked. Walking skeleton runs (move, collide, dialogue box, Swedish string). |
 | M3 | Fri 6 Nov | Vertical Slice | Hub + Stationära datorer playable. `EncounterManager` works. One troll fought turn-based start to finish. Likes and Points HUD with save. News comment action. Konami cheat. Web build #1 online. |
 | M4 | Fri 13 Nov | Boss stage mode + Marknad (critical week) | Side-scroll mode with boss 1 playable (trolls and bots as stage enemies). Marknad with Daily finds and shop. Three music tracks. If the stage mode is late, boss stages become multi-phase battles (section 3.1). |
@@ -173,7 +177,7 @@ Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged 
 |---|---|---|
 | Mascot (player) | 1 character, 3 views | Redrawn from your reference. Overworld 16×16: 4 directions × (idle, 4-frame walk). Side view 16×16: run 4 frames, jump, fall, stomp, hurt. Battle portrait 32×32: idle 2 frames, attack, hurt. The original bitmap is never shipped. |
 | NPCs | 8 | 16×16, 2-frame idle. 5 parody retailer clerks, hub guide, 2 others. |
-| Trolls, bots and fanboys | 8 types | One 16×16 sprite each (4-frame walk, hurt). Trolls and bots are also used in boss stages, fanboys are not. Battle portrait 32×32 each (idle 2 frames, hurt). Fanboy camps are colour-coded: Intal blue, AMDÖ red, Nvidja green. |
+| Trolls, bots and fanboys | 8 types | Battle portrait 32×32 each (idle 2 frames, hurt). Fanboy camps are colour-coded: Intal blue, AMDÖ red, Nvidja green. Trolls and bots also get a 16×16 sprite (4-frame walk, hurt) for boss stages. No overworld sprites, since enemies are hidden there. |
 | Bosses | 4 | Side-scroll sprites with 2 to 3 attack frames: Stationära mini-boss 32×32, overheating GPU 32×32, burnt PSU 32×32, final troll boss 48×48. |
 | Tilesets | 6 overworld + 4 boss-stage | Overworld about 48 tiles each: Hub, Marknad, Stationära, Grafikkort, Kylning och överklockning, Övriga. Boss-stage sets reuse region palettes with about 24 tiles each. |
 | Battle backdrops | 4 | 320×180, limited colours with dither. |
@@ -218,9 +222,9 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 | ID | System | Depends on | Milestone | Done when |
 |---|---|---|---|---|
 | S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test | none | M0 | Empty scene runs in browser with Swedish test string. |
-| S2 | Overworld: player, camera, collision, room transitions, interact, visible enemy sprites that trigger encounters | S1 | M2 | Walk between two rooms and touch an enemy. |
+| S2 | Overworld: player, camera, collision, room transitions, interact, encounter zones (hidden tiles that can trigger a wild encounter) | S1 | M2 | Walk between two rooms and trigger a wild encounter in a zone. |
 | S3 | Dialogue and localization: dialogue box with typewriter, choices, CSV import | S1 | M2 | NPC speaks Swedish from `strings.csv`. |
-| S4 | `EncounterManager`: trigger, transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
+| S4 | `EncounterManager`: zone trigger (chance per step, cooldown), transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
 | S5 | Turn-based battle for regular trolls and bots: menu, 4 actions, enemy AI, status effects, Awards as outcome tiers, rewards | S3, S4 | M3 | One troll fought, won and lost. |
 | S6 | Likes, Points, rank, HUD, save and load | S1 | M3 | Counters change from events and survive reload. |
 | S7 | Side-scroll boss stages: movement, stomp, hazards, Like coins, checkpoints, trolls and bots as stage enemies, stage loader from text layouts, 4 bosses | S4 | M4 (boss 1), M5 (bosses 2 to 4) | Boss stage playable start to finish. |
@@ -283,7 +287,7 @@ Purpose: stay inside your own usage limits and keep a clean record for the conte
 | # | Rule | How |
 |---|---|---|
 | 1 | One module, one chat, one deliverable | Start a fresh chat per module. After delivery allow one correction round, then close. |
-| 2 | Context block first | Every prompt starts with the same Core Block. Add the culture sheet only to P-01, P-04, P-05 and P-08. |
+| 2 | Context block first | Every prompt starts with the same Core Block. Add the culture sheet only to P-04, P-05 and P-08 (P-01 has run). |
 | 3 | Output contracts | Fixed format (table, CSV, one script), word cap, "no preamble, no recap". |
 | 4 | No questions mid-run | Missing input means pick a default and list it under `ASSUMED:`. You fix it in the correction round. |
 | 5 | Batch, do not iterate | Ask for all 24 items or 120 strings in one go, not one at a time. |
@@ -325,17 +329,18 @@ How to use:
 
 Whenever the Core Block changes, every prompt below must carry the new text. Ask me in this thread and I will reissue the prompts.
 
-### Culture sheet v0.1 (paste into P-01, P-04, P-05, P-08)
+### Culture sheet v0.2 (paste into P-04, P-05, P-08)
 
 ```
-CULTURE SHEET v0.1 (from Dennis, 2026-10-17; extend as more comes to mind)
+CULTURE SHEET v0.2 (from Dennis, 2026-10-17; extend as more comes to mind). Changes since v0.1: Swedish words for Likes, in-game name of Daily finds, rank names.
 Mascot: "swec-gubben", a bald man with round glasses and a tie. Playable character.
-Likes: the site's thumbs-up icon is the "likes" button. Game currency and boss-stage coin.
+Likes: the site's thumbs-up icon is the "likes" button. Game currency and boss-stage coin. Swedish: the site's button is "Gilla"; the in-game currency noun is "upp-tummar" (Dennis's choice).
 Product Awards (review verdict badges): Toppklass (orange star), Utmärkt (blue double thumbs-up), Bra produkt (black thumbs-up), Missar målet (target, arrow misses the bullseye), Undvik (red thumbs-down). Used as item and listing quality grades.
 Forum sections by post count: Stationära datorer (1,748k), Grafikkort (1,479k), Processorer, moderkort och minnen (997k), Kylning och överklockning av processorer (804k), Modifikationer och egna konstruktioner (782k), Övriga ämnen (794k). Used as game regions.
-Daily finds: a forum section for deals, mostly from large Swedish tech retailers. Parody names used in the game: Unet (Inet), Webhallon (Webhallen), Eljätten (Elgiganten), Inkomplett (Komplett), NetOffNet (NetOnNet). [CHECK: the real Swedish name of the section]
+Daily finds: a forum section for deals, mostly from large Swedish tech retailers. Parody names used in the game: Unet (Inet), Webhallon (Webhallen), Eljätten (Elgiganten), Inkomplett (Komplett), NetOffNet (NetOnNet). In-game name: "Dagens fynd" (Dennis's choice).
 Memes and jokes: "Kan den köra Crysis?" (text only, no logos). A power supply from a Swedish PSU brand that gave off a burnt-electronics smell in a SweClockers roast test (use a parody brand name, never claim real fire). Overheating Nvidia GPUs as a running gag (use a parody brand, working names Nvidja and GrillForce; no real incidents stated as fact). Intel, AMD and Nvidia fanboys as regular enemies (parody names Intal, AMDÖ, Nvidja; poke fun at fan tribalism, not at the companies or real people). Konami code ↑↑↓↓←→←→BA as a built-in cheat.
-Unknown, mark [CHECK]: rank names, the site's Swedish word for Likes, running jokes beyond the above. Never use real staff or member names.
+Ranks, lowest to highest: Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend.
+Unknown, mark [CHECK]: running jokes beyond the above. Never use real staff or member names.
 ```
 
 ### Core Block v0.4 (already included in every prompt)
@@ -349,7 +354,7 @@ CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 ```
 ROLE: Project manager for an indie game with a hard deadline.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-MILESTONES: M0 18 Oct kickoff | M1 23 Oct concept lock | M2 30 Oct GDD + skeleton | M3 6 Nov vertical slice (overworld + battle) | M4 13 Nov boss stage + Marknad | M5 20 Nov feature freeze | M6 25 Nov release candidate | M7 27 Nov submit | hard deadline 30 Nov.
+MILESTONES: M0 18 Oct kickoff | M1 23 Oct concept lock (done 17 Oct) | M2 30 Oct GDD + skeleton | M3 6 Nov vertical slice (overworld + battle) | M4 13 Nov boss stage + Marknad | M5 20 Nov feature freeze | M6 25 Nov release candidate | M7 27 Nov submit | hard deadline 30 Nov.
 CUT ORDER: Could regions never built, controller, boss stages 4 to 3, music 9 to 5 tracks, combined-mode boss, Kylning merged into Grafikkort, boss stages replaced by multi-phase battles. Never cut: Swedish pass, web build, write-up, dev log, About screen, Konami cheat.
 INPUT: <<PASTE: today's date; what was done and not done since last check-in; share of token budget used; open blockers>>
 TASK: Status per milestone (green/amber/red), top 3 risks, cuts required now, plan for the coming week (max 8 tasks, each tagged with a module ID P-01 to P-11), token forecast.
@@ -358,12 +363,12 @@ RULES: One response, complete. No questions, no preamble, no recap, no apologies
 ACCEPTANCE: Dates and cuts are concrete; every task has an owner module.
 ```
 
-### P-01 Lore, Archetype and Encounter Designer (Phase 1)
+### P-01 Lore, Archetype and Encounter Designer (Phase 1, done: see `docs/CONCEPT.md`)
 
 ```
 ROLE: Lead narrative and game designer for 8-bit indie games.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Culture sheet v0.1 plus anything you added>>
+INPUT: <<PASTE: Culture sheet v0.2 plus anything you added>>
 TASK: Produce Concept Pack v1:
 1. Pitch (3 sentences) and 3 design pillars.
 2. Lore: the Site as a pixel-realm, central conflict, tone, 6 lore beats mapped to Startsidan, Marknad, Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen.
@@ -384,11 +389,11 @@ ACCEPTANCE: All 21 characters present; each area has at least one lore beat; eve
 ```
 ROLE: Senior systems and economy designer for 2D action-adventure and RPG games.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: approved Concept Pack v1>>
+INPUT: <<PASTE: docs/CONCEPT.md (approved Concept Pack v1)>>
 TASK: Write the GDD systems chapter:
 1. Core loop with timings per minute of play across the three modes.
-2. Likes: how earned, spent, lost. Points and a 6-rank ladder with thresholds. Player health.
-3. Encounter flow: trigger, transition, mode, result, rewards, return, game over.
+2. Likes (in-game Swedish: Gilla for the button, upp-tummar for the currency): how earned, spent, lost. Points and the 6-rank ladder Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend, with thresholds. Player health.
+3. Encounter flow: wild-encounter trigger in zones (chance per step, cooldown after a fight, safe rooms, no visible enemies), transition, mode, result, rewards, return, game over.
 4. Turn-based battle: turn order, 4 player actions (attack, defend or heal, special, item), damage formula, status effects, how Awards grades affect outcomes, enemy AI per troll, bot and fanboy type, an optional faction advantage triangle between the three fanboy camps (Pokemon-style type chart), rewards (regular encounters only).
 5. Side-scrolling boss stages (4): movement constants (speed, jump height, gravity), stomp, hazards, Like coins, checkpoints, lives, stage length 60 to 90 s, how trolls and bots behave as stage enemies, and one boss pattern each (Stationära mini-boss, overheating GPU with heat hazards, burnt PSU with fire, final troll boss).
 6. Community actions as 15 to 30 s overworld dialogue-choice interactions: news comment, Daily find (spot the real bargain), forum help. For each: trigger, choices, success and fail, reward formula.
@@ -409,9 +414,9 @@ ROLE: Level designer for top-down 8-bit adventures and side-scrolling platformer
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
 INPUT: <<PASTE: Concept Pack v1 (lore beats, archetypes, encounter matrix) and the systems chapter summary (movement constants, gating rules, community actions)>>
 TASK: Level breakdown.
-A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: visible enemy encounters (enemy, count; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, E enemy, I item, A community action, S shop, B boss, ~ hazard.
+A. Overworld, 16 rooms: Startsidan 2, Marknad 2, Stationära datorer 3, Grafikkort 3, Kylning och överklockning 3, Övriga ämnen 3. Per area: purpose, objective chain, gating, estimated playtime, teaching beat. Per room: wild encounter zones (zone tiles, enemy table with weights, trigger chance; enemies are never visible; all turn-based), NPC placement, item and reward placement, community action placement, exits. Then one ASCII layout per room at exactly 20 columns x 11 rows (1 character = one 16x16 tile). Legend: # wall, . floor, D door, N npc, Z encounter zone (floor tile where wild encounters can trigger; no visible enemy), I item, A community action, S shop, B boss, ~ hazard.
 B. Side-scroll boss stages, 4: Stationära datorer (mini-boss, tutorial), Grafikkort (overheating GPU), Kylning och överklockning (burnt PSU), Övriga ämnen (final troll boss). Per stage: theme, new hazard, which trolls and bots appear, boss pattern, length 60 to 90 s, checkpoint count. Then one ASCII layout per stage, 11 rows high and up to 100 columns wide. Legend: # solid, = one-way platform, ^ spike, F fire, o Like coin, b troll or bot spawn, C checkpoint, P start, X exit, . air.
-C. Battle encounter table: area, enemy (trolls, bots, fanboy camps; each Must area has at least one camp, Grafikkort is the Nvidja vs AMDÖ GPU war, Stationära datorer the Intal vs AMDÖ CPU war), level, reward.
+C. Wild encounter table: area, zone, enemy (trolls, bots, fanboy camps; each Must area has at least one camp, Grafikkort is the Nvidja vs AMDÖ GPU war, Stationära datorer the Intal vs AMDÖ CPU war), weight, level, reward.
 Total playtime about 15 to 20 minutes.
 OUTPUT: Markdown, max 4,000 words including layouts. One table per area, layouts in code blocks.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end.
@@ -423,7 +428,7 @@ ACCEPTANCE: All 16 rooms have a 20x11 layout; all 4 stages have layouts of 11 ro
 ```
 ROLE: Content designer for RPG-style item and shop systems.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Culture sheet v0.1; systems chapter with constants.csv and Marketplace rules; Concept Pack archetypes>>
+INPUT: <<PASTE: Culture sheet v0.2; systems chapter with constants.csv and Marketplace rules; Concept Pack archetypes>>
 TASK: Output two CSV files.
 1. `items.csv`: 24 items (6 consumables, 8 gear and upgrades with a PC-hardware theme, 4 key items, 6 collectibles or junk). Columns: id, name_en, name_sv, type, effect, fair_value_likes, award (toppklass/utmarkt/bra_produkt/missar_malet/undvik), rarity, source, icon_description (max 8 words). Swedish names max 20 characters. Use parody names, never real trademarks.
 2. `listings.csv`: 40 Marketplace listing templates. Columns: id, title_sv, desc_sv (one line, max 36 characters), item_id, stall (unet/webhallon/eljatten/inkomplett/netoffnet), price_multiplier_min, price_multiplier_max, seller_archetype, flag (legit/bargain/scam/bot), hidden_award. Plus a pool of 20 fictional seller names.
@@ -438,13 +443,13 @@ ACCEPTANCE: Every listing's item_id exists in items.csv; at least 10 scam or bot
 ```
 ROLE: Pixel art director for 8-bit games.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Culture sheet v0.1; Concept Pack archetypes; level breakdown summary (areas and moods); items.csv. Attach swec-gubben.png if the chat allows images, as visual reference only>>
+INPUT: <<PASTE: Culture sheet v0.2; Concept Pack archetypes; level breakdown summary (areas and moods); items.csv. Attach swec-gubben.png if the chat allows images, as visual reference only>>
 TASK: Produce the Art Bible:
 1. 16-colour palette (hex, role per colour) plus one accent shift per area.
 2. Tech spec: sprite sizes, frame counts, animation fps, outline rule, max 3 shading tones, naming `spr_<type>_<id>_<anim>.png`, atlas layout.
 3. Mascot redraw spec: 3 views (overworld 16x16, side-view 16x16, battle portrait 32x32) built from the traits bald head with side tufts, round glasses, wide smile, white shirt, dark tie. Describe each frame in words. The original bitmap is never used.
 4. Awards and Likes: pixel redesign of the 5 badges and the thumbs-up icon at 16x16, no text.
-5. Master asset list as CSV: id, type, size, frames, area, priority (P0 vertical slice / P1 / P2), description (max 15 words). Cover: mascot, 8 NPCs, 8 regular enemies (3 trolls, 2 bots, 3 fanboy camps; one 16x16 sprite and one 32x32 battle portrait each; only trolls and bots appear in boss stages), 4 bosses (32x32, final 48x48), 6 overworld tilesets, 4 boss-stage tilesets, 4 battle backdrops, 5 awards, Likes coin, 24 item icons, UI set, 11 FX.
+5. Master asset list as CSV: id, type, size, frames, area, priority (P0 vertical slice / P1 / P2), description (max 15 words). Cover: mascot, 8 NPCs, 8 regular enemies (3 trolls, 2 bots, 3 fanboy camps; one 32x32 battle portrait each; trolls and bots also get a 16x16 sprite for boss stages, fanboys do not; no enemy sprites on the overworld because enemies are hidden there), 4 bosses (32x32, final 48x48), 6 overworld tilesets, 4 boss-stage tilesets, 4 battle backdrops, 5 awards, Likes coin, 24 item icons, UI set, 11 FX.
 6. Font spec that supports å ä ö Å Ä Ö, 8x8 cell.
 7. UI layout in ASCII for HUD, dialogue box, battle screen, Marketplace screen, title.
 8. Five do and don't rules.
@@ -482,7 +487,7 @@ ACCEPTANCE: `python chip.py` writes one WAV per track and per SFX; tracks loop w
 ```
 ROLE: Native Swedish game writer with a tech-forum background.
 CORE v0.4: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Marketplace "Daily finds", forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. Areas: Startsidan (hub), Marknad, forum regions Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen. Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
-INPUT: <<PASTE: Culture sheet v0.1; Concept Pack archetypes (names, personalities); items.csv names; list of existing keys for continuity; SECTION to write, e.g. npc_hub / npc_marknad / npc_stationara / npc_grafikkort / npc_kylning / npc_ovriga / battle / boss_stage / ui / enemy_barks / quest_log / ending>>
+INPUT: <<PASTE: Culture sheet v0.2; Concept Pack archetypes (names, personalities); items.csv names; list of existing keys for continuity; SECTION to write, e.g. npc_hub / npc_marknad / npc_stationara / npc_grafikkort / npc_kylning / npc_ovriga / battle / boss_stage / ui / enemy_barks / quest_log / ending>>
 TASK: Write `strings.csv` rows for SECTION. Columns: key,sv,context,max_chars. Rules:
 - Keys are English snake_case with the section prefix.
 - Native-level Swedish, du-form, dry tech-forum humour, no literal translations of English memes, no särskrivning (except as a deliberate enemy gag), correct å ä ö.
@@ -561,6 +566,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 |---|---|
 | Genre | Hybrid: top-down overworld, turn-based battles for regular trolls and bots, side-scrolling boss stages that also contain trolls and bots |
 | Bosses | 4: Stationära datorer mini-boss, overheating GPU, burnt PSU, final troll boss |
+| Encounters | Enemies are hidden on the overworld. Wild encounters trigger in encounter zones ("A wild Intal-fanboy appears!"), then the turn-based debate. Boss stages are entered at fixed doors. |
 | Community actions | Short overworld dialogue interactions |
 | World | Hub, Marknad and 4 forum regions Must; CPU/motherboard/memory and mods Could |
 | Brand assets | Redraw as own pixel art; SweClockers not asked |
@@ -573,6 +579,10 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Claude interface | Chat for design and content, Claude Code in the repo for code |
 | Write-up language | Swedish |
 | Title and branding | "SweClockers: The Game", name plus pixel homage only |
+| Swedish terms | Button "Gilla", currency "upp-tummar", deals board "Dagens fynd" |
+| Ranks | Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend |
+| Mascot | Silent, three dialogue tones (Saklig, Syrlig, Snäll) |
+| Boss names | Beigetornet, GrillForce Ugn 9000, Glödvolt 850, Stortrollet |
 | Eligibility | Assumed met per your instruction. If it is not, the terms disqualify the entry (Sweden resident, 16 or older, no tie to SweClockers, ASUS or Geeks AB, one entry), so it stays your responsibility. |
 
 ### Open items (no action needed now)
@@ -581,6 +591,5 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 |---|---|
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
-| Final parody names for the GPU brand and PSU brand | P-01 proposes, you pick |
 
-Next step: you run P-01 (or tell me to run it here). M1 is due Fri 23 Oct.
+Next step: P-02 (systems chapter and Marketplace rules), then P-03, P-04, P-05 and P-08 with culture sheet v0.2.
