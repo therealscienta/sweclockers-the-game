@@ -10,3 +10,4 @@ Contest rule: report tokens processed locally and tokens billed in the cloud. Ma
 | 2026-10-17 | Pre-plan test | local, tool TBC | gemma-4-12b | 3427 | 0 | counter (from `token_usage.txt`) | |
 | 2026-10-17 | Master plan v0.1 to v0.3 | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | |
 | 2026-10-17 | P-01 Concept Pack | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Concept Pack v1 draft for M1 |
+| 2026-10-17 | P-02 Systems chapter | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | GDD systems chapter draft for M2 |
