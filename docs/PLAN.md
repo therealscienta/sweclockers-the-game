@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.14 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.15 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.13: the P-05 art bible is merged (`docs/ART-BIBLE.md` and the master asset list `data/assets.csv`, 145 rows, kept as a file because it would break the word cap). Overworld tilesets need 64 slots, not about 48, and boss-stage sets have 48. Rooms are 320×176, so the HUD overlays the top wall row (bottom-left in S2, which has top doors) and the dialogue box flips to the top when the player stands on tile row 7 or lower. The list gained a title screen, five 32 px award badges, six member avatars and UI pieces, and Eljätten, Inkomplett and NetOffNet have no room tile, so their clerk sprites double as post avatars. Earlier: v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.14: the P-07 music and SFX are merged (`assets/audio/`, rendered by `tools/chip.py`). The 9 tracks ship as 11 files because Hardware has 3 region variants of equal length, plus 21 SFX. Music is OGG (5.4 MB) and SFX stay WAV (0.9 MB). Victory is a 15.7 s one-shot and every other track is a 30 to 41 s loop, so S10 sets `loop = true` in code and swaps the Hardware variants at the same playback position. Earlier: v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -193,23 +193,23 @@ Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged 
 | FX | 11 | Hit spark, "+1 Like" popup, pickup glint, enemy poof, door, rank-up, fire, heat shimmer, explosion, cheat-on flash, "Missar målet" popup. |
 | Entry art | title screen + 3 screenshots | Used in the contest entry (1 to 10 images). |
 
-#### Music (9 tracks, original, 30 to 60 s loops)
+#### Music (9 tracks in 11 files, original, 30 to 41 s loops; Victory is a 15.7 s one-shot)
 
 | # | Track | Idea | Tempo |
 |---|---|---|---|
 | 1 | Title | PC BIOS POST beep as the opening motif, then a heroic pulse lead | 120 |
 | 2 | Hub (Startsidan) | Cheerful loop, dial-up modem handshake hidden in the noise channel at the loop point | 110 |
 | 3 | Marknad | Bouncy bazaar bass with a cash-register hit | 110 |
-| 4 | Hardware regions | Adventurous overworld loop, instrument swap per region | 125 |
+| 4 | Hardware regions | Adventurous overworld loop, instrument swap per region (3 files of equal length: Stationära, Grafikkort, Kylning) | 125 |
 | 5 | Övriga ämnen | Sneaky minor key, troll lair | 100 |
 | 6 | Battle | Driving, urgent turn-based theme | 150 |
 | 7 | Boss stage | Fast, bouncy, urgent | 140 |
 | 8 | Final boss | Noise-drum driven, all channels | 160 |
-| 9 | Victory | 8-bar jingle | 140 |
+| 9 | Victory | 8-bar jingle, plays once | 140 |
 
-SFX (about 20): Like earned, points tick, hit, hurt, enemy defeated, door, menu move, menu select, buy, sell, error beep, rank-up, dialogue blip, fan whirr, dial-up burst, overheat hiss, jump, stomp, "Missar målet" miss, "Undvik" buzz, cheat-on jingle. The cheat jingle is an original short arpeggio, never the Konami melody.
+SFX (21): Like earned, points tick, hit, hurt, enemy defeated, door, menu move, menu select, buy, sell, error beep, rank-up, dialogue blip, fan whirr, dial-up burst, overheat hiss, jump, stomp, "Missar målet" miss, "Undvik" buzz, cheat-on jingle. The cheat jingle is an original short arpeggio, never the Konami melody.
 
-Production: Python synth script (P-07) renders WAV. Sprites come from a Python script (P-06) or from free pixel editors (Aseprite, LibreSprite, Pixelorama) for hand polish. Both routes are logged in `docs/ASSETS.md`.
+Production: the Python synth script `tools/chip.py` (P-07) renders WAV masters into `assets/audio/`; music ships as OGG (5.4 MB for 11 files, encoded with ffmpeg and libvorbis) and SFX stay WAV (0.9 MB). Sprites come from a Python script (P-06) or from free pixel editors (Aseprite, LibreSprite, Pixelorama) for hand polish. Both routes are logged in `docs/ASSETS.md`.
 
 #### Swedish localization pipeline
 
@@ -235,7 +235,7 @@ Production: Python synth script (P-07) renders WAV. Sprites come from a Python s
 | S7 | Side-scroll boss stages: movement, stomp, hazards, Like coins, checkpoints, trolls and bots as stage enemies, stage loader from text layouts, 4 bosses | S4 | M4 (boss 1), M5 (bosses 2 to 4) | Boss stage playable start to finish. |
 | S8 | Community actions: news comment, Daily find, forum help | S3, S6 | M3 (news), M4, M5 | Each takes under 30 s and pays out. |
 | S9 | Marketplace and inventory: member listings, Award grades, buy, sell, haggle | S3, S6, items | M4 | Buy and sell a listing, scam listing penalises. |
-| S10 | Audio manager: music crossfade, SFX pool | S1 | M4 | Music switches cleanly between modes. |
+| S10 | Audio manager: music crossfade, SFX pool. Set `loop = true` on music streams in code (all but Victory) and swap Hardware variants at the same playback position. | S1 | M4 | Music switches cleanly between modes. |
 | S11 | Title with Continue and New game, settings, About screen with contest code slot | S1 | M5 | Continue loads the autosave and puts the player back on their tile. Code constant visible in About. |
 | S12 | Konami cheat and debug shortcuts | S2 | M3 | Sequence triggers in overworld, battle and stage. |
 | S13 | Build and release: web and Windows export presets, itch.io upload (play page plus Windows zip), version stamp | S1 | M3 onward | Every milestone has a playable URL and a Windows zip. |
@@ -282,6 +282,7 @@ Repo: private GitHub repo `therealscienta/sweclockers-the-game`, cloned at `C:\U
 | `docs/GDD-items.md` | Items and market chapter from P-04: file formats, Marknad and Dagens fynd rules, pickups, checks run, hand-offs to P-03, P-05, P-08, P-09 and P-10. |
 | `docs/ART-BIBLE.md` | Art Bible from P-05: palette, tech spec, sprite, tileset and UI spec. P-06 takes the palette and section 2 as input. |
 | `data/assets.csv` | Master asset list from P-05, 145 rows (`id,type,size,frames,area,priority,description`). P-06 takes 12 rows per run in file order, mascot first. |
+| `assets/audio/`, `tools/chip.py` | Music (11 OGG files), 21 SFX (WAV), `manifest.csv` with lengths and loop points, and the synth script that renders them (P-07). |
 | `data/constants.csv` | Every tunable number (name, value, unit, notes). The code reads it. |
 | `data/items.csv`, `data/listings.csv`, `data/sellers.csv`, `data/pickups.csv` | Content tables from P-04: 24 items, 40 listing templates (20 Marknad annonser, 20 deal posts), 20 seller names, 22 pickups. The code reads them. |
 | `docs/GDD.md` | Approved design, assembled at M2 from the chapter files. |
@@ -490,7 +491,7 @@ RULES: One response, complete. No questions, no preamble, no recap, no apologies
 ACCEPTANCE: Script runs with `python forge.py` and writes all PNGs plus the contact sheet; all colours come from the palette.
 ```
 
-### P-07 Chiptune Composer (Phase 3: music and SFX)
+### P-07 Chiptune Composer (Phase 3: music and SFX; drafted in `tools/chip.py`)
 
 ```
 ROLE: Chiptune composer and audio programmer.
@@ -499,7 +500,7 @@ INPUT: <<PASTE: the music table and SFX list from the plan (section 5, Phase 3),
 TASK: Write one Python 3 script (numpy plus standard-library `wave`). Implement a small 4-channel synth (2 pulse channels with selectable duty, 1 triangle, 1 noise) and a pattern sequencer. Define each track as text patterns with key, tempo and motif per the table. Render each track as a seamless loop, 44.1 kHz, 16-bit mono WAV, 30 to 60 s. Render the SFX list from parameter dictionaries (frequency sweep, envelope, duty, noise mix). Melodies must be original and must not quote any existing game, including the Konami theme.
 OUTPUT: The script only, in one code block, max 600 lines. No prose.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end as a code comment.
-ACCEPTANCE: `python chip.py` writes one WAV per track and per SFX; tracks loop without a click.
+ACCEPTANCE: `python tools/chip.py --ogg` writes the music as OGG and one WAV per SFX; tracks loop without a click.
 ```
 
 ### P-08 Swedish Script Writer (Phase 3: in-game text)
@@ -628,4 +629,4 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | PSU retune: there is one PSU item (HP 12), so late-game HP runs 3 to 5 below the P-02 difficulty table. Retune in P-10, or raise the PSU base to 14 | M6 balance pass |
 | Överklockaren's "volt gear that backfires" (Concept Pack) has no item or listing yet. Add a 25th item or drop the line | Before M4, with the Marknad build |
 
-Next step: P-06 forges the P0 sprites from `data/assets.csv` (12 rows per run, mascot first). The P-07 music, P-08 text and P-09 skeleton drafts wait for Dennis.
+Next step: P-06 forges the P0 sprites from `data/assets.csv` (12 rows per run, mascot first). The P-08 text and P-09 skeleton drafts wait for Dennis.
