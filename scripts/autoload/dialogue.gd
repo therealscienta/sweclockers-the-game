@@ -11,8 +11,7 @@ extends Node
 ##
 ## The overworld (group "overworld", signal interacted(target_id, kind), bool property `locked`) needs no wiring:
 ## this node connects to it when it enters the tree, plays the dialogue of every "npc" target and holds `locked`
-## true while any dialogue is open. The box flips to the top from the tile row of the player or the target
-## (the overworld's `tile` and `facing`), or from an int property `interact_tile_row` if it has one.
+## true while any dialogue is open. If the overworld has an int property `interact_tile_row`, it feeds opts.tile_row.
 
 signal started
 signal finished
@@ -156,8 +155,6 @@ func on_interacted(target_id: String, kind: String) -> void:
 	for node in get_tree().get_nodes_in_group(&"overworld"):
 		if "interact_tile_row" in node:
 			opts["tile_row"] = int(node.get("interact_tile_row"))
-		elif node.get("tile") is Vector2i and node.get("facing") is Vector2i:
-			opts["tile_row"] = maxi(node.tile.y, node.tile.y + node.facing.y)
 	await start_for(StringName(target_id), opts)
 
 

@@ -27,17 +27,6 @@ class FakeOverworld extends Node:
 		add_to_group(&"overworld")
 
 
-## The overworld of S2 (PR #47) has no interact_tile_row; it exposes the player's `tile` and `facing`.
-class FakeTileWorld extends Node:
-	signal interacted(target_id: String, kind: String)
-	var locked: bool = false
-	var tile: Vector2i = Vector2i(5, 4)
-	var facing: Vector2i = Vector2i(0, 1)
-
-	func _ready() -> void:
-		add_to_group(&"overworld")
-
-
 func _initialize() -> void:
 	await process_frame  # autoload _ready() has run after the first frame
 	TranslationServer.set_locale("sv")
@@ -247,22 +236,6 @@ func _check_flows() -> void:
 	await _dismiss()
 	_expect(d.has_flag("met_stammisen_d1") and d.has_flag("met_stammisen_o1"), "each Stammisen room has its own first-talk flag")
 	world.queue_free()
-	await process_frame
-
-	# The same from `tile` and `facing`, the way the S2 overworld offers them: the row of the target counts.
-	var tile_world := FakeTileWorld.new()
-	root.add_child(tile_world)
-	await process_frame
-	await process_frame
-	for case in [[Vector2i(5, 4), Vector2i(0, 1), 130.0], [Vector2i(5, 6), Vector2i(0, 1), 2.0], [Vector2i(5, 8), Vector2i(0, -1), 2.0], [Vector2i(5, 5), Vector2i(-1, 0), 130.0]]:
-		tile_world.tile = case[0]
-		tile_world.facing = case[1]
-		tile_world.interacted.emit("grindvakten", "npc")
-		await process_frame
-		_expect(_box.get_node("%Box").position.y == case[2], "tile %s facing %s puts the box at y %s" % [str(case[0]), str(case[1]), case[2]])
-		await _dismiss()
-	tile_world.queue_free()
-	await process_frame
 
 
 ## Sends a press and a release of an input action through the input pipeline and returns whether the action was
