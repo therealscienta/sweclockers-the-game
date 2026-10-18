@@ -20,6 +20,7 @@ CORE v0.6: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 - `docs/CONCEPT.md`: Concept Pack v1 (lore, archetypes, encounter matrix, scope). Approved at M1.
 - `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/GDD-items.md`: design chapters from P-02, P-03 and P-04. `docs/GDD.md` is assembled from them at M2.
 - `data/constants.csv`, `data/items.csv`, `data/listings.csv`, `data/sellers.csv`, `data/pickups.csv`: the tunable numbers and content tables the code reads.
+- `docs/ART-BIBLE.md`: palette, tech spec and sprite, tileset and UI spec from P-05. `data/assets.csv`: the master asset list (one row per asset, 145 rows) that sprite runs take 12 rows at a time.
 - `docs/LOG.md`: one row per session, including what went wrong. Feeds the contest write-up.
 - `docs/TOKENS.md`: token ledger (local vs cloud, mark estimates with a leading ≈).
 - `docs/ASSETS.md`: every asset with source, tool or model, and license.
