@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.18 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.19 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.17: P-06 run 1 of 5 is merged: 26 PNGs for rows 1 to 12 of `data/assets.csv` (the mascot, Stammisen, five foes, wall, floor and doors), made by `tools/forge.py` (Pillow) from the grids and shape code in `tools/forge_art/`. Runs 2 to 5 finish the 52 P0 rows. Known limit, now an open item: the mascot's dusk trousers vanish on dusk floors in Stationära datorer and Grafikkort. Earlier: v0.17 synced the finished P-08 text (920 rows, proofreading order by milestone) and closed M0 (the Windows exe ran on Dennis's PC), v0.16 synced the S1 skeleton (Godot 4.7.2.stable pin, keep-stub rule, locale header `key,sv,_context,_max_chars`, `docs/GDD-tech.md`) and the P-08 text layout, v0.15 synced the P-07 music and SFX (11 OGG files and 21 WAV SFX under `assets/audio/`, `loop = true` set in code for S10), v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.18: `README.md` (PR #43) is now a project record in this plan and in `CLAUDE.md`, with refreshes at M3, M5 and M7 (its status table is a dated snapshot and this plan stays the source of truth), and the missing licence file is an open item. Earlier: v0.18 synced the merged P-06 run 1 of 5: 26 PNGs for rows 1 to 12 of `data/assets.csv` (the mascot, Stammisen, five foes, wall, floor and doors), made by `tools/forge.py` (Pillow) from the grids and shape code in `tools/forge_art/`. Runs 2 to 5 finish the 52 P0 rows. Known limit, now an open item: the mascot's dusk trousers vanish on dusk floors in Stationära datorer and Grafikkort. v0.17 synced the finished P-08 text (920 rows, proofreading order by milestone) and closed M0 (the Windows exe ran on Dennis's PC), v0.16 synced the S1 skeleton (Godot 4.7.2.stable pin, keep-stub rule, locale header `key,sv,_context,_max_chars`, `docs/GDD-tech.md`) and the P-08 text layout, v0.15 synced the P-07 music and SFX (11 OGG files and 21 WAV SFX under `assets/audio/`, `loop = true` set in code for S10), v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -127,11 +127,11 @@ The whole overworld is the forum itself (Sajten). The hub is the forum index, ea
 | M0 | Sun 18 Oct | Kickoff locked | Questions settled (section 10). Private repo cloned (done). Godot project created in the repo and starter docs moved into it. Web export smoke test passes in a browser, and the Windows export runs once. Font shows å ä ö. Mascot redraw test (one 16×16 sprite). Ledger and dev log started. |
 | M1 | Fri 23 Oct | Concept Lock (P1 done) | Done 17 Oct: Concept Pack v1 approved (`docs/CONCEPT.md`): lore, core loop, archetypes, encounter matrix, MoSCoW scope. |
 | M2 | Fri 30 Oct | GDD v1 + Art Bible (P2 done) | Levels, items, Marketplace, battle and stage rules and numbers done. Palette and sprite spec locked. Walking skeleton runs (move, collide, dialogue box, Swedish string). |
-| M3 | Fri 6 Nov | Vertical Slice | Hub + Stationära datorer playable. `EncounterManager` works. One troll fought turn-based start to finish. Likes and Points HUD with save. News comment action. Konami cheat. Web build #1 online and a Windows zip next to it. |
+| M3 | Fri 6 Nov | Vertical Slice | Hub + Stationära datorer playable. `EncounterManager` works. One troll fought turn-based start to finish. Likes and Points HUD with save. News comment action. Konami cheat. Web build #1 online and a Windows zip next to it. README refreshed with the play-page link. |
 | M4 | Fri 13 Nov | Boss stage mode + Marknad (critical week) | Side-scroll mode with boss 1 playable (trolls and bots as stage enemies). Marknad with member listings and shop, plus the Dagens fynd threads. Three music tracks. If the stage mode is late, boss stages become multi-phase battles (section 3.1). |
-| M5 | Fri 20 Nov | Content Complete / Feature Freeze | All 6 Must areas, 4 boss stages, all strings, all sprites (placeholders ≤10%). Title to ending is playable. |
+| M5 | Fri 20 Nov | Content Complete / Feature Freeze | All 6 Must areas, 4 boss stages, all strings, all sprites (placeholders ≤10%). Title to ending is playable. README status table refreshed. |
 | M6 | Wed 25 Nov | Release Candidate | Zero blockers. Swedish proofread. Balance pass. At least 3 external playtests done. Web and Windows builds, both in the playtests. |
-| M7 | Fri 27 Nov | Submission | Write-up, 1 to 10 images, optional trailer, token figures and tool list entered. Email confirmation code used. |
+| M7 | Fri 27 Nov | Submission | Write-up, 1 to 10 images, optional trailer, token figures and tool list entered. Email confirmation code used. README final links and status. |
 | | Sat 28 to Mon 30 Nov | Buffer | Bugfix and entry edits only. |
 | | 1 to 13 Dec | Voting | Entry locked from 1 Dec. |
 | | by Tue 15 Dec 23:59 | Verification evidence | Personal code inserted and shown. Token evidence delivered. |
@@ -142,6 +142,7 @@ The whole overworld is the forum itself (Sajten). The hub is the forum index, ea
 - Monday: Producer check-in (P-00). Output: status, cuts, tasks for the week.
 - Friday: milestone gate. If red, apply the cut list (section 6) before starting new work.
 - Every session: one line in `docs/LOG.md` and one row in `docs/TOKENS.md`.
+- `README.md` is refreshed at M3, M5 and M7 only. Its status table is a dated snapshot, and this plan stays the source of truth.
 
 ## 5. Phase detail
 
@@ -277,6 +278,7 @@ Repo: private GitHub repo `therealscienta/sweclockers-the-game`, cloned at `C:\U
 | File | Purpose |
 |---|---|
 | `CLAUDE.md` | Core Block plus coding conventions. Claude Code reads it automatically, so you never paste the Core Block again for code work. |
+| `README.md` | The repo front page: what the game is, status snapshot, how to build and play, AI use and rights. Refreshed at M3, M5 and M7; `docs/PLAN.md` is the source of truth for status. |
 | `docs/GDD-systems.md` | Systems chapter from P-02 (rules, economy, gates, difficulty curve). |
 | `docs/GDD-levels.md` | Level breakdown from P-03: 19 rooms, 4 boss stages, wild encounter table, hand-offs to P-04, P-05 and P-08. |
 | `docs/GDD-items.md` | Items and market chapter from P-04: file formats, Marknad and Dagens fynd rules, pickups, checks run, hand-offs to P-03, P-05, P-08, P-09 and P-10. |
@@ -629,6 +631,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 |---|---|
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
 | The mascot's dusk trousers vanish on dusk floors (only the soles show in Stationära datorer and Grafikkort). Lighten the trousers or add a rim light, decided at the style review of run 2 | Before M3, with the vertical-slice sprites |
+| The repo has no licence file yet (the README says so). Add one, or keep the repo private with all rights reserved. Dennis decides | Before submission (M7) |
 | Check the Swedish Windows warning wording in `docs/STORE-PAGE-SV.md` on a real Swedish Windows install (the file flags it) | At M3, with the first Windows zip |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 | PSU retune: there is one PSU item (HP 12), so late-game HP runs 3 to 5 below the P-02 difficulty table. Retune in P-10, or raise the PSU base to 14 | M6 balance pass |
