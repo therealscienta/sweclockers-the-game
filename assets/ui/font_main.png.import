@@ -1,0 +1,25 @@
+[remap]
+
+importer="font_data_image"
+type="FontFile"
+uid="uid://w48sx1xe5vl"
+path="res://.godot/imported/font_main.png-6af8266f5d018a6337a5c933eb0c95f6.fontdata"
+
+[deps]
+
+source_file="res://assets/ui/font_main.png"
+dest_files=["res://.godot/imported/font_main.png-6af8266f5d018a6337a5c933eb0c95f6.fontdata"]
+
+[params]
+
+character_ranges=PackedStringArray("0x20-0x7E", "0xE5", "0xE4", "0xF6", "0xC5", "0xC4", "0xD6", "0xE9", "0xC9", "0x2191", "0x2193", "0x2190", "0x2192", "0x2026", "0xBB", "0xAB", "0x2013", "0xD7")
+kerning_pairs=PackedStringArray()
+columns=16
+rows=8
+image_margin=Rect2i(0, 0, 0, 0)
+character_margin=Rect2i(0, 0, 0, 0)
+ascent=7
+descent=1
+fallbacks=[]
+compress=false
+scaling_mode=1
