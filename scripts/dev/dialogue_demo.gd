@@ -23,7 +23,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"btn_up"):
 		_count_likes()
 	elif event.is_action_pressed(&"btn_down"):
-		Dialogue.start_for(&"grindvakten_g1", {"tile_row": 8})
+		Dialogue.start_for(&"grindvakten", {"tile_row": 8})
 
 
 func _news_comment() -> void:
