@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 
 Game="*res://scripts/autoload/game.gd"
 Dialogue="*res://scripts/autoload/dialogue.gd"
+EncounterManager="*res://scripts/autoload/encounter_manager.gd"
 
 [display]
 
