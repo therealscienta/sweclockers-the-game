@@ -74,6 +74,24 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 
 	// Up to the door row, then east along row 5 through the S1 door at (19, 5).
 	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
+
+	// Stammisen stands at (9, 4): face him, talk, and mash Z through his five boxes (two presses each: finish typing, next box).
+	// The press that closes the last box must not start the talk again; one more Z afterwards does (a bark), so he is free again.
+	await walk(page, logs, "ArrowRight", (p) => p.x === 9, 12);
+	await tap(page, logs, "ArrowUp"); // blocked by Stammisen: turns to face him
+	const talks = () => logs.filter((l) => l.startsWith("[S2] interact stammisen_s1 npc")).length;
+	await page.keyboard.press("KeyZ");
+	expect(await waitFor(logs, "[S2] interact stammisen_s1 npc", 3000), "Z next to Stammisen starts his talk");
+	await page.screenshot({ path: path.join(outDir, "s2-web-talk.png") });
+	for (let i = 0; i < 10; i++) { await sleep(200); await page.keyboard.press("KeyZ"); }
+	await sleep(1200);
+	expect(talks() === 1, `the press that closed the last box did not start the talk again (${talks()} talks)`);
+	await page.keyboard.press("KeyZ");
+	expect(await waitFor(logs, "[S2] interact stammisen_s1 npc", 3000, 2), "after the talk Z reaches Stammisen again (a bark)");
+	for (let i = 0; i < 2; i++) { await sleep(300); await page.keyboard.press("KeyZ"); }
+	await sleep(600);
+	expect(talks() === 2, `the bark closed without a third talk (${talks()} talks)`);
+
 	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
 	expect(await waitFor(logs, "[S2] room S2 (1, 5)", 5000), "walking east through the door lands in S2 at (1, 5)");
 	await sleep(500);

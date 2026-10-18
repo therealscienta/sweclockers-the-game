@@ -201,6 +201,7 @@ func _check_play() -> void:
 	_expect(_ow.get_node("World/Prompt").visible, "the A prompt shows over an object the player faces")
 	await _tap(&"btn_a")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "interacted" and e[1] == "stammisen_s1" and e[2] == "npc"), "A next to Stammisen emits interacted(stammisen_s1, npc)")
+	await _close_dialogue()  # the Dialogue autoload (S3) answers an npc target and locks the overworld until it is closed
 
 	# pickups are collected once
 	_ow.start("S1", Vector2i(18, 7))
@@ -300,6 +301,25 @@ func _check_main() -> void:
 
 func _player() -> Sprite2D:
 	return _ow.get_node("World/Player")
+
+
+## Presses btn_a through the input pipeline while the Dialogue autoload (S3), when there is one, shows a box, then waits
+## until the dialogue has finished and the overworld is unlocked.
+func _close_dialogue() -> void:
+	var dialogue := root.get_node_or_null("Dialogue")
+	var guard := 0
+	while dialogue != null and dialogue.active and guard < 400:
+		if dialogue._box.visible:
+			for pressed in [true, false]:
+				var event := InputEventAction.new()
+				event.action = &"btn_a"
+				event.pressed = pressed
+				Input.parse_input_event(event)
+				await process_frame
+		else:
+			await process_frame
+		guard += 1
+	await process_frame
 
 
 func _frames(n: int) -> void:

@@ -1,0 +1,105 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_box.gd" id="1_box"]
+
+[sub_resource type="StyleBoxFlat" id="Style_box"]
+bg_color = Color(0.168627, 0.176471, 0.290196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.662745, 0.705882, 0.811765, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="Style_tab_up"]
+bg_color = Color(0.168627, 0.176471, 0.290196, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_color = Color(0.662745, 0.705882, 0.811765, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="Style_tab_down"]
+bg_color = Color(0.168627, 0.176471, 0.290196, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.662745, 0.705882, 0.811765, 1)
+anti_aliasing = false
+
+[node name="DialogueBox" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_box")
+tab_style_up = SubResource("Style_tab_up")
+tab_style_down = SubResource("Style_tab_down")
+
+[node name="Box" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 130.0
+offset_right = 312.0
+offset_bottom = 178.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_box")
+
+[node name="Text" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 296.0
+offset_bottom = 38.0
+clip_text = true
+
+[node name="More" type="Label" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 288.0
+offset_top = 36.0
+offset_right = 296.0
+offset_bottom = 44.0
+
+[node name="Tab" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 116.0
+offset_right = 104.0
+offset_bottom = 132.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_tab_up")
+
+[node name="Name" type="Label" parent="Tab"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 3.0
+offset_right = 88.0
+offset_bottom = 11.0
+
+[node name="Choices" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 232.0
+offset_top = 88.0
+offset_right = 312.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_box")
+
+[node name="ChoiceText" type="Label" parent="Choices"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 72.0
+offset_bottom = 35.0

@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Game="*res://scripts/autoload/game.gd"
+Dialogue="*res://scripts/autoload/dialogue.gd"
 
 [display]
 
@@ -98,7 +99,7 @@ btn_pause={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/dev.sv.translation")
+locale/translations=PackedStringArray("res://locale/dev.sv.translation", "res://locale/strings.sv.translation")
 locale/fallback="sv"
 
 [rendering]
