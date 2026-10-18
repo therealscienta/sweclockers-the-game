@@ -201,6 +201,7 @@ func _check_play() -> void:
 	_expect(_ow.get_node("World/Prompt").visible, "the A prompt shows over an object the player faces")
 	await _tap(&"btn_a")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "interacted" and e[1] == "stammisen_s1" and e[2] == "npc"), "A next to Stammisen emits interacted(stammisen_s1, npc)")
+	_expect(_ow.interact_tile_row == 5, "interact_tile_row holds the player's row (5) when interacted fires")
 
 	# pickups are collected once
 	_ow.start("S1", Vector2i(18, 7))
