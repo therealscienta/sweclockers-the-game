@@ -12,7 +12,8 @@ Needs Pillow only.
 
 Files (ART-BIBLE section 2): sprites `spr_<type>_<id>_<anim>.png`, one horizontal strip per animation.
 Tiles are drawn once in slot letters (F S W R A H) and baked per area; `tile_<id>[_<anim>].png` is the
-Startsidan bake. A tileset is 64 cells in a 256x64 sheet baked per area (`ts_<id>[_<area>].png`) and a
+Startsidan bake. The bitmap font is 112 glyph cells (`.` clear, `#` white) written as one 128x64 sheet,
+`assets/ui/font_main.png`. A tileset is 64 cells in a 256x64 sheet baked per area (`ts_<id>[_<area>].png`) and a
 backdrop is one 320x180 image (`bg_<id>.png`). Output folders follow the atlas groups: characters, foes,
 items, fx, ui, tiles, backdrops.
 Never edit the PNGs: change the grids and re-run.
@@ -38,7 +39,8 @@ RUN_SIZE = 12
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
-HANDLED = ("tile", "tileset", "backdrop", "award", "player", "npc", "enemy", "boss")
+HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "player", "npc", "enemy", "boss")
+UI_BUDGET = 5                    # colours per UI part, ink counted
 GROUPS = {"player": "characters", "npc": "characters", "enemy": "foes", "boss": "foes",
           "item": "items", "award": "items", "like": "items", "fx": "fx", "ui": "ui",
           "font": "ui", "tile": "tiles", "tileset": "tiles", "backdrop": "backdrops"}
@@ -56,9 +58,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import awards, backdrops, foes, mascot, npcs, tiles, tilesets
+    from forge_art import awards, backdrops, font, foes, items, mascot, npcs, tiles, tilesets, ui
     found = {}
-    for mod in (mascot, npcs, foes, awards, tiles, tilesets, backdrops):
+    for mod in (mascot, npcs, foes, awards, items, ui, font, tiles, tilesets, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -90,10 +92,10 @@ def asset_errors(a, row):
     if got != want:
         errs.append(f"{a.id}: frames {got} but assets.csv says {want}")
     is_tile = kind in ("tile", "tileset")
-    cw, ch = (16, 16) if kind == "tileset" else (w, h)       # a tileset is a sheet of 16x16 cells
+    cw, ch = (16, 16) if kind == "tileset" else (8, 8) if kind == "font" else (w, h)   # sheets of 16x16 or 8x8 cells
     if kind == "tileset" and sum(want.values()) != (w // 16) * (h // 16):
         errs.append(f"{a.id}: {sum(want.values())} cells do not fill {w}x{h}")
-    allowed = set(".0123456789abcdef") | (set(pix.SLOTS) if is_tile else set())
+    allowed = set(".#") if kind == "font" else set(".0123456789abcdef") | (set(pix.SLOTS) if is_tile else set())
     used_all = set()
     for anim, frames in a.anims.items():
         for i, f in enumerate(frames):
@@ -116,7 +118,11 @@ def asset_errors(a, row):
                     notes.append(f"{a.id}/{anim}[{i}]: {bare} silhouette pixels without ink outline")
     if kind == "backdrop" and len(used_all) > BACKDROP_BUDGET:
         errs.append(f"{a.id}: {len(used_all)} colours, backdrop budget is {BACKDROP_BUDGET}")
-    if not is_tile and kind != "backdrop" and w in BUDGET and len(used_all) > BUDGET[w]:
+    if kind == "ui" and len(used_all) > UI_BUDGET:
+        errs.append(f"{a.id}: {len(used_all)} colours, UI budget is {UI_BUDGET}")
+    if kind == "font" and sum(want.values()) > (w // 8) * (h // 8):
+        errs.append(f"{a.id}: {sum(want.values())} glyphs do not fit {w}x{h}")
+    if not is_tile and kind not in ("backdrop", "ui", "font") and w in BUDGET and len(used_all) > BUDGET[w]:
         errs.append(f"{a.id}: {len(used_all)} colours, budget for {w}x{h} is {BUDGET[w]}")
     return errs, notes
 
@@ -132,7 +138,9 @@ def render_frame(frame, area="S"):
     px = img.load()
     for y, row in enumerate(frame):
         for x, c in enumerate(row):
-            if c != ".":
+            if c == "#":                                       # font glyphs are pure white
+                px[x, y] = (255, 255, 255, 255)
+            elif c != ".":
                 px[x, y] = hexrgb(m.get(c, c)) + (255,)
     return img
 
@@ -174,6 +182,12 @@ def outputs(a, row):
     if t == "backdrop":
         (frames,) = a.anims.values()
         return [(OUT / GROUPS[t] / f"bg_{a.id}.png", render_frame(frames[0]))]
+    if t == "font":
+        (frames,) = a.anims.values()
+        w, h = (int(v) for v in row["size"].split("x"))
+        cells = (w // 8) * (h // 8)
+        blank = ["." * 8] * 8
+        return [(OUT / GROUPS[t] / f"font_{a.id}.png", render_sheet(frames + [blank] * (cells - len(frames)), w // 8))]
     res = []
     for anim, frames in a.anims.items():
         path = OUT / GROUPS[t] / out_name(row, anim, len(a.anims) == 1)
@@ -386,6 +400,107 @@ def legs_block(scale=6):
     return blk
 
 
+def glyph_masks(found):
+    """{char: 8x8 alpha mask} of the font, in the sheet's glyph order."""
+    from forge_art import font
+    return {ch: render_frame(f).split()[3] for ch, f in zip(font.ORDER, found["main"].anims["glyphs"])}
+
+
+def draw_text(img, xy, s, rgb, masks, shadow="#" + pix.PALETTE["0"]):
+    """The way the game sets text: advance 8, a 1 px ink shadow below (theme_main.tres)."""
+    x, y = xy
+    for ch in s:
+        m = masks.get(ch, masks["?"])
+        if shadow:
+            img.paste(Image.new("RGBA", (8, 8), shadow), (x, y + 1), m)
+        img.paste(Image.new("RGBA", (8, 8), rgb), (x, y), m)
+        x += 8
+
+
+def nine_slice(frame, w, h, edge=8):
+    """Stretch a nine-slice part to w x h: corners kept, edges and middle tiled from the middle 8 px."""
+    sw, sh = len(frame[0]), len(frame)
+    def src(v, size, total):
+        if v < edge:
+            return v
+        if v >= total - edge:
+            return size - (total - v)
+        return edge + (v - edge) % (size - 2 * edge)
+    return ["".join(frame[src(y, sh, h)][src(x, sw, w)] for x in range(w)) for y in range(h)]
+
+
+SAMPLE_LINES = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789 .,:;!?'\"()[]{}<>",
+                "=+-*/\\%&#@$^_`|~ \u00e5\u00e4\u00f6\u00c5\u00c4\u00d6\u00e9\u00c9 \u2191\u2193\u2190\u2192 \u2026\u00bb\u00ab\u2013\u00d7")
+PROSE = ("Hej och v\u00e4lkommen till Sajten, swec-gubben!", "Gillar du att \u00f6verklocka? Fr\u00e5ga \u00c5sa i tr\u00e5den.",
+         "Fynd: 4,2 GHz f\u00f6r 199 kr \u2192 Utm\u00e4rkt.")
+
+
+def font_block(a, found, scale=5):
+    """The 128x64 sheet at 5x on dusk, then sample lines at 3x, 2x and 1x on dusk."""
+    font = load_font()
+    masks = glyph_masks(found)
+    sheet = Image.new("RGBA", (128, 64), "#" + pix.PALETTE["1"])
+    sheet.alpha_composite(render_sheet(a.anims["glyphs"] + [["." * 8] * 8] * 16, 16))
+    sheet = sheet.resize((128 * scale, 64 * scale), Image.NEAREST)
+    d = ImageDraw.Draw(sheet)
+    for i in range(1, 16):
+        d.line((i * 8 * scale, 0, i * 8 * scale, 64 * scale), fill="#" + pix.PALETTE["2"])
+    for i in range(1, 8):
+        d.line((0, i * 8 * scale, 128 * scale, i * 8 * scale), fill="#" + pix.PALETTE["2"])
+    W = max(128 * scale, 46 * 8 * 2 + 8)
+    blk = Image.new("RGBA", (W, 18 + 64 * scale + 8 + len(SAMPLE_LINES) * 34 + len(PROSE) * 20 + 40), "#" + pix.PALETTE["1"])
+    text(ImageDraw.Draw(blk), (4, 2), "font_main.png  128x64  112 glyphs, 8x8 cells (white on transparent), shown below paper on dusk with the game's 1 px ink shadow", font)
+    blk.paste(sheet, (0, 18))
+    paper = "#" + pix.PALETTE["4"]
+    y = 18 + 64 * scale + 8
+    for line in SAMPLE_LINES:
+        big = Image.new("RGBA", (len(line) * 8 + 2, 10), (0, 0, 0, 0))
+        draw_text(big, (0, 0), line, paper, masks)
+        blk.alpha_composite(big.resize((big.width * 3, big.height * 3), Image.NEAREST), (4, y))
+        y += 34
+    for line in PROSE:
+        big = Image.new("RGBA", (len(line) * 8 + 2, 10), (0, 0, 0, 0))
+        draw_text(big, (0, 0), line, paper, masks)
+        blk.alpha_composite(big.resize((big.width * 2, big.height * 2), Image.NEAREST), (4, y))
+        y += 22
+    for line in PROSE:                                       # and at 1x, the size the game uses
+        draw_text(blk, (4, y), line, paper, masks)
+        y += 10
+    return blk
+
+
+def dialogue_mock(found, scale=3):
+    """The dialogue box, speaker tab, arrow, choices and cursor assembled at 1x from the new parts on a
+    Startsidan floor, with the font. Layout from Art Bible section 7 (preview only)."""
+    font = load_font()
+    masks = glyph_masks(found)
+    img = Image.new("RGBA", (320, 180), "#" + pix.PALETTE["1"])
+    def put(frame, x, y):
+        img.alpha_composite(render_frame(frame), (x, y))
+    for key, pos in (("swec_ov", (120, 96)), ("stammisen", (150, 96))):
+        if key in found:
+            put(found[key].anims["idle_d" if key == "swec_ov" else "idle"][0], *pos)
+    put(nine_slice(found["dialogue_box"].anims["nine"][0], 304, 48), 8, 130)
+    put(nine_slice(found["nameplate"].anims["tab"][0], 96, 16), 8, 130 - 13)       # TAB_OVERLAP 3
+    put(nine_slice(found["dialogue_box"].anims["nine"][0], 80, 40), 232, 80)
+    paper = "#" + pix.PALETTE["4"]
+    draw_text(img, (16, 120), "Stammisen", paper, masks)
+    for i, ln in enumerate(("Hej, swec-gubben! V\u00e4lkommen hit.",
+                            "H\u00e4r b\u00f6rjar allt. Tr\u00e5den \u00e4r klistrad,",
+                            "s\u00e5 du kan inte g\u00e5 vilse. \u00c5k \u00f6sterut.")):
+        assert len(ln) <= 36, "the dialogue box fits 36 columns"
+        draw_text(img, (16, 138 + 10 * i), ln, paper, masks)
+    put(found["dialogue_arrow"].anims["blink"][0], 296, 166)
+    for i, ln in enumerate(("Saklig", "Syrlig", "Sn\u00e4ll")):
+        draw_text(img, (248, 88 + 10 * i), ln, paper, masks)
+    put(found["cursor"].anims["idle"][0], 238, 88)
+    img = img.resize((320 * scale, 180 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "dialogue box, tab (TAB_OVERLAP 3), arrow, choices and cursor assembled from the run 3 parts, 1x scaled 3x", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def contact_sheet(selected, rows_by_id, found, path, legs=False):
     ids = {a.id for a in selected}
     blocks = []
@@ -395,11 +510,15 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
             blocks += [tileset_block(a, row, ar) for ar in row["area"].split("+")]
         elif row["type"] == "backdrop":
             blocks.append(backdrop_block(a, found))
+        elif row["type"] == "font":
+            blocks.append(font_block(a, found))
         else:
             blocks.append(asset_block(a, row))
     font = load_font()
     if legs:
         blocks.append(legs_block())
+    if {"main", "dialogue_box", "nameplate", "dialogue_arrow", "cursor"} <= ids:
+        blocks.append(dialogue_mock(found))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
     for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):
