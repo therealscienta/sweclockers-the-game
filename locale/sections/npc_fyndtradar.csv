@@ -1,0 +1,74 @@
+key,sv,_context,_max_chars
+npc_fynd_unet_name,Unet-expediten,Name tag: Unet clerk. Also speaks as the store rep in F3.,24
+npc_fynd_unet_greet,Välkommen till Unet. Lagret är\nräknat fyra gånger sedan i morse.,"Unet clerk, opening the Unet deal post in F1. Precise to the point of OCD.",72
+npc_fynd_unet_idle_1,Lagersaldo: tre. Jag räknade själv.,"Unet clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
+npc_fynd_unet_idle_2,Fast pris är fast pris. Det står på\nskylten. Jag skrev den själv.,"Unet clerk bark, variant 2 of 3.",72
+npc_fynd_unet_idle_3,Paketen står i alfabetisk ordning.\nJag har även en lista över listan.,"Unet clerk bark, variant 3 of 3.",72
+npc_fynd_unet_stock,Lagersaldo: {n}. Jag räknade själv.,Unet clerk line on a post that is in stock. {n} is the stock count.,36
+npc_fynd_unet_soldout,Slut i lager. Räknat två gånger.,Unet clerk line on a post that is sold out.,36
+npc_fynd_unet_thanks_1,Tack. Kvitto bifogas. Kopior finns.,"Unet clerk after a purchase, variant 1 of 2.",36
+npc_fynd_unet_thanks_2,Ordern är registrerad. Lagersaldo\nminskat med ett.,"Unet clerk after a purchase, variant 2 of 2.",72
+npc_fynd_webhallon_name,Webhallon-säljaren,Name tag: Webhallon clerk. Also speaks as the store rep in F2.,24
+npc_fynd_webhallon_greet,HALLÅ! Välkommen till Webhallon!\nHar du hört? Dagens deal!,"Webhallon clerk, opening the Webhallon deal post in F1. Capitals on purpose.",72
+npc_fynd_webhallon_idle_1,"Hallå! Dagens deal, bara idag!","Webhallon clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
+npc_fynd_webhallon_idle_2,NY DEAL VARJE TIMME! Eller när jag\nhar luft i megafonen!,"Webhallon clerk bark, variant 2 of 3.",72
+npc_fynd_webhallon_idle_3,Priserna är så låga att jag måste\nskrika för att de ska höras!,"Webhallon clerk bark, variant 3 of 3.",72
+npc_fynd_webhallon_flash,HALLÅ! BLIXTDEAL!!\n{item}\nbara {price} upp-tummar!,Webhallon clerk announcing this cycle's flash deal (one legit post at 0.75 x fair). {item} on its own line.,108
+npc_fynd_webhallon_thanks_1,TACK! Du är min favoritkund idag!,"Webhallon clerk after a purchase, variant 1 of 2.",36
+npc_fynd_webhallon_thanks_2,"Kvitto i påsen, glädje i hjärtat!\nHallå!","Webhallon clerk after a purchase, variant 2 of 2.",72
+npc_fynd_eljatten_name,Eljätten-säljaren,Name tag: Eljätten clerk.,24
+npc_fynd_eljatten_greet,Välkommen till Eljätten. Ta dig tid.\nVi har gott om... garantier.,"Eljätten clerk, opening the Eljätten deal post in F1. Smooth, upselling.",72
+npc_fynd_eljatten_idle_1,Förlängd garanti? Klart du vill.,"Eljätten clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
+npc_fynd_eljatten_idle_2,Den här produkten är fantastisk.\nMen vad händer om den går sönder?,"Eljätten clerk bark, variant 2 of 3.",72
+npc_fynd_eljatten_idle_3,En garanti är en present till ditt\nframtida jag.,"Eljätten clerk bark, variant 3 of 3.",72
+npc_fynd_eljatten_upsell,Dessutom: ett Garantibevis kostar\nbara en bråkdel. Tänk på framtiden.,Eljätten clerk upsell shown after any purchase at Eljätten.,72
+npc_fynd_eljatten_warranty_1,Garantibevis gäller en annons på\nMarknad. Du väljer själv vilken.,"Eljätten clerk explaining the Garantibevis, box 1 of 2. One use, covers one Marknad purchase.",72
+npc_fynd_eljatten_warranty_2,"Blir det skräp eller kommer inget,\nfår du största delen tillbaka.","Eljätten clerk explaining the Garantibevis, box 2 of 2. Refund is 80 % of the price; no number in the text on purpose.",72
+npc_fynd_eljatten_vitvaror,"Se även: vår gamla tråd om vitvaror.\nÖverklocka ugnen, benchmarka kylen.","Eljätten clerk gag: the appliances-as-hardware running joke (2007 April Fools theme only, no real titles or names). Could-have link.",72
+npc_fynd_eljatten_thanks_1,Fint val. Tack för att du handlar\nhos oss.,"Eljätten clerk after a purchase, variant 1 of 2.",72
+npc_fynd_eljatten_thanks_2,Garantin gäller tills vidare. Eller\ntills du läser det finstilta.,"Eljätten clerk after a purchase, variant 2 of 2.",72
+npc_fynd_inkomplett_name,Inkomplett-kassören,Name tag: Inkomplett cashier.,24
+npc_fynd_inkomplett_greet,Hej och välkommen! Allt du behöver\nfinns här. Nästan allt.,"Inkomplett cashier, opening the Inkomplett deal post in F1. Cheerful and vague.",72
+npc_fynd_inkomplett_idle_1,Kablarna? Säljs separat. Alltid.,"Inkomplett cashier bark, variant 1 of 3. Sample line from the Concept Pack.",36
+npc_fynd_inkomplett_idle_2,"Lådan ser tom ut, men det är bara\nförpackningen som är stor.","Inkomplett cashier bark, variant 2 of 3.",72
+npc_fynd_inkomplett_idle_3,Manualen? Den är på väg. Sedan\nflera år.,"Inkomplett cashier bark, variant 3 of 3.",72
+npc_fynd_inkomplett_cable_ask,"Vill du ha kabel till? Den kostar\nextra, förstås.",Inkomplett cashier when the player buys gear.,72
+npc_fynd_inkomplett_cable_note,Obs: utan kabel ger prylen bara\nlägre effekt.,Inkomplett cashier note after buying gear: it runs at 0.8 x power until a Strömkabel is bought. No number in the text on purpose.,72
+npc_fynd_inkomplett_thanks_1,Tack för köpet! Och kabeln? Den\nsäljs ju separat.,"Inkomplett cashier after a purchase, variant 1 of 2.",72
+npc_fynd_inkomplett_thanks_2,Kul att du handlade! Kom gärna\ntillbaka. Jag hittar kanske kabeln.,"Inkomplett cashier after a purchase, variant 2 of 2.",72
+npc_fynd_netoffnet_name,NetOffNet-expediten,Name tag: NetOffNet clerk.,24
+npc_fynd_netoffnet_greet,Hej. NetOffNet. Har du provat att\nstarta om?,"NetOffNet clerk, opening the NetOffNet deal post in F1. Tired, flat.",72
+npc_fynd_netoffnet_idle_1,Har du provat att starta om?,"NetOffNet clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
+npc_fynd_netoffnet_idle_2,Jag har startat om. Tre gånger.\nFortfarande tisdag.,"NetOffNet clerk bark, variant 2 of 3.",72
+npc_fynd_netoffnet_idle_3,Allt går att lösa. Efter en omstart.\nOch kaffe. Mest kaffe.,"NetOffNet clerk bark, variant 3 of 3.",72
+npc_fynd_netoffnet_thanks,Ja. Tack. Kvitto ingår. Spara det.,NetOffNet clerk after a purchase.,36
+npc_fynd_netoffnet_receipt,Här är ett Returkvitto. Spara det.\nDu kommer behöva det.,NetOffNet clerk handing over the free Returkvitto that comes with a purchase.,72
+npc_fynd_netoffnet_return_prompt,Vill du lämna tillbaka något?\nStarta om först.,NetOffNet clerk when the player holds a Returkvitto and opens the return.,72
+npc_fynd_netoffnet_return_done,Returnerat. Du får {price} upp-tummar\ntillbaka. Starta om innan nästa köp.,NetOffNet clerk after a return (80 % of the price back).,72
+npc_fynd_netoffnet_return_used,Du har redan returnerat något nu.\nVänta tills nya fynd lagts ut.,NetOffNet clerk when the one return per cycle is used up.,72
+npc_fynd_netoffnet_return_none,"Inget kvitto, ingen retur.\nSå är det.",NetOffNet clerk when the player has no Returkvitto.,72
+npc_fynd_rep_webhallon_greet,Hallå! Välkommen till frågetråden!\nFråga på. Jag svarar snabbt!,"F2 Webhallon rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72
+npc_fynd_rep_webhallon_idle_1,Är det något du undrar över? Jag\nsvarar. Högt.,"F2 Webhallon rep bark, variant 1 of 3.",72
+npc_fynd_rep_webhallon_idle_2,Frågor är gratis! Svaren också!\nMegafonen går på batterier.,"F2 Webhallon rep bark, variant 2 of 3.",72
+npc_fynd_rep_webhallon_idle_3,Hallå! Läs trådens första inlägg\ninnan du frågar! Det vet alla!,"F2 Webhallon rep bark, variant 3 of 3.",72
+npc_fynd_rep_webhallon_hint_awards,"Betyget säger allt om en vara!\nToppklass är bäst. Undvik är... ja,\nundvik!",F2 Webhallon rep hint: Awards as grades.,108
+npc_fynd_rep_webhallon_hint_tells,Ser du ett Marknadspris som är för\nbra? Då är det en bluff! Hallå!,F2 Webhallon rep hint: a price far below the shown grade is a scam tell.,72
+npc_fynd_rep_webhallon_hint_bots,Konton som skriker KLICKA HÄR är\ninte våra. Vi skriker om priser.,F2 Webhallon rep hint: spam accounts are not the store. Bots are the bot posts in the deal threads.,72
+npc_fynd_rep_webhallon_hint_flash,Varje gång vi lägger ut fynd finns\nen blixtdeal med riktigt bra rabatt!,F2 Webhallon rep hint: one flash deal per cycle.,72
+npc_fynd_rep_unet_greet,Välkommen till frågetråden. Frågor\nbesvaras i ordning. Du är först.,"F3 Unet rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72
+npc_fynd_rep_unet_idle_1,Jag har svarat på 212 frågor.\n211 var samma fråga.,"F3 Unet rep bark, variant 1 of 3.",72
+npc_fynd_rep_unet_idle_2,Läs första inlägget innan du frågar.\nJag har räknat: det hjälper.,"F3 Unet rep bark, variant 2 of 3.",72
+npc_fynd_rep_unet_idle_3,Svar finns. Frågan är bara var.\nJag vet var.,"F3 Unet rep bark, variant 3 of 3.",72
+npc_fynd_rep_unet_hint_cable,"Prylar från Inkomplett kommer utan\nkabel. Köp en Strömkabel, annars\ngår de på lägre effekt.",F3 Unet rep hint: the Inkomplett cable penalty and the Strömkabel.,108
+npc_fynd_rep_unet_hint_warranty,Garantibevis från Eljätten täcker\nett köp på Marknad. Kan löna sig.,F3 Unet rep hint: the Garantibevis.,72
+npc_fynd_rep_unet_hint_return,Ett Returkvitto låter dig lämna\ntillbaka ett köp. NetOffNet har dem.,F3 Unet rep hint: the Returkvitto.,72
+npc_fynd_rep_unet_hint_nobots,Hos Unet finns inga spamkonton.\nJag har kontrollerat. Flera gånger.,"F3 Unet rep hint: Unet posts are always real, never a bot post.",72
+npc_fynd_rep_unet_hint_marknad,Marknad är billigare men riskablare.\nHos oss är priset fast. Och rätt.,F3 Unet rep hint: the trade-off between Marknad and the retailers.,72
+npc_fynd_board_intro,"Fyra inlägg från butikerna. Gilla\ndet som är ett riktigt fynd, om\nnågot.","F1 Dagens fynd board, first screen. Shows 4 of the cycle's deal posts: 1 bargain, 1 bot, 2 legit.",108
+npc_fynd_board_pick,Vilket inlägg vill du gilla?,F1 Dagens fynd board prompt.,36
+npc_fynd_board_skip,Hoppa över,F1 Dagens fynd board option: skip this cycle.,24
+npc_fynd_board_success,Rätt! Det var ett riktigt fynd. Det\nväntar på dig till fast pris.,Board result: Gilla on the bargain. It is held for the player at its price; payout of Likes and Points follows from the UI.,72
+npc_fynd_board_legit,"Ett schysst erbjudande, men inget\nfynd. Ingen belöning den här gången.",Board result: Gilla on a legit full-price post. Pays nothing.,72
+npc_fynd_board_bot,Det var en bot! Du förlorade {n}\nupp-tummar på bluffen.,Board result: Gilla on a bot post. {n} is DAILY_FAIL_LIKES.,72
+npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
+npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
