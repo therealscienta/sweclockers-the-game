@@ -1,0 +1,33 @@
+file,kind,bpm,key,bars,seconds,loop,loop_start,loop_end,peak_db,rms_db,seam_ratio,motif
+music/title.ogg,music,120,C major,16,32.0,1,0,1411199,-5.4,-19.0,0.05,"PC BIOS POST beep, then a heroic pulse lead"
+music/hub.ogg,music,110,G major,16,34.91,1,0,1539490,-6.0,-19.0,0.93,"Cheerful forum-index loop, dial-up modem hash hidden in the noise channel at the loop point"
+music/marknad.ogg,music,110,F major,16,34.91,1,0,1539490,-3.0,-21.4,1.07,Bouncy bazaar bass with a cash-register hit
+music/hardware_stationara.ogg,music,125,D minor,16,30.72,1,0,1354751,-6.9,-19.0,0.89,"Adventurous overworld loop, instrument swap per region"
+music/hardware_grafikkort.ogg,music,125,D minor,16,30.72,1,0,1354751,-3.0,-19.8,0.84,"Adventurous overworld loop, instrument swap per region"
+music/hardware_kylning.ogg,music,125,D minor,16,30.72,1,0,1354751,-5.3,-19.0,0.92,"Adventurous overworld loop, instrument swap per region"
+music/ovriga.ogg,music,100,A minor,16,38.4,1,0,1693439,-3.0,-22.3,1.18,"Sneaky minor key, troll lair"
+music/battle.ogg,music,150,E minor,24,38.4,1,0,1693439,-7.2,-19.0,0.83,"Driving, urgent turn-based theme"
+music/boss_stage.ogg,music,140,G minor,24,41.14,1,0,1814399,-4.3,-19.0,0.86,"Fast, bouncy, urgent"
+music/final_boss.ogg,music,160,B minor,24,36.0,1,0,1587599,-5.0,-19.0,0.81,"Noise-drum driven, all channels"
+music/victory.ogg,music,140,D major,8,15.71,0,0,0,-6.1,-19.0,,8-bar victory jingle (one shot)
+sfx/like_earned.wav,sfx,,,,0.33,0,0,0,-2.0,-15.1,,
+sfx/points_tick.wav,sfx,,,,0.04,0,0,0,-8.0,-22.3,,
+sfx/hit.wav,sfx,,,,0.12,0,0,0,-3.9,-14.0,,
+sfx/hurt.wav,sfx,,,,0.28,0,0,0,-6.2,-14.0,,
+sfx/enemy_defeated.wav,sfx,,,,0.38,0,0,0,-2.0,-14.9,,
+sfx/door.wav,sfx,,,,0.26,0,0,0,-2.0,-15.5,,
+sfx/menu_move.wav,sfx,,,,0.04,0,0,0,-16.3,-20.9,,
+sfx/menu_select.wav,sfx,,,,0.15,0,0,0,-6.4,-18.7,,
+sfx/buy.wav,sfx,,,,0.27,0,0,0,-5.9,-14.0,,
+sfx/sell.wav,sfx,,,,0.4,0,0,0,-5.8,-14.0,,
+sfx/error.wav,sfx,,,,0.28,0,0,0,-7.9,-17.1,,
+sfx/rank_up.wav,sfx,,,,1.03,0,0,0,-2.0,-15.2,,
+sfx/dialogue_blip.wav,sfx,,,,0.05,0,0,0,-12.1,-22.0,,
+sfx/fan_whirr.wav,sfx,,,,1.0,1,0,44099,-14.7,-20.0,0.11,
+sfx/dialup_burst.wav,sfx,,,,2.6,0,0,0,-13.4,-18.4,,
+sfx/overheat_hiss.wav,sfx,,,,1.0,0,0,0,-10.6,-18.4,,
+sfx/jump.wav,sfx,,,,0.16,0,0,0,-5.2,-14.0,,
+sfx/stomp.wav,sfx,,,,0.12,0,0,0,-2.0,-14.1,,
+sfx/award_miss.wav,sfx,,,,0.78,0,0,0,-7.0,-14.0,,
+sfx/award_avoid.wav,sfx,,,,0.5,0,0,0,-2.0,-17.8,,
+sfx/cheat_on.wav,sfx,,,,0.71,0,0,0,-2.0,-15.2,,
