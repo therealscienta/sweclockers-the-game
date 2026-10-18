@@ -1,0 +1,208 @@
+"""Swec-gubben (docs/ART-BIBLE.md section 3). Own shapes, nothing traced.
+
+Colours: 0 ink, 6 sand (skin), 4 paper (shirt, tufts, lens centres),
+1 dusk (tie, trousers). The battle portrait adds 3 mist and 5 brown.
+"""
+from forge_art.pix import Asset, Canvas, grid
+
+# ---------------------------------------------------------------- overworld
+# Rows 0-10 are the head and never change between frames of one direction.
+HEAD_D = grid("""
+.....000000.....
+...0044666600...
+.44666666666644.
+4406666666666044
+.40600066000604.
+..060400004060..
+..060006600060..
+..066066660660..
+...0660000660...
+....06666660....
+.....000000.....
+""")
+
+HEAD_U = grid("""
+.....000000.....
+...0044666600...
+.44666666666644.
+4406666666666044
+.40666666666604.
+..066666666660..
+..066666666660..
+..066666666660..
+...0666666660...
+....06666660....
+.....000000.....
+""")
+
+HEAD_R = grid("""
+.....000000.....
+...0044666600...
+.446666666660...
+4406666666660...
+.406666666000...
+..06660000040...
+..06666666000...
+..0666666606 0...
+...066666660....
+....0666660.....
+.....00000......
+""".replace(" ", ""))
+
+
+def build(head, body):
+    rows = head + body
+    return rows + ["." * 16] * (16 - len(rows))
+
+
+# front bodies (rows 11..)
+SHIRT_D = "...0444114440..."
+SHIRT_U = "...0444444440..."
+LEGS_STAND = ["....01100110....", "....000..000...."]
+LEGS_L_DOWN = ["....0110.000....", "....000........."]
+LEGS_R_DOWN = ["....000.0110....", ".........000...."]
+LEGS_PASS_A = ["....01101110....", ".....000000....."]
+LEGS_PASS_B = ["....01110110....", ".....000000....."]
+
+
+def front(head, shirt, legs, n_shirt=3):
+    return build(head, [shirt] * n_shirt + legs)
+
+
+def walk(head, shirt):
+    # contact, passing, contact, passing; on passing frames the body rises
+    # 1 px (the shirt loses a row and the feet leave row 15), the head stays
+    return [
+        front(head, shirt, LEGS_L_DOWN),
+        front(head, shirt, LEGS_PASS_A, 2),
+        front(head, shirt, LEGS_R_DOWN),
+        front(head, shirt, LEGS_PASS_B, 2),
+    ]
+
+
+# profile bodies (rows 11..), tie hangs as a dusk column at the front
+SHIRT_R = "....0444110....."
+R_STAND = [".....01110......", ".....0000000...."]
+R_CONTACT_A = ["....0110.0110...", "...000..0000...."]
+R_CONTACT_B = ["....0110.0110...", "....000..0000..."]
+R_PASS = [".....011110.....", ".....000000....."]
+
+
+def prof(shirt, legs, n=3):
+    return build(HEAD_R, [shirt] * n + legs)
+
+
+swec_ov = Asset("swec_ov", {
+    "idle_d": [front(HEAD_D, SHIRT_D, LEGS_STAND)],
+    "idle_u": [front(HEAD_U, SHIRT_U, LEGS_STAND)],
+    "idle_r": [prof(SHIRT_R, R_STAND)],
+    "walk_d": walk(HEAD_D, SHIRT_D),
+    "walk_u": walk(HEAD_U, SHIRT_U),
+    "walk_r": [
+        prof(SHIRT_R, R_CONTACT_A),
+        prof("....0441110.....", R_PASS, 2),
+        prof(SHIRT_R, R_CONTACT_B),
+        prof("....0441110.....", R_PASS, 2),
+    ],
+})
+
+
+
+# ------------------------------------------------------------------ battle
+# 32x32, three-quarter view facing up and right (toward the enemy).
+# Colours: 0 ink, 1 dusk, 3 mist, 4 paper, 5 brown, 6 sand. Light from the top left.
+INK, DUSK, MIST, PAPER, BROWN, SAND = "0", "1", "3", "4", "5", "6"
+
+LENS_NEAR = ["..000..", ".04440.", "0440040", "0440040", "0444440", ".04440.", "..000.."]
+LENS_FAR = ["..00..", ".0440.", "040040", "040040", "044440", ".0440.", "..00.."]
+MOUTH = ["0.......0", ".0.....0.", "..00000.."]
+
+
+def _skin(nx, ny):
+    d = nx * -0.55 + ny * -0.83
+    return PAPER if d > 0.90 else BROWN if d < -0.80 else SAND
+
+
+def _paper(nx, ny):
+    return MIST if (nx * 0.5 + ny * 0.86) > 0.40 else PAPER
+
+
+def portrait(mode):
+    """mode: idle1, idle2 (shoulders 1 px lower, glint on the far lens),
+    attack (lunge 3 px, pointing arm, tie flipped back), hurt (leans back,
+    dash eyes, flat mouth, tufts 1 px out)."""
+    c = Canvas(32, 32)
+    hx = hy = bx = by = out = 0
+    ox = 1
+    if mode == "idle2":
+        hy = by = 1
+    elif mode == "attack":
+        ox = 4
+    elif mode == "hurt":
+        hx, bx, out = -2, -1, 1
+    # legs and shoes, toes to the right
+    c.rect(11 + ox, 26, 13 + ox, 28, DUSK)
+    c.rect(16 + ox, 26, 18 + ox, 28, DUSK)
+    c.rect(10 + ox, 29, 14 + ox, 30, BROWN)
+    c.rect(16 + ox, 29, 20 + ox, 30, BROWN)
+    # torso, shaded on the right and below
+    tx = ox + bx
+    c.poly([(11 + tx, 19.5 + by), (19 + tx, 19.5 + by), (21.5 + tx, 22 + by), (20.5 + tx, 27 + by),
+            (10.5 + tx, 27 + by), (9.5 + tx, 22 + by)], PAPER)
+    c.rect(18 + tx, 22 + by, 20 + tx, 26 + by, MIST)
+    c.rect(11 + tx, 26 + by, 19 + tx, 26 + by, MIST)
+    c.rect(10 + tx, 22 + by, 10 + tx, 25 + by, MIST)
+    c.pts(MIST, (13 + tx, 19 + by), (18 + tx, 19 + by))
+    if mode == "attack":
+        for dy in (21, 22, 23):
+            c.line(14 + tx, dy, 6 + tx, dy - 2, INK)
+        c.line(14 + tx, 22, 7 + tx, 20, DUSK)
+        c.line(13 + tx, 22, 8 + tx, 21, DUSK)
+        c.pts(INK, (5 + tx, 19), (5 + tx, 20))
+        c.rect(14 + tx, 20, 16 + tx, 21, DUSK)
+        c.line(19 + tx, 22, 22 + tx, 19, PAPER)       # arm out
+        c.line(19 + tx, 23, 22 + tx, 20, PAPER)
+        c.line(19 + tx, 24, 22 + tx, 21, MIST)
+        c.rect(23 + tx, 17, 25 + tx, 19, SAND)
+        c.pts(SAND, (26 + tx, 16))
+        c.rect(23 + tx, 19, 25 + tx, 19, BROWN)
+    else:
+        c.rect(14 + tx, 20 + by, 17 + tx, 21 + by, INK)
+        c.rect(15 + tx, 20 + by, 16 + tx, 21 + by, DUSK)
+        c.rect(14 + tx, 22 + by, 17 + tx, 25 + by, INK)
+        c.rect(15 + tx, 22 + by, 16 + tx, 25 + by, DUSK)
+        c.pts(INK, (15 + tx, 26 + by), (16 + tx, 26 + by))
+    # head, then tufts over its edge
+    c.ellipse(14.5 + ox + hx, 10.5 + hy, 9.5, 8.5, SAND, _skin)
+    c.ellipse(5.5 + ox + hx - out, 10 + hy, 2.2, 3.2, PAPER, _paper)
+    c.ellipse(24 + ox + hx + out, 10 + hy, 1.8, 2.8, PAPER, _paper)
+    gx, gy = ox + hx, 6 + hy
+    near, far = [list(r) for r in LENS_NEAR], [list(r) for r in LENS_FAR]
+    near, far = ["".join(r) for r in near], ["".join(r) for r in far]
+    if mode in ("idle1", "attack"):
+        near[1] = ".03340."
+    if mode == "idle2":
+        far[1] = ".0330."
+    if mode == "hurt":
+        near[2], near[3] = "0444440", "0400040"
+        far[2], far[3] = "044440", "040040"
+    c.stamp(near, 8 + gx, gy)
+    c.stamp(far, 17 + gx, gy)
+    c.rect(15 + gx, gy + 3, 16 + gx, gy + 3, INK)       # bridge
+    c.rect(5 + gx - out, gy + 3, 7 + gx, gy + 3, INK)   # temple arm into the tuft
+    c.pts(BROWN, (16 + gx, gy + 6), (16 + gx, gy + 7))  # nose shade
+    if mode == "hurt":
+        c.rect(13 + gx, gy + 9, 16 + gx, gy + 9, INK)
+    else:
+        c.stamp(MOUTH, 11 + gx, gy + 8)
+    c.outline(INK)
+    return c.rows()
+
+
+swec_battle = Asset("swec_battle", {
+    "idle": [portrait("idle1"), portrait("idle2")],
+    "attack": [portrait("attack")],
+    "hurt": [portrait("hurt")],
+})
+
+ASSETS = [swec_ov, swec_battle]
