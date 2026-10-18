@@ -115,9 +115,115 @@ def link(direction: str, frame: int) -> list[str]:
     return c.rows()
 
 
+# ------------------------------------------------- props shared by every area
+# Overlays and objects keep a transparent background, so the floor shows through.
+# Light fills carry them over the dark floors; slot letters recolour per area.
+
+def lock() -> list[str]:
+    """Padlock with a chain across the whole tile, drawn over a closed door."""
+    c = Canvas(16, 16)
+    for x in range(16):                                  # chain: two rows of links
+        c.px(x, 7, "0")
+        c.px(x, 10, "0")
+        c.px(x, 8, "3" if x % 4 < 3 else "2")
+        c.px(x, 9, "2" if x % 4 < 3 else "3")
+    c.ellipse(8, 6.5, 3.6, 4.4, "3")                     # shackle
+    c.ellipse(8, 7.2, 1.7, 2.8, ".")
+    c.outline("0")
+    c.rect(4, 8, 11, 14, "0")                            # body, ink edge then gold
+    c.rect(5, 9, 10, 13, "a")
+    c.rect(9, 10, 10, 13, "9")
+    c.rect(5, 13, 9, 13, "9")
+    c.rect(7, 10, 8, 11, "0")                            # keyhole
+    c.rect(7, 12, 8, 12, "0")
+    return c.rows()
+
+
+def pickup_base(frame: int) -> list[str]:
+    """Oval shadow under a floating pickup. When the icon bobs up the shadow
+    shrinks and softens: frame 0 icon high, frame 1 icon low."""
+    c = Canvas(16, 16)
+    if frame == 0:
+        c.ellipse(8, 12.5, 4.5, 1.7, "S")
+    else:
+        c.ellipse(8, 12.5, 5.6, 2.2, "S")
+        c.ellipse(8, 12.5, 3.2, 1.0, "H")
+    return c.rows()
+
+
+def kaffemaskin(frame: int) -> list[str]:
+    """Drip coffee maker: mist tower and head, a glass pot of coffee on the
+    base with a lime ready light, and a steam curl that sways between frames."""
+    c = Canvas(16, 16)
+    c.rect(2, 2, 10, 4, "3")                             # head
+    c.rect(2, 2, 10, 2, "4")
+    c.rect(2, 5, 5, 12, "3")                             # tower
+    c.rect(2, 3, 2, 12, "4")
+    c.rect(8, 5, 9, 5, "0")                              # nozzle
+    c.rect(2, 13, 14, 14, "0")                           # base
+    c.rect(2, 13, 14, 13, "3")
+    c.pts("c", (4, 14), (5, 14))                         # ready light
+    c.rect(8, 7, 13, 12, "0")                            # pot
+    c.rect(9, 8, 12, 9, "4")
+    c.rect(9, 10, 12, 11, "5")
+    c.pts("0", (14, 8), (14, 9), (14, 10))               # handle
+    steam = [(11, 5), (12, 4), (11, 3), (12, 2), (11, 1)] if frame == 0 else \
+            [(12, 5), (11, 4), (12, 3), (11, 2), (12, 1)]
+    c.pts("4", *steam)
+    return c.rows()
+
+
+def board_news(frame: int) -> list[str]:
+    """News board: a framed article card with a picture, headline bars and a
+    new-post dot that blinks (red, on in frame 0)."""
+    c = Canvas(16, 16)
+    c.rect(1, 1, 14, 14, "R")
+    c.rect(2, 2, 14, 14, "A")
+    c.rect(3, 3, 13, 13, "4")
+    c.rect(4, 4, 7, 7, "0")                              # picture
+    c.pts("4", (5, 5))
+    c.rect(9, 4, 12, 4, "0")                             # headline
+    c.rect(9, 6, 12, 6, "0")
+    c.rect(4, 9, 12, 9, "0")                             # body copy
+    c.rect(4, 11, 10, 11, "0")
+    if frame == 0:
+        c.rect(11, 11, 12, 12, "8")
+    return c.rows()
+
+
+QMARK = grid("""
+000
+..0
+.0.
+...
+.0.
+""")
+
+
+def board_help(frame: int) -> list[str]:
+    """Help post: a post card with a gold question bubble that bobs 1 px."""
+    c = Canvas(16, 16)
+    c.rect(1, 9, 14, 15, "R")
+    c.rect(2, 10, 14, 15, "A")
+    c.rect(3, 11, 13, 14, "4")
+    c.rect(4, 12, 12, 12, "0")
+    c.rect(4, 14, 9, 14, "0")
+    y = frame
+    c.rect(4, 0 + y, 10, 8 + y, "0")                     # bubble
+    c.rect(5, 1 + y, 9, 7 + y, "a")
+    c.pts("0", (6, 9 + y), (7, 9 + y))                   # tail
+    c.stamp(QMARK, 6, 2 + y)
+    return c.rows()
+
+
 ASSETS = [
     Asset("ov_wall", {"auto": WALL}),
     Asset("ov_floor", {"v": FLOOR}),
     Asset("ov_door_pager", {"e": [pager("e", 0), pager("e", 1)], "w": [pager("w", 0), pager("w", 1)]}),
     Asset("ov_door_link", {"n": [link("n", 0), link("n", 1)], "s": [link("s", 0), link("s", 1)]}),
+    Asset("ov_lock", {"idle": [lock()]}),
+    Asset("ov_pickup_base", {"bob": [pickup_base(0), pickup_base(1)]}),
+    Asset("ov_kaffemaskin", {"idle": [kaffemaskin(0), kaffemaskin(1)]}),
+    Asset("ov_board_news", {"idle": [board_news(0), board_news(1)]}),
+    Asset("ov_board_help", {"idle": [board_help(0), board_help(1)]}),
 ]
