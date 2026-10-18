@@ -9,8 +9,8 @@ Draft for M2 · 2026-10-17 · Prompt P-05 · Inputs: `docs/CONCEPT.md`, `docs/CU
 | # | Key | Hex | Role |
 |---|---|---|---|
 | 0 | ink | #14121f | Outline, deepest shade, screen bars |
-| 1 | dusk | #2b2d4a | Dark panels, tie, trousers, black-badge plate |
-| 2 | steel | #5a6182 | Metal, wall shade, mid neutral |
+| 1 | dusk | #2b2d4a | Dark panels, the portrait's tie, black-badge plate |
+| 2 | steel | #5a6182 | Metal, wall shade, mid neutral, the overworld mascot's tie and trousers |
 | 3 | mist | #a9b4cf | Metal light, steam, secondary text |
 | 4 | paper | #f1efe6 | Shirt, text, highlights, envelope |
 | 5 | brown | #6a4332 | Wood, floor shade, beige shade |
@@ -80,7 +80,7 @@ Atlases: six pages by group (characters, foes, items with awards and Likes, FX, 
 
 ## 3. Mascot: Swec-gubben
 
-Built from the traits bald head with side tufts, round glasses, wide smile, white shirt, dark tie. Original shapes; nothing was traced. Colours: ink, sand (skin), paper (shirt, tufts, lens centres), dusk (tie, trousers). The portrait adds mist and brown.
+Built from the traits bald head with side tufts, round glasses, wide smile, white shirt, dark tie. Original shapes; nothing was traced. Colours: ink, sand (skin), paper (shirt, tufts, lens centres), steel (tie, trousers). The first draft used dusk for both, which vanished on the dusk floors of Startsidan and Fyndtrådar, so the overworld sprite ships steel (Dennis's pick at the P-06 run 2 style review). The portrait keeps dusk and adds mist and brown.
 
 Anchor, `swec_ov` idle_d:
 
@@ -103,7 +103,7 @@ Anchor, `swec_ov` idle_d:
 ....000..000....
 ```
 
-Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are two 3x3 ink rings with a paper centre, joined by a 2 px bridge. Smile: ink corners, flat base. Shirt rows 11 to 13 with a 2 px dusk tie, dusk trousers, ink soles.
+Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are two 3x3 ink rings with a paper centre, joined by a 2 px bridge. Smile: ink corners, flat base. Shirt rows 11 to 13 with a 2 px steel tie, steel trousers, ink soles.
 
 **Overworld, 16x16, 8 fps.** West is the east frame flipped and never drawn.
 
@@ -111,7 +111,7 @@ Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are 
 - walk_d (4): frames 1 and 3 are contact, 2 and 4 passing. On contact one foot steps 1 px lower and the other lifts 1 px. On passing the feet meet and the body rises 1 px. The head never changes, so the face does not jitter.
 - idle_u: back of the head, same dome and tufts, no glasses, no smile, plain white back.
 - walk_u (4): walk_d from behind.
-- idle_r: profile. Head 2 px narrower, one tuft at the back, one lens ring at the front edge with an arm line to the tuft, a 2 px smile curve on the front edge, tie hanging as a dusk column.
+- idle_r: profile. Head 2 px narrower, one tuft at the back, one lens ring at the front edge with an arm line to the tuft, a 2 px smile curve on the front edge, tie hanging as a steel column.
 - walk_r (4): walk_d in profile; the tie swings 1 px back on passing frames.
 
 **Side view, 16x16, 10 fps** (`swec_side`, boss stages, facing right).
