@@ -1,0 +1,326 @@
+# res://tools/check_s2.gd
+extends SceneTree
+## Headless S2 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s2.gd
+## Part 1 checks the room data against docs/GDD-levels.md. Part 2 drives the Overworld with real input actions.
+## Exits 1 and lists every failure; prints "S2 CHECK PASS" when all checks hold.
+
+const GDD_LEVELS := "res://docs/GDD-levels.md"
+const LEGAL := "#.DNZIASKB~P"
+const OBJECT_KINDS := {"N": ["npc"], "K": ["kaffe"], "A": ["news", "help", "fynd"], "S": ["annons", "sell", "deal"]}
+const STAND := ".ZIP"  # glyphs the player can stand on without a hazard
+
+var _failures: PackedStringArray = []
+var _rooms: Dictionary[String, RoomData] = {}
+# Classes that use the Game autoload are loaded at run time: a --script file compiles before autoloads exist.
+var _game: Node
+var _ow: Node
+var _events: Array = []
+
+
+func _initialize() -> void:
+	await process_frame  # autoload _ready() has run after the first frame
+	_game = root.get_node("Game")
+	_rooms = RoomData.load_all()
+	_check_data()
+	_check_roller()
+	await _check_play()
+	await _check_main()
+	if _failures.is_empty():
+		print("S2 CHECK PASS")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("S2 CHECK FAIL: ", f)
+		quit(1)
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+# ---- part 1: data ----
+
+func _check_data() -> void:
+	_expect(_rooms.size() == 19, "19 rooms in rooms.csv (%d)" % _rooms.size())
+	var gdd := _gdd_rules()
+	var door_rows := 0
+	var ids: Dictionary[String, bool] = {}
+	for id in _rooms:
+		var room := _rooms[id]
+		_expect(room.grid.size() == RoomData.ROWS, "%s has 11 rows" % id)
+		for row in room.grid:
+			_expect(row.length() == RoomData.COLS, "%s rows are 20 wide" % id)
+			for ch in row:
+				_expect(LEGAL.contains(ch), "%s uses legal glyphs only (%s)" % [id, ch])
+		_expect(room.start != RoomData.NO_TILE or id != "S1", "S1 has a P start")
+		# doors and boss links
+		var door_tiles := room.tiles_of("D") + room.tiles_of("B")
+		_expect(door_tiles.size() == room.doors.size(), "%s: every D and B tile has one doors.csv row" % id)
+		for t in room.doors:
+			door_rows += 1
+			var door := room.doors[t]
+			_expect(room.glyph(t) == ("B" if door.kind == "boss" else "D"), "%s %s: door row sits on a %s tile" % [id, t, door.kind])
+			_expect(t.x in [0, 19] or t.y in [0, 10], "%s %s: door is in the room edge" % [id, t])
+			if door.kind == "boss":
+				continue
+			var back: RoomData = _rooms.get(door.to)
+			_expect(back != null and back.doors.has(door.to_tile), "%s %s: the door's partner exists" % [id, t])
+			if back != null and back.doors.has(door.to_tile):
+				_expect(back.doors[door.to_tile].to == id and back.doors[door.to_tile].to_tile == t, "%s %s: partner points back" % [id, t])
+				_expect(STAND.contains(back.glyph(door.to_tile + RoomData.inward(door.to_tile))), "%s %s: arrival tile is open floor" % [id, t])
+		# objects and pickups
+		for g in OBJECT_KINDS:
+			for t in room.tiles_of(g):
+				_expect(room.objects.has(t) and room.objects[t].kind in OBJECT_KINDS[g], "%s %s: %s tile has a matching objects.csv row" % [id, t, g])
+		for t in room.objects:
+			_expect(OBJECT_KINDS.keys().any(func(g: String) -> bool: return room.glyph(t) == g), "%s %s: object row sits on N, A, S or K" % [id, t])
+			_expect(not ids.has(room.objects[t].id), "object id %s is unique" % room.objects[t].id)
+			ids[room.objects[t].id] = true
+		_expect(room.tiles_of("I").size() == room.pickups.size(), "%s: every I tile has one pickups.csv row" % id)
+		for t in room.pickups:
+			_expect(room.glyph(t) == "I", "%s %s: pickup row sits on an I tile" % [id, t])
+		# zones against the GDD rule table
+		var zones := room.tiles_of("Z").size()
+		var floor_tiles := room.tiles_of(".").size() + zones + room.tiles_of("I").size()
+		_expect(room.safe == (zones == 0), "%s: safe flag matches its zones" % id)
+		_expect(room.safe == (room.zone_scale == 0.0), "%s: zone scale is 0 exactly in safe rooms" % id)
+		if gdd.has(id):
+			_expect(gdd[id].safe == room.safe, "%s: safe flag matches GDD-levels section 5" % id)
+			_expect(gdd[id].floor == floor_tiles and gdd[id].zones == zones, "%s: floor %d and Z %d match GDD-levels section 5" % [id, floor_tiles, zones])
+			_expect(is_equal_approx(snappedf(100.0 * zones / floor_tiles, 0.1), gdd[id].share), "%s: zone share matches" % id)
+		_check_reachable(room)
+	_expect(gdd.size() == 19, "GDD-levels section 5 lists 19 rooms (%d)" % gdd.size())
+	_expect(door_rows == 50, "50 door and boss link rows (%d)" % door_rows)
+	var d2 := _rooms["D2"]
+	_expect(d2.zone_id(Vector2i(12, 4)) == "D2w" and d2.zone_id(Vector2i(14, 4)) == "D2e", "D2 splits into w and e at x 12/13")
+	var west := d2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= d2.split_x).size()
+	_expect(west == 18, "D2 west zone has 18 tiles (%d)" % west)
+	var g2 := _rooms["G2"]
+	west = g2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= g2.split_x).size()
+	_expect(west == 17, "G2 west zone has 17 tiles (%d)" % west)
+	for area in "SMFDGKO":
+		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
+		_expect(not first.is_empty(), "area %s has a safe room with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")
+	_expect(_rooms["K2"].tiles_of("~").size() == 3 and _rooms["K3"].tiles_of("~").size() == 8, "K2 has 3 vents and K3 has 8 pool tiles")
+
+
+## Section 5 of GDD-levels: | S1 | safe | 142 | 0 | 0.0% | K |
+func _gdd_rules() -> Dictionary:
+	var rules := {}
+	var rx := RegEx.create_from_string("^\\| ([SMFDGKO]\\d) \\| (safe|zone) \\| (\\d+) \\| (\\d+) \\| ([\\d.]+)% \\|")
+	for line in FileAccess.get_file_as_string(GDD_LEVELS).split("\n"):
+		var m := rx.search(line)
+		if m != null:
+			rules[m.get_string(1)] = {"safe": m.get_string(2) == "safe", "floor": m.get_string(3).to_int(), "zones": m.get_string(4).to_int(), "share": m.get_string(5).to_float()}
+	return rules
+
+
+## Every standable tile is reachable from the doors and the start without a hazard tile, and every object has an open neighbour.
+func _check_reachable(room: RoomData) -> void:
+	var seeds: Array[Vector2i] = []
+	for t in room.doors:
+		seeds.append(t + RoomData.inward(t))
+	if room.start != RoomData.NO_TILE:
+		seeds.append(room.start)
+	var seen: Dictionary[Vector2i, bool] = {}
+	var queue := seeds.duplicate()
+	while not queue.is_empty():
+		var t: Vector2i = queue.pop_back()
+		if seen.has(t) or not STAND.contains(room.glyph(t)):
+			continue
+		seen[t] = true
+		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			queue.append(t + d)
+	for y in RoomData.ROWS:
+		for x in RoomData.COLS:
+			var t := Vector2i(x, y)
+			if STAND.contains(room.glyph(t)) and not seen.has(t):
+				_expect(false, "%s %s: tile is not reachable without a hazard" % [room.id, t])
+	for t in room.objects:
+		_expect([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].any(func(d: Vector2i) -> bool: return seen.has(t + d)), "%s %s: object can be reached" % [room.id, t])
+
+
+func _check_roller() -> void:
+	var roller_class: GDScript = load("res://scripts/modes/encounter_roller.gd")
+	var roller = roller_class.new()
+	roller.rng.seed = 7
+	roller.enter_room()
+	var steps := 0
+	while not roller.step(true, 0.0) and steps < 100:
+		steps += 1
+	_expect(steps + 1 == _game.const_int("ENC_PITY_STEPS"), "pity forces an encounter on zone step %d (%d)" % [_game.const_int("ENC_PITY_STEPS"), steps + 1])
+	roller.fight_finished()
+	var quiet := 0
+	while not roller.step(true, 1.0):
+		quiet += 1
+	_expect(quiet == _game.const_int("ENC_COOLDOWN_STEPS"), "cooldown holds %d steps (%d)" % [_game.const_int("ENC_COOLDOWN_STEPS"), quiet])
+	var plain = roller_class.new()
+	var rolled := 0
+	for i in 20:
+		rolled += 1 if plain.step(false, 1.0) else 0
+	_expect(rolled == 0, "steps off a zone never roll")
+
+
+# ---- part 2: play ----
+
+func _log(name: String) -> Callable:
+	return func(a: Variant = null, b: Variant = null) -> void: _events.append([name, a, b])
+
+
+func _count(name: String) -> int:
+	return _events.filter(func(e: Array) -> bool: return e[0] == name).size()
+
+
+func _check_play() -> void:
+	_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
+	root.add_child(_ow)
+	await process_frame
+	for sig in ["room_changed", "interacted", "pickup_collected", "hazard_stepped", "door_blocked", "encounter_requested"]:
+		_ow.get(sig).connect(_log(sig))
+	_ow.start()
+	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "a new game starts in S1 at the P tile (3,9)")
+
+	# speed: 64 px/s is 4 tiles a second, and sprites sit on whole pixels
+	await _hold(&"btn_right", 60)
+	await _settle()
+	_expect(_ow.tile.x - 3 in [4, 5], "holding right for 1 s walks 4 tiles at OW_SPEED (%d)" % (_ow.tile.x - 3))
+	_expect(_player().position == _player().position.round(), "the player sprite sits on whole pixels")
+
+	# walls
+	_ow.start("S1", Vector2i(2, 5), Vector2i.RIGHT)
+	await _hold(&"btn_left", 45)
+	await _settle()
+	_expect(_ow.tile == Vector2i(1, 5) and _ow.facing == Vector2i.LEFT, "a wall stops the player, who still turns to face it")
+
+	# NPC: blocks, shows the prompt, interact emits the target id
+	_ow.start("S1", Vector2i(9, 6), Vector2i.UP)
+	await _tap(&"btn_up")
+	await _tap(&"btn_up")
+	_expect(_ow.tile == Vector2i(9, 5), "Stammisen blocks the tile he stands on")
+	_expect(_ow.get_node("World/Prompt").visible, "the A prompt shows over an object the player faces")
+	await _tap(&"btn_a")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "interacted" and e[1] == "stammisen_s1" and e[2] == "npc"), "A next to Stammisen emits interacted(stammisen_s1, npc)")
+
+	# pickups are collected once
+	_ow.start("S1", Vector2i(18, 7))
+	await _tap(&"btn_down")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "pickup_collected" and e[1] == "p01" and e[2] == "col_forsta_gilla"), "stepping on the S1 pickup emits pickup_collected(p01, col_forsta_gilla)")
+	await _tap(&"btn_up")
+	await _tap(&"btn_down")
+	_expect(_count("pickup_collected") == 1 and _ow.snapshot().collected == ["p01"], "a pickup pays once")
+
+	# the door to the next room, with no fade in this scene
+	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
+	await _tap(&"btn_right")
+	_expect(_ow.room.id == "S2" and _ow.tile == Vector2i(1, 5) and _ow.facing == Vector2i.RIGHT, "the S1 door leads to S2 at (1,5) facing in")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "room_changed" and e[1] == "S2"), "room_changed(S2) fired")
+
+	# gates
+	_ow.gate_check = func(atom: String) -> bool: return atom != "boss:1"
+	_ow.start("S2", Vector2i(10, 1), Vector2i.UP)
+	_expect(_ow._lock_sprites[Vector2i(10, 0)].visible and not _ow._lock_sprites[Vector2i(6, 0)].visible, "a padlock shows on the closed gate only")
+	await _tap(&"btn_up")
+	_expect(_ow.room.id == "S2" and _ow.tile == Vector2i(10, 1), "a closed gate holds the player back")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "door_blocked" and e[1] == "boss:1"), "door_blocked(boss:1) fired")
+	_ow.gate_check = func(_atom: String) -> bool: return true
+	_ow.refresh_gates()
+	_expect(not _ow._lock_sprites[Vector2i(10, 0)].visible, "refresh_gates removes the padlock")
+	await _tap(&"btn_up")
+	_expect(_ow.room.id == "G1" and _ow.tile == Vector2i(4, 9), "the open gate leads to G1 at (4,9)")
+
+	# hazards
+	_ow.start("K2", Vector2i(4, 5), Vector2i.RIGHT)
+	await _tap(&"btn_right")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and is_equal_approx(e[1], 0.1)), "a vent tile emits hazard_stepped(OW_HAZARD_PCT)")
+
+	# wild encounters: grace, the roll, the lock, the cooldown
+	_events.clear()
+	_ow.chance_mult = 1000.0
+	_ow.start("S2", Vector2i(1, 6), Vector2i.DOWN)
+	await _tap(&"btn_down")
+	for i in 4:
+		await _tap(&"btn_right")
+	_expect(_count("encounter_requested") == 0, "no roll in the first 5 steps of a room")
+	await _tap(&"btn_right")
+	var wild: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").back() if _count("encounter_requested") > 0 else [null, {}]
+	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "S2" and wild[1].get("area") == "S", "the sixth zone step requests a wild encounter in zone S2")
+	var at: Vector2i = _ow.tile
+	await _tap(&"btn_right")
+	_expect(_ow.tile == at and _ow.locked, "the overworld is locked while an encounter runs")
+	_ow.encounter_finished()
+	_events.clear()
+	for i in 5:
+		await _tap(&"btn_left")
+	for i in 2:
+		await _tap(&"btn_down")
+	for i in 5:
+		await _tap(&"btn_right")
+	_expect(_count("encounter_requested") == 0, "no roll for 12 steps after a fight")
+	await _tap(&"btn_right")
+	await _tap(&"btn_right")
+	_expect(_count("encounter_requested") == 1, "the roll comes back after the cooldown")
+	_ow.encounter_finished()
+	_ow.chance_mult = 1.0
+
+	# boss links
+	_ow.start("D3", Vector2i(16, 1), Vector2i.UP)
+	await _tap(&"btn_up")
+	var boss: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").back()
+	_expect(boss[1].kind == "boss" and boss[1].stage_id == "B1" and _ow.locked, "the D3 boss link requests stage B1 and locks the overworld")
+	_ow.encounter_finished()
+
+	# save state
+	_ow.start("D2", Vector2i(3, 3), Vector2i.LEFT)
+	var snap: Dictionary = _ow.snapshot()
+	_ow.start("S1")
+	_ow.restore(snap)
+	_expect(_ow.room.id == "D2" and _ow.tile == Vector2i(3, 3) and _ow.facing == Vector2i.LEFT, "restore puts the player back on their tile")
+	_ow.queue_free()
+	await process_frame
+
+
+## Main wires the overworld to a Fade layer: a door fades out, swaps the room and fades in.
+func _check_main() -> void:
+	var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	await process_frame
+	_ow = main.get_node("ModeHost").get_child(0)
+	_expect(_ow.is_in_group(&"overworld") and _ow.room.id == "S1", "Main starts the overworld in S1")
+	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
+	await _hold(&"btn_right", 1)
+	await _frames(18)
+	_expect(_ow.is_moving() and _ow.room.id == "S1", "a door fades out before the room changes")
+	await _frames(40)
+	_expect(not _ow.is_moving() and _ow.room.id == "S2", "the room has changed once the fade is done")
+	_expect(is_zero_approx(main.get_node("Fade/Rect").color.a), "the screen is clear again after the fade")
+	main.queue_free()
+	await process_frame
+
+
+func _player() -> Sprite2D:
+	return _ow.get_node("World/Player")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _hold(action: StringName, frames: int) -> void:
+	Input.action_press(action)
+	await _frames(frames)
+	Input.action_release(action)
+
+
+## One tap: the action is down for exactly one Overworld._process, then the started step finishes.
+func _tap(action: StringName) -> void:
+	await _hold(action, 1)
+	await _settle()
+
+
+func _settle() -> void:
+	var guard := 0
+	while _ow.is_moving() and guard < 120:
+		await process_frame
+		guard += 1
