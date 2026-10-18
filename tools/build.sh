@@ -7,8 +7,8 @@ cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
 target="${1:-all}"
 
-# Every data CSV needs a keep-importer stub, or Godot imports it as a translation.
-for f in data/*.csv; do
+# Every data CSV (under data/ or assets/) needs a keep-importer stub, or Godot imports it as a translation.
+for f in $(find data assets -name '*.csv'); do
 	[ -f "$f.import" ] || { echo "missing $f.import: add the stub described in docs/GDD-tech.md" >&2; exit 1; }
 done
 

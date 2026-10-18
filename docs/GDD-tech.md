@@ -54,7 +54,7 @@ From S2 on, `main.tscn` becomes the game root: `Main` (Node) holds `ModeHost` (N
 ## 8. Data formats
 
 - `data/constants.csv`: `name,value,unit,notes`, read by `Game`. Other tables follow `GDD-items.md`.
-- Every `data/*.csv` needs a stub `data/<name>.csv.import` containing `importer="keep"`. Without it Godot imports the table as a translation and writes junk `.translation` files. `tools/build.sh` fails when a stub is missing.
+- Every CSV under `data/` or `assets/` (for example `assets/audio/manifest.csv`) needs a stub `<name>.csv.import` containing `importer="keep"`. Without it Godot imports the table as a translation and writes junk `.translation` files. `tools/build.sh` fails when a stub is missing.
 - `locale/strings.csv`: `key,sv,_context,_max_chars`, assembled by P-08 from `locale/sections/*.csv` (a `.gdignore` keeps Godot out of that folder). A leading underscore makes Godot skip a column; without it `context` and `max_chars` become locales. Generated `locale/*.translation` files are git-ignored; S3 lists `locale/strings.sv.translation` under Project Settings, Localization.
 - Text rules for S3: placeholders such as `{n}` and `{item}` are filled with `tr(key).format({...})`, plurals are `_one` and `_other` key pairs that code picks from the count, and the charset is printable ASCII plus å ä ö Å Ä Ö. P-08 uses no é, so the é and É cells in the font sheet stay unused.
 - Room and stage grids: one character per tile, as in `GDD-levels.md` (assumed `data/rooms/*.txt` and `data/stages/*.txt`, owned by S2 and S7).
