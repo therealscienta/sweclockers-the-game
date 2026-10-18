@@ -117,6 +117,12 @@ def hp_cell(kind: str) -> list[str]:
     repeats every 2 px). Fill colour carries the state, and so does its pattern (solid, dashed top,
     vertical stripes), so the state never rests on hue alone."""
     c = Canvas(8, 8)
+    if kind == "cap_l":                                  # the bracket of `HP[===]`: one steel column that
+        c.rect(7, 1, 7, 6, STEEL)                        # closes the frame of the cells next to it. Nothing
+        return c.rows()                                  # else, or its lines would run into the label
+    if kind == "cap_r":
+        c.rect(0, 1, 0, 6, STEEL)
+        return c.rows()
     c.rect(0, 1, 7, 1, STEEL)
     c.rect(0, 6, 7, 6, STEEL)
     if kind == "empty":
@@ -133,10 +139,6 @@ def hp_cell(kind: str) -> list[str]:
         c.rect(0, 2, 7, 5, "8")
         for x in range(1, 8, 2):
             c.rect(x, 2, x, 5, "7")
-    elif kind == "cap_l":                                # the bracket of `HP[===]`: one steel column that
-        c.rect(7, 1, 7, 6, STEEL)                        # closes the frame of the cells next to it
-    elif kind == "cap_r":
-        c.rect(0, 1, 0, 6, STEEL)
     return c.rows()
 
 
@@ -179,6 +181,11 @@ def interact_prompt(frame: int) -> list[str]:
     shifted.stamp(c.rows(), 0, frame)
     shifted.outline(INK)
     return shifted.rows()
+
+
+# The bracket pieces sit next to the HP label and the numbers, so each holds its one steel column and nothing else.
+assert all(r[:7] == "." * 7 for r in hp_cell("cap_l")) and all(r[1:] == "." * 7 for r in hp_cell("cap_r")), \
+    "hp_bar brackets must not draw outside their column"
 
 
 ASSETS = [
