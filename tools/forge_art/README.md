@@ -5,6 +5,7 @@ Sprite sources for P-06. Every sprite is a text grid, one character per pixel, b
 ```
 python3 tools/forge.py                 # render everything defined, write tools/forge_review/contact_sheet.png
 python3 tools/forge.py --run 2         # rows 13-24 of data/assets.csv (12 rows per run), writes contact_run2.png
+python3 tools/forge.py --run 3         # rows 25-36: awards, Likes coin, items, font, dialogue UI
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -14,7 +15,7 @@ python3 tools/forge.py --legs          # add the mascot trouser options to the c
 
 ## What `forge.py` checks
 
-Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, backdrops = 8 in all). A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, UI parts = 5, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
 
 ## Characters
 
@@ -52,6 +53,25 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 `bg_<id>.png`, 320x180, in `assets/backdrops/`. Built for the battle layout in Art Bible section 7: the enemy stands top right on its plinth and the player lower left, the bottom 64 px sit under the message box and menu. `battle_forum.png` serves Startsidan and Marknad, `battle_stationara.png` serves Stationära datorer. The contact sheet shows each one with the portraits and the UI footprints (preview only).
 
+## Font
+
+`assets/ui/font_main.png`, 128x64, 16x8 cells of 8x8, 112 glyphs in the order of `character_ranges` in its `.import` (ASCII 32 to 126, å ä ö Å Ä Ö é É, ↑ ↓ ← →, … » « – ×), the last 16 cells empty. Glyphs are `.` and `#` in `font.py`; `#` renders pure white (255, 255, 255), the only non-palette colour in the project, because every use sets a palette colour as the font colour. The body is 5 px wide in cell columns 1 to 5 and the advance is 8 px: capitals rows 1 to 6, x-height rows 2 to 6, descenders to row 7, accents in rows 0 and 1. Accented capitals have 5-row bodies. The file replaces S1's placeholder at the same path with no import change (the placeholder generator, `tools/make_placeholder_font.py`, is gone so nobody overwrites the real sheet). The contact sheet sets sample text with it at 3x, 2x and 1x.
+
+## UI parts
+
+| File | Size | Holds |
+|---|---|---|
+| `spr_ui_dialogue_box_nine.png` | 24x24 | Nine-slice, 8 px border (`NinePatchRect` patch margin 8 on all sides). Lit mist rim top and left, steel inner line, 2 px ink shadow right and below, dusk fill |
+| `spr_ui_nameplate_tab.png` | 24x16 | Speaker tab: left cap, 8 px middle to stretch, right cap (margin 8 left and right, none top or bottom). It has no bottom edge: place it so its last 3 rows cover the box's top edge (`TAB_OVERLAP` 3, S3's placeholder uses 2). Flip it vertically when the box sits at the top |
+| `spr_ui_dialogue_arrow_blink.png` | 16x8 | Two 8x8 frames: paper triangle, then empty. Toggle every 0.4 s |
+| `spr_ui_cursor_idle.png` | 16x8 | Two 8x8 frames: paper triangle at x 1 and at x 2, the 1 px nudge toward the option |
+
+The contact sheet assembles the box, tab, arrow, choices and cursor with the font at 1x and 36 columns, so the parts can be judged together.
+
+## Items and Likes
+
+`spr_item_<item_id>_icon.png`, 16x16, four colours, ids as in `data/items.csv` (`con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` so far). The Likes thumbs-up is `spr_like_likes_coin_icon.png` and the four-frame stage coin `spr_like_likes_coin_spin.png` (full, three-quarter, edge, three-quarter mirrored), both in `assets/items/` with the awards.
+
 ## Mascot trousers
 
 The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
@@ -66,7 +86,10 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` plus their own props and decor |
-| `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`: the Art Bible's own grids, checked against the page on import |
+| `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
+| `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
+| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor` |
+| `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
 | `backdrops.py` | `battle_forum`, `battle_stationara` |
 
 Each module ends with an `ASSETS` list that `forge.py` imports.
