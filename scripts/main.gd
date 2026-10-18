@@ -32,7 +32,8 @@ func _ready() -> void:
 	var session := Session.new()
 	add_child(session)
 	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for
-	# `?test_hooks` in the page URL logs the profile and lets tools/smoke_s6_web.cjs add Likes and Points from the page.
+	# `?test_hooks` in the page URL logs the profile and lets tools/smoke_s6_web.cjs add Likes and Points from the page
+	# and tools/smoke_s5_web.cjs start a battle.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('test_hooks')"):
 		_install_test_hooks(overworld)
 	print("[S2] ready")
@@ -57,9 +58,16 @@ func _install_test_hooks(overworld: Overworld) -> void:
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))
 	# One won encounter against a troll_bait through the real EncounterManager (the stub battle answers after a second).
 	var fight := JavaScriptBridge.create_callback(func(_args: Array) -> void: EncounterManager.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"}))
-	_hooks.append_array([add_likes, add_points, fight])
+	# A real battle (S5): battle(enemy_id, level, with_items). `with_items` gives the bag two coffees and a spam filter, since the inventory (S9) is not there yet.
+	var battle := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		var plan := {"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": String(args[0]), "level": int(args[1]), "seed": 5}
+		if args.size() > 2 and bool(args[2]):
+			plan["inventory"] = [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}, {"item_id": "con_spamfilter", "grade": "toppklass", "qty": 1}]
+		EncounterManager.start(plan))
+	_hooks.append_array([add_likes, add_points, fight, battle])
 	api.addLikes = add_likes
 	api.addPoints = add_points
 	api.fight = fight
+	api.battle = battle
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

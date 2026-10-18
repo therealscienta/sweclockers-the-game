@@ -11,6 +11,8 @@ extends Control
 ## waiting). `choose()` answers the menu from code.
 
 signal finished(result: Dictionary)
+## Each event as it starts to play (`{key, keys, text, fx, view, ...}`, see `BattleRules`): the hook for the sound effects (S10).
+signal event_played(event: Dictionary)
 signal _chosen(pick: Dictionary)
 signal _line_done
 signal _result_closed
@@ -134,6 +136,7 @@ func _run() -> void:
 
 
 func _open_menu(intent: Dictionary) -> void:
+	print("[S5] menu round %d hp %d/%d enemy %d/%d focus %d" % [rules.round_no, rules.hp, rules.max_hp, rules.e_hp, rules.e_max_hp, rules.focus])
 	state = State.MENU
 	cursor = 0
 	_flee_hold = 0.0
@@ -146,6 +149,7 @@ func _open_menu(intent: Dictionary) -> void:
 
 
 func _play_event(event: Dictionary) -> void:
+	event_played.emit(event)
 	_apply_fx(event)
 	_apply_view(event.view, true)
 	await _say(String(event.text), String(event.get("speaker", "")))
@@ -153,6 +157,7 @@ func _play_event(event: Dictionary) -> void:
 
 func _show_result() -> void:
 	state = State.RESULT
+	print("[S5] result screen ", rules.outcome)
 	_message_box.visible = false
 	_menu_box.visible = false
 	_speaker_tab.visible = false

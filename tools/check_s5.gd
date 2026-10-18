@@ -12,6 +12,8 @@ const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "b
 const ENEMY_KEYS: Array[String] = ["name", "intro", "low", "defeat", "win", "bark_1", "bark_2"]
 const SOURCES: Array[String] = ["res://scripts/modes/battle_rules.gd", "res://scripts/modes/battle.gd", "res://scripts/modes/battle_art.gd", "res://scripts/ui/hp_bar.gd"]
 const TIERS: Array[String] = ["toppklass", "utmarkt", "bra", "missar"]
+## Keys the code uses when P-08 has written them (it falls back to the plain line when they are missing).
+const OPTIONAL_KEYS: Array[String] = ["battle_log_defend_full"]
 
 ## Sums the process delta. Without --fixed-fps a headless run renders frames as fast as it can, so a frame is not 1/60 s.
 class Clock extends Node:
@@ -21,7 +23,11 @@ class Clock extends Node:
 		seconds += delta
 
 
+const STEPS: Array[String] = ["basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input"]
+
 var _failures: PackedStringArray = []
+var _steps: Dictionary[String, bool] = {}
+var _checks := 0
 var _clock := Clock.new()
 var _game: Node
 var _em: Node
@@ -44,6 +50,10 @@ func _initialize() -> void:
 	_check_rules()
 	_check_balance()
 	await _check_scene()
+	# A runtime error inside a part ends that part quietly, so the run also fails when a part did not reach its last line.
+	for step in STEPS:
+		_expect(_steps.has(step), "the step '%s' ran to its end" % step)
+	_expect(_checks >= 250, "the run made its checks (%d)" % _checks)
 	if _failures.is_empty():
 		print("S5 CHECK PASS")
 		quit(0)
@@ -53,7 +63,13 @@ func _initialize() -> void:
 		quit(1)
 
 
+## Records that a part ran to its last line.
+func _done(step: String) -> void:
+	_steps[step] = true
+
+
 func _expect(ok: bool, what: String) -> void:
+	_checks += 1
 	if not ok:
 		_failures.append(what)
 
@@ -133,7 +149,7 @@ func _check_text() -> void:
 		var keys := RegEx.create_from_string("\"((?:battle|ui)_[a-z0-9_]+)\"")
 		for hit in keys.search_all(source):
 			var key := hit.get_string(1)
-			if key.ends_with("_"):
+			if key.ends_with("_") or OPTIONAL_KEYS.has(key):
 				continue
 			_expect(Loc.has(key) or Loc.has(key + "_one") or not Loc.series(key).is_empty(), "%s names the string %s" % [path.get_file(), key])
 	for base in ["battle_log_attack", "battle_log_miss", "battle_log_enemy_hit", "battle_log_enemy_miss"]:
@@ -191,6 +207,7 @@ func _check_basics() -> void:
 	for i in 3:
 		_round(god, "defend")
 	_expect(god.hp == 30, "the cheat flag makes the player unhittable")
+	_done("basics")
 
 
 func _check_actions() -> void:
@@ -253,6 +270,7 @@ func _check_actions() -> void:
 	_round(lost, "attack")
 	out = lost.result()
 	_expect(out.outcome == "lose" and out.hp == 0 and out.tier == "", "a defeat reports 0 HP and no tier")
+	_done("actions")
 
 
 func _check_tricks() -> void:
@@ -380,6 +398,11 @@ func _check_tricks() -> void:
 	_round(big, "special")
 	_expect(big.hp == before - _dmg(5, 1.0 + 0.15 * 4, 2) and big.stacks == 5, "four stacks hit at x1.6 (hp %d from %d)" % [big.hp, before])
 
+	# A player who has fallen gets no further trick events.
+	var fallen := _rules("fan_intal", 1, {"hp": 1})
+	events = _round(fallen, "attack")
+	_expect(fallen.outcome == "lose" and not _has_key(events, "battle_trick_intal_stack"), "a fallen player gets no Klockfrekvens line after the last hit")
+
 	# AMDÖ: an Item heals the fanboy by 20% of its HP.
 	var am := _rules("fan_amdo", 1, {"hp": 10, "inventory": [_stack("con_kaffe")]})
 	am.e_hp = 10
@@ -410,6 +433,7 @@ func _check_tricks() -> void:
 	_expect(even._faction() == 1.0 and not _has_key(even.intro_events(), "battle_faction_adv"), "the same camp is neutral")
 	var no_chip := _rules("fan_intal")
 	_expect(no_chip._faction() == 1.0, "no chip, no camp")
+	_done("tricks")
 
 
 func _check_end() -> void:
@@ -442,6 +466,7 @@ func _check_end() -> void:
 	full.e_hp = 1
 	_round(full, "attack")
 	_expect(full.drop_full and full.result().items_gained.is_empty(), "a full bag takes no drop, and the result says so")
+	_done("end")
 
 
 # ---- part 3: balance sanity ----
@@ -471,6 +496,7 @@ func _check_balance() -> void:
 			var total := 0
 			var lost := 0.0
 			var longest := 0
+			var stuck := 0
 			for enemy in ENEMIES:
 				if enemy == "bot_scalper":  # it leaves in round 2 by design, so it is not a win-rate enemy
 					continue
@@ -489,14 +515,16 @@ func _check_balance() -> void:
 						wins += 1 if r.outcome == "win" else 0
 						lost += float(area[0] - r.hp) / float(area[0])
 						longest = maxi(longest, r.round_no)
-						_expect(["win", "lose", "timeout"].has(r.outcome), "a played fight ends win, lose or timeout (%s, %s level %d)" % [r.outcome, enemy, level])
+						if not ["win", "lose", "timeout"].has(r.outcome):
+							stuck += 1
 			var rate := float(wins) / float(total)
 			var share := lost / float(total)
 			var label := "%s %s" % [key, "careful" if careful else "attack-only"]
 			print("[S5] balance ", label, ": wins ", snappedf(rate * 100.0, 0.1), "%, HP lost ", snappedf(share * 100.0, 0.1), "%, longest ", longest, " rounds")
-			_expect(longest <= _game.const_int("B_TURN_LIMIT"), "%s: no fight runs past the turn limit (%d)" % [label, longest])
+			_expect(stuck == 0 and longest <= _game.const_int("B_TURN_LIMIT"), "%s: every fight ends in win, lose or timeout within the turn limit (%d stuck, longest %d)" % [label, stuck, longest])
 			_expect(rate >= (0.9 if not careful else 0.6), "%s wins the fights it should (%.2f)" % [label, rate])
 			_expect(share >= 0.05 and share <= 0.7, "%s loses a sane share of HP per fight (%.2f)" % [label, share])
+	_done("balance")
 
 
 # ---- part 4: the scene ----
@@ -579,6 +607,7 @@ func _check_scene() -> void:
 		_expect(_profile.hp == won[1].hp, "Profile holds the HP the battle ended with (%d, %d)" % [_profile.hp, won[1].hp])
 		_expect(_main.get_node("ModeHost").get_child_count() == 1 and ow.visible and not ow.locked, "the mode is gone and the overworld is back")
 		_expect(not root.get_node("Dialogue").active, "the battle left no dialogue box open")
+		_done("win")
 
 	# A defeat: HP 1 against a level 9 Intal-fanboy; the manager takes a quarter of the Likes.
 	_profile.add_likes(80)
@@ -587,6 +616,7 @@ func _check_scene() -> void:
 	if not lost.is_empty():
 		_expect(lost[1].outcome == "lose" and lost[1].hp == 0 and lost[1].tier == "", "the battle is lost at 0 HP (%s)" % str(lost[1]))
 		_expect(lost[2].respawn and lost[2].likes == -mini(floori(likes_before * 0.25), 60), "the manager charges the defeat cost (%d of %d)" % [lost[2].likes, likes_before])
+		_done("defeat")
 
 	# A flee: the hold is a roll, so keep trying until it works. No reward, no penalty.
 	var points_now: int = _profile.points
@@ -595,18 +625,21 @@ func _check_scene() -> void:
 		return "flee")
 	if not fled.is_empty():
 		_expect(fled[1].outcome == "flee" and fled[2].likes == 0 and fled[2].points == 0 and _profile.points == points_now, "a flee pays nothing (%s)" % str(fled[1]))
+		_done("flee")
 
 	# A timeout: the cheat flag makes the player unhittable, Defend never ends the fight.
 	var flags := {_profile.FLAG_INVINCIBLE: true}
 	var timed := await _run({"enemy_id": "bot_spam", "seed": 2, "flags": flags}, func(_b: Node) -> String: return "defend")
 	if not timed.is_empty():
 		_expect(timed[1].outcome == "timeout" and timed[2].likes == 0 and timed[1].rounds == _game.const_int("B_TURN_LIMIT"), "twelve rounds of Defend end in a timeout (%s)" % str(timed[1]))
+		_done("timeout")
 
 	# Items travel through the context and come back as items_lost.
 	var bag := [_stack("con_kaffe", "bra_produkt", 2)]
 	var used := await _run({"enemy_id": "troll_whiner", "level": 3, "seed": 11, "inventory": bag, "hp": 6, "max_hp": 30}, func(b: Node) -> String: return "item" if not b.rules.usable_items().is_empty() and b.rules.hp < 12 else "attack")
 	if not used.is_empty():
 		_expect(used[1].items_lost.size() >= 1 and used[1].items_lost[0].item_id == "con_kaffe", "a used coffee is reported as lost (%s)" % str(used[1].items_lost))
+		_done("items")
 
 	await _check_input()
 	await _check_boss_untouched()
@@ -660,6 +693,7 @@ func _check_input() -> void:
 	_expect(await _until(func() -> bool: return _resolved.size() > _before, 5.0), "A closes the result screen and the flee resolves")
 	await _until(func() -> bool: return not _em.running, 5.0)
 	_expect(_resolved.size() > _before and _resolved[_before][1].outcome == "flee", "the hold ends in a flee")
+	_done("input")
 
 
 ## A boss row still runs the stage stub: the battle mode is for wild rows only.

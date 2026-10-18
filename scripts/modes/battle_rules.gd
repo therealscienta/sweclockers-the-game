@@ -336,6 +336,8 @@ func _player_defend(events: Array[Dictionary]) -> void:
 	var gained := mini(Game.const_int("B_FOCUS_GAIN_DEFEND"), Game.const_int("B_FOCUS_MAX") - focus)
 	focus += gained
 	var keys: Array[String] = ["battle_log_defend"]
+	if heal == 0 and Loc.has("battle_log_defend_full"):  # P-08's line for a Defend at full HP, when it is written
+		keys[0] = "battle_log_defend_full"
 	if stacks > 0:
 		stacks = 0
 		keys.append("battle_trick_intal_reset")
@@ -376,7 +378,8 @@ func _player_item(item_index: int, events: Array[Dictionary]) -> void:
 	if effects.has("heal"):
 		healed = mini(roundi(_const_or_number(String(effects.heal)) * power), max_hp - hp)
 		hp += healed
-		keys.append("battle_log_item_heal")
+		if healed > 0:
+			keys.append("battle_log_item_heal")
 		vars["hp"] = healed
 	if effects.has("cure"):
 		tilt = 0
@@ -392,7 +395,8 @@ func _player_item(item_index: int, events: Array[Dictionary]) -> void:
 	if enemy_id == "fan_amdo":  # Värde för pengarna
 		var back := mini(roundi(e_max_hp * Game.const_float("TRICK_AMDO_HEAL_PCT")), e_max_hp - e_hp)
 		e_hp += back
-		events.append(_ev("battle_trick_amdo_heal", {"hp": back}, "enemy_heal", {"heal": back}))
+		if back > 0:
+			events.append(_ev("battle_trick_amdo_heal", {"hp": back}, "enemy_heal", {"heal": back}))
 
 
 func _player_flee(events: Array[Dictionary]) -> void:
@@ -432,7 +436,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				events.append(_ev(["battle_trick_whiner_gnall", "battle_status_tilt_on"], {"n": Game.const_int("TILT_ROUNDS")}, "enemy_special"))
 			else:
 				var dealt := _hit(events)
-				if dealt > 0 and _action != "defend":
+				if dealt > 0 and hp > 0 and _action != "defend":
 					_whiner_steal(events)
 		"bot_spam":
 			_spam(events)
@@ -440,7 +444,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 			_scalper(events)
 		"fan_intal":
 			_hit(events, 1.0 + Game.const_float("TRICK_INTAL_STACK_DMG") * stacks)
-			if stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
+			if hp > 0 and stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
 				stacks += 1
 				events.append(_ev("battle_trick_intal_stack", {}, "enemy_special"))
 		"fan_nvidja":
@@ -505,7 +509,7 @@ func _spam(events: Array[Dictionary]) -> void:
 		if _roll_enemy_hit():
 			dealt += _hurt_player(_enemy_damage(copy_atk))
 	events.append(_hit_event(dealt))
-	if copies < Game.const_int("TRICK_SPAM_COPY_MAX"):
+	if hp > 0 and copies < Game.const_int("TRICK_SPAM_COPY_MAX"):
 		copies += 1
 		events.append(_ev("battle_trick_spam_clone", {}, "enemy_special"))
 		if copies == Game.const_int("TRICK_SPAM_COPY_MAX"):
