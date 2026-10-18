@@ -23,6 +23,7 @@ CORE v0.6: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 - `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/GDD-items.md`: design chapters from P-02, P-03 and P-04. `docs/GDD.md` is assembled from them at M2.
 - `docs/GDD-tech.md`: technical design chapter from P-09 (S1). `docs/GDD.md` takes it at M2.
 - `data/constants.csv`, `data/items.csv`, `data/listings.csv`, `data/sellers.csv`, `data/pickups.csv`: the tunable numbers and content tables the code reads.
+- `tools/forge.py`, `tools/forge_art/`: the sprite forge (P-06). Grids and shape code render to the PNGs under `assets/`; change them and re-run instead of editing the PNGs. `python3 tools/forge.py --check` fails when a PNG differs from a fresh render.
 - `assets/audio/`: music (OGG) and SFX (WAV) with `manifest.csv`, rendered by `tools/chip.py`. Change the patterns in the script and re-render; never edit the files.
 - `docs/ART-BIBLE.md`: palette, tech spec and sprite, tileset and UI spec from P-05. `data/assets.csv`: the master asset list (one row per asset, 145 rows) that sprite runs take 12 rows at a time.
 - `docs/STORE-PAGE-SV.md`: the Swedish itch.io page text, with the Windows warning how-to (P-08, for P-11).
