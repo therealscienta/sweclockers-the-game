@@ -627,6 +627,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Item | When |
 |---|---|
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
+| Check the Swedish Windows warning wording in `docs/STORE-PAGE-SV.md` on a real Swedish Windows install (the file flags it) | At M3, with the first Windows zip |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 | PSU retune: there is one PSU item (HP 12), so late-game HP runs 3 to 5 below the P-02 difficulty table. Retune in P-10, or raise the PSU base to 14 | M6 balance pass |
 | Överklockaren's "volt gear that backfires" (Concept Pack) has no item or listing. For now it is dialogue-only brags in `npc_kylning`. Add a 25th item or keep it dialogue-only | Before M4, with the Marknad build |
