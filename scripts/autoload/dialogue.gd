@@ -26,7 +26,7 @@ const UI_LAYER := 11
 const TONES: Array[StringName] = [&"saklig", &"syrlig", &"snall"]
 const TONE_KEYS: Array[String] = ["ui_tone_saklig", "ui_tone_syrlig", "ui_tone_snall"]
 
-## True from the first box of a dialogue until the frame after its last box closed. Overworld input and the
+## True from the first box of a dialogue until DIALOGUE_LOCK_SEC after its last box closed. Overworld input and the
 ## Konami buffer ignore the player while this is set.
 var active: bool = false
 ## Story flags (`met_stammisen_s1`, ...). S6 replaces this with the save's dictionary at load; both share it by reference.
@@ -34,6 +34,7 @@ var flags: Dictionary = {}
 
 var _box: DialogueBox
 var _busy: bool = false
+var _lock_sec: float = 0.15
 var _close_ticket: int = 0
 var _rows: Dictionary[String, Array] = {}
 var _last_bark: Dictionary[String, int] = {}
@@ -49,6 +50,7 @@ func _ready() -> void:
 	layer.add_child(_box)
 	_box.cps = Game.const_float("DIALOGUE_CPS")
 	_box.blip_every = maxi(1, Game.const_int("DIALOGUE_BLIP_EVERY"))
+	_lock_sec = Game.const_float("DIALOGUE_LOCK_SEC")
 	_box.blip.connect(blip.emit)
 	started.connect(_lock_overworld.bind(true))
 	finished.connect(_lock_overworld.bind(false))
@@ -94,9 +96,9 @@ func ask_tone(opts: Dictionary = {}) -> StringName:
 	return TONES[index] if index >= 0 else &""
 
 
-## All boxes of `prefix` in order: the key itself, or prefix_1, prefix_2, ... Ignored while another dialogue is open.
+## All boxes of `prefix` in order: the key itself, or prefix_1, prefix_2, ... Ignored while another text is showing.
 func start(prefix: String, opts: Dictionary = {}) -> void:
-	if active:
+	if _busy:
 		return
 	var keys := Loc.series(prefix)
 	if keys.is_empty():
@@ -107,7 +109,7 @@ func start(prefix: String, opts: Dictionary = {}) -> void:
 
 ## One variant of prefix_1, prefix_2, ... picked at random, never the one shown last time.
 func bark(prefix: String, opts: Dictionary = {}) -> void:
-	if active:
+	if _busy:
 		return
 	var keys := Loc.series(prefix)
 	if keys.is_empty():
@@ -123,7 +125,7 @@ func bark(prefix: String, opts: Dictionary = {}) -> void:
 ## Starts the dialogue for a target id from the overworld's interact signal. The first row of data/dialogues.csv for
 ## the id whose `when` holds is played. An id with no row is tried as a text key, so `start_for("npc_hub_news_s1_body")` works.
 func start_for(target_id: StringName, opts: Dictionary = {}) -> void:
-	if active:
+	if _busy:
 		return
 	var row := _find_row(String(target_id))
 	if row.is_empty():
@@ -173,8 +175,11 @@ func _begin() -> bool:
 	return true
 
 
-## The box stays up for one more frame so a call that follows at once (the next step of a flow) does not flicker,
-## and so the press that closed the last box cannot start the same dialogue again.
+## The box hides one frame after the last text, so a call that follows at once (the next step of a flow) does not flicker.
+## `active` and with it the overworld's `locked` hold for DIALOGUE_LOCK_SEC more. Input is dispatched at the start of a
+## frame, before `process_frame`, and Input.action_release does not clear is_action_just_pressed, so an overworld that
+## polls btn_a in _process would see the press that closed the last box (or a mashed one) once `locked` was clear and
+## start the talk again.
 func _end() -> void:
 	_busy = false
 	var ticket := _close_ticket
@@ -182,6 +187,9 @@ func _end() -> void:
 	if ticket != _close_ticket:
 		return
 	_box.close()
+	await get_tree().create_timer(_lock_sec).timeout
+	if ticket != _close_ticket:
+		return
 	active = false
 	finished.emit()
 

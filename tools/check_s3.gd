@@ -14,7 +14,20 @@ const WAIT := 2
 var _failures: PackedStringArray = []
 var _dialogue: Node
 var _box: Control
-var _a_leaks: int = 0  # btn_a presses still down after the dialogue should have taken them
+var _poller: APoller
+
+
+## Polls btn_a in _process like the S2 overworld does, but only while it is not locked. `seen` counts the presses it saw.
+class APoller extends Node:
+	var locked: bool = false
+	var seen: int = 0
+
+	func _ready() -> void:
+		add_to_group(&"overworld")
+
+	func _process(_delta: float) -> void:
+		if not locked and Input.is_action_just_pressed(&"btn_a"):
+			seen += 1
 
 
 ## Stands in for the S2 overworld: same group, signal and property as the contract in the S3 handover.
@@ -132,9 +145,13 @@ func _check_flows() -> void:
 	var blips := [0]
 	d.blip.connect(func() -> void: blips[0] += 1)
 
-	# Control: with no dialogue open nothing takes the press, so the action stays down after dispatch.
-	var still_down := await _press(&"btn_a")
-	_expect(still_down and _a_leaks == 0, "harness: a btn_a press with no dialogue open stays down")
+	# Control: with no dialogue open a press reaches the polling overworld once.
+	_poller = APoller.new()
+	root.add_child(_poller)
+	await process_frame
+	await _press(&"btn_a")
+	_expect(_poller.seen == 1, "harness: a btn_a press with no dialogue open is seen by polling code (%d)" % _poller.seen)
+	_poller.seen = 0
 
 	# First talk to Stammisen: 5 boxes, each needs one press to finish typing and one to advance.
 	d.flags.clear()
@@ -153,7 +170,7 @@ func _check_flows() -> void:
 	_expect(not d.active and not _box.visible, "the box closes after the last press")
 	_expect(d.has_flag("met_stammisen_s1"), "first talk sets met_stammisen_s1")
 	_expect(finished_count[0] == 1, "finished fired once")
-	_expect(_a_leaks == 0, "every btn_a press the dialogue took is cleared from Input, so polling code cannot see it (%d left)" % _a_leaks)
+	_expect(_poller.seen == 0, "polling code never sees a press the dialogue took, also not the one that closed the last box (%d seen)" % _poller.seen)
 
 	# Later talks are barks, and the same variant never comes twice in a row.
 	var idle: Array[String] = []
@@ -265,29 +282,22 @@ func _check_flows() -> void:
 	await process_frame
 
 
-## Sends a press and a release of an input action through the input pipeline and returns whether the action was
-## still down after the press was dispatched (a dialogue that takes btn_a clears it).
-func _press(action: StringName) -> bool:
-	var was_active: bool = _dialogue.active
-	var still_down := false
+## Sends a press and a release of an input action. parse_input_event buffers them and the engine dispatches them at the
+## start of the next frame, before `process_frame` and every _process, which is the order real key presses arrive in.
+func _press(action: StringName) -> void:
 	for pressed in [true, false]:
 		var event := InputEventAction.new()
 		event.action = action
 		event.pressed = pressed
 		Input.parse_input_event(event)
-		Input.flush_buffered_events()
-		if pressed:
-			still_down = Input.is_action_pressed(action)
-			if was_active and action == &"btn_a" and still_down:
-				_a_leaks += 1
 		await process_frame
-	return still_down
 
 
-## Presses btn_a until the dialogue has closed, whatever number of boxes it has.
+## Presses btn_a while the box is up, then waits until the dialogue has finished (the box hides at once, `active` and
+## the overworld's `locked` hold for DIALOGUE_LOCK_SEC more).
 func _dismiss() -> void:
 	for i in 24:
-		if not _dialogue.active:
+		if not _box.visible:
 			break
 		await _press(&"btn_a")
 	await _settle()
@@ -295,6 +305,9 @@ func _dismiss() -> void:
 
 func _settle() -> void:
 	await process_frame
+	var until := Time.get_ticks_msec() + 2000
+	while _dialogue.active and Time.get_ticks_msec() < until:
+		await process_frame
 	await process_frame
 
 

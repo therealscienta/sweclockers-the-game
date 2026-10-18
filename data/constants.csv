@@ -317,6 +317,7 @@ CABLE_FAIR_VALUE,6,likes,Kabel item
 DIALOGUE_CPS,40,chars/s,Typewriter speed of the dialogue box; btn_a shows the rest of the line at once
 DIALOGUE_BLIP_EVERY,2,chars,One blip signal per this many revealed characters (spaces do not count)
 DIALOGUE_FLIP_ROW,7,tile row,The box flips to the top when the player or the speaker stands on this tile row or lower (Art Bible section 7)
+DIALOGUE_LOCK_SEC,0.15,seconds,The overworld stays locked this long after the last box closed so the closing or a mashed btn_a press does not start the talk again
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
 KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only

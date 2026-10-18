@@ -161,8 +161,9 @@ func _refresh_choices() -> void:
 	_choice_text.text = "\n".join(rows)
 
 
-## Clears the press so code that polls Input.is_action_just_pressed in the same frame does not see it again
-## (otherwise the press that closes the last box would start the same NPC's dialogue anew).
+## Releases the action the box used, so code that polls Input.is_action_pressed (a held key that walks) does not take the
+## press as its own. Input.is_action_just_pressed stays true for the rest of the frame; the Dialogue autoload keeps the
+## overworld locked for DIALOGUE_LOCK_SEC after the last box for that.
 func _consume_press(action: StringName) -> void:
 	Input.action_release(action)
 
