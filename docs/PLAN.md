@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.17 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.18 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.16: all 16 P-08 text sections are merged: 920 rows and 4,733 Swedish words, none over `_max_chars`, against a planned budget of about 570. The proofreading load is bigger, so the plan now schedules it per section in the order the build needs the text, and the Överklockaren "volt gear" line stays dialogue-only for now. M0 is closed: Dennis ran the Windows exe, a cloud build from main 1603fae, and it works. Earlier: v0.16 synced the S1 skeleton (Godot 4.7.2.stable pin, keep-stub rule, locale header `key,sv,_context,_max_chars`, `docs/GDD-tech.md`) and the P-08 text layout, v0.15 synced the P-07 music and SFX (11 OGG files and 21 WAV SFX under `assets/audio/`, `loop = true` set in code for S10), v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.17: P-06 run 1 of 5 is merged: 26 PNGs for rows 1 to 12 of `data/assets.csv` (the mascot, Stammisen, five foes, wall, floor and doors), made by `tools/forge.py` (Pillow) from the grids and shape code in `tools/forge_art/`. Runs 2 to 5 finish the 52 P0 rows. Known limit, now an open item: the mascot's dusk trousers vanish on dusk floors in Stationära datorer and Grafikkort. Earlier: v0.17 synced the finished P-08 text (920 rows, proofreading order by milestone) and closed M0 (the Windows exe ran on Dennis's PC), v0.16 synced the S1 skeleton (Godot 4.7.2.stable pin, keep-stub rule, locale header `key,sv,_context,_max_chars`, `docs/GDD-tech.md`) and the P-08 text layout, v0.15 synced the P-07 music and SFX (11 OGG files and 21 WAV SFX under `assets/audio/`, `loop = true` set in code for S10), v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -209,7 +209,7 @@ Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged 
 
 SFX (21): Like earned, points tick, hit, hurt, enemy defeated, door, menu move, menu select, buy, sell, error beep, rank-up, dialogue blip, fan whirr, dial-up burst, overheat hiss, jump, stomp, "Missar målet" miss, "Undvik" buzz, cheat-on jingle. The cheat jingle is an original short arpeggio, never the Konami melody.
 
-Production: the Python synth script `tools/chip.py` (P-07) renders WAV masters into `assets/audio/`; music ships as OGG (5.4 MB for 11 files, encoded with ffmpeg and libvorbis) and SFX stay WAV (0.9 MB). Sprites come from a Python script (P-06) or from free pixel editors (Aseprite, LibreSprite, Pixelorama) for hand polish. Both routes are logged in `docs/ASSETS.md`.
+Production: the Python synth script `tools/chip.py` (P-07) renders WAV masters into `assets/audio/`; music ships as OGG (5.4 MB for 11 files, encoded with ffmpeg and libvorbis) and SFX stay WAV (0.9 MB). Sprites come from `tools/forge.py` (P-06, Pillow, with the grids and shape code in `tools/forge_art/`) or from free pixel editors (Aseprite, LibreSprite, Pixelorama) for hand polish. Both routes are logged in `docs/ASSETS.md`.
 
 #### Swedish localization pipeline
 
@@ -283,6 +283,7 @@ Repo: private GitHub repo `therealscienta/sweclockers-the-game`, cloned at `C:\U
 | `docs/ART-BIBLE.md` | Art Bible from P-05: palette, tech spec, sprite, tileset and UI spec. P-06 takes the palette and section 2 as input. |
 | `data/assets.csv` | Master asset list from P-05, 145 rows (`id,type,size,frames,area,priority,description`). P-06 takes 12 rows per run in file order, mascot first. |
 | `assets/audio/`, `tools/chip.py` | Music (11 OGG files), 21 SFX (WAV), `manifest.csv` with lengths and loop points, and the synth script that renders them (P-07). |
+| `tools/forge.py`, `tools/forge_art/` | The sprite forge from P-06: text grids and shape code render to PNG under `assets/characters`, `assets/foes` and `assets/tiles`, checked against the Art Bible and `data/assets.csv`, with a contact sheet in `tools/forge_review/`. Run 1 of 5 is done (rows 1 to 12). |
 | `docs/GDD-tech.md` | Technical design chapter from P-09 (S1): engine pin, folders, display and font, input, autoloads, the `EncounterManager` contract, data formats, how to verify the skeleton. `docs/GDD.md` takes it at M2. |
 | `locale/sections/`, `locale/README.md`, `tools/check_strings.py` | In-game text per section, its rules and glossary, and the checker that assembles `locale/strings.csv` (P-08). |
 | `docs/STORE-PAGE-SV.md` | The Swedish itch.io page text with the Windows warning how-to (P-08, for P-11). |
@@ -482,7 +483,7 @@ RULES: One response, complete. No questions, no preamble, no recap, no apologies
 ACCEPTANCE: Colours are distinct and readable on every area background; every asset in the level and item inputs appears in the list; the mascot is recognisable at 16x16.
 ```
 
-### P-06 Sprite Forge (Phase 3: sprite generation, max 12 per run, mascot first)
+### P-06 Sprite Forge (Phase 3: sprite generation, max 12 per run, mascot first; run 1 drafted in `tools/forge.py`)
 
 ```
 ROLE: Pixel artist who works in code.
@@ -491,7 +492,7 @@ INPUT: <<PASTE: palette and tech spec from the Art Bible; the asset rows to prod
 TASK: Write one Python 3 script (Pillow only). Define each sprite as a list of strings, one character per pixel, with a character-to-palette map. Render each sprite to PNG using the naming spec, assemble per-asset sprite sheets for animations, and render one contact sheet at 8x scale for review. Design for readability at 16x16: bold silhouette, 1 px outline, at most 4 palette colours plus transparent per sprite, animation frames that differ clearly.
 OUTPUT: The script only, in one code block, max 500 lines. No prose.
 RULES: One response, complete. No questions, no preamble, no recap, no apologies. If input is missing, pick the sensible default and list it under "ASSUMED:" at the end as a code comment.
-ACCEPTANCE: Script runs with `python forge.py` and writes all PNGs plus the contact sheet; all colours come from the palette.
+ACCEPTANCE: `python3 tools/forge.py --run N` writes that run's PNGs plus the contact sheet, `--check` fails if a PNG differs from a fresh render, and all colours come from the palette.
 ```
 
 ### P-07 Chiptune Composer (Phase 3: music and SFX; drafted in `tools/chip.py`)
@@ -627,9 +628,10 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Item | When |
 |---|---|
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
+| The mascot's dusk trousers vanish on dusk floors (only the soles show in Stationära datorer and Grafikkort). Lighten the trousers or add a rim light, decided at the style review of run 2 | Before M3, with the vertical-slice sprites |
 | Check the Swedish Windows warning wording in `docs/STORE-PAGE-SV.md` on a real Swedish Windows install (the file flags it) | At M3, with the first Windows zip |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 | PSU retune: there is one PSU item (HP 12), so late-game HP runs 3 to 5 below the P-02 difficulty table. Retune in P-10, or raise the PSU base to 14 | M6 balance pass |
 | Överklockaren's "volt gear that backfires" (Concept Pack) has no item or listing. For now it is dialogue-only brags in `npc_kylning`. Add a 25th item or keep it dialogue-only | Before M4, with the Marknad build |
 
-Next step: P-06 forges the P0 sprites from `data/assets.csv` (12 rows per run, mascot first). M0 is closed: Dennis ran the Windows exe and it works, and the P-08 text is merged.
+Next step: P-06 runs 2 to 5 finish the 52 P0 rows (12 per run), and the Phase 4 systems S2 (overworld) and S3 (dialogue) can start on the skeleton. M0 is closed and the P-08 text is merged.
