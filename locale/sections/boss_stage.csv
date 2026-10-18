@@ -1,0 +1,95 @@
+key,sv,_context,_max_chars
+boss_name_beige,Beigetornet,Boss 1 name plate. Also the {boss} value in locked notices.,24
+boss_name_gpu,GrillForce Ugn 9000,"Boss 2 name plate. Parody brand, running gag.",24
+boss_name_psu,Glödvolt 850,"Boss 3 name plate. Parody brand, smell only.",24
+boss_name_troll,Stortrollet,Boss 4 name plate.,24
+boss_enter_prompt,Öppna tråden?,"Confirm shown at a boss link tile (B), above the preview.",24
+boss_b1_preview,Självtestet har pågått sedan\n1997. Nu är det klart.,"Link preview under thread_b1_title (Beigetornet, from D3).",72
+boss_b2_preview,94 grader i viloläge. Fläktarna\nskyller på tråden.,"Link preview under thread_b2_title (GrillForce Ugn 9000, from G3).",72
+boss_b3_preview,"Det luktar konstigt från nätaget.\n14 sidor, noll lösningar.","Link preview under thread_b3_title (Glödvolt 850, from K3). Smell only.",72
+boss_b4_preview,En enkel fråga. 400 svar senare\när ingen klokare.,"Link preview under thread_b4_title (Stortrollet, from O3).",72
+boss_intro_stage,Bana {n},Stage title card line above the thread title. {n} is 1 to 4.,12
+boss_start_go,Kör!,Stage start call.,12
+boss_arena,Sista kontrollpunkten före bossen.,Shown on reaching the arena checkpoint.,36
+boss_checkpoint,"Kontrollpunkt!\nUpp-tummar säkrade, HP full.","Checkpoint reached: coins banked, full heal.",72
+boss_life_lost,Du förlorade ett liv. {n} kvar.,A life lost. {n} is the lives left; liv is the same in singular and plural.,36
+boss_coins_dropped,Osäkrade upp-tummar gick förlorade.,Shown with a lost life: coins not banked at a checkpoint are dropped.,36
+boss_whiner_one,Gnällspiken snor {n} upp-tumme!,Gnällspiken contact drops coins. {n} is SE_WHINER_COIN_LOSS or fewer.,36
+boss_whiner_other,Gnällspiken snor {n} upp-tummar!,Plural of the line above.,36
+boss_scalper_one,Skalpbotten snor {n} upp-tumme!,Skalpbotten contact steals coins. {n} is SE_SCALPER_COIN_STEAL or fewer.,36
+boss_scalper_other,Skalpbotten snor {n} upp-tummar!,Plural of the line above.,36
+boss_scalper_recover,Du tog tillbaka bytet!,Stomping Skalpbotten returns the stolen coins.,36
+boss_hud_lives,Liv: {n},"HUD, lives left.",12
+boss_hud_coins,Upp-tummar: {count},"HUD, coins collected this run.",24
+boss_hud_time,Tid: {time},"HUD, stage time (m:ss).",12
+boss_hud_boss,Träffar kvar: {n},"HUD, boss hits left to land.",24
+boss_hud_heat,Värme,GrillForce heat meter label.,12
+boss_hud_throttled,Strypt,GrillForce heat meter at 100: throttling (blue).,12
+boss_prompt_stomp_fan,Stampa fläkten!,Beigetornet is dazed: stomp the top fan.,24
+boss_prompt_stomp_gpu,Strypt! Stampa nu!,GrillForce throttles: one stomp resets heat and counts as a hit.,24
+boss_prompt_stomp_cap,Stampa kondensatorn!,Glödvolt: stomp a swollen capacitor from a moving platform.,24
+boss_prompt_stomp_core,Kärnan är blottad! Stampa!,"Glödvolt: all capacitors gone, stomp the core.",36
+boss_prompt_catch,Guldmynt: {count}/{n},Stortrollet: gold coins caught toward a charged stomp. {n} is BOSS_TROLL_CHARGE_LIKES.,24
+boss_prompt_charged,Laddad! Stampa Stortrollet!,Stortrollet: stomp charged.,36
+boss_prompt_red,Röda mynt är bete. Undvik dem!,Stortrollet: red Undvik coins hurt.,36
+boss_prompt_wall,Spamvägg på väg! Hoppa över!,Stortrollet: a bot spam wall sweeps in.,36
+boss_tip_stomp,Landa ovanpå fienden för att\nstampa den.,Tip in B1: stomp. Every stage enemy has 1 HP.,72
+boss_tip_pit,Luckor i golvet kostar ett liv.\nHoppa över dem.,Tip in B1: pits.,72
+boss_tip_spike,Spikar skadar. Hoppa över dem.,Tip in B1: spikes.,36
+boss_tip_coin,Upp-tummar sparas vid\nkontrollpunkten.,Tip in B1: coins are banked at checkpoints.,72
+boss_tip_heat,Hett! Stå inte kvar i värmedimman.,Tip in B2: heat shimmer zones.,36
+boss_tip_steam,Ånga: lär dig rytmen innan du går.,"Tip in B2: steam jets (1 s on, 2 s off).",36
+boss_tip_sparks,Gnistor bränner. Hoppa över dem.,"Tip in B3: the burning floor strips. Sparks, not a claim of real fire.",36
+boss_tip_platform,Plattformarna rör sig.\nVänta in rätt ögonblick.,Tip in B3: moving platforms.,72
+boss_tip_bait,Röda mynt är bete. Rör dem inte.,Tip in B4: Undvik coins above the bridges.,36
+boss_tip_wall,Spamväggen sveper förbi.\nHoppa över den.,Tip in B4: bot spam walls.,72
+boss_beige_intro,Piip! Självtest misslyckat: du.,Beigetornet at the arena entrance. Concept Pack line.,36
+boss_beige_telegraph_1,Piiip... Piiip... PIIIIP!,"Beigetornet winds up for the ram, variant 1 of 2.",36
+boss_beige_telegraph_2,Hårddisken knastrar. Se upp!,"Beigetornet winds up for the ram, variant 2 of 2.",36
+boss_beige_dazed,Piip... Fel: väggen.,Beigetornet is dazed after ramming the wall.,36
+boss_beige_hit_1,Piip! Det där kändes i fläkten.,"Beigetornet takes a hit, variant 1 of 2.",36
+boss_beige_hit_2,Piip! Fläkten hänger sig.,"Beigetornet takes a hit, variant 2 of 2.",36
+boss_beige_defeat,Piip. Systemet stängs ned.\nSjälvtest: ändå godkänt.,Beigetornet's last line.,72
+boss_beige_outro,Beigetornet tystnar. Någon trycker\npå av-knappen. Äntligen.,Narration after stage 1.,72
+boss_gpu_intro,Jag är inte varm. Det är tråden.,GrillForce Ugn 9000 at the arena entrance. Concept Pack line.,36
+boss_gpu_vent_1,Ånga? Nej. Det är fukt i luften.,"Heat passes 50 and the steam jets start, variant 1 of 2.",36
+boss_gpu_vent_2,Termometern ljuger. Alltid.,"Heat passes 50 and the steam jets start, variant 2 of 2.",36
+boss_gpu_throttle,Jag strypte mig själv. Medvetet.,GrillForce throttles at heat 100.,36
+boss_gpu_hit_1,Aj! Det luktar bränt. Inte jag.,"GrillForce takes a hit, variant 1 of 2.",36
+boss_gpu_hit_2,94 grader är helt normalt!,"GrillForce takes a hit, variant 2 of 2. Echoes thread_b2_title.",36
+boss_gpu_defeat,Okej. Jag var lite varm.\nBara lite.,GrillForce's last line.,72
+boss_gpu_outro,GrillForce Ugn 9000 svalnar. Någon\nöppnar ett fönster.,Narration after stage 2.,72
+boss_psu_intro,Ingen rök. Det är bara doft.,Glödvolt 850 at the arena entrance. Concept Pack line.,36
+boss_psu_lane_1,"Gnistor? Nej, det är stämning.","Floor lanes spark, variant 1 of 2.",36
+boss_psu_lane_2,Doften är helt normal. Gå på.,"Floor lanes spark, variant 2 of 2.",36
+boss_psu_cap,Pop! En kondensator mindre.,A capacitor is stomped.,36
+boss_psu_core,Nu börjar det lukta på riktigt.,The last capacitor is gone; the core is exposed.,36
+boss_psu_defeat,"Okej, det var lite rök.",Glödvolt's last line.,36
+boss_psu_outro,Glödvolt 850 slocknar. Luften blir\nlite bättre. Lite.,Narration after stage 3. Smell only.,72
+boss_troll_intro,Jag är bara här för diskussionen.,Stortrollet at the arena entrance. Concept Pack line.,36
+boss_troll_throw_1,Bara en fråga! Fånga om du vågar.,"Bait coin thrown, variant 1 of 3.",36
+boss_troll_throw_2,Jag fiskar inte. Jag frågar.,"Bait coin thrown, variant 2 of 3.",36
+boss_troll_throw_3,Vem har sagt att det är bete?,"Bait coin thrown, variant 3 of 3.",36
+boss_troll_red,Du bet på betet. Undvik-mynt!,The player touches a red coin.,36
+boss_troll_charged,Va? Är du saklig nu?!,Three gold coins caught: the stomp is charged.,36
+boss_troll_wall,Mina vänner tycker likadant!,A bot spam wall sweeps in.,36
+boss_troll_hit_1,Det där var ett personangrepp!,"Stortrollet takes a hit, variant 1 of 2.",36
+boss_troll_hit_2,Jag bara ställde en fråga!,"Stortrollet takes a hit, variant 2 of 2.",36
+boss_troll_defeat,Jag ställde ju bara en fråga...,Stortrollet's last line.,36
+boss_troll_outro,Stortrollet loggar ut. Tråden blir\nsaklig igen. Nästan.,Narration after stage 4; the ending section continues from here.,72
+boss_clear_header,Tråden är avklarad!,Stage clear header.,36
+boss_clear_coins,Upp-tummar: {count},Clear screen: coins collected.,24
+boss_clear_time,Tid: {time},Clear screen: stage time.,24
+boss_clear_par,Under snittet: +{points} poäng,Clear screen: time bonus. {points} is the Points bonus.,36
+boss_clear_hits,Träffar: {n},Clear screen: hits taken (sets the grade).,24
+boss_clear_grade,Betyg: {grade},"Clear screen: Toppklass (0 hits), Utmärkt (1), Bra produkt (up to 3), Missar målet (more).",24
+boss_clear_flavor_toppklass,Orörd. Inte en repa på slipsen.,Grade flavour: no hits.,36
+boss_clear_flavor_utmarkt,En liten buckla. Knappt synlig.,Grade flavour: one hit.,36
+boss_clear_flavor_bra,"Lite skadad, men på benen.",Grade flavour: up to three hits.,36
+boss_clear_flavor_missar,Du tog dig fram. Ungefär.,Grade flavour: more hits.,36
+boss_clear_likes_one,+{n} upp-tumme,Reward line. {n} is the Likes paid.,24
+boss_clear_likes_other,+{n} upp-tummar,Plural of the line above.,24
+boss_clear_points,+{points} poäng,Reward line. {points} is the Points paid.,24
+boss_clear_replay,Redan avklarad.\nInga nya upp-tummar.,Replays pay nothing.,72
+boss_fail_header,Slut på liv.,Stage fail header.,24
+boss_fail_note,Inga upp-tummar förlorade.\nDu får försöka igen.,"Stage fail: back to the stage door, no Like loss.",72
