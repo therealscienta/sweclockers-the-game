@@ -17,6 +17,7 @@ CORE v0.6: Project "SweClockers the Game", entry for the SweClockers x ASUS ProA
 
 ## Project records (keep current)
 
+- `README.md`: the repo front page. Its status table is a dated snapshot, so refresh it at M3, M5 and M7 and keep `docs/PLAN.md` as the source of truth.
 - `docs/PLAN.md`: master plan and milestones (snapshot of the plan file in the project thread).
 - `docs/CULTURE.md`: site culture sheet.
 - `docs/CONCEPT.md`: Concept Pack v1 (lore, archetypes, encounter matrix, scope). Approved at M1.
