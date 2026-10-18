@@ -1,4 +1,4 @@
-// Web smoke test: serves build/web, loads it in Chromium, checks the S1 log lines and the input map.
+// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter and walks back.
 // Run: NODE_PATH=$(npm root -g) node tools/smoke_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -18,20 +18,46 @@ const server = http.createServer((req, res) => {
 
 const failures = [];
 const expect = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function waitFor(logs, text, ms = 60000) {
+async function waitFor(logs, text, ms = 60000, times = 1) {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
-		if (logs.some((l) => l.includes(text))) return true;
-		await new Promise((r) => setTimeout(r, 100));
+		if (logs.filter((l) => l.includes(text)).length >= times) return true;
+		await sleep(100);
 	}
 	return false;
+}
+
+// The game logs "[S2] step (x, y)" with `?log_steps` and "[S2] room R (x, y)" on every room change; steer by the last one.
+const where = (logs) => {
+	for (let i = logs.length - 1; i >= 0; i--) {
+		const m = logs[i].match(/^\[S2\] (?:step|room \w+) \((\d+), (\d+)\)/);
+		if (m) return { x: +m[1], y: +m[2] };
+	}
+	return { x: -1, y: -1 };
+};
+const moves = (logs) => logs.filter((l) => /^\[S2\] (step|room) /.test(l)).length;
+
+// One tile: tap the key shorter than a step, wait for the step to be logged.
+async function tap(page, logs, key) {
+	const before = moves(logs);
+	await page.keyboard.down(key);
+	await sleep(160);
+	await page.keyboard.up(key);
+	for (let i = 0; i < 14 && moves(logs) === before; i++) await sleep(50);
+	await sleep(60);
+}
+
+async function walk(page, logs, key, done, maxTaps = 40) {
+	for (let i = 0; i < maxTaps && !done(where(logs)); i++) await tap(page, logs, key);
+	return done(where(logs));
 }
 
 (async () => {
 	fs.mkdirSync(outDir, { recursive: true });
 	await new Promise((r) => server.listen(0, "127.0.0.1", r));
-	const url = `http://127.0.0.1:${server.address().port}/`;
+	const url = `http://127.0.0.1:${server.address().port}/?log_steps`;
 	const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	const logs = [];
@@ -40,33 +66,59 @@ async function waitFor(logs, text, ms = 60000) {
 	page.on("pageerror", (e) => errors.push(String(e)));
 	await page.goto(url);
 
-	expect(await waitFor(logs, "[S1] ready"), "game booted and printed [S1] ready");
-	const ready = logs.find((l) => l.startsWith("[S1] ready")) || "";
-	expect(ready.includes('"locale": "sv"'), "locale is sv");
-	expect(ready.includes("vår WC-zonmö IQ-hjälp"), "Swedish test string resolved through tr()");
-	expect(ready.includes('"glyphs": "17/17"'), "font has all 17 extra glyphs (å ä ö Å Ä Ö é É arrows … » « – ×)");
-	expect(ready.includes('"actions_missing": 0'), "all 7 input actions exist");
-	expect(ready.includes('"constants": 320'), "data/constants.csv loaded from the PCK (320 rows)");
-	expect(ready.includes('"ow_speed": 64'), "constants.csv value OW_SPEED == 64");
-	expect(ready.includes('"engine": "4.7.2.stable"'), "engine is the pinned 4.7.2.stable");
+	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
+	expect(logs.includes("[S2] room S1 (3, 9)"), "a new game starts in S1 at the P tile (3, 9)");
+	await page.keyboard.press("Shift"); // first key press: unlocks audio in the browser, moves nothing
+	await sleep(500);
+	await page.screenshot({ path: path.join(outDir, "s2-web-s1.png") });
 
-	await page.screenshot({ path: path.join(outDir, "s1-web-1280x720.png") });
-	await page.keyboard.press("z");
-	expect(await waitFor(logs, "[S1] first_input", 5000), "first key press unlocks input (audio gate)");
-	expect(await waitFor(logs, "[S1] pressed btn_a", 5000), "Z maps to btn_a");
-	await page.keyboard.press("ArrowRight");
-	expect(await waitFor(logs, "[S1] pressed btn_right", 5000), "Arrow right maps to btn_right");
-	await page.keyboard.press("x");
-	expect(await waitFor(logs, "[S1] pressed btn_b", 5000), "X maps to btn_b");
-	await page.keyboard.press("Enter");
-	expect(await waitFor(logs, "[S1] paused true", 5000), "Enter pauses");
-	await page.screenshot({ path: path.join(outDir, "s1-web-paused.png") });
-	await page.keyboard.press("p");
-	expect(await waitFor(logs, "[S1] paused false", 5000), "P unpauses");
+	// Up to the door row, then east along row 5 through the S1 door at (19, 5).
+	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
 
-	await page.setViewportSize({ width: 1366, height: 768 });
-	await new Promise((r) => setTimeout(r, 1000));
-	await page.screenshot({ path: path.join(outDir, "s1-web-1366x768.png") });
+	// Stammisen stands at (9, 4): face him, talk, and mash Z through his five boxes (two presses each: finish typing, next box).
+	// The press that closes the last box must not start the talk again; one more Z afterwards does (a bark), so he is free again.
+	await walk(page, logs, "ArrowRight", (p) => p.x === 9, 12);
+	await tap(page, logs, "ArrowUp"); // blocked by Stammisen: turns to face him
+	const talks = () => logs.filter((l) => l.startsWith("[S2] interact stammisen_s1 npc")).length;
+	await page.keyboard.press("KeyZ");
+	expect(await waitFor(logs, "[S2] interact stammisen_s1 npc", 3000), "Z next to Stammisen starts his talk");
+	await page.screenshot({ path: path.join(outDir, "s2-web-talk.png") });
+	for (let i = 0; i < 10; i++) { await sleep(200); await page.keyboard.press("KeyZ"); }
+	await sleep(1200);
+	expect(talks() === 1, `the press that closed the last box did not start the talk again (${talks()} talks)`);
+	await page.keyboard.press("KeyZ");
+	expect(await waitFor(logs, "[S2] interact stammisen_s1 npc", 3000, 2), "after the talk Z reaches Stammisen again (a bark)");
+	for (let i = 0; i < 2; i++) { await sleep(300); await page.keyboard.press("KeyZ"); }
+	await sleep(600);
+	expect(talks() === 2, `the bark closed without a third talk (${talks()} talks)`);
+
+	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
+	expect(await waitFor(logs, "[S2] room S2 (1, 5)", 5000), "walking east through the door lands in S2 at (1, 5)");
+	await sleep(500);
+	await page.screenshot({ path: path.join(outDir, "s2-web-s2.png") });
+
+	// Down into the S2 zone lane, then pace along it until the hidden zone rolls an encounter (the pity step forces one by 40).
+	expect(await walk(page, logs, "ArrowDown", (p) => p.y === 7), "S2 (1, 7), the first zone tile, is reachable");
+	const end = Date.now() + 70000;
+	let key = "ArrowRight";
+	while (Date.now() < end && !logs.some((l) => l.includes("[S2] encounter"))) {
+		await page.keyboard.down(key);
+		await sleep(2600);
+		await page.keyboard.up(key);
+		key = key === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+	}
+	const encounter = logs.find((l) => l.includes("[S2] encounter")) || "";
+	expect(encounter.includes('"wild"') && encounter.includes('"S2"'), `a wild encounter fires in zone S2 (${encounter})`);
+	await page.screenshot({ path: path.join(outDir, "s2-web-encounter.png") });
+
+	// The stub hands control back: walk to the lane's west end, up to row 5 and out through the west door to S1.
+	await sleep(1800);
+	await walk(page, logs, "ArrowLeft", (p) => p.x === 1);
+	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
+	await walk(page, logs, "ArrowLeft", () => logs.filter((l) => l.startsWith("[S2] room S1")).length >= 2, 4);
+	expect(await waitFor(logs, "[S2] room S1 (18, 5)", 5000), "control comes back after the encounter and the west door leads to S1 at (18, 5)");
+	await sleep(500);
+	await page.screenshot({ path: path.join(outDir, "s2-web-back.png") });
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

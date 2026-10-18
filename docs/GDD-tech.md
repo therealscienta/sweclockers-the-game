@@ -1,6 +1,6 @@
-# GDD technical design (P-09, S1)
+# GDD technical design (P-09, S1, S2 and S3)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1 · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 is the contract S4 builds to. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10) and S3 (section 11) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Sections 7 and 10 are the contract S4 builds to; section 11 (S3) is the contract for text and dialogue. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -10,8 +10,8 @@ Godot **4.7.2.stable** (official build, commit `ed1daf0bf`), GDScript, Compatibi
 
 | Path | Holds |
 |---|---|
-| `scenes/` | Scene files. `main.tscn` is the root. Modes go in `scenes/modes/`, UI in `scenes/ui/`. |
-| `scripts/` | GDScript. `autoload/` has the singletons, `palette.gd` the 16 colours. |
+| `scenes/` | Scene files. `main.tscn` is the root. Modes go in `scenes/modes/`, UI in `scenes/ui/`, demo screens that are not part of the game in `scenes/dev/`. |
+| `scripts/` | GDScript. `autoload/` has the singletons, `ui/` the UI scripts, `palette.gd` the 16 colours, `loc.gd` the text helpers. |
 | `assets/` | Art and audio under the Art Bible names, for example `assets/ui/font_main.png`. |
 | `data/` | CSV tables. Each needs a keep stub (section 8). |
 | `locale/` | `strings.csv` (P-08) and `dev.csv` (skeleton test keys, `dev_` prefix). |
@@ -38,11 +38,11 @@ Esc leaves browser fullscreen, which is why Enter and P also pause.
 
 ## 5. Autoloads
 
-`Game` (S1): `version`, `engine_string()`, locale `sv`, the constants table (`const_int`, `const_float` over `data/constants.csv`), `first_input` and `input_unlocked`, `set_paused` and `pause_changed`. It runs while paused. Audio and the title screen start only after `first_input`, because browsers block audio before a key press or click. Planned, not yet created: `EncounterManager` (S4), `Save` (S6), `Audio` (S10).
+`Game` (S1): `version`, `engine_string()`, locale `sv`, the constants table (`const_int`, `const_float` over `data/constants.csv`), `first_input` and `input_unlocked`, `set_paused` and `pause_changed`. It runs while paused. Audio and the title screen start only after `first_input`, because browsers block audio before a key press or click. `Dialogue` (S3): the dialogue box, choices and the NPC table, section 11. Planned, not yet created: `EncounterManager` (S4), `Save` (S6), `Audio` (S10). Autoloads reach scripts only after startup: a `--script` file compiles before they exist, so a check script that touches `Game` loads such classes at run time (`tools/check_s2.gd` does).
 
 ## 6. Scene tree
 
-From S2 on, `main.tscn` becomes the game root: `Main` (Node) holds `ModeHost` (Node, the current mode scene), `Ui` (CanvasLayer 10: HUD, dialogue) and `Fade` (CanvasLayer 100: ink fade). Modes never reference each other.
+Since S2, `scenes/main.tscn` is the game root: `Main` (Node, `scripts/main.gd`) holds `ModeHost` (Node, the current mode scene), `Ui` (CanvasLayer 10: HUD; the dialogue box is not here, see section 11) and `Fade` (CanvasLayer 100, `scripts/fade.gd`: ink fade in quarter steps with `await fade_out()` and `await fade_in()`). `Main` instances the overworld into `ModeHost`, hands it the `Fade`, and holds a stub encounter handler (an ink flash, then back) until S4. The S1 test screen lives on as `scenes/dev/s1_test.tscn` (open it with F6). Modes never reference each other.
 
 ## 7. EncounterManager contract (S4)
 
@@ -55,12 +55,13 @@ From S2 on, `main.tscn` becomes the game root: `Main` (Node) holds `ModeHost` (N
 
 - `data/constants.csv`: `name,value,unit,notes`, read by `Game`. Other tables follow `GDD-items.md`.
 - Every CSV under `data/` or `assets/` (for example `assets/audio/manifest.csv`) needs a stub `<name>.csv.import` containing `importer="keep"`. Without it Godot imports the table as a translation and writes junk `.translation` files. `tools/build.sh` fails when a stub is missing.
-- `locale/strings.csv`: `key,sv,_context,_max_chars`, assembled by P-08 from `locale/sections/*.csv` (a `.gdignore` keeps Godot out of that folder). A leading underscore makes Godot skip a column; without it `context` and `max_chars` become locales. Generated `locale/*.translation` files are git-ignored; S3 lists `locale/strings.sv.translation` under Project Settings, Localization.
+- `locale/strings.csv`: `key,sv,_context,_max_chars`, assembled by P-08 from `locale/sections/*.csv` (a `.gdignore` keeps Godot out of that folder). A leading underscore makes Godot skip a column; without it `context` and `max_chars` become locales. `locale/strings.csv` and the generated `locale/*.translation` files are git-ignored (one assembled file in git would conflict between section PRs); `locale/strings.csv.import` is committed and `locale/strings.sv.translation` is listed under Project Settings, Localization. `tools/build.sh` assembles the text before it imports.
 - Text rules for S3: placeholders such as `{n}` and `{item}` are filled with `tr(key).format({...})`, plurals are `_one` and `_other` key pairs that code picks from the count, and the charset is printable ASCII plus å ä ö Å Ä Ö. P-08 uses no é, so the é and É cells in the font sheet stay unused.
-- Room and stage grids: one character per tile, as in `GDD-levels.md` (assumed `data/rooms/*.txt` and `data/stages/*.txt`, owned by S2 and S7).
+- Room grids: `data/rooms/<id>.txt`, 11 rows of 20 characters with the legend of `GDD-levels.md` section 1, copied from that chapter (S2). The export presets list `data/rooms/*.txt` in `include_filter`, because Godot exports only imported resources otherwise. Stage grids will be `data/stages/*.txt` (S7).
+- Room tables (S2): `rooms.csv` (`id,area,safe,zone_scale,split_x,hazard`), `doors.csv` (`room,col,row,kind,to,to_col,to_row,gate`; kind `pager`, `link` or `boss`), `objects.csv` (`room,col,row,kind,id,sprite`), and the pickups in `pickups.csv`. All need keep stubs. `tools/check_s2.gd` fails when a grid, a table or `GDD-levels.md` section 5 disagree.
 - Save: `user://save.json`, one slot, `version` first (`GDD-systems.md` section 10).
 
-## 9. S1 test scene and how to verify
+## 9. S1 test scene and how to verify (since S2: `scenes/dev/s1_test.tscn`; the web smoke test now covers S2)
 
 `scenes/main.tscn`: `Main` (Control, full rect, `main.gd`) with `Bg` (ColorRect, dusk), `Frame` (ReferenceRect, 1 px steel, `editor_only` off), `Title`, `Info`, `TestString` (autowrap, 288 px), `Glyphs`, `PressedLabel`, `Pressed`, `Pause` and `Swatches` (HBoxContainer of the 16 palette colours). Label text holds `dev_` keys that Godot translates.
 
@@ -69,3 +70,79 @@ From S2 on, `main.tscn` becomes the game root: `Main` (Node) holds `ModeHost` (N
 3. Headless: `godot --headless --path . --script res://tools/check_s1.gd` prints `S1 CHECK PASS`.
 4. Export: `GODOT=<path> tools/build.sh`, then `python -m http.server 8060 --directory build/web` and open `http://localhost:8060`.
 5. Run `build/windows/SweClockers_the_Game.exe` once (SmartScreen may warn: unsigned).
+
+## 10. Overworld (S2)
+
+`scenes/modes/overworld.tscn` (`Overworld`, group `overworld`) is the first mode. Tree: `Overworld` (Node2D) holds `World` (Node2D at (0, 2): a room is 320×176 in the 320×180 view, and the spare 4 px are the ink bars) with `View` (`RoomView`, draws walls and floor), `Props` (doors, objects, pickups), `Player` and `Prompt`, plus a fixed `Camera` (Camera2D at (160, 90), since every room is one screen). `start(room_id, tile, facing)` enters a room; with no tile it uses the room's `P`, so `start()` is a new game in S1.
+
+**Movement.** Tile-stepped: one step is one 16 px tile at `OW_SPEED`, 0.25 s, the unit of the P-03 route model (793 steps, about 3:20) and of the encounter counters. A held key chains steps without a stall, the latest pressed direction wins, a push into a blocker only turns the player, and a started step always finishes. Walls, objects (`N`, `A`, `S`, `K`) and closed gates block. `I`, `~`, `Z`, doors and boss links are walked onto. Sprites sit on whole pixels, and west is the east strip flipped. `locked` stops new steps, interaction and rolls (S3 sets it during dialogue).
+
+**Doors.** Stepping onto a door fades out, enters the partner room on the tile just inside its door, facing in, and fades in. `gate` in `doors.csv` is atoms joined by `+` (`boss:1`, `rank:GATE_RANK_STATIONARA`); `gate_check` (a Callable, default open) answers one atom, S6 supplies it, and `refresh_gates()` redraws the padlocks after a boss falls. A refused gate blocks the step and emits `door_blocked`. A boss link (`B`, kind `boss`) is walked onto and requests a stage; a stage returns the player to that tile.
+
+**Signals.**
+
+| Signal | Carries |
+|---|---|
+| `room_changed(room_id)` | after every room entry, also from `start` and `restore` |
+| `stepped(at)` | every finished step |
+| `interacted(target_id, kind)` | A on the faced object; `kind` is npc, news, help, fynd, annons, sell, deal or kaffe, `target_id` is the id in `objects.csv` (`stammisen_s1`, `news_s1`, `help_s2`, `kaffe_s1`) |
+| `pickup_collected(pickup_id, item_id)` | once per `pickups.csv` row; `snapshot()` keeps the collected ids |
+| `hazard_stepped(damage_pct)` | `OW_HAZARD_PCT` for a `~` step; whoever owns HP applies it |
+| `door_blocked(gate)` | a push against a refused gate |
+| `encounter_requested(encounter)` | `{kind: "wild", zone_id, room, area}` or `{kind: "boss", stage_id, room, area}` |
+
+**Encounters.** `EncounterRoller` holds the section 3 counters of `GDD-systems.md`: no roll for `ENC_ROOM_GRACE_STEPS` after entering a room or `ENC_COOLDOWN_STEPS` after a fight, a forced one after `ENC_PITY_STEPS` zone steps, the roll `ENC_CHANCE_STEP` × the room's `zone_scale` × `chance_mult` (S4 and S6 set the Entusiast and Repel factors). A request locks the overworld. The handler calls `encounter_finished()`, which unlocks and starts the cooldown. Zone ids are room ids, and `D2` and `G2` split into `w` and `e` at `split_x`. The enemy, level and mode come from S4's zone table, so the request holds none of them.
+
+**Art.** `Art` looks a tile up in the room's area tileset by the slot table in `tools/forge_art/README.md` (walls 0 to 15, floors 16 to 19, doors 20 to 27, lock 28, pickup base 29 and 30, Kaffemaskin 31 and 32, news 33 and 34, help 35 and 36, boss link 37 to 40), then in `tile_<id>.png`, then draws a placeholder in the same size. A tileset that is empty at a slot counts as missing, so the boss link stays a placeholder until it is drawn. NPCs use `spr_npc_<id>_idle.png`, pickups float `spr_item_<item_id>_icon.png` over their base, and the A prompt is `spr_ui_interact_prompt_bob.png`. Area props and decor (slots 41 to 63) are not placed: the level grids have no glyph for them.
+
+**Verify.**
+
+1. Install Godot 4.7.2, run `godot --headless --path . --import` twice, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s2.gd`. It prints `S2 CHECK PASS` after checking the 19 rooms against `GDD-levels.md`, walking with real input actions, doors, gates, pickups, hazards, the roll with its grace, cooldown and pity, and the fade.
+2. Run (F5). Arrow keys or WASD walk, Z or Space talks to what you face. The console logs `[S2] room`, `interact`, `pickup` and `encounter` lines.
+3. Walk east through the S1 door into S2. The ink fade runs and you stand at the S2 west door.
+4. Pace the lane in the lower left of S2. Within 40 zone steps an ink flash and `[S2] encounter` appear and you can walk on.
+5. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_web.cjs`. It plays the same walk in Chromium and prints `SMOKE PASS`. Add `?log_steps` to the URL to read the steps in the console by hand.
+
+ASSUMED (S2):
+- Movement is tile-stepped, not free, because the plan's route model and encounter counters count steps.
+- The wild roll lives in the overworld (`EncounterRoller`) and S4 consumes `encounter_requested`, since the S2 done-when needs a working trigger.
+- `data/rooms/*.txt` is copied from `GDD-levels.md`, which stays the design page; the checker compares counts and flags, not every glyph.
+- Gate atoms in `doors.csv` follow `GDD-systems.md` section 9 and `GDD-levels.md` section 2; the thread-end links in D3, G3 and K3 need only the boss.
+- Sprites that P-06 has not drawn are placeholders from code, in palette colours, and are never committed as files.
+
+## 11. Text and dialogue (S3)
+
+**Text import.** `python3 tools/check_strings.py --assemble` writes `locale/strings.csv`; Godot imports it as `locale/strings.sv.translation` (`compress=0`, so `tr()` of an unknown key returns the key and nothing else; the hashed form could not tell). `\n` in the CSV becomes a real line break. A clone that was never assembled shows raw keys and `Dialogue` logs an error that says what to run.
+
+**`Loc`** (`scripts/loc.gd`, static): `Loc.text(key, vars)` is `tr(key).format(vars)` and warns in debug builds about a `{placeholder}` left unfilled. `Loc.plural(prefix, n, vars)` picks `<prefix>_one` for 1 and `<prefix>_other` for everything else (0 included) and fills `{n}`. `Loc.has(key)` tells whether a key exists. `Loc.series(prefix)` returns the keys of a run: the key itself, or `prefix_1`, `prefix_2`, ... up to the first gap.
+
+**One naming rule, two uses.** P-08 numbers both text boxes that are read in order (`npc_hub_stammisen_intro_1` to `_5`) and bark variants where one is picked (`npc_hub_stammisen_idle_1` to `_3`). The key cannot tell them apart, so the caller does: `Dialogue.start(prefix)` plays every box, `Dialogue.bark(prefix)` plays one random variant and never the one shown last.
+
+**`Dialogue`** (autoload, `scripts/autoload/dialogue.gd`). Every function that shows something can be awaited; call it without `await` to fire and forget.
+
+| Call | Does |
+|---|---|
+| `say(keys, opts)` | Shows the texts one box after the other. |
+| `ask(prompt, options, opts)` | Shows `prompt`; when it is typed the options open at the right of the box. Returns the index, or -1 if refused. `opts.cancel` is the index btn_b picks. |
+| `ask_tone(opts)` | The mascot is silent, so talks offer a tone: returns `&"saklig"`, `&"syrlig"` or `&"snall"`. |
+| `start(prefix)`, `bark(prefix)` | Boxes of a key prefix, or one variant. |
+| `start_for(target_id)` | Plays `data/dialogues.csv` for an id (below). An id with no row is tried as a text key. |
+| `on_interacted(target_id, kind)` | For the overworld's `interacted` signal. Only `kind == "npc"` is dialogue. |
+| `active`, `started`, `finished`, `blip` | True from the first box until `DIALOGUE_LOCK_SEC` (0.15 s) after the last one closed: the box hides after one frame, the overworld stays locked for the rest, because input arrives before a frame's `process_frame` and `Input.action_release` does not clear `is_action_just_pressed`, so a polling overworld would otherwise see the closing or a mashed press and start the talk again; the HUD hides on it and the Konami buffer ignores input while it is set. `blip` ticks while text types (S10 plays the dialogue blip on it). |
+| `flags` | A plain dictionary (`met_stammisen_s1` and so on). S6 assigns the save's `flags` to it at load; both share it by reference. |
+
+`opts` (all optional): `speaker` (key of the name tab), `vars` (placeholder values for every text of the call), `top` (box at the top) or `tile_row` (box flips to the top from `DIALOGUE_FLIP_ROW` down, as Art Bible section 7 asks).
+
+**The box** (`scenes/ui/dialogue_box.tscn`, `scripts/ui/dialogue_box.gd`, instanced by `Dialogue` under its own CanvasLayer 11: above the HUD at 10, below the Fade at 100, so no mode wires anything). 304x48 at (8, 130), 36 columns, 3 lines, pitch 10; name tab above the left edge; choices above the right edge (at the top they sit below). Drawn from `StyleBoxFlat` in palette colours until P-06 delivers `dialogue_box`, `nameplate`, `dialogue_arrow` and `cursor`; then the styles become `StyleBoxTexture` and nothing else changes. Typewriter speed `DIALOGUE_CPS`; btn_a shows the rest of a box, then advances; btn_up and btn_down move the choice cursor (wrapping); btn_b cancels only when `opts.cancel` is set. While a box is open it takes btn_a, btn_b and the directions, and it releases the btn_a it used (`Input.action_release`, which stops a held-key poll but does not clear `is_action_just_pressed`). Code that polls `Input.is_action_just_pressed(&"btn_a")` is kept from starting the same dialogue again on the press that closed it, or a mashed one, by `locked` staying set for `DIALOGUE_LOCK_SEC`.
+
+**Overworld contract** (agreed with S2). `Dialogue` connects by itself to any node in group `overworld` that has the signal `interacted(target_id: String, kind: String)` (checked deferred after the node enters the tree), and sets the bool `locked` on every node in that group to true when a dialogue opens and false when it closes. The box flips to the top from the tile row of the player or the target: the node's `tile` and `facing`, or an int `interact_tile_row` if it has one.
+
+**`data/dialogues.csv`**: `id,when,kind,speaker,text,sets,notes`. `id` is the target id from the overworld. Rows of one id are tried in file order and the first whose `when` holds is played: `when` is a space separated list of flags that must all be set, `!flag` for "not set", empty for always. `kind` is `boxes` (`Dialogue.start(text)`) or `bark` (`Dialogue.bark(text)`); `speaker` is the key of the name tab; `sets` lists flags set after the dialogue finished. Every id must end in a row with an empty `when`. Rows exist for the seven characters you talk to: `stammisen_s1`, `stammisen_d1`, `stammisen_o1`, `grindvakten`, `overklockaren`, `rep_webhallon`, `rep_unet` (the ids of `data/objects.csv`). Quest-dependent lines (`..._after_news`, `..._after_help`, the hints) and the shops (clerks, Grindvakten's gate) belong to S8 and S9, which add rows or call `Dialogue` directly.
+
+**How to verify.**
+
+1. `tools/build.sh web`, or `python3 tools/check_strings.py --assemble` plus `godot --headless --path . --import`.
+2. `godot --headless --path . --script res://tools/check_s3.gd` prints `S3 CHECK PASS`: every key in `strings.csv` resolves and round-trips, every character has a glyph, plurals, placeholders and series work, every table row resolves, and a scripted run of key presses covers boxes, typewriter, choices, cancel, a refused second call, box position, the overworld contract .
+3. Open `scenes/dev/dialogue_demo.tscn` and press F6: Z talks to Stammisen (five boxes, then barks), X runs a news comment with the tone choice, Up shows a plural, Down shows Grindvakten with the box at the top.
+4. `godot --headless --fixed-fps 60 --path . --script res://tools/check_s3_overworld.gd` prints `S3 OVERWORLD CHECK PASS`: the real overworld of S2, driven by key presses, talks to Stammisen and Grindvakten in Swedish, is locked while the box is open, is not restarted by the press that closed it, and walks on afterwards. `tools/check_s2.gd` closes the Stammisen dialogue the same way.
+5. `GODOT=<path> NODE_PATH=$(npm root -g) node tools/smoke_s3_web.cjs` exports that demo for the web and plays it in Chromium (the official web templates refuse a scene on the command line, so it exports a temporary copy with the demo as main scene).

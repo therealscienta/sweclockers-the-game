@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/dialogue_demo.gd" id="1_demo"]
+[ext_resource type="Texture2D" path="res://assets/tiles/tile_ov_floor.png" id="2_floor"]
+[ext_resource type="Texture2D" path="res://assets/characters/spr_npc_stammisen_idle.png" id="3_npc"]
+[ext_resource type="Texture2D" path="res://assets/characters/spr_player_swec_ov_idle_d.png" id="4_player"]
+
+[node name="DialogueDemo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_demo")
+
+[node name="Floor" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = 16.0
+offset_right = 320.0
+offset_bottom = 176.0
+mouse_filter = 2
+texture = ExtResource("2_floor")
+stretch_mode = 1
+
+[node name="Npc" type="Sprite2D" parent="."]
+position = Vector2(144, 56)
+texture = ExtResource("3_npc")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
+
+[node name="Player" type="Sprite2D" parent="."]
+position = Vector2(144, 72)
+texture = ExtResource("4_player")
+centered = false
