@@ -1,6 +1,6 @@
-# GDD technical design (P-09, S1, S2 and S3)
+# GDD technical design (P-09, S1, S2, S3 and S6)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10) and S3 (section 11) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Sections 7 and 10 are the contract S4 builds to; section 11 (S3) is the contract for text and dialogue. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11) and S6 (section 12) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Sections 7 and 10 are the contract S4 builds to; section 11 (S3) is the contract for text and dialogue. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -38,7 +38,7 @@ Esc leaves browser fullscreen, which is why Enter and P also pause.
 
 ## 5. Autoloads
 
-`Game` (S1): `version`, `engine_string()`, locale `sv`, the constants table (`const_int`, `const_float` over `data/constants.csv`), `first_input` and `input_unlocked`, `set_paused` and `pause_changed`. It runs while paused. Audio and the title screen start only after `first_input`, because browsers block audio before a key press or click. `Dialogue` (S3): the dialogue box, choices and the NPC table, section 11. Planned, not yet created: `EncounterManager` (S4), `Save` (S6), `Audio` (S10). Autoloads reach scripts only after startup: a `--script` file compiles before they exist, so a check script that touches `Game` loads such classes at run time (`tools/check_s2.gd` does).
+`Game` (S1): `version`, `engine_string()`, locale `sv`, the constants table (`const_int`, `const_float` over `data/constants.csv`), `first_input` and `input_unlocked`, `set_paused` and `pause_changed`. It runs while paused. Audio and the title screen start only after `first_input`, because browsers block audio before a key press or click. `Dialogue` (S3): the dialogue box, choices and the NPC table, section 11. `Profile` and `Save` (S6): the member profile and the one save slot, section 12; the autoload order in `project.godot` is Game, Dialogue, Profile, Save. Planned, not yet created: `EncounterManager` (S4), `Audio` (S10). Autoloads reach scripts only after startup: a `--script` file compiles before they exist, so a check script that touches `Game` loads such classes at run time (`tools/check_s2.gd` does).
 
 ## 6. Scene tree
 
@@ -146,3 +146,52 @@ ASSUMED (S2):
 3. Open `scenes/dev/dialogue_demo.tscn` and press F6: Z talks to Stammisen (five boxes, then barks), X runs a news comment with the tone choice, Up shows a plural, Down shows Grindvakten with the box at the top.
 4. `godot --headless --fixed-fps 60 --path . --script res://tools/check_s3_overworld.gd` prints `S3 OVERWORLD CHECK PASS`: the real overworld of S2, driven by key presses, talks to Stammisen and Grindvakten in Swedish, is locked while the box is open, is not restarted by the press that closed it, and walks on afterwards. `tools/check_s2.gd` closes the Stammisen dialogue the same way.
 5. `GODOT=<path> NODE_PATH=$(npm root -g) node tools/smoke_s3_web.cjs` exports that demo for the web and plays it in Chromium (the official web templates refuse a scene on the command line, so it exports a temporary copy with the demo as main scene).
+
+## 12. Profile, save, HUD and gates (S6)
+
+**`Profile`** (autoload, `scripts/autoload/profile.gd`) holds what the member has and the rules that go with it (`GDD-systems.md` sections 2, 9 and 10). Every number comes from `data/constants.csv`. Systems call it and listen to its signals; none keeps its own copy of Likes, Points or HP.
+
+| Member | Does |
+|---|---|
+| `likes`, `points`, `hp`, `playtime_sec`, `repel_steps`, `flags`, `rest` | The state. `rank` (0 Nybörjare to 5 Legend, from Points), `max_hp`, `atk` and `def` are derived (`HP_BASE`, `HP_PER_RANK`, `ATK_*`, `DEF_*`, plus `gear.hp`, `gear.atk` and `gear.def`, which S9 sets and which are not saved). |
+| `add_likes(n)`, `spend_likes(cost)` | Likes never fall below 0; `add_likes` returns what really changed, `spend_likes` is all or nothing. `defeat_likes_loss()` is `DEFEAT_LIKES_PCT` of the balance up to `DEFEAT_LIKES_CAP`; the battle applies it. |
+| `add_points(n)` | Points only rise (a negative call is ignored with a warning). Crossing a `RANK_POINTS_*` threshold heals fully to the new max HP and emits `rank_up(rank, old_rank)` once, even over several ranks. |
+| `apply_result(result)` | The `{hp, likes_delta, points_delta, ...}` of `GDD-systems.md` section 3 step 4: HP is absolute, Likes may be negative. Items are S9's. |
+| `set_hp`, `heal_full`, `damage(n)`, `hazard(pct)` | HP between 0 and max. `flags.invincible` (the Konami cheat) turns damage into 0. `hazard` is a `~` step: `OW_HAZARD_PCT` of max HP, at least 1, never the last HP. |
+| `chance_mult()`, `start_repel()`, `repel_tick()`, `stage_lives()` | Entusiast x0.8 and Repel x0.3 multiply (0.24 together); `REPEL_STEPS` steps wear the Repel down, one per overworld step; `ST_LIVES`, plus `PERK_LEGEND_LIVES` at Legend. |
+| `gate_check(atom)` | Answers one atom of a door's `gate`: `boss:N` (the flag `boss_N`), `rank:GATE_RANK_*` (a constant of `constants.csv` or a plain index) and `flag:NAME`. An unknown atom stays shut and logs an error, so a typo in `doors.csv` shows as a padlock. `clear_boss(n)` sets `boss_n` and emits `boss_cleared`. |
+| `set_flag`, `has_flag` | Story flags. `Dialogue.flags` is this same dictionary (assigned once in `_ready` and only cleared and refilled after that, so a load cannot leave Dialogue holding a stale one). |
+| `rest`, `set_rest`, `wake_at_rest()` | The tile beside the last Kaffemaskin used (`{room, col, row, facing}`; S1's at a new game). `wake_at_rest()` heals and returns it. |
+| Signals | `likes_changed`, `points_changed`, `hp_changed`, `rank_up`, `boss_cleared`, `standing_changed` (rank, a flag or the repel changed: gates and the encounter chance need a refresh) and `reset` (a new game or a load). |
+| `new_game()`, `to_dict()`, `from_dict(data)` | `START_LIKES`, no Points, full HP. `from_dict` takes a save: a missing or wrongly typed field falls back to the new-game value, Likes and Points are clamped at 0 or more and HP to 1..max, so an edited file cannot break a rule. |
+
+**`Save`** (autoload, `scripts/autoload/save.gd`) owns `user://save.json`, one slot. The file is JSON written with its keys in insertion order, so `version` (`SAVE_VERSION`) comes first. Keys: `version`, `likes`, `points`, `hp`, `playtime_sec`, `repel_steps`, `flags`, `rest`, `position` (the overworld's `snapshot()`: room, col, row, facing and the collected pickup ids) and one key for each registered section. The write goes to `save.json.tmp` and is renamed over the save. `load_game()` returns false with `error` set to `MISSING`, `CORRUPT` (the file is moved to `save.json.bad`, so the next autosave cannot overwrite it) or `NEWER` (written by a newer build: the file is kept). A version below `SAVE_VERSION` goes through `_migrate`, which is empty until the first bump.
+
+- `register(section, collect, apply)`: any system with state to keep adds a top-level key (the GDD names: `inventory`, `equipment`, `payouts`, `stage_clears`, `repeat`, `encounter`, `market`). `collect` returns a JSON-friendly value; `apply` receives the saved value, or `null` when the file lacks it (a new game, an older save) and must then reset to its default. JSON numbers come back as floats, so convert with `int()`.
+- `autosave()` schedules one write at the end of the frame, however many calls it gets. It does nothing unless `Profile.in_game`, so test scenes and checks never write by accident. `write(silent)` writes at once (`silent` skips the `saved` signal and with it the HUD's "Sparat." toast).
+- `Session` autosaves after every change of Likes, Points or standing (a rank-up, a boss, a flag set through `Profile.set_flag`) and after every room change. S4, S7 and S9 call `Save.autosave()` once their result is applied; flags that `Dialogue` sets directly ride along with the next save.
+- A headless run (the `tools/check_*.gd` scripts) uses `user://save_headless.json`, and `Main` always starts a new game there, so a check can never read or overwrite a player's save.
+
+**`Session`** (`scripts/session.gd`, a child of `Main`, group `session`) starts the game and ties the overworld to `Profile`, `Save` and the HUD, so the overworld stays a mode that knows nothing of Likes or the disk. `begin(overworld, hud, fresh)` sets `gate_check` and `chance_mult`, forwards `hazard_stepped` to `Profile.hazard`, counts `stepped` for the repel and autosaves on `room_changed`. It then runs `continue_game()` (`Save.load_game()` and `overworld.restore(Save.position)`) unless `fresh`, or when there is no usable save, and falls back to `new_game()`. Until the title screen (S11) has its menu, `Main` continues the autosave unless the page URL has `?new_game` (desktop: `-- --new-game`). `wake_at_rest()` puts the player back beside the last Kaffemaskin with full HP (for a defeat). The Kaffemaskin (`interacted` with kind `kaffe`) heals fully, records the tile as the rest point, saves and says `ui_coffee_use`. `Overworld.restore` falls back to a new game's start when the saved room or tile does not exist.
+
+**HUD** (`scenes/main.tscn` `Ui/Hud`, `scripts/ui/hud.gd`, Art Bible section 7). A 160x16 band: the HP bar (lime above half, gold above a quarter, red below) and `30/30`, then the Likes icon, Likes and `N poäng`. It sits over the top wall row at the left, or over the bottom wall row in a room whose top row has doors in that span (S2). The rim only borders the side that faces the floor. It hides while a dialogue is open; a mode that draws its own screen (battle, stage) sets `Hud.enabled = false`. `flags.invincible` shows `Odödlig` in place of the HP numbers. A rank-up queues a banner (`Ny rang!`, `Du är nu {rank}.`, 2.5 s) that waits for the HUD to be visible. The 8x8 Likes icon is code-drawn until P-06 delivers `spr_ui_hud_like_icon.png`. Rank itself is shown on the status screen (later) and in the banner. The theme font draws its caps 3 px below the top of a Label, which `TEXT_RISE` compensates; the real font has the same cell layout.
+
+**Hand-offs.**
+- S4: when a result comes back call `Profile.apply_result(result)` (or `add_likes`/`add_points`), then `Save.autosave()`; after a boss stage `Profile.clear_boss(n)` (the gates and padlocks follow by themselves); on a defeat apply `-Profile.defeat_likes_loss()` and call `get_tree().call_group(&"session", "wake_at_rest")`. Set `hud.enabled = false` while a mode has its own screen.
+- S7: `Profile.stage_lives()`; Likes coins are paid through `add_likes` at stage exit.
+- S8: `add_likes`, `add_points`; flags through `Profile.set_flag`.
+- S9: `spend_likes`, `Profile.gear` after equipment changes, `start_repel()` for the Ignoreringslista, `Save.register("inventory", ...)` and the other sections.
+- S11: `Session.continue_game()`, `Save.has_save()` and `Save.error` for the "Sparfilen gick inte att läsa" notice; `Save.delete()` and `Session.new_game()` for New game.
+- S12: `Profile.set_flag("invincible")` and `cheat_konami`; `Profile.add_likes(KONAMI_LIKES)`.
+
+**Verify.**
+
+1. `godot --headless --fixed-fps 60 --path . --script res://tools/check_s6.gd` prints `S6 CHECK PASS`: the rank table against `GDD-systems.md` section 2, the rules above, every gate atom of `doors.csv`, the file (round trip, a second Godot process that loads what the first wrote, garbage, a newer version, wrongly typed and hand-edited files, a position that does not exist, one write per frame), then the real overworld through `Session` with real input (autosave on events, gates that open on a boss or a rank without a room change, hazards, the Kaffemaskin, the HUD, the rank-up banner, Continue). The `ERROR` and `WARNING` lines it prints are the cases it provokes on purpose.
+2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s6_web.cjs`: Chromium starts a new game, walks into S2, adds Likes and Points through the `?test_hooks` page hooks, reloads the page and prints `SMOKE PASS` when the counters and the tile came back from the browser's storage; `?new_game` then starts over.
+
+ASSUMED (S6):
+- Likes, Points, HP and the flags live in one `Profile` autoload and the file in `Save`, so a system can ask "how many Likes" without knowing about the disk; the plan's single `Save` autoload became two.
+- `boss_1` to `boss_4` are the boss flags; stage ids `B1` to `B4` map to the boss number.
+- The save keeps `rest` at the top level, not inside `position` as the section 10 table words it.
+- The encounter counters (steps and zone steps since the last fight) are not saved: a load starts with the room grace, which costs nothing.
+- Hazard steps do not autosave by themselves; HP rides along with the next save.

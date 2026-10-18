@@ -101,12 +101,19 @@ func snapshot() -> Dictionary:
 	return {"room": room.id, "col": tile.x, "row": tile.y, "facing": [facing.x, facing.y], "collected": _collected.keys()}
 
 
+## Puts the player back where `snapshot()` found them. A save names a room or a tile that does not exist (a hand-edited
+## file, an older build) falls back to a new game's start, with the pickups already collected kept.
 func restore(data: Dictionary) -> void:
 	_collected.clear()
 	for id: String in data.get("collected", []):
 		_collected[id] = true
+	var room_id := str(data.get("room", ""))
+	var at := Vector2i(int(data.get("col", -1)), int(data.get("row", -1)))
+	if not _rooms.has(room_id) or _rooms[room_id].glyph(at) == "#":  # glyph() answers "#" outside the grid
+		start()
+		return
 	var face: Array = data.get("facing", [0, 1])
-	start(data.get("room", "S1"), Vector2i(int(data.get("col", 0)), int(data.get("row", 0))), Vector2i(int(face[0]), int(face[1])))
+	start(room_id, at, Vector2i(int(face[0]), int(face[1])))
 
 
 func _set_show_zones(value: bool) -> void:
