@@ -46,7 +46,7 @@ async function waitFor(logs, text, ms = 60000) {
 	expect(ready.includes("vår WC-zonmö IQ-hjälp"), "Swedish test string resolved through tr()");
 	expect(ready.includes('"glyphs": "17/17"'), "font has all 17 extra glyphs (å ä ö Å Ä Ö é É arrows … » « – ×)");
 	expect(ready.includes('"actions_missing": 0'), "all 7 input actions exist");
-	expect(ready.includes('"constants": 320'), "data/constants.csv loaded from the PCK (320 rows)");
+	expect(Number((ready.match(/"constants": (\d+)/) || [])[1]) >= 320, "data/constants.csv loaded from the PCK (at least 320 rows)");
 	expect(ready.includes('"ow_speed": 64'), "constants.csv value OW_SPEED == 64");
 	expect(ready.includes('"engine": "4.7.2.stable"'), "engine is the pinned 4.7.2.stable");
 

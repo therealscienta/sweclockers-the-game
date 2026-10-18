@@ -1,0 +1,15 @@
+id,when,kind,speaker,text,sets,notes
+stammisen_s1,!met_stammisen_s1,boxes,npc_hub_stammisen_name,npc_hub_stammisen_intro,met_stammisen_s1,S1 first talk: 5 boxes
+stammisen_s1,,bark,npc_hub_stammisen_name,npc_hub_stammisen_idle,,S1 later talks: one of 3
+stammisen_d1,!met_stammisen_d1,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_greet,met_stammisen_d1,D1 first talk: 3 boxes
+stammisen_d1,,bark,npc_hub_stammisen_name,npc_stationara_stammisen_idle,,D1 later talks: one of 3
+stammisen_o1,!met_stammisen_o1,boxes,npc_hub_stammisen_name,npc_ovriga_stammisen_greet,met_stammisen_o1,O1 first talk: 3 boxes
+stammisen_o1,,bark,npc_hub_stammisen_name,npc_ovriga_stammisen_idle,,O1 later talks: one of 3
+grindvakten_g1,!met_grindvakten_g1,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_greet,met_grindvakten_g1,G1 first talk: 2 boxes. The gate question and the card check belong to S9
+grindvakten_g1,,bark,npc_grafikkort_grind_name,npc_grafikkort_grind_refuse,,G1 stand-in until the gate check exists: one of 3 refusals
+overklockaren_k1,!met_overklockaren_k1,boxes,npc_kylning_over_name,npc_kylning_over_greet,met_overklockaren_k1,K1 first talk: 3 boxes
+overklockaren_k1,,bark,npc_kylning_over_name,npc_kylning_over_idle,,K1 later talks: one of 3
+rep_webhallon_f2,!met_rep_webhallon_f2,boxes,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_greet,met_rep_webhallon_f2,F2 first talk
+rep_webhallon_f2,,bark,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_idle,,F2 later talks: one of 3
+rep_unet_f3,!met_rep_unet_f3,boxes,npc_fynd_unet_name,npc_fynd_rep_unet_greet,met_rep_unet_f3,F3 first talk
+rep_unet_f3,,bark,npc_fynd_unet_name,npc_fynd_rep_unet_idle,,F3 later talks: one of 3

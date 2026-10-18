@@ -1,0 +1,298 @@
+# res://tools/check_s3.gd
+extends SceneTree
+## Headless S3 check. Run: godot --headless --path . --script res://tools/check_s3.gd
+## Needs locale/strings.csv assembled and imported first (tools/build.sh does both).
+## Exits 1 and lists every failure; prints "S3 CHECK PASS" when all checks hold.
+
+const STRINGS_PATH := "res://locale/strings.csv"
+const TABLE_PATH := "res://data/dialogues.csv"
+const FONT_PATH := "res://assets/ui/font_main.png"
+## Values of DialogueBox.State (the box script cannot be named here: --script compiles before the autoloads exist).
+const TYPING := 1
+const WAIT := 2
+
+var _failures: PackedStringArray = []
+var _dialogue: Node
+var _box: Control
+var _a_leaks: int = 0  # btn_a presses still down after the dialogue should have taken them
+
+
+## Stands in for the S2 overworld: same group, signal and property as the contract in the S3 handover.
+class FakeOverworld extends Node:
+	signal interacted(target_id: String, kind: String)
+	var locked: bool = false
+	var interact_tile_row: int = 4
+
+	func _ready() -> void:
+		add_to_group(&"overworld")
+
+
+func _initialize() -> void:
+	await process_frame  # autoload _ready() has run after the first frame
+	TranslationServer.set_locale("sv")
+	_dialogue = root.get_node_or_null("Dialogue")
+	_expect(_dialogue != null, "Dialogue autoload is registered")
+	if _dialogue == null:
+		_finish()
+		return
+	_box = _dialogue._box
+	var rows := _read_csv(STRINGS_PATH)
+	rows.pop_front()  # header
+	_expect(rows.size() > 900, "locale/strings.csv exists and has rows (%d); run tools/build.sh or check_strings.py --assemble" % rows.size())
+	_check_text(rows)
+	_check_table()
+	await _check_flows()
+	_finish()
+
+
+func _check_text(rows: Array[PackedStringArray]) -> void:
+	var font := load(FONT_PATH) as FontFile
+	var unresolved: PackedStringArray = []
+	var mismatched: PackedStringArray = []
+	var missing_glyphs := {}
+	var keys := {}
+	for row in rows:
+		keys[row[0]] = row[1]
+	for key: String in keys:
+		var sv: String = keys[key]
+		if not Loc.has(key):
+			unresolved.append(key)
+			continue
+		var shown := String(TranslationServer.translate(key))
+		if shown != sv.replace("\\n", "\n"):
+			mismatched.append(key)
+		for ch in shown:
+			if ch != "\n" and font != null and not font.has_char(ch.unicode_at(0)):
+				missing_glyphs[ch] = key
+	_expect(unresolved.is_empty(), "every key in strings.csv resolves through tr() (unresolved: %s)" % ", ".join(unresolved.slice(0, 5)))
+	_expect(mismatched.is_empty(), "tr() returns the CSV text with \\n turned into a line break (differs: %s)" % ", ".join(mismatched.slice(0, 5)))
+	_expect(missing_glyphs.is_empty(), "the font has a glyph for every character in the text (missing: %s)" % str(missing_glyphs.keys()))
+	var gaps: PackedStringArray = []
+	for key: String in keys:
+		var tail := key.get_slice("_", key.get_slice_count("_") - 1)
+		if tail.is_valid_int() and int(tail) > 1:
+			var stem := key.trim_suffix(tail)
+			# haggle_5, ui_perk_2 and the like are not runs: a run starts at _1
+			if keys.has(stem + "1") and not keys.has(stem + str(int(tail) - 1)):
+				gaps.append(key)
+	_expect(gaps.is_empty(), "numbered series have no gaps (%s)" % ", ".join(gaps.slice(0, 5)))
+	_expect(Loc.text("npc_hub_stammisen_intro_1").contains("\n"), "\\n in the CSV is a real line break at runtime")
+	_expect(Loc.text("ui_pickup_item", {"item": "Kabel"}) == "Du tog Kabel.", "{item} is filled by Loc.text")
+	_expect(Loc.text("ui_rank_up_body", {"rank": "Medlem"}) == "Du är nu Medlem.\nHP fylldes på.", "{rank} is filled and the line break stays")
+	_expect(Loc.plural("ui_likes", 1) == "1 upp-tumme", "plural: 1 picks _one")
+	_expect(Loc.plural("ui_likes", 0) == "0 upp-tummar", "plural: 0 picks _other")
+	_expect(Loc.plural("ui_likes", 12) == "12 upp-tummar", "plural: 12 picks _other")
+	_expect(Loc.plural("npc_marknad_board_count", 8) == "8 annonser", "plural with another prefix")
+	_expect(Loc.series("npc_hub_stammisen_intro").size() == 5, "series: intro has 5 boxes")
+	_expect(Loc.series("npc_grafikkort_grind_ask").size() == 1, "series: a single key is its own series")
+	_expect(Loc.series("no_such_text_at_all").is_empty(), "series: unknown prefix is empty")
+	_expect(not Loc.has("no_such_text_at_all") and not Loc.has(""), "has(): unknown and empty keys are false")
+
+
+func _check_table() -> void:
+	var rows := _read_csv(TABLE_PATH)
+	var header := rows.pop_front() as PackedStringArray
+	_expect(header == PackedStringArray(["id", "when", "kind", "speaker", "text", "sets", "notes"]), "dialogues.csv header")
+	var ids := {}
+	for row in rows:
+		var entry := {}
+		for i in header.size():
+			entry[header[i]] = row[i]
+		var where := "%s (%s)" % [entry["id"], entry["text"]]
+		_expect(entry["kind"] in ["boxes", "bark"], "dialogues.csv kind is boxes or bark: %s" % where)
+		_expect(Loc.has(entry["speaker"]), "dialogues.csv speaker is a text key: %s" % where)
+		var series := Loc.series(entry["text"])
+		_expect(not series.is_empty(), "dialogues.csv text resolves: %s" % where)
+		if entry["kind"] == "bark":
+			_expect(series.size() >= 2, "dialogues.csv bark has variants: %s" % where)
+		if entry["when"].is_empty():
+			ids[entry["id"]] = true
+		elif not ids.has(entry["id"]):
+			ids[entry["id"]] = false
+	for id: String in ids:
+		_expect(ids[id], "dialogues.csv: %s ends in a row without `when`, so something always plays" % id)
+	_expect(_dialogue._rows.size() == ids.size(), "Dialogue loaded %d ids from dialogues.csv" % ids.size())
+
+
+func _check_flows() -> void:
+	var d := _dialogue
+	var finished_count := [0]
+	d.finished.connect(func() -> void: finished_count[0] += 1)
+	var blips := [0]
+	d.blip.connect(func() -> void: blips[0] += 1)
+
+	# Control: with no dialogue open nothing takes the press, so the action stays down after dispatch.
+	var still_down := await _press(&"btn_a")
+	_expect(still_down and _a_leaks == 0, "harness: a btn_a press with no dialogue open stays down")
+
+	# First talk to Stammisen: 5 boxes, each needs one press to finish typing and one to advance.
+	d.flags.clear()
+	d.start_for(&"stammisen_s1")
+	await process_frame
+	_expect(d.active and _box.visible, "start_for opens the box")
+	_expect(_box.state == TYPING, "text is typed out first")
+	_expect(_box.get_node("%Tab").visible and _box.get_node("%Name").text == "Stammisen", "speaker tab shows the name")
+	var intro := Loc.series("npc_hub_stammisen_intro")
+	for i in intro.size():
+		_expect(_box.get_node("%Text").text == Loc.text(intro[i]), "box %d shows %s" % [i + 1, intro[i]])
+		await _press(&"btn_a")
+		_expect(_box.state == WAIT and _box.get_node("%Text").visible_characters == -1, "btn_a while typing shows the whole box (box %d)" % [i + 1])
+		await _press(&"btn_a")
+	await _settle()
+	_expect(not d.active and not _box.visible, "the box closes after the last press")
+	_expect(d.has_flag("met_stammisen_s1"), "first talk sets met_stammisen_s1")
+	_expect(finished_count[0] == 1, "finished fired once")
+	_expect(_a_leaks == 0, "every btn_a press the dialogue took is cleared from Input, so polling code cannot see it (%d left)" % _a_leaks)
+
+	# Later talks are barks, and the same variant never comes twice in a row.
+	var idle: Array[String] = []
+	for key in Loc.series("npc_hub_stammisen_idle"):
+		idle.append(Loc.text(key))
+	var last := ""
+	var distinct := {}
+	for i in 8:
+		d.start_for(&"stammisen_s1")
+		await process_frame
+		var shown: String = _box.get_node("%Text").text
+		_expect(shown in idle, "later talk %d is an idle variant" % [i + 1])
+		_expect(shown != last, "later talk %d differs from the one before" % [i + 1])
+		last = shown
+		distinct[shown] = true
+		await _dismiss()
+	_expect(distinct.size() >= 2, "barks vary")
+
+	# Typewriter: partway through after a moment, whole after btn_a, and blips on the way.
+	blips[0] = 0
+	d.say(["npc_hub_stammisen_intro_5"])
+	await create_timer(0.15).timeout
+	var typed: Label = _box.get_node("%Text")
+	_expect(typed.visible_characters > 0 and typed.visible_characters < typed.get_total_character_count(), "typewriter is partway after 0.15 s (%d of %d)" % [typed.visible_characters, typed.get_total_character_count()])
+	_expect(blips[0] > 0, "blip signal fires while typing (%d)" % blips[0])
+	await _dismiss()
+
+	# Choices: down, wrap-around, confirm. The tone prompt is spoken by the player.
+	var picked: Array = [null]
+	(func() -> void: picked[0] = await d.ask_tone()).call()
+	await process_frame
+	_expect(_box.get_node("%Name").text == "Swec-gubben", "tone prompt is spoken by the player")
+	_expect(not _box.get_node("%Choices").visible, "choices wait for the prompt to finish typing")
+	await _press(&"btn_a")
+	var choice_text: Label = _box.get_node("%ChoiceText")
+	_expect(_box.get_node("%Choices").visible and choice_text.text == "> Saklig\n  Syrlig\n  Snäll", "three tones listed, first selected")
+	await _press(&"btn_down")
+	_expect(choice_text.text.contains("> Syrlig"), "btn_down moves the cursor")
+	await _press(&"btn_up")
+	await _press(&"btn_up")
+	_expect(choice_text.text.contains("> Snäll"), "btn_up wraps from the first to the last")
+	await _press(&"btn_b")
+	_expect(picked[0] == null, "btn_b does nothing when the choice cannot be cancelled")
+	await _press(&"btn_a")
+	await _settle()
+	_expect(picked[0] == &"snall", "ask_tone returns &\"snall\" for the third entry (%s)" % str(picked[0]))
+	var cancelled: Array = [null]
+	(func() -> void: cancelled[0] = await d.ask("ui_tone_prompt", ["ui_yes", "ui_no"], {"cancel": 1})).call()
+	await process_frame
+	await _press(&"btn_a")
+	await _press(&"btn_b")
+	await _settle()
+	_expect(cancelled[0] == 1, "btn_b picks the cancel index (%s)" % str(cancelled[0]))
+
+	# A second call while a text is open is refused and does not disturb it.
+	d.say(["ui_ok"])
+	await process_frame
+	var refused := [false]
+	(func() -> void:
+		var result: int = await d.ask("ui_yes", ["ui_ok"])
+		refused[0] = result == -1).call()
+	await process_frame
+	_expect(refused[0] and _box.get_node("%Text").text == "OK", "a second call while busy is refused")
+	await _dismiss()
+
+	# Position: row 7 and below flips the box to the top.
+	for case in [[{"tile_row": 6}, 130.0], [{"tile_row": 7}, 2.0], [{"top": true}, 2.0], [{}, 130.0]]:
+		d.say(["ui_ok"], case[0])
+		await process_frame
+		_expect(_box.get_node("%Box").position.y == case[1], "box y for %s is %s" % [str(case[0]), case[1]])
+		await _dismiss()
+
+	# Overworld contract: connect on tree entry, play npc targets only, hold `locked` while open.
+	var world := FakeOverworld.new()
+	root.add_child(world)
+	await process_frame
+	await process_frame
+	world.interacted.emit("news_s1", "news")
+	await process_frame
+	_expect(not d.active and not world.locked, "kinds other than npc are not dialogue")
+	world.interacted.emit("stammisen_d1", "npc")
+	await process_frame
+	_expect(d.active and world.locked, "npc interact opens the dialogue and sets locked")
+	_expect(_box.get_node("%Box").position.y == 130.0, "interact_tile_row 4 keeps the box at the bottom")
+	await _dismiss()
+	_expect(not d.active and not world.locked, "closing the dialogue clears locked")
+	world.interact_tile_row = 8
+	world.interacted.emit("stammisen_o1", "npc")
+	await process_frame
+	_expect(_box.get_node("%Box").position.y == 2.0, "interact_tile_row 8 flips the box to the top")
+	await _dismiss()
+	_expect(d.has_flag("met_stammisen_d1") and d.has_flag("met_stammisen_o1"), "each Stammisen room has its own first-talk flag")
+	world.queue_free()
+
+
+## Sends a press and a release of an input action through the input pipeline and returns whether the action was
+## still down after the press was dispatched (a dialogue that takes btn_a clears it).
+func _press(action: StringName) -> bool:
+	var was_active: bool = _dialogue.active
+	var still_down := false
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		if pressed:
+			still_down = Input.is_action_pressed(action)
+			if was_active and action == &"btn_a" and still_down:
+				_a_leaks += 1
+		await process_frame
+	return still_down
+
+
+## Presses btn_a until the dialogue has closed, whatever number of boxes it has.
+func _dismiss() -> void:
+	for i in 24:
+		if not _dialogue.active:
+			break
+		await _press(&"btn_a")
+	await _settle()
+
+
+func _settle() -> void:
+	await process_frame
+	await process_frame
+
+
+func _read_csv(path: String) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return rows
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() > 1:
+			rows.append(line)
+	return rows
+
+
+func _finish() -> void:
+	if _failures.is_empty():
+		print("S3 CHECK PASS")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("S3 CHECK FAIL: ", f)
+		quit(1)
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)

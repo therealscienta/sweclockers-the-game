@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
+PYTHON="${PYTHON:-python3}"  # on Windows set PYTHON=python or PYTHON="py -3"
 target="${1:-all}"
 
 # Every data CSV (under data/ or assets/) needs a keep-importer stub, or Godot imports it as a translation.
@@ -14,6 +15,9 @@ done
 
 mkdir -p build/web build/windows
 touch build/.gdignore  # keeps the editor and the exporter out of build/
+
+# The game text is assembled from locale/sections/ (the checker fails on any bad row); Godot imports the result.
+$PYTHON tools/check_strings.py --assemble >/dev/null || { $PYTHON tools/check_strings.py >&2; exit 1; }
 
 # A fresh clone logs harmless errors on the first import (the theme needs the font that is still
 # importing), so import once quietly, then again to surface real problems.
