@@ -54,7 +54,7 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 ## Mascot trousers
 
-The Art Bible's dusk trousers and tie vanish on dusk floors. `mascot.py` builds all three options (`dusk`, `steel`, `rim`), and `STYLE` picks the one that ships. Change that one word and run `python3 tools/forge.py --run 1` to switch. `python3 tools/forge.py --legs` puts the options on the contact sheet.
+The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
 
 ## Files
 

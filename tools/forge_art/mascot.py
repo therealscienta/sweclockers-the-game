@@ -67,13 +67,14 @@ LEGS_PASS_A = ["....01101110....", ".....000000....."]
 LEGS_PASS_B = ["....01110110....", ".....000000....."]
 
 
-# Trousers and tie are dusk, which vanishes on dusk floors (Startsidan, Fyndtrådar).
-# Two fixes within the four-colour budget, picked at the run 2 style review:
+# The Art Bible's dusk tie and trousers vanish on dusk floors (Startsidan, Fyndtrådar). Two fixes within
+# the four-colour budget were compared at the run 2 style review:
+#   dusk:  the Art Bible as drawn
 #   steel: tie and trousers steel (2) instead of dusk
 #   rim:   the first pixel of every trouser run is paper (4), a lit edge on the left
-# STYLE is what ships.
+# Dennis picked steel. STYLE is what ships; the portrait keeps its dusk, which reads on the steel-or-lighter backdrops.
 LEG_STYLES = ("dusk", "steel", "rim")
-STYLE = "dusk"
+STYLE = "steel"
 
 
 def _dress(shirt, legs, style):

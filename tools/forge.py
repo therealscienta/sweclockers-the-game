@@ -373,7 +373,7 @@ def legs_block(scale=6):
     label_w, head = 150, 18
     blk = Image.new("RGBA", (label_w + len(cols[0][1]) * cell + 4, head + len(floors) * len(cols) * cell + 4), "#" + pix.PALETTE["0"])
     d = ImageDraw.Draw(blk)
-    text(d, (4, 2), "mascot trousers: dusk (Art Bible, ships now) / steel (tie and trousers) / rim (lit paper edge); idle_d, walk_d, idle_r, walk_r", font)
+    text(d, (4, 2), f"mascot trousers: dusk (Art Bible) / steel (tie and trousers) / rim (lit paper edge); ships: {mascot.STYLE}; idle_d, walk_d, idle_r, walk_r", font)
     y = head
     for fl, where in floors:
         for st, frames in cols:
