@@ -1,0 +1,31 @@
+key,sv,_context,_max_chars
+npc_stationara_stammisen_greet_1,"Ja, jag igen. Jag är överallt.\nDet kallas att vara stammis.","Stammisen, D1, first talk, box 1 of 3. The joke: he is the hint NPC in three places.",72
+npc_stationara_stammisen_greet_2,Stationära datorer: här bygger man\ndatorer. Och bråkar om dem.,"Stammisen, D1, first talk, box 2 of 3.",72
+npc_stationara_stammisen_greet_3,"Intal håller västra halvan, AMDÖ\nöstra. Gå inte i mitten.","Stammisen, D1, first talk, box 3 of 3. Matches the D2 zone split: Intal west, AMDÖ east.",72
+npc_stationara_stammisen_idle_1,Läs den klistrade innan du bygger.\nDet sparar timmar.,"Stammisen D1 idle bark, variant 1 of 3.",72
+npc_stationara_stammisen_idle_2,"Tråden är död, sa någon för ett år\nsedan. Den har 400 sidor nu.","Stammisen D1 idle bark, variant 2 of 3.",72
+npc_stationara_stammisen_idle_3,Ingen har någonsin vunnit en tråd\nom processorer. Bara tröttnat.,"Stammisen D1 idle bark, variant 3 of 3.",72
+npc_stationara_stammisen_hint_screen,Svart skärm på ny dator? Kolla\nvar skärmkabeln sitter.,Stammisen D1 hint toward the D2 help post: the monitor cable goes into the graphics card.,72
+npc_stationara_stammisen_hint_intal,"Intal-fansen blir snabbare ju längre\nde pratar. Avbryt dem, försvara dig.",Stammisen D1 hint: Intal fan Klockfrekvens stacks reset when you Defend.,72
+npc_stationara_stammisen_hint_amdo,AMDÖ-fansen läker när du äter eller\ndricker mitt i en diskussion.,Stammisen D1 hint: the AMDÖ fan heals whenever you use an item.,72
+npc_stationara_stammisen_hint_pedant,Pedanten stoppar det du gjorde sist.\nVariera dig.,Stammisen D1 hint: the Pedant blocks the action used last turn.,72
+npc_stationara_stammisen_hint_boss,Längst bort bor Beigetornet. Datorn\nsom aldrig fick pensionera sig.,Stammisen D1 hint: boss 1 waits at the boss link in D3.,72
+npc_stationara_stammisen_hint_gate,"Slå Beigetornet, så öppnas\nGrafikkort.",Stammisen D1 hint: boss 1 cleared opens the Grafikkort links.,72
+npc_stationara_stammisen_after_help,"Rätt kabel, rätt port. Så löser man\nmånga problem.","Stammisen D1, after the D2 help post is answered correctly.",72
+npc_stationara_news_d1_body_1,"Vi har kört båda i tio program och\nfyra spel. Intal vinner fyra tester,\nAMDÖ vinner fyra.","D1 news article, box 1 of 2. Best tone: Saklig (a head-to-head test).",108
+npc_stationara_news_d1_body_2,Resten blev oavgjort. Skillnaden är\ninom felmarginalen. Analysera!,"D1 news article, box 2 of 2.",72
+npc_stationara_news_d1_reply_saklig,Skillnaden är inom felmarginalen.\nVälj efter pris och behov.,"D1 news comment, tone Saklig. Best tone: x1.",72
+npc_stationara_news_d1_reply_snall,Bra jobbat med testet! Båda verkar\nfungera fint.,"D1 news comment, tone Snäll. Not the best tone: x0.5.",72
+npc_stationara_news_d1_reply_syrlig,"Tio program, noll slutsatser.\nImponerande.","D1 news comment, tone Syrlig. Wrong article for Syrlig: x0 and a Like penalty.",72
+npc_stationara_news_d1_react_saklig,Sakligt och tydligt. Flera medlemmar\ngillar din analys.,Community reaction to the Saklig comment on D1 (best).,72
+npc_stationara_news_d1_react_snall,"Trevligt sagt, men du tyckte inget.\nIngen kommenterar.",Community reaction to the Snäll comment on D1.,72
+npc_stationara_news_d1_react_syrlig,Både Intal- och AMDÖ-fansen svarar.\nBåda är arga på dig.,Community reaction to the Syrlig comment on D1 (penalty). Both camps attack.,72
+npc_stationara_help_d2_q_1,Jag har byggt min första dator. Allt\nlyser och fläktarna snurrar...,"D2 help post, the asker's question, box 1 of 2. Asker mood: methodical builder, prefers Saklig.",72
+npc_stationara_help_d2_q_2,...men skärmen är svart. Jag har\nsatt HDMI-kabeln i moderkortet.\nDet borde väl gå?,"D2 help post, the asker's question, box 2 of 2. The detail that gives the answer away to an attentive player.",108
+npc_stationara_help_d2_a_saklig,Flytta skärmkabeln från moderkortet\ntill grafikkortet. Där finns bilden.,"D2 help answer, tone Saklig. CORRECT (monitor into the graphics card). Matches the asker, so the tone bonus applies.",72
+npc_stationara_help_d2_a_snall,Ingen fara! Installera om Windows.\nDet löser det mesta.,"D2 help answer, tone Snäll. WRONG (wasted evening).",72
+npc_stationara_help_d2_a_syrlig,Det är AMDÖ:s fel. Eller Intals.\nVälj en sida och skyll på den.,"D2 help answer, tone Syrlig. WRONG (fanboy blame, the room's own sport).",72
+npc_stationara_help_d2_right,Bilden kom! Jag hade kopplat fel\nhela kvällen. Tack!,D2 asker reply to the correct answer.,72
+npc_stationara_help_d2_wrong_1,"Nej, fortfarande svart. Något annat\nförslag?",D2 asker reply to a wrong first answer; one more try at half reward.,72
+npc_stationara_help_d2_wrong_2,Fortfarande svart. Jag startar en ny\ntråd.,D2 asker reply to a wrong second answer; no reward.,72
+npc_stationara_help_d2_tone_bonus,Tack för ett tydligt svar. Så vill\njag ha det: kort och rakt.,D2 asker extra line when the answer's tone fits the asker (tone bonus).,72

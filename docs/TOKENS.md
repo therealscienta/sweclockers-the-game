@@ -14,4 +14,8 @@ Contest rule: report tokens processed locally and tokens billed in the cloud. Ma
 | 2026-10-17 | P-03 Level breakdown | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | GDD level breakdown draft for M2 |
 | 2026-10-17 | P-03 Marknad fix | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | GDD level breakdown rework for the Marknad and Dagens fynd split |
 | 2026-10-17 | P-04 Items and Marketplace | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Items, listings, sellers and pickups draft for M2 |
+| 2026-10-17 | P-05 Art Bible and asset list | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Art Bible and asset list draft for M2 |
+| 2026-10-17 | P-07 Chiptune Composer | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/chip.py`, 9 music tracks (11 files) and 21 SFX draft |
+| 2026-10-17 | P-08 Swedish text: thread_titles | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | thread_titles section, 63 rows, plus the checker script |
+| 2026-10-17 | P-08 Swedish text: sections 2 to 16 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | 15 more string sections and the itch.io Windows-warning how-to |
 | 2026-10-17 | P-09 S1 Project skeleton | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Godot project skeleton with web smoke test and technical design page for M0 |
