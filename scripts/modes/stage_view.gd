@@ -49,6 +49,7 @@ func setup(owner_stage: Stage) -> void:
 	stage = owner_stage
 	_tiles = StaticTiles.new()
 	_tiles.stage = stage
+	_tiles.show_behind_parent = true  # a child draws over its parent unless told to sit behind it
 	add_child(_tiles)
 	_tiles.queue_redraw()
 

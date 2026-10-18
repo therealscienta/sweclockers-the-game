@@ -49,6 +49,12 @@ func weak_rect() -> Rect2:
 	return hit_rect()
 
 
+## Where the mascot should land next to score a hit, or an empty rectangle while nothing can be hit (the bot of
+## tools/check_s7.gd steers by it).
+func stomp_rect() -> Rect2:
+	return weak_rect() if started and not finished and vulnerable() else Rect2()
+
+
 func tick(dt: float) -> void:
 	_anim += dt
 	_flash = maxf(_flash - dt, 0.0)

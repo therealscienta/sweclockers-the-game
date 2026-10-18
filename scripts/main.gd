@@ -57,9 +57,17 @@ func _install_test_hooks(overworld: Overworld) -> void:
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))
 	# One won encounter against a troll_bait through the real EncounterManager (the stub battle answers after a second).
 	var fight := JavaScriptBridge.create_callback(func(_args: Array) -> void: EncounterManager.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"}))
-	_hooks.append_array([add_likes, add_points, fight])
+	# A boss stage through the real EncounterManager: stage("B1") from the door, stage("B2", "arena") from the arena checkpoint.
+	var play_stage := JavaScriptBridge.create_callback(func(args: Array) -> void: EncounterManager.start({"kind": "boss", "stage_id": String(args[0]), "debug_start": String(args[1]) if args.size() > 1 else ""}))
+	var stage_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var node := get_tree().get_first_node_in_group(&"stage") as Stage
+		if node != null and node.data != null:
+			print("[S7] state phase=%d x=%d y=%d hp=%d lives=%d coins=%d hits=%d boss=%d/%d" % [node.phase, node.player.position.x, node.player.position.y, node.hp, node.lives, node.coin_count(), node.hits, node.boss.hits_taken if node.boss != null else -1, node.boss.hits_total if node.boss != null else -1]))
+	_hooks.append_array([add_likes, add_points, fight, play_stage, stage_state])
 	api.addLikes = add_likes
 	api.addPoints = add_points
 	api.fight = fight
+	api.stage = play_stage
+	api.stageState = stage_state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

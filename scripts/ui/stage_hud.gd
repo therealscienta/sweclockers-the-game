@@ -13,9 +13,11 @@ const BAR_X := 20
 const BAR_W := 48
 const PIP := 6
 const BARK_Y := 19
-const PROMPT_Y := 154
+const PROMPT_Y := 150
 const HEAT_W := 40
 const HEAT_X := 276
+## The gauge sits on the dark ground strip at the bottom right, clear of the line under the band and the prompt.
+const HEAT_Y := 164
 const CARD := Rect2(40, 22, 240, 136)
 
 var stage: Stage
@@ -33,6 +35,7 @@ var _bark_left := 0.0
 var _prompt: Label
 var _heat_label: Label
 var _heat_frame: ColorRect
+var _heat_inner: ColorRect
 var _heat_fill: ColorRect
 var _heat_on := false
 var _card: Panel
@@ -107,6 +110,7 @@ func refresh() -> void:
 			_pips[i].position.x = 128.0 + _boss_name.text.length() * 8 + 6 + i * (PIP + 2)
 	_heat_label.visible = _heat_on
 	_heat_frame.visible = _heat_on
+	_heat_inner.visible = _heat_on
 	_heat_fill.visible = _heat_on
 
 
@@ -195,15 +199,25 @@ func _build() -> void:
 		pip.visible = false
 		_root.add_child(pip)
 		_pips.append(pip)
-	_heat_label = _label("", Vector2(HEAT_X - 48, BAND_H + 2 - TEXT_RISE))
-	_heat_frame = _rect(Rect2(HEAT_X, BAND_H + 2, HEAT_W, 6), Palette.INK)
-	_heat_fill = _rect(Rect2(HEAT_X + 1, BAND_H + 3, 0, 4), Palette.ORANGE)
+	_heat_label = _label("", Vector2(HEAT_X - 52, HEAT_Y - 2 - TEXT_RISE))
+	_heat_label.size.x = 48
+	_heat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_heat_frame = _rect(Rect2(HEAT_X, HEAT_Y, HEAT_W, 6), Palette.STEEL)
+	_heat_inner = _rect(Rect2(HEAT_X + 1, HEAT_Y + 1, HEAT_W - 2, 4), Palette.INK)
+	_heat_fill = _rect(Rect2(HEAT_X + 1, HEAT_Y + 1, 0, 4), Palette.ORANGE)
 	_root.add_child(_heat_frame)
+	_root.add_child(_heat_inner)
 	_root.add_child(_heat_fill)
 	_root.add_child(_heat_label)
 	_bark = _label("", Vector2(0, BARK_Y - TEXT_RISE))
 	_bark.size.x = 320
 	_bark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var plate := StyleBoxFlat.new()  # a dark strip so the line reads over the backdrop's accent band
+	plate.bg_color = Palette.INK
+	plate.anti_aliasing = false
+	plate.content_margin_top = 1
+	plate.content_margin_bottom = 1
+	_bark.add_theme_stylebox_override(&"normal", plate)
 	_bark.visible = false
 	_root.add_child(_bark)
 	_prompt = _label("", Vector2(0, PROMPT_Y - TEXT_RISE))

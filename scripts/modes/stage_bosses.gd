@@ -299,6 +299,16 @@ class Psu extends StageBoss:
 				cap.position = Vector2(cap.platform.rect.get_center().x, cap.platform.rect.position.y)
 				_add_hazard(cap)
 
+	## The next capacitor to pop, where its platform is now, or the core once they are gone.
+	func stomp_rect() -> Rect2:
+		if not started or finished:
+			return Rect2()
+		for i in _caps_alive.size():
+			if _caps_alive[i]:
+				var p := _cap_platforms[i].rect
+				return Rect2(p.get_center().x - 6.0, p.position.y - 16.0, 12.0, 16.0)
+		return weak_rect()
+
 	func cap_popped(index: int) -> void:
 		_caps_alive[index] = false
 		_take_hit()

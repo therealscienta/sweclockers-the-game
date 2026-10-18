@@ -13,7 +13,7 @@ const DT := 1.0 / 60.0
 const HORIZON := 100
 const SETTLE := 45
 const FAIL := -1.0e9
-const PRES: Array[int] = [0, 3, 6, 10, 14, 20, 28]
+const PRES: Array[int] = [0, 2, 4, 6, 8, 10, 12, 15, 18, 21, 25, 30, 36, 44, 52, 60]
 const HOLDS: Array[int] = [26, 12, 6]
 const RUN_PLAN_TICKS := 6
 
@@ -32,6 +32,7 @@ var _frame := -1
 var _out := {"dir": 0, "pressed": false, "held": false}
 var _hazards: Array[Rect2] = []
 var _last_pos := Vector2.ZERO
+var _last_vy := 0.0
 var _saved: Array[Array] = []
 
 
@@ -60,6 +61,8 @@ func _decide() -> Dictionary:
 	var body := stage.player.body
 	if body.pos.distance_to(_last_pos) > 40.0:
 		_plan = {}  # a respawn or a bounce off the map: start over
+	elif not body.on_floor and body.vel.y < _last_vy - 100.0:
+		_plan = {}  # kicked upward in the air (a stomp bounce the plan did not count on)
 	if _plan.is_empty() or _finished(body):
 		_plan = _choose(body)
 		_n = 0
@@ -67,6 +70,7 @@ func _decide() -> Dictionary:
 	var out := _input_of(_plan, _n)
 	_n += 1
 	_last_pos = body.pos
+	_last_vy = body.vel.y
 	return out
 
 
@@ -133,6 +137,7 @@ func _evaluate(plan: Dictionary, body: StageBody, goal: float) -> float:
 	var world := stage.world
 	var t0 := stage.time
 	var fail_y := StageData.ROWS * StageData.TILE + 8.0
+	var jumped := false
 	for i in HORIZON:
 		if i > 0:
 			world.advance(t0 + i * DT)
@@ -143,6 +148,11 @@ func _evaluate(plan: Dictionary, body: StageBody, goal: float) -> float:
 		var target := _target()
 		if target.size != Vector2.ZERO and _stomps(_sim, target):
 			return 1000.0 - i
+		if plan.jump:
+			if not _sim.on_floor:
+				jumped = true
+			elif jumped:
+				break  # a jump plan ends where it lands: the next plan starts from there
 	var k := 0
 	while not _sim.on_floor and k < SETTLE:
 		world.advance(t0 + (HORIZON + k) * DT)
@@ -152,6 +162,10 @@ func _evaluate(plan: Dictionary, body: StageBody, goal: float) -> float:
 		k += 1
 	if not _sim.on_floor:
 		return FAIL
+	var aim := _target()
+	if aim.size != Vector2.ZERO:
+		# Height counts too: a weak point up on a platform is reached by climbing, not by standing under it.
+		return -Vector2(_sim.pos.x - aim.get_center().x, _sim.pos.y - aim.position.y).length()
 	return -absf(_sim.pos.x - goal)
 
 

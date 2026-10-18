@@ -251,7 +251,8 @@ func _check_events() -> void:
 	var body := player.rect()
 	for i in data.checkpoints.size():
 		var tile := data.checkpoints[i]
-		if not _reached.has(i) and Rect2(tile * TILE, Vector2(TILE, TILE)).intersects(body):
+		# A flag is a column of the whole stage height, so jumping over it counts.
+		if not _reached.has(i) and Rect2(tile.x * TILE, 0, TILE, StageData.ROWS * TILE).intersects(body):
 			_reach_checkpoint(i)
 	if _arena_armed and not arena_active and player.position.x >= (data.arena_col() + 1) * TILE + 8:
 		_enter_arena()
@@ -520,7 +521,7 @@ func _clear() -> void:
 	phase = Phase.ENDING
 	_ending_left = RESULT_INPUT_DELAY
 	_result = {
-		"outcome": "clear", "hp": maxi(hp, 1), "likes_delta": plan.likes, "points_delta": plan.points, "tier": plan.tier,
+		"outcome": "clear", "hp": _carried_hp(), "likes_delta": plan.likes, "points_delta": plan.points, "tier": plan.tier,
 	}
 	hud.show_clear(plan)
 	print("[S7] clear ", plan)
@@ -529,7 +530,7 @@ func _clear() -> void:
 func _fail() -> void:
 	phase = Phase.ENDING
 	_ending_left = RESULT_INPUT_DELAY
-	_result = {"outcome": "fail", "hp": maxi(int(ctx.get("hp", max_hp)), 1), "likes_delta": 0, "points_delta": 0, "tier": ""}
+	_result = {"outcome": "fail", "hp": _carried_hp(), "likes_delta": 0, "points_delta": 0, "tier": ""}
 	hud.show_fail()
 	print("[S7] fail")
 
@@ -540,6 +541,11 @@ func _finish(result: Dictionary) -> void:
 	phase = Phase.DONE
 	hud.hide_card()
 	finished.emit(result)
+
+
+## The stage has its own HP (the door heals fully), so the forum HP the mascot came with is what goes back.
+func _carried_hp() -> int:
+	return maxi(int(ctx.get("hp", max_hp)), 1)
 
 
 ## What a clear pays: {coins, tier, hits, time, likes, points, bonus, first}. A replay pays nothing.
