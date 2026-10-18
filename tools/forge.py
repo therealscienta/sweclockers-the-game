@@ -39,7 +39,7 @@ RUN_SIZE = 12
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
-HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "player", "npc", "enemy", "boss")
+HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
 UI_BUDGET = 5                    # colours per UI part, ink counted
 GROUPS = {"player": "characters", "npc": "characters", "enemy": "foes", "boss": "foes",
           "item": "items", "award": "items", "like": "items", "fx": "fx", "ui": "ui",
@@ -58,9 +58,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import awards, backdrops, font, foes, items, mascot, npcs, tiles, tilesets, ui
+    from forge_art import awards, backdrops, font, foes, fx, items, mascot, npcs, tiles, tilesets, ui
     found = {}
-    for mod in (mascot, npcs, foes, awards, items, ui, font, tiles, tilesets, backdrops):
+    for mod in (mascot, npcs, foes, awards, items, ui, fx, font, tiles, tilesets, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -109,6 +109,8 @@ def asset_errors(a, row):
             used_all |= chars
             if is_tile and len(chars) > TILE_BUDGET:
                 errs.append(f"{a.id}/{anim}[{i}]: {len(chars)} colours, tile budget is {TILE_BUDGET}")
+            if kind == "ui" and len(chars) > UI_BUDGET:      # every UI frame is its own part, so each one gets the budget
+                errs.append(f"{a.id}/{anim}[{i}]: {len(chars)} colours, UI budget is {UI_BUDGET}")
             if kind in ("player", "npc", "enemy", "boss") and w >= 32:
                 bare = sum(1 for y in range(h) for x in range(w)
                            if f[y][x] not in ".0" and any(
@@ -118,8 +120,6 @@ def asset_errors(a, row):
                     notes.append(f"{a.id}/{anim}[{i}]: {bare} silhouette pixels without ink outline")
     if kind == "backdrop" and len(used_all) > BACKDROP_BUDGET:
         errs.append(f"{a.id}: {len(used_all)} colours, backdrop budget is {BACKDROP_BUDGET}")
-    if kind == "ui" and len(used_all) > UI_BUDGET:
-        errs.append(f"{a.id}: {len(used_all)} colours, UI budget is {UI_BUDGET}")
     if kind == "font" and sum(want.values()) > (w // 8) * (h // 8):
         errs.append(f"{a.id}: {sum(want.values())} glyphs do not fit {w}x{h}")
     if not is_tile and kind not in ("backdrop", "ui", "font") and w in BUDGET and len(used_all) > BUDGET[w]:
@@ -501,6 +501,104 @@ def dialogue_mock(found, scale=3):
     return blk
 
 
+def hp_bar(img, found, x, y, frac, cells=6):
+    """HP[===] from the run 4 parts: the left bracket piece at x (its steel column is its last), `cells` 8 px
+    cells (a fill clipped to any width, then the empty tray), the right bracket piece. The frame is 2 + 8 * cells
+    wide, the 50 px of the code-drawn HUD bar for six cells."""
+    parts = found["hp_bar"].anims
+    cell = lambda k: render_frame(parts[k][0])
+    img.alpha_composite(cell("cap_l"), (x, y))
+    inner = cells * 8
+    fill = round(inner * frac) if frac > 0 else 0
+    kind = "fill_hi" if frac > 0.5 else "fill_mid" if frac > 0.25 else "fill_lo"
+    for px in range(inner):
+        src = cell(kind if px < fill else "empty")
+        img.alpha_composite(src.crop((px % 8, 0, px % 8 + 1, 8)), (x + 8 + px, y))
+    img.alpha_composite(cell("cap_r"), (x + 8 + inner, y))
+    return 2 + inner
+
+
+def hud_mock(found, scale=4):
+    """The overworld HUD band (Art Bible section 7) assembled from the run 4 pieces at 1x: three HP states, then
+    the same band at the bottom of a room (panel flipped, content one row lower). Dusk floor, the font; layout
+    from hud.gd (preview only)."""
+    font = load_font()
+    masks = glyph_masks(found)
+    paper, gold = "#" + pix.PALETTE["4"], "#" + pix.PALETTE["a"]
+    panel = found["hud_panel"].anims
+    def band(frac, hp, flip=False):
+        back = Image.new("RGBA", (160, 16), (0, 0, 0, 0))
+        for i, part in enumerate(["cap_l"] + ["mid"] * 18 + ["cap_r"]):
+            back.alpha_composite(render_frame(panel[part][0]), (i * 8, 0))
+        front = Image.new("RGBA", (160, 16), (0, 0, 0, 0))
+        draw_text(front, (2, 0), "HP", paper, masks)
+        hp_bar(front, found, 13, 0, frac)
+        draw_text(front, (13 + 8 + 48 + 8 + 4, 0), hp, paper, masks)
+        front.alpha_composite(render_frame(found["hud_like"].anims["icon"][0]), (2, 8))
+        draw_text(front, (12, 8), "128", gold, masks)
+        draw_text(front, (48, 8), "540 po\u00e4ng", paper, masks)
+        if flip:
+            back = back.transpose(Image.FLIP_TOP_BOTTOM)
+            moved = Image.new("RGBA", (160, 16), (0, 0, 0, 0))
+            moved.alpha_composite(front, (0, 1))
+            front = moved
+        back.alpha_composite(front)
+        return back
+    shown = [band(1.0, "30/30"), band(0.4, "12/30"), band(0.1, "3/30"), band(1.0, "30/30", flip=True)]
+    img = Image.new("RGBA", (160, len(shown) * 22 + 2), "#" + pix.PALETTE["1"])
+    for i, b in enumerate(shown):
+        img.alpha_composite(b, (0, 2 + i * 22))
+    img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "HUD band from hud_panel, hp_bar, hud_like: HP full, 40%, 10%, and a bottom band (panel flipped), 1x scaled 4x", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
+def battle_mock(found, scale=3):
+    """The battle screen assembled at 1x from the run 4 parts on the forum backdrop: enemy plate, portrait with
+    the intent marker, player plate with HP and FOCUS pips, message box, menu with the run 3 cursor, and the fx
+    strips. Footprints from Art Bible section 7; the five menu labels are the ones in locale/sections/battle.csv
+    (preview only)."""
+    font = load_font()
+    masks = glyph_masks(found)
+    paper = "#" + pix.PALETTE["4"]
+    img = render_frame(found["battle_forum"].anims["bg"][0]).convert("RGBA")
+    def put(frame, x, y):
+        img.alpha_composite(render_frame(frame), (x, y))
+    def box(kind, x, y, w, h):
+        put(nine_slice(found[kind].anims["nine"][0], w, h), x, y)
+    put(found["fan_intal"].anims["idle"][0], 224, 8)
+    put(found["intent_marker"].anims["idle"][0], 236, 0)
+    put(found["swec_battle"].anims["idle"][0], 32, 64)
+    box("battle_plate", 8, 8, 144, 32)
+    draw_text(img, (16, 12), "Intal-fanboy", paper, masks)
+    draw_text(img, (16, 22), "HP", paper, masks)
+    hp_bar(img, found, 27, 22, 0.8, cells=8)
+    box("battle_plate", 168, 64, 144, 40)
+    draw_text(img, (176, 70), "Swec-gubben", paper, masks)
+    draw_text(img, (176, 80), "HP", paper, masks)
+    hp_bar(img, found, 187, 80, 0.35)
+    draw_text(img, (176 + 18 + 50 + 6, 80), "11/30", paper, masks)
+    draw_text(img, (176, 90), "Fokus", paper, masks)
+    for i in range(5):
+        put(found["focus_pips"].anims["full" if i < 3 else "empty"][0], 220 + 9 * i, 90)
+    box("dialogue_box", 8, 112, 160, 64)
+    for i, ln in enumerate(("Intal-fanboy vill", "diskutera!", "", "Vad svarar du?")):
+        draw_text(img, (16, 121 + 10 * i), ln, paper, masks)
+    box("battle_menu", 168, 112, 144, 64)
+    for i, ln in enumerate(("Argumentera", "H\u00e5ll god ton", "K\u00e4llh\u00e4nvisning", "Prylar", "L\u00e4mna tr\u00e5den")):
+        draw_text(img, (186, 121 + 10 * i), ln, paper, masks)
+    put(found["cursor"].anims["idle"][0], 176, 121)
+    put(found["hit_spark"].anims["burst"][2], 232, 16)
+    put(found["like_plus"].anims["pop"][1], 56, 48)
+    img = img.resize((320 * scale, 180 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "battle screen: battle_plate and battle_menu nine-slices, hp_bar, focus_pips, intent_marker, hit_spark, like_plus on the forum backdrop (1x scaled 3x)", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def contact_sheet(selected, rows_by_id, found, path, legs=False):
     ids = {a.id for a in selected}
     blocks = []
@@ -519,6 +617,10 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(legs_block())
     if {"main", "dialogue_box", "nameplate", "dialogue_arrow", "cursor"} <= ids:
         blocks.append(dialogue_mock(found))
+    if {"hud_panel", "hp_bar", "hud_like"} <= ids:
+        blocks.append(hud_mock(found))
+    if {"hp_bar", "focus_pips", "battle_menu", "battle_plate", "intent_marker"} <= ids:
+        blocks.append(battle_mock(found))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
     for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):

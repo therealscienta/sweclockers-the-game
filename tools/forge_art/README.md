@@ -6,6 +6,7 @@ Sprite sources for P-06. Every sprite is a text grid, one character per pixel, b
 python3 tools/forge.py                 # render everything defined, write tools/forge_review/contact_sheet.png
 python3 tools/forge.py --run 2         # rows 13-24 of data/assets.csv (12 rows per run), writes contact_run2.png
 python3 tools/forge.py --run 3         # rows 25-36: awards, Likes coin, items, font, dialogue UI
+python3 tools/forge.py --run 4         # rows 37-48: interact prompt, HUD, HP bar, FOCUS pips, battle plates and menu, fx
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -15,7 +16,7 @@ python3 tools/forge.py --legs          # add the mascot trouser options to the c
 
 ## What `forge.py` checks
 
-Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, UI parts = 5, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, UI parts = 5 per frame, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
 
 ## Characters
 
@@ -68,6 +69,32 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 The contact sheet assembles the box, tab, arrow, choices and cursor with the font at 1x and 36 columns, so the parts can be judged together.
 
+Run 4 adds the HUD, the battle screen and the interact prompt:
+
+| File | Size | Holds |
+|---|---|---|
+| `spr_ui_interact_prompt_bob.png` | 32x16 | Two 16x16 frames: paper speech bubble with a gold A button and a tail that points down at the target; frame 2 sits one row lower. Float it above an NPC or object and swap the frames every 0.4 s. The A is a control glyph, not text, so it needs no translation |
+| `spr_ui_hud_panel_cap_l.png`, `_mid.png`, `_cap_r.png` | 8x16 | The 160x16 HUD band is `cap_l`, 18 `mid`, `cap_r`. Ink panel with a 1 px mist rim along the bottom (and up the right end of `cap_r`); the left cap only rounds the corner where it meets the screen. For a band at the bottom of the room, flip it vertically and move the content down 1 px, as `hud.gd` does |
+| `spr_ui_hud_like_icon.png` | 8x8 | The Likes thumbs-up at (2, 8) in the band. `hud.gd` already loads this path |
+| `spr_ui_hp_bar_cap_l.png`, `_cap_r.png`, `_empty.png`, `_fill_hi.png`, `_fill_mid.png`, `_fill_lo.png` | 8x8 | `HP[===]`: a bracket piece (one steel column, the last of `cap_l` and the first of `cap_r`), then 8 px cells, then the other bracket. Six cells give the 50x6 steel frame `hud.gd` draws in code. A fill cell clips to any width, because its pattern repeats every 2 px. The state is told by pattern as well as colour: `fill_hi` lime, solid, above 50%; `fill_mid` gold with a dashed top edge, above 25%; `fill_lo` red with vertical stripes below. `empty` is the dusk tray |
+| `spr_ui_focus_pips_empty.png`, `_full.png` | 8x8 | One FOCUS pip: a sky disc with a paper gleam, or the same ring hollow |
+| `spr_ui_battle_menu_nine.png` | 24x24 | Nine-slice (margin 8) like the dialogue box but with a sky inner line, so the box that takes input stands out |
+| `spr_ui_battle_plate_nine.png` | 24x24 | Nine-slice (margin 8) for the enemy and player plates: the dialogue frame with a 1 px shadow, so a plate sits close to the portrait |
+| `spr_ui_intent_marker_idle.png` | 16x8 | Two 8x8 frames: the red `!` over the enemy portrait, bobbing 1 px |
+
+The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new part. The contact sheet assembles the HUD band in three HP states and flipped for the bottom, and a whole battle screen on the forum backdrop (plates, portraits, intent marker, bars, pips, message box, menu with the five labels from `locale/sections/battle.csv`, a hit spark and a Likes popup).
+
+## Effects
+
+`assets/fx/spr_fx_<id>_<anim>.png`, one strip of 16x16 frames per effect, four colours at most.
+
+| File | Frames | Holds |
+|---|---|---|
+| `spr_fx_hit_spark_burst.png` | 4 | Hit spark: small cross, star, big paper star with gold tips, scattered sparks. Play once over the target |
+| `spr_fx_like_plus_pop.png` | 4 | The Likes thumbs-up (the HUD icon) rising 6 px, with a sparkle on the last frame. Digits are drawn with the font beside it |
+| `spr_fx_pickup_glint_glint.png` | 4 | Four-point paper and gold sparkle that grows and shrinks. It has no ink outline, so it floats over any floor. Loop it over a pickup |
+| `spr_fx_poof_poof.png` | 5 | Enemy poof: a mist puff that grows into a cloud, splits into puffs and scatters into specks. Mist with a paper lit edge and a steel shaded one, ink outline |
+
 ## Items and Likes
 
 `spr_item_<item_id>_icon.png`, 16x16, four colours, ids as in `data/items.csv` (`con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` so far). The Likes thumbs-up is `spr_like_likes_coin_icon.png` and the four-frame stage coin `spr_like_likes_coin_spin.png` (full, three-quarter, edge, three-quarter mirrored), both in `assets/items/` with the awards.
@@ -88,7 +115,8 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` plus their own props and decor |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
 | `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
-| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor` |
+| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |
+| `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
 | `backdrops.py` | `battle_forum`, `battle_stationara` |
 
