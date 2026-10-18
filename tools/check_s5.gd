@@ -1,0 +1,667 @@
+# res://tools/check_s5.gd
+extends SceneTree
+## Headless S5 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s5.gd
+## Part 1 checks the data and the text the battle reads (every wild row runs `battle`, every constant and string the code
+## names exists). Part 2 plays BattleRules with forced dice: the damage formula, speed order, each action, each enemy's
+## trick, the tiers, the turn limit, the drop. Part 3 plays 2,400 fights per policy for a sanity band. Part 4 runs the
+## scene through the EncounterManager on Main: a win, a defeat, a flee, a timeout, the keys and the flee hold.
+## Exits 1 and lists every failure; prints "S5 CHECK PASS" when all checks hold. Warnings are expected in the output.
+## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
+
+const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "bot_spam", "bot_scalper", "fan_intal", "fan_amdo", "fan_nvidja"]
+const ENEMY_KEYS: Array[String] = ["name", "intro", "low", "defeat", "win", "bark_1", "bark_2"]
+const SOURCES: Array[String] = ["res://scripts/modes/battle_rules.gd", "res://scripts/modes/battle.gd", "res://scripts/modes/battle_art.gd", "res://scripts/ui/hp_bar.gd"]
+const TIERS: Array[String] = ["toppklass", "utmarkt", "bra", "missar"]
+
+## Sums the process delta. Without --fixed-fps a headless run renders frames as fast as it can, so a frame is not 1/60 s.
+class Clock extends Node:
+	var seconds := 0.0
+
+	func _process(delta: float) -> void:
+		seconds += delta
+
+
+var _failures: PackedStringArray = []
+var _clock := Clock.new()
+var _game: Node
+var _em: Node
+var _profile: Node
+var _rules_script: GDScript
+var _main: Node
+var _resolved: Array = []
+
+
+func _initialize() -> void:
+	root.add_child(_clock)
+	await process_frame  # autoload _ready() has run after the first frame
+	TranslationServer.set_locale("sv")
+	_game = root.get_node("Game")
+	_em = root.get_node("EncounterManager")
+	_profile = root.get_node("Profile")
+	_rules_script = load("res://scripts/modes/battle_rules.gd")
+	_check_data()
+	_check_text()
+	_check_rules()
+	_check_balance()
+	await _check_scene()
+	if _failures.is_empty():
+		print("S5 CHECK PASS")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("S5 CHECK FAIL: ", f)
+		quit(1)
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+# ---- helpers ----
+
+## A battle against `enemy` with fixed dice: every roll hits, no crit, variance 1, flee fails, no drop.
+func _rules(enemy: String, level := 1, extra := {}) -> Object:
+	var ctx := {"hp": 30, "max_hp": 30, "atk": 8, "def": 2, "likes": 40, "rank": 0, "enemy_id": enemy, "level": level, "inventory": [], "equipment": {}, "flags": {}}
+	ctx.merge(extra, true)
+	var r: Object = _rules_script.new()
+	r.setup(ctx)
+	r.rng.seed = 1
+	r.forced = {"hit": true, "crit": false, "var": 1.0, "flee": false, "drop": false}
+	return r
+
+
+## The player's damage by the GDD formula.
+func _dmg(attack: float, power: float, defence: int) -> int:
+	return maxi(floori(attack * power * 15.0 / (15.0 + defence)), 1)
+
+
+func _fxs(events: Array) -> Array:
+	var out: Array = []
+	for e: Dictionary in events:
+		out.append(e.fx)
+	return out
+
+
+func _has_key(events: Array, key: String) -> bool:
+	for e: Dictionary in events:
+		if (e.keys as Array).has(key):
+			return true
+	return false
+
+
+func _round(r: Object, action: String, item_index := -1) -> Array:
+	r.begin_round()
+	return r.play_round(action, item_index)
+
+
+func _stack(item_id: String, grade := "bra_produkt", qty := 1) -> Dictionary:
+	return {"item_id": item_id, "grade": grade, "qty": qty}
+
+
+# ---- part 1: data ----
+
+func _check_data() -> void:
+	var wild := 0
+	var boss := 0
+	for row in CsvTable.rows("res://data/encounters.csv"):
+		if row.kind == "wild":
+			wild += 1
+			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
+		elif row.kind == "boss":
+			boss += 1
+			_expect(row.mode == "stub_stage", "boss row %s still runs the stage stub (%s)" % [row.id, row.mode])
+		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id), "%s names a known enemy (%s)" % [row.id, row.enemy_id])
+	_expect(wild == 47 and boss == 4, "the table has 47 wild and 4 boss rows (%d, %d)" % [wild, boss])
+	_expect(ResourceLoader.exists("res://scenes/modes/battle.tscn"), "scenes/modes/battle.tscn exists")
+	for enemy in ENEMIES:
+		for stat in ["HP", "ATK", "DEF", "SPD", "LIKES", "POINTS"]:
+			_expect(_game.constants.has("E_%s_%s" % [enemy.to_upper(), stat]), "constant E_%s_%s exists" % [enemy.to_upper(), stat])
+	_expect(_game.const_int("B_DROPS_ENABLED") == 0, "drops are off until the inventory takes them (B_DROPS_ENABLED)")
+
+
+func _check_text() -> void:
+	for enemy in ENEMIES:
+		for part in ENEMY_KEYS:
+			var key := "enemy_%s_%s" % [enemy.trim_prefix("troll_").trim_prefix("bot_").trim_prefix("fan_"), part]
+			_expect(Loc.has(key), "enemy string %s exists" % key)
+	for path in SOURCES:
+		var source := FileAccess.get_file_as_string(path)
+		var constants := RegEx.create_from_string("const_(?:int|float)\\(\"([A-Z0-9_]+)\"\\)")
+		for hit in constants.search_all(source):
+			_expect(_game.constants.has(hit.get_string(1)), "%s names the constant %s" % [path.get_file(), hit.get_string(1)])
+		var keys := RegEx.create_from_string("\"((?:battle|ui)_[a-z0-9_]+)\"")
+		for hit in keys.search_all(source):
+			var key := hit.get_string(1)
+			if key.ends_with("_"):
+				continue
+			_expect(Loc.has(key) or Loc.has(key + "_one") or not Loc.series(key).is_empty(), "%s names the string %s" % [path.get_file(), key])
+	for base in ["battle_log_attack", "battle_log_miss", "battle_log_enemy_hit", "battle_log_enemy_miss"]:
+		_expect(not Loc.series(base).is_empty(), "the variants of %s exist" % base)
+
+
+# ---- part 2: rules ----
+
+func _check_rules() -> void:
+	_check_basics()
+	_check_actions()
+	_check_tricks()
+	_check_end()
+
+
+func _check_basics() -> void:
+	# The damage formula and the speed order (Betestrollet SPD 4 acts after the player).
+	var r := _rules("troll_bait")
+	_expect(r.e_max_hp == 20 and r.e_def == 1 and r.hp == 30 and r.focus == _game.const_int("B_FOCUS_START"), "a level 1 Betestrollet starts at 20 HP, 1 DEF and the player at 30 HP, 3 FOCUS")
+	var events: Array = _round(r, "attack")
+	_expect(_fxs(events).slice(0, 2) == ["player_hit", "enemy_hit"], "the slower enemy acts after the player (%s)" % str(_fxs(events)))
+	_expect(events[0].dmg == _dmg(8, 1.0, 1) and r.e_hp == 20 - _dmg(8, 1.0, 1), "an Attack deals floor(ATK k/(k+DEF)) = 7 (%s)" % str(events[0].dmg))
+	_expect(r.hp == 30 - _dmg(5, 1.0, 2), "Betestrollet hits for 4 (hp %d)" % r.hp)
+	_expect(r.focus == 4 and r.round_no == 2, "a round gives +1 FOCUS and opens the next one")
+	for e: Dictionary in events:
+		_expect(not String(e.text).is_empty() and e.has("view") and e.has("key"), "every event has text, a view and a key (%s)" % e.key)
+	# A faster enemy (Spambotten SPD 7) acts first, and a tie goes to the player.
+	var s := _rules("bot_spam")
+	events = _round(s, "attack")
+	_expect(String(_fxs(events)[0]).begins_with("enemy") or _fxs(events)[0] == "player_out", "a faster enemy acts before the player (%s)" % str(_fxs(events)))
+	var tie := _rules("troll_bait")
+	tie.e_spd = _game.const_int("SPD_PLAYER")
+	_expect(_fxs(_round(tie, "attack"))[0] == "player_hit", "a speed tie goes to the player")
+	# Level scaling: HP and ATK x(1 + 0.2 (L-1)), DEF + 1 per 3 levels.
+	var high := _rules("troll_bait", 7)
+	_expect(high.e_max_hp == 44 and is_equal_approx(high.e_atk, 11.0) and high.e_def == 3, "level 7 scales HP to 44, ATK to 11 and DEF to 3 (%d, %s, %d)" % [high.e_max_hp, str(high.e_atk), high.e_def])
+	# Tiers by the HP share left and the rounds taken.
+	var t := _rules("troll_bait")
+	_expect(t.tier_for(30, 5) == "toppklass" and t.tier_for(24, 5) == "toppklass" and t.tier_for(24, 6) == "utmarkt", "Toppklass at 80% in 5 rounds, else Utmärkt")
+	_expect(t.tier_for(18, 8) == "utmarkt" and t.tier_for(18, 9) == "bra" and t.tier_for(9, 10) == "bra" and t.tier_for(9, 11) == "missar", "Utmärkt at 60% in 8 rounds, Bra at 30% in 10, else Missar")
+	_expect(t.tier_for(8, 3) == "missar", "under 30% HP is Missar målet however fast")
+	# A crit multiplies by B_CRIT_MULT, variance and Lagg scale the damage.
+	var c := _rules("troll_bait")
+	c.forced["crit"] = true
+	_expect(_round(c, "attack")[0].dmg == _dmg(8, 1.5, 1), "a crit deals x1.5")
+	var l := _rules("troll_bait")
+	l.lagg = 2
+	_expect(_round(l, "attack")[0].dmg == _dmg(8, 0.75, 1), "Lagg takes 25% off the player's damage")
+	var m := _rules("troll_bait")
+	m.forced["hit"] = false
+	var miss := _round(m, "attack")
+	_expect(miss[0].fx == "player_miss" and m.e_hp == m.e_max_hp, "a missed Attack deals nothing")
+	# Invincible (the Konami flag): the enemy never lands a hit.
+	var god := _rules("troll_bait", 1, {"flags": {_profile.FLAG_INVINCIBLE: true}})
+	for i in 3:
+		_round(god, "defend")
+	_expect(god.hp == 30, "the cheat flag makes the player unhittable")
+
+
+func _check_actions() -> void:
+	# Defend: heals 10% of max HP (at least 2), +2 FOCUS, halves what lands.
+	var d := _rules("troll_bait", 1, {"hp": 20})
+	var events := _round(d, "defend")
+	_expect(events[0].fx == "defend" and events[0].heal == 3 and d.hp == 23 - _dmg(5, 0.5, 2), "Defend heals 3 and the hit lands at half (hp %d)" % d.hp)
+	_expect(d.focus == 5, "Defend gives +2 FOCUS and no further +1 (%d)" % d.focus)
+	var small := _rules("troll_bait", 1, {"hp": 5, "max_hp": 10})
+	_expect(_round(small, "defend")[0].heal == 2, "Defend heals at least 2")
+	var full := _rules("troll_bait")
+	_expect(_round(full, "defend")[0].heal == 0, "Defend at full HP heals nothing")
+	# Special: costs 3 FOCUS, x2, refused without the FOCUS and the refusal costs nothing.
+	var s := _rules("troll_bait")
+	s.focus = 2
+	events = _round(s, "special")
+	_expect(events.size() == 1 and events[0].fx == "refused" and s.round_no == 1 and s.e_actions == 0 and s.hp == 30, "Special without FOCUS is refused and takes no turn")
+	_expect(s.check("special") == "focus", "check() names the refusal")
+	s.focus = 3
+	events = _round(s, "special")
+	_expect(events[0].fx == "player_special" and events[0].dmg == _dmg(8, 2.0, 1) and s.focus == 1, "Special deals x2 for 3 FOCUS (%s, focus %d)" % [str(events[0].dmg), s.focus])
+	# Items: heal by the stack's grade, take the turn, are used up.
+	var i := _rules("troll_bait", 1, {"hp": 5, "inventory": [_stack("con_kaffe", "toppklass", 1)]})
+	events = _round(i, "item", 0)
+	var healed := mini(roundi(_game.const_float("HEAL_SMALL") * _game.const_float("GRADE_POWER_TOPPKLASS")), 25)
+	_expect(events[0].heal == healed and i.hp == 5 + healed - _dmg(5, 1.0, 2), "a Toppklass coffee heals 15 x 1.5 = %d and the enemy still acts (hp %d)" % [healed, i.hp])
+	_expect(int(i.inventory[0].qty) == 0 and i.usable_items().is_empty(), "the item is used up")
+	_expect(i.result().items_lost == [_stack("con_kaffe", "toppklass", 1)], "the result reports the item as lost")
+	var none := _rules("troll_bait")
+	_expect(_round(none, "item")[0].fx == "refused" and none.round_no == 1, "Item with an empty bag is refused")
+	var pad := _rules("troll_bait", 1, {"inventory": [_stack("con_ignorelista"), _stack("key_kabel")]})
+	_expect(pad.usable_items().is_empty(), "the Ignoreringslista and key items are not offered in a battle")
+	var cure := _rules("troll_bait", 1, {"inventory": [_stack("con_omstart")]})
+	cure.tilt = 2
+	cure.lagg = 2
+	_round(cure, "item", 0)
+	_expect(cure.tilt == 0 and cure.lagg == 0, "the Omstartsknapp cures Tilt and Lagg")
+	var energy := _rules("troll_bait", 1, {"inventory": [_stack("con_energi")]})
+	energy.focus = 0
+	_round(energy, "item", 0)
+	_expect(energy.focus == 3 + 1, "the Energidryck gives 3 FOCUS (and the round's +1)")
+	# Flee: a failed attempt costs the turn, a successful one ends the battle with no reward.
+	var f := _rules("troll_bait")
+	events = _round(f, "flee")
+	_expect(events[0].fx == "flee_fail" and f.outcome == "" and f.hp < 30, "a failed flee costs the turn")
+	f.forced["flee"] = true
+	events = _round(f, "flee")
+	var out: Dictionary = f.result()
+	_expect(f.outcome == "flee" and out.outcome == "flee" and out.tier == "" and out.items_gained.is_empty(), "a flee ends the battle with no tier")
+	_expect(f.play_round("attack").is_empty(), "a finished battle takes no more rounds")
+	# Winning: Likes and Points are the manager's, the mode reports only its own deltas.
+	var w := _rules("troll_bait")
+	w.e_hp = 1
+	events = _round(w, "attack")
+	out = w.result()
+	_expect(out.outcome == "win" and TIERS.has(out.tier) and out.likes_delta == 0 and out.points_delta == 0, "a win reports its tier and no Likes or Points of its own")
+	_expect(_fxs(events).has("enemy_out") and not _fxs(events).has("enemy_hit"), "a beaten enemy does not hit back")
+	# Defeat: the manager takes the Likes; the mode reports the HP and nothing else.
+	var lost := _rules("troll_bait", 1, {"hp": 1})
+	_round(lost, "attack")
+	out = lost.result()
+	_expect(out.outcome == "lose" and out.hp == 0 and out.tier == "", "a defeat reports 0 HP and no tier")
+
+
+func _check_tricks() -> void:
+	var before := 0
+	# Betestrollet: every 3rd action is "!". A plain Attack is countered at x1.5, a Defend staggers it, another action is free.
+	var b := _rules("troll_bait")
+	b.e_hp = 99
+	_round(b, "attack")
+	_round(b, "attack")
+	_expect(b.intent().special and b.intent().key == "battle_trick_bait_intent", "Betestrollet shows the \"!\" before its 3rd action")
+	var hp_before: int = b.hp
+	var events := _round(b, "attack")
+	_expect(b.hp == hp_before - _dmg(5, 1.5, 2), "a plain Attack on the bait is countered at x1.5 (hp %d from %d)" % [b.hp, hp_before])
+	var bd := _rules("troll_bait")
+	bd.e_hp = 99
+	_round(bd, "attack")
+	_round(bd, "attack")
+	events = _round(bd, "defend")
+	_expect(bd.staggered and _has_key(events, "battle_trick_bait_stagger"), "a Defend on the bait staggers the troll")
+	events = _round(bd, "attack")
+	_expect(events[0].dmg == _dmg(8, 1.5, 1) and not bd.staggered, "the Attack after a stagger deals x1.5")
+	var bs := _rules("troll_bait")
+	bs.e_hp = 99
+	_round(bs, "attack")
+	_round(bs, "attack")
+	hp_before = bs.hp
+	bs.focus = 3
+	_round(bs, "special")
+	_expect(bs.hp == hp_before, "a Special on the bait leaves the bait hanging")
+
+	# Pedanten blocks the action used last round; a blocked action is refused and takes no turn.
+	var p := _rules("troll_pedant")
+	_round(p, "attack")
+	var intent: Dictionary = p.begin_round()
+	_expect(p.blocked == "attack" and intent.key == "battle_trick_pedant_block", "Pedanten blocks the Attack used last round")
+	events = p.play_round("attack")
+	_expect(events.size() == 1 and events[0].fx == "refused" and p.round_no == 2, "the blocked action is refused and takes no turn")
+	_round(p, "defend")
+	_expect(p.begin_round().key == "battle_trick_pedant_block" and p.blocked == "defend", "the block follows the last action")
+
+	# Gnällspiken: Gnäll every 3rd action is Tilt (no damage); an undefended hit steals a Like; a Defend keeps it.
+	var w := _rules("troll_whiner")
+	w.e_hp = 99
+	_round(w, "attack")
+	_expect(w.stolen_likes == 1, "an undefended hit takes 1 Like")
+	var wd := _rules("troll_whiner")
+	_round(wd, "defend")
+	_expect(wd.stolen_likes == 0, "a Defend keeps the Like")
+	_round(w, "attack")
+	events = _round(w, "attack")
+	_expect(w.tilt == _game.const_int("TILT_ROUNDS"), "Gnäll puts the player on Tilt (%d)" % w.tilt)
+	var tilt_acc: float = _game.const_float("B_ACC_ATTACK") - _game.const_float("TILT_ACC_PENALTY")
+	_expect(is_equal_approx(tilt_acc, 0.65), "Tilt cuts the hit chance by 30 points")
+	var wn := _rules("troll_whiner", 1, {"likes": 5})
+	wn.e_hp = 99
+	_round(wn, "attack")
+	_expect(wn.stolen_likes == 1, "the Gnällspik took a Like")
+	wn.e_hp = 1
+	events = _round(wn, "attack")
+	_expect(wn.outcome == "win" and wn.result().likes_delta == 0 and wn.stolen_likes == 0 and _has_key(events, "battle_trick_scalper_recover_likes"), "the Likes a Gnällspik took are back after a win")
+	var wl := _rules("troll_whiner", 1, {"hp": 1, "likes": 5})
+	_round(wl, "attack")
+	_expect(wl.outcome == "lose" and wl.result().likes_delta == -wl.stolen_likes and wl.stolen_likes <= 1, "after a defeat the stolen Likes stay gone")
+	var wf := _rules("troll_whiner", 1, {"likes": 5})
+	_round(wf, "attack")
+	wf.forced["flee"] = true
+	_round(wf, "flee")
+	_expect(wf.result().likes_delta == 0, "after a flee the Likes come back")
+
+	# Spambotten: a copy a round, three at most, the third gives Lagg; the Special wipes them.
+	var sp := _rules("bot_spam")
+	_round(sp, "defend")
+	_expect(sp.copies == 1, "Spambotten adds a copy")
+	_round(sp, "defend")
+	_round(sp, "defend")
+	_expect(sp.copies == 3 and sp.lagg == _game.const_int("LAGG_ROUNDS") - 1, "three copies and Lagg, one action of it already used (%d, %d)" % [sp.copies, sp.lagg])
+	_round(sp, "defend")
+	_expect(sp.copies == 3, "never more than three copies")
+	sp.focus = 3
+	sp.e_hp = 99
+	sp.e_max_hp = 99
+	events = _round(sp, "special")
+	_expect(_fxs(events).has("player_special") and _has_key(events, "battle_log_special_clear") and sp.copies == 0, "the Special wipes the copies (%d)" % sp.copies)
+	var sf := _rules("bot_spam", 1, {"inventory": [_stack("con_spamfilter")]})
+	sf.copies = 2
+	_round(sf, "item", 0)
+	_expect(sf.copies == 0, "the Spamfilter wipes the copies too (%d)" % sf.copies)
+	var hits := _rules("bot_spam")
+	hits.copies = 2
+	events = _round(hits, "defend")
+	_expect(events[0].fx == "enemy_hit" and events[0].dmg == _dmg(4, 0.5, 2) + 2 * _dmg(3, 0.5, 2), "Spambotten hits with itself and each copy in one line (%s)" % str(events[0].dmg))
+
+	# Skalpbotten: lines up in round 1, snatches an item (or Likes) in round 2 and leaves; a win gives it back.
+	var sc := _rules("bot_scalper", 1, {"inventory": [_stack("con_pizza")]})
+	_expect(sc.intent().key == "battle_trick_scalper_aim" and not sc.intent().special, "round 1: Skalpbotten lines up")
+	sc.e_hp = 99
+	_round(sc, "defend")
+	_expect(sc.intent().special, "round 2 shows the \"!\"")
+	events = _round(sc, "defend")
+	_expect(not sc.stolen_item.is_empty() and sc.outcome == "timeout" and sc.escaped, "round 2: it takes the pizza and leaves")
+	var gone: Dictionary = sc.result()
+	_expect(gone.outcome == "timeout" and gone.items_lost == [_stack("con_pizza")] and gone.tier == "", "the result reports the stolen pizza as lost")
+	var sl := _rules("bot_scalper", 1, {"likes": 100})
+	sl.e_hp = 99
+	_round(sl, "defend")
+	_round(sl, "defend")
+	_expect(sl.stolen_likes == 8 and sl.result().likes_delta == -8, "with no consumable it takes 8%% of the Likes (%d)" % sl.stolen_likes)
+	var sw := _rules("bot_scalper", 1, {"inventory": [_stack("con_pizza")]})
+	sw.e_hp = 99
+	_round(sw, "defend")
+	sw.e_hp = 1
+	events = _round(sw, "attack")
+	_expect(sw.outcome == "win" and sw.result().items_lost.is_empty(), "beating it before it leaves keeps the item")
+
+	# Intal: Klockfrekvens +15% damage a round up to 5 stacks; Defend resets.
+	var it := _rules("fan_intal")
+	for k in 3:
+		_round(it, "attack")
+	_expect(it.stacks == 3, "Intal-fanboy stacks Klockfrekvens (%d)" % it.stacks)
+	_round(it, "defend")
+	_expect(it.stacks == 1, "a Defend resets the stacks (the enemy then adds one)")
+	var big := _rules("fan_intal")
+	big.stacks = 4
+	before = big.hp
+	_round(big, "special")
+	_expect(big.hp == before - _dmg(5, 1.0 + 0.15 * 4, 2) and big.stacks == 5, "four stacks hit at x1.6 (hp %d from %d)" % [big.hp, before])
+
+	# AMDÖ: an Item heals the fanboy by 20% of its HP.
+	var am := _rules("fan_amdo", 1, {"hp": 10, "inventory": [_stack("con_kaffe")]})
+	am.e_hp = 10
+	events = _round(am, "item", 0)
+	_expect(am.e_hp == 10 + 6 and _has_key(events, "battle_trick_amdo_heal"), "using an item heals the AMDÖ-fanboy by 20%% of 30 HP (%d)" % am.e_hp)
+
+	# Nvidja: the 3rd action raises Exklusiv funktion; a Special inside the window comes back at the player.
+	var nv := _rules("fan_nvidja")
+	_round(nv, "attack")
+	_round(nv, "attack")
+	_expect(nv.intent().special, "Nvidja-fanboy shows the \"!\" before its 3rd action")
+	nv.focus = 6
+	events = _round(nv, "attack")
+	_expect(nv.reflect == 2, "its 3rd action raises the reflect")
+	before = nv.hp
+	var hurt: int = nv.e_hp
+	events = _round(nv, "special")
+	_expect(events[0].fx == "player_hit_back" and nv.hp < before and nv.e_hp == hurt, "a Special in the window is reflected and the enemy stays as it was")
+	_expect(nv.reflect == 1, "the reflect counts the player's actions")
+
+	# The faction triangle: the Chip slot's camp against the fanboy's camp, both ways.
+	var adv := _rules("fan_amdo", 1, {"equipment": {"chip": "chip_intal"}})
+	_expect(adv._faction() == 1.25 and _has_key(adv.intro_events(), "battle_faction_adv"), "Intal against AMDÖ is an advantage and the intro says so")
+	_expect(_round(adv, "attack")[0].dmg == _dmg(8, 1.25, 3), "the advantage deals x1.25")
+	var dis := _rules("fan_intal", 1, {"equipment": {"chip": "chip_amdo"}})
+	_expect(dis._faction() == 0.8 and _has_key(dis.intro_events(), "battle_faction_dis"), "AMDÖ against Intal is a disadvantage")
+	var even := _rules("fan_intal", 1, {"equipment": {"chip": "chip_intal"}})
+	_expect(even._faction() == 1.0 and not _has_key(even.intro_events(), "battle_faction_adv"), "the same camp is neutral")
+	var no_chip := _rules("fan_intal")
+	_expect(no_chip._faction() == 1.0, "no chip, no camp")
+
+
+func _check_end() -> void:
+	# The turn limit: after B_TURN_LIMIT rounds the enemy logs off, no tier, no penalty.
+	var t := _rules("bot_spam", 1, {"flags": {_profile.FLAG_INVINCIBLE: true}})
+	t.e_hp = 999
+	t.e_max_hp = 999
+	var rounds := 0
+	while t.outcome.is_empty() and rounds < 40:
+		_round(t, "defend")
+		rounds += 1
+	var out: Dictionary = t.result()
+	_expect(out.outcome == "timeout" and rounds == _game.const_int("B_TURN_LIMIT") and out.tier == "", "the battle times out after %d rounds (%d)" % [_game.const_int("B_TURN_LIMIT"), rounds])
+	# The drop: off by constant, on by the dice, never into a full bag.
+	var d := _rules("troll_bait")
+	d.e_hp = 1
+	_round(d, "attack")
+	_expect(d.result().items_gained.is_empty() and d.result().drop.is_empty(), "no drop while B_DROPS_ENABLED is 0")
+	var lucky := _rules("troll_bait")
+	lucky.forced["drop"] = true
+	lucky.e_hp = 1
+	_round(lucky, "attack")
+	var got: Dictionary = lucky.result()
+	_expect(got.items_gained.size() == 1 and got.items_gained[0].qty == 1 and got.drop.has("item_id"), "a forced drop is reported as one item gained")
+	var packed: Array = []
+	for n in _game.const_int("INV_SLOTS"):
+		packed.append(_stack("key_%d" % n, "bra_produkt", 1))
+	var full := _rules("troll_bait", 1, {"inventory": packed})
+	full.forced["drop"] = true
+	full.e_hp = 1
+	_round(full, "attack")
+	_expect(full.drop_full and full.result().items_gained.is_empty(), "a full bag takes no drop, and the result says so")
+
+
+# ---- part 3: balance sanity ----
+
+## Attack, Defend under 45% HP or on the bait's "!", Special with the FOCUS to spare.
+func _policy(r: Object, careful: bool) -> Array:
+	if not careful:
+		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+	var share := float(r.hp) / float(r.max_hp)
+	if r.enemy_id == "troll_bait" and r.intent().special and r.check("defend") == "":
+		return ["defend", -1]
+	if share < 0.45 and r.check("defend") == "":
+		return ["defend", -1]
+	if r.enemy_id != "fan_nvidja" and r.focus >= 3 and r.check("special") == "":
+		return ["special", -1]
+	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+
+
+func _check_balance() -> void:
+	# GDD-systems section 9: the player's HP / ATK / DEF on entry to an area and the enemy levels met there.
+	var areas := {"S": [30, 8, 2, [1, 2]], "D": [40, 12, 3, [3, 4]], "K": [60, 17, 5, [7, 8]]}
+	var fights := 150
+	for key: String in areas:
+		var area: Array = areas[key]
+		for careful in [false, true]:
+			var wins := 0
+			var total := 0
+			var lost := 0.0
+			var longest := 0
+			for enemy in ENEMIES:
+				if enemy == "bot_scalper":  # it leaves in round 2 by design, so it is not a win-rate enemy
+					continue
+				for level: int in area[3]:
+					for n in fights:
+						var r := _rules(enemy, level, {"hp": area[0], "max_hp": area[0], "atk": area[1], "def": area[2]})
+						r.forced = {}
+						r.rng.seed = n * 7919 + level
+						var spent := 0
+						while r.outcome.is_empty() and spent < 60:
+							r.begin_round()
+							var pick := _policy(r, careful)
+							r.play_round(pick[0], pick[1])
+							spent += 1
+						total += 1
+						wins += 1 if r.outcome == "win" else 0
+						lost += float(area[0] - r.hp) / float(area[0])
+						longest = maxi(longest, r.round_no)
+						_expect(["win", "lose", "timeout"].has(r.outcome), "a played fight ends win, lose or timeout (%s, %s level %d)" % [r.outcome, enemy, level])
+			var rate := float(wins) / float(total)
+			var share := lost / float(total)
+			var label := "%s %s" % [key, "careful" if careful else "attack-only"]
+			print("[S5] balance ", label, ": wins ", snappedf(rate * 100.0, 0.1), "%, HP lost ", snappedf(share * 100.0, 0.1), "%, longest ", longest, " rounds")
+			_expect(longest <= _game.const_int("B_TURN_LIMIT"), "%s: no fight runs past the turn limit (%d)" % [label, longest])
+			_expect(rate >= (0.9 if not careful else 0.6), "%s wins the fights it should (%.2f)" % [label, rate])
+			_expect(share >= 0.05 and share <= 0.7, "%s loses a sane share of HP per fight (%.2f)" % [label, share])
+
+
+# ---- part 4: the scene ----
+
+## One tap: the action is down for a frame, then released.
+func _tap(action: StringName) -> void:
+	var down := InputEventAction.new()
+	down.action = action
+	down.pressed = true
+	Input.parse_input_event(down)
+	await process_frame
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await process_frame
+
+
+func _until(done: Callable, timeout: float) -> bool:
+	var end := _clock.seconds + timeout
+	while _clock.seconds < end:
+		if done.call():
+			return true
+		await process_frame
+	return bool(done.call())
+
+
+## Starts a debug encounter on the battle mode and returns the Battle node (null when it never came up).
+func _start(plan: Dictionary) -> Node:
+	var full := {"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 1, "fast": true}
+	full.merge(plan, true)
+	_em.start(full)
+	var host := _main.get_node("ModeHost")
+	if not await _until(func() -> bool: return host.get_child_count() == 2, 4.0):
+		return null
+	return host.get_child(1)
+
+
+var _before := 0
+
+
+func _run(plan: Dictionary, pick: Callable) -> Array:
+	_before = _resolved.size()
+	var battle := await _start(plan)
+	_expect(battle != null and battle.name == "Battle", "the mode scene is battle.tscn (%s)" % str(battle.name if battle != null else null))
+	if battle == null:
+		return []
+	_expect(battle is Control and battle.has_method("begin") and battle.has_signal("finished"), "the scene root has begin() and finished")
+	var ctx: Dictionary = battle._ctx
+	for key in ["hp", "max_hp", "likes", "points", "rank", "inventory", "equipment", "flags", "kind", "zone_id", "room", "area", "mode", "enemy_id", "level", "repeat_mult"]:
+		_expect(ctx.has(key), "the battle context has %s" % key)
+	var done := func() -> bool: return _resolved.size() > _before
+	var rounds := 0
+	while not done.call() and rounds < 4000 and is_instance_valid(battle):
+		if battle.state == 1:
+			battle.choose(String(pick.call(battle)))
+		rounds += 1
+		await process_frame
+	_expect(await _until(done, 5.0), "the encounter resolves")
+	await _until(func() -> bool: return not _em.running, 4.0)
+	return _resolved[_before] if _resolved.size() > _before else []
+
+
+func _check_scene() -> void:
+	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await process_frame
+	_em.resolved.connect(func(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void: _resolved.append([plan, result, rewards]))
+	var ow := _main.get_node("ModeHost").get_child(0)
+	var likes_before: int = _profile.likes
+	var points_before: int = _profile.points
+
+	# A win: attack until it is over. The manager pays the table reward, the Session applies it, the mode never touches Profile.
+	var won := await _run({"enemy_id": "troll_bait", "seed": 7}, func(_b: Node) -> String: return "attack")
+	if not won.is_empty():
+		_expect(won[1].outcome == "win" and TIERS.has(won[1].tier), "a Betestrollet is won with a tier (%s)" % str(won[1]))
+		_expect(won[1].likes_delta == 0 and won[1].points_delta == 0, "the mode reports no Likes or Points of its own")
+		_expect(won[2].likes > 0 and won[2].points > 0, "the manager pays the table reward (%s)" % str(won[2]))
+		_expect(_profile.likes == likes_before + won[2].likes and _profile.points == points_before + won[2].points, "Profile took exactly the rewards (%d, %d)" % [_profile.likes, _profile.points])
+		_expect(_profile.hp == won[1].hp, "Profile holds the HP the battle ended with (%d, %d)" % [_profile.hp, won[1].hp])
+		_expect(_main.get_node("ModeHost").get_child_count() == 1 and ow.visible and not ow.locked, "the mode is gone and the overworld is back")
+		_expect(not root.get_node("Dialogue").active, "the battle left no dialogue box open")
+
+	# A defeat: HP 1 against a level 9 Intal-fanboy; the manager takes a quarter of the Likes.
+	_profile.add_likes(80)
+	likes_before = _profile.likes
+	var lost := await _run({"enemy_id": "fan_intal", "level": 9, "seed": 3, "hp": 1}, func(_b: Node) -> String: return "attack")
+	if not lost.is_empty():
+		_expect(lost[1].outcome == "lose" and lost[1].hp == 0 and lost[1].tier == "", "the battle is lost at 0 HP (%s)" % str(lost[1]))
+		_expect(lost[2].respawn and lost[2].likes == -mini(floori(likes_before * 0.25), 60), "the manager charges the defeat cost (%d of %d)" % [lost[2].likes, likes_before])
+
+	# A flee: the hold is a roll, so keep trying until it works. No reward, no penalty.
+	var points_now: int = _profile.points
+	var fled := await _run({"enemy_id": "troll_pedant", "seed": 5}, func(b: Node) -> String:
+		b.rules.forced["flee"] = true
+		return "flee")
+	if not fled.is_empty():
+		_expect(fled[1].outcome == "flee" and fled[2].likes == 0 and fled[2].points == 0 and _profile.points == points_now, "a flee pays nothing (%s)" % str(fled[1]))
+
+	# A timeout: the cheat flag makes the player unhittable, Defend never ends the fight.
+	var flags := {_profile.FLAG_INVINCIBLE: true}
+	var timed := await _run({"enemy_id": "bot_spam", "seed": 2, "flags": flags}, func(_b: Node) -> String: return "defend")
+	if not timed.is_empty():
+		_expect(timed[1].outcome == "timeout" and timed[2].likes == 0 and timed[1].rounds == _game.const_int("B_TURN_LIMIT"), "twelve rounds of Defend end in a timeout (%s)" % str(timed[1]))
+
+	# Items travel through the context and come back as items_lost.
+	var bag := [_stack("con_kaffe", "bra_produkt", 2)]
+	var used := await _run({"enemy_id": "troll_whiner", "level": 3, "seed": 11, "inventory": bag, "hp": 6, "max_hp": 30}, func(b: Node) -> String: return "item" if not b.rules.usable_items().is_empty() and b.rules.hp < 12 else "attack")
+	if not used.is_empty():
+		_expect(used[1].items_lost.size() >= 1 and used[1].items_lost[0].item_id == "con_kaffe", "a used coffee is reported as lost (%s)" % str(used[1].items_lost))
+
+	await _check_input()
+	await _check_boss_untouched()
+
+
+## The keys: btn_down moves the cursor, btn_a on Argumentera attacks, holding btn_b flees, the item list opens and backs out.
+func _check_input() -> void:
+	_before = _resolved.size()
+	var plan := {"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": "troll_pedant", "level": 1, "seed": 9, "fast": false,
+		"inventory": [_stack("con_kaffe")]}
+	_em.start(plan)
+	var host := _main.get_node("ModeHost")
+	await _until(func() -> bool: return host.get_child_count() == 2, 4.0)
+	var b: Node = host.get_child(1) if host.get_child_count() == 2 else null
+	_expect(b != null, "the typed battle comes up")
+	if b == null:
+		return
+	_expect(await _until(func() -> bool: return b.state == 1, 15.0), "the menu opens after the opening line")
+	_expect(b.cursor == 0 and b._menu_box.visible, "the menu starts on Argumentera")
+	await _tap(&"btn_down")
+	_expect(b.cursor == 1, "btn_down moves the cursor")
+	await _tap(&"btn_up")
+	await _tap(&"btn_up")
+	_expect(b.cursor == 4, "btn_up wraps to the last row")
+	await _tap(&"btn_down")
+	await _tap(&"btn_down")
+	await _tap(&"btn_down")
+	_expect(b.cursor == 2, "three more presses reach Källhänvisning")
+	await _tap(&"btn_down")
+	await _tap(&"btn_a")
+	_expect(b.state == 2 and b._items.size() == 1, "A on Prylar opens the item list")
+	await _tap(&"btn_b")
+	_expect(b.state == 1, "B backs out of the item list")
+	b.cursor = 0
+	b._refresh_menu()
+	await _tap(&"btn_a")
+	_expect(b.state == 3, "A on Argumentera starts the round")
+	_expect(await _until(func() -> bool: return b.state == 1, 15.0), "the round plays out and the menu opens again")
+	_expect(b.rules.round_no == 2 and b.rules.e_hp < b.rules.e_max_hp, "the Attack landed")
+	# Fleeing is a hold of btn_b for B_FLEE_HOLD_SEC; Pedanten blocks Argumentera now, so the row says so.
+	_expect(b.rules.blocked == "attack" and b._menu_rows[0].text == Loc.text("battle_status_blocked"), "Pedanten's block shows on the menu row (%s)" % b._menu_rows[0].text)
+	b.rules.forced["flee"] = true
+	Input.action_press(&"btn_b")
+	var start := _clock.seconds
+	var fled := await _until(func() -> bool: return b.state != 1, 3.0)
+	Input.action_release(&"btn_b")
+	var held := _clock.seconds - start
+	_expect(fled and held >= _game.const_float("B_FLEE_HOLD_SEC") - 0.1 and held <= _game.const_float("B_FLEE_HOLD_SEC") + 0.4, "holding btn_b for a second flees (%.2f s)" % held)
+	_expect(await _until(func() -> bool: return b.state == 4, 20.0), "the result screen opens after the flee line")
+	await _tap(&"btn_a")
+	_expect(await _until(func() -> bool: return _resolved.size() > _before, 5.0), "A closes the result screen and the flee resolves")
+	await _until(func() -> bool: return not _em.running, 5.0)
+	_expect(_resolved.size() > _before and _resolved[_before][1].outcome == "flee", "the hold ends in a flee")
+
+
+## A boss row still runs the stage stub: the battle mode is for wild rows only.
+func _check_boss_untouched() -> void:
+	_expect(_em.rows_for("B1")[0].mode == "stub_stage" and not _em.rows_for("S2").is_empty() and _em.rows_for("S2")[0].mode == "battle", "boss rows keep stub_stage, wild rows run battle")
