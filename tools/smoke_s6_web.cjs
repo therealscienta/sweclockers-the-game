@@ -1,6 +1,8 @@
 // Web smoke test for S6: serves build/web, loads it in Chromium, walks from S1 into S2, adds Likes and Points through the
-// `?test_hooks` page hooks (a rank-up), then RELOADS the page and checks that the browser's own storage (IndexedDB behind
-// user://) brought the counters and the player's tile back. A last load with `?new_game` starts over. Screenshots show the HUD.
+// `?test_hooks` page hooks (a rank-up) and wins an encounter through the EncounterManager (its reward is applied and saved),
+// then RELOADS the page and checks that the browser's own storage (IndexedDB behind user://) brought the counters and the
+// player's tile back, and that a second win pays the decayed reward (the repeat counter came back too). A last load with
+// `?new_game` starts over, with a full reward again. Screenshots show the HUD.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s6_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -89,21 +91,33 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(await waitFor(logs, "[S6] state likes=35 points=130 hp=35 rank=1 room=S2 tile=(1, 5)", 5000), `Likes and Points were saved, with a rank-up to Medlem (${state()})`);
 	await sleep(600);
 	await shot("s6-3-rank-up.png");
+
+	// 3b. A won encounter: troll_bait in Startsidan pays 8 Likes and 14 Points the first time.
+	await page.evaluate(() => window.sweclockersTest.fight());
+	expect(await waitFor(logs, "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 
 	// 4. Reload: the same page URL without ?new_game continues from the save.
 	logs = [];
 	await page.goto(base);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
-	expect(state() === "[S6] state likes=35 points=130 hp=35 rank=1 room=S2 tile=(1, 5)", `after a reload: 35 Likes, 130 Points, Medlem, back in S2 on (1, 5) (${state()})`);
+	expect(state() === "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", `after a reload: 43 Likes, 144 Points, Medlem, back in S2 on (1, 5) (${state()})`);
 	await sleep(500);
 	await shot("s6-4-after-reload.png");
+
+	// 4b. The same enemy again: 80% of the reward (6 Likes, 11 Points), which needs the repeat counter from the file.
+	await page.evaluate(() => window.sweclockersTest.fight());
+	expect(await waitFor(logs, "[S6] state likes=49 points=155 hp=35 rank=1 room=S2 tile=(1, 5)", 20000), `after the reload the second win pays the decayed 6 Likes and 11 Points (${state()})`);
 
 	// 5. New game over the save.
 	logs = [];
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted with ?new_game");
 	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `?new_game starts over (${state()})`);
+	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
+	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
+	await page.evaluate(() => window.sweclockersTest.fight());
+	expect(await waitFor(logs, "[S6] state likes=28 points=14 hp=30 rank=0 room=S2 tile=(1, 5)", 20000), `a new game also forgot the repeat counter: a full 8 Likes and 14 Points (${state()})`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

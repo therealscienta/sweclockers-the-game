@@ -2,7 +2,7 @@
 extends Node
 ## The one save slot, user://save.json (docs/GDD-systems.md section 10). `Profile` supplies Likes, Points, HP, the flags
 ## and the playtime, the overworld in group "overworld" supplies the position, and any other system that has state to
-## keep (S4 repeat counters, S7 stage clears, S8 payouts, S9 inventory, equipment and market) registers a section.
+## keep (S4's repeat counters and Repel, S7 stage clears, S8 payouts, S9 inventory, equipment and market) registers a section.
 ##
 ## Autosave: `autosave()` is cheap and can be called from anywhere; calls inside one frame become one write, and it does
 ## nothing until a game runs (`Profile.in_game`), so test scenes and checks never write a save by accident.
@@ -35,13 +35,18 @@ func _ready() -> void:
 
 
 ## Registers a section of the save under the top-level key `section` (use the GDD names: inventory, equipment, payouts,
-## stage_clears, repeat, encounter, market). `collect` returns a JSON-friendly value; `apply` gets the saved value, or
+## stage_clears, encounters, market). `collect` returns a JSON-friendly value; `apply` gets the saved value, or
 ## null when the file has none (a new game, or an older save), and must then reset to its default.
 func register(section: String, collect: Callable, apply: Callable) -> void:
-	if section in ["version", "likes", "points", "hp", "playtime_sec", "repel_steps", "flags", "rest", "position"]:
+	if section in ["version", "likes", "points", "hp", "playtime_sec", "flags", "rest", "position"]:
 		push_error("'%s' is a key of the save itself." % section)
 		return
 	_sections[section] = {"collect": collect, "apply": apply}
+
+
+## Drops a section (a system that is going away, such as a Session that ends, must not leave callables behind).
+func unregister(section: String) -> void:
+	_sections.erase(section)
 
 
 func has_save() -> bool:

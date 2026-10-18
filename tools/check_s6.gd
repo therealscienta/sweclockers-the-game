@@ -30,6 +30,7 @@ var _profile: Node
 var _save: Node
 var _game: Node
 var _dialogue: Node
+var _em: Node
 var _ow: Node
 var _events: Array = []
 
@@ -42,6 +43,7 @@ func _initialize() -> void:
 	_profile = root.get_node("Profile")
 	_save = root.get_node("Save")
 	_dialogue = root.get_node("Dialogue")
+	_em = root.get_node("EncounterManager")
 	if OS.get_cmdline_user_args().has("--verify-persist"):
 		_verify_persist()
 		return
@@ -126,9 +128,6 @@ func _check_rules() -> void:
 	p.likes = 10
 	_expect(not p.spend_likes(11) and p.likes == 10, "spend_likes(11) with 10 Likes takes nothing")
 	_expect(p.spend_likes(10) and p.likes == 0, "spend_likes(10) with 10 Likes pays")
-	for case in [[100, 25], [7, 1], [0, 0], [400, 60], [240, 60], [239, 59]]:
-		p.likes = case[0]
-		_expect(p.defeat_likes_loss() == case[1], "a defeat with %d Likes costs %d (%d)" % [case[0], case[1], p.defeat_likes_loss()])
 	# Points and the rank-up
 	p.new_game()
 	p.hp = 5
@@ -165,31 +164,16 @@ func _check_rules() -> void:
 	p.gear.hp = 6
 	_expect(p.max_hp == 36, "gear HP adds to max HP")
 	p.gear.hp = 0
-	# results
+	# waking up after a defeat
 	p.new_game()
-	p.apply_result({"outcome": "win", "hp": 18, "likes_delta": 12, "points_delta": 20})
-	_expect(p.hp == 18 and p.likes == 32 and p.points == 20, "apply_result sets HP and adds the deltas")
-	p.apply_result({"outcome": "lose", "hp": 0, "likes_delta": -p.defeat_likes_loss(), "points_delta": 0})
-	_expect(p.hp == 0 and p.likes == 24, "a defeat result takes a quarter of the Likes (%d)" % p.likes)
+	p.set_hp(0)
 	var rest: Dictionary = p.wake_at_rest()
 	_expect(p.hp == p.max_hp and rest.room == "S1" and rest.col == 2 and rest.row == 2, "waking up heals and points at the S1 Kaffemaskin")
-	# perks
+	# perks (the encounter chance is the EncounterManager's, checked in part 3)
 	p.new_game()
-	_expect(is_equal_approx(p.chance_mult(), 1.0) and p.stage_lives() == 3, "Nybörjare: encounter chance x1, 3 stage lives")
-	p.points = 1400
-	_expect(is_equal_approx(p.chance_mult(), 0.8), "Entusiast: encounter chance x0.8 (%f)" % p.chance_mult())
-	p.start_repel()
-	_expect(is_equal_approx(p.chance_mult(), 0.24) and p.repel_steps == 100, "Repel on top of Entusiast: x0.24")
-	_events.clear()
-	p.standing_changed.connect(_log("standing"))
-	for i in 99:
-		p.repel_tick()
-	_expect(p.repel_steps == 1 and _count("standing") == 0 and is_equal_approx(p.chance_mult(), 0.24), "Repel lasts REPEL_STEPS steps")
-	p.repel_tick()
-	_expect(p.repel_steps == 0 and _count("standing") == 1 and is_equal_approx(p.chance_mult(), 0.8), "the last Repel step announces the change")
+	_expect(p.stage_lives() == 3, "Nybörjare: 3 stage lives")
 	p.points = 2200
 	_expect(p.stage_lives() == 4, "Legend: one extra stage life")
-	p.standing_changed.disconnect(p.standing_changed.get_connections()[0].callable)
 	# gates
 	p.new_game()
 	_expect(not p.gate_check("boss:1") and not p.gate_check("rank:GATE_RANK_STATIONARA") and not p.gate_check("rank:GATE_RANK_KYLNING"), "a new game opens no gate")
@@ -338,7 +322,6 @@ func _build_progress(p: Node) -> void:
 	p.flags["boss_1"] = true
 	p.flags["met_stammisen_s1"] = true
 	p.set_rest("D1", 2, 2, Vector2i.UP)
-	p.start_repel(40)
 
 
 func _expect_progress(p: Node, where: String) -> void:
@@ -347,7 +330,6 @@ func _expect_progress(p: Node, where: String) -> void:
 	_expect(is_equal_approx(p.playtime_sec, 123.5), "%s: 123.5 s of playtime" % where)
 	_expect(p.has_boss(1) and p.has_flag("met_stammisen_s1") and not p.has_boss(2), "%s: the flags are back" % where)
 	_expect(p.rest.room == "D1" and int(p.rest.col) == 2 and int(p.rest.row) == 2, "%s: the Kaffemaskin rest point is back" % where)
-	_expect(p.repel_steps == 40, "%s: 40 Repel steps are back" % where)
 
 
 ## Second process: nothing from the first one exists here but the file.
@@ -433,18 +415,18 @@ func _check_session() -> void:
 	p.points = 1400
 	p.standing_changed.emit()
 	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast puts x0.8 on the overworld's encounter chance")
-	p.start_repel()
+	_em.use_repel()
 	_expect(is_equal_approx(_ow.chance_mult, 0.24), "Repel puts x0.24 on it")
 	await _tap(&"btn_up")
 	_expect(_ow.room.id == "G1", "the open boss gate leads to G1")
-	_expect(p.repel_steps == 99 or p.repel_steps == 98, "a step wears the Repel down (%d)" % p.repel_steps)
+	_expect(_em.repel_steps == 99 or _em.repel_steps == 98, "a step wears the Repel down (%d)" % _em.repel_steps)
 	await _wait(BANNER_WAIT)
 	_expect(not hud._banner.visible, "the banner goes away by itself")
 	p.points = 100
-	p.repel_steps = 0
+	_em.restore({})
 	p.standing_changed.emit()
 
-	# The HUD gives way to a dialogue and to a mode that draws its own screen.
+	# The HUD gives way to a dialogue (and, in the encounter checks below, to a mode that draws its own screen).
 	_ow.start("S1", Vector2i(9, 6), Vector2i.UP)
 	await _tap(&"btn_up")
 	await _tap(&"btn_a")
@@ -453,10 +435,6 @@ func _check_session() -> void:
 	await _close_dialogue()
 	await _frames(2)
 	_expect(hud.visible, "the HUD is back after the dialogue")
-	hud.enabled = false
-	await _frames(2)
-	_expect(not hud.visible, "enabled = false hides the HUD")
-	hud.enabled = true
 
 	# Hazards cost HP through Profile.
 	p.heal_full()
@@ -484,8 +462,12 @@ func _check_session() -> void:
 		session.wake_at_rest()
 		_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(2, 2) and p.hp == p.max_hp, "wake_at_rest puts the player beside the D1 Kaffemaskin with full HP")
 
-	# Leave the game as it stands, free Main, and Continue in a new session.
+	await _check_encounters(hud)
+
+	# Leave the game as it stands (Entusiast, a running Repel, two wins counted), free Main, and Continue in a new session.
 	p.in_game = true
+	p.add_points(1400 - p.points)
+	_em.repel_steps = 40
 	p.set_flag("met_test")
 	p.add_likes(1)
 	await _frames(2)
@@ -496,6 +478,10 @@ func _check_session() -> void:
 	main.queue_free()
 	await _frames(2)
 	_expect(not p.in_game, "freeing Main ends the game (no more autosaves)")
+	_expect(not _em.player_state.is_valid() and not s._sections.has("encounters"), "the session lets go of the EncounterManager and the save section")
+	var wins: Dictionary = _em.snapshot().repeat.duplicate()
+	_expect(wins.get("S:troll_bait") == 2 and _saved().get("encounters", {}).get("repel_steps") == 40, "the wins and the Repel were in the file (%s)" % str(wins))
+	_em.restore({})
 	p.new_game()
 	_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
 	root.add_child(_ow)
@@ -506,10 +492,12 @@ func _check_session() -> void:
 	var session2: Node = session_script.new()
 	root.add_child(session2)
 	await process_frame
+	_em.attach(_ow, root, null)
 	session2.begin(_ow, hud2, false)
 	_expect(p.in_game and p.likes == likes and p.points == points and p.has_flag("met_test"), "Continue loads Likes, Points and the flags (%d, %d)" % [p.likes, p.points])
+	_expect(_em.snapshot().repeat == wins and _em.repel_steps == 40, "Continue gives the EncounterManager its wins and Repel back")
 	_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(3, 2) and _ow.facing == Vector2i.LEFT, "Continue puts the player back on their tile")
-	_expect(is_equal_approx(_ow.chance_mult, p.chance_mult()), "Continue syncs the encounter chance to the overworld")
+	_expect(p.rank == 4 and is_equal_approx(_ow.chance_mult, 0.24), "Continue syncs the encounter chance to the overworld (Entusiast and Repel: %f)" % _ow.chance_mult)
 	_expect(hud2._likes.text == str(likes), "Continue shows the loaded Likes in the HUD")
 	_expect(_ow.gate_check.get_object() == p, "Continue wires the gates too")
 	_expect(is_same(_dialogue.flags, p.flags), "Dialogue.flags is the profile's after Continue")
@@ -533,8 +521,10 @@ func _check_session() -> void:
 		session2 = session_script.new()
 		root.add_child(session2)
 		await process_frame
+		_em.attach(_ow, root, null)
 		session2.begin(_ow, hud2, false)
 		_expect(p.likes == 20 and _ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "Continue with a %s save starts a new game" % case)
+		_expect(_em.repel_steps == 0 and _em.snapshot().repeat.is_empty() and is_equal_approx(_ow.chance_mult, 1.0), "a new game clears the wins and the Repel")
 		if case == "corrupt":
 			_expect(FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "the unreadable save was kept as .bad")
 		session2.queue_free()
@@ -545,6 +535,92 @@ func _check_session() -> void:
 
 
 const BANNER_WAIT := 2.6
+
+
+# ---- encounters (S4): what the EncounterManager hands back reaches Profile, the HUD and the file ----
+
+func _check_encounters(hud: Control) -> void:
+	var p := _profile
+	var s := _save
+	var paid: Array = []
+	var on_resolved := func(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void: paid.append([plan, result, rewards])
+	_em.resolved.connect(on_resolved)
+	p.heal_full()
+	p.points = 100
+	p.hp = 20
+	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
+	var likes0: int = p.likes
+	var points0: int = p.points
+
+	# A win: the mode sees the profile's numbers, the HUD gives way, the table reward is paid once and saved.
+	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_expect(await _until(func() -> bool: return _mode_scene() != null, 3.0), "an encounter puts its mode scene on screen")
+	var ctx: Dictionary = _mode_scene()._ctx if _mode_scene() != null else {}
+	_expect(ctx.get("likes") == likes0 and ctx.get("points") == points0 and ctx.get("hp") == 20 and ctx.get("max_hp") == p.max_hp and ctx.get("rank") == 1, "the mode starts from the profile's numbers (%s)" % str([ctx.get("likes"), ctx.get("points"), ctx.get("hp"), ctx.get("rank")]))
+	_expect(ctx.get("atk") == p.atk and ctx.get("def") == p.def and is_same(ctx.get("flags"), p.flags), "the context also carries ATK and DEF, and the profile's own flags")
+	await _frames(2)
+	_expect(not hud.visible, "the HUD gives way to a mode with its own screen")
+	_expect(await _until(func() -> bool: return not _em.running, 6.0), "the encounter ends")
+	_expect(paid.size() == 1 and paid[0][2].likes == 8 and paid[0][2].points == 14, "a first win over a troll_bait in Startsidan pays 8 Likes and 14 Points (%s)" % str(paid[0][2] if not paid.is_empty() else {}))
+	_expect(p.likes == likes0 + 8 and p.points == points0 + 14 and p.hp == 20, "Profile got exactly that, once (%d, %d)" % [p.likes, p.points])
+	await _frames(2)
+	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(3, 3), "the HUD is back and the player is on the same tile, free to move")
+	var data := _saved()
+	_expect(data.get("likes") == float(p.likes) and data.get("points") == float(p.points), "the reward was autosaved")
+	_expect(data.get("encounters", {}).get("repeat", {}).get("S:troll_bait") == 1.0, "the win is in the encounters section of the file")
+
+	# A win that crosses a rank: HP is set first, the rank-up then heals fully and queues the banner.
+	p.points = 295
+	p.hp = 5
+	var banners: int = hud._banners.size()
+	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	await _until(func() -> bool: return paid.size() == 2 and not _em.running, 6.0)
+	_expect(paid.size() == 2 and paid[1][2].likes == 6 and paid[1][2].points == 11, "the second win decays to 6 Likes and 11 Points (%s)" % str(paid[1][2] if paid.size() > 1 else {}))
+	_expect(p.points == 306 and p.rank == 2 and p.hp == p.max_hp, "295 + 11 Points is Veteran, and the rank-up healed the 5 HP (%d, rank %d, %d HP)" % [p.points, p.rank, p.hp])
+	await _frames(2)
+	_expect(hud._banners.size() + (1 if hud._banner.visible else 0) > banners and hud._banner_body.text.begins_with("Du är nu Veteran."), "the rank-up banner is shown once the HUD is back")
+	await _wait(BANNER_WAIT)
+
+	# A defeat: the Likes of the defeat are paid once, and the player wakes beside the last Kaffemaskin (D1) with full HP.
+	p.likes = 100
+	p.hp = 12
+	var points1: int = p.points
+	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
+	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
+	await _until(func() -> bool: return paid.size() == 3 and not _em.running, 6.0)
+	_expect(paid.size() == 3 and paid[2][2].likes == -25 and paid[2][2].respawn, "a defeat costs 25 of 100 Likes (%s)" % str(paid[2][2] if paid.size() > 2 else {}))
+	_expect(p.likes == 75 and p.points == points1, "Profile lost 25 Likes once and no Points (%d)" % p.likes)
+	_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(2, 2) and p.hp == p.max_hp, "the player wakes beside the D1 Kaffemaskin with full HP (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	await _frames(2)
+	_expect(not _ow.locked and _ow.visible and hud.visible, "and is free to move, with the HUD back")
+	_expect(_saved().get("position", {}).get("room") == "D1" and _saved().get("hp") == float(p.max_hp), "the wake-up was autosaved")
+
+	# Boss stages: a clear sets boss_N (and opens its gate), a failure does not.
+	_expect(not p.has_boss(2), "boss 2 has not fallen yet")
+	var fallen: Array = []
+	p.boss_cleared.connect(func(boss: int) -> void: fallen.append(boss))
+	_em.start({"kind": "boss", "stage_id": "B3", "stub_outcome": "fail"})
+	await _until(func() -> bool: return paid.size() == 4 and not _em.running, 6.0)
+	_expect(paid.size() == 4 and paid[3][2].outcome == "fail" and not p.has_boss(3) and fallen.is_empty(), "a failed stage clears no boss")
+	_em.start({"kind": "boss", "stage_id": "B2"})
+	await _until(func() -> bool: return paid.size() == 5 and not _em.running, 6.0)
+	_expect(paid.size() == 5 and paid[4][2].outcome == "clear" and p.has_boss(2) and fallen == [2], "clearing stage B2 is boss 2 (%s)" % str(fallen))
+	_expect(p.gate_check("boss:2") and _ow.visible and not _ow.locked, "its gate answers yes and the overworld is back")
+	await _frames(2)
+	_expect(_saved().get("flags", {}).get("boss_2") == true, "the boss flag was autosaved")
+
+	# An encounter that only costs HP (a flee) is saved too.
+	var session: Node = get_first_node_in_group(&"session")
+	session._on_resolved({"kind": "wild"}, {}, {"outcome": "flee", "hp": 7, "likes": 0, "points": 0, "respawn": false})
+	await _frames(2)
+	_expect(p.hp == 7 and _saved().get("hp") == 7.0, "a flee that only costs HP is autosaved")
+	_em.resolved.disconnect(on_resolved)
+
+
+## The mode scene the EncounterManager put next to the overworld, or null.
+func _mode_scene() -> Node:
+	var host: Node = _ow.get_parent()
+	return host.get_child(1) if host.get_child_count() > 1 else null
 
 
 # ---- helpers ----
@@ -614,6 +690,16 @@ func _wait(sec: float) -> void:
 	var until := _clock.seconds + sec
 	while _clock.seconds < until:
 		await process_frame
+
+
+## Waits until `cond` holds or `sec` game seconds pass; returns whether it held.
+func _until(cond: Callable, sec: float) -> bool:
+	var until := _clock.seconds + sec
+	while _clock.seconds < until:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()
 
 
 ## One tap: the action is down for exactly one Overworld._process, then the started step finishes.

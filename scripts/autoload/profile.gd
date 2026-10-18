@@ -1,7 +1,6 @@
 # res://scripts/autoload/profile.gd
 extends Node
-## The member's profile (docs/GDD-systems.md sections 2, 9 and 10): Likes, Points, rank, HP, the repel counter, story
-## flags and playtime, with the rules that go with them. It holds state and answers questions. The disk is Save's job
+## The member's profile (docs/GDD-systems.md sections 2, 9 and 10): Likes, Points, rank, HP, story flags and playtime, with the rules that go with them. It holds state and answers questions. The disk is Save's job
 ## and the overworld wiring is Session's, so a mode or a system only ever calls `Profile`.
 
 signal likes_changed(likes: int, delta: int)
@@ -12,13 +11,12 @@ signal hp_changed(hp: int, max_hp: int)
 signal rank_up(rank: int, old_rank: int)
 ## A boss fell. `boss` counts from 1 (stage B1 is boss 1).
 signal boss_cleared(boss: int)
-## Rank, a boss flag or the repel changed: what the overworld reads (door gates, encounter chance) needs a refresh.
+## Rank or a flag changed (a boss fell, a door opened): what the overworld reads (door gates, encounter chance) needs a refresh.
 signal standing_changed
 ## The whole state was replaced (a new game or a load): everything that shows it redraws.
 signal reset
 
 const RANK_COUNT := 6
-const RANK_ENTUSIAST := 4
 const RANK_LEGEND := 5
 ## Constant of the Points threshold for each rank index; Nybörjare starts at 0.
 const RANK_POINTS: Array[String] = [
@@ -30,8 +28,6 @@ var likes := 0
 var points := 0
 var hp := 0
 var playtime_sec := 0.0
-## Steps of the Repel item left (REPEL_STEPS when it is used). S9 starts it with `start_repel()`.
-var repel_steps := 0
 ## Story flags: `met_stammisen_s1`, `boss_1`, `cheat_konami`, `invincible` and so on. The dictionary is never replaced,
 ## only cleared and refilled, so `Dialogue.flags` (the same object) stays valid across a load.
 var flags: Dictionary = {}
@@ -91,16 +87,6 @@ func points_to_next() -> int:
 	return -1 if rank >= RANK_COUNT - 1 else threshold(rank + 1) - points
 
 
-## Encounter chance multiplier: Entusiast x0.8 (PERK_ENTUSIAST_ENC_REDUCTION), Repel x0.3 (REPEL_MULT).
-func chance_mult() -> float:
-	var mult := 1.0
-	if rank >= RANK_ENTUSIAST:
-		mult *= 1.0 - Game.const_float("PERK_ENTUSIAST_ENC_REDUCTION")
-	if repel_steps > 0:
-		mult *= Game.const_float("REPEL_MULT")
-	return mult
-
-
 ## Lives in a boss stage attempt: ST_LIVES, plus PERK_LEGEND_LIVES at Legend.
 func stage_lives() -> int:
 	return Game.const_int("ST_LIVES") + (Game.const_int("PERK_LEGEND_LIVES") if rank >= RANK_LEGEND else 0)
@@ -126,11 +112,6 @@ func spend_likes(cost: int) -> bool:
 	return true
 
 
-## Likes lost on a battle defeat: DEFEAT_LIKES_PCT of the balance, at most DEFEAT_LIKES_CAP. S4 and S5 apply it.
-func defeat_likes_loss() -> int:
-	return mini(floori(likes * Game.const_float("DEFEAT_LIKES_PCT")), Game.const_int("DEFEAT_LIKES_CAP"))
-
-
 ## Points only rise. A rank-up heals fully (GDD-systems section 2) and emits `rank_up`.
 func add_points(amount: int) -> int:
 	if amount < 0:
@@ -147,14 +128,6 @@ func add_points(amount: int) -> int:
 		rank_up.emit(rank, old_rank)
 		standing_changed.emit()
 	return amount
-
-
-## A mode's result (GDD-systems section 3, step 4): `hp` is absolute, the deltas are signed. Items are S9's.
-func apply_result(result: Dictionary) -> void:
-	if result.has("hp"):
-		set_hp(int(result["hp"]))
-	add_likes(int(result.get("likes_delta", 0)))
-	add_points(maxi(int(result.get("points_delta", 0)), 0))
 
 
 # ---- HP ----
@@ -197,21 +170,6 @@ func wake_at_rest() -> Dictionary:
 ## Remembers the Kaffemaskin the player just used.
 func set_rest(room: String, col: int, row: int, facing: Vector2i) -> void:
 	rest = {"room": room, "col": col, "row": row, "facing": [facing.x, facing.y]}
-
-
-# ---- repel ----
-
-func start_repel(steps := -1) -> void:
-	repel_steps = Game.const_int("REPEL_STEPS") if steps < 0 else steps
-	standing_changed.emit()
-
-
-## One overworld step. The multiplier returns to normal on the step the Repel runs out.
-func repel_tick() -> void:
-	if repel_steps > 0:
-		repel_steps -= 1
-		if repel_steps == 0:
-			standing_changed.emit()
 
 
 # ---- flags, bosses and gates ----
@@ -266,7 +224,6 @@ func new_game() -> void:
 	likes = Game.const_int("START_LIKES")
 	points = 0
 	playtime_sec = 0.0
-	repel_steps = 0
 	flags.clear()
 	rest = _default_rest()
 	hp = max_hp
@@ -275,7 +232,7 @@ func new_game() -> void:
 
 func to_dict() -> Dictionary:
 	return {
-		"likes": likes, "points": points, "hp": hp, "playtime_sec": playtime_sec, "repel_steps": repel_steps,
+		"likes": likes, "points": points, "hp": hp, "playtime_sec": playtime_sec,
 		"flags": flags.duplicate(), "rest": rest.duplicate(),
 	}
 
@@ -286,7 +243,6 @@ func from_dict(data: Dictionary) -> void:
 	likes = maxi(int(_number(data, "likes", Game.const_int("START_LIKES"))), 0)
 	points = maxi(int(_number(data, "points", 0)), 0)
 	playtime_sec = maxf(float(_number(data, "playtime_sec", 0.0)), 0.0)
-	repel_steps = maxi(int(_number(data, "repel_steps", 0)), 0)
 	flags.clear()
 	var saved_flags: Variant = data.get("flags")
 	if saved_flags is Dictionary:

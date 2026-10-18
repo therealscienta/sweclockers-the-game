@@ -1,14 +1,20 @@
 # res://scripts/session.gd
 class_name Session
 extends Node
-## One running game. It starts it, as a new game or from the autosave, and ties the overworld to `Profile`, `Save` and the
-## HUD (docs/GDD-tech.md section 12). The overworld stays a mode that knows nothing of Likes or the disk: it only gets its
-## `gate_check` and `chance_mult` here, and Profile answers its hazard and Kaffemaskin signals.
+## One running game. It starts it, as a new game or from the autosave, and ties the overworld to `Profile`, `Save`, the
+## HUD and the EncounterManager (docs/GDD-tech.md section 12). The overworld stays a mode that knows nothing of Likes or
+## the disk: it only gets its `gate_check` here, and Profile answers its hazard and Kaffemaskin signals. The
+## EncounterManager (S4) asks for the player's numbers (`_player_state`) and hands back what an encounter paid, which
+## `_on_resolved` applies.
 ##
 ## Other systems reach it through the group "session" (`get_tree().call_group(&"session", "wake_at_rest")`) or just call
 ## `Profile` and `Save.autosave()` and never need it.
 
+## The key of the EncounterManager's repeat counters and Repel in the save file.
+const SAVE_SECTION := "encounters"
+
 var overworld: Overworld
+var _hud: Hud
 var _loading := false
 
 
@@ -18,20 +24,33 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Profile.in_game = false
+	Save.unregister(SAVE_SECTION)
+	if EncounterManager.player_state == _player_state:
+		EncounterManager.player_state = Callable()
+
+
+## The HUD gives way to a battle or a stage while one runs, and returns (with a waiting rank-up banner) when the
+## encounter has handed the overworld back.
+func _process(_delta: float) -> void:
+	if _hud != null:
+		_hud.enabled = not EncounterManager.running
 
 
 ## Wires the overworld and starts the game: from the autosave unless `fresh`, or when there is none (or it is unusable).
 func begin(world: Overworld, hud: Hud, fresh := false) -> void:
 	overworld = world
+	_hud = hud
 	world.gate_check = Profile.gate_check
 	world.hazard_stepped.connect(Profile.hazard)
 	world.interacted.connect(_on_interacted)
-	world.stepped.connect(_on_stepped)
 	world.room_changed.connect(_on_room_changed)
-	# Connected to this node's own methods, so they go when the session does (Profile and Save outlive it).
+	# Connected to this node's own methods, so they go when the session does (the autoloads outlive it).
 	Profile.standing_changed.connect(_on_standing_changed)
 	Profile.likes_changed.connect(_on_counter_changed)
 	Profile.points_changed.connect(_on_counter_changed)
+	EncounterManager.player_state = _player_state
+	EncounterManager.resolved.connect(_on_resolved)
+	Save.register(SAVE_SECTION, EncounterManager.snapshot, _restore_encounters)
 	hud.attach(world)
 	if fresh or not continue_game():
 		new_game()
@@ -56,7 +75,7 @@ func continue_game() -> bool:
 	return true
 
 
-## After a defeat (S4): full HP, back on the tile beside the last Kaffemaskin used.
+## After a defeat: full HP, back on the tile beside the last Kaffemaskin used.
 func wake_at_rest() -> void:
 	var rest := Profile.wake_at_rest()
 	var face: Array = rest.get("facing", [0, -1])
@@ -74,11 +93,39 @@ func _start_overworld(from_save: bool) -> void:
 	_sync_overworld()
 
 
-## What the overworld reads from Profile: the padlocks and the encounter chance (rank and Repel).
+## What the overworld reads from Profile: the padlocks and, through the EncounterManager, the encounter chance (rank
+## perk and Repel).
 func _sync_overworld() -> void:
-	overworld.chance_mult = Profile.chance_mult()
+	EncounterManager.refresh_chance()
 	if overworld.room != null:
 		overworld.refresh_gates()
+
+
+## The numbers an encounter's mode starts from (`ctx` in docs/GDD-tech.md section 7). Inventory and equipment are S9's;
+## `atk` and `def` are extra keys so the battle (S5) does not have to reach for Profile.
+func _player_state() -> Dictionary:
+	return {
+		"hp": Profile.hp, "max_hp": Profile.max_hp, "likes": Profile.likes, "points": Profile.points, "rank": Profile.rank,
+		"atk": Profile.atk, "def": Profile.def, "flags": Profile.flags,
+	}
+
+
+## An encounter is over and the screen is still covered (EncounterManager.resolved): apply what it paid, once. HP first,
+## so a rank-up from the new Points still heals fully; a defeat wakes the player at the last Kaffemaskin. The Likes of a
+## defeat are already in `rewards.likes`. Items are S9's.
+func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
+	Profile.set_hp(int(rewards.hp))
+	Profile.add_likes(int(rewards.likes))
+	Profile.add_points(maxi(int(rewards.points), 0))
+	if plan.get("kind") == "boss" and rewards.outcome == "clear":
+		Profile.clear_boss(String(plan.get("stage_id", "B0")).trim_prefix("B").to_int())
+	if rewards.respawn:
+		wake_at_rest()
+	Save.autosave()
+
+
+func _restore_encounters(data: Variant) -> void:
+	EncounterManager.restore(data if data is Dictionary else {})
 
 
 func _on_standing_changed() -> void:
@@ -93,10 +140,6 @@ func _on_counter_changed(_value: int, _delta: int) -> void:
 func _on_room_changed(_room_id: String) -> void:
 	if not _loading:
 		Save.autosave()
-
-
-func _on_stepped(_at: Vector2i) -> void:
-	Profile.repel_tick()
 
 
 func _on_interacted(_target_id: String, kind: String) -> void:

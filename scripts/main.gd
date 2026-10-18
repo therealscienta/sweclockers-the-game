@@ -19,11 +19,12 @@ func _ready() -> void:
 	overworld.pickup_collected.connect(func(id: String, item: String) -> void: print("[S2] pickup ", id, " ", item))
 	overworld.hazard_stepped.connect(func(pct: float) -> void: print("[S2] hazard ", pct))
 	overworld.door_blocked.connect(func(gate: String) -> void: print("[S2] door blocked ", gate))
-	overworld.encounter_requested.connect(_on_encounter_requested.bind(overworld))
+	overworld.encounter_requested.connect(func(encounter: Dictionary) -> void: print("[S2] encounter ", encounter))
 	# `?log_steps` in the page URL logs every step: the browser smoke test (tools/smoke_web.cjs) steers by it.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('log_steps')"):
 		overworld.stepped.connect(func(at: Vector2i) -> void: print("[S2] step ", at))
 	_mode_host.add_child(overworld)
+	EncounterManager.attach(overworld, _mode_host, _fade)
 	var session := Session.new()
 	add_child(session)
 	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for
@@ -31,14 +32,6 @@ func _ready() -> void:
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('test_hooks')"):
 		_install_test_hooks(overworld)
 	print("[S2] ready")
-
-
-## Stub until S4's EncounterManager exists: an ink flash, then back to walking.
-func _on_encounter_requested(encounter: Dictionary, overworld: Overworld) -> void:
-	print("[S2] encounter ", encounter)
-	await _fade.fade_out(Game.const_float("ENC_TRANSITION_SEC") / 2.0)
-	await _fade.fade_in(Game.const_float("ENC_TRANSITION_SEC") / 2.0)
-	overworld.encounter_finished()
 
 
 ## Until the title screen (S11) has New game: `?new_game` in the page URL or `-- --new-game` on the command line.
@@ -58,8 +51,11 @@ func _install_test_hooks(overworld: Overworld) -> void:
 	var api: JavaScriptObject = JavaScriptBridge.create_object("Object")
 	var add_likes := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_likes(int(args[0])))
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))
-	_hooks.append_array([add_likes, add_points])
+	# One won encounter against a troll_bait through the real EncounterManager (the stub battle answers after a second).
+	var fight := JavaScriptBridge.create_callback(func(_args: Array) -> void: EncounterManager.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"}))
+	_hooks.append_array([add_likes, add_points, fight])
 	api.addLikes = add_likes
 	api.addPoints = add_points
+	api.fight = fight
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()
