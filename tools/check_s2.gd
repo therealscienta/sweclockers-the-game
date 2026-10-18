@@ -3,6 +3,15 @@ extends SceneTree
 ## Headless S2 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s2.gd
 ## Part 1 checks the room data against docs/GDD-levels.md. Part 2 drives the Overworld with real input actions.
 ## Exits 1 and lists every failure; prints "S2 CHECK PASS" when all checks hold.
+## Waits count game seconds (the summed process delta), so the result is the same with or without --fixed-fps.
+
+## Sums the process delta. Without --fixed-fps a headless run renders frames as fast as it can, so a frame is not 1/60 s.
+class Clock extends Node:
+	var seconds := 0.0
+
+	func _process(delta: float) -> void:
+		seconds += delta
+
 
 const GDD_LEVELS := "res://docs/GDD-levels.md"
 const LEGAL := "#.DNZIASKB~P"
@@ -10,6 +19,7 @@ const OBJECT_KINDS := {"N": ["npc"], "K": ["kaffe"], "A": ["news", "help", "fynd
 const STAND := ".ZIP"  # glyphs the player can stand on without a hazard
 
 var _failures: PackedStringArray = []
+var _clock := Clock.new()
 var _rooms: Dictionary[String, RoomData] = {}
 # Classes that use the Game autoload are loaded at run time: a --script file compiles before autoloads exist.
 var _game: Node
@@ -18,6 +28,7 @@ var _events: Array = []
 
 
 func _initialize() -> void:
+	root.add_child(_clock)
 	await process_frame  # autoload _ready() has run after the first frame
 	_game = root.get_node("Game")
 	_rooms = RoomData.load_all()
@@ -182,14 +193,14 @@ func _check_play() -> void:
 	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "a new game starts in S1 at the P tile (3,9)")
 
 	# speed: 64 px/s is 4 tiles a second, and sprites sit on whole pixels
-	await _hold(&"btn_right", 60)
+	await _hold_for(&"btn_right", 1.0)
 	await _settle()
 	_expect(_ow.tile.x - 3 in [4, 5], "holding right for 1 s walks 4 tiles at OW_SPEED (%d)" % (_ow.tile.x - 3))
 	_expect(_player().position == _player().position.round(), "the player sprite sits on whole pixels")
 
 	# walls
 	_ow.start("S1", Vector2i(2, 5), Vector2i.RIGHT)
-	await _hold(&"btn_left", 45)
+	await _hold_for(&"btn_left", 0.75)
 	await _settle()
 	_expect(_ow.tile == Vector2i(1, 5) and _ow.facing == Vector2i.LEFT, "a wall stops the player, who still turns to face it")
 
@@ -290,9 +301,9 @@ func _check_main() -> void:
 	_expect(_ow.is_in_group(&"overworld") and _ow.room.id == "S1", "Main starts the overworld in S1")
 	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
 	await _hold(&"btn_right", 1)
-	await _frames(18)
+	await _wait(0.3)
 	_expect(_ow.is_moving() and _ow.room.id == "S1", "a door fades out before the room changes")
-	await _frames(40)
+	await _wait(0.67)
 	_expect(not _ow.is_moving() and _ow.room.id == "S2", "the room has changed once the fade is done")
 	_expect(is_zero_approx(main.get_node("Fade/Rect").color.a), "the screen is clear again after the fade")
 	main.queue_free()
@@ -307,8 +318,8 @@ func _player() -> Sprite2D:
 ## until the dialogue has finished and the overworld is unlocked.
 func _close_dialogue() -> void:
 	var dialogue := root.get_node_or_null("Dialogue")
-	var guard := 0
-	while dialogue != null and dialogue.active and guard < 400:
+	var until := _clock.seconds + 10.0
+	while dialogue != null and dialogue.active and _clock.seconds < until:
 		if dialogue._box.visible:
 			for pressed in [true, false]:
 				var event := InputEventAction.new()
@@ -318,7 +329,6 @@ func _close_dialogue() -> void:
 				await process_frame
 		else:
 			await process_frame
-		guard += 1
 	await process_frame
 
 
@@ -327,9 +337,23 @@ func _frames(n: int) -> void:
 		await process_frame
 
 
+## Waits `sec` game seconds.
+func _wait(sec: float) -> void:
+	var until := _clock.seconds + sec
+	while _clock.seconds < until:
+		await process_frame
+
+
 func _hold(action: StringName, frames: int) -> void:
 	Input.action_press(action)
 	await _frames(frames)
+	Input.action_release(action)
+
+
+## Holds an action for `sec` game seconds.
+func _hold_for(action: StringName, sec: float) -> void:
+	Input.action_press(action)
+	await _wait(sec)
 	Input.action_release(action)
 
 
@@ -340,7 +364,6 @@ func _tap(action: StringName) -> void:
 
 
 func _settle() -> void:
-	var guard := 0
-	while _ow.is_moving() and guard < 120:
+	var until := _clock.seconds + 2.0
+	while _ow.is_moving() and _clock.seconds < until:
 		await process_frame
-		guard += 1
