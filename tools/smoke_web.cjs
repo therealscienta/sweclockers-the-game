@@ -1,4 +1,4 @@
-// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter and walks back.
+// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter, lets the EncounterManager run its stub battle and walks back.
 // Run: NODE_PATH=$(npm root -g) node tools/smoke_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -111,8 +111,24 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(encounter.includes('"wild"') && encounter.includes('"S2"'), `a wild encounter fires in zone S2 (${encounter})`);
 	await page.screenshot({ path: path.join(outDir, "s2-web-encounter.png") });
 
-	// The stub hands control back: walk to the lane's west end, up to row 5 and out through the west door to S1.
-	await sleep(1800);
+	// S4: the EncounterManager plays the transition (1.2 s), runs the stub battle (1 s) and hands control back.
+	expect(await waitFor(logs, "[S4] start", 3000), "the EncounterManager starts the encounter");
+	// Screenshots are slow in software GL, so freeze the game with the pause key (Escape) while one is taken.
+	const shot = async (name) => {
+		await page.keyboard.press("Escape");
+		await sleep(400);
+		await page.screenshot({ path: path.join(outDir, name) });
+		await page.keyboard.press("Escape");
+	};
+	expect(await waitFor(logs, "[S4] line", 3000), "the transition line shows on the ink");
+	await shot("s4-web-line.png");
+	expect(await waitFor(logs, "[S4] mode stub_battle", 4000), "the data-chosen mode scene starts");
+	await shot("s4-web-stub-battle.png");
+	expect(await waitFor(logs, "[S4] done", 8000), "the stub mode returns and the EncounterManager hands control back");
+	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the stub win is rewarded");
+	await sleep(300);
+
+	// Walk to the lane's west end, up to row 5 and out through the west door to S1.
 	await walk(page, logs, "ArrowLeft", (p) => p.x === 1);
 	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
 	await walk(page, logs, "ArrowLeft", () => logs.filter((l) => l.startsWith("[S2] room S1")).length >= 2, 4);
