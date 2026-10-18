@@ -48,3 +48,10 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | items, listings | `item_`, `listing_` |
 | battle, boss_stage | `battle_`, `boss_` |
 | ui, enemy_barks, quest_log, ending | `ui_`, `enemy_`, `quest_`, `ending_` |
+
+## Reading the text in code (S3)
+
+Code never builds Swedish. Use `Loc.text(key, {vars})` for a text with placeholders and `Loc.plural(prefix, n)` for a `_one`/`_other` pair (1 is singular, 0 and every other count plural). A run numbered `_1`, `_2`, ... with no gaps is either boxes read in order (`Dialogue.start(prefix)`) or variants of which one is picked (`Dialogue.bark(prefix)`); say which in `_context` ("box 2 of 5" or "variant 2 of 3"), because the key cannot. The details are in `docs/GDD-tech.md` section 10.
+
+`locale/strings.csv` is generated and git-ignored. After a fresh clone, run `python3 tools/check_strings.py --assemble` and let Godot import once (`tools/build.sh` does both), or `tr()` returns raw keys.
+
