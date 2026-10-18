@@ -17,3 +17,4 @@ Contest rule: report tokens processed locally and tokens billed in the cloud. Ma
 | 2026-10-17 | P-05 Art Bible and asset list | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Art Bible and asset list draft for M2 |
 | 2026-10-17 | P-07 Chiptune Composer | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/chip.py`, 9 music tracks (11 files) and 21 SFX draft |
 | 2026-10-17 | P-08 Swedish text: thread_titles | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | thread_titles section, 63 rows, plus the checker script |
+| 2026-10-17 | P-08 Swedish text: sections 2 to 16 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | 15 more string sections and the itch.io Windows-warning how-to |
