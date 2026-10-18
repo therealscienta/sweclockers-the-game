@@ -1,0 +1,6 @@
+id,best_tone,headline,text,notes
+news_s1,snall,thread_s1_headline,npc_hub_news_s1,"Startsidan: the forum's birthday, a thank-you"
+news_d1,saklig,thread_d1_headline,npc_stationara_news_d1,"Stationära datorer: a head-to-head test"
+news_g1,syrlig,thread_g1_headline,npc_grafikkort_news_g1,"Grafikkort: a launch claim against the overheating-GPU gag"
+news_k1,snall,thread_k1_headline,npc_kylning_news_k1,"Kylning och överklockning: a fan's farewell"
+news_o1,syrlig,thread_o1_headline,npc_ovriga_news_o1,"Övriga ämnen: a pizza thread that never ends"

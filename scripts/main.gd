@@ -25,6 +25,10 @@ func _ready() -> void:
 		overworld.stepped.connect(func(at: Vector2i) -> void: print("[S2] step ", at))
 	_mode_host.add_child(overworld)
 	EncounterManager.attach(overworld, _mode_host, _fade)
+	var community := Community.new()
+	community.name = "Community"
+	add_child(community)
+	community.begin(overworld)
 	var session := Session.new()
 	add_child(session)
 	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for

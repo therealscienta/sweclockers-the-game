@@ -1,6 +1,6 @@
-# GDD technical design (P-09, S1 to S4 and S6)
+# GDD technical design (P-09, S1 to S4, S6 and S8)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7) and S6 (section 12) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12) and S8 (section 13, the news comment) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -158,7 +158,7 @@ ASSUMED (S2):
 
 **Overworld contract** (agreed with S2). `Dialogue` connects by itself to any node in group `overworld` that has the signal `interacted(target_id: String, kind: String)` (checked deferred after the node enters the tree), and sets the bool `locked` on every node in that group to true when a dialogue opens and false when it closes. The box flips to the top from the tile row of the player or the target: the node's `tile` and `facing`, or an int `interact_tile_row` if it has one.
 
-**`data/dialogues.csv`**: `id,when,kind,speaker,text,sets,notes`. `id` is the target id from the overworld. Rows of one id are tried in file order and the first whose `when` holds is played: `when` is a space separated list of flags that must all be set, `!flag` for "not set", empty for always. `kind` is `boxes` (`Dialogue.start(text)`) or `bark` (`Dialogue.bark(text)`); `speaker` is the key of the name tab; `sets` lists flags set after the dialogue finished. Every id must end in a row with an empty `when`. Rows exist for the seven characters you talk to: `stammisen_s1`, `stammisen_d1`, `stammisen_o1`, `grindvakten`, `overklockaren`, `rep_webhallon`, `rep_unet` (the ids of `data/objects.csv`). Quest-dependent lines (`..._after_news`, `..._after_help`, the hints) and the shops (clerks, Grindvakten's gate) belong to S8 and S9, which add rows or call `Dialogue` directly.
+**`data/dialogues.csv`**: `id,when,kind,speaker,text,sets,notes`. `id` is the target id from the overworld. Rows of one id are tried in file order and the first whose `when` holds is played: `when` is a space separated list of flags that must all be set, `!flag` for "not set", empty for always. `kind` is `boxes` (`Dialogue.start(text)`) or `bark` (`Dialogue.bark(text)`); `speaker` is the key of the name tab; `sets` lists flags set after the dialogue finished. Every id must end in a row with an empty `when`. Rows exist for the seven characters you talk to: `stammisen_s1`, `stammisen_d1`, `stammisen_o1`, `grindvakten`, `overklockaren`, `rep_webhallon`, `rep_unet` (the ids of `data/objects.csv`). Quest-dependent lines (`..._after_news`, `..._after_help`, the hints) and the shops (clerks, Grindvakten's gate) belong to S8 and S9, which add rows or call `Dialogue` directly. S8 added the first two rows after the intro of `stammisen_s1` (section 13).
 
 **How to verify.**
 
@@ -217,3 +217,48 @@ ASSUMED (S6):
 - Winning (`clear`) a boss plan is what sets the boss flag; the stage mode reports no flag of its own.
 - The HUD is off for the whole of an encounter, stages included. S7 can show its own lives and coins.
 - Hazard steps do not autosave by themselves; HP rides along with the next save.
+
+## 13. Community actions (S8)
+
+**`Community`** (`scripts/community.gd`, a node `Main` adds next to `Session`, named `Community`) is the home of the actions a member does on the forum to earn Likes and Points without a fight. Only the news comment exists so far; Dagens fynd and forum help join it. It is a listener like the EncounterManager and `Session`: `begin(overworld)` reads `data/news.csv` and connects to `interacted(target_id, kind)`, and the overworld still knows nothing of Likes. It is a node, not an autoload, because it keeps no state of its own (the record is a profile flag, below), so it goes when `Main` goes and a check can start a game as often as it likes. `Dialogue` is the whole UI.
+
+| Member | Does |
+|---|---|
+| `comment_on(board_id)` | The whole news comment at a board (awaitable). Ignored while a dialogue is open or another board runs. A board that is done opens one box, `community_news_done`. |
+| `is_done(board_id)` | The board's flag `<board id>_done` (`news_s1_done`) is set in `Profile.flags`. |
+| `worth(board_id, tone)` | What a comment is worth without paying it: `{mult, likes, points, penalty}`. |
+| `commented(board_id, tone, likes, points)` | After the last box. `likes` is the real change (negative for a penalty, 0 when the player had none), `points` what was added. |
+
+**The comment** (about 10 s for a reader who waits for every box, measured by `tools/check_s8.gd`; `ACTION_SEC_AVG` is 17 s, the limit 30 s):
+
+1. Boxes read from the board, speaker `thread_obj_news` (Nyheter): the headline (`thread_<id>_headline`), then the article (`<text>_body_1`, `_2`). The headline is the hint: Stammisen says to read it first.
+2. `Dialogue.ask_tone()`: Saklig, Syrlig or Snäll. It cannot be cancelled; the answer is final.
+3. Paid at once, in one frame, so one autosave: the flag, `Profile.add_points`, `Profile.add_likes`. A tab closed during the reaction keeps what was earned.
+4. The player's comment (`<text>_reply_<tone>`, speaker Swec-gubben), the community's reaction (`<text>_react_<tone>`), and the payout line: `community_news_paid_*` (`+16 upp-tummar`, `+60 poäng`) or, for a penalty, `community_news_lost_*` (not shown when the player had no Likes to lose).
+
+**Pay** (`GDD-systems.md` section 6, constants in `data/constants.csv`): Likes are `NEWS_LIKES_BASE` (16) and Points `NEWS_POINTS_BASE` (60), each times the multiplier, rounded.
+
+| Tone | The article's best tone | Another tone |
+|---|---|---|
+| Saklig | x1 (`NEWS_MULT_BEST_SAKLIG`) | x0.7 (`NEWS_MULT_OTHER_SAKLIG`) |
+| Snäll | x1 (`NEWS_MULT_BEST_SNALL`) | x0.5 (`NEWS_MULT_OTHER_SNALL`) |
+| Syrlig | x1.4 (`NEWS_MULT_BEST_SYRLIG`) | x0: no pay and `NEWS_FAIL_LIKES` (4) Likes lost, never below 0 |
+
+**`data/news.csv`**: `id,best_tone,headline,text,notes`. `id` is the board's id in `data/objects.csv` (`news_s1`, `news_d1`, `news_g1`, `news_k1`, `news_o1`), `best_tone` is `saklig`, `snall` or `syrlig`, `headline` is a text key and `text` the P-08 prefix of the article (`npc_hub_news_s1` for `_body_1`, `_reply_<tone>`, `_react_<tone>`). The best tones are Snäll (S1, K1), Saklig (D1) and Syrlig (G1, O1), as P-08 wrote them. `NEWS_MAX_PAYOUTS` (5) is the number of boards, and the check fails if the table grows past it.
+
+**Record.** There is no save section: the flag `<board id>_done` is in `Profile.flags`, which `Save` already writes and `Profile.new_game()` clears, so a board stays done after a reload and starts unread in a new game. `Dialogue` rows ask the same flag. `stammisen_s1` in `data/dialogues.csv` has two rows after the intro: `news_s1_done !heard_after_news_s1` plays `npc_hub_stammisen_after_news` once (and sets `heard_after_news_s1`), and `!news_s1_done` plays `npc_hub_stammisen_hint_tone` on every talk until the news is commented, instead of an idle bark.
+
+**Verify.**
+
+1. `python3 tools/check_strings.py --assemble`, `godot --headless --path . --import` twice, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s8.gd` prints `S8 CHECK PASS`: `news.csv` against the news boards of `objects.csv`, every key of every article, each board's best tone against its P-08 `_context`, the multipliers against the GDD, the typing time of the longest comment, Stammisen's three states; then the real overworld through `Main` with real key presses: a slow reader's comment on Startsidan (the 7 boxes in order, the payout, the HUD, the autosave, under 30 s), the four other boards with the other tones (x1.4, x0.7, x0.5 and the penalty), the Likes floor, a board that pays once, a dialogue that is already open, and the flags after a load and after a new game.
+2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s8_web.cjs`: Chromium walks to the Startsidan board, reads the article, picks Snäll with the keyboard, checks 36 Likes and 60 Points in the autosave, reloads the page and checks that the board stays commented (browser storage), and that `?new_game` makes it unread again. It prints `SMOKE PASS`.
+3. By hand: walk up and east to the board in Startsidan (15, 1) and press Z.
+
+ASSUMED (S8):
+- A board pays once, whatever the tone: the answer is final and the penalty too. A retry would make Syrlig a free probe that costs 4 Likes.
+- The tone prompt cannot be cancelled with btn_b. `Dialogue.ask_tone` has no cancel option (three tones, no fourth entry), and a comment is 15 to 30 s.
+- The flag is the record, so the `payouts` key of `GDD-systems.md` section 10 is not used by the news comment. Dagens fynd and forum help can register it for their per-cycle counts.
+- Likes and Points are paid right after the tone is chosen, before the comment is shown, and rounded to whole numbers (16 x 1.4 is 22).
+- The headline is its own first box. P-08 wrote it as the board headline and the Stammisen hint says to read it.
+- Stammisen's tone hint replaces his idle barks until the news is commented, and a player who never met him still gets the intro first.
+- The blinking dot of the news board tile (`ov_board_news`) goes on blinking after the comment: swapping the tile is S2's and P-06's, and nothing reads it.

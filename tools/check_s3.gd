@@ -172,7 +172,11 @@ func _check_flows() -> void:
 	_expect(finished_count[0] == 1, "finished fired once")
 	_expect(_poller.seen == 0, "polling code never sees a press the dialogue took, also not the one that closed the last box (%d seen)" % _poller.seen)
 
-	# Later talks are barks, and the same variant never comes twice in a row.
+	# Later talks are barks, and the same variant never comes twice in a row. (S8's rows for this id play the tone hint until
+	# the news is commented and the thank-you once after it; with both out of the way the barks are what is left. check_s8
+	# covers those rows.)
+	d.flags["news_s1_done"] = true
+	d.flags["heard_after_news_s1"] = true
 	var idle: Array[String] = []
 	for key in Loc.series("npc_hub_stammisen_idle"):
 		idle.append(Loc.text(key))
