@@ -1,0 +1,5 @@
+id,file,boss,tileset,music,enemies
+B1,b1.txt,beige,st_beige,boss_stage,bait|bait|spam|bait|spam
+B2,b2.txt,gpu,st_gpu,boss_stage,scalper|whiner|scalper|whiner|scalper|whiner|scalper
+B3,b3.txt,psu,st_psu,boss_stage,pedant|spam|scalper|scalper|spam|pedant|pedant|scalper|spam
+B4,b4.txt,troll,st_troll,final_boss,bait|spam|whiner|pedant|scalper|spam|whiner|pedant|scalper|bait
