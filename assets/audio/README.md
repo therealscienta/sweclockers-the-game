@@ -1,0 +1,33 @@
+# Audio (P-07)
+
+Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, ffmpeg with libvorbis for the OGG step). Repeated runs give the same bytes. Change the patterns in `tools/chip.py` and re-render, never edit the files. `manifest.csv` has length, loop points and levels per file. Music is 44.1 kHz mono. The WAV masters stay out of git (`assets/audio/music/*.wav` is ignored), OGG q6 is what ships.
+
+## Music (`assets/audio/music/*.ogg`)
+
+| File | Plays in | BPM | Key | Bars | Length |
+|---|---|---|---|---|---|
+| `title.ogg` | Title screen (starts with a PC POST beep) | 120 | C major | 16 | 32.0 s |
+| `hub.ogg` | Startsidan (modem hash in the noise channel on the last bar) | 110 | G major | 16 | 34.9 s |
+| `marknad.ogg` | Marknad (cash-register hit on the last bar) | 110 | F major | 16 | 34.9 s |
+| `hardware_stationara.ogg`, `hardware_grafikkort.ogg`, `hardware_kylning.ogg` | Stationära datorer, Grafikkort, Kylning och överklockning | 125 | D minor | 16 | 30.7 s |
+| `ovriga.ogg` | Övriga ämnen | 100 | A minor | 16 | 38.4 s |
+| `battle.ogg` | Turn-based battle | 150 | E minor | 24 | 38.4 s |
+| `boss_stage.ogg` | Boss stages | 140 | G minor | 24 | 41.1 s |
+| `final_boss.ogg` | Final boss | 160 | B minor | 24 | 36.0 s |
+| `victory.ogg` | Victory jingle, plays once | 140 | D major | 8 | 15.7 s |
+
+## For the audio manager (S10)
+
+- Every music file except `victory` is a loop. WAV carries the loop region in a `smpl` chunk. For OGG, set `stream.loop = true` in code, so no import file is needed.
+- The three `hardware_*` files are the same tune with different instruments and are exactly the same length. On a region change, start the new one at `get_playback_position()` of the old one for a seamless swap.
+- Music sits at about -19 dBFS RMS (Marknad and Övriga ämnen are 2 to 3 dB lower, see `rms_db`). SFX sit at about -14 dBFS RMS, so default bus volumes can stay at 0 dB.
+- Web build: audio starts only after the first key press, which the title screen takes.
+- Open the project in Godot once to generate the `.import` files for these audio files, then commit them like the other imports. `manifest.csv` has a stub `.import` (`importer="keep"`) so Godot does not read it as a translation.
+
+## SFX (`assets/audio/sfx/*.wav`, 21 files)
+
+`like_earned`, `points_tick`, `hit`, `hurt`, `enemy_defeated`, `door`, `menu_move`, `menu_select`, `buy`, `sell`, `error`, `rank_up`, `dialogue_blip`, `fan_whirr`, `dialup_burst`, `overheat_hiss`, `jump`, `stomp`, `award_miss` (Missar målet), `award_avoid` (Undvik), `cheat_on`.
+
+- `fan_whirr` is a 1 s loop (smpl chunk). All others play once.
+- `dialogue_blip` is one fixed pitch. Vary `pitch_scale` (about 0.8 to 1.3) per speaker.
+- `cheat_on` is an original Em9 arpeggio. It is not the Konami melody.
