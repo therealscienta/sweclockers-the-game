@@ -1,8 +1,8 @@
 # Sweclockers the Game: Master Project Plan
 
-Version 0.15 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
+Version 0.16 · 2026-10-18 · Owner: Dennis · PM and Lead Designer: Claude
 
-Changes since v0.14: the P-07 music and SFX are merged (`assets/audio/`, rendered by `tools/chip.py`). The 9 tracks ship as 11 files because Hardware has 3 region variants of equal length, plus 21 SFX. Music is OGG (5.4 MB) and SFX stay WAV (0.9 MB). Victory is a 15.7 s one-shot and every other track is a 30 to 41 s loop, so S10 sets `loop = true` in code and swaps the Hardware variants at the same playback position. Earlier: v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
+Changes since v0.15: the S1 project skeleton is merged (`docs/GDD-tech.md`). Godot 4.7.2.stable is pinned (`game/engine_pin` in `project.godot`), the folders, autoload `Game` and input actions are fixed, and every CSV under `data/` or `assets/` needs a keep stub (`<name>.csv.import` with `importer="keep"`) or Godot imports it as a translation. The locale header is `key,sv,_context,_max_chars`, because Godot treats every column after the first as a locale unless it starts with an underscore. The web build passed a Chromium smoke test in the cloud, and the Windows exe still needs one run on Dennis's PC (`docs/GDD-tech.md` section 9), which is the remaining M0 item. P-08 text is landing per section: strings live in `locale/sections/*.csv` and `python3 tools/check_strings.py --assemble` writes `locale/strings.csv`, S3 fills placeholders such as `{n}` and `{item}` with `tr(key).format(...)`, the charset is printable ASCII plus å ä ö Å Ä Ö, and `docs/STORE-PAGE-SV.md` holds the Swedish itch.io page. Earlier: v0.15 synced the P-07 music and SFX (11 OGG files and 21 WAV SFX under `assets/audio/`, `loop = true` set in code for S10), v0.14 synced the P-05 Art Bible (64 tileset slots, 320×176 rooms with the HUD over the top wall row, `data/assets.csv`), v0.13 applied the P-03 Marknad split (Fyndtrådar as a seventh area, 19 rooms, reps as the Webhallon and Unet clerks, Marknad 1:13 and Fyndtrådar 0:40 on the route, 10.0 wild fights at 8%), v0.12 drafted the P-04 item and Marketplace content for the Marknad split (`docs/GDD-items.md` and four CSVs in `data/`: 24 items and 40 listing templates, 20 Marknad annonser and 20 Dagens fynd deal posts) with its hand-offs into P-05, P-08 and P-10, raised the systems-chapter cap from 3,000 to 3,300 words because one market became two, and put key items (the two receipts included) and equipped gear outside the 12 inventory stacks, v0.11 split Marknad (the second-hand marketplace) from Dagens fynd (forum threads in Fyndtrådar) with Core Block v0.6 and culture sheet v0.4, v0.10 made the Windows build co-primary and recorded a VPS mirror as a Could, v0.9 synced the P-03 level breakdown and raised the wild-encounter chance to 8%, v0.8 framed the world as the forum itself, v0.7 synced the P-02 defaults, v0.6 added hidden wild encounters and the April Fools jokes.
 
 ## 0. Understanding
 
@@ -213,10 +213,10 @@ Production: the Python synth script `tools/chip.py` (P-07) renders WAV masters i
 
 #### Swedish localization pipeline
 
-- Single source: `locale/strings.csv` with columns `key,sv,context,max_chars`. Keys are English `snake_case` with a prefix (`npc_`, `ui_`, `battle_`, `item_`, `enemy_`, `quest_`).
+- Single source: `locale/strings.csv`, written per section in `locale/sections/*.csv` and assembled by `python3 tools/check_strings.py --assemble`, with columns `key,sv,_context,_max_chars` (a leading underscore makes Godot skip a column). Keys are English `snake_case` with a prefix (`npc_`, `ui_`, `battle_`, `item_`, `enemy_`, `quest_`).
 - Godot imports the CSV as a translation. Code only calls `tr("key")`.
 - Budget: about 570 strings. 250 NPC dialogue, 100 battle (actions, enemy lines, results), 60 items, 40 UI, 40 enemy barks, 40 quest and log, 40 misc.
-- Fit rule: 8×8 font gives at most 36 characters per line and 3 lines per dialogue box.
+- Fit rule: 8×8 font gives at most 36 characters per line and 3 lines per dialogue box. Characters are printable ASCII plus å ä ö Å Ä Ö, no é.
 - Plurals use separate `_one` and `_other` keys.
 - Style: du-form, dry tech-forum humour, no literal translations of English memes, no särskrivning (compounds written apart). Särskrivning can still be used on purpose as an enemy gag.
 - QA: P-08 drafts. You proofread every batch as the native reviewer. A final consistency pass runs at M6.
@@ -226,9 +226,9 @@ Production: the Python synth script `tools/chip.py` (P-07) renders WAV masters i
 
 | ID | System | Depends on | Milestone | Done when |
 |---|---|---|---|---|
-| S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test and one Windows export | none | M0 | Empty scene runs in the browser and as a Windows exe with the Swedish test string. |
+| S1 | Project skeleton: folders, `Game` autoload, input map (`btn_a`, `btn_b`, directions), integer-scaled 320×180 viewport, font test, web export smoke test and one Windows export | none | M0 | Empty scene runs in the browser and as a Windows exe with the Swedish test string. Done 18 Oct except the Windows exe run on your PC (`docs/GDD-tech.md` section 9). |
 | S2 | Overworld: player, camera, collision, room transitions, interact, encounter zones (hidden tiles that can trigger a wild encounter) | S1 | M2 | Walk between two rooms and trigger a wild encounter in a zone. |
-| S3 | Dialogue and localization: dialogue box with typewriter, choices, CSV import | S1 | M2 | NPC speaks Swedish from `strings.csv`. |
+| S3 | Dialogue and localization: dialogue box with typewriter, choices, CSV import. Fill placeholders such as `{n}` and `{item}` with `tr(key).format(...)` and pick `_one` or `_other` plural keys from the count. | S1 | M2 | NPC speaks Swedish from `strings.csv`. |
 | S4 | `EncounterManager`: zone trigger (chance per step, cooldown), transition, mode scene by data, result, rewards, return | S2 | M3 | Stub modes swap by changing data only. |
 | S5 | Turn-based battle for regular trolls and bots: menu, 4 actions, enemy AI, status effects, Awards as outcome tiers, rewards | S3, S4 | M3 | One troll fought, won and lost. |
 | S6 | Likes, Points, rank, HUD, save and load | S1 | M3 | Counters change from events and survive reload. |
@@ -283,6 +283,9 @@ Repo: private GitHub repo `therealscienta/sweclockers-the-game`, cloned at `C:\U
 | `docs/ART-BIBLE.md` | Art Bible from P-05: palette, tech spec, sprite, tileset and UI spec. P-06 takes the palette and section 2 as input. |
 | `data/assets.csv` | Master asset list from P-05, 145 rows (`id,type,size,frames,area,priority,description`). P-06 takes 12 rows per run in file order, mascot first. |
 | `assets/audio/`, `tools/chip.py` | Music (11 OGG files), 21 SFX (WAV), `manifest.csv` with lengths and loop points, and the synth script that renders them (P-07). |
+| `docs/GDD-tech.md` | Technical design chapter from P-09 (S1): engine pin, folders, display and font, input, autoloads, the `EncounterManager` contract, data formats, how to verify the skeleton. `docs/GDD.md` takes it at M2. |
+| `locale/sections/`, `locale/README.md`, `tools/check_strings.py` | In-game text per section, its rules and glossary, and the checker that assembles `locale/strings.csv` (P-08). |
+| `docs/STORE-PAGE-SV.md` | The Swedish itch.io page text with the Windows warning how-to (P-08, for P-11). |
 | `data/constants.csv` | Every tunable number (name, value, unit, notes). The code reads it. |
 | `data/items.csv`, `data/listings.csv`, `data/sellers.csv`, `data/pickups.csv` | Content tables from P-04: 24 items, 40 listing templates (20 Marknad annonser, 20 deal posts), 20 seller names, 22 pickups. The code reads them. |
 | `docs/GDD.md` | Approved design, assembled at M2 from the chapter files. |
@@ -509,7 +512,7 @@ ACCEPTANCE: `python tools/chip.py --ogg` writes the music as OGG and one WAV per
 ROLE: Native Swedish game writer with a tech-forum background.
 CORE v0.6: Project "SweClockers the Game", entry for the SweClockers x ASUS ProArt P16 contest (deadline 30 Nov 2026, public vote, entry must work and document what went wrong). Godot 4.x/GDScript, web export. 8-bit pixel art, 320x180 viewport, 16x16 tiles, 16-colour palette (Mario/Zelda/Pokemon are style references only). Hybrid genre: top-down overworld that is the forum itself (Zelda-style exploration, NPC dialogue, shops); trolls, bots and Intel/AMD/Nvidia fanboys met while exploring are fought in a turn-based RPG battle (Pokemon-style menu); bosses are side-scrolling action-platformer stages with forum trolls and bots on the way to the boss (no fanboys). Bosses: Stationära datorer mini-boss, overheating GPU (Grafikkort), burnt PSU (Kylning och överklockning), final troll boss (Övriga ämnen). Playable character: the SweClockers mascot "swec-gubben" (bald, round glasses, tie), redrawn as own pixel art. Player earns Likes (thumbs-up icon, currency and stage coin) and Points (score/rank) via community actions: news comments, Dagens fynd deal threads, forum help. Product Awards (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik) are the item and listing quality grades. World: Sajten, the SweClockers forum itself. The hub Startsidan is the forum index with the news board. Every other area is a forum section (Stationära datorer, Grafikkort, Kylning och överklockning, Övriga ämnen) except Marknad, the site's separate second-hand marketplace off the hub, where members list used hardware. The parody retailers post new-product deals in Dagens fynd threads in the forum, not in Marknad. Rooms are threads or pages of their section, exits are links or page turns, and each area's first room is its safe pinned thread (klistrad tråd). Player-facing Swedish uses forum words (tråd, sida, inlägg; annons in Marknad), never "rum". Built-in Konami-code cheat. Audience: Swedish-speaking tech enthusiasts. Dev language English; ALL in-game text native-level Swedish. No copied names, sprites, music or real brand logos; real retailers and brands appear only as parody names (retailers: Unet, Webhallon, Eljätten, Inkomplett, NetOffNet; chip brands and fanboy camps: Intal, AMDÖ, Nvidja, GPU line GrillForce).
 INPUT: <<PASTE: Culture sheet v0.4; Concept Pack archetypes (names, personalities); thread titles, board headlines and link labels from `docs/GDD-levels.md` (working English; Stammisen also speaks in D1 and O1 as the hint NPC); names and working Swedish text from `data/items.csv`, `data/listings.csv` and `data/sellers.csv`; list of existing keys for continuity; SECTION to write, e.g. thread_titles / npc_hub / npc_marknad / npc_stationara / npc_grafikkort / npc_kylning / npc_ovriga / battle / boss_stage / ui / enemy_barks / quest_log / ending>>
-TASK: Write `strings.csv` rows for SECTION. Columns: key,sv,context,max_chars. Rules:
+TASK: Write `strings.csv` rows for SECTION. Columns: key,sv,_context,_max_chars. Rules:
 - Keys are English snake_case with the section prefix.
 - Native-level Swedish, du-form, dry tech-forum humour, no literal translations of English memes, no särskrivning (except as a deliberate enemy gag), correct å ä ö.
 - Max 36 characters per line, max 3 lines per box (use \n). Keep every row within max_chars.
@@ -606,7 +609,7 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 | Repo | Private GitHub repo `therealscienta/sweclockers-the-game`, cloned locally |
 | Parody retailers | Unet, Webhallon, Eljätten, Inkomplett, NetOffNet |
 | Konami cheat | +99 Likes, full health, invincibility toggle, joke message, save flag |
-| Engine | Godot 4.x, GDScript |
+| Engine | Godot 4.7.2.stable (pinned in `game/engine_pin`), GDScript |
 | Platform | Web and Windows builds are co-primary, from one project. Web is the front door for voters and the binding constraint. A VPS mirror is a Could. |
 | Hours per week | 12 |
 | Art workflow | Code-generated sprites plus a free pixel editor |
@@ -623,10 +626,10 @@ All questions from v0.1 and v0.2 are settled. Your own record is in `first_quest
 
 | Item | When |
 |---|---|
-| Install Godot 4.x on your PC and run the web export smoke test and one Windows export (not installed yet) | By M0, Sun 18 Oct |
+| Install Godot 4.7.2 (not .NET) with its export templates on your PC, run `GODOT=<path> tools/build.sh` and the Windows exe once (`docs/GDD-tech.md` section 9). The web build already passed a Chromium smoke test in the cloud. | By M0, Sun 18 Oct |
 | PC specs (CPU, GPU, RAM) for the hardware disclosure | By M6 |
 | What the 4 local gemma-4-12b runs in `token_usage.txt` were, and whether the counts are input plus output | By M0, for the ledger |
 | PSU retune: there is one PSU item (HP 12), so late-game HP runs 3 to 5 below the P-02 difficulty table. Retune in P-10, or raise the PSU base to 14 | M6 balance pass |
 | Överklockaren's "volt gear that backfires" (Concept Pack) has no item or listing yet. Add a 25th item or drop the line | Before M4, with the Marknad build |
 
-Next step: P-06 forges the P0 sprites from `data/assets.csv` (12 rows per run, mascot first). The P-08 text and P-09 skeleton drafts wait for Dennis.
+Next step: P-06 forges the P0 sprites from `data/assets.csv` (12 rows per run, mascot first). Dennis runs the Windows exe once to close M0, and the remaining P-08 text sections land.
