@@ -3,6 +3,8 @@
 Colours: 0 ink, 6 sand (skin), 4 paper (shirt, tufts, lens centres),
 1 dusk (tie, trousers). The battle portrait adds 3 mist and 5 brown.
 """
+import re
+
 from forge_art.pix import Asset, Canvas, grid
 
 # ---------------------------------------------------------------- overworld
@@ -65,47 +67,71 @@ LEGS_PASS_A = ["....01101110....", ".....000000....."]
 LEGS_PASS_B = ["....01110110....", ".....000000....."]
 
 
-def front(head, shirt, legs, n_shirt=3):
+# Trousers and tie are dusk, which vanishes on dusk floors (Startsidan, Fyndtrådar).
+# Two fixes within the four-colour budget, picked at the run 2 style review:
+#   steel: tie and trousers steel (2) instead of dusk
+#   rim:   the first pixel of every trouser run is paper (4), a lit edge on the left
+# STYLE is what ships.
+LEG_STYLES = ("dusk", "steel", "rim")
+STYLE = "dusk"
+
+
+def _dress(shirt, legs, style):
+    if style == "steel":
+        return shirt.replace("1", "2"), [r.replace("1", "2") for r in legs]
+    if style == "rim":
+        lit = lambda r: re.sub(r"(?<!1)1", "4", r)
+        return shirt, [lit(r) for r in legs]
+    return shirt, legs
+
+
+def front(head, shirt, legs, n_shirt=3, style="dusk"):
+    shirt, legs = _dress(shirt, legs, style)
     return build(head, [shirt] * n_shirt + legs)
 
 
-def walk(head, shirt):
+def walk(head, shirt, style="dusk"):
     # contact, passing, contact, passing; on passing frames the body rises
     # 1 px (the shirt loses a row and the feet leave row 15), the head stays
     return [
-        front(head, shirt, LEGS_L_DOWN),
-        front(head, shirt, LEGS_PASS_A, 2),
-        front(head, shirt, LEGS_R_DOWN),
-        front(head, shirt, LEGS_PASS_B, 2),
+        front(head, shirt, LEGS_L_DOWN, 3, style),
+        front(head, shirt, LEGS_PASS_A, 2, style),
+        front(head, shirt, LEGS_R_DOWN, 3, style),
+        front(head, shirt, LEGS_PASS_B, 2, style),
     ]
 
 
 # profile bodies (rows 11..), tie hangs as a dusk column at the front
 SHIRT_R = "....0444110....."
+SHIRT_R_PASS = "....0441110....."
 R_STAND = [".....01110......", ".....0000000...."]
 R_CONTACT_A = ["....0110.0110...", "...000..0000...."]
 R_CONTACT_B = ["....0110.0110...", "....000..0000..."]
 R_PASS = [".....011110.....", ".....000000....."]
 
 
-def prof(shirt, legs, n=3):
+def prof(shirt, legs, n=3, style="dusk"):
+    shirt, legs = _dress(shirt, legs, style)
     return build(HEAD_R, [shirt] * n + legs)
 
 
-swec_ov = Asset("swec_ov", {
-    "idle_d": [front(HEAD_D, SHIRT_D, LEGS_STAND)],
-    "idle_u": [front(HEAD_U, SHIRT_U, LEGS_STAND)],
-    "idle_r": [prof(SHIRT_R, R_STAND)],
-    "walk_d": walk(HEAD_D, SHIRT_D),
-    "walk_u": walk(HEAD_U, SHIRT_U),
-    "walk_r": [
-        prof(SHIRT_R, R_CONTACT_A),
-        prof("....0441110.....", R_PASS, 2),
-        prof(SHIRT_R, R_CONTACT_B),
-        prof("....0441110.....", R_PASS, 2),
-    ],
-})
+def overworld(style):
+    return {
+        "idle_d": [front(HEAD_D, SHIRT_D, LEGS_STAND, 3, style)],
+        "idle_u": [front(HEAD_U, SHIRT_U, LEGS_STAND, 3, style)],
+        "idle_r": [prof(SHIRT_R, R_STAND, 3, style)],
+        "walk_d": walk(HEAD_D, SHIRT_D, style),
+        "walk_u": walk(HEAD_U, SHIRT_U, style),
+        "walk_r": [
+            prof(SHIRT_R, R_CONTACT_A, 3, style),
+            prof(SHIRT_R_PASS, R_PASS, 2, style),
+            prof(SHIRT_R, R_CONTACT_B, 3, style),
+            prof(SHIRT_R_PASS, R_PASS, 2, style),
+        ],
+    }
 
+
+swec_ov = Asset("swec_ov", overworld(STYLE))
 
 
 # ------------------------------------------------------------------ battle
