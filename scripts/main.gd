@@ -1,63 +1,33 @@
 # res://scripts/main.gd
-extends Control
-## S1 test scene: shows the Swedish test strings, the glyph set, the palette and the last pressed button.
+extends Node
+## Game root (docs/GDD-tech.md section 6): ModeHost holds the current mode, Ui the HUD and dialogue, Fade the ink fade.
 
-const GLYPH_CHECK: PackedInt32Array = [
-	0xE5, 0xE4, 0xF6, 0xC5, 0xC4, 0xD6, 0xE9, 0xC9,
-	0x2191, 0x2193, 0x2190, 0x2192, 0x2026, 0xBB, 0xAB, 0x2013, 0xD7,
-]
-const ACTIONS: Array[StringName] = [
-	&"btn_up", &"btn_down", &"btn_left", &"btn_right", &"btn_a", &"btn_b", &"btn_pause",
-]
+const OVERWORLD: PackedScene = preload("res://scenes/modes/overworld.tscn")
 
-@onready var _info: Label = %Info
-@onready var _pressed: Label = %Pressed
-@onready var _pause: Label = %Pause
-@onready var _swatches: HBoxContainer = %Swatches
+@onready var _mode_host: Node = $ModeHost
+@onready var _fade: Fade = $Fade
 
 
 func _ready() -> void:
-	_info.text = "v%s  Godot %s  %dx%d" % [Game.version, Game.engine_string(), Game.VIEW_SIZE.x, Game.VIEW_SIZE.y]
-	_pressed.text = "-"
-	_pause.visible = false
-	Game.pause_changed.connect(_on_pause_changed)
-	Game.first_input.connect(func() -> void: print("[S1] first_input"))
-	_build_swatches()
-	print("[S1] ready ", _self_check())
+	var overworld: Overworld = OVERWORLD.instantiate()
+	overworld.fade = _fade
+	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
+	overworld.interacted.connect(func(id: String, kind: String) -> void: print("[S2] interact ", id, " ", kind))
+	overworld.pickup_collected.connect(func(id: String, item: String) -> void: print("[S2] pickup ", id, " ", item))
+	overworld.hazard_stepped.connect(func(pct: float) -> void: print("[S2] hazard ", pct))
+	overworld.door_blocked.connect(func(gate: String) -> void: print("[S2] door blocked ", gate))
+	overworld.encounter_requested.connect(_on_encounter_requested.bind(overworld))
+	# `?log_steps` in the page URL logs every step: the browser smoke test (tools/smoke_web.cjs) steers by it.
+	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('log_steps')"):
+		overworld.stepped.connect(func(at: Vector2i) -> void: print("[S2] step ", at))
+	_mode_host.add_child(overworld)
+	overworld.start()
+	print("[S2] ready")
 
 
-func _input(event: InputEvent) -> void:
-	for action in ACTIONS:
-		if event.is_action_pressed(action):
-			_pressed.text = String(action)
-			print("[S1] pressed ", action)
-
-
-func _on_pause_changed(is_paused: bool) -> void:
-	_pause.visible = is_paused
-	print("[S1] paused ", is_paused)
-
-
-func _build_swatches() -> void:
-	for colour in Palette.ALL:
-		var swatch := ColorRect.new()
-		swatch.custom_minimum_size = Vector2(16, 16)
-		swatch.color = colour
-		_swatches.add_child(swatch)
-
-
-func _self_check() -> Dictionary:
-	var font := get_theme_default_font()
-	var glyphs := 0
-	for code in GLYPH_CHECK:
-		glyphs += 1 if font.has_char(code) else 0
-	var missing_actions := ACTIONS.filter(func(a: StringName) -> bool: return not InputMap.has_action(a))
-	return {
-		"locale": TranslationServer.get_locale(),
-		"test_string": tr("dev_test_swedish"),
-		"glyphs": "%d/%d" % [glyphs, GLYPH_CHECK.size()],
-		"actions_missing": missing_actions.size(),
-		"constants": Game.constants.size(),
-		"ow_speed": Game.const_int("OW_SPEED"),
-		"engine": Game.engine_string(),
-	}
+## Stub until S4's EncounterManager exists: an ink flash, then back to walking.
+func _on_encounter_requested(encounter: Dictionary, overworld: Overworld) -> void:
+	print("[S2] encounter ", encounter)
+	await _fade.fade_out(Game.const_float("ENC_TRANSITION_SEC") / 2.0)
+	await _fade.fade_in(Game.const_float("ENC_TRANSITION_SEC") / 2.0)
+	overworld.encounter_finished()

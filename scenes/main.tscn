@@ -1,106 +1,25 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/fade.gd" id="2_fade"]
 
-[node name="Main" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Main" type="Node"]
 script = ExtResource("1_main")
 
-[node name="Bg" type="ColorRect" parent="."]
-layout_mode = 1
+[node name="ModeHost" type="Node" parent="."]
+
+[node name="Ui" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Fade" type="CanvasLayer" parent="."]
+layer = 100
+script = ExtResource("2_fade")
+
+[node name="Rect" type="ColorRect" parent="Fade"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.168627, 0.176471, 0.290196, 1)
-
-[node name="Frame" type="ReferenceRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-border_color = Color(0.352941, 0.380392, 0.509804, 1)
-border_width = 1.0
-editor_only = false
-
-[node name="Title" type="Label" parent="."]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 312.0
-offset_bottom = 16.0
-text = "dev_title"
-
-[node name="Info" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 8.0
-offset_top = 18.0
-offset_right = 312.0
-offset_bottom = 26.0
-theme_override_colors/font_color = Color(0.662745, 0.705882, 0.811765, 1)
-
-[node name="TestString" type="Label" parent="."]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 36.0
-offset_right = 296.0
-offset_bottom = 56.0
-text = "dev_test_swedish"
-autowrap_mode = 3
-
-[node name="Glyphs" type="Label" parent="."]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 62.0
-offset_right = 312.0
-offset_bottom = 70.0
-text = "dev_test_glyphs"
-
-[node name="PressedLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 80.0
-offset_right = 120.0
-offset_bottom = 88.0
-text = "dev_pressed"
-
-[node name="Pressed" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 128.0
-offset_top = 80.0
-offset_right = 312.0
-offset_bottom = 88.0
-theme_override_colors/font_color = Color(0.964706, 0.788235, 0.231373, 1)
-
-[node name="Pause" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 110.0
-offset_bottom = 118.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.941176, 0.541176, 0.141176, 1)
-text = "dev_paused"
-horizontal_alignment = 1
-
-[node name="Swatches" type="HBoxContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 32.0
-offset_top = 148.0
-offset_right = 288.0
-offset_bottom = 164.0
-theme_override_constants/separation = 0
+color = Color(0.0784314, 0.0705882, 0.121569, 0)
