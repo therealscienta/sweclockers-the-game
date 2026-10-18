@@ -85,7 +85,7 @@ Since S2, `scenes/main.tscn` is the game root: `Main` (Node, `scripts/main.gd`) 
 |---|---|
 | `room_changed(room_id)` | after every room entry, also from `start` and `restore` |
 | `stepped(at)` | every finished step |
-| `interacted(target_id, kind)` | A on the faced object; `kind` is npc, news, help, fynd, annons, sell, deal or kaffe, `target_id` is the id in `objects.csv` (`stammisen_s1`, `rep_unet_f3`, `news_s1`, `help_s2`, `kaffe_s1`); the NPC ids match the rows of S3's `dialogues.csv`, and `interact_tile_row` holds the player's tile row for that call |
+| `interacted(target_id, kind)` | A on the faced object; `kind` is npc, news, help, fynd, annons, sell, deal or kaffe, `target_id` is the id in `objects.csv` (`stammisen_s1`, `news_s1`, `help_s2`, `kaffe_s1`) |
 | `pickup_collected(pickup_id, item_id)` | once per `pickups.csv` row; `snapshot()` keeps the collected ids |
 | `hazard_stepped(damage_pct)` | `OW_HAZARD_PCT` for a `~` step; whoever owns HP applies it |
 | `door_blocked(gate)` | a push against a refused gate |

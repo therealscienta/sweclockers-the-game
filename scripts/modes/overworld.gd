@@ -36,8 +36,6 @@ var show_zones := false: set = _set_show_zones
 var room: RoomData
 var tile := Vector2i.ZERO
 var facing := Vector2i.DOWN
-## Tile row of the player at the last interact, set just before `interacted` fires (S3 puts the box on top from row 7 down).
-var interact_tile_row := 0
 
 var _rooms: Dictionary[String, RoomData] = {}
 var _roller := EncounterRoller.new()
@@ -215,7 +213,6 @@ func _request(encounter: Dictionary) -> void:
 func _interact() -> void:
 	var target := tile + facing
 	if room.objects.has(target):
-		interact_tile_row = tile.y
 		interacted.emit(room.objects[target].id, room.objects[target].kind)
 
 
