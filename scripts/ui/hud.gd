@@ -6,6 +6,9 @@ extends Control
 ## while a dialogue is open, and the rank-up banner waits for that too. Presentation only: it reads `Profile` and listens
 ## to its signals. A mode with its own screen (battle, stage) sets `enabled` to false.
 
+## The rank-up banner appeared (the rank it names); the audio manager plays the jingle from here (S10).
+signal banner_shown(rank: int)
+
 const BAND_SIZE := Vector2i(160, 16)
 ## Room offset in the view (Overworld/World sits at y = 2) and the height of a room.
 const ROOM_TOP := 2
@@ -89,10 +92,12 @@ func _process(delta: float) -> void:
 		_banner_left -= delta
 		_banner.visible = _banner_left > 0.0
 	elif not _banners.is_empty():
+		var rank: int = _banners.pop_front()
 		_banner_title.text = Loc.text("ui_rank_up_title")
-		_banner_body.text = Loc.text("ui_rank_up_body", {"rank": Profile.rank_name(_banners.pop_front())})
+		_banner_body.text = Loc.text("ui_rank_up_body", {"rank": Profile.rank_name(rank)})
 		_banner_left = BANNER_SEC
 		_banner.visible = true
+		banner_shown.emit(rank)
 
 
 func _on_rank_up(rank: int, _old_rank: int) -> void:
