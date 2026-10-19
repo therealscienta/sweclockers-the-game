@@ -4,6 +4,7 @@ stammisen_s1,news_s1_done !heard_after_news_s1,boxes,npc_hub_stammisen_name,npc_
 stammisen_s1,help_s2_solved !heard_after_help_s2,boxes,npc_hub_stammisen_name,npc_hub_stammisen_after_help,heard_after_help_s2,S1 after the S2 help post is answered right (S8): once
 stammisen_s1,!news_s1_done,boxes,npc_hub_stammisen_name,npc_hub_stammisen_hint_tone,,S1 until the news is commented (S8): the tone hint instead of a bark
 stammisen_s1,!help_s2_done,boxes,npc_hub_stammisen_name,npc_hub_stammisen_hint_help,,S1 until the S2 help post is closed (S8): the sladd hint instead of a bark
+stammisen_s1,news_s1_done !heard_konami_hint,boxes,npc_hub_stammisen_name,npc_hub_stammisen_hint_konami,heard_konami_hint,S1 once, after the news comment and the hints above: the Konami code spelled out (M3 polish)
 stammisen_s1,,bark,npc_hub_stammisen_name,npc_hub_stammisen_idle,,S1 later talks: one of 3
 stammisen_d1,!met_stammisen_d1,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_greet,met_stammisen_d1,D1 first talk: 3 boxes
 stammisen_d1,help_d2_solved !heard_after_help_d2,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_after_help,heard_after_help_d2,D1 after the D2 help post is answered right (S8): once

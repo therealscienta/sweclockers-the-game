@@ -8,7 +8,9 @@ extends CanvasLayer
 ## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade}`: a headline with
 ## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon. A row that
 ## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
-## "modal_screen" tells the Konami buffer (S12) that a screen is open.
+## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
+## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
+## over the lower card it would hide the grade and the price.
 
 ## The cursor row was confirmed (btn_a), or -1 for btn_b. Only while `wait_pick()` is running.
 signal picked(index: int)
@@ -39,6 +41,7 @@ var heading := ""
 var is_open := false
 var visible_rows := 4
 
+var _detail := false  ## a question is open over a row with a card: the card alone, under the title
 var _waiting := false
 var _armed := false
 var _arm_frame := 0
@@ -136,10 +139,8 @@ func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, s
 	visible_rows = clampi(rows_in_view, 1, MAX_ROWS)
 	first = 0
 	cursor = _nearest_selectable(clampi(start, 0, maxi(rows.size() - 1, 0)), 1)
-	_list.position = Vector2(LIST_LEFT, LIST_TOP)
-	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
-	_card.position = Vector2(LIST_LEFT, LIST_TOP + _list.size.y + CARD_GAP)
-	_card.size = Vector2(LIST_WIDTH, Game.VIEW_SIZE.y - 4 - _card.position.y)
+	_detail = false
+	_arrange()
 	is_open = true
 	visible = true
 	add_to_group(&"modal_screen")
@@ -149,6 +150,7 @@ func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, s
 func close() -> void:
 	is_open = false
 	_waiting = false
+	_detail = false
 	visible = false
 	remove_from_group(&"modal_screen")
 
@@ -191,6 +193,7 @@ func card_text() -> String:
 
 
 func _process(_delta: float) -> void:
+	_follow_question()
 	if not is_open or not _waiting or Dialogue.active:
 		return
 	if not _armed:
@@ -216,6 +219,23 @@ func _any_pressed() -> bool:
 
 
 # ---- drawing ----
+
+## The list and the card: the list on top and the card under it, or the card alone from the top while a question is open.
+func _arrange() -> void:
+	_list.position = Vector2(LIST_LEFT, LIST_TOP)
+	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
+	_list.visible = not _detail
+	var top: float = float(LIST_TOP) if _detail else LIST_TOP + _list.size.y + CARD_GAP
+	_card.position = Vector2(LIST_LEFT, top)
+	_card.size = Vector2(LIST_WIDTH, Game.VIEW_SIZE.y - 4 - top)
+
+
+func _follow_question() -> void:
+	var want: bool = is_open and Dialogue.asking and not rows.is_empty() and not (rows[cursor].get("card", {}) as Dictionary).is_empty()
+	if want != _detail:
+		_detail = want
+		_arrange()
+
 
 func _redraw() -> void:
 	_title.text = heading

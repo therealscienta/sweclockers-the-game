@@ -322,6 +322,7 @@ func _check_pause_and_leave() -> void:
 	_audio = FakeAudio.new()  # from here on the build has an audio manager
 	_audio.name = "Audio"
 	root.add_child(_audio)
+	_expect(not pause.visible and pause.layer == 30, "the closed pause menu is hidden and sits above the HUD (visible %s, layer %d)" % [str(pause.visible), pause.layer])
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
 	_expect(_labels(pause.menu) == ["Fortsätt", "Inställningar", "Till titelskärmen"], "Fortsätt, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))

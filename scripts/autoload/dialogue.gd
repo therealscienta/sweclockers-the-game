@@ -29,6 +29,9 @@ const TONE_KEYS: Array[String] = ["ui_tone_saklig", "ui_tone_syrlig", "ui_tone_s
 ## True from the first box of a dialogue until DIALOGUE_LOCK_SEC after its last box closed. Overworld input and the
 ## Konami buffer ignore the player while this is set.
 var active: bool = false
+## True from `ask()` showing its text until the answer: a screen under the box can step aside for the choices (S9's trade
+## screen shows the card alone, so the answer menu never covers the price).
+var asking: bool = false
 ## Story flags (`met_stammisen_s1`, ...). S6 replaces this with the save's dictionary at load; both share it by reference.
 var flags: Dictionary = {}
 
@@ -81,8 +84,10 @@ func ask(prompt: String, options: Array, opts: Dictionary = {}) -> int:
 	var labels: Array[String] = []
 	for option in options:
 		labels.append(Loc.text(str(option), vars))
+	asking = true
 	_box.show_line(Loc.text(prompt, vars), _speaker(opts), _on_top(opts), labels, int(opts.get("cancel", -1)))
 	var index: int = await _box.chosen
+	asking = false
 	_end()
 	return index
 

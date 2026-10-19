@@ -73,6 +73,8 @@ func _presets() -> void:
 	_expect(cfg.get_value(web.options, "variant/extensions_support", true) == false, "Web has no extension support")
 	_expect(cfg.get_value(win.options, "binary_format/embed_pck", false) == true, "Windows embeds the PCK (one exe in the zip)")
 	_expect(cfg.get_value(win.options, "binary_format/architecture", "") == "x86_64", "Windows is x86_64")
+	var icon_path := str(cfg.get_value(win.options, "application/icon", ""))
+	_expect(cfg.get_value(win.options, "application/modify_resources", false) == true and FileAccess.file_exists(icon_path), "Windows sets the exe icon and file properties (needs rcedit, see docs/RELEASE.md) from a file that exists: " + icon_path)
 	_expect(not bool(cfg.get_value(web.section, "encrypt_pck", true)) and not bool(cfg.get_value(win.section, "encrypt_pck", true)), "neither preset encrypts the PCK")
 	_marks.append("presets")
 	var filters := PackedStringArray()

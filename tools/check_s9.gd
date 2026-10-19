@@ -808,6 +808,8 @@ func _check_play() -> void:
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Köp
 	_expect(boxes.size() >= 2 and boxes[0].options.contains("Köp") and boxes[0].options.contains("Pruta") and boxes[0].options.contains("Tillbaka"), "A on an annons offers Köp, Pruta and Tillbaka (%s)" % _texts(boxes))
+	_expect(boxes[0].list_shown == false and boxes[0].card_top == 14.0, "while the menu is open the card moves up under the title and the list steps aside, so the menu cannot cover the price (%s, %s)" % [str(boxes[0].list_shown), str(boxes[0].card_top)])
+	_expect(boxes[1].list_shown == true and boxes[1].card_top > 14.0, "and once the question is answered the list is back over the card (%s, %s)" % [str(boxes[1].list_shown), str(boxes[1].card_top)])
 	_expect(p.likes == likes_before - price, "buying costs the price (%d to %d, price %d)" % [likes_before, p.likes, price])
 	_expect(first.state == "gone", "and the annons is gone")
 	match first.flag:
@@ -1313,10 +1315,14 @@ func _talk_through(arg: Variant = [], wait := 1.0) -> Array[Dictionary]:
 
 
 func _snapshot(box: DialogueBox) -> Dictionary:
+	var screen: Variant = _trade.screen if _trade != null else null
 	return {
 		"speaker": box.get_node("%Name").text if box.get_node("%Tab").visible else "",
 		"text": box.get_node("%Text").text,
 		"options": box.get_node("%ChoiceText").text if box.state == DialogueBox.State.CHOOSING else "",
+		# Where the trade screen's list and card are while this box is up (null before the screen exists).
+		"list_shown": screen._list.visible if screen != null else null,
+		"card_top": screen._card.position.y if screen != null else null,
 	}
 
 

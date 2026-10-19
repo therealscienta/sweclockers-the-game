@@ -121,6 +121,11 @@ def check_windows(commit: str) -> None:
         problems.append(f"{EXE} was not exported from the commit in data/build_info.cfg ({commit}): run tools/build.sh again")
 
 
+def exe_has_own_properties() -> bool:
+    """True when rcedit stamped the exe: its product name sits in the version resource as UTF-16 (the stock template has Godot's)."""
+    return contains(WINDOWS / EXE, "SweClockers the Game".encode("utf-16-le"))
+
+
 def main() -> int:
     version, info = project_version(), build_info()
     commit = info["commit"]
@@ -155,6 +160,11 @@ def main() -> int:
         f"{EXE} (inside the Windows zip) sha256 {sha256(WINDOWS / EXE)}\n",
         encoding="utf-8",
     )
+    stamped = exe_has_own_properties()
+    with (OUT / "BUILD.txt").open("a", encoding="utf-8") as f:
+        f.write(f"{EXE} icon and file properties: " + ("set (rcedit)\n" if stamped else "Godot's stock ones (rcedit was not set up for the export)\n"))
+    if not stamped:
+        print("NOTICE: the exe has Godot's stock icon and file properties: set up rcedit for the export (docs/RELEASE.md, Exe icon and file properties).", file=sys.stderr)
     print((OUT / "BUILD.txt").read_text(encoding="utf-8"), end="")
     print("PACK OK:", OUT)
     return 0

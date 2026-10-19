@@ -20,6 +20,7 @@ var _heading: Label
 
 
 func _init() -> void:
+	super()  # without it the screen keeps CanvasLayer's defaults (layer 1, visible), and "Pausad" shows under the HUD all game
 	hides_hud = false  # a small box in the middle: HP and Likes stay readable beside it
 
 

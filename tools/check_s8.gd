@@ -165,6 +165,14 @@ func _check_data() -> void:
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_after_news" and _row("stammisen_s1").sets == "heard_after_news_s1", "after the news he says the thank-you, once")
 	d.flags["heard_after_news_s1"] = true
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_help", "then he hints at the help post (the sladd) on every talk")
+	d.flags["help_s2_done"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_konami" and _row("stammisen_s1").sets == "heard_konami_hint", "with the help post closed he spells out the Konami code, once")
+	d.flags["heard_konami_hint"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_idle", "and then he only barks")
+	d.flags.clear()
+	d.flags["met_stammisen_s1"] = true
+	d.flags["help_s2_done"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_tone", "the Konami code is not spelled out before the news is commented")
 	d.flags.clear()
 	_check_help_rows()
 	_check_help_data()
@@ -175,7 +183,7 @@ func _check_data() -> void:
 ## is back to barks after that. A post that was closed unsolved gets no thanks.
 func _check_help_rows() -> void:
 	var cases := [
-		["stammisen_s1", "met_stammisen_s1", ["news_s1_done", "heard_after_news_s1"], "help_s2", "npc_hub_stammisen_hint_help", "npc_hub_stammisen_after_help", "npc_hub_stammisen_idle"],
+		["stammisen_s1", "met_stammisen_s1", ["news_s1_done", "heard_after_news_s1", "heard_konami_hint"], "help_s2", "npc_hub_stammisen_hint_help", "npc_hub_stammisen_after_help", "npc_hub_stammisen_idle"],
 		["stammisen_d1", "met_stammisen_d1", [], "help_d2", "npc_stationara_stammisen_hint_screen", "npc_stationara_stammisen_after_help", "npc_stationara_stammisen_idle"],
 		["stammisen_o1", "met_stammisen_o1", [], "help_o2", "npc_ovriga_stammisen_hint_help", "npc_ovriga_stammisen_after_help", "npc_ovriga_stammisen_idle"],
 		["overklockaren", "met_overklockaren", [], "help_k2", "npc_kylning_over_hint_film", "npc_kylning_over_after_help", "npc_kylning_over_idle"],
@@ -732,6 +740,8 @@ func _check_help(main: Node) -> void:
 	var idle: Array[String] = []
 	for key in Loc.series("npc_hub_stammisen_idle"):
 		idle.append(Loc.text(key))
+	var konami := await _talk()
+	_expect(konami.size() == 1 and konami[0].text == Loc.text("npc_hub_stammisen_hint_konami") and p.has_flag("heard_konami_hint"), "then he spells out the Konami code, once")
 	var bark := await _talk()
 	_expect(bark.size() == 1 and bark[0].text in idle, "and then he barks")
 
