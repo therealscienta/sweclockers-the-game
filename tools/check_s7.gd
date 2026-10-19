@@ -1190,6 +1190,7 @@ func _rules_lives() -> void:
 	_expect(s.phase == PH_DYING and s.lives == 2, "a pit costs a life (phase %d, lives %d)" % [s.phase, s.lives])
 	var bark: String = s.hud._bark.text
 	_expect(bark.contains(Loc.text("boss_life_lost", {"n": 2})) and bark.contains(Loc.text("boss_coins_dropped")), "the lives left and the dropped coins are told (%s)" % bark.replace("\n", " / "))
+	_expect(s.hud._bark_left >= _game.read_sec(bark) - 0.05, "and the line stays up as long as it takes to read it (%.2f s for %d characters)" % [s.hud._bark_left, bark.length()])
 	_tick(s, 30)
 	_expect(s.phase == PH_DYING, "the mascot waits ST_DEATH_SEC before the respawn")
 	var waited := _wait_for(s, func() -> bool: return s.phase == PH_PLAY, 2.0)

@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 		var rank: int = _banners.pop_front()
 		_banner_title.text = Loc.text("ui_rank_up_title")
 		_banner_body.text = Loc.text("ui_rank_up_body", {"rank": Profile.rank_name(rank)})
-		_banner_left = BANNER_SEC
+		_banner_left = maxf(BANNER_SEC, Game.read_sec(_banner_title.text + " " + _banner_body.text))
 		_banner.visible = true
 		banner_shown.emit(rank)
 

@@ -411,6 +411,7 @@ func _check_session() -> void:
 	_expect(hud._banners.size() == banner_before + 1, "a rank-up queues the banner")
 	await _frames(2)
 	_expect(hud._banner.visible and hud._banner_title.text == "Ny rang!" and hud._banner_body.text == "Du är nu Medlem.\nHP fylldes på.", "the rank-up banner reads Ny rang! / Du är nu Medlem.")
+	_expect(hud._banner_left >= _game.read_sec(hud._banner_title.text + " " + hud._banner_body.text) - 0.1, "the banner stays up as long as it takes to read it (%.2f s)" % hud._banner_left)
 	_expect(is_equal_approx(_ow.chance_mult, 1.0), "Medlem keeps the encounter chance")
 	p.points = 1400
 	p.standing_changed.emit()
@@ -534,7 +535,7 @@ func _check_session() -> void:
 	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 
 
-const BANNER_WAIT := 2.6
+const BANNER_WAIT := 3.6  ## the longest rank-up banner (Hedersmedlem) reads for 3.4 s
 
 
 # ---- encounters (S4): what the EncounterManager hands back reaches Profile, the HUD and the file ----

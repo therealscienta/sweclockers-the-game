@@ -57,6 +57,12 @@ func const_float(key: String) -> float:
 	return constants[key].to_float()
 
 
+## How long a text that goes away by itself stays up so that it can be read: READ_BASE_SEC and READ_SEC_PER_CHAR for each
+## character. A timer takes the longer of this and its own minimum; text the player must read waits for btn_a instead.
+func read_sec(text: String) -> float:
+	return const_float("READ_BASE_SEC") + text.length() * const_float("READ_SEC_PER_CHAR")
+
+
 ## A constant that is text, not a number (`CONTEST_CODE`). Empty when the row has no value.
 func const_text(key: String) -> String:
 	if not constants.has(key):

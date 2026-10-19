@@ -149,10 +149,11 @@ func _process(delta: float) -> void:
 		_card_blink.visible = int(Time.get_ticks_msec() / 400.0) % 2 == 0 and stage.phase == Stage.Phase.ENDING
 
 
-## A line under the band (tips, checkpoints, the boss's remarks) for `seconds`.
+## A line under the band (tips, checkpoints, the boss's remarks) for `seconds`, or as long as it takes to read it
+## (`Game.read_sec`) when that is longer.
 func bark(text: String, seconds: float) -> void:
 	_bark.text = text
-	_bark_left = seconds
+	_bark_left = maxf(seconds, Game.read_sec(text))
 	_bark.visible = true
 
 

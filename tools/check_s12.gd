@@ -586,7 +586,9 @@ func _mode_ready() -> Node:
 		var mode: Node = _em.mode_node
 		if mode != null and is_instance_valid(mode) and mode.has_method(&"cheat_ready") and (mode.get("rules") != null or mode.get("data") != null or mode.get("phase") != null):
 			if mode.get("state") != null and mode.state == 0:
-				continue  # the battle's intro is still typing
+				if bool(mode.get("_waiting")):
+					await _press(&"btn_a")  # the opening line stays up until btn_a closes it
+				continue  # the battle's intro is still showing
 			return mode
 	return null
 

@@ -38,8 +38,8 @@ const COPY_SPOTS: Array[Vector2] = [Vector2(204, 26), Vector2(262, 30), Vector2(
 const TEXT_WIDTH := 136
 const PAGE_LINES := 4
 const ROW := 9
-const CPS := 60.0  ## typing speed; a fight is about 26 s (BATTLE_SEC_AVG), so faster than the dialogue's DIALOGUE_CPS
-const HOLD_SEC := 0.55
+const CPS := 60.0  ## typing speed, faster than the dialogue's DIALOGUE_CPS because btn_a, not a timer, moves the text on
+const BLINK_SEC := 0.4  ## the arrow that says "press btn_a" (as in the dialogue box)
 const BAR_SEC := 0.35
 const PIPS := 6
 
@@ -51,8 +51,7 @@ var _ctx: Dictionary = {}
 var _fast := false
 var _typing := false
 var _revealed := 0.0
-var _hold_left := 0.0
-var _skip := false
+var _waiting := false  ## the page is fully typed and waits for btn_a
 var _flee_hold := 0.0
 var _b_released := false
 var _items: Array[Dictionary] = []
@@ -79,6 +78,7 @@ var _player_numbers: Label
 var _pips: Array[TextureRect] = []
 var _message_box: Panel
 var _message: Label
+var _more: Label
 var _measure: Label
 var _speaker_tab: Panel
 var _speaker: Label
@@ -198,7 +198,8 @@ func cheat_spot() -> Vector2:
 
 # ---- text ----
 
-## Types `text` into the message box page by page; each page waits HOLD_SEC after it is typed, and btn_a skips ahead.
+## Types `text` into the message box page by page. A page stays up until btn_a closes it (the first press shows the rest
+## of a page that is still typing), so nothing goes by faster than the player reads. `fast` shows and closes it at once.
 func _say(text: String, speaker := "") -> void:
 	_speaker_tab.visible = not speaker.is_empty()
 	if not speaker.is_empty():
@@ -208,9 +209,8 @@ func _say(text: String, speaker := "") -> void:
 		_message.text = page
 		_message.visible_characters = 0 if not _fast else -1
 		_revealed = 0.0 if not _fast else 100000.0
-		_hold_left = HOLD_SEC if not _fast else 0.0
+		_waiting = false
 		_typing = true
-		_skip = false
 		await _line_done
 
 
@@ -269,23 +269,36 @@ func _wait(seconds: float) -> void:
 		await get_tree().create_timer(seconds, false).timeout
 
 
+## btn_a on a page: shows the rest of it while it types, closes it once it is all there.
+func _advance_text() -> void:
+	if not _typing:
+		return
+	if _waiting:
+		_typing = false
+		_waiting = false
+		_more.visible = false
+		_line_done.emit()
+	else:
+		_revealed = _message.get_total_character_count()
+		_message.visible_characters = -1
+		_waiting = true
+
+
 func _process(delta: float) -> void:
 	_tick += delta
 	_animate_idle()
-	if _typing:
+	if _typing and not _waiting:
 		var total := _message.get_total_character_count()
 		if _revealed < total:
 			_revealed += delta * CPS
 			_message.visible_characters = mini(int(_revealed), total)
-			if _skip:
-				_revealed = total
-				_message.visible_characters = -1
+		elif _fast:
+			_typing = false
+			_line_done.emit()
 		else:
-			_hold_left -= delta
-			if _hold_left <= 0.0 or _skip:
-				_typing = false
-				_line_done.emit()
-		_skip = false
+			_waiting = true
+	if _more != null:
+		_more.visible = _waiting and fmod(_tick, BLINK_SEC * 2.0) < BLINK_SEC
 	if state == State.MENU:
 		_update_flee(delta)
 
@@ -300,8 +313,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_items_input(event)
 		State.PLAYING, State.INTRO:
 			if event.is_action_pressed(&"btn_a"):
-				_skip = true
 				get_viewport().set_input_as_handled()
+				_advance_text()
 		State.RESULT:
 			if event.is_action_pressed(&"btn_a"):
 				get_viewport().set_input_as_handled()
@@ -758,6 +771,8 @@ func _build_message() -> void:
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.size = Vector2(TEXT_WIDTH, PAGE_LINES * 10)
 	_message.clip_text = true
+	_more = _label(char(0x2193), Vector2(MESSAGE_BOX.size.x - 14, MESSAGE_BOX.size.y - 14), _message_box)
+	_more.visible = false
 	_measure = Label.new()  # never shown: counts how many lines a text wraps to
 	_measure.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_measure.size = Vector2(TEXT_WIDTH, 100)
