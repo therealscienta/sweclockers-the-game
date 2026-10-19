@@ -159,13 +159,58 @@ func _face_player() -> void:
 	facing = 1 if stage.player.position.x >= position.x else -1
 
 
+## The sprite P-06 draws for `anim` (`idle`, the attack poses, `hurt`), or null while the file is not in the repo.
+func _strip(anim: String) -> Texture2D:
+	return StageArt.boss_strip(boss_id, anim)
+
+
+## The strip a boss shows in the state it is in (a boss overrides these three). The sprites face left, toward the mascot
+## walking in, and are mirrored only if `facing` turns right.
+func _sprite_anim() -> String:
+	return "idle"
+
+
+func _sprite_frame() -> int:
+	return int(_anim * 3.0)
+
+
+## Where the sprite is nudged from the feet (the shaking of a wind-up).
+func _sprite_offset() -> Vector2:
+	return Vector2.ZERO
+
+
+## True while the `hurt` frame stands in for the boss: the first half of the flicker after a hit, and the blink-out of
+## the defeat. (The second half flickers the normal pose, so the grace time still reads.) Needs the strip to be drawn.
+func _hurt_shown() -> bool:
+	return _strip("hurt") != null and (finished or _flash > Game.const_float("BOSS_HIT_FLASH_SEC") * 0.5)
+
+
 func _draw() -> void:
 	if finished and int(_t * 14.0) % 2 == 0:
+		return  # the blink-out of the defeat
+	if _hurt_shown():
+		StageArt.draw_frame(self, _strip("hurt"), 0, Vector2.ZERO, facing > 0)
 		return
 	if _flash > 0.0 and not finished and int(_flash * 16.0) % 2 == 0:
 		return
 	_paint()
 
 
+## The sprite if it is drawn, otherwise the placeholder, then the marks that go on either (`_paint_overlay`).
 func _paint() -> void:
+	var texture := _strip(_sprite_anim())
+	if texture != null:
+		StageArt.draw_frame(self, texture, _sprite_frame(), _sprite_offset(), facing > 0)
+	else:
+		_paint_code()
+	_paint_overlay()
+
+
+## The boss drawn from palette rectangles in the size of its frame.
+func _paint_code() -> void:
+	pass
+
+
+## The red mark over a boss that is about to act or can be stomped.
+func _paint_overlay() -> void:
 	pass

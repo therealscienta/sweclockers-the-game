@@ -3,8 +3,10 @@ class_name StageEnemies
 extends RefCounted
 ## The five trolls and bots of the boss stages (S7, docs/GDD-systems.md section 5). Each has 1 HP (one stomp), and each
 ## shows a tell (a shake, a crouch, a wind-up, a red mark) before it acts. The layout only says `b`; `data/stages.csv`
-## lists the types left to right, and `spawn()` makes the actors. Sprites are `spr_enemy_<id>_st_<anim>.png` strips
-## in assets/foes/ once P-06 draws them; until then each enemy draws a placeholder of palette rectangles.
+## lists the types left to right, and `spawn()` makes the actors. Sprites are the `spr_enemy_<id>_st_<anim>.png` strips
+## in assets/foes/ (P-06): `walk`, `act` (the tell and the action, frame by state) and `hurt` (left behind for a moment
+## when a stomp lands). An enemy whose strip is missing draws a placeholder of palette rectangles. Hit boxes are in
+## data/stage_boxes.csv, sized to the silhouettes.
 
 const TILE := StageData.TILE
 
@@ -89,6 +91,26 @@ class Enemy extends StageActor:
 	func _strip(anim: String) -> Texture2D:
 		return StageArt.strip("foes", "spr_enemy_%s_%s" % [sprite_id, anim])
 
+	## A stomp leaves the `hurt` frame behind for a moment.
+	func die(by_player := false) -> void:
+		var was_dead := dead
+		super(by_player)
+		if by_player and not was_dead:
+			StageArt.leave_ghost(stage, _strip("hurt"), 0, position, facing < 0)
+
+	## Which frame of the `act` strip the state calls for (the tell, then the action), or -1 for the `walk` strip.
+	func _act_frame() -> int:
+		return -1
+
+	## The `act` frame of the state when it is drawn, or false while the strip is missing and the `walk` frames stand in.
+	func _draw_act() -> bool:
+		var texture := _strip("act")
+		var index := _act_frame()
+		if texture == null or index < 0:
+			return false
+		StageArt.draw_frame(self, texture, mini(index, texture.get_width() / texture.get_height() - 1), Vector2.ZERO, facing < 0)
+		return true
+
 	func _draw() -> void:
 		var step := int(_anim * 8.0)
 		_paint(step)
@@ -103,7 +125,7 @@ class Bait extends Enemy:
 	func _init() -> void:
 		super()
 		sprite_id = "troll_bait_st"
-		box = Vector2(12, 12)
+		box = StageData.box("bait")
 		harmful = false
 		stompable = false
 
@@ -142,7 +164,15 @@ class Bait extends Enemy:
 						stompable = false
 		queue_redraw()
 
+	## act: the pop-out for the tell, the lunge for the lunge.
+	func _act_frame() -> int:
+		return 0 if _state == S.TELL else (1 if _state == S.LUNGE else -1)
+
 	func _paint(step: int) -> void:
+		if _draw_act():
+			if _state == S.TELL:
+				StageArt.draw_alert(self, Vector2(0, -box.y - 2.0), _anim)
+			return
 		if _state == S.HIDDEN or _state == S.TELL:
 			var shake := (int(_anim * 30.0) % 2) * 2 - 1 if _state == S.TELL else 0
 			draw_rect(Rect2(-6 + shake, -4, 12, 4), StageArt.INK)
@@ -160,16 +190,19 @@ class Bait extends Enemy:
 
 
 class Pedant extends Enemy:
+	const THROW_POSE_SEC := 0.2
 	enum S { WALK, TELL }
 	var _cooldown := 1.2
+	var _throw_pose := 0.0
 
 	func _init() -> void:
 		super()
 		sprite_id = "troll_pedant_st"
-		box = Vector2(12, 14)
+		box = StageData.box("pedant")
 
 	func tick(dt: float) -> void:
 		_anim += dt
+		_throw_pose = maxf(_throw_pose - dt, 0.0)
 		match _state:
 			S.WALK:
 				_walk(Game.const_float("SE_PEDANT_SPEED"), dt)
@@ -185,13 +218,20 @@ class Pedant extends Enemy:
 					ruler.velocity = Vector2(facing * Game.const_float("SE_PEDANT_SHOT_SPEED"), 0.0)
 					ruler.position = position + Vector2(facing * 9.0, -6.0)
 					stage.add_actor(ruler)
+					_throw_pose = THROW_POSE_SEC
 					_state = S.WALK
 					_cooldown = Game.const_float("SE_PEDANT_SHOT_SEC")
 		queue_redraw()
 
+	## act: the wind-up for the tell, the throw for a moment after the ruler leaves.
+	func _act_frame() -> int:
+		return 0 if _state == S.TELL else (1 if _throw_pose > 0.0 else -1)
+
 	func _paint(step: int) -> void:
-		var texture := _strip("act" if _state == S.TELL else "walk")
-		if texture != null:
+		var texture := _strip("walk")
+		if _draw_act():
+			pass
+		elif texture != null:
 			StageArt.draw_frame(self, texture, step, Vector2.ZERO, facing < 0)
 		else:
 			StageArt.draw_person(self, Vector2.ZERO, facing < 0, Palette.NAVY, Palette.PAPER, step if _state == S.WALK else 0)
@@ -223,6 +263,10 @@ class Ruler extends StageActor:
 		queue_redraw()
 
 	func _draw() -> void:
+		var tile := StageArt.tile_strip("st_ruler")  # fly: 2 frames of 16x16, drawn facing right, mirrored for a throw to the left
+		if tile != null:
+			StageArt.draw_frame(self, tile, int(_spin * 12.0), Vector2(0.0, 6.0), velocity.x < 0.0)
+			return
 		var tick_row := int(_spin * 12.0) % 2
 		draw_rect(Rect2(-5, -4, 10, 4), StageArt.INK)
 		draw_rect(Rect2(-4, -3, 8, 2), Palette.GOLD)
@@ -234,7 +278,7 @@ class Whiner extends Enemy:
 	func _init() -> void:
 		super()
 		sprite_id = "troll_whiner_st"
-		box = Vector2(14, 10)
+		box = StageData.box("whiner")
 
 	func tick(dt: float) -> void:
 		_anim += dt
@@ -277,7 +321,7 @@ class SpamBot extends Enemy:
 	func _init() -> void:
 		super()
 		sprite_id = "bot_spam_st"
-		box = Vector2(12, 10)
+		box = StageData.box("spam")
 
 	func ready_up() -> void:
 		_base_y = position.y - 6.0
@@ -316,7 +360,7 @@ class Scalper extends Enemy:
 	func _init() -> void:
 		super()
 		sprite_id = "bot_scalper_st"
-		box = Vector2(14, 10)
+		box = StageData.box("scalper")
 
 	func tick(dt: float) -> void:
 		_anim += dt
@@ -365,8 +409,16 @@ class Scalper extends Enemy:
 				_t = Game.const_float("SE_SCALPER_FLEE_SEC")
 				facing = -1 if stage.player.position.x >= position.x else 1
 
+	## act: the crouch for the tell, the dash for the dash.
+	func _act_frame() -> int:
+		return 0 if _state == S.TELL else (1 if _state == S.DASH else -1)
+
 	func _paint(step: int) -> void:
-		var texture := _strip("act" if _state in [S.TELL, S.DASH] else "walk")
+		if _draw_act():
+			if _state == S.TELL:
+				StageArt.draw_alert(self, Vector2(0, -box.y - 2.0), _anim)
+			return
+		var texture := _strip("walk")
 		if texture != null:
 			StageArt.draw_frame(self, texture, step, Vector2.ZERO, facing < 0)
 			return
