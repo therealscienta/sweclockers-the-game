@@ -45,7 +45,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	const errors = [];
 	page.on("console", (m) => { logs.push(m.text()); if (m.type() === "error") errors.push(m.text()); });
 	page.on("pageerror", (e) => errors.push(String(e)));
-	const press = async (key, wait = 250) => { await page.keyboard.press(key); await sleep(wait); };
+	const press = async (key, wait = 250) => { await page.keyboard.press(key, { delay: 100 }); await sleep(wait); };  // held for a few frames: the overworld polls its keys
 	const shot = (name) => page.screenshot({ path: path.join(outDir, `s11-${name}.png`) });
 	const state = () => last("[S6] state");
 
