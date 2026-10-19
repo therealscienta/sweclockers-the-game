@@ -465,7 +465,7 @@ ASSUMED (S12):
 
 - **S8** (Dagens fynd, the daily find on the `fynd` boards): `Market.daily_posts()` returns the cycle's four posts (flag `bargain`, `bot` or `legit`), `Market.cycle_started(cycle)` says when they change. The payout and the Gilla action are S8's; the posts hold no Likes of their own.
 - **S10** (audio): `Trade.bought(listing_id, result)`, `Trade.sold(result)`, `Trade.gate_opened`, `Market.cycle_started`, `Inventory.changed`; the typing blip is `Dialogue.blip` as before.
-- **S12** (Konami): ignore the buffer while `get_tree().get_first_node_in_group(&"modal_screen") != null`, like `Dialogue.active`.
+- **S12** (Konami, section 17): every screen of this section runs with `Overworld.locked` set, which already makes the cheat unavailable and clears its buffer, so none of them calls `Cheat.block`. The bag's own B is the other way round: B on the overworld opens the bag, and it is also the ninth input of the code, so `Trade` asks the buffer first (`Konami.awaiting_final()`, true when the counted inputs end with the code up to its B) and leaves that press alone; the A after it then fires the code. The bag and every Marknad flow also need a running game (`Profile.in_game`), like the cheat.
 - **Text:** the P-08 keys of Marknad, Fyndtrådar, Grindvakten and the items are used as written; the new keys are in `locale/sections/trade.csv` (prefix `trade_`).
 
 **Constants added:** `HAGGLE_MIN_RANK`, `BARGAIN_PERK_MIN_RANK`, `SELL_BONUS_MIN_RANK`, `MARKET_BOARDS`, `MARKET_BARGAINS_BASE`, `MARKET_WEIGHT_LEGIT`, `MARKET_WEIGHT_SCAM`, `MARKET_WEIGHT_BOT`, `BAG_RECEIPT_MAX`, `MARKET_FIRST_SCAM_MAX_ASK`; `B_DROPS_ENABLED` is now 1. `INV_SLOTS`, `STACK_MAX`, the `GRADE_*`, `HAGGLE_*`, `REP_*` and the rest were already in `data/constants.csv`.

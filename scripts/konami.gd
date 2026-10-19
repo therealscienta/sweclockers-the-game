@@ -48,6 +48,19 @@ func feed(action: StringName, now: float) -> bool:
 	return false
 
 
+## True when the counted inputs end with the code up to its B, so the next A completes it. A system that also answers
+## a B press (the bag, S9) leaves that press alone while this holds, or the code could never reach its A.
+func awaiting_final() -> bool:
+	var n := SEQUENCE.size() - 1
+	var offset := _inputs.size() - n
+	if offset < 0:
+		return false
+	for i in n:
+		if _inputs[offset + i] != SEQUENCE[i]:
+			return false
+	return true
+
+
 func clear() -> void:
 	_inputs.clear()
 	_last_at = -INF

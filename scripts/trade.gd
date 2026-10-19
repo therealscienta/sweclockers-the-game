@@ -61,7 +61,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _ow == null or _ow.room == null or _busy or Dialogue.active or _ow.locked or _ow.is_moving() or EncounterManager.running or get_tree().paused:
+	if _ow == null or _ow.room == null or not Profile.in_game or _busy or Dialogue.active or _ow.locked or _ow.is_moving() or EncounterManager.running or get_tree().paused:
 		return
 	if _rules_pending:
 		_rules_pending = false
@@ -69,8 +69,14 @@ func _process(_delta: float) -> void:
 	elif _notice_pending and _ow.room.area == "M":
 		_notice_pending = false
 		_notice()
-	elif Input.is_action_just_pressed(&"btn_b") and Engine.get_process_frames() > _left_frame:
+	elif Input.is_action_just_pressed(&"btn_b") and Engine.get_process_frames() > _left_frame and not _is_code_b():
 		open_bag()
+
+
+## The B of the Konami code (S12) is not a request for the bag: the Cheat counted it a moment ago in its input handler.
+func _is_code_b() -> bool:
+	var cheat := get_tree().get_first_node_in_group(&"cheat") as Cheat
+	return cheat != null and cheat.buffer.awaiting_final()
 
 
 # ---- the overworld listener ----

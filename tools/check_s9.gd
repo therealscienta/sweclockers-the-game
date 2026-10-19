@@ -1189,6 +1189,21 @@ func _check_bag_screen() -> void:
 	_expect(tagged, "cableless gear carries a tag in the bag")
 	await _close_screen()
 	await _frames(40)
+	# The B of the Konami code (S12) is the code's, not a request for the bag: the code still fires.
+	for action in [&"btn_up", &"btn_up", &"btn_down", &"btn_down", &"btn_left", &"btn_right", &"btn_left", &"btn_right", &"btn_b"]:
+		await _press(action)
+	await _frames(3)
+	_expect(not _trade.screen.is_open and not _ow.locked, "the B that ends the Konami code's first nine inputs does not open the bag")
+	await _press(&"btn_a")
+	await _frames(3)
+	_expect(_dialogue.active and _profile.has_flag("cheat_konami"), "and the A after it fires the code")
+	await _talk_through()
+	await _frames(40)
+	await _tap(&"btn_b")
+	await _wait_screen()
+	_expect(_trade.screen.is_open, "a plain B opens the bag again afterwards")
+	await _close_screen()
+	await _frames(40)
 	_fresh_game()
 
 
