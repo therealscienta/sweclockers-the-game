@@ -30,6 +30,8 @@ const TEXT_X := 18
 const RIGHT_EDGE := 296
 const ARROW_X := 298
 const CARD_GAP := 2
+## The least space between a line of the card's left column and a line of its right column on the same row.
+const COLUMN_GAP := 8
 const MAX_ROWS := 8
 const ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down"]
 const GRADE_TIER: Dictionary[String, String] = {
@@ -274,15 +276,42 @@ func _redraw() -> void:
 func _draw_card(card: Dictionary) -> void:
 	_head.text = String(card.get("head", ""))
 	_head_right.text = String(card.get("head_right", ""))
-	_left.text = "\n".join(card.get("left", []))
-	_right.text = "\n".join(card.get("right", []))
+	var left: Array = card.get("left", [])
+	var right: Array = card.get("right", [])
+	if _columns_collide(left, right):
+		# A long line on the left (an effect such as "Ingen effekt, bara stolthet") would be drawn over the value beside it:
+		# the right column goes below it, on one line.
+		var tail := PackedStringArray()
+		for line in right:
+			if String(line) != "":
+				tail.append(String(line))
+		left = left.duplicate()
+		left.append("   ".join(tail))
+		right = []
+	_left.text = "\n".join(left)
+	_right.text = "\n".join(right)
 	_body.text = "\n".join(card.get("body", []))
-	var columns := maxi((card.get("left", []) as Array).size(), (card.get("right", []) as Array).size())
+	var columns := maxi(left.size(), right.size())
 	_body.position.y = FRAME + LINE + 2 + columns * LINE + 3 - TEXT_RISE
 	var grade := String(card.get("grade", ""))
 	_icon.visible = GRADE_TIER.has(grade)
 	if _icon.visible:
 		_icon.texture = BattleArt.award(GRADE_TIER[grade])
+
+
+## True when a line of the left column of a card would run into a line of its right column on the same row.
+func _columns_collide(left: Array, right: Array) -> bool:
+	var room := LIST_WIDTH / 2.0 - FRAME - COLUMN_GAP
+	for i in mini(left.size(), right.size()):
+		if String(right[i]) != "" and text_width(String(left[i])) > room:
+			return true
+	return false
+
+
+## The width in pixels of `text` in the card's font.
+func text_width(text: String) -> float:
+	var font := _left.get_theme_font(&"font")
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _left.get_theme_font_size(&"font_size")).x
 
 
 func _refresh_likes() -> void:

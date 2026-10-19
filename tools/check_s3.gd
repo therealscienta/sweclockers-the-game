@@ -173,8 +173,8 @@ func _check_flows() -> void:
 	_expect(_poller.seen == 0, "polling code never sees a press the dialogue took, also not the one that closed the last box (%d seen)" % _poller.seen)
 
 	# Later talks are barks, and the same variant never comes twice in a row. (S8's rows for this id play the tone hint until
-	# the news is commented, the thank-you once after it, the sladd hint until the S2 help post is closed, and the Konami hint
-	# once; with those out of the way the barks are what is left. check_s8 covers those rows.)
+	# the news is commented, the thank-you once after it, the Konami hint once, and the sladd hint until the S2 help post is
+	# closed; with those out of the way the barks are what is left. check_s8 covers those rows.)
 	d.flags["news_s1_done"] = true
 	d.flags["heard_after_news_s1"] = true
 	d.flags["help_s2_done"] = true

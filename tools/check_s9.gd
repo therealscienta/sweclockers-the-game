@@ -74,6 +74,7 @@ func _initialize() -> void:
 	_check_save()
 	await _check_play()
 	_expect(_played, "the overworld part ran to the end")
+	await _check_card_layout()
 	_main.queue_free()
 	await _frames(2)
 	_cleanup()
@@ -1212,6 +1213,54 @@ func _check_bag_screen() -> void:
 	await _close_screen()
 	await _frames(40)
 	_fresh_game()
+
+
+## Part 4: no line of a card is drawn over another. The effect line of a collectible ("Ingen effekt, bara stolthet") once ran
+## under the value beside it, and no check could see it, so this measures the real labels of every item at every grade, with
+## and without a count, and of this cycle's annonser and fynd posts.
+func _check_card_layout() -> void:
+	_fresh_game()
+	var screen: Node = _trade.screen
+	var cards: Array[Dictionary] = []
+	var names: Array[String] = []
+	for row in CsvTable.rows("res://data/items.csv"):
+		for grade in GRADES:
+			for counted in [false, true]:
+				var stack := {"item_id": row.id, "grade": grade}
+				if counted:
+					stack["qty"] = 9
+				cards.append(_trade._item_card(stack))
+				names.append("%s %s%s" % [row.id, grade, " x9" if counted else ""])
+			if _items.is_gear(row.id):
+				cards.append(_trade._item_card({"item_id": row.id, "grade": grade, "nocable": true}))
+				names.append("%s %s without the cable" % [row.id, grade])
+	var posts: Array = _market.listings.duplicate()
+	posts.append_array(_market.daily_posts())
+	for listing: Dictionary in posts:
+		cards.append(_trade._listing_card(listing))
+		names.append("annons %s" % listing.id)
+	_expect(cards.size() > 60, "the layout check has cards to look at (%d)" % cards.size())
+	var card_height: float = _game.VIEW_SIZE.y - 4 - (screen.LIST_TOP + 7 * screen.ROW + screen.FRAME * 2 + screen.CARD_GAP)
+	var stacked := 0
+	for i in cards.size():
+		screen._draw_card(cards[i])
+		var left: PackedStringArray = screen._left.text.split("\n")
+		var right: PackedStringArray = screen._right.text.split("\n") if screen._right.text != "" else PackedStringArray()
+		if right.is_empty() and (cards[i].get("right", []) as Array).size() > 0:
+			stacked += 1
+		for row in mini(left.size(), right.size()):
+			_expect(right[row] == "" or screen.FRAME + screen.text_width(left[row]) <= screen._right.position.x, "%s: the left line '%s' stays clear of '%s'" % [names[i], left[row], right[row]])
+		var head_width: float = screen.text_width(screen._head.text)
+		if screen._head_right.text != "":
+			_expect(screen.FRAME + head_width < screen._head_right.position.x + screen._head_right.size.x - screen.text_width(screen._head_right.text), "%s: the name '%s' stays clear of the type" % [names[i], screen._head.text])
+		if screen._icon.visible:
+			_expect(screen.FRAME + head_width <= screen._icon.position.x, "%s: the name '%s' stays clear of the grade icon" % [names[i], screen._head.text])
+		var body: PackedStringArray = screen._body.text.split("\n")
+		for line in body:
+			_expect(screen.text_width(line) <= screen.LIST_WIDTH - screen.FRAME * 2, "%s: the line '%s' fits the width of the card" % [names[i], line])
+		_expect(screen._body.position.y + screen.TEXT_RISE + body.size() * screen.LINE <= card_height - 4, "%s: the text ends above the bottom of the card (%d lines from y %d, card %d)" % [names[i], body.size(), int(screen._body.position.y), int(card_height)])
+	_expect(stacked > 0, "a card with a long effect puts its value on a line of its own (%d did)" % stacked)
+	screen._draw_card({})
 
 
 func _check_battle_items() -> void:
