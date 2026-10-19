@@ -355,3 +355,28 @@ ASSUMED (S5):
 - The tier is worked out at the end of a win from the HP share and the round count; a flee, a timeout or Skalpbotten leaving has no tier and no reward.
 - The Konami flag (`Profile.FLAG_INVINCIBLE`) makes the player unhittable; everything else plays.
 - A defeat while Gnällspiken has Likes keeps them gone on top of the manager's `DEFEAT_LIKES_PCT` cost; the manager caps the sum at the Likes the player has.
+
+## 16. Build and release (S13)
+
+**The presets.** `export_presets.cfg` holds two presets that must stay alike: `Web` (`build/web/index.html`, single-threaded template, no extensions, no COOP/COEP headers needed, so itch.io's iframe can run it) and `Windows Desktop` (`build/windows/SweClockers_the_Game.exe`, x86_64, PCK embedded in the exe, no encryption). Both list the same `include_filter`, because Godot exports only imported resources: `data/*.csv` (each also has a `keep` stub), `data/rooms/*.txt`, `data/stages/*.txt` and `data/build_info.cfg`. A new kind of data file that the game reads at run time and that has no import (a `.txt`, `.json` or `.cfg`) must be added to that filter in both presets; `tools/check_s13.gd` fails when a file under `data/` or `assets/` would not ship.
+
+**Version stamp.** `config/version` in `project.godot` (`0.<milestone>.<n>`, `0.3.0` at M3) is `Game.version`. `tools/build.sh` writes `data/build_info.cfg` (`[build]`, `commit`, `date`, `dirty`; git-ignored) before it imports, so the file is in both exports. `Game.build_id` reads it (`dev` when the file is missing, `+dirty` appended for a build from a changed tree) and `Game.version_string()` gives `v0.3.0 (1603fae)`. `Game._ready` sets the window title to `<name> <stamp>` through `get_window().title` (`DisplayServer.window_set_title` is overwritten by the root window) and prints `[Game] <stamp> Godot <version>`, the line a bug report from the browser console starts with. A menu or title screen shows `Game.version_string()`; it must not read `build_info.cfg` itself.
+
+**The pipeline.** `tools/release.sh` runs `tools/build.sh all`, `tools/check_all.sh` (every `tools/check_*.gd`, `check_strings.py`, `forge.py --check`; a new check needs no registration, the glob finds it), `tools/pack_release.py` and the two smoke tests below. `pack_release.py` refuses a build whose exe was not exported from the commit in `build_info.cfg` (it looks for the stamp inside the exe), a dirty tree, a web export over itch.io's limits (1000 files, 500 MB in all, 200 MB a file, 240-character paths), an `index.html` with absolute paths and a Web preset with threads. It writes reproducible zips (sorted, fixed timestamps), `SHA256.txt` and `BUILD.txt` to `build/release/`. `tools/itch_push.sh` pushes them with butler to the channels `web` and `windows` and is run by the page's owner only.
+
+| File | Does |
+|---|---|
+| `tools/release.sh` | build, checks, pack, play the zips |
+| `tools/check_all.sh` | runs every check, one line each |
+| `tools/pack_release.py` | the itch.io limits, the two zips, hashes |
+| `tools/smoke_release_web.cjs` | plays the unpacked web zip in a cross-origin 960×540 iframe: stamp, canvas size, a key press, a save across a reload |
+| `tools/smoke_windows_wine.sh` | boots the exe under Wine with a virtual screen, records a frame, reads the window title |
+| `tools/itch_push.sh` | `butler push` of both zips, after `sha256sum -c` |
+| `tools/check_s13.gd` | the stamp (version, build id, a clean, a dirty and a missing `build_info.cfg`) and the presets (same filter, no threads, embedded PCK, every data file ships) |
+
+**What each test proves.** The web zip is the file that goes up, played in Chromium under conditions like itch.io's (another origin, an iframe, no isolation headers); the older `tools/smoke_*_web.cjs` play the same files from `build/web` in more depth. The Windows exe under Wine proves that it starts, reads its embedded PCK, draws with the Compatibility renderer on software GL and writes its save to `%APPDATA%`; it does not prove anything about a real GPU, SmartScreen, fullscreen or antivirus. Wine needs two DLLs switched off in a container (`setupapi`, `winebus.sys`): without them Godot's joypad start crashes, which comes from the missing HID devices and not from the game. The Windows exe is run by hand on a Windows PC at each milestone (`docs/RELEASE.md`).
+
+**How to verify.**
+
+1. `godot --headless --path . --script res://tools/check_s13.gd` prints `S13 CHECK PASS`. It was shown to fail for a stray `data/foo.json`, a version of 0.0.1, thread support turned on and two different filters.
+2. `GODOT=<path> tools/release.sh` on a clean commit ends with `release ready: build/release/` after `RELEASE SMOKE PASS` and, where Wine is installed, `WINE SMOKE PASS`.

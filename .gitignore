@@ -8,6 +8,9 @@ export/
 locale/strings.csv
 locale/*.translation
 
+# Written by tools/build.sh: the commit and date the Game autoload shows as the version stamp
+data/build_info.cfg
+
 # Local only: usage screenshots may show account details
 evidence/
 

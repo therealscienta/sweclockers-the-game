@@ -8,8 +8,12 @@ signal pause_changed(is_paused: bool)
 const VIEW_SIZE := Vector2i(320, 180)
 const CONSTANTS_PATH := "res://data/constants.csv"
 const LOCALE := "sv"
+## Written by tools/build.sh (git-ignored, listed in both export presets' include_filter); absent in the editor.
+const BUILD_INFO_PATH := "res://data/build_info.cfg"
 
 var version: String = ""
+## Short commit id of the build ("dev" when run from the editor, "+dirty" after it when the tree had changes).
+var build_id: String = "dev"
 ## Web builds may only start audio after a key press or click. Audio code waits for `first_input`.
 var input_unlocked: bool = false
 ## data/constants.csv as name -> raw value. Read through const_int and const_float.
@@ -19,9 +23,12 @@ var constants: Dictionary[String, String] = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	version = str(ProjectSettings.get_setting("application/config/version", ""))
+	build_id = _load_build_id(BUILD_INFO_PATH)
 	TranslationServer.set_locale(LOCALE)
 	_check_engine_pin()
 	constants = _load_constants(CONSTANTS_PATH)
+	get_window().title = "%s %s" % [ProjectSettings.get_setting("application/config/name", ""), version_string()]
+	print("[Game] %s Godot %s" % [version_string(), engine_string()])  # the first line of a bug report from the browser console
 
 
 func _input(event: InputEvent) -> void:
@@ -50,6 +57,11 @@ func const_float(key: String) -> float:
 	return constants[key].to_float()
 
 
+## "v0.3.0 (1603fae)": what a player quotes in a bug report and what the window title shows.
+func version_string() -> String:
+	return "v%s (%s)" % [version, build_id]
+
+
 func engine_string() -> String:
 	var v := Engine.get_version_info()
 	return "%d.%d.%d.%s" % [v.major, v.minor, v.patch, v.status]
@@ -59,6 +71,13 @@ func _check_engine_pin() -> void:
 	var pin := str(ProjectSettings.get_setting("game/engine_pin", ""))
 	if pin != engine_string():
 		push_error("Godot %s is running, the project is pinned to %s. Do not upgrade mid-project." % [engine_string(), pin])
+
+
+func _load_build_id(path: String) -> String:
+	var info := ConfigFile.new()
+	if info.load(path) != OK:
+		return "dev"
+	return "%s%s" % [info.get_value("build", "commit", "dev"), "+dirty" if info.get_value("build", "dirty", false) else ""]
 
 
 func _is_user_gesture(event: InputEvent) -> bool:
