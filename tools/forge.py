@@ -36,6 +36,12 @@ BIBLE = ROOT / "docs" / "ART-BIBLE.md"
 OUT = ROOT / "assets"
 REVIEW = Path(__file__).resolve().parent / "forge_review"
 RUN_SIZE = 12
+# Runs 1 to 5 took 12 rows each in file order (the 52 first-priority rows). From run 6 the rows are picked by what the
+# merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
+RUNS = {
+    6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
+        "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
+}
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
@@ -58,9 +64,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import awards, backdrops, font, foes, fx, items, mascot, npcs, tiles, tilesets, ui
+    from forge_art import awards, backdrops, font, foes, fx, items, mascot, npcs, stage_foes, tiles, tilesets, ui
     found = {}
-    for mod in (mascot, npcs, foes, awards, items, ui, fx, font, tiles, tilesets, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, awards, items, ui, fx, font, tiles, tilesets, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -643,6 +649,69 @@ def fx_mock(found, scale=3):
     return blk
 
 
+def stage_mock(found, scale=4):
+    """The run 6 stage sprites in context at 1x, scaled 4x: the mascot's side frames and the five stage enemies on the
+    stage's steel wall and dusk ground, drawn like `StageArt.draw_backdrop` and `draw_ground` (preview only). The stage
+    flips every enemy to face the player, so the enemies are mirrored here too."""
+    from PIL import ImageOps
+    font = load_font()
+    W, H, floor = 232, 96, 80
+    img = Image.new("RGBA", (W, H), "#" + pix.PALETTE["2"])
+    d = ImageDraw.Draw(img)
+    dusk, ink, mist, steel = (hexrgb(k) for k in "1032")
+    for x in range(0, W, 64):
+        d.rectangle((x, 0, x, H), fill=dusk)
+        d.rectangle((x + 32, 40, x + 32, 76), fill=dusk)
+    d.rectangle((0, 28, W, 31), fill=hexrgb("e"))
+    d.rectangle((0, 32, W, 32), fill=dusk)
+    d.rectangle((0, floor, W, H), fill=dusk)                                    # ground, lit on top
+    d.rectangle((0, floor, W, floor), fill=ink)
+    d.rectangle((0, floor + 1, W, floor + 2), fill=mist)
+    d.rectangle((0, floor + 3, W, floor + 3), fill=steel)
+    d.rectangle((0, H - 2, W, H), fill=ink)
+    d.rectangle((120, 56, 135, 61), fill=ink)                                   # a one-way plate
+    d.rectangle((120, 57, 135, 59), fill=mist)
+    def put(frame, x, y, flip=False):
+        pic = render_frame(frame)
+        img.alpha_composite(ImageOps.mirror(pic) if flip else pic, (x, y))
+    side = found["swec_side"].anims
+    for frame, x, y in ((side["idle"][0], 6, floor - 16), (side["run"][0], 24, floor - 16), (side["run"][1], 42, floor - 16),
+                        (side["jump"][0], 62, 46), (side["fall"][0], 80, 40), (side["stomp"][0], 98, 52), (side["hurt"][0], 118, floor - 16)):
+        put(frame, x, y)
+    put(found["troll_bait_st"].anims["walk"][0], 98, floor - 16, True)
+    put(found["troll_pedant_st"].anims["act"][0], 136, floor - 16, True)
+    d.rectangle((148, 66, 157, 69), fill=ink)                                   # the thrown ruler
+    d.rectangle((149, 67, 156, 68), fill=hexrgb("a"))
+    put(found["troll_whiner_st"].anims["walk"][1], 164, floor - 16, True)
+    put(found["bot_scalper_st"].anims["act"][0], 184, floor - 16, True)
+    put(found["bot_scalper_st"].anims["walk"][0], 202, floor - 16, True)
+    put(found["bot_spam_st"].anims["walk"][0], 176, 36, True)
+    put(found["bot_spam_st"].anims["walk"][2], 204, 48, True)
+    img = img.resize((W * scale, H * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "run 6 stage actors in context at 1x, scaled 4x: swec_side frames, Betestrollet, Pedanten, Gnallspiken, Skalpbotten (tell and walk), Spambotten", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
+def foes_mock(found, scale=2):
+    """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
+    and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
+    font = load_font()
+    pairs = (("battle_hardware", "troll_whiner"), ("battle_hardware", "bot_scalper"),
+             ("battle_ovriga", "fan_nvidja"), ("battle_ovriga", "troll_whiner"))
+    w, h = 320 * scale, 180 * scale
+    blk = Image.new("RGBA", (w * 2 + 8, h * 2 + 8 + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "run 6 battle foes on the new backdrops with the mascot, 1x scaled 2x (the bottom 64 px belong to the UI)", font)
+    for i, (bg, foe) in enumerate(pairs):
+        img = render_frame(found[bg].anims["bg"][0]).convert("RGBA")
+        img.alpha_composite(render_frame(found["swec_battle"].anims["idle"][0]), (32, 64))
+        img.alpha_composite(render_frame(found[foe].anims["idle"][0]), (224, 8))
+        img = img.resize((w, h), Image.NEAREST)
+        blk.paste(img, ((i % 2) * (w + 8), 18 + (i // 2) * (h + 8)))
+    return blk
+
+
 def contact_sheet(selected, rows_by_id, found, path, legs=False):
     ids = {a.id for a in selected}
     blocks = []
@@ -667,6 +736,10 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(battle_mock(found))
     if {"door", "rankup", "cheat_flash", "miss_popup"} <= ids:
         blocks.append(fx_mock(found))
+    if {"swec_side", "troll_bait_st", "troll_pedant_st", "troll_whiner_st", "bot_spam_st", "bot_scalper_st"} <= ids:
+        blocks.append(stage_mock(found))
+    if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
+        blocks.append(foes_mock(found))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
     for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):
@@ -720,7 +793,7 @@ def same_pixels(path, img):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run", type=int, help="only rows (N-1)*12+1 .. N*12 of data/assets.csv")
+    ap.add_argument("--run", type=int, help="only the rows of run N: rows (N-1)*12+1 .. N*12 of data/assets.csv for runs 1 to 5, the listed ids from run 6")
     ap.add_argument("--only", nargs="+", metavar="ID", help="only these asset ids")
     ap.add_argument("--check", action="store_true", help="write nothing; fail if files on disk differ")
     ap.add_argument("--legs", action="store_true", help="add the mascot trouser options to the contact sheet (always on for run 2)")
@@ -731,7 +804,7 @@ def main():
     rows_by_id = {r["id"]: r for r in rows}
     found = load_assets()
     if args.run:
-        ids = [r["id"] for r in rows[(args.run - 1) * RUN_SIZE: args.run * RUN_SIZE]]
+        ids = RUNS.get(args.run) or [r["id"] for r in rows[(args.run - 1) * RUN_SIZE: args.run * RUN_SIZE]]
         selected = [found[i] for i in ids if i in found]
         missing = [i for i in ids if i not in found]
         if missing:

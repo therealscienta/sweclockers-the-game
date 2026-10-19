@@ -9,6 +9,8 @@ python3 tools/forge.py --run 3         # rows 25-36: awards, Likes coin, items, 
 python3 tools/forge.py --run 4         # rows 37-48: interact prompt, HUD, HP bar, FOCUS pips, battle plates and menu, fx
 python3 tools/forge.py --run 5         # rows 49-52, the last P0 rows: door ripple, rank-up, cheat flash, Missar malet popup (the 12-row rule
                                        # also names rows 53-60, which print as 'not drawn yet': they are P1)
+python3 tools/forge.py --run 6         # the RUNS table in forge.py: the mascot in profile, Grindvakten, three more battle foes, the five stage
+                                       # enemies and two battle backdrops (picked by what the merged modules load by name, not by row order)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -109,14 +111,31 @@ The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new 
 
 The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
 
+## Run 6: the profile mascot, the stage enemies and the last battle foes
+
+`RUNS` in `forge.py` maps a run number to asset ids. Runs 1 to 5 were 12-row slices of `data/assets.csv`; run 6 is picked by what the merged modules load by name and fall back from (the code stand-in is replaced by the PNG with no code change), so it is a table.
+
+| File | Size | Holds |
+|---|---|---|
+| `spr_player_swec_side_{idle,run,jump,fall,stomp,hurt}.png` | 16x16 (`run` 4 frames) | The mascot in profile, facing right (the stage flips for west). Bald head with a round lens and a nose, tie that flaps in the run frames, steel trousers like the overworld. `jump` has the legs tucked, `fall` splayed with a glint on the lens, `stomp` has the feet together and a speed line, `hurt` leans back with the glasses pushed up the dome and an open mouth. Four colours |
+| `spr_npc_grindvakten_idle.png` | 16x16, 2 frames | Grindvakten: steel helmet with an orange crest, stern face, arms crossed, the huge monitor against his side and the tiny gate by his boots. Frame 2 sags 1 px and the screen flickers |
+| `spr_enemy_{troll_whiner,bot_scalper,fan_nvidja}_{idle,hurt}.png` | 32x32, `idle` 2 frames | Gnällspiken (pale hunched troll under a rain cloud), Skalpbotten (slim robot with a gold price-tag head and a sack of parts) and the Nvidja fanboy (green cap and scarf, a swallowtail flag, chin up). Six colours each. These replace `BattleArt.FOE_COLORS` |
+| `spr_enemy_<id>_st_{walk,act,hurt}.png` | 16x16, `walk` 4 frames, `act` 2 | The stage enemies (`troll_bait`, `troll_pedant`, `troll_whiner`, `bot_spam`, `bot_scalper`). Whiner and Spam have no `act`. They face right. None uses steel, because the stage walls and floors are steel; Spam is mist, paper and red, Skalp brown, gold and mist, Pedant dusk, violet and gold, Bait forest, lime and paper, Whiner dusk with sky and mist |
+| `bg_battle_hardware.png`, `bg_battle_ovriga.png` | 320x180 | Battle backdrops for Grafikkort and Kylning (heatsink fins, radiator tubes, a thin orange accent band) and Övriga ämnen (the dim lair with speech bubbles, a violet band and gold sparks). Seven colours each, and the bottom 64 px stay quiet under the message box |
+
+The contact sheet adds two context mocks: the mascot and the five stage enemies on a steel wall with a dusk floor (4x, enemies mirrored, a gold ruler for scale), and four battle panels with the new foes on the new backdrops.
+
+Not drawn yet and still code: the boss sprites, the `st_*` tiles and tilesets, `boss_pips`, `life` and `heat_meter`. They need S7 to load them by name first (`stage_art.gd`, `stage_bosses.gd`).
+
 ## Files
 
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
-| `mascot.py` | `swec_ov` (15 frames) and `swec_battle`, and the trouser options |
-| `npcs.py` | `stammisen` |
-| `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo` |
+| `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
+| `npcs.py` | `stammisen`, `grindvakten` |
+| `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
+| `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` plus their own props and decor |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
@@ -124,7 +143,7 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |
 | `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
-| `backdrops.py` | `battle_forum`, `battle_stationara` |
+| `backdrops.py` | `battle_forum`, `battle_stationara`, `battle_hardware`, `battle_ovriga` |
 
 Each module ends with an `ASSETS` list that `forge.py` imports.
 
