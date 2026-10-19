@@ -110,8 +110,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	expect(count("[S2] step") === steps + 1, "Esc resumes and the game answers the arrows again");
 
 	// 6. Till titelskärmen: Ja, then Fortsätt puts the mascot back where it was.
-	const before = state();
-	const room = (last("[S2] room") || "").split(" ").slice(2).join(" ");
+	const tile = (last("[S2] step").match(/\(\d+, \d+\)$/) || [])[0];  // where the last step ended
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 	await press("Escape", 500);
 	await press("ArrowDown");
@@ -128,7 +127,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("KeyZ");
 	expect(await waitFor("[S11] game continue", 8000), "Fortsätt loaded the save");
 	expect(await waitFor("[S6] state likes=25 ", 5000), `with the Likes the player had (${state()})`);
-	expect(last("[S2] room").endsWith(room), `on the tile they left (${last("[S2] room")} vs ${room})`);
+	expect(!!tile && state().endsWith(`tile=${tile}`), `on the tile they left (${tile}: ${state()})`);
 	await sleep(1500);
 
 	// 7. A new visit of the page: the settings and the save come back from the browser's storage.

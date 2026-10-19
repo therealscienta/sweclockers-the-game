@@ -6,11 +6,12 @@ extends RefCounted
 ## to the player and not to the game. Nothing here is a node. `Main` loads and applies them once; the settings screen
 ## changes them through the setters, which apply and store each change at once.
 ##
-## Volume is a step from 0 to SET_VOLUME_STEPS. The top step is the bus at 0 dB, 0 mutes it, and the steps between are
-## linear in amplitude. The sliders move the volume of the buses named `Music` and `SFX` (S10 creates them). A bus that
-## does not exist yet is skipped, and the step is applied the moment one appears (`AudioServer.bus_layout_changed`), so
-## the order in which the game and the audio manager start does not matter. Settings is the only owner of those two
-## buses' volume: S10 balances levels in its players or streams, not on the buses.
+## Volume is a step from 0 to SET_VOLUME_STEPS. With the audio manager (S10, the autoload `Audio`) a step is
+## `Audio.set_volume(bus, step / steps)`, and `Audio` keeps the two volumes itself (`user://audio.cfg`), so this file then
+## holds only fullscreen. A build without it sets the buses named `Music` and `SFX` directly: the top step is 0 dB, 0
+## mutes, the steps between are linear in amplitude, a bus that does not exist yet is skipped and gets its step the moment
+## it appears (`AudioServer.bus_layout_changed`), and the steps are kept in this file. `Audio` is reached by name at run
+## time, so this file compiles with or without it.
 
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
@@ -21,6 +22,7 @@ const SECTION_AUDIO := "audio"
 const SECTION_DISPLAY := "display"
 
 static var path := ""
+## The slider steps the screen shows (`Audio`'s volumes in steps when it exists).
 static var music := -1
 static var sfx := -1
 ## What the player asked for. The window can differ (Esc leaves browser fullscreen): `is_fullscreen()` asks the window.
@@ -31,6 +33,12 @@ static var _bound := false
 
 static func steps() -> int:
 	return maxi(Game.const_int("SET_VOLUME_STEPS"), 1)
+
+
+## The audio manager (S10) when this build has one.
+static func audio() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null("Audio") if tree != null else null
 
 
 static func config_path() -> String:
@@ -45,18 +53,22 @@ static func load_settings() -> void:
 	sfx = Game.const_int("SET_VOLUME_DEFAULT")
 	fullscreen = false
 	var file := ConfigFile.new()
-	if file.load(config_path()) != OK:
-		return
-	music = _step(file.get_value(SECTION_AUDIO, "music", music), music)
-	sfx = _step(file.get_value(SECTION_AUDIO, "sfx", sfx), sfx)
-	var wanted: Variant = file.get_value(SECTION_DISPLAY, "fullscreen", false)
-	fullscreen = wanted is bool and wanted
+	if file.load(config_path()) == OK:
+		music = _step(file.get_value(SECTION_AUDIO, "music", music), music)
+		sfx = _step(file.get_value(SECTION_AUDIO, "sfx", sfx), sfx)
+		var wanted: Variant = file.get_value(SECTION_DISPLAY, "fullscreen", false)
+		fullscreen = wanted is bool and wanted
+	var manager := audio()
+	if manager != null:  # its own volumes win: it loaded them from its file
+		music = _to_step(manager.get_volume(MUSIC_BUS))
+		sfx = _to_step(manager.get_volume(SFX_BUS))
 
 
 static func save_settings() -> bool:
 	var file := ConfigFile.new()
-	file.set_value(SECTION_AUDIO, "music", music)
-	file.set_value(SECTION_AUDIO, "sfx", sfx)
+	if audio() == null:
+		file.set_value(SECTION_AUDIO, "music", music)
+		file.set_value(SECTION_AUDIO, "sfx", sfx)
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
 	var err := file.save(config_path())
 	if err != OK:
@@ -71,6 +83,8 @@ static func apply() -> void:
 
 
 static func apply_audio() -> void:
+	if audio() != null:
+		return  # the audio manager applies its own volumes
 	if not _bound:
 		_bound = true
 		AudioServer.bus_layout_changed.connect(apply_audio)
@@ -88,13 +102,13 @@ static func apply_fullscreen() -> void:
 
 static func set_music(step: int) -> void:
 	music = clampi(step, 0, steps())
-	apply_audio()
+	_push(MUSIC_BUS, music)
 	save_settings()
 
 
 static func set_sfx(step: int) -> void:
 	sfx = clampi(step, 0, steps())
-	apply_audio()
+	_push(SFX_BUS, sfx)
 	save_settings()
 
 
@@ -116,6 +130,19 @@ static func is_fullscreen() -> bool:
 ## is muted as well.
 static func volume_db(step: int) -> float:
 	return linear_to_db(clampf(float(step) / float(steps()), 0.0, 1.0))
+
+
+## One volume to where it sounds: the audio manager, or the bus.
+static func _push(bus: StringName, step: int) -> void:
+	var manager := audio()
+	if manager == null:
+		apply_audio()
+	else:
+		manager.set_volume(bus, float(step) / float(steps()))
+
+
+static func _to_step(volume: float) -> int:
+	return clampi(roundi(volume * steps()), 0, steps())
 
 
 static func _set_bus(bus: StringName, step: int) -> void:

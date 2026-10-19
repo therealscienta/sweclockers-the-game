@@ -132,13 +132,13 @@ Each takes 15 to 30s. Payouts are capped per save.
 
 | | News comment | Dagens fynd | Forum help |
 |---|---|---|---|
-| Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | A Dagens fynd thread in Fyndtrådar; one try per cycle (`DAILY_MAX_PAYOUTS` (6) per save) | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
+| Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | A Dagens fynd thread in Fyndtrådar; one Gilla per Market cycle, whatever it was on (B and the skip row spend nothing); `DAILY_MAX_PAYOUTS` (6) counts the Gillas that paid Likes, per save | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
 | Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) of the cycle's deal posts (1 bargain, 1 bot, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
-| Success | Best tone x1 (Syrlig x1.4); other tone: Saklig x0.7, Snäll x0.5 | Gilla the bargain; it is held for you at its price | The correct answer |
-| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5) |
+| Success | Best tone x1 (Syrlig x1.4); other tone: Saklig x0.7, Snäll x0.5 | Gilla the bargain; it is held for you at its price in its thread until you buy it or the next Gilla replaces it | The correct answer |
+| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5), offering the two tones not yet answered. A tone answered wrong stays tried (it is saved) |
 | Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
 
-A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30).
+A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30). In the P-08 help threads the correct tone is always the asker's, so the x1.2 is paid on every right answer (S8).
 
 ## 7. Marknad and Dagens fynd
 
@@ -206,11 +206,11 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | equipment | `{chip, cooler, psu}` item ids |
 | position | room id, tile, last Kaffemaskin room |
 | flags | bosses cleared, doors opened, key items, `cheat_konami`, `invincible` |
-| payouts | counts per action type for Dagens fynd and forum help. A finished news board is the flag `<board id>_done` in `flags` (S8) |
+| payouts | `{daily, daily_cycle}`: the Dagens fynd Gillas that paid and the cycle of the last Gilla. A finished news board is the flag `<board id>_done` and a help post `<id>_solved` and `<id>_tried_<tone>` in `flags` (S8) |
 | stage_clears | per stage: first-clear flag, best time, best tier |
 | repeat | win counter per `area:enemy` |
 | encounter | steps and zone steps since the last fight |
-| market | cycle number, play seconds at the last cycle, annonser and deal posts, seller stars and sales, held Garantibevis and Returkvitto |
+| market | cycle number, play seconds at the last cycle, annonser and deal posts, seller stars and sales, held Garantibevis and Returkvitto, and `held`, the Dagens fynd bargain held for you |
 
 ## 11. Constants and repeat-action audit
 

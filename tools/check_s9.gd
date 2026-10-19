@@ -1071,6 +1071,11 @@ func _check_gate() -> void:
 	# He keeps standing aside after a reload of the room, and talks in barks.
 	await _stand(Vector2i(10, 5), Vector2i.UP, "G1")
 	_expect(_ow.room.objects.has(Vector2i(10, 4)) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
+	# S8's rows: the dust hint at the G2 help post comes first, and the barks are what is left once that post is closed.
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_grafikkort_grind_hint_dust"), "he first hints at the G2 help post (%s)" % _texts(boxes))
+	p.set_flag("help_g2_done")
 	await _tap(&"btn_a")
 	boxes = await _talk_through()
 	_expect(boxes.size() == 1 and boxes[0].text in _variants("npc_grafikkort_grind_idle"), "and says an idle line (%s)" % _texts(boxes))
