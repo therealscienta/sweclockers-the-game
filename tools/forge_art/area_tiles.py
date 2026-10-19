@@ -9,27 +9,28 @@ from forge_art.pix import Asset, Canvas, grid
 
 
 def annons(frame: int) -> list[str]:
-    """Annonstavla: a brown frame round a sand cork board with three pinned ads, each with an orange price tag.
-    The tags flutter 1 px on the second frame. Colours: 0 ink, 5 brown, 6 sand, 4 paper, 9 orange."""
+    """Annonstavla: a brown frame round a sand cork board with three pinned ads, a tall one on the left and two small
+    ones stacked on the right, each with an orange price tag. The tags flutter 1 px on the second frame.
+    Colours: 0 ink, 5 brown, 6 sand, 4 paper, 9 orange."""
     c = Canvas(16, 16)
     c.rect(1, 1, 14, 14, "5")
     c.rect(2, 2, 13, 13, "6")
     c.rect(1, 1, 14, 1, "6")                            # the lit top edge of the frame
     c.rect(1, 14, 14, 14, "0")
-    c.rect(3, 3, 7, 7, "4")                             # ad 1: a photo and two lines
-    c.rect(4, 4, 5, 5, "0")
-    c.rect(4, 7, 6, 7, "0")
-    c.rect(9, 3, 12, 6, "4")                            # ad 2: three lines
+    c.rect(3, 3, 7, 12, "4")                            # ad 1: tall, a photo block and text lines
+    c.rect(4, 4, 6, 6, "0")
+    c.rect(4, 8, 6, 8, "0")
+    c.rect(4, 10, 5, 10, "0")
+    c.rect(9, 3, 12, 7, "4")                            # ad 2
     c.rect(10, 4, 11, 4, "0")
-    c.rect(10, 6, 12, 6, "0")
-    c.rect(4, 9, 10, 12, "4")                           # ad 3: a long card
-    c.rect(5, 10, 9, 10, "0")
-    c.rect(5, 12, 7, 12, "0")
-    t = frame                                           # the price tags
-    c.rect(7, 2 + t, 8, 3 + t, "9")
-    c.rect(12, 5 + t, 13, 6 + t, "9")
-    c.rect(11, 10 - t, 12, 11 - t, "9")
-    c.pts("0", (7, 2 + t), (12, 5 + t), (11, 10 - t))   # the tag holes
+    c.rect(10, 6, 11, 6, "0")
+    c.rect(9, 9, 12, 12, "4")                           # ad 3
+    c.rect(10, 10, 11, 10, "0")
+    t = frame                                           # the price tags: tied on the corners, they swing
+    c.rect(6, 11 + t, 8, 12 + t, "9")
+    c.rect(11, 6 + t, 13, 7 + t, "9")
+    c.rect(11, 11 - t, 13, 12 - t, "9")
+    c.pts("0", (7, 11 + t), (12, 6 + t), (12, 11 - t))  # the tag holes
     return c.rows()
 
 
