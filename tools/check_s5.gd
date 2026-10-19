@@ -23,7 +23,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -47,6 +47,7 @@ func _initialize() -> void:
 	_rules_script = load("res://scripts/modes/battle_rules.gd")
 	_check_data()
 	_check_text()
+	_check_hp_bar()
 	_check_rules()
 	_check_balance()
 	await _check_scene()
@@ -154,6 +155,51 @@ func _check_text() -> void:
 			_expect(Loc.has(key) or Loc.has(key + "_one") or not Loc.series(key).is_empty(), "%s names the string %s" % [path.get_file(), key])
 	for base in ["battle_log_attack", "battle_log_miss", "battle_log_enemy_hit", "battle_log_enemy_miss"]:
 		_expect(not Loc.series(base).is_empty(), "the variants of %s exist" % base)
+
+
+# ---- part 1b: the HP bar art ----
+
+## The smallest and largest opaque column and row of a piece, as [x0, y0, x1, y1]; empty when nothing is drawn.
+func _opaque_box(img: Image) -> Array[int]:
+	var box: Array[int] = []
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a <= 0.0:
+				continue
+			if box.is_empty():
+				box = [x, y, x, y]
+			else:
+				box = [mini(box[0], x), mini(box[1], y), maxi(box[2], x), maxi(box[3], y)]
+	return box
+
+
+## The bar is a frame 2 + 8 * cells wide and 6 high: each bracket piece holds its own steel column and nothing else (so no
+## top or bottom line runs past a bracket or into the HP label), the cells sit between the brackets, and the sum of what
+## `HpBar._draw` places is exactly the bar's size.
+func _check_hp_bar() -> void:
+	var art := load("res://scripts/modes/battle_art.gd")
+	var bar := load("res://scripts/ui/hp_bar.gd")
+	var cell: int = bar.CELL
+	var height: int = bar.HEIGHT
+	var pieces: Dictionary[String, Array] = {}
+	for name in ["cap_l", "cap_r", "empty", "fill_hi", "fill_mid", "fill_lo"]:
+		var tex: Texture2D = art.hp_cell(name)
+		_expect(tex != null, "the HP bar piece %s is loaded" % name)
+		if tex != null:
+			pieces[name] = _opaque_box(tex.get_image())
+	if pieces.size() < 6:
+		return
+	_expect(pieces["cap_l"] == [cell - 1, 1, cell - 1, height] and pieces["cap_r"] == [0, 1, 0, height], "each bracket piece holds one steel column, rows 1 to %d (%s, %s)" % [height, pieces["cap_l"], pieces["cap_r"]])
+	for name in ["empty", "fill_hi", "fill_mid", "fill_lo"]:
+		_expect(pieces[name] == [0, 1, cell - 1, height], "cell %s spans its 8 columns and rows 1 to %d (%s)" % [name, height, pieces[name]])
+	for cells in [1, 6, 8]:
+		var inner: int = cells * cell
+		var left: int = -(cell - 1) + pieces["cap_l"][0]  # where HpBar._draw puts the left bracket's column
+		var right: int = 1 + inner + pieces["cap_r"][0]
+		var top: int = -1 + pieces["empty"][1]
+		var bottom: int = -1 + pieces["empty"][3]
+		_expect(left == 0 and right == inner + 1 and top == 0 and bottom == height - 1, "a %d-cell bar draws exactly its %dx%d frame, nothing past a bracket (x %d to %d, y %d to %d)" % [cells, inner + 2, height, left, right, top, bottom])
+	_done("hp_bar")
 
 
 # ---- part 2: rules ----
