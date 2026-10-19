@@ -12,6 +12,8 @@ extends CanvasLayer
 
 ## The cursor row was confirmed (btn_a), or -1 for btn_b. Only while `wait_pick()` is running.
 signal picked(index: int)
+## A sound of the screen for the audio manager (S10): the name of a file of assets/audio/sfx.
+signal sfx(sound: StringName)
 
 const LIST_TOP := 14
 const ROW := 9
@@ -180,6 +182,8 @@ func move(step: int) -> void:
 		return
 	var to := _nearest_selectable(clampi(cursor + step, 0, rows.size() - 1), step)
 	if rows[to].get("selectable", true):
+		if to != cursor:
+			sfx.emit(&"menu_move")
 		cursor = to
 	_scroll_to_cursor()
 	_redraw()
@@ -203,8 +207,10 @@ func _process(_delta: float) -> void:
 		move(1)
 	elif Input.is_action_just_pressed(&"btn_a"):
 		if not rows.is_empty() and rows[cursor].get("selectable", true):
+			sfx.emit(&"menu_select")
 			picked.emit(cursor)
 	elif Input.is_action_just_pressed(&"btn_b"):
+		sfx.emit(&"menu_move")
 		picked.emit(-1)
 
 

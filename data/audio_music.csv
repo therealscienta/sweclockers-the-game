@@ -1,0 +1,12 @@
+id,loop,sync,gain_db,fade,note
+title,1,,0,0.1,Title screen (S11 plays it); starts at once so the BIOS beep is heard
+hub,1,,0,,Startsidan and Fyndtrådar
+marknad,1,,2,,Rendered 2.4 dB under the others (manifest rms_db)
+hardware_stationara,1,hardware,0,,Same tune and length as the other two hardware tracks
+hardware_grafikkort,1,hardware,0,,
+hardware_kylning,1,hardware,0,,
+ovriga,1,,2,,Rendered 3.3 dB under the others (manifest rms_db)
+battle,1,,0,,
+boss_stage,1,,0,,
+final_boss,1,,0,,
+victory,0,,0,,One shot: a jingle

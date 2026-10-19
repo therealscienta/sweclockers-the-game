@@ -20,6 +20,9 @@ extends Node
 
 ## An encounter was accepted; `plan` is the encounter with the mode, enemy_id and level filled in.
 signal started(plan: Dictionary)
+## The mode scene is in `ModeHost` and its `begin(ctx)` has not run yet: whoever listens to a mode's own signals (the
+## audio manager, S10) connects here.
+signal mode_entered(mode: Node)
 ## The mode is gone and the screen is still covered. Whoever owns Likes, Points, HP, flags and the save applies
 ## `rewards` here (once), autosaves, and on `rewards.respawn` moves the player to the last Kaffemaskin. Handlers must
 ## not await: the fade back starts right after this signal.
@@ -170,6 +173,7 @@ func start(encounter: Dictionary) -> void:
 	_set_overworld_active(false)
 	_mode_host.add_child(mode)
 	mode_node = mode
+	mode_entered.emit(mode)
 	_have_result = false
 	_result = {}
 	mode.connect(&"finished", _on_mode_finished)

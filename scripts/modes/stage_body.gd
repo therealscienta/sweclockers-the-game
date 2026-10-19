@@ -16,6 +16,8 @@ var vel := Vector2.ZERO
 var facing := 1
 var on_floor := false
 var platform: StageWorld.Platform = null  ## the moving platform being stood on, if any
+## True after the tick that launched a jump from the floor (not a stomp bounce): the jump sound.
+var jumped := false
 ## The layout check plays a weaker player: 90% run speed, 93% jump speed.
 var run_scale := 1.0
 var jump_scale := 1.0
@@ -98,6 +100,7 @@ func bounce(speed: float, held: bool) -> void:
 
 ## One tick. `dir` is -1, 0 or 1; `pressed` is a jump press this tick, `held` the jump button still down.
 func step(dir: int, pressed: bool, held: bool, dt: float, world: StageWorld) -> void:
+	jumped = false
 	if platform != null:
 		pos += platform.delta
 	if dir != 0:
@@ -121,6 +124,7 @@ func step(dir: int, pressed: bool, held: bool, dt: float, world: StageWorld) -> 
 		on_floor = false
 		platform = null
 		_jumping = true
+		jumped = true
 	if _jumping and not held and vel.y < 0.0:
 		vel.y *= _cut
 		_jumping = false

@@ -61,6 +61,10 @@ func _ready() -> void:
 		debug_keys.name = "DebugKeys"
 		add_child(debug_keys)
 		debug_keys.begin(overworld)
+	var sounds := AudioDirector.new()  # music by place, sound by event (S10)
+	sounds.name = "AudioDirector"
+	add_child(sounds)
+	sounds.begin(overworld)
 	var menus := Menus.new()  # the title, the pause menu, the settings and the About screen (S11)
 	menus.name = "Menus"
 	add_child(menus)
@@ -156,7 +160,24 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			for l in market.board_listings(board):
 				posts.append("%s|%s|%s|%d" % [l.id, l.item_id, l.flag, market.price_of(l)])
 			print("[S9] board ", board, " ", ",".join(posts)))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state])
+	# S10 (tools/smoke_s10_web.cjs): the audio state on one line, a sound, a slider step, and a log line for every tune and sound.
+	var audio_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var music_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_MUSIC))
+		var level_db := Game.const_float("AUDIO_MUSIC_GAIN_DB") + linear_to_db(maxf(Audio.get_volume(Audio.BUS_MUSIC), Audio.MUTE_BELOW))
+		print("[S10] audio music=%s voices=%d pos=%.3f unlocked=%d vol_music=%.2f vol_sfx=%.2f db_music=%.2f db_sfx=%.2f duck=%.2f" % [
+			Audio.current_music() if Audio.current_music() != &"" else &"none", Audio.music_voices_playing(), Audio.music_position(), int(Audio.unlocked),
+			Audio.get_volume(Audio.BUS_MUSIC), Audio.get_volume(Audio.BUS_SFX), music_db, AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_SFX)),
+			music_db - level_db]))
+	var play_sfx := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.sfx(StringName(String(args[0]))))
+	# A slider step of the settings screen, through Settings as the screen does it (it hands the volume to Audio).
+	var set_volume := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		if String(args[0]) == "SFX":
+			Settings.set_sfx(int(args[1]))
+		else:
+			Settings.set_music(int(args[1])))
+	Audio.music_changed.connect(func(id: StringName) -> void: print("[S10] music ", id))
+	Audio.sfx_played.connect(func(id: StringName, pitch: float) -> void: print("[S10] sfx ", id, " ", pitch))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume])
 	api.teleport = teleport
 	api.give = give
 	api.clearBoss = clear_boss
@@ -169,5 +190,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.battle = battle
 	api.stage = play_stage
 	api.stageState = stage_state
+	api.audioState = audio_state
+	api.sfx = play_sfx
+	api.volume = set_volume
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()
