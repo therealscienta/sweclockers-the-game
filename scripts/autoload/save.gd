@@ -108,11 +108,12 @@ func load_game() -> bool:
 		error = Problem.NEWER  # a newer build wrote it: keep the file, start fresh in memory
 		return false
 	data = _migrate(data)
+	# The sections come first: the bag sets the gear bonus, and Profile clamps the saved HP to a maximum that includes it.
+	for section in _sections:
+		_sections[section].apply.call(data.get(section))
 	Profile.from_dict(data)
 	var saved_position: Variant = data.get("position")
 	position = (saved_position as Dictionary).duplicate(true) if saved_position is Dictionary else {}
-	for section in _sections:
-		_sections[section].apply.call(data.get(section))
 	loaded.emit()
 	return true
 

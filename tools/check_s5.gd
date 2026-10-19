@@ -134,7 +134,7 @@ func _check_data() -> void:
 	for enemy in ENEMIES:
 		for stat in ["HP", "ATK", "DEF", "SPD", "LIKES", "POINTS"]:
 			_expect(_game.constants.has("E_%s_%s" % [enemy.to_upper(), stat]), "constant E_%s_%s exists" % [enemy.to_upper(), stat])
-	_expect(_game.const_int("B_DROPS_ENABLED") == 0, "drops are off until the inventory takes them (B_DROPS_ENABLED)")
+	_expect(_game.const_int("B_DROPS_ENABLED") == 1, "drops are on since the inventory (S9) takes them (B_DROPS_ENABLED)")
 
 
 func _check_text() -> void:
@@ -493,11 +493,12 @@ func _check_end() -> void:
 		rounds += 1
 	var out: Dictionary = t.result()
 	_expect(out.outcome == "timeout" and rounds == _game.const_int("B_TURN_LIMIT") and out.tier == "", "the battle times out after %d rounds (%d)" % [_game.const_int("B_TURN_LIMIT"), rounds])
-	# The drop: off by constant, on by the dice, never into a full bag.
+	# The drop: decided by the dice (DROP_CHANCE), never into a full bag.
 	var d := _rules("troll_bait")
+	d.forced["drop"] = false
 	d.e_hp = 1
 	_round(d, "attack")
-	_expect(d.result().items_gained.is_empty() and d.result().drop.is_empty(), "no drop while B_DROPS_ENABLED is 0")
+	_expect(d.result().items_gained.is_empty() and d.result().drop.is_empty(), "an unlucky roll drops nothing")
 	var lucky := _rules("troll_bait")
 	lucky.forced["drop"] = true
 	lucky.e_hp = 1
