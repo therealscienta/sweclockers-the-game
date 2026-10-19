@@ -191,7 +191,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 
 	// 7. Reload: the cycle's try is still spent (payouts and market are in the browser's storage).
 	logs = [];
-	await page.goto(base);
+	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted after the Dagens fynd reload");
 	expect(state() === "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", `after a reload: 40 Likes, 60 Points, back at the board (${state()})`);
 	await press("Shift");
@@ -244,7 +244,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 
 	// 9. Reload again: both help posts stay solved.
 	logs = [];
-	await page.goto(base);
+	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted after the help reload");
 	expect(state().startsWith("[S6] state likes=73 points=186"), `after the reload: 73 Likes, 186 Points (${state()})`);
 	await press("Shift");
