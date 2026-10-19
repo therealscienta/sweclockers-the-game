@@ -2,9 +2,8 @@
 class_name CheatFlash
 extends CanvasLayer
 ## The cheat-on flash (Art Bible row `cheat_flash`): four 32x32 frames at 12 fps, gold and sky rays round the mascot. P-06's
-## strip `assets/fx/spr_fx_cheat_flash_burst.png` is played when it exists; until then the same burst is drawn in code, in
-## the same size and colours, so the PNG replaces it with no code change. Presentation only: the Cheat node decides when
-## and where.
+## strip `assets/fx/spr_fx_cheat_flash_burst.png` (run 5) is what plays; when the file is missing the same burst is drawn
+## in code, in the same size and colours. Presentation only: the Cheat node decides when and where.
 
 const SHEET_PATH := "res://assets/fx/spr_fx_cheat_flash_burst.png"
 const CELL := 32

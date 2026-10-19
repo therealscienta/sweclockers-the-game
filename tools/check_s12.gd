@@ -95,6 +95,9 @@ func _check_data() -> void:
 		_expect(gdd.contains(name), "GDD-systems section 8 names %s" % name)
 	var hint := Loc.text("npc_hub_stammisen_hint_konami")
 	_expect(hint.contains("upp, upp, ner, ner, vänster, höger,\nvänster, höger, B, A"), "Stammisen's hint spells the same code")
+	var strip := "res://assets/fx/spr_fx_cheat_flash_burst.png"  # P-06 run 5: four 32x32 frames side by side
+	var strip_texture := load(strip) as Texture2D if ResourceLoader.exists(strip) else null
+	_expect(strip_texture != null and strip_texture.get_size() == Vector2(128, 32), "P-06's cheat flash strip is in the project, 4 frames of 32x32")
 	_marks.append("data")
 
 
@@ -225,6 +228,7 @@ func _check_overworld() -> void:
 	_expect(p.has_flag("cheat_konami") and p.has_flag("invincible"), "and sets cheat_konami and invincible")
 	_expect(_cheat.buffer.size() == 0, "the buffer is empty after the code")
 	_expect(_cheat.flash.playing(), "the flash plays")
+	_expect(_cheat.flash.sheet != null, "and it plays P-06's strip, not the code-drawn stand-in")
 	await _close_dialogue()
 	await _frames(2)
 	_expect(not _ow.locked and _talked.is_empty(), "closing the line frees the overworld and talks to nobody (%s)" % str(_talked))
