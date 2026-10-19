@@ -49,9 +49,10 @@ static func award(tier: String) -> Texture2D:
 	return _load("res://assets/items/spr_award_%s_icon.png" % AWARD_FILES.get(tier, "bra_produkt"))
 
 
-## The effect strip `id` (`hit_spark` 4 frames, `poof` 5, `like_plus` 4, all 16x16), or null when it is not drawn yet.
+## The effect strip `id` (`hit_spark` 4 frames, `poof` 5, `like_plus` 4, all 16x16; `miss_popup` 6 frames, 32x32), or null
+## when it is not drawn yet.
 static func fx(id: String) -> Texture2D:
-	var file := {"hit_spark": "burst", "poof": "poof", "like_plus": "pop"}.get(id, id) as String
+	var file := {"hit_spark": "burst", "poof": "poof", "like_plus": "pop", "miss_popup": "miss"}.get(id, id) as String
 	var path := "res://assets/fx/spr_fx_%s_%s.png" % [id, file]
 	return _load(path) if ResourceLoader.exists(path) else null
 

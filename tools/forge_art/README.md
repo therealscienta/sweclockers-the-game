@@ -7,6 +7,8 @@ python3 tools/forge.py                 # render everything defined, write tools/
 python3 tools/forge.py --run 2         # rows 13-24 of data/assets.csv (12 rows per run), writes contact_run2.png
 python3 tools/forge.py --run 3         # rows 25-36: awards, Likes coin, items, font, dialogue UI
 python3 tools/forge.py --run 4         # rows 37-48: interact prompt, HUD, HP bar, FOCUS pips, battle plates and menu, fx
+python3 tools/forge.py --run 5         # rows 49-52, the last P0 rows: door ripple, rank-up, cheat flash, Missar malet popup (the 12-row rule
+                                       # also names rows 53-60, which print as 'not drawn yet': they are P1)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -86,7 +88,7 @@ The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new 
 
 ## Effects
 
-`assets/fx/spr_fx_<id>_<anim>.png`, one strip of 16x16 frames per effect, four colours at most.
+`assets/fx/spr_fx_<id>_<anim>.png`, one strip of frames per effect: 16x16 with four colours at most, 32x32 with six. Play them at 12 fps.
 
 | File | Frames | Holds |
 |---|---|---|
@@ -94,6 +96,10 @@ The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new 
 | `spr_fx_like_plus_pop.png` | 4 | The Likes thumbs-up (the HUD icon) rising 6 px, with a sparkle on the last frame. Digits are drawn with the font beside it |
 | `spr_fx_pickup_glint_glint.png` | 4 | Four-point paper and gold sparkle that grows and shrinks. It has no ink outline, so it floats over any floor. Loop it over a pickup |
 | `spr_fx_poof_poof.png` | 5 | Enemy poof: a mist puff that grows into a cloud, splits into puffs and scatters into specks. Mist with a paper lit edge and a steel shaded one, ink outline |
+| `spr_fx_door_ripple.png` | 4 | Link door ripple, 16x16, centred on the door tile: sky rings spread out with a navy ring trailing each and thin into broken arcs. No outline, so it floats over the door and any floor. Play once on entering |
+| `spr_fx_rankup_burst.png` | 6 | Rank-up burst, 32x32, centred on the 16x16 mascot (draw it 8 px up and left of the mascot's cell). A centre flash, then a ring of eight gold stars (paper core, orange tips) that opens, swells and scatters into sparks. The middle stays clear from frame 2 so the mascot shows. Ink outline; no frame touches the cell edge |
+| `spr_fx_cheat_flash_burst.png` | 4 | Cheat-on flash, 32x32: tapering gold and sky rays round a paper core grow from 8 to 16 and reach the cell edge, then break into dashes. Original art, nothing of any logo. No outline: it floods the screen, so frame 3 hides the mascot behind its core, which is meant |
+| `spr_fx_miss_popup_miss.png` | 6 | Missar malet popup, 32x32: a small bullseye at the lower right, and a red arrow with paper fletching and mist streaks flies in from the left, passes a few pixels above the target (which wobbles) and leaves. The Award icon and the words are drawn by the game. Ink outline, six colours |
 
 ## Items and Likes
 
@@ -116,7 +122,7 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
 | `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |
-| `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof` |
+| `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
 | `backdrops.py` | `battle_forum`, `battle_stationara` |
 
