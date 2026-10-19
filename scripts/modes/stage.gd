@@ -524,7 +524,7 @@ func toast(key: String, vars: Dictionary = {}) -> void:
 	hud.bark(Loc.text(key, vars), Game.const_float("ST_TOAST_SEC"))
 
 
-# ---- the Konami cheat (S12, docs/GDD-tech.md section 16) ----
+# ---- the Konami cheat (S12, docs/GDD-tech.md section 17) ----
 
 ## The cheat can fire while the run goes: not while the stage talks, loses a life, or shows its end.
 func cheat_ready() -> bool:

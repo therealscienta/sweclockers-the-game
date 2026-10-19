@@ -1,7 +1,7 @@
 # res://scripts/konami.gd
 class_name Konami
 extends RefCounted
-## The rolling input buffer of the Konami cheat (docs/GDD-systems.md section 8, docs/GDD-tech.md section 16). It keeps the
+## The rolling input buffer of the Konami cheat (docs/GDD-systems.md section 8, docs/GDD-tech.md section 17). It keeps the
 ## last `length` counted inputs (the four directions, btn_b and btn_a), forgets them after `timeout_sec` without one, and
 ## says when the last ten are the code. It knows no node and no autoload, so a check can feed it any inputs at any times.
 

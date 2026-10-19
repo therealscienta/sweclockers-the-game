@@ -1,7 +1,7 @@
 # res://scripts/cheat.gd
 class_name Cheat
 extends Node
-## S12: the Konami cheat (docs/GDD-systems.md section 8, docs/GDD-tech.md section 16). Up, up, down, down, left, right,
+## S12: the Konami cheat (docs/GDD-systems.md section 8, docs/GDD-tech.md section 17). Up, up, down, down, left, right,
 ## left, right, B, A works in the overworld, in the menus of a battle and in a boss stage, while a game runs. It pays
 ## KONAMI_LIKES Likes the first time per save, fills HP, turns the invincibility flag on (first time) or flips it (later),
 ## sets `cheat_konami`, and shows a joke line.

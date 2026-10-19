@@ -1,6 +1,6 @@
 # GDD technical design (P-09, S1 to S4, S6 to S8, S12)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12), S8 (section 13, the news comment) S7 (section 14, the boss stages), S5 (section 15, the battle) and S12 (section 16, the Konami cheat and the debug keys) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12), S8 (section 13, the news comment) S7 (section 14, the boss stages), S5 (section 15, the battle) and S12 (section 17, the Konami cheat and the debug keys) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -34,7 +34,7 @@ Physical keys, so layouts do not matter. Controller events are present but a Cou
 | `btn_b` | X | B |
 | `btn_pause` | Esc, Enter, P | Start |
 
-Esc leaves browser fullscreen, which is why Enter and P also pause. The Konami code (section 16) is read from the same actions, and the debug function keys F2 to F9 exist only in a debug build or with `?debug`.
+Esc leaves browser fullscreen, which is why Enter and P also pause. The Konami code (section 17) is read from the same actions, and the debug function keys F2 to F9 exist only in a debug build or with `?debug`.
 
 ## 5. Autoloads
 
@@ -356,7 +356,32 @@ ASSUMED (S5):
 - The Konami flag (`Profile.FLAG_INVINCIBLE`) makes the player unhittable; everything else plays.
 - A defeat while Gnällspiken has Likes keeps them gone on top of the manager's `DEFEAT_LIKES_PCT` cost; the manager caps the sum at the Likes the player has.
 
-## 16. Konami cheat and debug shortcuts (S12)
+## 16. Build and release (S13)
+
+**The presets.** `export_presets.cfg` holds two presets that must stay alike: `Web` (`build/web/index.html`, single-threaded template, no extensions, no COOP/COEP headers needed, so itch.io's iframe can run it) and `Windows Desktop` (`build/windows/SweClockers_the_Game.exe`, x86_64, PCK embedded in the exe, no encryption). Both list the same `include_filter`, because Godot exports only imported resources: `data/*.csv` (each also has a `keep` stub), `data/rooms/*.txt`, `data/stages/*.txt` and `data/build_info.cfg`. A new kind of data file that the game reads at run time and that has no import (a `.txt`, `.json` or `.cfg`) must be added to that filter in both presets; `tools/check_s13.gd` fails when a file under `data/` or `assets/` would not ship.
+
+**Version stamp.** `config/version` in `project.godot` (`0.<milestone>.<n>`, `0.3.0` at M3) is `Game.version`. `tools/build.sh` writes `data/build_info.cfg` (`[build]`, `commit`, `date`, `dirty`; git-ignored) before it imports, so the file is in both exports. `Game.build_id` reads it (`dev` when the file is missing, `+dirty` appended for a build from a changed tree) and `Game.version_string()` gives `v0.3.0 (1603fae)`. `Game._ready` sets the window title to `<name> <stamp>` through `get_window().title` (`DisplayServer.window_set_title` is overwritten by the root window) and prints `[Game] <stamp> Godot <version>`, the line a bug report from the browser console starts with. A menu or title screen shows `Game.version_string()`; it must not read `build_info.cfg` itself.
+
+**The pipeline.** `tools/release.sh` runs `tools/build.sh all`, `tools/check_all.sh` (every `tools/check_*.gd`, `check_strings.py`, `forge.py --check`; a new check needs no registration, the glob finds it), `tools/pack_release.py` and the two smoke tests below. `pack_release.py` refuses a build whose exe was not exported from the commit in `build_info.cfg` (it looks for the stamp inside the exe), a dirty tree, a web export over itch.io's limits (1000 files, 500 MB in all, 200 MB a file, 240-character paths), an `index.html` with absolute paths and a Web preset with threads. It writes reproducible zips (sorted, the commit's time as timestamp), `SHA256.txt` and `BUILD.txt` to `build/release/`. `tools/itch_push.sh` pushes them with butler to the channels `web` and `windows` and is run by the page's owner only.
+
+| File | Does |
+|---|---|
+| `tools/release.sh` | build, checks, pack, play the zips |
+| `tools/check_all.sh` | runs every check, one line each |
+| `tools/pack_release.py` | the itch.io limits, the two zips, hashes |
+| `tools/smoke_release_web.cjs` | plays the unpacked web zip in a cross-origin 960×540 iframe: stamp, canvas size, a key press, a save across a reload |
+| `tools/smoke_windows_wine.sh` | boots the exe under Wine with a virtual screen, records a frame, reads the window title |
+| `tools/itch_push.sh` | `butler push` of both zips, after `sha256sum -c` |
+| `tools/check_s13.gd` | the stamp (version, build id, a clean, a dirty and a missing `build_info.cfg`) and the presets (same filter, no threads, embedded PCK, every data file ships) |
+
+**What each test proves.** The web zip is the file that goes up, played in Chromium under conditions like itch.io's (another origin, an iframe, no isolation headers); the older `tools/smoke_*_web.cjs` play the same files from `build/web` in more depth. The Windows exe under Wine proves that it starts, reads its embedded PCK, draws with the Compatibility renderer on software GL and writes its save to `%APPDATA%`; it does not prove anything about a real GPU, SmartScreen, fullscreen or antivirus. Wine needs two DLLs switched off in a container (`setupapi`, `winebus.sys`): without them Godot's joypad start crashes, which comes from the missing HID devices and not from the game. The Windows exe is run by hand on a Windows PC at each milestone (`docs/RELEASE.md`).
+
+**How to verify.**
+
+1. `godot --headless --path . --script res://tools/check_s13.gd` prints `S13 CHECK PASS`. It was shown to fail for a stray `data/foo.json`, a version of 0.0.1, thread support turned on and two different filters.
+2. `GODOT=<path> tools/release.sh` on a clean commit ends with `release ready: build/release/` after `RELEASE SMOKE PASS` and, where Wine is installed, `WINE SMOKE PASS`.
+
+## 17. Konami cheat and debug shortcuts (S12)
 
 **What it is.** Up, up, down, down, left, right, left, right, B, A (`docs/GDD-systems.md` section 8) works in the overworld, in the menus of a battle and in a boss stage, while a game runs. The first activation per save pays `KONAMI_LIKES` (99) Likes, fills HP, turns invincibility on and sets `cheat_konami`; every later one flips invincibility (and fills HP again) without paying. A box shows a joke line (`ui_konami_first`, `ui_konami_on`, `ui_konami_off`), a short burst flashes on the mascot, and the final A is swallowed.
 

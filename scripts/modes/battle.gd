@@ -171,7 +171,7 @@ func _show_result() -> void:
 	_result_panel.visible = false
 
 
-# ---- the Konami cheat (S12, docs/GDD-tech.md section 16) ----
+# ---- the Konami cheat (S12, docs/GDD-tech.md section 17) ----
 
 ## The cheat waits for a menu: while a round's events play, the rules have already decided the round.
 func cheat_ready() -> bool:

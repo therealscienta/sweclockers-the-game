@@ -1,7 +1,7 @@
 # res://scripts/debug_keys.gd
 class_name DebugKeys
 extends Node
-## S12: developer shortcuts for playtests (docs/GDD-tech.md section 16). They exist only in a debug build or when the page
+## S12: developer shortcuts for playtests (docs/GDD-tech.md section 17). They exist only in a debug build or when the page
 ## URL has `?debug` (desktop: `-- --debug`), so a release build plays without them. Each one is a function key that runs a
 ## named action; every action prints a `[S12] debug ...` line, and `run(id)` answers whether it did anything.
 ##
