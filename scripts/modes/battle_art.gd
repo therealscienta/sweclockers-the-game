@@ -1,0 +1,143 @@
+# res://scripts/modes/battle_art.gd
+class_name BattleArt
+extends RefCounted
+## The battle screen's textures by their Art Bible file names. A part that P-06 has not drawn yet (a foe, a backdrop, the
+## plate nine-slices, the FOCUS pips, the effects) falls back to the nearest drawn one or to a code-drawn stand-in in the
+## same size, so the real PNG replaces it with no code change (the same rule as `Art` for the overworld).
+
+const BACKDROPS: Dictionary[String, String] = {
+	"S": "forum", "M": "forum", "F": "forum", "D": "stationara", "G": "hardware", "K": "hardware", "O": "ovriga",
+}
+## Stand-in colours for a foe that is not drawn yet: [body, trim].
+const FOE_COLORS: Dictionary[String, Array] = {
+	"troll_whiner": [Palette.STEEL, Palette.SKY], "bot_scalper": [Palette.BROWN, Palette.GOLD], "fan_nvidja": [Palette.FOREST, Palette.LIME],
+}
+const AWARD_FILES: Dictionary[String, String] = {
+	"toppklass": "toppklass", "utmarkt": "utmarkt", "bra": "bra_produkt", "missar": "missar_malet", "undvik": "undvik",
+}
+
+static var _cache: Dictionary[String, Texture2D] = {}
+static var _styles: Dictionary[String, StyleBox] = {}
+
+
+## The 320x180 backdrop of an area, the forum thread when that area's is not drawn yet.
+static func backdrop(area: String) -> Texture2D:
+	var path := "res://assets/backdrops/bg_battle_%s.png" % BACKDROPS.get(area, "forum")
+	if not ResourceLoader.exists(path):
+		path = "res://assets/backdrops/bg_battle_forum.png"
+	return _load(path)
+
+
+## A foe's idle strip (two 32x32 frames) or its hurt frame (32x32). Always returns something.
+static func foe(enemy_id: String, hurt := false) -> Texture2D:
+	var path := "res://assets/foes/spr_enemy_%s_%s.png" % [enemy_id, "hurt" if hurt else "idle"]
+	if ResourceLoader.exists(path):
+		return _load(path)
+	var key := "foe:%s:%s" % [enemy_id, hurt]
+	if not _cache.has(key):
+		_cache[key] = _foe_stand_in(enemy_id, hurt)
+	return _cache[key]
+
+
+## The mascot's `idle` (two frames), `attack` or `hurt` (one frame), each 32x32.
+static func player(anim: String) -> Texture2D:
+	return _load("res://assets/characters/spr_player_swec_battle_%s.png" % anim)
+
+
+## The Award icon of a result tier (`toppklass`, `utmarkt`, `bra`, `missar`, `undvik`), 16x16.
+static func award(tier: String) -> Texture2D:
+	return _load("res://assets/items/spr_award_%s_icon.png" % AWARD_FILES.get(tier, "bra_produkt"))
+
+
+## The effect strip `id` (`hit_spark` 4 frames, `poof` 5, `like_plus` 4, all 16x16), or null when it is not drawn yet.
+static func fx(id: String) -> Texture2D:
+	var file := {"hit_spark": "burst", "poof": "poof", "like_plus": "pop"}.get(id, id) as String
+	var path := "res://assets/fx/spr_fx_%s_%s.png" % [id, file]
+	return _load(path) if ResourceLoader.exists(path) else null
+
+
+## One FOCUS pip (8x8).
+static func pip(full: bool) -> Texture2D:
+	var path := "res://assets/ui/spr_ui_focus_pips_%s.png" % ("full" if full else "empty")
+	if ResourceLoader.exists(path):
+		return _load(path)
+	var key := "pip:%s" % full
+	if not _cache.has(key):
+		var image := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+		image.fill_rect(Rect2i(1, 1, 6, 6), Palette.INK)
+		image.fill_rect(Rect2i(2, 2, 4, 4), Palette.SKY if full else Palette.DUSK)
+		_cache[key] = ImageTexture.create_from_image(image)
+	return _cache[key]
+
+
+## The red "!" over an enemy that is about to use a special move: two 8x8 frames.
+static func marker() -> Texture2D:
+	var path := "res://assets/ui/spr_ui_intent_marker_idle.png"
+	if ResourceLoader.exists(path):
+		return _load(path)
+	if not _cache.has("marker"):
+		var image := Image.create_empty(16, 8, false, Image.FORMAT_RGBA8)
+		for frame in 2:
+			var x := frame * 8
+			image.fill_rect(Rect2i(x + 2, frame, 4, 5), Palette.INK)
+			image.fill_rect(Rect2i(x + 3, frame, 2, 4), Palette.RED)
+			image.fill_rect(Rect2i(x + 3, frame + 5, 2, 2), Palette.RED)
+		_cache["marker"] = ImageTexture.create_from_image(image)
+	return _cache["marker"]
+
+
+## The 16x16 copy Spambotten adds (the stage sprite when it is drawn, an envelope until then).
+static func spam_copy() -> Texture2D:
+	if not _cache.has("spam_copy"):
+		var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+		image.fill_rect(Rect2i(1, 3, 14, 10), Palette.INK)
+		image.fill_rect(Rect2i(2, 4, 12, 8), Palette.PAPER)
+		image.fill_rect(Rect2i(9, 5, 3, 3), Palette.RED)
+		image.fill_rect(Rect2i(3, 9, 5, 1), Palette.MIST)
+		_cache["spam_copy"] = ImageTexture.create_from_image(image)
+	return _cache["spam_copy"]
+
+
+## A nine-slice frame (margin 8): `box` (the dialogue box), `menu` (the box that takes input) or `plate` (name and HP).
+## `menu` and `plate` use the dialogue box until their own nine-slices are drawn.
+static func frame(kind: String) -> StyleBox:
+	if not _styles.has(kind):
+		var path := "res://assets/ui/spr_ui_battle_%s_nine.png" % kind
+		if kind == "box" or not ResourceLoader.exists(path):
+			path = "res://assets/ui/spr_ui_dialogue_box_nine.png"
+		var style := StyleBoxTexture.new()
+		style.texture = _load(path)
+		style.texture_margin_left = 8
+		style.texture_margin_top = 8
+		style.texture_margin_right = 8
+		style.texture_margin_bottom = 8
+		_styles[kind] = style
+	return _styles[kind]
+
+
+## One 8x8 cell of the HP bar (`cap_l`, `cap_r`, `empty`, `fill_hi`, `fill_mid`, `fill_lo`), or null when it is not drawn yet.
+static func hp_cell(name: String) -> Texture2D:
+	var path := "res://assets/ui/spr_ui_hp_bar_%s.png" % name
+	return _load(path) if ResourceLoader.exists(path) else null
+
+
+static func _load(path: String) -> Texture2D:
+	if not _cache.has(path):
+		_cache[path] = load(path)
+	return _cache[path]
+
+
+## A 32x32 blob with an eye bar, two frames (idle) or one (hurt), for a foe that has no PNG yet.
+static func _foe_stand_in(enemy_id: String, hurt: bool) -> Texture2D:
+	var colors: Array = FOE_COLORS.get(enemy_id, [Palette.STEEL, Palette.MIST])
+	var frames := 1 if hurt else 2
+	var image := Image.create_empty(32 * frames, 32, false, Image.FORMAT_RGBA8)
+	for frame in frames:
+		var x := frame * 32
+		var y := 1 - frame if not hurt else 0
+		image.fill_rect(Rect2i(x + 7, y + 6, 18, 24), Palette.INK)
+		image.fill_rect(Rect2i(x + 8, y + 7, 16, 22), colors[0])
+		image.fill_rect(Rect2i(x + 8, y + 20, 16, 3), colors[1])
+		image.fill_rect(Rect2i(x + 11, y + 12, 3, 3), Palette.PAPER if not hurt else Palette.RED)
+		image.fill_rect(Rect2i(x + 18, y + 12, 3, 3), Palette.PAPER if not hurt else Palette.RED)
+	return ImageTexture.create_from_image(image)

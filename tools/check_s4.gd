@@ -233,6 +233,8 @@ func _check_play() -> void:
 		_gate_calls += 1
 		return true
 	_em.rng.seed = 5
+	# The shipped table runs the real battle (S5, tools/check_s5.gd plays it). This flow check runs against the self-finishing stub.
+	_swap_table("battle", "stub_battle")
 
 	# A wild encounter rolled by the overworld itself: stand left of a zone tile in S2 and let the pity step force it.
 	var zone: Vector2i = _ow.room.tiles_of("Z")[0] if _ow.room.id == "S2" else Vector2i.ZERO
@@ -328,7 +330,7 @@ func _check_play() -> void:
 	_expect(_ow.tile == Vector2i(16, 0) and not _ow.locked and _ow.visible, "the player is back on the boss link tile, unlocked")
 
 	# Stub modes swap by changing data only: the same zone, another mode string in the table.
-	_swap_table("stub_battle", "stub_stage")
+	_swap_table("battle", "stub_stage")
 	_ow.start("S2", from, Vector2i.RIGHT)
 	before = _resolved.size()
 	_em.start({"kind": "wild", "zone_id": "S2", "room": "S2", "area": "S"})
@@ -340,7 +342,7 @@ func _check_play() -> void:
 	await _until(func() -> bool: return not _em.running, 3.0)
 	_em.table_path = _em.TABLE_PATH
 	_em.reload_table()
-	_expect(_em.rows_for("S2")[0].mode == "stub_battle", "the shipped table is loaded again")
+	_expect(_em.rows_for("S2")[0].mode == "battle", "the shipped table is loaded again")
 
 	# A mode that does not exist must not lock the game.
 	_em.start({"kind": "wild", "zone_id": "S2", "mode": "no_such_mode", "enemy_id": "troll_bait", "level": 1})

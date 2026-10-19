@@ -99,6 +99,7 @@ REPEAT_DECAY,0.8,ratio,Reward x0.8^(n-1) for the nth win over one enemy type in 
 REPEAT_FLOOR_LIKES,0.1,ratio,Likes never decay below this
 REPEAT_POINTS_CUTOFF,0.2,ratio,Below this multiplier Points drop to 0
 DROP_CHANCE,0.15,ratio,Consumable drop per win; multiplied by the repeat multiplier
+B_DROPS_ENABLED,0,flag,"1 lets a won battle roll its drop. Off until the inventory (S9) takes items_gained, so no line promises an item that never arrives"
 E_TROLL_BAIT_HP,20,hp,Level 1
 E_TROLL_BAIT_ATK,5,atk,Level 1
 E_TROLL_BAIT_DEF,1,def,Level 1

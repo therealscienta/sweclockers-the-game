@@ -1,4 +1,4 @@
-// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter, lets the EncounterManager run its stub battle and walks back.
+// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter, plays the real battle (S5) with the keyboard and walks back.
 // Run: NODE_PATH=$(npm root -g) node tools/smoke_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -52,6 +52,30 @@ async function tap(page, logs, key) {
 async function walk(page, logs, key, done, maxTaps = 40) {
 	for (let i = 0; i < maxTaps && !done(where(logs)); i++) await tap(page, logs, key);
 	return done(where(logs));
+}
+
+// Plays a battle with the keyboard: Z picks Argumentera, a Defend (down, Z) when HP is under 45%, Z closes the result screen.
+async function playBattle(page, logs, ms = 150000) {
+	const end = Date.now() + ms;
+	let seen = 0;
+	let closed = false;
+	while (Date.now() < end) {
+		if (logs.some((l) => l.startsWith("[S4] done"))) return true;
+		const menus = logs.filter((l) => l.startsWith("[S5] menu round"));
+		if (menus.length > seen) {
+			seen = menus.length;
+			const m = menus[menus.length - 1].match(/hp (\d+)\/(\d+)/);
+			await sleep(250);
+			if (m && +m[1] / +m[2] < 0.45) await page.keyboard.press("ArrowDown");
+			await page.keyboard.press("KeyZ");
+		} else if (!closed && logs.some((l) => l.startsWith("[S5] result screen"))) {
+			closed = true;
+			await sleep(600);
+			await page.keyboard.press("KeyZ");
+		}
+		await sleep(200);
+	}
+	return false;
 }
 
 (async () => {
@@ -111,7 +135,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(encounter.includes('"wild"') && encounter.includes('"S2"'), `a wild encounter fires in zone S2 (${encounter})`);
 	await page.screenshot({ path: path.join(outDir, "s2-web-encounter.png") });
 
-	// S4: the EncounterManager plays the transition (1.2 s), runs the stub battle (1 s) and hands control back.
+	// S4: the EncounterManager plays the transition (1.2 s), runs the battle mode and hands control back.
 	expect(await waitFor(logs, "[S4] start", 3000), "the EncounterManager starts the encounter");
 	// Screenshots are slow in software GL, so freeze the game with the pause key (Escape) while one is taken.
 	const shot = async (name) => {
@@ -122,10 +146,11 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	};
 	expect(await waitFor(logs, "[S4] line", 3000), "the transition line shows on the ink");
 	await shot("s4-web-line.png");
-	expect(await waitFor(logs, "[S4] mode stub_battle", 4000), "the data-chosen mode scene starts");
-	await shot("s4-web-stub-battle.png");
-	expect(await waitFor(logs, "[S4] done", 8000), "the stub mode returns and the EncounterManager hands control back");
-	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the stub win is rewarded");
+	expect(await waitFor(logs, "[S4] mode battle", 4000), "the data-chosen mode scene starts");
+	expect(await waitFor(logs, "[S5] menu round 1", 20000), "the battle opens its menu");
+	await shot("s4-web-battle.png");
+	expect(await playBattle(page, logs), "the battle is played to its result screen and the EncounterManager hands control back");
+	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the win is rewarded");
 	await sleep(300);
 
 	// Walk to the lane's west end, up to row 5 and out through the west door to S1.
