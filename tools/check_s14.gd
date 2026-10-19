@@ -192,6 +192,7 @@ func _check_quests() -> void:
 	_toast.push(&"new", "Nytt uppdrag:\nKom igång")
 	_expect(await _until(func() -> bool: return _toast.is_showing(), 2.0), "the toast box comes up")
 	_expect(_toast.shown == PackedStringArray(["Nytt uppdrag:", "Kom igång"]), "with the heading and the title on two lines (%s)" % str(_toast.shown))
+	_expect(_toast._hold >= _game.const_float("QUEST_TOAST_SEC") and _toast._hold >= _game.read_sec("Nytt uppdrag: Kom igång") - 0.01, "it stays up as long as it takes to read it (%.2f s)" % _toast._hold)
 	_dialogue.say(["ui_coffee_use"])
 	await _frames(3)
 	_expect(_dialogue.active and not _toast.is_showing(), "a dialogue hides it")

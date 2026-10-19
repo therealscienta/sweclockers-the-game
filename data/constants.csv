@@ -31,7 +31,7 @@ ENC_CHANCE_STEP,0.08,ratio,Roll per tile stepped onto in a zone; zones may scale
 ENC_COOLDOWN_STEPS,12,steps,No rolls after a fight
 ENC_PITY_STEPS,40,steps,Zone steps without a fight before one is forced
 ENC_ROOM_GRACE_STEPS,5,steps,No rolls after entering a room
-ENC_TRANSITION_SEC,1.2,s,"Input lock, flash and the 'A wild X appears!' line"
+ENC_TRANSITION_SEC,1.2,s,"Input lock, flash and the 'A wild X appears!' line: the line takes half of it at least and stays as long as Game.read_sec(line) when that is longer; btn_a ends it early"
 REPEL_STEPS,100,steps,Repel consumable duration (P-04)
 REPEL_MULT,0.3,ratio,Encounter chance multiplier while repelled
 B_ACC_ATTACK,0.95,ratio,Hit chance; a miss shows the Missar målet popup
@@ -264,7 +264,7 @@ ST_STOMP_MARGIN,6,px,How far below an enemy's top the feet may be and still stom
 ST_GO_SEC,0.8,s,Freeze and the start call when a stage begins (S7)
 ST_DEATH_SEC,1.0,s,Pause after a life is lost before the respawn (S7)
 ST_SPAWN_INVULN_SEC,1.5,s,Invulnerability after a respawn (S7)
-ST_TOAST_SEC,2.5,s,How long a checkpoint line or tip stays up (S7)
+ST_TOAST_SEC,2.5,s,"How long a checkpoint line or tip stays up at least; a longer one stays as long as Game.read_sec(text) (S7)"
 ST_CAM_LOCK_SPEED,480,px/s,Camera speed when it settles on the boss arena (S7)
 ST_STEAM_ON_SEC,1.0,s,Steam jet plume on (S7; the jet repeats every ST_STEAM_ON_SEC plus ST_STEAM_OFF_SEC)
 ST_STEAM_OFF_SEC,2.0,s,Steam jet quiet between plumes (S7)
@@ -396,7 +396,9 @@ BAG_RECEIPT_MAX,1,count,Returkvitton held at once: a new NetOffNet purchase repl
 MARKET_FIRST_SCAM_MAX_ASK,40,likes,Highest ask of the Undvik scam that cycle 1 is guaranteed to hold (GDD-items section 3: a cheap one teaches the Awards; S9)
 SET_VOLUME_STEPS,10,steps,"Settings (S11): the music and sound-effect sliders move in this many steps; 0 mutes the bus, the top step is full volume (0 dB)"
 CONTEST_CODE,,text,"The personal code the top 3 of the SweClockers contest receive (evidence due 15 Dec). The About screen (S11) shows it; empty until then, and the screen says so"
-QUEST_TOAST_SEC,2.5,s,"Quest log (S14): how long a quest toast (new quest, step, done) stays up"
+QUEST_TOAST_SEC,2.5,s,"Quest log (S14): how long a quest toast (new quest, step, done) stays up at least; a longer one stays as long as Game.read_sec(text)"
 CREDITS_SPEED,22,px/s,"Ending (S14): the credits scroll at this speed"
 CREDITS_FAST_MULT,4,ratio,"Ending (S14): holding btn_a multiplies the credits speed by this"
 CREDITS_END_HOLD_SEC,2,s,"Ending (S14): the last credits line rests on the screen for this long before the statistics"
+READ_BASE_SEC,0.6,s,"Text that goes away by itself (a toast, a banner, a line on the ink) stays up at least READ_BASE_SEC plus READ_SEC_PER_CHAR for each character of it: Game.read_sec(text). Text the player must read waits for btn_a instead"
+READ_SEC_PER_CHAR,0.06,s,"About 16 characters a second; see READ_BASE_SEC"

@@ -17,6 +17,7 @@ const QUEUE_MAX := 4
 
 var _queue: Array[Dictionary] = []
 var _left := 0.0
+var _hold := 0.0  ## how long the toast on screen stays: QUEST_TOAST_SEC, or its reading time when that is longer
 var _gap := 0.0
 var _box: Panel
 var _lines: Array[Label] = []
@@ -74,7 +75,7 @@ func _process(delta: float) -> void:
 	if not _can_show():
 		if _box.visible:
 			_box.visible = false  # the toast on screen waits too; it starts over when the game is free
-			_left = Game.const_float("QUEST_TOAST_SEC")
+			_left = _hold
 		return
 	if _box.visible:
 		_left -= delta
@@ -114,7 +115,8 @@ func _show(toast: Dictionary) -> void:
 	_box.size = size
 	_box.position = Vector2(roundf((Game.VIEW_SIZE.x - size.x) / 2.0), BOX_Y)
 	_box.visible = true
-	_left = Game.const_float("QUEST_TOAST_SEC")
+	_hold = maxf(Game.const_float("QUEST_TOAST_SEC"), Game.read_sec(" ".join(parts)))
+	_left = _hold
 	shown = parts
 
 
