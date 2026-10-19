@@ -18,6 +18,8 @@ signal started
 signal finished
 ## Typewriter tick for the dialogue blip SFX (S10 connects this).
 signal blip
+## A sound of the box (the choice cursor and its answers) for the audio manager (S10): the name of a file of assets/audio/sfx.
+signal sfx(sound: StringName)
 
 const TABLE_PATH := "res://data/dialogues.csv"
 const BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
@@ -52,6 +54,7 @@ func _ready() -> void:
 	_box.blip_every = maxi(1, Game.const_int("DIALOGUE_BLIP_EVERY"))
 	_lock_sec = Game.const_float("DIALOGUE_LOCK_SEC")
 	_box.blip.connect(blip.emit)
+	_box.sfx.connect(sfx.emit)
 	started.connect(_lock_overworld.bind(true))
 	finished.connect(_lock_overworld.bind(false))
 	get_tree().node_added.connect(_on_node_added)

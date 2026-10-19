@@ -45,8 +45,9 @@ var tracks: Dictionary[StringName, Dictionary] = {}
 var sounds: Dictionary[StringName, Dictionary] = {}
 ## False in a web build until the first key press.
 var unlocked := true
-## Checks turn this off so a test never writes the player's settings.
+## Checks turn this off (or point `settings_path` elsewhere) so a test never writes the player's settings.
 var persist := true
+var settings_path := SETTINGS_PATH
 
 var _voices: Array[Voice] = []
 var _current: Voice
@@ -215,7 +216,7 @@ func get_volume(bus: StringName) -> float:
 
 func set_volume(bus: StringName, value: float) -> void:
 	if bus != BUS_MUSIC and bus != BUS_SFX:
-		push_error("Audio: unknown bus '%s'" % bus)
+		push_warning("Audio: unknown bus '%s'" % bus)
 		return
 	_volumes[bus] = clampf(value, 0.0, 1.0)
 	_apply_bus(bus)
@@ -236,7 +237,7 @@ func _apply_bus(bus: StringName) -> void:
 
 func _load_settings() -> void:
 	var file := ConfigFile.new()
-	if not persist or file.load(SETTINGS_PATH) != OK:
+	if not persist or file.load(settings_path) != OK:
 		return
 	_volumes[BUS_MUSIC] = clampf(float(file.get_value("audio", "music", 1.0)), 0.0, 1.0)
 	_volumes[BUS_SFX] = clampf(float(file.get_value("audio", "sfx", 1.0)), 0.0, 1.0)
@@ -244,11 +245,11 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	var file := ConfigFile.new()
-	file.load(SETTINGS_PATH)  # keeps whatever else a later system writes beside the two sliders
+	file.load(settings_path)  # keeps whatever else a later system writes beside the two sliders
 	file.set_value("audio", "music", _volumes[BUS_MUSIC])
 	file.set_value("audio", "sfx", _volumes[BUS_SFX])
-	if file.save(SETTINGS_PATH) != OK:
-		push_warning("Audio: cannot write %s" % SETTINGS_PATH)
+	if file.save(settings_path) != OK:
+		push_warning("Audio: cannot write %s" % settings_path)
 
 
 # ---- internals ----

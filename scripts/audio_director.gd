@@ -45,8 +45,10 @@ func begin(world: Overworld) -> void:
 	Profile.likes_changed.connect(_on_likes_changed)
 	Profile.points_changed.connect(_on_points_changed)
 	Dialogue.blip.connect(_on_blip)
+	Dialogue.sfx.connect(Audio.sfx)
 	var trade := get_node_or_null(^"../Trade") as Trade
 	if trade != null:
+		trade.screen.sfx.connect(Audio.sfx)
 		trade.bought.connect(_on_bought)
 		trade.sold.connect(func(_result: Dictionary) -> void: event(&"sell"))
 		trade.gate_opened.connect(func() -> void: event(&"gate_open"))
@@ -121,9 +123,17 @@ func _on_mode_entered(mode: Node) -> void:
 	if mode.has_signal(&"event_played"):
 		mode.connect(&"event_played", _on_battle_event)
 	if mode.has_signal(&"sfx"):
-		mode.connect(&"sfx", func(sound: StringName) -> void: Audio.sfx(sound))
+		mode.connect(&"sfx", _on_mode_sfx)
 	if mode.has_signal(&"jingle"):
-		mode.connect(&"jingle", func(id: StringName) -> void: Audio.play_music(id))
+		mode.connect(&"jingle", _on_mode_jingle)
+
+
+func _on_mode_sfx(sound: StringName) -> void:
+	Audio.sfx(sound)
+
+
+func _on_mode_jingle(id: StringName) -> void:
+	Audio.play_music(id)
 
 
 func _on_battle_event(battle_event: Dictionary) -> void:
