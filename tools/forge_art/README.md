@@ -13,6 +13,8 @@ python3 tools/forge.py --run 6         # the RUNS table in forge.py: the mascot 
                                        # enemies and two battle backdrops (picked by what the merged modules load by name, not by row order)
 python3 tools/forge.py --run 7         # the four overworld tilesets of Marknad, Grafikkort, Kylning and Övriga, the boss link, the Marknad
                                        # boards, the Kylning hazards and the three NPCs placed in rooms (Överklockaren, Unet, Webhallon)
+python3 tools/forge.py --run 8         # three bosses (Beigetornet, GrillForce, Glödvolt), the stage ground, one-way plates, spike, checkpoint and
+                                       # exit, and the four 256x48 stage tilesets, wired by name by the S7 stage art (PR 81)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -156,6 +158,39 @@ NPCs, 16x16 with two idle frames in `assets/characters/`: `spr_npc_overklockaren
 
 The contact sheet adds a real room of each area from `data/rooms` drawn from its baked set: M1, G1, G3, K1, K2, K3, O1 and O3, with the boss link, the Marknad boards, the hazards, the room's NPC and a scatter of props and decor.
 
+## Run 8: the boss stages
+
+The S7 thread wires the stage art by asset-list name (`StageArt`, `stage_boxes.csv`, the `art` part of `check_s7.gd`), so run 8 takes the boss and stage rows in the order the stages need them. Boss strips are in `assets/foes/`, stage tiles and sets in `assets/tiles/`.
+
+Bosses, 32x32, six colours for the whole asset with the ink, **facing left** (the stage mirrors a boss only when it turns right), feet on the bottom row (the stage anchors a boss bottom middle). The `idle` silhouettes, outline included, are held to `data/stage_boxes.csv` by `check_s7.gd -- art`: Beigetornet 28x32 (box 28x30), GrillForce 31x31 (30x22) and Glödvolt 32x32 (30x28).
+
+| File | Frames | Colours | Holds |
+|---|---|---|---|
+| `spr_boss_boss_beige_{idle,telegraph,ram,dazed,hurt}.png` | 2, 1, 2, 2, 1 | ink, sand, paper, brown, steel, red | Beigetornet, a beige tower case seen from the front with a side panel, two floppy-drive bays for angry eyes (red LEDs) and a grille for teeth. The fan on the top is the weak point: a dark well with a paper hub, and a white blur (then a slant) while it is dazed, when the eyes are crossed out and stars circle it. `idle` blinks, `telegraph` leans back with the bays glowing red, `ram` leans forward with speed streaks, `hurt` flashes paper |
+| `spr_boss_boss_gpu_{idle,hot,throttle,hurt}.png` | 2, 2, 2, 1 | ink, dusk, mist, orange, red, sky | GrillForce Ugn 9000, a flat triple-fan card on two stubby legs, the I/O plate toward the mascot. The fans are its eyes: heavy lidded and smug in `idle` (orange LED strip and slits), wide open under angry brows in `hot` (red, the second frame a fast blur), half shut and blue in `throttle`, crossed out in `hurt`. Steam is drawn without an outline |
+| `spr_boss_boss_psu_{idle,lane,vent,core,hurt}.png` | 2, 2, 2, 1, 1 | ink, dusk, steel, orange, gold, mist | Glödvolt 850, a scorched box with a fan-grille eye, a sooty vent for a mouth, three swollen gold capacitors on top and cable tentacles with gold plugs. `lane` lights the eye and the floor under it with the plugs on the ground and sparks, `vent` has the right capacitor popped and smoke over it, `core` opens the hatch (the glowing bar where the mouth was) |
+
+Stortrollet (48x48) is the next run.
+
+Stage tiles, 16x16, drawn once in slot letters and written twice: as `tile_st_*.png` baked for Startsidan (the stage reads them second) and into the first 26 slots of the four stage tilesets `ts_st_beige.png` (D), `ts_st_gpu.png` (G), `ts_st_psu.png` (K) and `ts_st_troll.png` (O), 256x48, which it reads first:
+
+| Slots | Holds |
+|---|---|
+| 0-15 | Ground by neighbour mask (N 1, E 2, S 4, W 8, set when that neighbour is ground): a dusk plate with an ink edge on every open side, a lit rim and an accent stripe on top, a shade inside the right and bottom edges. Every set has its own plate pattern: drive bays (B1), heatsink fins (B2), a cracked casing with embers (B3), a quote box with its bar (B4) |
+| 16-18 | One-way plate, left end, middle, right end: a thin riveted plate in the top five rows |
+| 19 | Floor spike strip: four tall teeth with red tips and an ink outline so they read on the steel wall |
+| 20-23 | Checkpoint, a bookmark flag on a post: grey and drooping (idle, 2 frames), gold and waving (active, 2 frames) |
+| 24-25 | Exit, a link door: shut (a grey gate under a red light) and open (the rim in the stage accent, the arrow and the underlined link text) |
+| 26-47 | Blank. The S7 code reads no area hazards or decor in a stage (its README table and `stage_art.gd` agree), so there is nothing to draw |
+
+The stripe and the open exit use the stage's accent, the colour of the code's backdrop band: sand (B1), orange (B2), gold (B3, a literal digit because K bakes its accent navy) and violet (B4). The strips `tile_st_ground.png` (16 frames by mask), `tile_st_oneway_{l,m,r}.png`, `tile_st_spike.png`, `tile_st_checkpoint_{idle,active}.png` and `tile_st_exit.png` are the plain version (four rivets) baked for the hub.
+
+The steam, the smoke, the sparks and the stars around a boss are drawn without an outline on purpose (the forge notes them as silhouette pixels without ink). `forge.py` notes nothing else.
+
+The contact sheet adds each stage tileset on a steel wall and a stage window in the code's own look (steel wall with dusk ribs and the accent band): ground by mask, a pit, a raised block, a one-way plate, spikes, both checkpoints, the exit shut and open, the mascot and the boss.
+
+Still to draw for the stages (run 9 and 10): `boss_troll`, `st_steam_jet`, `st_moving_platform`, `st_undvik_coin`, `st_floppy`, `st_spam_wall`, `st_ruler`, `st_capacitor`, `st_lane`, `fire`, `heat_shimmer` and the HUD parts `life`, `boss_pips` and `heat_meter`.
+
 ## Files
 
 | File | Holds |
@@ -169,6 +204,8 @@ The contact sheet adds a real room of each area from `data/rooms` drawn from its
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
 | `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool` |
+| `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32, facing left); `boss_troll` follows |
+| `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
 | `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |
