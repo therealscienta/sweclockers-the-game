@@ -48,6 +48,7 @@ var _profile: Node
 var _save: Node
 var _dialogue: Node
 var _em: Node
+var _audio: Node
 var _quests_script: GDScript  # the scripts below name autoloads, so they load at run time
 var _main: Node
 var _menus: Node
@@ -70,6 +71,9 @@ func _initialize() -> void:
 	_save = root.get_node("Save")
 	_dialogue = root.get_node("Dialogue")
 	_em = root.get_node("EncounterManager")
+	_audio = root.get_node("Audio")  # S10's: it must not write the player's settings while the check boots Main
+	_audio.set("persist", false)
+	_audio.set("settings_path", "user://check_s14_audio.cfg")
 	_quests_script = load("res://scripts/quests.gd")
 	_save.path = SAVE_PATH
 	_cleanup()
@@ -175,6 +179,7 @@ func _conds_ok(cond: String) -> bool:
 func _check_quests() -> void:
 	var q := _quests
 	_expect(q.ids() == QUEST_IDS, "the quests are in order")
+	_expect(get_nodes_in_group(&"quests").has(q), "the node is in the group quests, for a module that wants to tick a step")
 	_expect(_ids_of(q.list()) == ["s", "d", "g", "k", "o"], "a new game lists Kom igång and the four gated areas (%s)" % str(_ids_of(q.list())))
 	_expect(q.status("s") == &"open" and q.status("d") == &"locked" and q.status("m") == &"hidden" and q.status("f") == &"hidden", "Kom igång is open, the gated areas are locked, Marknad and Dagens fynd are hidden")
 	_expect(_steps_of(q.entry("d")) == ["rank"], "a locked quest lists its gate steps only (%s)" % str(_steps_of(q.entry("d"))))
@@ -511,6 +516,11 @@ func _check_triggers() -> void:
 	await _boot()
 	var screen: Node = _ending.screen
 	var seen_at_resolved: Array = []
+	var tunes: Array[StringName] = []
+	_audio.music_changed.connect(func(id: StringName) -> void: tunes.append(id))
+	_ow.start("O1", Vector2i(6, 6), Vector2i.UP)  # an area whose tune is not the hub's, the ending's
+	await _frames(3)
+	_expect(_audio.current_music() == &"ovriga", "in Övriga ämnen the tune is ovriga (%s)" % _audio.current_music())
 	_em.resolved.connect(func(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
 		if plan.get("stage_id") == "B4" and rewards.get("outcome") == "clear":
 			seen_at_resolved.append([_ending.running, screen.is_open, _ow.visible]))
@@ -529,9 +539,13 @@ func _check_triggers() -> void:
 	await _frames(3)
 	_expect(_profile.has_boss(4) and _ow.locked and screen.is_open and not _hud_visible(), "boss 4 is down, the overworld stays locked and the HUD away")
 	_expect(screen.phase == &"title" or screen.phase == &"epilogue", "the sequence goes on (%s)" % screen.phase)
+	await _frames(10)
+	_expect(_audio.current_music() == &"hub", "the ending plays the hub's tune, not the area's the director returned to (%s, %s)" % [_audio.current_music(), str(tunes)])
 	await _skip_to_end(screen)
 	await _key(KEY_Z)
 	_expect(await _until(func() -> bool: return not _ending.running, WAIT) and not _ow.locked, "Utforska Sajten igen")
+	await _frames(3)
+	_expect(_audio.current_music() == &"ovriga", "and the area's tune is back (%s)" % _audio.current_music())
 	_expect(_ending.plays == 1 and _profile.has_flag("ending_done"), "it played once and is marked")
 	# The same stage again.
 	_em.start({"kind": "boss", "stage_id": "B4", "mode": "stub_stage"})

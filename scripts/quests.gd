@@ -48,6 +48,10 @@ var _baseline := false  ## the next refresh records the state without telling an
 var _poll := 0.0
 
 
+func _ready() -> void:
+	add_to_group(&"quests")  # a module that wants to tick a step reaches the node by the group, as Session's is
+
+
 ## Starts listening. `trade` and `community` are the nodes whose events become facts.
 func begin(world: Overworld, trade: Trade, community: Community) -> void:
 	_world = world
