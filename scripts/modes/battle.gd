@@ -448,7 +448,6 @@ func _apply_fx(event: Dictionary) -> void:
 			if bool(event.get("crit", false)):
 				_award_popup("toppklass", _enemy_center() + Vector2(10, -26))
 		"player_miss":
-			_miss_popup(_enemy_center() + Vector2(-34, 0), false)
 			_award_popup("missar", _enemy_center() + Vector2(-8, -22))
 		"player_hit_back":
 			_hurt(_player, BattleArt.player("hurt"), _player_idle)
@@ -460,7 +459,6 @@ func _apply_fx(event: Dictionary) -> void:
 			_popup("-%d" % dmg, _player_center() + Vector2(-8, -18), Palette.RED)
 		"enemy_miss":
 			_lunge(_enemy, Vector2(-10, 4), null, null)
-			_miss_popup(_player_center() + Vector2(34, 0), true)
 			_award_popup("missar", _player_center() + Vector2(-8, -22))
 		"defend", "heal":
 			if int(event.get("heal", 0)) > 0:
@@ -563,14 +561,6 @@ func _spark(center: Vector2) -> void:
 		_strip_fx(strip, 4, center - Vector2(8, 8), 0.07)
 
 
-## P-06's Missar målet popup (six 32x32 frames: an arrow flies past a bullseye) centred on `center`, beside the portrait it
-## missed; `flip` sends the arrow from the right. Nothing until it is drawn.
-func _miss_popup(center: Vector2, flip: bool) -> void:
-	var strip := BattleArt.fx("miss_popup")
-	if strip != null and not _fast:
-		_strip_fx(strip, 6, center - Vector2(16, 16), 0.1, 32, flip)
-
-
 ## The enemy's exit: four poof puffs around the portrait while it fades. P-06's strip when drawn, mist squares until then.
 func _poof() -> void:
 	if _fast:
@@ -595,19 +585,17 @@ func _poof() -> void:
 	fade.tween_callback(_enemy.hide)
 
 
-## Plays a strip of square frames (`size` px, 16 for most effects) once at `at`, `per_frame` seconds each, mirrored if `flip`.
-func _strip_fx(strip: Texture2D, frames: int, at: Vector2, per_frame: float, size := 16, flip := false) -> void:
+func _strip_fx(strip: Texture2D, frames: int, at: Vector2, per_frame: float) -> void:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = strip
-	atlas.region = Rect2(0, 0, size, size)
+	atlas.region = Rect2(0, 0, 16, 16)
 	var rect := TextureRect.new()
 	rect.texture = atlas
 	rect.position = at
-	rect.flip_h = flip
 	_fx.add_child(rect)
 	var tween := create_tween()
 	for i in frames:
-		tween.tween_callback(func() -> void: atlas.region = Rect2(i * size, 0, size, size))
+		tween.tween_callback(func() -> void: atlas.region = Rect2(i * 16, 0, 16, 16))
 		tween.tween_interval(per_frame)
 	tween.tween_callback(rect.queue_free)
 
