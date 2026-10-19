@@ -44,6 +44,11 @@ func vulnerable() -> bool:
 	return false
 
 
+## The name of the pattern state the boss is in (tools/check_s7.gd reads it).
+func state_name() -> String:
+	return ""
+
+
 ## Where a stomp counts (the top of the body unless a boss says otherwise).
 func weak_rect() -> Rect2:
 	return hit_rect()
@@ -76,7 +81,7 @@ func on_player_touch(player: StagePlayer) -> void:
 			_take_hit()
 		else:
 			stage.sfx.emit(&"hit")
-	elif _contact_harms():
+	elif _contact_harms() and not player.recently_stomped():
 		stage.hurt_player(Game.const_float("ST_BOSS_HIT_PCT"), position.x, self)
 
 

@@ -1,7 +1,7 @@
 # res://scripts/modes/stage_data.gd
 class_name StageData
 extends RefCounted
-## One boss stage (S7, docs/GDD-tech.md section 13): the text layout `data/stages/b<N>.txt` plus its rows in
+## One boss stage (S7, docs/GDD-tech.md section 14): the text layout `data/stages/b<N>.txt` plus its rows in
 ## `data/stages.csv`, `data/stage_movers.csv` and `data/stage_tips.csv`. Legend (docs/GDD-levels.md section 1):
 ## # solid, = one-way platform, ^ spike, F fire, o Like coin, b troll or bot, C checkpoint, P start, X exit, . air,
 ## B boss, s steam jet (a solid emitter in the floor), ~ heat shimmer, m moving platform (home position) and u Undvik

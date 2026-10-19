@@ -215,7 +215,7 @@ class SpamWall extends StageActor:
 			return
 		if player.can_stomp(hit_rect()):
 			player.stomp_bounce()
-		else:
+		elif not player.recently_stomped():
 			stage.hurt_player(damage_pct, position.x, self)
 
 	func _draw() -> void:

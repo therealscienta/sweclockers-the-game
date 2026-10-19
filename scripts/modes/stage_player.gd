@@ -60,6 +60,12 @@ func stomp_bounce() -> void:
 	_stomp_left = STOMP_POSE_SEC
 
 
+## True for a moment after a stomp: the mascot is still rising out of what it landed on, so a thing that survives the stomp
+## (a boss, the spam wall) does not hurt it on the way up.
+func recently_stomped() -> bool:
+	return _stomp_left > 0.0
+
+
 func knock_back(from_x: float) -> void:
 	var away := 1.0 if body.pos.x >= from_x else -1.0
 	body.vel = Vector2(away * Game.const_float("ST_KNOCKBACK_X"), -Game.const_float("ST_KNOCKBACK_Y"))

@@ -36,6 +36,9 @@ class Beige extends StageBoss:
 		hits_total = Game.const_int("BOSS_BEIGE_HITS")
 		box = Vector2(30, 42)
 
+	func state_name() -> String:
+		return S.keys()[_state]
+
 	func vulnerable() -> bool:
 		return _state == S.DAZED
 
@@ -166,6 +169,9 @@ class Gpu extends StageBoss:
 		hits_total = Game.const_int("BOSS_GPU_HITS")
 		box = Vector2(44, 28)
 
+	func state_name() -> String:
+		return S.keys()[_state]
+
 	func vulnerable() -> bool:
 		return _state == S.THROTTLE
 
@@ -258,6 +264,9 @@ class Psu extends StageBoss:
 		boss_id = "psu"
 		hits_total = Game.const_int("BOSS_PSU_CAPS") + Game.const_int("BOSS_PSU_CORE_HITS")
 		box = Vector2(36, 32)
+
+	func state_name() -> String:
+		return "CORE" if _caps_left() == 0 else "CAPS"
 
 	func vulnerable() -> bool:
 		return _caps_left() == 0
@@ -388,6 +397,9 @@ class Troll extends StageBoss:
 		boss_id = "troll"
 		hits_total = Game.const_int("BOSS_TROLL_HITS")
 		box = Vector2(36, 44)
+
+	func state_name() -> String:
+		return "CHARGED" if charged else "BAIT"
 
 	func vulnerable() -> bool:
 		return charged

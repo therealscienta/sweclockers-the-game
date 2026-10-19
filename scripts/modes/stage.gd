@@ -1,7 +1,7 @@
 # res://scripts/modes/stage.gd
 class_name Stage
 extends Node2D
-## S7: a side-scrolling boss stage (docs/GDD-systems.md section 5, docs/GDD-tech.md section 13). The EncounterManager adds
+## S7: a side-scrolling boss stage (docs/GDD-systems.md section 5, docs/GDD-tech.md section 14). The EncounterManager adds
 ## this scene as the mode of a `boss` row of data/encounters.csv, calls `begin(ctx)` and takes the `finished(result)` back.
 ##
 ## The stage owns its camera, HP for the run, lives, Like coins, checkpoints and the clock, and reports only
@@ -16,7 +16,7 @@ signal finished(result: Dictionary)
 ## A sound for the audio manager (S10): the names are the files of assets/audio/sfx without the extension.
 signal sfx(sound: StringName)
 
-enum Phase { GO, PLAY, DYING, TALK, ENDING, DONE }
+enum Phase { GO, PLAY, DYING, TALK, ENDING, DONE, DEFEAT }
 
 const TILE := StageData.TILE
 ## The stage sits this far down in the 180 px view, like the overworld rooms (176 px high).
@@ -70,6 +70,7 @@ var _cam_x := 0.0
 var _cam_min := 0.0
 var _go_left := 0.0
 var _dying_left := 0.0
+var _defeat_left := 0.0
 var _dot_carry := 0.0
 var _burn_left := 0.0
 var _heat_in := 0.0
@@ -152,6 +153,14 @@ func _physics_process(dt: float) -> void:
 			_dying_left -= dt
 			if _dying_left <= 0.0:
 				_after_death()
+		Phase.DEFEAT:
+			# The mascot stands still while the beaten boss blinks out, then the boss has its last line.
+			time += dt
+			world.advance(time)
+			boss.tick(dt)
+			_defeat_left -= dt
+			if _defeat_left <= 0.0:
+				_boss_last_line()
 	_update_camera(dt)
 	hud.refresh()
 
@@ -472,10 +481,14 @@ func _enter_arena() -> void:
 
 
 func _on_boss_defeated() -> void:
-	phase = Phase.TALK
+	phase = Phase.DEFEAT
 	hud.clear_prompt()
 	arena_hot = false
-	await get_tree().create_timer(Game.const_float("BOSS_DEFEAT_SEC"), false).timeout
+	_defeat_left = Game.const_float("BOSS_DEFEAT_SEC")
+
+
+func _boss_last_line() -> void:
+	phase = Phase.TALK
 	await talk(["boss_%s_defeat" % data.boss], "boss_name_%s" % data.boss)
 	exit_open = true
 	phase = Phase.PLAY
