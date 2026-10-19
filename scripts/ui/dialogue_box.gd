@@ -12,6 +12,8 @@ signal advanced
 signal chosen(index: int)
 ## One typed character group appeared. Audio listens to this for the dialogue blip.
 signal blip
+## A sound of the box for the audio manager (S10): the name of a file of assets/audio/sfx. The Dialogue autoload relays it.
+signal sfx(sound: StringName)
 
 enum State { HIDDEN, TYPING, WAIT, CHOOSING }
 
@@ -43,6 +45,8 @@ const GUARDED_ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn
 var cps: float = 40.0
 var blip_every: int = 2
 var state: State = State.HIDDEN
+## The name on the tab of the text that shows ("" when it has none); the audio manager picks the blip's pitch by it.
+var speaker_name: String = ""
 var _revealed: float = 0.0
 var _total: int = 0
 var _blip_count: int = 0
@@ -79,6 +83,7 @@ func show_line(text: String, speaker: String, top: bool, options: Array[String] 
 	if state == State.HIDDEN:
 		_opened_frame = Engine.get_process_frames()
 	_warn_if_oversize(text)
+	speaker_name = speaker
 	_layout(top, speaker)
 	_text.text = text
 	_options = options
@@ -141,9 +146,11 @@ func _input(event: InputEvent) -> void:
 				_move_cursor(-1)
 			elif event.is_action_pressed(&"btn_a"):
 				_consume_press(&"btn_a")
+				sfx.emit(&"menu_select")
 				chosen.emit(_cursor)
 			elif event.is_action_pressed(&"btn_b") and _cancel_index >= 0:
 				_consume_press(&"btn_b")
+				sfx.emit(&"menu_move")
 				chosen.emit(_cancel_index)
 
 
@@ -169,6 +176,7 @@ func _count_blips(from: int, to: int) -> void:
 func _move_cursor(step: int) -> void:
 	_cursor = posmod(_cursor + step, _options.size())
 	_refresh_choices()
+	sfx.emit(&"menu_move")
 
 
 func _show_choices() -> void:

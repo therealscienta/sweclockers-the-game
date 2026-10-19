@@ -6,19 +6,21 @@ R rim, A accent, H accent shade) and baked per area by `forge.py`. A set shared
 by two areas (the hub) bakes twice. Props and decor keep a transparent
 background so the floor under them shows through.
 
-  0-15   wall autotile (mask N=1 E=2 S=4 W=8)      37-40  boss link, row 82, later run
+  0-15   wall autotile (mask N=1 E=2 S=4 W=8)      37-40  boss link (row 81), D G K O only
   16-19  floor variants                            41-52  area props, see PROPS_*
   20-27  pager e (2), w (2), link n (2), s (2)     53-63  decor, see DECOR_*
   28     lock overlay   29-30 pickup base          Multi-tile props run TL TR BL BR.
   31-32  Kaffemaskin    33-34 news board  35-36 help board
 """
-from forge_art import tiles
+from forge_art import area_tiles, tiles
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
+BOSS_LINK = area_tiles.ASSETS[2].anims["idle"]        # slots 37-40 of the D, G, K and O sets
 
 
-def shared() -> list[list[str]]:
+def shared(boss_link: list[list[str]] | None = None) -> list[list[str]]:
+    """Slots 0-40. `boss_link` is the four frames of slots 37-40, left blank for the hub (no boss link there)."""
     by_id = {a.id: a for a in tiles.ASSETS}
     door_p, door_l = by_id["ov_door_pager"].anims, by_id["ov_door_link"].anims
     out = list(by_id["ov_wall"].anims["auto"])
@@ -28,7 +30,7 @@ def shared() -> list[list[str]]:
     for i in ("ov_pickup_base", "ov_kaffemaskin", "ov_board_news", "ov_board_help"):
         (frames,) = by_id[i].anims.values()
         out += frames
-    out += [BLANK] * 4                                   # boss link
+    out += boss_link or [BLANK] * 4                      # boss link
     assert len(out) == 41
     return out
 
@@ -428,12 +430,12 @@ DECOR_D = [ribbon("WE"), ribbon("NS"), ribbon("NE"), ribbon("NW"), ribbon("SE"),
            loose_floppy(), printout(), cable_tangle(), coffee_ring(), sticky_note()]
 
 
-def tileset(props: list[list[str]], decor: list[list[str]]) -> list[list[str]]:
+def tileset(props: list[list[str]], decor: list[list[str]], boss_link: list[list[str]] | None = None) -> list[list[str]]:
     assert len(props) == 12 and len(decor) == 11, (len(props), len(decor))
-    return shared() + props + decor
+    return shared(boss_link) + props + decor
 
 
 ASSETS = [
     Asset("ov_hub", {"tiles": tileset(PROPS_HUB, DECOR_HUB)}),
-    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D)}),
+    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, BOSS_LINK)}),
 ]

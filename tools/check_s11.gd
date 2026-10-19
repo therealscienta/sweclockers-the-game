@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless S11 check: the title screen, the settings, the About screen and the pause menu. Run:
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/check_s11.gd
-## Part 1 checks the data. Part 2 checks `Settings` (volume steps, the two buses, the file, a hand-edited file). Part 3 plays
+## Part 1 checks the data. Part 2 checks `Settings` (volume steps with and without an audio manager, the file that holds only fullscreen, a hand-edited file). Part 3 plays
 ## the real `Main` from the title with real key presses: the prompt, the menu, the settings and the About screen, a new game.
 ## Part 4 pauses (the pause menu, the settings over it, a dialogue, the question before Till titelskärmen) and leaves for the
 ## title, where Continue puts the player back on their tile and Nytt spel asks before it deletes. Part 5 starts from a save
@@ -16,7 +16,8 @@ class Clock extends Node:
 		seconds += delta
 
 
-## Stands in for S10's `Audio` autoload, which is not in this branch: the part of its surface the menus and `Settings` use.
+## Stands in for S10's `Audio` autoload: the part of its surface the menus and `Settings` use, and a record of what they ask for.
+## The real autoload steps aside (see `_initialize`) so that `Settings.audio()` finds only what this check puts there.
 class FakeAudio extends Node:
 	const BUS_MUSIC := &"Music"
 	const BUS_SFX := &"SFX"
@@ -40,6 +41,9 @@ class FakeAudio extends Node:
 
 const SAVE_PATH := "user://check_s11.json"
 const SETTINGS_PATH := "user://check_s11.cfg"
+## Where the stand-in audio manager starts: the music slider at step 3 and the sound effects at step 8.
+const START_MUSIC := 3
+const START_SFX := 8
 const TEXT_KEYS: Array[String] = [
 	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
 	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
@@ -48,7 +52,6 @@ const TEXT_KEYS: Array[String] = [
 	"ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
 	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
 ]
-const BUSES: Array[StringName] = [&"Music", &"SFX"]
 const PARTS := 5
 const WAIT := 6.0
 
@@ -67,8 +70,8 @@ var _menus: Node
 var _ow: Node
 var _started: Array[StringName] = []
 var _volumes: Array = []
-var _added_buses: Array[StringName] = []
 var _audio: FakeAudio
+var _real_audio: Node
 var _parts := 0
 
 
@@ -81,6 +84,11 @@ func _initialize() -> void:
 	_profile = root.get_node("Profile")
 	_save = root.get_node("Save")
 	_dialogue = root.get_node("Dialogue")
+	_real_audio = root.get_node_or_null("Audio")  # S10's, when this build has it: renamed while the check runs, still in the tree
+	if _real_audio != null:
+		_real_audio.name = "AudioAside"
+		_real_audio.set("persist", false)
+		_real_audio.set("settings_path", "user://check_s11_audio.cfg")
 	_settings = load("res://scripts/settings.gd")
 	_menus_script = load("res://scripts/menus.gd")
 	_title_script = load("res://scripts/ui/title_screen.gd")
@@ -94,6 +102,8 @@ func _initialize() -> void:
 	await _check_pause_and_leave()
 	await _check_corrupt_save()
 	_expect(_parts == PARTS, "all %d parts ran to their end (%d)" % [PARTS, _parts])
+	if _real_audio != null:
+		_real_audio.name = "Audio"
 	_cleanup()
 	if _failures.is_empty():
 		print("S11 CHECK PASS")
@@ -115,8 +125,6 @@ func _check_data() -> void:
 	for key in TEXT_KEYS:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	_expect(_game.const_int("SET_VOLUME_STEPS") >= 2, "SET_VOLUME_STEPS is at least 2")
-	var default: int = _game.const_int("SET_VOLUME_DEFAULT")
-	_expect(default >= 1 and default <= _game.const_int("SET_VOLUME_STEPS"), "SET_VOLUME_DEFAULT is a step of the slider (%d)" % default)
 	_expect(_game.constants.has("CONTEST_CODE"), "CONTEST_CODE is a row of constants.csv (the About screen shows it)")
 	_expect(_game.const_text("CONTEST_CODE") == _game.const_text("CONTEST_CODE").strip_edges(), "CONTEST_CODE has no stray spaces")
 	_parts += 1
@@ -127,70 +135,21 @@ func _check_data() -> void:
 func _check_settings() -> void:
 	var s := _settings
 	var steps: int = s.steps()
-	var default: int = _game.const_int("SET_VOLUME_DEFAULT")
 	_expect(steps == 10, "the sliders have 10 steps (%d)" % steps)
-	_expect(is_zero_approx(s.volume_db(steps)), "the top step is 0 dB")
-	_expect(is_equal_approx(s.volume_db(5), linear_to_db(0.5)), "half the steps is half the amplitude")
-	_expect(is_equal_approx(s.volume_db(1), linear_to_db(0.1)), "step 1 is a tenth of the amplitude")
+	_expect(s.audio() == null, "no audio manager at the start of this part")
 
-	# No file: the defaults.
+	# No audio manager: the steps are only remembered, from the top one, and nothing breaks.
 	DirAccess.remove_absolute(SETTINGS_PATH)
 	s.load_settings()
-	_expect(s.music == default and s.sfx == default and not s.fullscreen, "no file: the default volume and a window (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
-
-	# The buses: a volume applies to them and 0 mutes.
-	_add_buses()
-	s.apply()
-	var music := AudioServer.get_bus_index(&"Music")
-	var sfx := AudioServer.get_bus_index(&"SFX")
-	_expect(is_equal_approx(AudioServer.get_bus_volume_db(music), linear_to_db(default / float(steps))) and not AudioServer.is_bus_mute(music), "apply puts the default on the Music bus")
-	s.set_music(steps)
-	_expect(is_zero_approx(AudioServer.get_bus_volume_db(music)) and not AudioServer.is_bus_mute(music), "the top step is 0 dB on the bus")
-	s.set_music(0)
-	_expect(AudioServer.is_bus_mute(music), "step 0 mutes the Music bus")
+	_expect(s.music == steps and s.sfx == steps and not s.fullscreen, "no file, no manager: the top step and a window (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
 	s.set_music(5)
-	_expect(not AudioServer.is_bus_mute(music) and is_equal_approx(AudioServer.get_bus_volume_db(music), linear_to_db(0.5)), "from 0 back to step 5 unmutes it")
+	_expect(s.music == 5 and s.sfx == steps, "a step is remembered with no manager (%d, %d)" % [s.music, s.sfx])
 	s.set_music(99)
 	_expect(s.music == steps, "a step above the top is the top (%d)" % s.music)
 	s.set_music(-4)
-	_expect(s.music == 0 and AudioServer.is_bus_mute(music), "a step below 0 is 0")
-	s.set_sfx(3)
-	_expect(is_equal_approx(AudioServer.get_bus_volume_db(sfx), linear_to_db(0.3)) and s.music == 0, "the SFX bus moves on its own")
+	_expect(s.music == 0, "a step below 0 is 0")
 
-	# The file: a round trip, then a hand-edited one.
-	s.set_music(6)
-	s.set_sfx(2)
-	s.set_fullscreen(true)
-	_expect(s.is_fullscreen(), "a headless run answers with the preference")
-	s.music = -1
-	s.sfx = -1
-	s.fullscreen = false
-	s.load_settings()
-	_expect(s.music == 6 and s.sfx == 2 and s.fullscreen, "the file keeps music, sound effects and fullscreen (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
-	s.set_fullscreen(false)
-	_write(SETTINGS_PATH, "[audio]\nmusic=\"loud\"\nsfx=99\n[display]\nfullscreen=\"yes\"\n")
-	s.load_settings()
-	_expect(s.music == default and s.sfx == steps and not s.fullscreen, "a hand-edited file falls back key by key (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
-	_write(SETTINGS_PATH, "[audio]\nmusic=3.0\nsfx=-5\n")
-	s.load_settings()
-	_expect(s.music == 3 and s.sfx == 0, "a float is a step and a negative one is 0 (%d, %d)" % [s.music, s.sfx])
-	_write(SETTINGS_PATH, "this is { not a settings file")
-	s.load_settings()
-	_expect(s.music == default and s.sfx == default, "a file that is not a settings file gives the defaults")
-	s.load_settings()
-
-	# A bus that appears after the settings were applied gets the volume at once (S10 creates them).
-	s.set_music(4)
-	_remove_buses()
-	s.apply()
-	s.set_music(4)  # no bus: nothing to apply, nothing breaks
-	_add_buses()
-	await _frames(2)
-	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.4)), "a bus added later gets the stored volume")
-	_remove_buses()
-	_cleanup()
-
-	# With the audio manager (S10) the volumes are its: a step goes to Audio.set_volume and this file keeps only fullscreen.
+	# With the audio manager (S10) the volumes are its: they are read from it, and a step goes to Audio.set_volume.
 	var fake := FakeAudio.new()
 	fake.name = "Audio"
 	fake.volumes = {&"Music": 0.3, &"SFX": 1.0}
@@ -200,11 +159,30 @@ func _check_settings() -> void:
 	s.set_music(6)
 	s.set_sfx(0)
 	_expect(is_equal_approx(fake.volumes[&"Music"], 0.6) and is_zero_approx(fake.volumes[&"SFX"]), "a step reaches Audio.set_volume as step / steps (%s)" % str(fake.volumes))
+	s.set_music(99)
+	s.set_sfx(-4)
+	_expect(is_equal_approx(fake.volumes[&"Music"], 1.0) and is_zero_approx(fake.volumes[&"SFX"]), "a step beyond the ends is the end (%s)" % str(fake.volumes))
+	fake.volumes = {&"Music": 0.34, &"SFX": 0.96}
+	s.load_settings()
+	_expect(s.music == 3 and s.sfx == steps, "a volume between two steps rounds to the nearest (%d, %d)" % [s.music, s.sfx])
+
+	# The file holds only fullscreen: a round trip, then a hand-edited one, then an old one with volumes in it.
 	s.set_fullscreen(true)
+	_expect(s.is_fullscreen(), "a headless run answers with the preference")
+	s.fullscreen = false
+	s.load_settings()
+	_expect(s.fullscreen, "the file keeps fullscreen")
 	var stored := ConfigFile.new()
 	stored.load(SETTINGS_PATH)
-	_expect(not stored.has_section("audio") and stored.get_value("display", "fullscreen") == true, "the file then holds only fullscreen")
+	_expect(not stored.has_section("audio") and stored.get_value("display", "fullscreen") == true, "and nothing else: the volumes are Audio's")
 	s.set_fullscreen(false)
+	_write(SETTINGS_PATH, "[audio]\nmusic=\"loud\"\nsfx=99\n[display]\nfullscreen=\"yes\"\n")
+	fake.volumes = {&"Music": 0.5, &"SFX": 0.5}
+	s.load_settings()
+	_expect(not s.fullscreen and s.music == 5 and s.sfx == 5, "a hand-edited file falls back to a window, and its old [audio] keys are ignored (%s, %d, %d)" % [s.fullscreen, s.music, s.sfx])
+	_write(SETTINGS_PATH, "this is { not a settings file")
+	s.load_settings()
+	_expect(not s.fullscreen, "a file that is not a settings file gives a window")
 	fake.free()
 	_cleanup()
 	_parts += 1
@@ -215,9 +193,11 @@ func _check_settings() -> void:
 func _check_title() -> void:
 	_title_script.prompt_seen = false
 	_save.delete()
+	_audio = FakeAudio.new()  # the build has an audio manager from here on
+	_audio.name = "Audio"
+	_audio.volumes = {&"Music": START_MUSIC / 10.0, &"SFX": START_SFX / 10.0}
+	root.add_child(_audio)
 	_settings.load_settings()
-	_add_buses()
-	_settings.set_music(3)  # Main applies the stored settings when it starts
 	await _boot(true)
 	var title: Node = _menus.title
 	_expect(not _profile.in_game, "the title runs with no game (Profile.in_game is false)")
@@ -225,7 +205,7 @@ func _check_title() -> void:
 	_expect(title.is_open and title.state == 0, "the title starts on the prompt")
 	_expect(not title.menu.visible, "the menu waits for the first key")
 	_expect(not _hud_visible(), "the HUD is hidden behind the title")
-	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.3)), "Main applies the stored music volume at start")
+	_expect(_settings.music == START_MUSIC and _settings.sfx == START_SFX, "Main reads the volumes from the audio manager at start (%d, %d)" % [_settings.music, _settings.sfx])
 	_expect(_has_label(title.root, _game.version_string()), "the title shows the version (%s)" % _game.version_string())
 	_expect(not root.get_node("Game").input_unlocked, "no key yet: audio still locked")
 	_expect(not _main.get_node("Cheat").available(), "the Konami cheat is off on the title")
@@ -247,23 +227,21 @@ func _check_title() -> void:
 	await _key(KEY_Z)
 	var settings: Node = _menus.settings
 	_expect(settings.is_open and settings.list.active and not title.menu.active, "Inställningar opens the settings over the title")
-	_expect(settings.list.rows[0].bar == 3 and settings.list.rows[1].bar == _game.const_int("SET_VOLUME_DEFAULT"), "the sliders show the stored volumes")
+	_expect(settings.list.rows[0].bar == START_MUSIC and settings.list.rows[1].bar == START_SFX, "the sliders show the stored volumes")
 	_expect(settings.list.rows[2].value == "Av", "fullscreen reads Av")
 	settings.volume_changed.connect(func(bus: StringName, step: int) -> void: _volumes.append([bus, step]))
 	await _key(KEY_RIGHT)
-	_expect(_settings.music == 4 and settings.list.rows[0].bar == 4, "Right raises the music one step (%d)" % _settings.music)
-	_expect(_volumes == [[&"Music", 4]], "volume_changed says which bus and the new step (%s)" % str(_volumes))
-	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.4)), "the bus follows the slider at once")
+	_expect(_settings.music == START_MUSIC + 1 and settings.list.rows[0].bar == START_MUSIC + 1, "Right raises the music one step (%d)" % _settings.music)
+	_expect(_volumes == [[&"Music", START_MUSIC + 1]], "volume_changed says which bus and the new step (%s)" % str(_volumes))
+	_expect(is_equal_approx(_audio.volumes[&"Music"], (START_MUSIC + 1) / 10.0), "the audio manager follows the slider at once (%s)" % str(_audio.volumes))
 	for i in 8:
 		await _key(KEY_RIGHT)
 	_expect(_settings.music == 10, "the slider stops at the top (%d)" % _settings.music)
-	_expect(_volumes.size() == 7, "a press at the top step changes nothing and says nothing (%d)" % _volumes.size())
+	_expect(_volumes.size() == 10 - START_MUSIC, "a press at the top step changes nothing and says nothing (%d)" % _volumes.size())
 	await _key(KEY_DOWN)
 	await _key(KEY_LEFT)
-	_expect(_settings.sfx == _game.const_int("SET_VOLUME_DEFAULT") - 1 and _settings.music == 10, "Left lowers the sound effects only")
-	var stored := ConfigFile.new()
-	stored.load(SETTINGS_PATH)
-	_expect(stored.get_value("audio", "music") == 10 and stored.get_value("audio", "sfx") == _settings.sfx, "the change is on disk at once")
+	_expect(_settings.sfx == START_SFX - 1 and _settings.music == 10, "Left lowers the sound effects only")
+	_expect(is_equal_approx(_audio.volumes[&"Music"], 1.0) and is_equal_approx(_audio.volumes[&"SFX"], (START_SFX - 1) / 10.0), "and the audio manager has both (%s)" % str(_audio.volumes))
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(_settings.fullscreen and settings.list.rows[2].value == "På", "Z on Helskärm turns it on")
@@ -319,9 +297,7 @@ func _check_pause_and_leave() -> void:
 	var pause: Node = _menus.pause_menu
 	var title: Node = _menus.title
 	await _frames(5)
-	_audio = FakeAudio.new()  # from here on the build has an audio manager
-	_audio.name = "Audio"
-	root.add_child(_audio)
+	_audio.sounds.clear()
 	_expect(not pause.visible and pause.layer == 30, "the closed pause menu is hidden and sits above the HUD (visible %s, layer %d)" % [str(pause.visible), pause.layer])
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
@@ -485,6 +461,7 @@ func _check_corrupt_save() -> void:
 	_main.queue_free()
 	await _frames(3)
 	_write(SAVE_PATH, "{ this is not a save")
+	_audio.music = &""
 	await _boot(true)
 	var title: Node = _menus.title
 	_expect(_audio.music == &"title", "the title asks the audio manager for its music (%s)" % _audio.music)
@@ -600,22 +577,6 @@ func _close_dialogue() -> void:
 	await process_frame
 
 
-func _add_buses() -> void:
-	for bus in BUSES:
-		if AudioServer.get_bus_index(bus) < 0:
-			AudioServer.add_bus()
-			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
-			_added_buses.append(bus)
-
-
-func _remove_buses() -> void:
-	for bus in _added_buses:
-		var index := AudioServer.get_bus_index(bus)
-		if index >= 0:
-			AudioServer.remove_bus(index)
-	_added_buses.clear()
-
-
 func _write(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(text)
@@ -630,7 +591,6 @@ func _saved() -> Dictionary:
 func _cleanup() -> void:
 	for path in [SAVE_PATH, SAVE_PATH + ".bad", SAVE_PATH + ".tmp", SETTINGS_PATH]:
 		DirAccess.remove_absolute(path)
-	_remove_buses()
 	if _audio != null and is_instance_valid(_audio):
 		_audio.free()
 		_audio = null

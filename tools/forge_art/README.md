@@ -11,6 +11,8 @@ python3 tools/forge.py --run 5         # rows 49-52, the last P0 rows: door ripp
                                        # also names rows 53-60, which print as 'not drawn yet': they are P1)
 python3 tools/forge.py --run 6         # the RUNS table in forge.py: the mascot in profile, Grindvakten, three more battle foes, the five stage
                                        # enemies and two battle backdrops (picked by what the merged modules load by name, not by row order)
+python3 tools/forge.py --run 7         # the four overworld tilesets of Marknad, Grafikkort, Kylning and Övriga, the boss link, the Marknad
+                                       # boards, the Kylning hazards and the three NPCs placed in rooms (Överklockaren, Unet, Webhallon)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -46,7 +48,7 @@ Index = N*1 + E*2 + S*4 + W*8. A bit is set when that neighbour is solid, and a 
 | 31-32 | Kaffemaskin, 2-frame steam |
 | 33-34 | news board, 2-frame blinking dot (not used in Fyndtrådar) |
 | 35-36 | help post, 2-frame bob |
-| 37-40 | boss link, empty until its row (`ov_boss_link`) is drawn |
+| 37-40 | boss link (`ov_boss_link`, 4 frames), in the D, G, K and O sets; blank in the hub sets and Marknad |
 | 41-52 | area props. Solid. 41-44 and 45-48 are two 2x2 blocks read TL TR BL BR, then four single tiles |
 | 53-63 | decor. Walkable overlays on a transparent background, drawn over a floor tile |
 
@@ -127,17 +129,46 @@ The contact sheet adds two context mocks: the mascot and the five stage enemies 
 
 Not drawn yet and still code: the boss sprites, the `st_*` tiles and tilesets, `boss_pips`, `life` and `heat_meter`. They need S7 to load them by name first (`stage_art.gd`, `stage_bosses.gd`).
 
+## Run 7: the area tilesets and what stands in the rooms
+
+Run 7 is also picked by what the game shows as a placeholder. `ts_ov_marknad.png`, `ts_ov_grafikkort.png`, `ts_ov_kylning.png` and `ts_ov_ovriga.png` replace the Startsidan tiles that those areas borrowed, so `Art.TILESETS` finds them with no code change. They use the same 64-slot layout as the hub and Stationära sets (the slot table above): the shared tiles 0 to 40 baked in the area's accent, then twelve props and eleven decor tiles of their own. `ts_ov_stationara.png` is rebaked with the boss link in slots 37 to 40.
+
+| Set | Props 41-52 (two 2x2 blocks, then four singles) | Decor 53-63 |
+|---|---|---|
+| Marknad (M) | 41-44 striped market stall, 45-48 crate stack, 49 brass scale, 50 cash box, 51 price-tag flag, 52 parcels | 53 bunting, 54-55 bunting ends (post left, post right), 56 price tag, 57 coin, 58 receipt, 59 tape roll, 60 sold sticker, 61 flyer, 62 bubble wrap, 63 cardboard scrap |
+| Grafikkort (G) | 41-44 graphics card with two fans, 45-48 heatsink tower, 49 case fan, 50 PCIe slot, 51 power connector, 52 hot vent wall | 53-56 PCB trace (east-west, north-south, north-east, south-west), 57 heat shimmer, 58 scorch mark, 59 solder blobs, 60 screw, 61 spark, 62 thermal paste, 63 RGB LED strip |
+| Kylning (K) | 41-44 radiator, 45-48 coolant reservoir, 49 fan, 50 pump, 51 voltage warning sign, 52 tube coil | 53-56 coolant tube (east-west, north-south, north-east, south-west), 57 coolant puddle, 58 frost, 59 warning tape, 60 zip tie, 61 drips, 62 fitting, 63 temperature probe |
+| Övriga (O) | 41-44 two crossed-out doors, 45-48 bin of random things, 49 bait barrel, 50 signpost, 51 gaming chair, 52 rope coil | 53 typing bubble, 54 question bubble, 55 big question mark, 56 banana peel, 57 sock, 58 confetti, 59 floor crack, 60-61 cobweb (north-west, south-east corner), 62 rubber duck, 63 doodle |
+
+Only the four corner and straight pieces named above exist for traces and tubes, because a decor tile cannot be rotated. Props and decor are drawn with literal palette digits, since each of these sets bakes for one area. Like the hub's, none of them is placed in a room yet (open item in the plan).
+
+Tiles looked up by name (`tile_<id>.png`, area-independent) in `assets/tiles/`:
+
+| File | Frames | Holds |
+|---|---|---|
+| `tile_ov_boss_link.png` | 4 | Boss link in the top wall of the last page of a thread: the section link door's grammar (button, arrow, underlined text) in red, with the rim pulsing maroon, red, paper, red. It is also in slots 37-40 of the D, G, K and O sets, where `Art.tile` finds it first |
+| `tile_ov_shop_annons.png` | 2 | Annonstavla: a brown frame round a cork board with three pinned ads and orange price tags that flutter |
+| `tile_ov_shop_sell.png` | 2 | Sell spot: a desk with a small scale, an open crate of coins and a coin that hops |
+| `tile_ov_vent.png` | 3 | Hazard vent (K2): a slatted floor grille glowing orange, with steam that rises higher each frame |
+| `tile_ov_pool.png` | 3 | Hazard pool (K3): spilled coolant with a dashed orange and ink warning edge and a ripple that widens |
+
+NPCs, 16x16 with two idle frames in `assets/characters/`: `spr_npc_overklockaren_idle.png` (K1: orange frizz, frosted goggles, a thermos), `spr_npc_unet_idle.png` (F3: apron, clipboard, a tower of parcels) and `spr_npc_webhallon_idle.png` (F2: red cap and vest, megaphone, price tags that flash). Eljätten, Inkomplett and NetOffNet clerks (rows 56 to 58) are not placed in any room yet and are left for a later run, as are the Fyndtrådar deal posts and the Dagens fynd board (rows 73 and 76 to 80).
+
+The contact sheet adds a real room of each area from `data/rooms` drawn from its baked set: M1, G1, G3, K1, K2, K3, O1 and O3, with the boss link, the Marknad boards, the hazards, the room's NPC and a scatter of props and decor.
+
 ## Files
 
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
 | `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
-| `npcs.py` | `stammisen`, `grindvakten` |
+| `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon` |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
-| `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` plus their own props and decor |
+| `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
+| `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
+| `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool` |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
 | `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |

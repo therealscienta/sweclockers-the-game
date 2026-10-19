@@ -25,6 +25,7 @@ Dialogue="*res://scripts/autoload/dialogue.gd"
 Profile="*res://scripts/autoload/profile.gd"
 Save="*res://scripts/autoload/save.gd"
 EncounterManager="*res://scripts/autoload/encounter_manager.gd"
+Audio="*res://scripts/autoload/audio.gd"
 
 [display]
 
