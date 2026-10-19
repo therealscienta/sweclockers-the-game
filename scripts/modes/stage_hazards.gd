@@ -3,8 +3,8 @@ class_name StageHazards
 extends RefCounted
 ## The things the bosses of the boss stages throw and switch on (S7): Beigetornet's floppy disks, Glödvolt's floor lanes
 ## and swollen capacitors, Stortrollet's bait coins and spam wall. Each one is a `StageActor` that the boss adds to the
-## stage and that goes when the boss is beaten or the mascot loses a life. Placeholders drawn from palette rectangles,
-## like the rest of the stage art, until P-06 delivers the sprites.
+## stage and that goes when the boss is beaten or the mascot loses a life. Each is drawn from its `st_*` tile strip
+## (assets/tiles/tile_st_<id>[_<anim>].png, 16x16 frames, P-06) and from palette rectangles until that file is in the repo.
 
 
 
@@ -45,6 +45,10 @@ class Disk extends StageActor:
 	func _draw() -> void:
 		if _state == S.FALL and int(_spin * 12.0) % 2 == 0:
 			draw_rect(Rect2(-7, floor_y - position.y - 2, 14, 2), StageArt.INK)
+		var tile := StageArt.tile_strip("st_floppy")  # roll: 4 frames; the falling disk shows the first
+		if tile != null:
+			StageArt.draw_frame(self, tile, 0 if _state == S.FALL else int(_spin * 10.0), Vector2.ZERO)
+			return
 		var width: float = 12.0 if _state == S.FALL else [12.0, 8.0, 4.0, 8.0][int(_spin * 10.0) % 4]
 		var x: float = -width * 0.5
 		draw_rect(Rect2(x - 1, -13, width + 2, 14), StageArt.INK)
@@ -94,7 +98,20 @@ class Lane extends StageActor:
 		if _state == S.ON:
 			stage.hurt_player(damage_pct, position.x, self)
 
+	## The lane from its tile strip: one 16x16 tile per tile of width, standing on the floor line (idle 1 frame, spark and
+	## burn 2). False while the strip is not drawn.
+	func _draw_tiles() -> bool:
+		var texture := StageArt.tile_strip("st_lane", "idle" if _state == S.QUIET else ("spark" if _state == S.WARN else "burn"))
+		if texture == null:
+			return false
+		var frame := int(_clock * 8.0)
+		for i in int(box.x / StageData.TILE):
+			StageArt.draw_frame(self, texture, frame + i, Vector2(-box.x * 0.5 + (i + 0.5) * StageData.TILE, 0.0))
+		return true
+
 	func _draw() -> void:
+		if _draw_tiles():
+			return
 		var half := box.x * 0.5
 		if _state == S.QUIET:
 			draw_rect(Rect2(-half, -2, box.x, 2), Palette.DUSK)
@@ -137,9 +154,14 @@ class Capacitor extends StageActor:
 	func stomp(player: StagePlayer) -> void:
 		player.stomp_bounce()
 		die(true)
+		StageArt.leave_ghost(stage, StageArt.tile_strip("st_capacitor", "popped"), 0, position)
 		boss.cap_popped(index)
 
 	func _draw() -> void:
+		var tile := StageArt.tile_strip("st_capacitor", "idle")  # idle: 2 frames, shaking
+		if tile != null:
+			StageArt.draw_frame(self, tile, int(_anim * 8.0), Vector2.ZERO)
+			return
 		var bulge := int(_anim * 4.0) % 2
 		draw_rect(Rect2(-6, -15, 12, 15), StageArt.INK)
 		draw_rect(Rect2(-5, -12, 10, 11), Palette.NAVY)
@@ -196,7 +218,7 @@ class SpamWall extends StageActor:
 	var _anim := 0.0
 
 	func _init() -> void:
-		box = Vector2(14, Game.const_int("BOSS_TROLL_WALL_BOTS") * 12)
+		box = Vector2(14, Game.const_int("BOSS_TROLL_WALL_BOTS") * StageData.TILE)
 		damage_pct = Game.const_float("ST_CONTACT_PCT")
 		_warn = Game.const_float("BOSS_TROLL_WALL_WARN_SEC")
 
@@ -224,11 +246,15 @@ class SpamWall extends StageActor:
 				StageArt.draw_alert(self, Vector2(0, -box.y - 2.0), _anim)
 				return
 		var flap := int(_anim * 8.0) % 2
+		var segment := StageArt.tile_strip("st_spam_wall")  # scroll: 4 frames of a segment that tiles vertically
 		for i in Game.const_int("BOSS_TROLL_WALL_BOTS"):
-			var y := -i * 12.0
-			draw_rect(Rect2(-7, y - 12, 14, 12), StageArt.INK)
-			draw_rect(Rect2(-6, y - 11, 12, 10), Palette.PAPER if _warn <= 0.0 else Palette.MIST)
-			draw_rect(Rect2(-6, y - 11, 12, 3), Palette.RED)
-			draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 6), Vector2(0, y - 2), Vector2(6, y - 6)]), Palette.MIST)
-			draw_rect(Rect2(-9, y - 10 + flap * 2, 3, 3), StageArt.INK)
-			draw_rect(Rect2(6, y - 10 + flap * 2, 3, 3), StageArt.INK)
+			var y := -i * float(StageData.TILE)
+			if segment != null:
+				StageArt.draw_frame(self, segment, int(_anim * 8.0) + i, Vector2(0.0, y))
+				continue
+			draw_rect(Rect2(-7, y - 16, 14, 16), StageArt.INK)
+			draw_rect(Rect2(-6, y - 15, 12, 14), Palette.PAPER if _warn <= 0.0 else Palette.MIST)
+			draw_rect(Rect2(-6, y - 15, 12, 3), Palette.RED)
+			draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 9), Vector2(0, y - 4), Vector2(6, y - 9)]), Palette.MIST)
+			draw_rect(Rect2(-9, y - 13 + flap * 2, 3, 3), StageArt.INK)
+			draw_rect(Rect2(6, y - 13 + flap * 2, 3, 3), StageArt.INK)

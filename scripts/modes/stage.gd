@@ -42,6 +42,8 @@ var run_time := 0.0
 var hp := 0
 var max_hp := 1
 var lives := 0
+## The lives a run began with, for the row of life icons in the HUD.
+var lives_start := 0
 ## Hits taken (not the damage over time): 0, 1, up to 3 or more decides the grade.
 var hits := 0
 var first_clear := true
@@ -99,6 +101,7 @@ func begin(c: Dictionary) -> void:
 	max_hp = maxi(int(ctx.get("max_hp", Game.const_int("HP_BASE"))), 1)
 	hp = max_hp  # the stage door heals fully
 	lives = Game.const_int("ST_LIVES") + (Game.const_int("PERK_LEGEND_LIVES") if int(ctx.get("rank", 0)) >= Profile.RANK_LEGEND else 0)
+	lives_start = lives
 	first_clear = not bool(_flags().get("boss_%d" % data.number, false))
 	_build()
 	_respawn_tile = data.start
@@ -448,6 +451,11 @@ func add_actor(actor: StageActor) -> void:
 	actor.stage = self
 	_actors.append(actor)
 	_actors_root.add_child(actor)
+
+
+## Something to look at that is not an actor (a `StageArt.Ghost`): it draws with the actors and looks after itself.
+func add_effect(effect: Node2D) -> void:
+	_actors_root.add_child(effect)
 
 
 func is_killed(key: String) -> bool:

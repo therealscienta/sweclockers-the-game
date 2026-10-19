@@ -16,6 +16,8 @@ const ONE_WAY := "="
 ## Enemy ids of data/stages.csv -> the `b` of the layout they stand for.
 const ENEMY_IDS: Array[String] = ["bait", "pedant", "whiner", "spam", "scalper"]
 
+static var _boxes: Dictionary[String, Vector2] = {}
+
 var id := ""  ## B1 to B4
 var number := 0
 var boss := ""  ## beige, gpu, psu or troll
@@ -48,11 +50,29 @@ static func load_stage(stage_id: String) -> StageData:
 	return null
 
 
+## The hit box of a troll, bot or boss, from data/stage_boxes.csv: sized to the sprite's silhouette, not to its frame.
+static func box(actor_id: String) -> Vector2:
+	if _boxes.is_empty():
+		for row in CsvTable.rows(DATA + "stage_boxes.csv"):
+			_boxes[row.id] = Vector2(float(row.w), float(row.h))
+	if not _boxes.has(actor_id):
+		push_error("StageData: no hit box '%s' in stage_boxes.csv" % actor_id)
+		return Vector2(12, 12)
+	return _boxes[actor_id]
+
+
 static func ids() -> Array[String]:
 	var out: Array[String] = []
 	for row in CsvTable.rows(DATA + "stages.csv"):
 		out.append(row.id)
 	return out
+
+
+## Which part of a run of one-way plates the tile is: 0 its left end (also a lone plate), 1 the middle, 2 its right end.
+func one_way_piece(tile: Vector2i) -> int:
+	if glyph(tile + Vector2i.LEFT) != ONE_WAY:
+		return 0
+	return 1 if glyph(tile + Vector2i.RIGHT) == ONE_WAY else 2
 
 
 func glyph(tile: Vector2i) -> String:

@@ -1,0 +1,35 @@
+quest,step,text,vars,cond,show,gate,notes
+s,talk,quest_s_talk,,flag:met_stammisen_s1,,0,Talk to Stammisen in S1.
+s,news,quest_step_news,,flag:news_s1_done,,0,Comment on the S1 news board.
+s,help,quest_step_help,,flag:help_s2_done,,0,Close the S2 help post (right answer or both wrong).
+s,link,quest_s_link,,fact:room:M1|fact:room:D1|fact:room:G1|fact:room:K1|fact:room:O1,,0,Leave the index through a section link.
+m,read,quest_m_read,,fact:used:annons_m1_1+fact:used:annons_m1_2+fact:used:annons_m2_1+fact:used:annons_m2_2,,0,Open all four annonstavlor.
+m,sell,quest_m_sell,,fact:sold,,0,Sell an item at the sell spot.
+m,gpu,quest_m_gpu,,fact:card_toppklass|flag:crysis_open,boss:1,0,"Hidden until boss 1 has fallen. The same fact as G's gpu step."
+f,bargain,quest_f_bargain,,fact:fynd_bargain,,0,Gilla the bargain on the Dagens fynd board.
+f,buy,quest_f_buy,,fact:bought_retail_gear,,0,Buy a piece of gear in a retailer thread.
+d,rank,quest_step_rank,rank=ui_rank_2,rank:GATE_RANK_STATIONARA,,1,The gate of D1 (GATE_RANK_STATIONARA is Medlem).
+d,news,quest_step_news,,flag:news_d1_done,,0,
+d,help,quest_step_help,,flag:help_d2_done,,0,
+d,link,quest_step_link_boss,boss=boss_name_beige,fact:stage:B1|boss:1,,0,The boss link at the end of D3.
+d,beat,quest_step_beat_boss,boss=boss_name_beige,boss:1,,0,
+g,beat1,quest_step_beat_boss,boss=boss_name_beige,boss:1,,1,The gate of G1.
+g,gpu,quest_g_gpu,,fact:card_toppklass|flag:crysis_open,,0,A Toppklass Monsterkort from Marknad.
+g,gate,quest_g_gate,,flag:crysis_open,,0,Show it to Grindvakten.
+g,news,quest_step_news,,flag:news_g1_done,,0,
+g,help,quest_step_help,,flag:help_g2_done,,0,
+g,link,quest_step_link_boss,boss=boss_name_gpu,fact:stage:B2|boss:2,,0,
+g,beat,quest_step_beat_boss,boss=boss_name_gpu,boss:2,,0,
+k,beat2,quest_step_beat_boss,boss=boss_name_gpu,boss:2,,1,The first gate of K1.
+k,rank,quest_step_rank,rank=ui_rank_4,rank:GATE_RANK_KYLNING,,1,The second gate of K1 (GATE_RANK_KYLNING is Hedersmedlem).
+k,news,quest_step_news,,flag:news_k1_done,,0,
+k,baffles,quest_k_baffles,,fact:used:help_k2|flag:help_k2_done,,0,Reach the help post in K2.
+k,help,quest_step_help,,flag:help_k2_done,,0,
+k,link,quest_step_link_boss,boss=boss_name_psu,fact:stage:B3|boss:3,,0,
+k,beat,quest_step_beat_boss,boss=boss_name_psu,boss:3,,0,
+o,beat3,quest_step_beat_boss,boss=boss_name_psu,boss:3,,1,The gate of O1.
+o,news,quest_step_news,,flag:news_o1_done,,0,
+o,help,quest_step_help,,flag:help_o2_done,,0,
+o,derail,quest_o_derail,,fact:room:O3,,0,Past the derail links to the third page.
+o,link,quest_step_link_boss,boss=boss_name_troll,fact:stage:B4|boss:4,,0,
+o,beat,quest_step_beat_boss,boss=boss_name_troll,boss:4,,0,Stortrollet: the end of the game.

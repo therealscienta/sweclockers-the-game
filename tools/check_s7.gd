@@ -9,7 +9,10 @@ extends SceneTree
 ## the rewards. "bosses" does the same for the four fights, tick by tick against their timings in the GDD. "clears" lets a
 ## look-ahead bot (tools/stage_bot.gd) with the weaker body play each stage from the door to the exit, which also proves
 ## that every layout can be crossed. "flow" plays stage B1 through `Main`, `EncounterManager` and `Session`: the boss link,
-## the rewards, the save, a replay that pays nothing and a fail that costs nothing.
+## the rewards, the save, a replay that pays nothing and a fail that costs nothing. "art" checks the wiring of P-06's
+## sprites (docs/GDD-tech.md section 14, "Art"): the hit boxes against the asset list and the drawn silhouettes, the tileset
+## slots against the Art Bible, which strip and frame each state of an enemy, a boss and the HUD asks for, and the
+## fallbacks, with generated strips standing in for the art that is not drawn yet.
 ## With no arguments every part runs. The checks use their own save file (user://check_s7.json), never the player's.
 ## Prints "S7 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
 
@@ -115,6 +118,9 @@ func _initialize() -> void:
 	if all or parts.has("flow"):
 		ran.append("flow")
 		await _check_flow()
+	if all or parts.has("art"):
+		ran.append("art")
+		await _check_art()
 	for part in ran:
 		_expect(_parts_done.has(part), "the %s check ran to its end (a script error stops it early)" % part)
 	_cleanup()
@@ -1988,3 +1994,424 @@ func _cleanup() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await process_frame
+
+
+# ---- art ----
+
+var _art: GDScript
+var _provided: Array[Array] = []  ## [folder, file] of every strip a part of "art" put in or pinned as missing
+
+
+## Strips of `frames` square frames, standing in for a file P-06 has not drawn.
+func _fake(frames: int, size := 16) -> ImageTexture:
+	var image := Image.create_empty(frames * size, size, false, Image.FORMAT_RGBA8)
+	image.fill(Color.WHITE)
+	return ImageTexture.create_from_image(image)
+
+
+## A 256x48 tileset sheet with the listed slots painted and every other slot transparent, as P-06 pads a sheet.
+func _fake_sheet(slots: Array[int]) -> ImageTexture:
+	var image := Image.create_empty(256, 48, false, Image.FORMAT_RGBA8)
+	for slot in slots:
+		image.fill_rect(Rect2i((slot % 16) * 16, (slot / 16) * 16, 16, 16), Color.WHITE)
+	return ImageTexture.create_from_image(image)
+
+
+## `texture` null pins the file as not drawn, so a real file landing in the repo later does not change what a part expects.
+func _provide(folder: String, file_name: String, texture: Texture2D) -> void:
+	_art.provide(folder, file_name, texture)
+	_provided.append([folder, file_name])
+
+
+func _withdraw_all() -> void:
+	for entry in _provided:
+		_art.withdraw(entry[0], entry[1])
+	_provided.clear()
+
+
+## The size of the union of the opaque pixels of every frame of the strips that exist (zero when none does).
+func _silhouette(paths: Array[String]) -> Vector2:
+	var union := Rect2i()
+	var any := false
+	for path in paths:
+		if not ResourceLoader.exists(path):
+			continue
+		var image: Image = (load(path) as Texture2D).get_image()
+		var size := image.get_height()
+		for frame in image.get_width() / size:
+			var used := image.get_region(Rect2i(frame * size, 0, size, size)).get_used_rect()
+			if used.size == Vector2i.ZERO:
+				continue
+			union = used if not any else union.merge(used)
+			any = true
+	return Vector2(union.size) if any else Vector2.ZERO
+
+
+## `anim:count;anim:count` of data/assets.csv as {anim: count}.
+func _anims_of(frames: String) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for part in frames.split(";"):
+		var pair := part.split(":")
+		out[pair[0]] = int(pair[1])
+	return out
+
+
+func _check_art() -> void:
+	_art = load("res://scripts/modes/stage_art.gd")
+	var assets: Dictionary[String, Dictionary] = {}
+	for row in CsvTable.rows("res://data/assets.csv"):
+		assets[row.id] = row
+	_art_boxes(assets)
+	_art_tiles(assets)
+	await _art_enemies(assets)
+	await _art_bosses(assets)
+	await _art_hud()
+	_withdraw_all()
+	_parts_done["art"] = true
+
+
+## data/stage_boxes.csv: one box per troll, bot and boss, inside the frame the asset list gives it and, once the sprite is
+## drawn, inside its silhouette and not much smaller (a box bigger than the drawing hurts for nothing).
+func _art_boxes(assets: Dictionary[String, Dictionary]) -> void:
+	var asset_of: Dictionary[String, String] = {
+		"bait": "troll_bait_st", "pedant": "troll_pedant_st", "whiner": "troll_whiner_st", "spam": "bot_spam_st",
+		"scalper": "bot_scalper_st", "beige": "boss_beige", "gpu": "boss_gpu", "psu": "boss_psu", "troll": "boss_troll",
+	}
+	var table: Dictionary[String, Dictionary] = {}
+	for row in CsvTable.rows("res://data/stage_boxes.csv"):
+		table[row.id] = row
+	_expect(table.size() == asset_of.size(), "stage_boxes.csv has one row for each of the nine (%d)" % table.size())
+	var drawn := 0
+	for id in asset_of:
+		_expect(table.has(id), "%s has a hit box in stage_boxes.csv" % id)
+		if not table.has(id):
+			continue
+		var frame := int(String(assets[asset_of[id]]["size"]).split("x")[0])
+		var box := Vector2(float(table[id].w), float(table[id].h))
+		_expect(int(table[id].frame) == frame, "%s: stage_boxes.csv says a %s px frame, the asset list %d" % [id, table[id].frame, frame])
+		_expect(box.x > 0.0 and box.y > 0.0 and box.x <= frame and box.y <= frame, "%s: the box %s fits the %d px frame" % [id, box, frame])
+		var names: Array[String] = []
+		if asset_of[id].begins_with("boss_"):
+			names.append_array(["res://assets/foes/spr_boss_%s_idle.png" % asset_of[id], "res://assets/foes/spr_boss_%s_idle.png" % id])
+		else:
+			names.append("res://assets/foes/spr_enemy_%s_walk.png" % asset_of[id])
+		var look := _silhouette(names)
+		if look != Vector2.ZERO:
+			drawn += 1
+			_expect(box.x <= look.x and box.y <= look.y, "%s: the box %s is bigger than the drawn %s; settle it in data/stage_boxes.csv" % [id, box, look])
+			_expect(box.x * box.y >= 0.5 * look.x * look.y, "%s: the box %s covers under half of the drawn %s; settle it in data/stage_boxes.csv" % [id, box, look])
+	# The mascot: the stage body is inside his silhouette too.
+	var mascot := _silhouette(["res://assets/characters/spr_player_swec_side_idle.png"])
+	if mascot != Vector2.ZERO:
+		_expect(_game.const_float("ST_BODY_W") <= mascot.x and _game.const_float("ST_BODY_H") <= mascot.y, "the stage body %sx%s is inside the mascot's %s" % [_game.const_float("ST_BODY_W"), _game.const_float("ST_BODY_H"), mascot])
+	_facts.append("art: %d of the nine hit boxes are checked against a drawn silhouette, the rest against their frame" % drawn)
+
+
+## Tileset slots and tile strips: the Art Bible's slot table against the constants, the asset list's animation names against
+## the ones the code asks for, and the order a piece is looked for in (sheet slot, strip, code).
+func _art_tiles(assets: Dictionary[String, Dictionary]) -> void:
+	# The Art Bible's stage column of the slot table.
+	var text := _between(FileAccess.get_file_as_string("res://docs/ART-BIBLE.md"), "Tileset slots, 16 per row.", "## 6. Font")
+	var slots: Dictionary[String, Vector2i] = {}
+	var cell := RegEx.create_from_string("^\\s*(\\d+)(?: to (\\d+))? (.+?)\\s*$")
+	for line in text.split("\n"):
+		var cells := line.split("|")
+		if cells.size() >= 4 and not line.contains("---"):
+			var m := cell.search(cells[2])
+			if m != null:
+				slots[m.get_string(3)] = Vector2i(m.get_string(1).to_int(), (m.get_string(2) if not m.get_string(2).is_empty() else m.get_string(1)).to_int())
+	var consts := _art.get_script_constant_map()
+	var wanted := {"ground autotile": ["SLOT_GROUND", 16], "one-way": ["SLOT_ONE_WAY", 3], "spike": ["SLOT_SPIKE", 1], "checkpoint": ["SLOT_CHECKPOINT", 4], "exit": ["SLOT_EXIT", 2]}
+	for what in wanted:
+		_expect(slots.has(what), "the Art Bible's stage slot table has '%s'" % what)
+		if slots.has(what):
+			_expect(consts[wanted[what][0]] == slots[what].x, "%s is slot %d in the Art Bible (%s)" % [wanted[what][0], slots[what].x, consts[wanted[what][0]]])
+			_expect(slots[what].y - slots[what].x + 1 == wanted[what][1], "'%s' takes %d slots" % [what, wanted[what][1]])
+	_expect(consts["SHEET_COLS"] == 16 and assets["st_beige"]["size"] == "256x48" and int(assets["st_beige"].frames.split(":")[1]) == 48, "a stage tileset is 48 slots, 16 to a row")
+	# The animation names the code asks for are the ones of the asset list.
+	var names := {
+		"st_ground": ["auto"], "st_oneway": ["l", "m", "r"], "st_spike": ["idle"], "st_checkpoint": ["idle", "active"], "st_exit": ["idle"],
+		"st_steam_jet": ["off", "warn", "on"], "st_moving_platform": ["l", "m", "r"], "st_undvik_coin": ["spin"], "st_floppy": ["roll"],
+		"st_spam_wall": ["scroll"], "st_ruler": ["fly"], "st_capacitor": ["idle", "popped"], "st_lane": ["idle", "spark", "burn"],
+	}
+	for id in names:
+		_expect(assets.has(id) and _anims_of(assets[id].frames).keys() == names[id], "%s: the asset list's animations are %s" % [id, names[id]])
+	# Which source a piece comes from. Every tile file the test touches is pinned first.
+	for file_name in ["tile_st_ground", "tile_st_oneway_l", "tile_st_oneway_m", "tile_st_oneway", "tile_st_exit", "tile_st_checkpoint_active",
+			"tile_st_checkpoint", "tile_st_steam_jet_off", "tile_st_steam_jet"]:
+		_provide("tiles", file_name, null)
+	var sheet := _fake_sheet([0, 17])
+	_expect(_art.slot_drawn(sheet, 0) and _art.slot_drawn(sheet, 17), "a painted slot of a sheet is drawn")
+	_expect(not _art.slot_drawn(sheet, 1) and not _art.slot_drawn(sheet, 47) and not _art.slot_drawn(sheet, 48), "a transparent slot, and one past the sheet, are not")
+	_expect(_art.piece_source(sheet, 0, "st_ground", "") == "sheet", "the sheet's slot is used when it is drawn")
+	_expect(_art.piece_source(sheet, 1, "st_ground", "") == "", "a transparent slot with no strip is drawn in code")
+	_expect(_art.piece_source(null, 0, "st_ground", "") == "", "no sheet and no strip is drawn in code")
+	_provide("tiles", "tile_st_ground", _fake(16))
+	_expect(_art.piece_source(sheet, 1, "st_ground", "") == "strip", "a transparent slot falls back on the strip")
+	_expect(_art.piece_source(sheet, 0, "st_ground", "") == "sheet", "the sheet comes before the strip")
+	_expect(_art.piece_source(null, 0, "st_ground", "") == "strip", "no sheet: the strip")
+	_provide("tiles", "tile_st_oneway_m", _fake(1))
+	_expect(_art.piece_source(null, 17, "st_oneway", "m") == "strip" and _art.piece_source(null, 16, "st_oneway", "l") == "", "a strip is found by its animation name")
+	var exit_strip := _fake(2)
+	_provide("tiles", "tile_st_exit", exit_strip)
+	_expect(_art.tile_strip("st_exit") == exit_strip and _art.tile_strip("st_exit", "idle") == exit_strip, "a tile with one animation is the file without the animation name")
+	var idle := _fake(2)
+	var active := _fake(2)
+	_provide("tiles", "tile_st_checkpoint", idle)
+	_expect(_art.tile_strip("st_checkpoint", "active") == idle, "the plain name is the second choice")
+	_provide("tiles", "tile_st_checkpoint_active", active)
+	_expect(_art.tile_strip("st_checkpoint", "active") == active, "the name with the animation is the first")
+	_expect(not _art.has_vent(), "no steam jet strip: the emitter is drawn in code")
+	_provide("tiles", "tile_st_steam_jet_off", _fake(1))
+	_expect(_art.has_vent(), "a steam jet strip: the vent animates")
+	# Boss file names: the forge's doubled word first, the short name second.
+	var short_name := _fake(2, 32)
+	var long_name := _fake(2, 32)
+	_provide("foes", "spr_boss_boss_beige_idle", null)
+	_provide("foes", "spr_boss_beige_idle", short_name)
+	_expect(_art.boss_strip("beige", "idle") == short_name, "a boss strip is found under the short name")
+	_provide("foes", "spr_boss_boss_beige_idle", long_name)
+	_expect(_art.boss_strip("beige", "idle") == long_name, "the forge's name comes first")
+	# The one-way plates of every layout: a left end, middles, a right end (a lone plate counts as a left end).
+	var runs := 0
+	var wrong := 0
+	for id in STAGES:
+		var data := StageData.load_stage(id)
+		for y in ROWS:
+			var x := 0
+			while x < data.cols:
+				if data.glyph(Vector2i(x, y)) != "=":
+					x += 1
+					continue
+				var width := 0
+				while data.glyph(Vector2i(x + width, y)) == "=":
+					width += 1
+				runs += 1
+				for i in width:
+					var want := 0 if i == 0 else (2 if i == width - 1 else 1)
+					wrong += 1 if data.one_way_piece(Vector2i(x + i, y)) != want else 0
+				x += width
+	_expect(runs > 0 and wrong == 0, "%d runs of one-way plates take a left end, middles and a right end (%d wrong)" % [runs, wrong])
+	_facts.append("art: slots and tile names agree with the Art Bible and the asset list; %d one-way runs" % runs)
+
+
+## Enemies: the hit box in the actor, which `act` frame each state shows, and the hurt frame left by a stomp.
+func _art_enemies(assets: Dictionary[String, Dictionary]) -> void:
+	var s := _begin("B1")
+	_clear_actors(s)
+	var tile := Vector2i(11, 8)
+	var made: Dictionary[String, Node] = {}
+	for type in ["bait", "pedant", "whiner", "spam", "scalper"]:
+		made[type] = _spawn(s, type, tile if type != "spam" else Vector2i(12, 5), "a_" + type)
+		_expect(made[type].box == StageData.box(type), "%s: the actor's box is the one of stage_boxes.csv (%s)" % [type, made[type].box])
+	var bait: Node = made.bait
+	var want_bait := [-1, 0, 1, -1]  # hidden, tell, lunge, rest
+	for state in want_bait.size():
+		bait._state = state
+		_expect(bait._act_frame() == want_bait[state], "Betestrollet state %d shows act frame %d (%d)" % [state, want_bait[state], bait._act_frame()])
+	var pedant: Node = made.pedant
+	pedant._state = 0
+	pedant._throw_pose = 0.0
+	_expect(pedant._act_frame() == -1, "Pedanten walking shows the walk strip")
+	pedant._state = 1
+	_expect(pedant._act_frame() == 0, "Pedanten winding up shows act frame 0")
+	pedant._state = 0
+	pedant._throw_pose = 0.1
+	_expect(pedant._act_frame() == 1, "Pedanten just after the throw shows act frame 1")
+	var scalper: Node = made.scalper
+	var want_scalper := [-1, 0, 1, -1, -1]  # idle, tell, dash, rest, flee
+	for state in want_scalper.size():
+		scalper._state = state
+		_expect(scalper._act_frame() == want_scalper[state], "Skalpbotten state %d shows act frame %d (%d)" % [state, want_scalper[state], scalper._act_frame()])
+	for type in ["whiner", "spam"]:
+		_expect(made[type]._act_frame() == -1, "%s has no act strip, so it never asks for one" % type)
+	for type in ["bait", "pedant", "scalper"]:
+		var anims := _anims_of(assets[made[type].sprite_id].frames)
+		_expect(anims.get("act", 0) >= 2 and anims.has("walk") and anims.has("hurt"), "%s: the asset list has walk, act with two frames and hurt" % type)
+	for type in ["whiner", "spam"]:
+		var anims := _anims_of(assets[made[type].sprite_id].frames)
+		_expect(not anims.has("act") and anims.has("walk") and anims.has("hurt"), "%s: the asset list has walk and hurt only" % type)
+	# The hurt frame of a stomp.
+	_clear_actors(s)
+	_provide("foes", "spr_enemy_troll_whiner_st_hurt", _fake(1))
+	_provide("foes", "spr_enemy_bot_scalper_st_hurt", null)
+	var whiner := _spawn(s, "whiner", tile, "g_whiner")
+	_tick(s, 1)
+	_move(s, NEAR)
+	_drop_on(s, whiner.hit_rect())
+	_tick(s, 1)
+	var ghost := _ghost(s)
+	_expect(whiner.dead and ghost != null, "a stomp leaves the hurt frame behind")
+	if ghost != null:
+		_expect(ghost.position == whiner.position and not (ghost in s.actors()), "the ghost stands where the enemy stood and is no actor")
+		await _frames(roundi(_game.const_float("ST_HURT_FRAME_SEC") * 60.0) + 12)
+		_expect(not is_instance_valid(ghost), "and it is gone after ST_HURT_FRAME_SEC")
+	_clear_actors(s)
+	var plain := _spawn(s, "scalper", tile, "g_scalper")
+	_tick(s, 1)
+	_drop_on(s, plain.hit_rect())
+	_tick(s, 1)
+	_expect(plain.dead and _ghost(s) == null, "with no hurt strip drawn a stomp leaves nothing")
+	var shot := _spawn(s, "whiner", tile, "g_shot")
+	shot.die(false)
+	_expect(_ghost(s) == null, "an enemy that goes without a stomp leaves nothing")
+	await _end(s)
+	_facts.append("art: act frames by state for Bait, Pedant and Skalpbot; the hurt frame of a stomp stays %.1f s" % _game.const_float("ST_HURT_FRAME_SEC"))
+
+
+## The `StageArt.Ghost` in the stage, if any (the check cannot name the class): the child with a texture and a flip that
+## is not an actor (an actor has a `box`).
+func _ghost(stage: Node) -> Node:
+	for node in stage._actors_root.get_children():
+		if not node.is_queued_for_deletion() and "texture" in node and "flip" in node and "box" not in node:
+			return node
+	return null
+
+
+## Bosses: the box, and which strip and frame each state shows, against the animations the asset list gives.
+func _art_bosses(assets: Dictionary[String, Dictionary]) -> void:
+	var states := {
+		"B1": {"id": "beige", "asset": "boss_beige", "poses": [[0, "idle"], [1, "telegraph"], [2, "ram"], [3, "dazed"], [4, "idle"], [5, "idle"]]},
+		"B2": {"id": "gpu", "asset": "boss_gpu", "poses": [[0, "idle"], [3, "idle"], [2, "throttle"]]},
+		"B3": {"id": "psu", "asset": "boss_psu", "poses": []},
+		"B4": {"id": "troll", "asset": "boss_troll", "poses": []},
+	}
+	for id in STAGES:
+		var info: Dictionary = states[id]
+		var s: Node = await _arena(id)
+		var boss: Node = s.boss
+		_expect(boss.box == StageData.box(info.id), "%s: the boss's box is the one of stage_boxes.csv (%s)" % [id, boss.box])
+		var seen: Dictionary[String, bool] = {}
+		for pose in info.poses:
+			boss._state = pose[0]
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == pose[1], "%s: state %d shows '%s' (%s)" % [id, pose[0], pose[1], boss._sprite_anim()])
+		if id == "B2":
+			boss._state = 1  # rising: calm under half heat, then hot
+			boss.heat = 30.0
+			_expect(boss._sprite_anim() == "idle", "B2: rising at 30 heat shows idle")
+			boss.heat = 50.0
+			_expect(boss._sprite_anim() == "hot", "B2: rising at 50 heat shows hot")
+			seen["hot"] = true
+		if id == "B3":
+			boss._caps_alive.fill(true)
+			boss._vent_left = 0.0
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "idle", "B3: calm shows idle")
+			boss._vent_left = 0.5
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "vent", "B3: just after a capacitor popped it vents")
+			boss._lanes[0].light(0.8, 1.2)
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "lane", "B3: a lit lane shows lane, before vent")
+			boss._caps_alive.fill(false)
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "core", "B3: the open core shows core, before lane")
+		if id == "B3":
+			# A stomped capacitor leaves the popped frame; without the strip nothing is left.
+			var cap: Node = _first(s, "cap")
+			_provide("tiles", "tile_st_capacitor_popped", null)
+			var cap_two: Node = _all(s, "cap")[1]
+			_move(s, Vector2i(s.data.arena_col() + 3, s.data.checkpoints.back().y))
+			cap_two.stomp(s.player)
+			_expect(_ghost(s) == null, "B3: a popped capacitor leaves nothing while its strip is not drawn")
+			_provide("tiles", "tile_st_capacitor_popped", _fake(1))
+			cap.stomp(s.player)
+			var popped := _ghost(s)
+			_expect(popped != null and popped.position == cap.position, "B3: a popped capacitor leaves the popped frame where it stood")
+		if id == "B4":
+			boss._arm = 0.0
+			boss._roar = 0.0
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "idle", "B4: calm shows idle")
+			var third: float = boss.THROW_POSE_SEC / 3.0
+			var frames: Array[int] = []
+			for arm in [boss.THROW_POSE_SEC - 0.01, boss.THROW_POSE_SEC - third - 0.01, 0.01]:
+				boss._arm = arm
+				seen[boss._sprite_anim()] = true
+				frames.append(boss._sprite_frame())
+				_expect(boss._sprite_anim() == "throw", "B4: a throw shows throw")
+			_expect(frames == [0, 1, 2], "B4: the three throw frames in order (%s)" % str(frames))
+			boss._arm = 0.0
+			boss._roar = 1.0
+			seen[boss._sprite_anim()] = true
+			_expect(boss._sprite_anim() == "taunt" and boss._sprite_frame() == 0, "B4: the spam wall shows taunt")
+		var listed := _anims_of(assets[info.asset].frames)
+		for anim in seen:
+			_expect(listed.has(anim), "%s: '%s' is an animation of %s in the asset list" % [id, anim, info.asset])
+		for anim in listed:
+			_expect(anim == "hurt" or seen.has(anim), "%s: the listed animation '%s' is shown by some state" % [id, anim])
+		# The hurt frame stands in for the first half of the flicker after a hit, and for the blink-out of the defeat.
+		boss._flash = _game.const_float("BOSS_HIT_FLASH_SEC")
+		boss.finished = false
+		_provide("foes", "spr_boss_boss_%s_hurt" % info.id, null)
+		_provide("foes", "spr_boss_%s_hurt" % info.id, null)
+		_expect(not boss._hurt_shown(), "%s: with no hurt strip the flicker alone shows a hit" % id)
+		_provide("foes", "spr_boss_boss_%s_hurt" % info.id, _fake(1, 32))
+		_expect(boss._hurt_shown(), "%s: just after a hit the hurt frame shows" % id)
+		boss._flash = _game.const_float("BOSS_HIT_FLASH_SEC") * 0.4
+		_expect(not boss._hurt_shown(), "%s: later in the flicker the normal pose blinks again" % id)
+		boss._flash = 0.0
+		boss.finished = true
+		_expect(boss._hurt_shown(), "%s: a beaten boss blinks out in its hurt frame" % id)
+		boss.finished = false
+		await _end(s)
+	_facts.append("art: every state of the four bosses asks for an animation of the asset list, and every listed one is shown")
+
+
+## The HUD parts: the lives, the boss's pips and the heat gauge with and without P-06's 8x8 parts, the Likes icon, the HP bar.
+func _art_hud() -> void:
+	for part in ["spr_ui_life_full", "spr_ui_life_empty", "spr_ui_boss_pips_full", "spr_ui_boss_pips_empty", "spr_ui_heat_meter_cap",
+			"spr_ui_heat_meter_cool", "spr_ui_heat_meter_hot", "spr_ui_heat_meter_throttle", "spr_ui_heat_meter_empty"]:
+		_provide("ui", part, null)
+	var s := _begin("B1")
+	var hud: Node = s.hud
+	_expect(not hud._life_row.has_sprites() and hud._lives.visible and not hud._life_row.visible, "no life icons: the lives are text")
+	_expect(hud._lives.text.contains(str(s.lives)), "the lives text shows the lives (%s)" % hud._lives.text)
+	_expect(hud._coin_icon.texture != null and hud._coins.text == str(s.coin_count()), "the coins are the Likes icon and a number (%s)" % hud._coins.text)
+	_expect(is_equal_approx(hud._hp_bar.value, 1.0), "a full HP bar")
+	s.hp = 1
+	hud.refresh()
+	_expect(hud._hp_bar.value > 0.0 and hud._hp_bar.fill_width() >= 1, "one HP is still a pixel of bar")
+	s.hp = 0
+	hud.refresh()
+	_expect(hud._hp_bar.fill_width() == 0, "no HP, no fill")
+	await _end(s)
+	for part in ["spr_ui_life_full", "spr_ui_life_empty"]:
+		_provide("ui", part, _fake(1, 8))
+	s = _begin("B1")
+	hud = s.hud
+	_expect(hud._life_row.has_sprites() and hud._life_row.visible and not hud._lives.visible, "life icons drawn: a row of icons, no text")
+	_expect(hud._life_row.count == s.lives_start and hud._life_row.filled == s.lives and s.lives_start == _game.const_int("ST_LIVES"), "a full row of %d life icons" % _game.const_int("ST_LIVES"))
+	s.lives -= 1
+	hud.refresh()
+	_expect(hud._life_row.count == s.lives_start and hud._life_row.filled == s.lives, "a lost life empties one icon (%d of %d)" % [hud._life_row.filled, hud._life_row.count])
+	await _end(s)
+	s = await _arena("B2")
+	hud = s.hud
+	var boss: Node = s.boss
+	_expect(not hud._pip_row.has_sprites() and hud._pip_row.squares and hud._pip_row.visible, "no pip icons: squares")
+	_expect(hud._pip_row.count == boss.hits_total and hud._pip_row.filled == boss.hits_total, "a pip for each of the %d hits" % boss.hits_total)
+	boss.hits_taken = 1
+	hud.refresh()
+	_expect(hud._pip_row.filled == boss.hits_total - 1, "a hit empties a pip")
+	for part in ["spr_ui_boss_pips_full", "spr_ui_boss_pips_empty"]:
+		_provide("ui", part, _fake(1, 8))
+	await _end(s)
+	s = await _arena("B2")
+	hud = s.hud
+	_expect(hud._pip_row.has_sprites() and hud._pip_row.count == s.boss.hits_total, "pip icons drawn: the row uses them")
+	hud.refresh()
+	_expect(hud._heat.visible, "the heat gauge is up in B2")
+	hud.set_heat(0.25, false)
+	_expect(hud._heat.cell_kind() == "cool" and hud._heat.fill_width() == 8, "a quarter heat: cool, 8 px (%s, %d)" % [hud._heat.cell_kind(), hud._heat.fill_width()])
+	hud.set_heat(0.5, false)
+	_expect(hud._heat.cell_kind() == "hot" and hud._heat.fill_width() == 16, "half heat: hot, 16 px")
+	hud.set_heat(1.0, true)
+	_expect(hud._heat.cell_kind() == "throttle" and hud._heat.fill_width() == 32, "throttled: blue, the whole gauge")
+	_expect(hud._heat._cell("cap") == null, "no heat parts drawn: rectangles")
+	for part in ["cap", "cool", "hot", "throttle", "empty"]:
+		_provide("ui", "spr_ui_heat_meter_" + part, _fake(1, 8))
+	_expect(hud._heat._cell("cap") != null and hud._heat._cell("throttle") != null, "heat parts drawn: the gauge uses them")
+	await _end(s)
+	_facts.append("art: HUD parts (lives, pips, heat gauge) switch between P-06's icons and the old shapes")

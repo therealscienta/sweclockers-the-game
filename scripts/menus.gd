@@ -8,8 +8,8 @@ extends Node
 ## At boot the title comes first (`Main` skips it when asked to start at once). Continue loads the autosave and puts the
 ## player back on their tile; Nytt spel asks first when a save exists, and a save that cannot be read is reported and
 ## replaced by a new game. In a game, `Game` pauses the tree on btn_pause and this opens the pause menu from
-## `Game.pause_changed`: Fortsätt, Inställningar and, when it is safe, Till titelskärmen, which saves, fades out and asks
-## `Main` to start over (`to_title_requested`).
+## `Game.pause_changed`: Fortsätt, Uppdrag (the quest log, S14), Inställningar and, when it is safe, Till titelskärmen, which
+## saves, fades out and asks `Main` to start over (`to_title_requested`).
 ##
 ## The title and its screens run with `Profile.in_game` false (the Konami cheat and the autosave rely on that), and the
 ## overworld stays locked until a game has started.
@@ -24,6 +24,8 @@ signal picked
 
 ## Frames the pause lasts after the key that ends it (see `_resume`).
 const RESUME_FRAMES := 2
+## A screen that must not be paused over (the ending, S14) is in this group while it is open.
+const NO_PAUSE_GROUP := &"no_pause"
 
 ## Set by `Main` before it starts over: the next title fades in from the ink the last game faded out to.
 static var arrive_covered := false
@@ -32,6 +34,9 @@ var title: TitleScreen
 var pause_menu: PauseMenu
 var settings: SettingsScreen
 var about: AboutScreen
+## The quest log (S14): `Main` sets `quests` before `begin`, and the log screen and the pause menu's Uppdrag row follow.
+var quests: Quests
+var quest_screen: QuestScreen
 
 var _overworld: Overworld
 var _session: Session
@@ -48,6 +53,9 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	pause_menu = _add(PauseMenu.new(), "PauseMenu") as PauseMenu
 	settings = _add(SettingsScreen.new(), "Settings") as SettingsScreen
 	about = _add(AboutScreen.new(), "About") as AboutScreen
+	if quests != null:
+		quest_screen = _add(QuestScreen.new(), "QuestLog") as QuestScreen
+		quest_screen.quests = quests
 	title.chosen.connect(_on_title_chosen)
 	pause_menu.chosen.connect(_on_pause_chosen)
 	Game.pause_changed.connect(_on_pause_changed)
@@ -56,7 +64,10 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	settings.volume_changed.connect(func(bus: StringName, _step: int) -> void:
 		if bus == Settings.SFX_BUS:
 			_sound(&"menu_move"))  # the player hears the new level
-	for list: MenuList in [title.menu, pause_menu.menu, settings.list, settings.controls_list, about.list]:
+	var lists: Array[MenuList] = [title.menu, pause_menu.menu, settings.list, settings.controls_list, about.list]
+	if quest_screen != null:
+		lists.append_array([quest_screen.list, quest_screen.back] as Array[MenuList])
+	for list: MenuList in lists:
 		list.moved.connect(moved.emit)
 		list.activated.connect(func(_i: int) -> void: picked.emit())
 	for box: PromptBox in [title.box, pause_menu.box]:
@@ -77,9 +88,9 @@ func _exit_tree() -> void:
 		Game.pause_changed.disconnect(_on_pause_changed)
 
 
-## True while a screen of this node is up (the title, the settings, the About screen or the pause menu).
+## True while a screen of this node is up (the title, the settings, the About screen, the quest log or the pause menu).
 func is_open() -> bool:
-	return title.is_open or pause_menu.is_open or settings.is_open or about.is_open
+	return title.is_open or pause_menu.is_open or settings.is_open or about.is_open or (quest_screen != null and quest_screen.is_open)
 
 
 # ---- the title ----
@@ -147,18 +158,25 @@ func _on_pause_changed(is_paused: bool) -> void:
 		pause_menu.close()
 		settings.close()
 		about.close()
+		if quest_screen != null:
+			quest_screen.close()
 		return
-	if not Profile.in_game or _busy or title.is_open:
-		Game.set_paused(false)  # nothing to pause on the title, or while a game starts or ends
+	if not Profile.in_game or _busy or title.is_open or get_tree().get_first_node_in_group(NO_PAUSE_GROUP) != null:
+		Game.set_paused(false)  # nothing to pause on the title, while a game starts or ends, or in the ending (S14)
 		return
 	var can_leave := not EncounterManager.running and not Dialogue.active
-	pause_menu.show_pause(can_leave)
+	pause_menu.show_pause(can_leave, can_leave and quest_screen != null)
 
 
 func _on_pause_chosen(action: StringName) -> void:
 	match action:
 		&"resume":
 			await _resume()
+		&"quests":
+			pause_menu.suspend()
+			quest_screen.open()
+			await quest_screen.closed
+			pause_menu.resume()
 		&"settings":
 			pause_menu.suspend()
 			settings.open()
@@ -177,6 +195,13 @@ func _resume() -> void:
 		await get_tree().process_frame
 		await get_tree().physics_frame
 	Game.set_paused(false)
+
+
+## To the title without the question, for a screen that asked its own (the ending, S14): saves, fades out and asks `Main`
+## to start over, as the pause menu's Till titelskärmen does.
+func leave_to_title() -> void:
+	if not _busy:
+		await _leave_to_title()
 
 
 func _leave_to_title() -> void:
