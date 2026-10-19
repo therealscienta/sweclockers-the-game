@@ -53,6 +53,9 @@ var rng := RandomNumberGenerator.new()
 ## Steps left of a Repel (REPEL_STEPS). Counts down on every step the overworld takes.
 var repel_steps := 0
 var running := false
+## The mode scene that runs now, null between the fade out and the mode's first frame and when no encounter runs. Systems
+## that act on a running mode (the Konami cheat, S12) ask it for their optional hooks.
+var mode_node: Node
 
 var _overworld: Overworld
 var _mode_host: Node
@@ -166,6 +169,7 @@ func start(encounter: Dictionary) -> void:
 		return
 	_set_overworld_active(false)
 	_mode_host.add_child(mode)
+	mode_node = mode
 	_have_result = false
 	_result = {}
 	mode.connect(&"finished", _on_mode_finished)
@@ -181,6 +185,7 @@ func start(encounter: Dictionary) -> void:
 		await get_tree().process_frame
 	var rewards := rewards_for(plan, ctx, result)
 	await _fade_out(Fade.FADE_SEC)
+	mode_node = null
 	mode.queue_free()
 	_set_overworld_active(true)
 	if result.outcome == "win" and not String(plan.get("enemy_id", "")).is_empty():

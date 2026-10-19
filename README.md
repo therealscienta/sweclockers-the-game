@@ -13,7 +13,7 @@ One first playthrough is planned at 15 to 20 minutes. All in-game text is Swedis
 
 ## Play
 
-The browser build and a Windows zip go on the game's itch.io page, which is created for the first M3 build. **There is no public link yet:** this line gets it when the page exists. Until then, build it yourself (below).
+There is no hosted build yet. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. Where to host them is still open; [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen.
 
 ## Status
 
@@ -50,7 +50,7 @@ python -m http.server 8060 --directory build/web    # then open http://localhost
 GODOT=/path/to/godot tools/release.sh        # a release: checks, both exports, the two zips and a play test, into build/release/
 ```
 
-[`docs/RELEASE.md`](docs/RELEASE.md) covers releases and the itch.io page. The title bar (Windows) and the browser console show the version stamp, such as `v0.3.0 (1603fae)`.
+[`docs/RELEASE.md`](docs/RELEASE.md) covers releases and, if wanted, an itch.io page. The title bar (Windows) and the browser console show the version stamp, such as `v0.3.0 (1603fae)`.
 
 The Windows exe is unsigned, so SmartScreen may warn on first launch. Controls: arrow keys or WASD to move, Z or Space for A, X for B, hold X in a battle to flee, Enter, P or Esc to pause. A browser save lives in that browser's storage (clear the site data to start over).
 
@@ -86,7 +86,7 @@ python3 tools/forge.py --check                                # sprites on disk 
 | [`docs/GDD-tech.md`](docs/GDD-tech.md) | Technical design: folders, display, input, autoloads, the `EncounterManager` contract, data formats |
 | [`docs/ART-BIBLE.md`](docs/ART-BIBLE.md) | The 16-colour palette and the sprite, tileset and UI spec |
 | [`docs/CULTURE.md`](docs/CULTURE.md) | The site culture sheet that every joke and name is checked against |
-| [`docs/RELEASE.md`](docs/RELEASE.md) | How to make a release and set up the itch.io page |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | How to make a release, and how to put it on itch.io if that is chosen |
 | [`docs/STORE-PAGE-SV.md`](docs/STORE-PAGE-SV.md) | Draft Swedish itch.io page text, including the Windows warning how-to |
 | [`docs/LOG.md`](docs/LOG.md) | Dev log: what was tried, what went wrong, the fix and the lesson |
 | [`docs/TOKENS.md`](docs/TOKENS.md) | Token ledger, local against cloud |

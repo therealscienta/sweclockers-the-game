@@ -1,6 +1,8 @@
 # Release guide (S13)
 
-How a milestone build gets from `main` to the itch.io page: one web zip (the play page) and one Windows zip (the same page, next to it). The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
+How a milestone build gets from `main` to two files: one web zip and one Windows zip. The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
+
+**Hosting is open (19 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Nothing in the pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
 
 ## Make a release
 
@@ -27,7 +29,7 @@ A build from a dirty tree is refused (the stamp would name a commit that is not 
 
 `config/version` in `project.godot` is `0.<milestone>.<n>`: `0.3.0` is the M3 slice, `0.3.1` a fix to it, `0.4.0` the M4 build, and `1.0.0` the submitted build. Bump it in the change that precedes the release. `tools/build.sh` adds the commit in `data/build_info.cfg` (git-ignored, shipped through `include_filter`), and `Game.version_string()` turns the two into `v0.3.0 (1603fae)`, which shows in the Windows title bar and as the first `[Game]` line of the browser console. Ask bug reporters for that line. A run from the editor says `(dev)`. The title screen (S11) should show `Game.version_string()` too.
 
-## The itch.io page (the owner's account, once)
+## The itch.io page (optional, the owner's account, once)
 
 Nothing here can be done from a cloud session: it publishes under your account.
 

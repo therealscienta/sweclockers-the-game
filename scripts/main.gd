@@ -46,6 +46,15 @@ func _ready() -> void:
 	trade.sold.connect(func(result: Dictionary) -> void: print("[S9] sold ", result.item_id, " ", result.grade, " price=", result.price))
 	trade.gate_opened.connect(func() -> void: print("[S9] gate opened"))
 	market.cycle_started.connect(func(cycle: int) -> void: print("[S9] cycle ", cycle))
+	var cheat := Cheat.new()  # the Konami cheat; the Session stays the last child of Main
+	cheat.name = "Cheat"
+	add_child(cheat)
+	cheat.begin(overworld)
+	if DebugKeys.enabled():
+		var debug_keys := DebugKeys.new()
+		debug_keys.name = "DebugKeys"
+		add_child(debug_keys)
+		debug_keys.begin(overworld)
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
