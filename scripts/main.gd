@@ -61,9 +61,22 @@ func _ready() -> void:
 		debug_keys.name = "DebugKeys"
 		add_child(debug_keys)
 		debug_keys.begin(overworld)
+	var quests := Quests.new()  # the quest log's rules and the toast that tells about them (S14)
+	quests.name = "Quests"
+	add_child(quests)
+	quests.begin(overworld, trade, community)
+	var toast := QuestToast.new()
+	toast.name = "QuestToast"
+	add_child(toast)
+	quests.toast.connect(toast.push)
 	var menus := Menus.new()  # the title, the pause menu, the settings and the About screen (S11)
 	menus.name = "Menus"
+	menus.quests = quests
 	add_child(menus)
+	var ending := Ending.new()  # the epilogue, the credits and the statistics after the last boss (S14)
+	ending.name = "Ending"
+	add_child(ending)
+	ending.begin(overworld, quests, toast, menus, _fade)
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
@@ -73,6 +86,13 @@ func _ready() -> void:
 	# The autosave, unless there is none or a new game is asked for; with the title first the player's pick starts the game.
 	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
 	menus.begin(overworld, session, _fade, title_first)
+	quests.toast.connect(func(kind: StringName, text: String) -> void: print("[S14] toast ", kind, " ", text.replace("\n", "|")))
+	quests.quest_started.connect(func(id: String) -> void: print("[S14] quest started ", id))
+	quests.quest_done.connect(func(id: String) -> void: print("[S14] quest done ", id))
+	ending.started.connect(func() -> void: print("[S14] ending started"))
+	ending.finished.connect(func(choice: StringName) -> void: print("[S14] ending chose ", choice))
+	ending.screen.phase_changed.connect(func(phase: StringName) -> void: print("[S14] ending phase ", phase))
+	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
 	menus.started.connect(func(kind: StringName) -> void: print("[S11] game ", kind))
 	menus.settings.volume_changed.connect(func(bus: StringName, step: int) -> void: print("[S11] volume ", bus, " ", step))
 	menus.to_title_requested.connect(return_to_title)
@@ -156,7 +176,20 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			for l in market.board_listings(board):
 				posts.append("%s|%s|%s|%d" % [l.id, l.item_id, l.flag, market.price_of(l)])
 			print("[S9] board ", board, " ", ",".join(posts)))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state])
+	# S14 (tools/smoke_s14_web.cjs): start the ending at once, and log what the quest log holds.
+	var ending_play := JavaScriptBridge.create_callback(func(_args: Array) -> void: (get_node("Ending") as Ending).play())
+	var quest_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var quests_node := get_node("Quests") as Quests
+		var parts: Array[String] = []
+		for entry: Dictionary in quests_node.list():
+			var done := 0
+			for step: Dictionary in entry.steps:
+				done += 1 if step.done else 0
+			parts.append("%s:%s:%d/%d" % [entry.id, entry.status, done, entry.steps.size()])
+		print("[S14] quests ", ",".join(parts), " wins=", quests_node.wins))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state, ending_play, quest_state])
+	api.endingPlay = ending_play
+	api.questState = quest_state
 	api.teleport = teleport
 	api.give = give
 	api.clearBoss = clear_boss

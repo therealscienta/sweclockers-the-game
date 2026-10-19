@@ -1,0 +1,8 @@
+id,start,notes
+s,always,"Startsidan: the first quest. It starts with the game."
+m,fact:room:M1|flag:seen_marknad_rules,"Marknad: starts on the first step into M1."
+f,fact:room:F1,"Dagens fynd: starts on the first step into F1."
+d,fact:room:D1|boss:1,"Stationära datorer: starts in D1. The gate step (rank) is listed from the start, as Låst."
+g,fact:room:G1|boss:2,"Grafikkort: starts in G1. The gate step is the boss before it."
+k,fact:room:K1|boss:3,"Kylning och överklockning: starts in K1."
+o,fact:room:O1|boss:4,"Övriga ämnen: starts in O1."
