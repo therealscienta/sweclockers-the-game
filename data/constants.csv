@@ -368,6 +368,17 @@ DIALOGUE_CPS,40,chars/s,Typewriter speed of the dialogue box; btn_a shows the re
 DIALOGUE_BLIP_EVERY,2,chars,One blip signal per this many revealed characters (spaces do not count)
 DIALOGUE_FLIP_ROW,7,tile row,The box flips to the top when the player or the speaker stands on this tile row or lower (Art Bible section 7)
 DIALOGUE_LOCK_SEC,0.15,seconds,The overworld stays locked this long after the last box closed so the closing or a mashed btn_a press does not start the talk again
+AUDIO_MUSIC_FADE_SEC,0.8,s,"Crossfade between two tracks, for example the hub into Marknad (S10)"
+AUDIO_ENCOUNTER_FADE_SEC,0.4,s,"Fade into a fight or a stage: the whole transition takes ENC_TRANSITION_SEC (S10)"
+AUDIO_SYNC_FADE_SEC,0.25,s,"Swap between tracks of one sync group (the hardware tunes): the new one starts at the old one's position (S10)"
+AUDIO_JINGLE_DUCK_SEC,0.3,s,"The music fades this fast under a jingle (S10)"
+AUDIO_PAUSE_DUCK_DB,-9,dB,"The music is this much quieter while the game is paused (S10)"
+AUDIO_MUSIC_GAIN_DB,0,dB,"Level of the Music bus at slider 100%; the files sit at about -19 dBFS RMS (S10)"
+AUDIO_SFX_GAIN_DB,-3,dB,"Level of the SFX bus at slider 100%; the files sit at about -14 dBFS RMS, so this evens them out (S10)"
+AUDIO_SFX_POOL,8,voices,"SFX players that can sound at once; a new sound takes the oldest when all are busy (S10)"
+AUDIO_BLIP_PITCH_MIN,0.8,pitch,"Lowest dialogue blip pitch; every speaker gets a fixed pitch between the two (S10)"
+AUDIO_BLIP_PITCH_MAX,1.3,pitch,"Highest dialogue blip pitch (S10)"
+AUDIO_CHEAT_OFF_PITCH,0.75,pitch,"The cheat-on jingle when the Konami code turns invincibility off (S10)"
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
 KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only
@@ -384,5 +395,4 @@ MARKET_WEIGHT_BOT,0.5,weight,Draw weight of a bot annons when the rest of a Mark
 BAG_RECEIPT_MAX,1,count,Returkvitton held at once: a new NetOffNet purchase replaces the old receipt (S9)
 MARKET_FIRST_SCAM_MAX_ASK,40,likes,Highest ask of the Undvik scam that cycle 1 is guaranteed to hold (GDD-items section 3: a cheap one teaches the Awards; S9)
 SET_VOLUME_STEPS,10,steps,"Settings (S11): the music and sound-effect sliders move in this many steps; 0 mutes the bus, the top step is full volume (0 dB)"
-SET_VOLUME_DEFAULT,8,steps,"Settings (S11): music and sound effects start here until the player moves a slider"
 CONTEST_CODE,,text,"The personal code the top 3 of the SweClockers contest receive (evidence due 15 Dec). The About screen (S11) shows it; empty until then, and the screen says so"

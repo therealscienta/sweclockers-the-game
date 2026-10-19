@@ -74,7 +74,8 @@ async function waitFor(logs, text, ms = 60000) {
 	await sleep(300);
 	await page.keyboard.press("z");  // Nytt spel, the first row when there is no save
 	expect(await waitFor(logs, "[S11] game new", 8000), "the title menu took the click and Z through the frame and started a new game");
-	await page.keyboard.press("ArrowUp");
+	await sleep(800);  // the overworld is free once the fade-in is over
+	await page.keyboard.press("ArrowUp", { delay: 100 });  // held for a few frames: the overworld polls its keys
 	expect(await waitFor(logs, "[S2] step", 8000), "a key press reaches the game through the iframe (the mascot stepped)");
 	await page.screenshot({ path: path.join(outDir, "release-1-iframe.png") });
 
