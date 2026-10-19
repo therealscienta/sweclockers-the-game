@@ -1,8 +1,10 @@
-"""Effects, 16x16, four colours with ink counted (docs/ART-BIBLE.md section 2): bursts and popups run
-4 to 6 frames at 12 fps. Hit spark, Likes popup and poof carry the 1 px ink outline so they read on the
-light battle backdrops; the pickup glint floats over dark floors and stays bare paper and gold.
-File names follow `spr_fx_<id>_<anim>.png`.
+"""Effects (docs/ART-BIBLE.md section 2): 16x16 with four colours, 32x32 with six, ink counted. Bursts and
+popups run 4 to 6 frames at 12 fps. Hit spark, Likes popup, poof, rank-up and the Missar malet popup carry the
+1 px ink outline so they read on the light battle backdrops; the pickup glint, the door ripple and the cheat flash
+float over floors and screens and stay bare colour. File names follow `spr_fx_<id>_<anim>.png`.
 """
+import math
+
 from forge_art.pix import Asset, Canvas
 from forge_art.ui import INK, MIST, PAPER, STEEL, thumb8
 
@@ -95,9 +97,171 @@ def poof() -> list[list[str]]:
     return out
 
 
+# ------------------------------------------------------------------- run 5
+def _ring(c: Canvas, cx: float, cy: float, r: float, col: str, gaps: tuple[float, ...] = ()) -> None:
+    """A 1 px ring of radius `r` on pixel centres. `gaps` are angles (degrees) where it is left open (6 degrees each side)."""
+    for y in range(c.h):
+        for x in range(c.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            if abs(math.hypot(dx, dy) - r) > 0.5:
+                continue
+            ang = math.degrees(math.atan2(dy, dx)) % 360
+            if any(min(abs(ang - g) % 360, 360 - abs(ang - g) % 360) < 9 for g in gaps):
+                continue
+            c.px(x, y, col)
+
+
+def door() -> list[list[str]]:
+    """Link door ripple: sky rings spread from the middle of the tile, a navy ring trailing each, thinning into
+    broken arcs. No outline, so it floats over any floor and the door."""
+    c0 = Canvas(16, 16)
+    c0.rect(7, 7, 8, 8, PAPER)
+    _ring(c0, 8, 8, 3.2, "e")
+    c1 = Canvas(16, 16)
+    _ring(c1, 8, 8, 2.2, "d")
+    _ring(c1, 8, 8, 4.6, "e")
+    c1.pts(PAPER, (5, 5), (10, 5))
+    c2 = Canvas(16, 16)
+    _ring(c2, 8, 8, 3.6, "d")
+    _ring(c2, 8, 8, 6.2, "e")
+    c2.pts(PAPER, (3, 5), (4, 4), (12, 4))
+    c3 = Canvas(16, 16)
+    _ring(c3, 8, 8, 5.4, "d", gaps=(45, 135, 225, 315))
+    _ring(c3, 8, 8, 7.4, "e", gaps=(0, 90, 180, 270))
+    return [f.rows() for f in (c0, c1, c2, c3)]
+
+
+def _sparkle(c: Canvas, cx: int, cy: int, arm: int, core: str, tip: str, body: str, wide: bool = False) -> None:
+    """A four-point sparkle centred on pixel (cx, cy): arms of `arm` pixels, the last one `tip`, the rest `body`;
+    `wide` makes the arms 2 px thick and the core 2x2."""
+    if wide:
+        c.rect(cx, cy, cx + 1, cy + 1, core)
+        for i in range(1, arm + 1):
+            col = tip if i == arm else body
+            for a, b in ((cx + 1 + i, cy), (cx + 1 + i, cy + 1), (cx - i, cy), (cx - i, cy + 1),
+                         (cx, cy + 1 + i), (cx + 1, cy + 1 + i), (cx, cy - i), (cx + 1, cy - i)):
+                c.px(a, b, col)
+        return
+    c.px(cx, cy, core)
+    for i in range(1, arm + 1):
+        col = tip if i == arm else body
+        c.pts(col, (cx + i, cy), (cx - i, cy), (cx, cy + i), (cx, cy - i))
+
+
+def rankup() -> list[list[str]]:
+    """A ring of eight gold stars opens around the 16x16 mascot (the middle of the cell stays clear from the
+    second frame on), swells to its widest and scatters into sparks. Stars: paper core, gold arms, orange tips.
+    Every star stays inside the cell, outline included."""
+    cx = cy = 15.5
+    out = []
+    # (radius, arm of the four main stars, arm of the four diagonal ones, main stars wide)
+    for r, main, diag, wide in ((8, 2, 1, False), (9, 3, 1, True), (10, 3, 2, True), (11, 2, 2, False), (12, 2, 1, False)):
+        c = Canvas(32, 32)
+        for k in range(8):
+            ang = math.radians(k * 45)
+            x, y = round(cx + r * math.cos(ang) - 0.5), round(cy + r * math.sin(ang) - 0.5)
+            if k % 2 == 0:
+                _sparkle(c, x, y, main, PAPER, "9", "a", wide)
+            else:
+                _sparkle(c, x, y, diag, "a", "9", "a")
+        c.outline(INK)
+        out.append(c)
+    f5 = Canvas(32, 32)
+    for k in range(8):
+        ang = math.radians(k * 45 + 22.5)
+        x, y = round(cx + 13 * math.cos(ang) - 0.5), round(cy + 13 * math.sin(ang) - 0.5)
+        f5.rect(x, y, x + 1, y + 1, "a" if k % 2 else "9")
+    f5.outline(INK)
+    flash = Canvas(32, 32)
+    _sparkle(flash, 15, 15, 5, PAPER, "9", "a", wide=True)
+    for k in range(8):
+        ang = math.radians(k * 45)
+        flash.px(round(cx + 7 * math.cos(ang) - 0.5), round(cy + 7 * math.sin(ang) - 0.5), "a")
+    flash.outline(INK)
+    frames = [flash, *out[:4], f5]
+    for i, f in enumerate(frames):
+        edge = f.rows()[0] + f.rows()[-1] + "".join(r[0] + r[-1] for r in f.rows())
+        assert set(edge) == {"."}, f"rankup frame {i} touches the edge of its cell"
+    return [f.rows() for f in frames]
+
+
+def _ray(c: Canvas, cx: float, cy: float, ang: float, r_in: float, r_out: float, w: float, col: str, line: str = "") -> None:
+    """A tapering ray: `w` wide at radius `r_in`, a point at `r_out`; `line` draws a hot centre line along its inner half."""
+    a = math.radians(ang)
+    ux, uy = math.cos(a), math.sin(a)
+    px, py = -uy, ux
+    bx, by = cx + r_in * ux, cy + r_in * uy
+    c.poly([(bx + px * w / 2, by + py * w / 2), (cx + r_out * ux, cy + r_out * uy), (bx - px * w / 2, by - py * w / 2)], col)
+    if line:
+        steps = int((r_out - r_in) * 0.55)
+        for i in range(steps):
+            c.px(int(cx + (r_in + i) * ux), int(cy + (r_in + i) * uy), line)
+
+
+def cheat_flash() -> list[list[str]]:
+    """The cheat-on flash: eight, then sixteen, tapering rays alternate gold and sky round a paper core, reach the
+    edge of the cell and break into dashes. Original art, nothing of any logo. No outline: it floods the screen."""
+    cx = cy = 16.0
+    out = []
+    # (long rays, their reach, base width, short rays between them: reach and width (0 = none), core radius)
+    for reach, w, short, core in ((9, 4.0, (0, 0), 3.0), (13, 5.0, (8, 3.0), 4.0), (16.5, 5.5, (11, 3.5), 5.0)):
+        c = Canvas(32, 32)
+        for k in range(8):
+            _ray(c, cx, cy, k * 45, 2.0, reach, w, "a" if k % 2 == 0 else "e", PAPER)
+            if short[0]:
+                _ray(c, cx, cy, k * 45 + 22.5, 2.0, short[0], short[1], "e" if k % 2 == 0 else "a")
+        c.ellipse(cx, cy, core, core, PAPER)
+        out.append(c)
+    c = Canvas(32, 32)
+    for k in range(16):
+        ang = math.radians(k * 22.5)
+        for r in ((11, 12, 13, 14) if k % 2 == 0 else (13, 14)):
+            c.px(int(cx + r * math.cos(ang)), int(cy + r * math.sin(ang)), "a" if k % 4 < 2 else "e")
+    c.ellipse(cx, cy, 2.0, 2.0, PAPER)
+    out.append(c)
+    return [f.rows() for f in out]
+
+
+def _arrow() -> list[str]:
+    """The red arrow, 15x8, pointing right: head, maroon shaft, paper fletching, ink outline."""
+    c = Canvas(15, 8)
+    c.poly([(15, 4), (10, 0.4), (10, 7.6)], "8")
+    c.rect(2, 3, 10, 4, "7")
+    c.rect(2, 3, 10, 3, "8")
+    c.poly([(0, 0.5), (3.5, 0.5), (4.5, 3), (3, 3)], PAPER)
+    c.poly([(0, 7.5), (3.5, 7.5), (4.5, 5), (3, 5)], PAPER)
+    return c.rows()
+
+
+def miss_popup() -> list[list[str]]:
+    """Missar malet: a small bullseye sits right of the middle and a red arrow flies in from the left, passes a few
+    pixels above it and leaves; the target wobbles as it goes by. The Award icon and the words come from the game."""
+    arrow = _arrow()
+    out = []
+    for i, (x, y) in enumerate(((-7, 12), (-1, 10), (6, 8), (12, 7), (19, 6), (None, None))):
+        c = Canvas(32, 32)
+        tx = 22 + (1 if i in (3, 4) else 0)
+        c.ellipse(tx, 22, 5.4, 5.4, "8")
+        c.ellipse(tx, 22, 3.6, 3.6, PAPER)
+        c.ellipse(tx, 22, 1.8, 1.8, "8")
+        c.px(int(tx), 21, "a")
+        c.outline(INK)
+        if x is not None:
+            c.stamp(arrow, x, y)
+            for dy in (2, 5):                                   # streaks behind the tail
+                c.rect(x - 8, y + dy, x - 4, y + dy, MIST)
+            c.outline(INK)
+        out.append(c.rows())
+    return out
+
+
 ASSETS = [
     Asset("hit_spark", {"burst": hit_spark()}),
     Asset("like_plus", {"pop": like_plus()}),
     Asset("pickup_glint", {"glint": pickup_glint()}),
     Asset("poof", {"poof": poof()}),
+    Asset("door", {"ripple": door()}),
+    Asset("rankup", {"burst": rankup()}),
+    Asset("cheat_flash", {"burst": cheat_flash()}),
+    Asset("miss_popup", {"miss": miss_popup()}),
 ]
