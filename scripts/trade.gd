@@ -437,20 +437,7 @@ func _listing_rows(entries: Array[Dictionary]) -> Array[Dictionary]:
 
 
 func _listing_card(listing: Dictionary) -> Dictionary:
-	# The seller (a long handle) and the discount note take the width of the card; the grade and the price sit in the right
-	# column from the second line on, so they never meet it.
-	var left: Array[String] = [Loc.text("npc_marknad_card_seller", {"seller": market.seller_name(listing)})]
-	if not market.is_clerk(listing):
-		left.append(Loc.text("npc_marknad_card_stars", {"stars": market.seller_stars(listing)}))
-		left.append(Loc.plural("npc_marknad_card_sales", market.seller_sales(listing)))
-		if market.has_star_discount(listing):
-			left.append(Loc.text("npc_marknad_discount_5star", {"percent": roundi(Game.const_float("REP_DISCOUNT_5STAR") * 100.0)}))
-	var right: Array[String] = [
-		"",
-		Loc.text("npc_marknad_card_grade", {"grade": Items.grade_name(String(listing.shown))}),
-		Loc.text("npc_marknad_card_ask", {"price": market.price_of(listing)}),
-	]
-	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown}
+	return TradeScreen.listing_card(market, listing)
 
 
 # ---- the bag ----

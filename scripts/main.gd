@@ -31,11 +31,7 @@ func _ready() -> void:
 		overworld.stepped.connect(func(at: Vector2i) -> void: print("[S2] step ", at))
 	_mode_host.add_child(overworld)
 	EncounterManager.attach(overworld, _mode_host, _fade)
-	var community := Community.new()
-	community.name = "Community"
-	add_child(community)
-	community.begin(overworld)
-	# The bag, the markets and the trade flows register their save sections before the session loads the game.
+	# The bag, the markets, the trade flows and the community actions register their save sections before the session loads the game.
 	var inventory := Inventory.new()
 	inventory.name = "Inventory"
 	add_child(inventory)
@@ -48,6 +44,10 @@ func _ready() -> void:
 	trade.name = "Trade"
 	add_child(trade)
 	trade.begin(overworld, inventory, market)
+	var community := Community.new()
+	community.name = "Community"
+	add_child(community)
+	community.begin(overworld, market)
 	trade.bought.connect(func(id: String, result: Dictionary) -> void: print("[S9] bought ", id, " ", result.outcome, " price=", result.price, " item=", result.item_id, " grade=", result.grade, " refund=", result.refund))
 	trade.sold.connect(func(result: Dictionary) -> void: print("[S9] sold ", result.item_id, " ", result.grade, " price=", result.price))
 	trade.gate_opened.connect(func() -> void: print("[S9] gate opened"))

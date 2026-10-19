@@ -4,6 +4,10 @@
 // storage (IndexedDB behind user://) must bring the counters and the "already commented" flag back, so the board does not
 // open its article again. `?new_game` starts over and the board is unread again. Screenshots show the article, the tone
 // prompt and the community's reaction.
+// Then the other two community actions in a new game: the Dagens fynd board in Fyndtrådar (B leaves, the list, the card of the
+// bargain, the confirmation, +20 Likes and +60 Points autosaved, a second visit says the try is used and so does a reload),
+// and the help posts (Startsidan right at once, Stationära datorer wrong and then right at half pay, a reload keeps both
+// solved). The bargain is found from the board's own log line, so the smoke needs no luck.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s8_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -142,6 +146,115 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await tap(page, logs, "ArrowUp");
 	await press("z", 100);
 	expect(await readUntil("[S8] article news_s1"), "a new game shows the article of the board again");
+
+	// 6. Dagens fynd in a new game: the board in F1 (1, 3), the player below it. B leaves without spending the cycle's try.
+	logs = [];
+	await page.goto(`${base}&new_game`);
+	expect(await waitFor(logs, "[S2] ready"), "the page booted again for the Dagens fynd board");
+	await press("Shift");
+	const teleport = (room, col, row, fx, fy) => page.evaluate(([r, c, w, x, y]) => window.sweclockersTest.teleport(r, c, w, x, y), [room, col, row, fx, fy]);
+	await teleport("F1", 1, 4, 0, -1);
+	await sleep(500);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact fynd_f1 fynd", 3000), "Z at the Dagens fynd board reaches it");
+	expect(await readUntil("[S8] fynd cycle"), "the intro was read and the list opened");
+	await sleep(700);
+	const listed = () => logs.filter((l) => l.startsWith("[S8] fynd cycle")).length;
+	const posts = ((logs.find((l) => l.startsWith("[S8] fynd cycle")) || "").split(" posts ")[1] || "").split(",");
+	const bargain = posts.findIndex((p) => p.endsWith(":bargain"));
+	expect(posts.length === 4 && bargain >= 0 && posts.filter((p) => p.endsWith(":bot")).length === 1, `the board lists 4 posts with one bargain and one bot (${posts.join(" ")})`);
+	await shot("s8-5-fynd-list.png");
+	await press("x", 300); // btn_b
+	await sleep(600);
+	expect(!logs.some((l) => / (bargain|legit|bot) likes /.test(l)) && !state().includes("likes=40"), "B leaves the list and pays nothing");
+	await press("z", 100);
+	expect(await waitFor(logs, "[S8] fynd cycle", 6000, 2) && listed() === 2, "Z again opens the list at once (the try was not spent)");
+	await sleep(700);
+	for (let i = 0; i < bargain; i++) await press("ArrowDown", 150);
+	await shot("s8-6-fynd-card.png");
+	await press("z", 100); // pick the bargain
+	await sleep(1800);
+	await shot("s8-7-fynd-confirm.png");
+	await press("z", 100); // Ja
+	expect(await waitFor(logs, " bargain likes 20 points 60", 5000), `Gilla on the bargain paid 20 Likes and 60 Points (${logs.filter((l) => l.startsWith("[S8]")).slice(-2).join(" | ")})`);
+	expect(await waitFor(logs, "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", 5000), `the payout was autosaved (${state()})`);
+	await sleep(1500);
+	await shot("s8-8-fynd-paid.png");
+	expect(await readUntil("[S8] closed fynd"), "the result and the payout were read");
+	await sleep(600);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact fynd_f1 fynd", 3000, 3), "Z at the board again reaches it");
+	await sleep(2200); // the one box is typed by now: a single Z closes it
+	await press("z", 600);
+	expect(listed() === 2 && state().startsWith("[S6] state likes=40 points=60"), `the second visit in the cycle shows no list and pays nothing (${state()})`);
+	await sleep(1500);
+
+	// 7. Reload: the cycle's try is still spent (payouts and market are in the browser's storage).
+	logs = [];
+	await page.goto(`${base}&continue`);
+	expect(await waitFor(logs, "[S2] ready"), "the page booted after the Dagens fynd reload");
+	expect(state() === "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", `after a reload: 40 Likes, 60 Points, back at the board (${state()})`);
+	await press("Shift");
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact fynd_f1 fynd", 3000), "Z at the board after the reload reaches it");
+	await sleep(2200);
+	await press("z", 600);
+	expect(listed() === 0 && state() === "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", `the try is still spent after the reload: no list, no pay (${state()})`);
+
+	// 8. Help posts. Startsidan (12, 8): the player below it. Snäll is right, and it is the asker's tone: x1.2.
+	const answers = (id) => logs.filter((l) => l.startsWith(`[S8] answers ${id}`)).length;
+	await teleport("S2", 12, 9, 0, -1);
+	await sleep(900);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the help post in Startsidan reaches it");
+	expect(await readUntil("[S8] question help_s2"), "the two question boxes were read");
+	expect(await waitFor(logs, "[S8] answers help_s2 3", 3000), "the list offers three answers");
+	await sleep(700);
+	await shot("s8-9-help-list.png");
+	await press("ArrowDown", 150);
+	await press("ArrowDown", 150);
+	await shot("s8-10-help-card.png");
+	await press("z", 100);
+	expect(await waitFor(logs, "[S8] help help_s2 snall right likes 22 points 84", 5000), `Snäll was right and paid 22 Likes and 84 Points (${logs.filter((l) => l.startsWith("[S8]")).slice(-2).join(" | ")})`);
+	expect(await waitFor(logs, "[S6] state likes=62 points=144", 5000), `the payout was autosaved (${state()})`);
+	expect(await readUntil("[S8] closed help_s2"), "the thanks and the payout were read");
+	await sleep(600);
+
+	// Stationära datorer (10, 5): Snäll is wrong, one more try at half pay with Saklig.
+	await teleport("D2", 10, 6, 0, -1);
+	await sleep(500);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact help_d2 help", 3000), "Z at the help post in Stationära datorer reaches it");
+	expect(await readUntil("[S8] question help_d2"), "the question was read");
+	expect(await waitFor(logs, "[S8] answers help_d2 3", 3000), "three answers the first time");
+	await sleep(500);
+	await press("ArrowDown", 150);
+	await press("ArrowDown", 150);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S8] help help_d2 snall wrong likes 0 points 0", 5000), "Snäll was wrong and paid nothing");
+	expect(await readUntil("[S8] answers help_d2", 2), "the asker's 'nej' was read and the list opened again");
+	expect(answers("help_d2") === 2 && logs.some((l) => l === "[S8] answers help_d2 2"), "the second list has two answers");
+	await sleep(700);
+	await shot("s8-11-help-second-try.png");
+	await press("z", 100); // Saklig is the first of what is left
+	expect(await waitFor(logs, "[S8] help help_d2 saklig right likes 11 points 42", 5000), "Saklig at the second try paid 11 Likes and 42 Points");
+	expect(await waitFor(logs, "[S6] state likes=73 points=186", 5000), `the second payout was autosaved (${state()})`);
+	expect(await readUntil("[S8] closed help_d2"), "the second try was read to the end");
+	await sleep(1800);
+
+	// 9. Reload again: both help posts stay solved.
+	logs = [];
+	await page.goto(`${base}&continue`);
+	expect(await waitFor(logs, "[S2] ready"), "the page booted after the help reload");
+	expect(state().startsWith("[S6] state likes=73 points=186"), `after the reload: 73 Likes, 186 Points (${state()})`);
+	await press("Shift");
+	await teleport("S2", 12, 9, 0, -1);
+	await sleep(500);
+	await press("z", 100);
+	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the solved help post reaches it");
+	await sleep(2200);
+	await press("z", 600);
+	expect(!logs.some((l) => l.startsWith("[S8] question")) && state().startsWith("[S6] state likes=73 points=186"), `a solved help post stays solved after a reload: no question, no pay (${state()})`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);
