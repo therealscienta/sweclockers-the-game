@@ -99,8 +99,9 @@ func play() -> void:
 	if _toast != null:
 		_toast.clear()
 	screen.open()
-	_music()
 	started.emit()
+	await get_tree().process_frame  # the audio director returns to the area's tune at the end of this frame; the ending's comes after
+	_music()
 	await screen.show_title_card()
 	for i in 6:
 		await screen.show_epilogue(i, Loc.text("ending_epilogue_%d" % (i + 1)))
@@ -140,15 +141,12 @@ func numbers() -> Dictionary:
 	return result
 
 
-## The Sajten theme under the epilogue and the credits (S10's manager, when this build has one; it falls silent on a
-## track it does not know).
+## The Sajten theme under the epilogue and the credits (the hub's loop, until S10 has a track of its own for the ending).
 func _music() -> void:
-	var audio := Settings.audio()
-	if audio != null and audio.has_method(&"play_music"):
-		audio.call(&"play_music", MUSIC)
+	Audio.play_music(MUSIC)
 
 
-## Back in the overworld: S10's director picks the area's music again (reached by name, like `Menus` does).
+## Back in the overworld: the area's music again, as the audio director picks it for a room.
 func _resume_area_music() -> void:
 	var director := get_parent().get_node_or_null("AudioDirector")
 	if director != null and director.has_method(&"refresh"):

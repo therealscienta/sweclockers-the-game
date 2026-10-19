@@ -15,6 +15,8 @@ extends Node2D
 signal finished(result: Dictionary)
 ## A sound for the audio manager (S10): the names are the files of assets/audio/sfx without the extension.
 signal sfx(sound: StringName)
+## A track that plays once, for the audio manager (S10): `victory` when the clear card opens.
+signal jingle(id: StringName)
 
 enum Phase { GO, PLAY, DYING, TALK, ENDING, DONE, DEFEAT }
 
@@ -562,6 +564,7 @@ func _clear() -> void:
 		"outcome": "clear", "hp": _carried_hp(), "likes_delta": plan.likes, "points_delta": plan.points, "tier": plan.tier,
 	}
 	hud.show_clear(plan)
+	jingle.emit(&"victory")
 	print("[S7] clear ", plan)
 
 

@@ -41,6 +41,7 @@ const where = (logs) => {
 	}
 	return { x: -1, y: -1 };
 };
+const tileOf = (logs) => { const p = where(logs); return `(${p.x}, ${p.y})`; };
 const moves = (logs) => logs.filter((l) => /^\[S2\] (step|room) /.test(l)).length;
 
 async function tap(page, logs, key) {
@@ -83,31 +84,32 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
 	expect(await waitFor(logs, "[S2] room S2 (1, 5)", 5000), "walking east lands in S2 at (1, 5)");
 	expect(await waitFor(logs, "[S6] state likes=20 points=0 hp=30 rank=0 room=S2 tile=(1, 5)", 5000), `the room change was autosaved (${state()})`);
-	await sleep(500);
+	await sleep(700);
+	const tile = tileOf(logs);  // the key is held a little past the door on a slow frame, so the resting tile is read, not assumed
 	await shot("s6-2-hud-s2.png");
 
 	// 3. Likes and Points from the page: 100 Points is Medlem, which heals to the new max HP of 35.
 	await page.evaluate(() => { window.sweclockersTest.addLikes(15); window.sweclockersTest.addPoints(130); });
-	expect(await waitFor(logs, "[S6] state likes=35 points=130 hp=35 rank=1 room=S2 tile=(1, 5)", 5000), `Likes and Points were saved, with a rank-up to Medlem (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=35 points=130 hp=35 rank=1 room=S2 tile=${tile}`, 5000), `Likes and Points were saved, with a rank-up to Medlem (${state()})`);
 	await sleep(600);
 	await shot("s6-3-rank-up.png");
 
 	// 3b. A won encounter: troll_bait in Startsidan pays 8 Likes and 14 Points the first time.
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=${tile}`, 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 
 	// 4. Reload: ?continue starts from the save without the title screen.
 	logs = [];
 	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
-	expect(state() === "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", `after a reload: 43 Likes, 144 Points, Medlem, back in S2 on (1, 5) (${state()})`);
+	expect(state() === `[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=${tile}`, `after a reload: 43 Likes, 144 Points, Medlem, back in S2 on ${tile} (${state()})`);
 	await sleep(500);
 	await shot("s6-4-after-reload.png");
 
 	// 4b. The same enemy again: 80% of the reward (6 Likes, 11 Points), which needs the repeat counter from the file.
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, "[S6] state likes=49 points=155 hp=35 rank=1 room=S2 tile=(1, 5)", 20000), `after the reload the second win pays the decayed 6 Likes and 11 Points (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=49 points=155 hp=35 rank=1 room=S2 tile=${tile}`, 20000), `after the reload the second win pays the decayed 6 Likes and 11 Points (${state()})`);
 
 	// 5. New game over the save.
 	logs = [];
@@ -116,8 +118,10 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `?new_game starts over (${state()})`);
 	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
 	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
+	await sleep(700);
+	const tile2 = tileOf(logs);
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, "[S6] state likes=28 points=14 hp=30 rank=0 room=S2 tile=(1, 5)", 20000), `a new game also forgot the repeat counter: a full 8 Likes and 14 Points (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=28 points=14 hp=30 rank=0 room=S2 tile=${tile2}`, 20000), `a new game also forgot the repeat counter: a full 8 Likes and 14 Points (${state()})`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

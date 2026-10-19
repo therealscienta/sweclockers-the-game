@@ -1,0 +1,48 @@
+kind,key,target,note
+area,S,hub,Startsidan
+area,F,hub,Fyndtrådar are threads of the forum
+area,M,marknad,
+area,D,hardware_stationara,
+area,G,hardware_grafikkort,
+area,K,hardware_kylning,
+area,O,ovriga,
+mode,battle,battle,
+mode,stub_battle,battle,
+mode,stage,boss_stage,"Used when stages.csv names no music"
+mode,stub_stage,boss_stage,
+start,wild,error,The sound at the flash of a wild encounter
+start,boss,dialup_burst,The sound at the flash of a boss link
+fx,player_hit,hit,Battle events (event.fx)
+fx,player_crit,hit like_earned,A Toppklass hit
+fx,player_special,hit,
+fx,player_miss,award_miss,Missar målet
+fx,player_hit_back,hurt,
+fx,enemy_hit,hurt,
+fx,enemy_miss,award_miss,Missar målet
+fx,enemy_special,error,
+fx,enemy_heal,like_earned,
+fx,enemy_out,enemy_defeated,
+fx,enemy_flee,door,
+fx,defend,menu_select,
+fx,heal,like_earned,
+fx,item,menu_select,
+fx,steal,award_avoid,Undvik
+fx,flee_ok,door,
+fx,flee_fail,error,
+fx,player_out,award_avoid,
+fx,refused,error,
+fx,none,,Silent on purpose
+event,rank_up,rank_up,
+event,buy,buy,
+event,buy_scam,award_avoid,A Garantibevis can pay it back; the Undvik is the same
+event,sell,sell,
+event,gate_open,door,
+event,door,door,
+event,door_blocked,error,
+event,pickup,like_earned,
+event,pickup_blocked,error,
+event,hazard,hurt,
+event,likes,like_earned,Likes gained
+event,points,points_tick,Points gained
+event,cheat_on,cheat_on,
+event,cheat_off,cheat_on,Pitched down
