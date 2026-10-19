@@ -18,7 +18,7 @@ extends Node
 signal started(kind: StringName)
 ## The player chose Till titelskärmen and the screen is covered: `Main` reloads itself.
 signal to_title_requested
-## A cursor moved or a row was picked in any of the screens (S10 plays the menu sounds from these two).
+## A cursor moved or a row was picked in any of the screens (`menu_move` and `menu_select` of S10's `Audio` play from these two).
 signal moved
 signal picked
 
@@ -51,6 +51,11 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	title.chosen.connect(_on_title_chosen)
 	pause_menu.chosen.connect(_on_pause_chosen)
 	Game.pause_changed.connect(_on_pause_changed)
+	moved.connect(func() -> void: _sound(&"menu_move"))
+	picked.connect(func() -> void: _sound(&"menu_select"))
+	settings.volume_changed.connect(func(bus: StringName, _step: int) -> void:
+		if bus == Settings.SFX_BUS:
+			_sound(&"menu_move"))  # the player hears the new level
 	for list: MenuList in [title.menu, pause_menu.menu, settings.list, settings.controls_list, about.list]:
 		list.moved.connect(moved.emit)
 		list.activated.connect(func(_i: int) -> void: picked.emit())
@@ -59,6 +64,7 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 		box.answered.connect(func(_i: int) -> void: picked.emit())
 	if show_title:
 		_overworld.locked = true
+		_music(&"title")
 		title.show_title(Save.has_save())
 		if arrive_covered:
 			arrive_covered = false
@@ -126,6 +132,9 @@ func _new_game() -> void:
 ## The game is running under the ink: close the title, fade in, and hand the overworld over.
 func _begin_game(kind: StringName) -> void:
 	title.close()
+	var director := get_parent().get_node_or_null("AudioDirector")  # S10: the area's music takes over from the title's
+	if director != null and director.has_method(&"refresh"):
+		director.call(&"refresh")
 	await _fade.fade_in()
 	_overworld.locked = false
 	started.emit(kind)
@@ -178,6 +187,19 @@ func _leave_to_title() -> void:
 	Game.set_paused(false)
 	await _fade.fade_out()
 	to_title_requested.emit()
+
+
+## S10's audio manager, when this build has it (reached by name: this file compiles without it).
+func _sound(id: StringName) -> void:
+	var audio := Settings.audio()
+	if audio != null:
+		audio.sfx(id)
+
+
+func _music(id: StringName) -> void:
+	var audio := Settings.audio()
+	if audio != null:
+		audio.play_music(id)
 
 
 func _add(screen: MenuScreen, node_name: String) -> MenuScreen:

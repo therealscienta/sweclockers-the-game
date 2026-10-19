@@ -16,6 +16,28 @@ class Clock extends Node:
 		seconds += delta
 
 
+## Stands in for S10's `Audio` autoload, which is not in this branch: the part of its surface the menus and `Settings` use.
+class FakeAudio extends Node:
+	const BUS_MUSIC := &"Music"
+	const BUS_SFX := &"SFX"
+	var volumes: Dictionary = {&"Music": 1.0, &"SFX": 1.0}
+	var sounds: Array[StringName] = []
+	var music: StringName = &""
+
+	func get_volume(bus: StringName) -> float:
+		return float(volumes.get(bus, 1.0))
+
+	func set_volume(bus: StringName, value: float) -> void:
+		volumes[bus] = value
+
+	func sfx(id: StringName, _pitch := 1.0) -> bool:
+		sounds.append(id)
+		return true
+
+	func play_music(id: StringName, _fade := -1.0) -> void:
+		music = id
+
+
 const SAVE_PATH := "user://check_s11.json"
 const SETTINGS_PATH := "user://check_s11.cfg"
 const TEXT_KEYS: Array[String] = [
@@ -46,6 +68,7 @@ var _ow: Node
 var _started: Array[StringName] = []
 var _volumes: Array = []
 var _added_buses: Array[StringName] = []
+var _audio: FakeAudio
 var _parts := 0
 
 
@@ -166,6 +189,24 @@ func _check_settings() -> void:
 	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.4)), "a bus added later gets the stored volume")
 	_remove_buses()
 	_cleanup()
+
+	# With the audio manager (S10) the volumes are its: a step goes to Audio.set_volume and this file keeps only fullscreen.
+	var fake := FakeAudio.new()
+	fake.name = "Audio"
+	fake.volumes = {&"Music": 0.3, &"SFX": 1.0}
+	root.add_child(fake)
+	s.load_settings()
+	_expect(s.music == 3 and s.sfx == steps, "Audio's volumes are the steps the screen shows (%d, %d)" % [s.music, s.sfx])
+	s.set_music(6)
+	s.set_sfx(0)
+	_expect(is_equal_approx(fake.volumes[&"Music"], 0.6) and is_zero_approx(fake.volumes[&"SFX"]), "a step reaches Audio.set_volume as step / steps (%s)" % str(fake.volumes))
+	s.set_fullscreen(true)
+	var stored := ConfigFile.new()
+	stored.load(SETTINGS_PATH)
+	_expect(not stored.has_section("audio") and stored.get_value("display", "fullscreen") == true, "the file then holds only fullscreen")
+	s.set_fullscreen(false)
+	fake.free()
+	_cleanup()
 	_parts += 1
 
 
@@ -278,6 +319,9 @@ func _check_pause_and_leave() -> void:
 	var pause: Node = _menus.pause_menu
 	var title: Node = _menus.title
 	await _frames(5)
+	_audio = FakeAudio.new()  # from here on the build has an audio manager
+	_audio.name = "Audio"
+	root.add_child(_audio)
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
 	_expect(_labels(pause.menu) == ["Fortsätt", "Inställningar", "Till titelskärmen"], "Fortsätt, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
@@ -307,6 +351,7 @@ func _check_pause_and_leave() -> void:
 	await _key(KEY_ESCAPE)
 	await _frames(2)
 	_expect(not paused and not _menus.settings.is_open and not pause.is_open, "Esc closes the settings and the pause menu together")
+	_expect(_audio.sounds.has(&"menu_move") and _audio.sounds.has(&"menu_select"), "a cursor move plays menu_move and a pick menu_select (%s)" % str(_audio.sounds.slice(0, 3)))
 
 	# The row to the title is left out while a dialogue runs.
 	_dialogue.say(["ui_coffee_use"])
@@ -441,6 +486,7 @@ func _check_corrupt_save() -> void:
 	_write(SAVE_PATH, "{ this is not a save")
 	await _boot(true)
 	var title: Node = _menus.title
+	_expect(_audio.music == &"title", "the title asks the audio manager for its music (%s)" % _audio.music)
 	await _key(KEY_SHIFT)
 	_expect(_labels(title.menu)[0] == "Fortsätt", "a file on disk gives a Fortsätt row (%s)" % str(_labels(title.menu)))
 	await _key(KEY_Z)
@@ -584,3 +630,6 @@ func _cleanup() -> void:
 	for path in [SAVE_PATH, SAVE_PATH + ".bad", SAVE_PATH + ".tmp", SETTINGS_PATH]:
 		DirAccess.remove_absolute(path)
 	_remove_buses()
+	if _audio != null and is_instance_valid(_audio):
+		_audio.free()
+		_audio = null
