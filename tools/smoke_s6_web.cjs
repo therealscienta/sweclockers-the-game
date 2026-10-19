@@ -97,9 +97,9 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(await waitFor(logs, "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 
-	// 4. Reload: the same page URL without ?new_game continues from the save.
+	// 4. Reload: ?continue starts from the save without the title screen.
 	logs = [];
-	await page.goto(base);
+	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
 	expect(state() === "[S6] state likes=43 points=144 hp=35 rank=1 room=S2 tile=(1, 5)", `after a reload: 43 Likes, 144 Points, Medlem, back in S2 on (1, 5) (${state()})`);
 	await sleep(500);

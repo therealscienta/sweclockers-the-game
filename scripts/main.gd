@@ -4,6 +4,10 @@ extends Node
 
 const OVERWORLD: PackedScene = preload("res://scenes/modes/overworld.tscn")
 
+## Whether the title screen comes first. Left null it follows `_wants_title()`; a check that instances Main sets it before the
+## node enters the tree.
+var show_title: Variant = null
+
 # JavaScript callbacks must stay referenced, or the browser loses them.
 var _hooks: Array = []
 
@@ -12,6 +16,8 @@ var _hooks: Array = []
 
 
 func _ready() -> void:
+	Settings.load_settings()
+	Settings.apply()
 	var overworld: Overworld = OVERWORLD.instantiate()
 	overworld.fade = _fade
 	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
@@ -55,32 +61,62 @@ func _ready() -> void:
 		debug_keys.name = "DebugKeys"
 		add_child(debug_keys)
 		debug_keys.begin(overworld)
+	var menus := Menus.new()  # the title, the pause menu, the settings and the About screen (S11)
+	menus.name = "Menus"
+	add_child(menus)
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
 	add_child(session)
-	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for
+	# Till titelskärmen (`Menus.arrive_covered`) always lands on the title, whatever the page URL asks for.
+	var title_first: bool = bool(show_title) if show_title != null else Menus.arrive_covered or _wants_title()
+	# The autosave, unless there is none or a new game is asked for; with the title first the player's pick starts the game.
+	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
+	menus.begin(overworld, session, _fade, title_first)
+	menus.started.connect(func(kind: StringName) -> void: print("[S11] game ", kind))
+	menus.settings.volume_changed.connect(func(bus: StringName, step: int) -> void: print("[S11] volume ", bus, " ", step))
+	menus.to_title_requested.connect(return_to_title)
 	# `?test_hooks` in the page URL logs the profile and lets tools/smoke_s6_web.cjs add Likes and Points from the page
 	# and tools/smoke_s5_web.cjs start a battle.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('test_hooks')"):
-		_install_test_hooks(overworld, inventory, market, trade)
+		_install_test_hooks(overworld, inventory, market, trade, menus)
 	print("[S2] ready")
 
 
-## Until the title screen (S11) has New game: `?new_game` in the page URL or `-- --new-game` on the command line.
-## A headless run (the tools/check_*.gd scripts) always starts fresh.
+## Starts over without the title screen: `?new_game` in the page URL or `-- --new-game` on the command line. A headless run
+## (the tools/check_*.gd scripts) always starts fresh.
 func _wants_new_game() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
+	return _asked_for("new_game")
+
+
+## The title screen comes first, except where something asks for the game at once: a headless run, `?new_game` or `?continue`
+## in the page URL (desktop: `-- --new-game`, `-- --continue`). The play tests use them.
+func _wants_title() -> bool:
+	return DisplayServer.get_name() != "headless" and not _asked_for("new_game") and not _asked_for("continue")
+
+
+func _asked_for(flag: String) -> bool:
 	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("location.search.includes('new_game')"))
-	return OS.get_cmdline_user_args().has("--new-game")
+		return bool(JavaScriptBridge.eval("location.search.includes('%s')" % flag))
+	return OS.get_cmdline_user_args().has("--" + flag.replace("_", "-"))
 
 
-func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Market, trade: Trade) -> void:
+## Back to the title screen: the scene starts over, which drops the game that ran. The disk keeps the save.
+func return_to_title() -> void:
+	print("[S11] title")
+	Menus.arrive_covered = true
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Market, trade: Trade, menus: Menus) -> void:
+	print("[S11] settings music=%d sfx=%d fullscreen=%s" % [Settings.music, Settings.sfx, Settings.fullscreen])  # what the page started with
 	var log_state := func() -> void:
 		print("[S6] state likes=%d points=%d hp=%d rank=%d room=%s tile=%s" % [Profile.likes, Profile.points, Profile.hp, Profile.rank, overworld.room.id, overworld.tile])
 	Save.saved.connect(log_state)
+	menus.started.connect(func(_kind: StringName) -> void: log_state.call())  # a game that starts from the title
 	var api: JavaScriptObject = JavaScriptBridge.create_object("Object")
 	var add_likes := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_likes(int(args[0])))
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))

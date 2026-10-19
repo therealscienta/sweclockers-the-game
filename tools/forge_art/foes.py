@@ -16,6 +16,14 @@ def _lit(base, light, thresh=0.82):
     return f
 
 
+def _shaded(thresh_light, thresh_dark):
+    """Three tones for a pale shape: paper at the top left, steel below and to the right, mist between."""
+    def f(nx, ny):
+        d = nx * -0.55 + ny * -0.83
+        return PAPER if d > thresh_light else STEEL if d < -thresh_dark else MIST
+    return f
+
+
 def troll_bait(mode="idle1"):
     """Betestrollet. Colours: 0 ink, b forest, c lime, 4 paper, 5 brown, a gold."""
     c = Canvas(32, 32)
@@ -215,7 +223,7 @@ def bot_spam(mode="idle1"):
     return c.rows()
 
 
-def _fan(c, p, mode, lean=0):
+def _fan(c, p, mode, lean=0, smug=False):
     """Shared fanboy body: marching legs, paper shirt, sand face, cap with a
     brim to the left, scarf. `p` holds the camp colours. Returns (ox, oy)."""
     f2 = mode == "idle2"
@@ -248,6 +256,13 @@ def _fan(c, p, mode, lean=0):
             c.line(ex + ox, 10 + oy, ex + 2 + ox, 12 + oy, INK)
             c.line(ex + 2 + ox, 10 + oy, ex + ox, 12 + oy, INK)
         c.rect(12 + ox, 14 + oy, 16 + ox, 14 + oy, INK)
+    elif smug:                                               # heavy lids, eyes looking down the nose, a smirk
+        for ex in (11, 16):
+            c.rect(ex + ox, 11 + oy, ex + 1 + ox, 11 + oy, PAPER)
+            c.px(ex + 1 + ox, 11 + oy, INK)
+            c.rect(ex - 1 + ox, 10 + oy, ex + 2 + ox, 10 + oy, INK)
+        c.pts(INK, (12 + ox, 14 + oy), (13 + ox, 14 + oy), (14 + ox, 14 + oy), (15 + ox, 13 + oy), (16 + ox, 13 + oy))
+        c.pts(PAPER, (13 + ox, 14 + oy))
     else:
         for ex in (11, 16):
             c.rect(ex + ox, 10 + oy, ex + 1 + ox, 11 + oy, PAPER)
@@ -260,8 +275,151 @@ def _fan(c, p, mode, lean=0):
     return ox, oy
 
 
+
+def _stack(c, *layers):
+    """Composite outlined layers over `c` in order, so a later layer is inked against an earlier one."""
+    for layer in layers:
+        layer.outline(INK)
+        for y in range(c.h):
+            for x in range(c.w):
+                if layer.get(x, y) != ".":
+                    c.px(x, y, layer.get(x, y))
+
+
+def troll_whiner(mode="idle1"):
+    """Gnällspiken. Colours: 0 ink, 2 steel (skin), 3 mist (cloud, lit skin), 1 dusk (hoodie, shade), e sky (rain, tears),
+    4 paper (eyes, lightning). The rain cloud follows it; the second idle frame droops and the rain moves down."""
+    f2 = mode == "idle2"
+    hurt = mode == "hurt"
+    dy = 1 if f2 else 0
+    lean = 2 if hurt else 0
+    c = Canvas(32, 32)
+    # body: legs, hoodie, long arms
+    body = Canvas(32, 32)
+    body.rect(11 + lean, 27, 14 + lean, 30, DUSK)
+    body.rect(18 + lean, 27, 21 + lean, 30, DUSK)
+    body.poly([(9 + lean, 19 + dy), (23 + lean, 19 + dy), (21.5 + lean, 28), (10.5 + lean, 28)], DUSK)
+    body.rect(14 + lean, 24, 18 + lean, 26, STEEL)                 # the hoodie pocket
+    body.rect(14 + lean, 24, 18 + lean, 24, MIST)
+    arms = Canvas(32, 32)
+    arms.poly([(6.5 + lean, 19 + dy), (10.5 + lean, 20 + dy), (8 + lean, 27), (4.5 + lean, 27)], STEEL)
+    arms.poly([(25.5 + lean, 19 + dy), (21.5 + lean, 20 + dy), (24 + lean, 27), (27.5 + lean, 27)], STEEL)
+    arms.rect(4 + lean, 27, 8 + lean, 29, MIST)
+    arms.rect(24 + lean, 27, 28 + lean, 29, MIST)
+    ears = Canvas(32, 32)
+    ears.poly([(9 + lean, 14 + dy), (4 + lean, 16 + dy), (5 + lean, 23 + dy), (9.5 + lean, 19 + dy)], MIST)
+    ears.poly([(23 + lean, 14 + dy), (28 + lean, 16 + dy), (27 + lean, 23 + dy), (22.5 + lean, 19 + dy)], MIST)
+    ears.pts(DUSK, (6 + lean, 18 + dy), (6 + lean, 19 + dy), (26 + lean, 18 + dy), (26 + lean, 19 + dy))
+    head = Canvas(32, 32)
+    head.ellipse(16 + lean, 16.2 + dy, 8.2, 7.2, MIST, _shaded(0.82, 0.42))
+    head.ellipse(16 + lean, 18.8 + dy, 3.0, 2.0, MIST, _shaded(0.35, 0.3))             # the big nose
+    if hurt:                                              # eyes squeezed shut, mouth wide open
+        for ex in (10, 19):
+            head.line(ex + lean, 12 + dy, ex + 3 + lean, 13 + dy, INK)
+            head.line(ex + lean, 15 + dy, ex + 3 + lean, 14 + dy, INK)
+        head.rect(12 + lean, 21 + dy, 20 + lean, 23 + dy, INK)
+        head.rect(13 + lean, 21 + dy, 19 + lean, 21 + dy, PAPER)
+        head.rect(14 + lean, 23 + dy, 18 + lean, 23 + dy, DUSK)
+    else:                                                 # heavy-lidded, sad brows, downturned mouth
+        for ex in (10, 18):
+            head.rect(ex + lean, 13 + dy, ex + 3 + lean, 16 + dy, PAPER)
+            head.rect(ex + 1 + lean, 14 + dy, ex + 2 + lean, 16 + dy, INK)
+            head.rect(ex + lean, 13 + dy, ex + 3 + lean, 13 + dy, INK)          # the heavy lid
+        head.line(9 + lean, 12 + dy, 13 + lean, 10 + dy, INK)                   # sad brows: the inner ends rise
+        head.line(22 + lean, 12 + dy, 18 + lean, 10 + dy, INK)
+        head.pts(INK, (12 + lean, 22 + dy), (13 + lean, 21 + dy), *[(x + lean, 21 + dy) for x in range(14, 19)],
+                 (19 + lean, 21 + dy), (20 + lean, 22 + dy))
+    cloud = Canvas(32, 32)
+    cloud.ellipse(13, 3.4, 3.2, 1.9, MIST)
+    cloud.ellipse(18, 2.9, 4.0, 2.1, MIST)
+    cloud.ellipse(22, 3.7, 2.8, 1.7, MIST)
+    cloud.rect(11, 4, 24, 4, MIST)
+    cloud.rect(11, 5, 24, 5, STEEL)
+    if hurt:
+        cloud.rect(11, 3, 24, 5, STEEL)
+        cloud.rect(13, 2, 21, 2, STEEL)
+    _stack(c, body, arms, ears, head, cloud)
+    if hurt:                                              # a paper lightning bolt and tears
+        c.pts(PAPER, (17, 6), (16, 7), (17, 8), (16, 9))
+        c.pts(SKY, (11, 17), (11, 18), (24 + lean, 17), (24 + lean, 18), (25 + lean, 19))
+    else:
+        for x in (13, 19) if not f2 else (15, 21):
+            c.pts(SKY, (x, 7), (x, 8))
+        for x, y in ((4, 10), (28, 14)) if not f2 else ((4, 14), (28, 10)):
+            c.pts(SKY, (x, y), (x, y + 1))
+        c.pts(SKY, (11, 17 + dy))                         # a tear
+    return c.rows()
+
+
+
+def bot_scalper(mode="idle1"):
+    """Skalpbotten. Colours: 0 ink, 2 steel (frame), 3 mist (lit steel, parts), a gold (price-tag head), 5 brown (sack),
+    8 red (sale sticker). A slim bot bent under a sack of parts; the second idle frame jostles the sack and the eyes
+    glance the other way. Hurt: the tag cracks and the sack spills."""
+    f2 = mode == "idle2"
+    hurt = mode == "hurt"
+    sway = 1 if f2 else 0
+    lean = 1 if hurt else 0
+    c = Canvas(32, 32)
+    legs = Canvas(32, 32)
+    for x0 in (11, 18):
+        legs.rect(x0 + lean, 24, x0 + 1 + lean, 29, STEEL)
+        legs.rect(x0 - 1 + lean, 30, x0 + 2 + lean, 30, STEEL)
+    legs.pts(MIST, (11 + lean, 25), (18 + lean, 25))
+    torso = Canvas(32, 32)
+    torso.rect(10 + lean, 15, 21 + lean, 24, STEEL)
+    torso.rect(10 + lean, 15, 21 + lean, 16, MIST)
+    torso.rect(10 + lean, 15, 11 + lean, 23, MIST)
+    torso.rect(14 + lean, 19, 17 + lean, 21, INK)
+    torso.pts(GOLD, (15 + lean, 20), (16 + lean, 20))
+    arms = Canvas(32, 32)
+    arms.rect(7 + lean, 17, 9 + lean, 22, STEEL)                          # the free arm, hand rubbing at the front
+    arms.rect(7 + lean, 22, 12 + lean, 23, MIST)
+    arms.rect(22 + lean, 14, 24 + lean, 21, STEEL)                        # the other arm holds the sack strap
+    sack = Canvas(32, 32)
+    if hurt:                                                              # spilled: the sack lies flat on the floor
+        sack.ellipse(24 + lean, 27, 6.5, 3.2, BROWN)
+        sack.rect(19 + lean, 26, 22 + lean, 27, BROWN)
+        parts = Canvas(32, 32)
+        parts.rect(3, 28, 6, 30, MIST)
+        parts.rect(8, 29, 12, 30, STEEL)
+        parts.pts(MIST, (14, 30), (15, 29), (2, 25), (28, 24), (30, 26))
+    else:
+        sack.ellipse(25, 19 + sway, 6.4, 7.4, BROWN)
+        sack.rect(22, 9 + sway, 27, 12 + sway, BROWN)
+        parts = Canvas(32, 32)
+        parts.rect(21, 7 + sway, 23, 9 + sway, MIST)                      # a cog and a pipe stick out of the neck
+        parts.pts(".", (21, 7 + sway), (23, 7 + sway))
+        parts.rect(26, 5 + sway, 27, 10 + sway, STEEL)
+        parts.pts(MIST, (26, 5 + sway))
+    tag = Canvas(32, 32)
+    hx = 1 if f2 else 0
+    tag.poly([(4 + lean, 8 + hx), (9 + lean, 1 + hx), (23 + lean, 1 + hx), (23 + lean, 14 + hx), (9 + lean, 14 + hx)], GOLD)
+    tag.rect(10 + lean, 2 + hx, 21 + lean, 2 + hx, MIST)
+    tag.pts(MIST, (8 + lean, 4 + hx), (7 + lean, 6 + hx))
+    _stack(c, legs, torso, arms, sack, parts, tag)
+    # the string hole and a red sale sticker, drawn over the outlines
+    c.rect(8 + lean, 7 + hx, 9 + lean, 8 + hx, INK)
+    c.poly([(18 + lean, 2 + hx), (23 + lean, 2 + hx), (23 + lean, 7 + hx)], RED)
+    if hurt:
+        for ex in (12, 17):                                               # X eyes and a zigzag crack
+            c.line(ex + lean, 5, ex + 2 + lean, 8, INK)
+            c.line(ex + 2 + lean, 5, ex + lean, 8, INK)
+        c.rect(13 + lean, 11, 18 + lean, 11, INK)
+        c.pts(INK, (14 + lean, 1), (15 + lean, 3), (14 + lean, 5), (15 + lean, 7))
+    else:
+        e = 1 if f2 else 0                                                # sly slits that glance left, then right
+        c.rect(12 + e + lean, 6 + hx, 14 + e + lean, 6 + hx, INK)
+        c.rect(17 + e + lean, 6 + hx, 19 + e + lean, 6 + hx, INK)
+        c.pts(INK, (11 + e + lean, 5 + hx), (20 + e + lean, 4 + hx), (19 + e + lean, 4 + hx))      # lids, one brow raised
+        c.pts(INK, (12 + lean, 10 + hx), (13 + lean, 11 + hx), (14 + lean, 11 + hx), (15 + lean, 11 + hx), (16 + lean, 11 + hx),
+              (17 + lean, 10 + hx), (18 + lean, 9 + hx))                  # a smirk, higher on the right
+    return c.rows()
+
+
 INTAL = dict(cap=NAVY, brim=SKY, band=SKY, scarf=SKY, stripe=NAVY, sash=NAVY)
 AMDO = dict(cap=RED, brim=MAROON, band=MAROON, scarf=RED, stripe=MAROON, sash=RED)
+NVIDJA = dict(cap=FOREST, brim=LIME, band=LIME, scarf=LIME, stripe=FOREST, sash=FOREST)
 
 
 def fan_intal(mode="idle1"):
@@ -329,10 +487,48 @@ def fan_amdo(mode="idle1"):
     return c.rows()
 
 
+def fan_nvidja(mode="idle1"):
+    """Nvidja-fanboy: chin up, a swallowtail flag held high, a thumb jerked at his own chest.
+    Colours: 0 ink, b forest, c lime, 6 sand, 1 dusk, 4 paper."""
+    c = Canvas(32, 32)
+    hurt = mode == "hurt"
+    ox, oy = _fan(c, NVIDJA, mode, smug=True)
+    if hurt:
+        c.line(19 + ox, 18, 24 + ox, 21, PAPER)               # the flag arm drops, the thumb arm flings wide
+        c.rect(24 + ox, 21, 25 + ox, 22, SAND)
+        c.line(5 + ox, 18, 8 + ox, 20, PAPER)
+        c.line(5 + ox, 19, 8 + ox, 21, PAPER)
+    else:                                                     # right arm up with the flag, left arm bent, thumb at the chest
+        c.rect(19, 16 + oy, 21, 17 + oy, PAPER)
+        c.rect(21, 12 + oy, 22, 16 + oy, PAPER)
+        c.rect(22, 10 + oy, 23, 12 + oy, SAND)
+        c.rect(5 + ox, 17 + oy, 7 + ox, 20 + oy, PAPER)
+        c.rect(7 + ox, 19 + oy, 10 + ox, 20 + oy, PAPER)
+        c.rect(10 + ox, 18 + oy, 11 + ox, 19 + oy, SAND)
+    fy = 1 + oy
+    if hurt:                                                  # flag dropped on the floor, inked with the rest
+        c.poly([(19, 26), (30, 25), (28.5, 27.2), (30, 29.4), (19, 29.6)], FOREST)
+        c.rect(21, 27, 26, 28, LIME)
+    c.outline(INK)
+    if hurt:
+        c.line(18, 27, 31, 25, INK)
+    else:
+        c.line(23, 23 + oy, 23, fy, INK)
+        c.poly([(24, fy), (31.5, fy), (28.2, fy + 3.5), (31.5, fy + 7), (24, fy + 7)], FOREST)
+        c.line(24, fy, 31, fy, INK)
+        c.line(24, fy + 7, 31, fy + 7, INK)
+        c.pts(INK, (28, fy + 3), (29, fy + 4), (30, fy + 5), (31, fy + 6), (31, fy), (31, fy + 7))
+        c.rect(25, fy + 2, 27, fy + 5, LIME)
+    return c.rows()
+
+
 ASSETS = [
+    Asset("troll_whiner", {"idle": [troll_whiner("idle1"), troll_whiner("idle2")], "hurt": [troll_whiner("hurt")]}),
+    Asset("bot_scalper", {"idle": [bot_scalper("idle1"), bot_scalper("idle2")], "hurt": [bot_scalper("hurt")]}),
     Asset("troll_bait", {"idle": [troll_bait("idle1"), troll_bait("idle2")], "hurt": [troll_bait("hurt")]}),
     Asset("troll_pedant", {"idle": [troll_pedant("idle1"), troll_pedant("idle2")], "hurt": [troll_pedant("hurt")]}),
     Asset("bot_spam", {"idle": [bot_spam("idle1"), bot_spam("idle2")], "hurt": [bot_spam("hurt")]}),
+    Asset("fan_nvidja", {"idle": [fan_nvidja("idle1"), fan_nvidja("idle2")], "hurt": [fan_nvidja("hurt")]}),
     Asset("fan_intal", {"idle": [fan_intal("idle1"), fan_intal("idle2")], "hurt": [fan_intal("hurt")]}),
     Asset("fan_amdo", {"idle": [fan_amdo("idle1"), fan_amdo("idle2")], "hurt": [fan_amdo("hurt")]}),
 ]

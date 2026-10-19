@@ -49,14 +49,14 @@ With butler (optional, and faster for later builds): install it, `butler login`,
 Extract the zip, then:
 
 - Double-click the exe. SmartScreen shows "Windows har skyddat datorn" (checked on a Swedish Windows PC on 19 Oct; the page text matches). The buttons "Mer information" and "Kör ändå" match too. The browser's download warning ("Behåll") is not checked yet; fix the page text, not the code, if it differs.
-- The title bar reads `SweClockers the Game v0.3.0 (<commit>)`. The first screen is Startsidan with the HUD.
-- Walk, talk (Z), open a door, win or lose one fight, quit and start again: the game continues where you left it. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
-- There is no fullscreen yet (S11's settings add it). Maximizing the window scales in whole steps.
+- The title bar reads `SweClockers the Game v0.3.0 (<commit>)`. The first screen is the title ("Tryck på valfri tangent", then Nytt spel, Inställningar and Om spelet); Nytt spel opens Startsidan with the HUD.
+- Walk, talk (Z), open a door, win or lose one fight, quit and start again: the title offers Fortsätt, and it puts the mascot back on the tile they left. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
+- Inställningar has a Helskärm toggle (the only way into fullscreen; not run on Windows yet), and the volume sliders move the Music and SFX buses once S10 creates them. Maximizing the window scales in whole steps. The settings are in `settings.cfg` next to `save.json`.
 - Note the graphics card and Windows version of the PC you tried it on.
 
 ## Known limits
 
 - The exe keeps Godot's stock icon and file properties: setting them needs `rcedit`, which runs on Windows or Wine only. To do it, set `application/modify_resources=true` and the icon in the Windows preset on a Windows machine.
 - The exe is unsigned. The page explains the warning; the web build is the front door.
-- There is no title screen, so a browser visitor with a save cannot start over except by clearing the site data (`?new_game` in the URL works when playing the page on its own).
+- A browser visitor with a save starts over with Nytt spel on the title (it asks first). `?new_game` and `?continue` in the page's URL skip the title; the play tests use them.
 - The web build is about 45 MB unpacked (15 MB as a zip, mostly the engine's `index.wasm`), so a first load on a slow connection takes a while and shows Godot's loading bar. Browsers cache it after that.
