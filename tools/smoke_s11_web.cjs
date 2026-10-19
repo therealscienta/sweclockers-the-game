@@ -53,20 +53,22 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await page.goto(url);
 	expect(await waitFor("[S2] ready"), "the page booted and printed [S2] ready");
 	expect(count("[S11] game") === 0, "the title comes first: no game has started");
-	expect(last("[S11] settings") === "[S11] settings music=8 sfx=8 fullscreen=false", `the default settings (${last("[S11] settings")})`);
+	expect(last("[S11] settings") === "[S11] settings music=10 sfx=10 fullscreen=false", `the default settings (${last("[S11] settings")})`);
 	await sleep(800);
 	await shot("1-prompt");
 	await press("Shift");
 	await sleep(300);
 	await shot("2-menu");
 
-	// 2. The settings: music to the top, sound effects one step down.
+	// 2. The settings: both sliders start at the top (the audio manager's 100%); music two steps down, sound effects three.
 	await press("ArrowDown");
 	await press("KeyZ");
-	await press("ArrowRight");
-	await press("ArrowRight");
-	expect(await waitFor("[S11] volume Music 10", 5000), "the music slider moved to the top step");
+	await press("ArrowLeft");
+	await press("ArrowLeft");
+	expect(await waitFor("[S11] volume Music 8", 5000), "the music slider moved to step 8");
 	await press("ArrowDown");
+	await press("ArrowLeft");
+	await press("ArrowLeft");
 	await press("ArrowLeft");
 	expect(await waitFor("[S11] volume SFX 7", 5000), "the sound-effect slider moved to step 7");
 	await sleep(300);
@@ -134,7 +136,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	logs = [];
 	await page.goto(url);
 	expect(await waitFor("[S2] ready"), "the page booted again");
-	expect(last("[S11] settings") === "[S11] settings music=10 sfx=7 fullscreen=false", `the volume steps survived the reload (${last("[S11] settings")})`);
+	expect(last("[S11] settings") === "[S11] settings music=8 sfx=7 fullscreen=false", `the volume steps survived the reload (${last("[S11] settings")})`);
 	await sleep(500);
 	await press("Shift");
 	await sleep(300);
