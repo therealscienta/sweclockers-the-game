@@ -85,6 +85,16 @@ func is_moving() -> bool:
 	return _stepping or _busy
 
 
+## True while the screen fades through a door: the player is not walking but cannot act either.
+func is_fading() -> bool:
+	return _busy
+
+
+## The middle of the player's sprite on screen (the overworld's camera is fixed), where effects such as the cheat flash go.
+func player_center() -> Vector2:
+	return _player.global_position + Vector2(TILE, TILE) * 0.5
+
+
 ## Unlocks the overworld after an encounter or a stage and starts the post-fight cooldown.
 func encounter_finished() -> void:
 	locked = false

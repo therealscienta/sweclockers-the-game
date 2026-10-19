@@ -171,6 +171,25 @@ func _show_result() -> void:
 	_result_panel.visible = false
 
 
+# ---- the Konami cheat (S12, docs/GDD-tech.md section 17) ----
+
+## The cheat waits for a menu: while a round's events play, the rules have already decided the round.
+func cheat_ready() -> bool:
+	return state == State.MENU and rules != null and rules.outcome.is_empty()
+
+
+## The cheat filled HP and turned invincibility on or off.
+func cheat_applied(invincible: bool) -> void:
+	rules.invincible = invincible
+	rules.hp = rules.max_hp
+	_apply_view(rules.view(), false)
+
+
+## The mascot's middle on screen (the 32x32 portrait), for the flash.
+func cheat_spot() -> Vector2:
+	return PLAYER_POS + Vector2(16, 16)
+
+
 # ---- text ----
 
 ## Types `text` into the message box page by page; each page waits HOLD_SEC after it is typed, and btn_a skips ahead.

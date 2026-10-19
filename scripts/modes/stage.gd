@@ -506,12 +506,14 @@ func _reach_exit() -> void:
 
 ## Boxes of the dialogue autoload at the top of the screen, with the stage frozen. The jump button that closes the last
 ## box must not also jump.
-func talk(keys: Array, speaker := "") -> void:
+func talk(keys: Array, speaker := "", vars := {}) -> void:
 	var before := phase
 	phase = Phase.TALK
 	var opts := {"top": true}
 	if not speaker.is_empty():
 		opts["speaker"] = speaker
+	if not vars.is_empty():
+		opts["vars"] = vars
 	await Dialogue.say(keys, opts)
 	player.absorb_input()
 	if phase == Phase.TALK:
@@ -520,6 +522,29 @@ func talk(keys: Array, speaker := "") -> void:
 
 func toast(key: String, vars: Dictionary = {}) -> void:
 	hud.bark(Loc.text(key, vars), Game.const_float("ST_TOAST_SEC"))
+
+
+# ---- the Konami cheat (S12, docs/GDD-tech.md section 17) ----
+
+## The cheat can fire while the run goes: not while the stage talks, loses a life, or shows its end.
+func cheat_ready() -> bool:
+	return data != null and (phase == Phase.GO or phase == Phase.PLAY)
+
+
+## The cheat filled HP: this run's, and the forum HP the stage hands back. `invincible` reads the flag live.
+func cheat_applied(_invincible: bool) -> void:
+	hp = max_hp
+	ctx["hp"] = max_hp
+
+
+## The joke line, with the stage frozen like for any other talk.
+func cheat_say(key: String, vars: Dictionary) -> void:
+	await talk([key], "", vars)
+
+
+## The mascot's middle on screen, for the flash.
+func cheat_spot() -> Vector2:
+	return player.get_global_transform_with_canvas().origin + Vector2(0.0, -player.body.height * 0.5)
 
 
 ## A toast whose text depends on a count: `<prefix>_one` or `<prefix>_other` with `{n}`.
