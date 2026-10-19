@@ -6,12 +6,14 @@ Usage: python3 tools/pack_release.py          (after tools/build.sh; tools/relea
 Writes SweClockers_the_Game_web_v<version>_<commit>.zip (index.html at the root, what itch.io plays),
 SweClockers_the_Game_windows_v<version>_<commit>.zip (the one exe, the PCK is embedded), SHA256.txt
 (verify with `sha256sum -c SHA256.txt`) and BUILD.txt (version, commit, sizes, the exe's own hash).
-The zips are reproducible: sorted entries, fixed timestamps. Exits 1 and lists every problem.
+The zips are reproducible: sorted entries, the commit's time as timestamp. Exits 1 and lists every problem.
 """
 import hashlib
 import os
 import re
+import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -22,9 +24,17 @@ OUT = ROOT / "build" / "release"
 EXE = "SweClockers_the_Game.exe"
 # itch.io HTML5 limits (https://itch.io/docs/creators/html5): files after extraction, total, one file, path length.
 ITCH_MAX_FILES, ITCH_MAX_TOTAL, ITCH_MAX_FILE, ITCH_MAX_PATH = 1000, 500 * 2**20, 200 * 2**20, 240
-STAMP = (1980, 1, 1, 0, 0, 0)
 
 problems: list[str] = []
+
+
+def commit_time() -> tuple[int, int, int, int, int, int]:
+    """The zip entries' timestamp: the commit's own time, so a repack of one commit gives the same bytes (1980 when there is no git)."""
+    try:
+        t = time.gmtime(int(subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True, check=True).stdout))
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return (1980, 1, 1, 0, 0, 0)
+    return (t.tm_year, t.tm_mon, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec - t.tm_sec % 2)
 
 
 def sha256(path: Path) -> str:
@@ -63,7 +73,7 @@ def contains(path: Path, needle: bytes) -> bool:
 def write_zip(zip_path: Path, files: list[Path], base: Path) -> None:
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in sorted(files):
-            info = zipfile.ZipInfo(f.relative_to(base).as_posix(), STAMP)
+            info = zipfile.ZipInfo(f.relative_to(base).as_posix(), commit_time())
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, f.read_bytes(), zipfile.ZIP_DEFLATED, 9)
