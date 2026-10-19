@@ -599,6 +599,50 @@ def battle_mock(found, scale=3):
     return blk
 
 
+def fx_mock(found, scale=3):
+    """The run 5 effects in context at 1x, scaled 3x: the door ripple on a link door in the wall row, the rank-up
+    ring and the cheat flash around the mascot on three area floors, and the Missar malet popup over a foe on the
+    battle backdrop (preview only)."""
+    font = load_font()
+    floor, wall, door = found["ov_floor"].anims["v"], found["ov_wall"].anims["auto"], found["ov_door_link"].anims["n"][0]
+    mascot = found["swec_ov"].anims["idle_d"][0]
+    def fxf(name, anim, i):
+        return found[name].anims[anim][i]
+    def room(area, ripple, extra):
+        img = Image.new("RGBA", (96, 64), (0, 0, 0, 255))
+        for y in range(4):
+            for x in range(6):
+                img.alpha_composite(render_frame(floor[(x * 3 + y * 5) % len(floor)], area), (x * 16, y * 16))
+        for x in range(6):
+            img.alpha_composite(render_frame(door if x == 3 else wall[2 if x == 0 else 8 if x == 5 else 10], area), (x * 16, 0))
+        img.alpha_composite(render_frame(mascot), (40, 32))
+        if ripple is not None:
+            img.alpha_composite(render_frame(fxf("door", "ripple", ripple)), (48, 0))
+        for name, anim, i in extra:
+            img.alpha_composite(render_frame(fxf(name, anim, i)), (32, 24))
+        return img
+    bd = render_frame(found["battle_forum"].anims["bg"][0]).convert("RGBA")
+    bd.alpha_composite(render_frame(found["fan_intal"].anims["idle"][0]), (224, 8))
+    bd.alpha_composite(render_frame(fxf("miss_popup", "miss", 3)), (190, 20))
+    bd.alpha_composite(render_frame(found["missar_malet"].anims["icon"][0]), (240, 40))
+    panels = [("door ripple 3 + rank-up peak, Startsidan", room("S", 2, [("rankup", "burst", 2)])),
+              ("door ripple 2 + rank-up 4, Marknad", room("M", 1, [("rankup", "burst", 4)])),
+              ("door ripple 4 + rank-up 2, Grafikkort", room("G", 3, [("rankup", "burst", 1)])),
+              ("cheat flash 3, Startsidan", room("S", None, [("cheat_flash", "burst", 2)])),
+              ("cheat flash 2, Grafikkort", room("G", None, [("cheat_flash", "burst", 1)])),
+              ("miss popup 4 + Missar malet icon, battle", bd.crop((176, 0, 320, 96)))]
+    cell_w = max(p.width for _, p in panels) * scale + 8
+    cell_h = max(p.height for _, p in panels) * scale + 18
+    blk = Image.new("RGBA", (cell_w * 3, cell_h * 2 + 18), "#" + pix.PALETTE["0"])
+    d = ImageDraw.Draw(blk)
+    text(d, (4, 2), "run 5 effects in context at 1x, scaled 3x: door ripple, rank-up ring, cheat flash, Missar malet popup", font)
+    for i, (label, pic) in enumerate(panels):
+        x, y = (i % 3) * cell_w, 18 + (i // 3) * cell_h
+        text(d, (x + 4, y + 2), label, font, pix.PALETTE["3"])
+        blk.paste(pic.resize((pic.width * scale, pic.height * scale), Image.NEAREST), (x + 4, y + 18))
+    return blk
+
+
 def contact_sheet(selected, rows_by_id, found, path, legs=False):
     ids = {a.id for a in selected}
     blocks = []
@@ -621,6 +665,8 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(hud_mock(found))
     if {"hp_bar", "focus_pips", "battle_menu", "battle_plate", "intent_marker"} <= ids:
         blocks.append(battle_mock(found))
+    if {"door", "rankup", "cheat_flash", "miss_popup"} <= ids:
+        blocks.append(fx_mock(found))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
     for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):
