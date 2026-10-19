@@ -3,8 +3,10 @@ class_name StageBosses
 extends RefCounted
 ## The four bosses of the boss stages (S7, docs/GDD-systems.md section 5). The boss of a stage is the `boss` column of
 ## data/stages.csv; `create()` makes it and the `Stage` adds it to the arena. Each has a pattern with a tell before every
-## attack, a weak point that only counts while `vulnerable()` and the hazards of `StageHazards`. The sprites
-## (`spr_boss_<id>_<anim>.png`) come from P-06; until then each boss is drawn from palette rectangles.
+## attack, a weak point that only counts while `vulnerable()` and the hazards of `StageHazards`. The sprites are P-06's
+## strips (`StageArt.boss_strip`: `idle`, the attack poses and `hurt`; 32x32 frames, Stortrollet 48x48); each boss names
+## the one it shows in `_sprite_anim()` and draws palette rectangles of the same size until the file is in the repo. Hit
+## boxes are in data/stage_boxes.csv, smaller than the frames so the feet, the fan housing and the throne are free.
 
 const TILE := StageData.TILE
 
@@ -34,7 +36,7 @@ class Beige extends StageBoss:
 	func _init() -> void:
 		boss_id = "beige"
 		hits_total = Game.const_int("BOSS_BEIGE_HITS")
-		box = Vector2(30, 42)
+		box = StageData.box("beige")
 
 	func state_name() -> String:
 		return S.keys()[_state]
@@ -118,43 +120,64 @@ class Beige extends StageBoss:
 		disk.direction = 1 if stage.player.position.x >= disk.position.x else -1
 		_add_hazard(disk)
 
-	func _paint() -> void:
-		var shake := float((int(_anim * 40.0) % 2) * 2 - 1) if _state == S.WINDUP else 0.0
+	func _sprite_anim() -> String:
+		match _state:
+			S.WINDUP:
+				return "telegraph"
+			S.RAM:
+				return "ram"
+			S.DAZED:
+				return "dazed"
+		return "idle"
+
+	func _sprite_frame() -> int:
+		match _state:
+			S.RAM:
+				return int(_anim * 12.0)
+			S.DAZED:
+				return int(_anim * 6.0)
+		return int(_anim * 3.0)
+
+	func _sprite_offset() -> Vector2:
+		return Vector2(float((int(_anim * 40.0) % 2) * 2 - 1), 0.0) if _state == S.WINDUP else Vector2.ZERO
+
+	func _paint_overlay() -> void:
+		if _state == S.WINDUP:
+			StageArt.draw_alert(self, Vector2(0, -box.y - 4.0), _anim)
+
+	func _paint_code() -> void:
 		var dazed := _state == S.DAZED
-		var x := shake
-		draw_rect(Rect2(x - 15, -38, 30, 38), StageArt.INK)
-		draw_rect(Rect2(x - 14, -37, 28, 35), Palette.SAND)
-		draw_rect(Rect2(x - 14, -37, 28, 2), Palette.PAPER)
-		draw_rect(Rect2(x - 14, -5, 28, 3), Palette.BROWN)
+		var x := _sprite_offset().x
+		draw_rect(Rect2(x - 14, -30, 28, 30), StageArt.INK)
+		draw_rect(Rect2(x - 13, -29, 26, 27), Palette.SAND)
+		draw_rect(Rect2(x - 13, -29, 26, 2), Palette.PAPER)
+		draw_rect(Rect2(x - 13, -4, 26, 3), Palette.BROWN)
 		# the fan on top: the weak point
 		var rim := Palette.GOLD if dazed and int(_anim * 6.0) % 2 == 0 else StageArt.INK
-		draw_rect(Rect2(x - 10, -43, 20, 6), rim)
-		draw_rect(Rect2(x - 9, -42, 18, 4), Palette.DUSK)
+		draw_rect(Rect2(x - 9, -30, 18, 5), rim)
+		draw_rect(Rect2(x - 8, -29, 16, 3), Palette.DUSK)
 		var blade := int(_anim * (3.0 if dazed else 14.0)) % 3
 		for i in 3:
-			draw_rect(Rect2(x - 8 + ((i + blade) % 3) * 6, -42, 2, 4), Palette.MIST)
+			draw_rect(Rect2(x - 7 + ((i + blade) % 3) * 5, -29, 2, 3), Palette.MIST)
 		# the face: two eyes and the floppy slot
 		var eye := Palette.RED if _state == S.WINDUP or _state == S.RAM else Palette.PAPER
 		for e in 2:
-			var ex := x - 9 + e * 10
-			draw_rect(Rect2(ex, -31, 7, 7), StageArt.INK)
-			draw_rect(Rect2(ex + 1, -30, 5, 5), eye)
+			var ex := x - 9 + e * 9
+			draw_rect(Rect2(ex, -23, 7, 7), StageArt.INK)
+			draw_rect(Rect2(ex + 1, -22, 5, 5), eye)
 			if dazed:
-				draw_rect(Rect2(ex + 1, -28, 5, 1), StageArt.INK)  # swirl eyes: a bar
+				draw_rect(Rect2(ex + 1, -20, 5, 1), StageArt.INK)  # swirl eyes: a bar
 			else:
-				draw_rect(Rect2(ex + (2 if facing < 0 else 4), -29, 2, 3), StageArt.INK)
-		draw_rect(Rect2(x - 10, -19, 20, 4), StageArt.INK)
-		draw_rect(Rect2(x - 8, -18, 16, 1), Palette.DUSK)
-		draw_rect(Rect2(x - 3, -17, 8, 3), Palette.NAVY)  # a disk stuck in the slot
-		draw_rect(Rect2(x - 11, -11, 6, 3), Palette.MIST)
-		draw_rect(Rect2(x + 6, -11, 3, 3), Palette.LIME if _state != S.WINDUP else Palette.RED)  # the LED
-		if _state == S.WINDUP:
-			StageArt.draw_alert(self, Vector2(0, -44), _anim)
+				draw_rect(Rect2(ex + (2 if facing < 0 else 3), -21, 2, 3), StageArt.INK)
+		draw_rect(Rect2(x - 9, -13, 18, 4), StageArt.INK)
+		draw_rect(Rect2(x - 8, -12, 16, 1), Palette.DUSK)
+		draw_rect(Rect2(x - 3, -11, 8, 2), Palette.NAVY)  # a disk stuck in the slot
+		draw_rect(Rect2(x - 11, -7, 6, 2), Palette.MIST)
+		draw_rect(Rect2(x + 6, -7, 3, 2), Palette.LIME if _state != S.WINDUP else Palette.RED)  # the LED
 		if dazed:
-			for s in 3:
-				var a := _anim * 5.0 + s * TAU / 3.0
-				draw_rect(Rect2(cos(a) * 12.0 - 1, -50 + sin(a) * 3.0, 3, 3), Palette.GOLD)
-
+			for st in 3:
+				var a := _anim * 5.0 + st * TAU / 3.0
+				draw_rect(Rect2(cos(a) * 12.0 - 1, -36 + sin(a) * 3.0, 3, 3), Palette.GOLD)
 
 ## GrillForce Ugn 9000: its heat climbs from 0 to 100 in 6 s. Past 50 the arena's steam jets fire and the shimmer in front of
 ## it burns; at 100 it throttles (blue) for 4 s, and one stomp then resets the heat and counts as a hit.
@@ -167,7 +190,7 @@ class Gpu extends StageBoss:
 	func _init() -> void:
 		boss_id = "gpu"
 		hits_total = Game.const_int("BOSS_GPU_HITS")
-		box = Vector2(44, 28)
+		box = StageData.box("gpu")
 
 	func state_name() -> String:
 		return S.keys()[_state]
@@ -225,45 +248,60 @@ class Gpu extends StageBoss:
 					_cool(false)
 		stage.hud.set_heat(heat / 100.0, _state == S.THROTTLE)
 
-	func _paint() -> void:
+	func _sprite_anim() -> String:
+		if _state == S.THROTTLE:
+			return "throttle"
+		return "hot" if _state == S.RISE and heat >= 50.0 else "idle"
+
+	func _sprite_frame() -> int:
+		match _state:
+			S.THROTTLE:
+				return int(_anim * 4.0)
+			S.RISE:
+				return int(_anim * (3.0 + 9.0 * clampf(heat / 100.0, 0.0, 1.0)))
+		return int(_anim * 3.0)
+
+	func _paint_overlay() -> void:
+		if _state == S.THROTTLE:
+			StageArt.draw_alert(self, Vector2(0, -box.y - 6.0), _anim)
+
+	func _paint_code() -> void:
 		var throttled := _state == S.THROTTLE
 		var hot := clampf(heat / 100.0, 0.0, 1.0)
 		var shell := Palette.SKY if throttled else (Palette.RED if hot > 0.85 else (Palette.ORANGE if hot > 0.5 else Palette.FOREST))
-		draw_rect(Rect2(-22, -27, 44, 27), StageArt.INK)
-		draw_rect(Rect2(-21, -26, 42, 25), Palette.DUSK)
-		draw_rect(Rect2(-21, -26, 42, 2), shell)
-		draw_rect(Rect2(-21, -3, 42, 2), shell)
-		draw_rect(Rect2(-24, -22, 3, 20), Palette.MIST)  # the bracket
+		draw_rect(Rect2(-15, -22, 30, 22), StageArt.INK)
+		draw_rect(Rect2(-14, -21, 28, 20), Palette.DUSK)
+		draw_rect(Rect2(-14, -21, 28, 2), shell)
+		draw_rect(Rect2(-14, -3, 28, 2), shell)
+		draw_rect(Rect2(-17, -18, 2, 15), Palette.MIST)  # the bracket
 		var spin := _anim * (2.0 if throttled else 6.0 + 18.0 * hot)
-		for f in 2:
-			var cx := -10.0 + f * 20.0
-			draw_rect(Rect2(cx - 8, -23, 16, 16), StageArt.INK)
-			draw_rect(Rect2(cx - 7, -22, 14, 14), Palette.STEEL)
+		for f in 3:  # a triple-fan card
+			var cx := -10.0 + f * 10.0
+			draw_rect(Rect2(cx - 5, -19, 10, 10), StageArt.INK)
+			draw_rect(Rect2(cx - 4, -18, 8, 8), Palette.STEEL)
 			var a := spin + f
-			draw_rect(Rect2(cx - 6 + roundf(cos(a) * 3.0), -15 + roundf(sin(a) * 3.0), 3, 3), Palette.MIST)
-			draw_rect(Rect2(cx - 6 - roundf(cos(a) * 3.0), -15 - roundf(sin(a) * 3.0), 3, 3), Palette.MIST)
-			draw_rect(Rect2(cx - 2, -16, 4, 4), StageArt.INK)
+			draw_rect(Rect2(cx - 3 + roundf(cos(a) * 2.0), -15 + roundf(sin(a) * 2.0), 2, 2), Palette.MIST)
+			draw_rect(Rect2(cx - 3 - roundf(cos(a) * 2.0), -15 - roundf(sin(a) * 2.0), 2, 2), Palette.MIST)
 			draw_rect(Rect2(cx - 1, -15, 2, 2), Palette.RED if not throttled else Palette.PAPER)  # the eye
-		draw_rect(Rect2(-10, -6, 20, 3), shell)
+		draw_rect(Rect2(-8, -7, 16, 3), shell)
 		if _state == S.RISE and hot > 0.5 and int(_anim * 10.0) % 2 == 0:
-			draw_rect(Rect2(-14 + (int(_anim * 7.0) % 3) * 12, -33, 3, 5), Palette.PAPER)  # steam from the shroud
-		if throttled:
-			StageArt.draw_alert(self, Vector2(0, -28), _anim)
-
+			draw_rect(Rect2(-12 + (int(_anim * 7.0) % 3) * 10, -29, 3, 5), Palette.PAPER)  # steam from the shroud
 
 ## Glödvolt 850: lanes of the floor spark and burn in rounds. Three swollen capacitors sit on the arena's moving
 ## platforms; popping all of them exposes the core, which the fourth stomp finishes.
 class Psu extends StageBoss:
+	const VENT_POSE_SEC := 1.2
 	var _lanes: Array[StageHazards.Lane] = []
 	var _caps_alive: Array[bool] = []
 	var _cap_platforms: Array[StageWorld.Platform] = []
 	var _lane_t := 0.0
 	var _rounds := 0
+	var _vent_left := 0.0  ## the second after a capacitor pops, when the casing vents (the `vent` pose)
 
 	func _init() -> void:
 		boss_id = "psu"
 		hits_total = Game.const_int("BOSS_PSU_CAPS") + Game.const_int("BOSS_PSU_CORE_HITS")
-		box = Vector2(36, 32)
+		box = StageData.box("psu")
 
 	func state_name() -> String:
 		return "CORE" if _caps_left() == 0 else "CAPS"
@@ -288,6 +326,7 @@ class Psu extends StageBoss:
 
 	func _on_reset() -> void:
 		_build_hazards()
+		_vent_left = 0.0
 		_lane_t = Game.const_float("BOSS_START_PAUSE_SEC")
 
 	## Lanes across the floor and a capacitor on each platform that still has one.
@@ -328,13 +367,17 @@ class Psu extends StageBoss:
 			stage.hud.prompt(Loc.text("boss_prompt_stomp_core"))
 		else:
 			stage.hud.bark(Loc.text("boss_psu_cap"), 2.0)
+		_vent_left = VENT_POSE_SEC
 
-	func _fight(dt: float) -> void:
-		var busy := false
+	func _lanes_busy() -> bool:
 		for lane in _lanes:
 			if is_instance_valid(lane) and not lane.is_quiet():
-				busy = true
-		if busy:
+				return true
+		return false
+
+	func _fight(dt: float) -> void:
+		_vent_left = maxf(_vent_left - dt, 0.0)
+		if _lanes_busy():
 			return
 		_lane_t -= dt
 		if _lane_t > 0.0:
@@ -352,40 +395,61 @@ class Psu extends StageBoss:
 		_rounds += 1
 		stage.sfx.emit(&"fan_whirr")
 
-	func _paint() -> void:
+	func _sprite_anim() -> String:
+		if vulnerable():
+			return "core"
+		if _lanes_busy():
+			return "lane"
+		return "vent" if _vent_left > 0.0 else "idle"
+
+	func _sprite_frame() -> int:
+		match _sprite_anim():
+			"core":
+				return 0
+			"lane":
+				return int(_anim * 8.0)
+			"vent":
+				return int(_anim * 6.0)
+		return int(_anim * 3.0)
+
+	func _paint_overlay() -> void:
+		if vulnerable():
+			StageArt.draw_alert(self, Vector2(0, -box.y - 4.0), _anim)
+
+	func _paint_code() -> void:
 		var open := vulnerable()
-		draw_rect(Rect2(-18, -32, 36, 32), StageArt.INK)
-		draw_rect(Rect2(-17, -31, 34, 29), Palette.STEEL)
-		draw_rect(Rect2(-17, -31, 34, 2), Palette.MIST)
-		draw_rect(Rect2(-17, -4, 34, 2), Palette.DUSK)
+		draw_rect(Rect2(-15, -28, 30, 28), StageArt.INK)
+		draw_rect(Rect2(-14, -27, 28, 25), Palette.STEEL)
+		draw_rect(Rect2(-14, -27, 28, 2), Palette.MIST)
+		draw_rect(Rect2(-14, -4, 28, 2), Palette.DUSK)
 		# the grille with a fan, the label and the cables
-		draw_rect(Rect2(-12, -26, 14, 14), StageArt.INK)
-		draw_rect(Rect2(-11, -25, 12, 12), Palette.DUSK)
+		draw_rect(Rect2(-11, -22, 12, 12), StageArt.INK)
+		draw_rect(Rect2(-10, -21, 10, 10), Palette.DUSK)
 		var a := _anim * 8.0
-		draw_rect(Rect2(-6 + roundf(cos(a) * 3.0), -20 + roundf(sin(a) * 3.0), 2, 2), Palette.MIST)
-		draw_rect(Rect2(-6 - roundf(cos(a) * 3.0), -20 - roundf(sin(a) * 3.0), 2, 2), Palette.MIST)
-		draw_rect(Rect2(5, -26, 10, 5), Palette.GOLD)
-		draw_rect(Rect2(6, -25, 8, 1), StageArt.INK)
-		draw_rect(Rect2(6, -23, 5, 1), StageArt.INK)
-		draw_rect(Rect2(8, -10, 3, 8), Palette.RED)
-		draw_rect(Rect2(12, -10, 3, 8), Palette.GOLD)
+		draw_rect(Rect2(-6 + roundf(cos(a) * 2.0), -17 + roundf(sin(a) * 2.0), 2, 2), Palette.MIST)
+		draw_rect(Rect2(-6 - roundf(cos(a) * 2.0), -17 - roundf(sin(a) * 2.0), 2, 2), Palette.MIST)
+		draw_rect(Rect2(4, -22, 9, 4), Palette.GOLD)
+		draw_rect(Rect2(5, -21, 7, 1), StageArt.INK)
+		draw_rect(Rect2(5, -19, 4, 1), StageArt.INK)
+		draw_rect(Rect2(6, -10, 3, 7), Palette.RED)
+		draw_rect(Rect2(10, -10, 3, 7), Palette.GOLD)
 		# the core: a hatch that is shut until the capacitors are gone
 		if open:
 			var glow := Palette.ORANGE if int(_anim * 8.0) % 2 == 0 else Palette.GOLD
-			draw_rect(Rect2(-9, -37, 18, 6), StageArt.INK)
-			draw_rect(Rect2(-8, -36, 16, 4), glow)
-			StageArt.draw_alert(self, Vector2(0, -38), _anim)
+			draw_rect(Rect2(-8, -28, 16, 6), StageArt.INK)
+			draw_rect(Rect2(-7, -27, 14, 4), glow)
 		else:
-			draw_rect(Rect2(-9, -34, 18, 3), StageArt.INK)
-			draw_rect(Rect2(-8, -33, 16, 1), Palette.DUSK)
+			draw_rect(Rect2(-8, -28, 16, 3), StageArt.INK)
+			draw_rect(Rect2(-7, -27, 14, 1), Palette.DUSK)
 		# smoke
 		var puff := int(_anim * 3.0) % 4
-		draw_rect(Rect2(-12 + puff * 3, -38 - puff * 2, 3, 3), Palette.MIST)
-
+		draw_rect(Rect2(-12 + puff * 3, -33 - puff * 2, 3, 3), Palette.MIST)
 
 ## Stortrollet: stands on the pedestal and throws a bait coin every 1.6 s, gold or red. Three gold coins caught charge a
 ## stomp; the stomp costs it a hit and empties the charge. A wall of spam bots sweeps the floor every 8 s.
 class Troll extends StageBoss:
+	## How long the throw pose lasts: `_arm` is set to it for a throw.
+	const THROW_POSE_SEC := 0.3
 	var gold := 0
 	var charged := false
 	var _throw_t := 0.0
@@ -396,7 +460,7 @@ class Troll extends StageBoss:
 	func _init() -> void:
 		boss_id = "troll"
 		hits_total = Game.const_int("BOSS_TROLL_HITS")
-		box = Vector2(36, 44)
+		box = StageData.box("troll")
 
 	func state_name() -> String:
 		return "CHARGED" if charged else "BAIT"
@@ -464,7 +528,7 @@ class Troll extends StageBoss:
 		coin.position = start
 		coin.velocity = Vector2((aim.x - start.x) / flight, (aim.y - start.y - 0.5 * coin.gravity * flight * flight) / flight)
 		_add_hazard(coin)
-		_arm = 0.3
+		_arm = THROW_POSE_SEC
 		if stage.rng.randi() % 3 == 0:
 			_remark("boss_troll_throw", 3)
 
@@ -477,31 +541,44 @@ class Troll extends StageBoss:
 		stage.hud.bark(Loc.text("boss_troll_wall"), 2.0)
 		stage.hud.prompt(Loc.text("boss_prompt_wall") if not charged else Loc.text("boss_prompt_charged"))
 
-	func _paint() -> void:
+	func _sprite_anim() -> String:
+		if _arm > 0.0:
+			return "throw"
+		return "taunt" if _roar > 0.0 else "idle"
+
+	func _sprite_frame() -> int:
+		if _arm > 0.0:  # three frames across the throw: wind-up, release, follow-through
+			return clampi(int((THROW_POSE_SEC - _arm) / THROW_POSE_SEC * 3.0), 0, 2)
+		return 0 if _roar > 0.0 else int(_anim * 3.0)
+
+	func _paint_overlay() -> void:
+		if charged:
+			StageArt.draw_alert(self, Vector2(0, -box.y - 6.0), _anim)
+
+	func _paint_code() -> void:
 		var glow := charged and int(_anim * 8.0) % 2 == 0
 		var bob := int(_anim * 3.0) % 2
 		# hoodie body
-		draw_rect(Rect2(-20, -32 + bob, 40, 32 - bob), StageArt.INK)
-		draw_rect(Rect2(-19, -31 + bob, 38, 31 - bob), Palette.GOLD if glow else Palette.VIOLET)
-		draw_rect(Rect2(-19, -31 + bob, 38, 2), Palette.MIST)
-		draw_rect(Rect2(-6, -14, 12, 8), Palette.DUSK)  # the hoodie pocket
+		draw_rect(Rect2(-18, -26 + bob, 36, 26 - bob), StageArt.INK)
+		draw_rect(Rect2(-17, -25 + bob, 34, 25 - bob), Palette.GOLD if glow else Palette.VIOLET)
+		draw_rect(Rect2(-17, -25 + bob, 34, 2), Palette.MIST)
+		draw_rect(Rect2(-6, -12, 12, 7), Palette.DUSK)  # the hoodie pocket
 		# arms: the left one throws
-		var lift := -14 if _arm > 0.0 or _roar > 0.0 else 0
-		draw_rect(Rect2(-26, -28 + lift, 8, 18), StageArt.INK)
-		draw_rect(Rect2(-25, -27 + lift, 6, 16), Palette.LIME)
-		draw_rect(Rect2(18, -28 + (lift if _roar > 0.0 else 0), 8, 18), StageArt.INK)
-		draw_rect(Rect2(19, -27 + (lift if _roar > 0.0 else 0), 6, 16), Palette.LIME)
+		var lift := -12 if _arm > 0.0 or _roar > 0.0 else 0
+		draw_rect(Rect2(-24, -24 + lift, 8, 16), StageArt.INK)
+		draw_rect(Rect2(-23, -23 + lift, 6, 14), Palette.LIME)
+		draw_rect(Rect2(16, -24 + (lift if _roar > 0.0 else 0), 8, 16), StageArt.INK)
+		draw_rect(Rect2(17, -23 + (lift if _roar > 0.0 else 0), 6, 14), Palette.LIME)
 		# the head: a wide grin under the hood
-		draw_rect(Rect2(-15, -52 + bob, 30, 24), StageArt.INK)
-		draw_rect(Rect2(-14, -51 + bob, 28, 22), Palette.DUSK)
-		draw_rect(Rect2(-11, -48 + bob, 22, 18), Palette.LIME)
-		draw_rect(Rect2(-9, -44 + bob, 5, 4), Palette.GOLD)
-		draw_rect(Rect2(3, -44 + bob, 5, 4), Palette.GOLD)
-		draw_rect(Rect2(-8, -43 + bob, 2, 2), StageArt.INK)
-		draw_rect(Rect2(4, -43 + bob, 2, 2), StageArt.INK)
-		draw_rect(Rect2(-9, -37 + bob, 18, 5), StageArt.INK)
-		draw_rect(Rect2(-8, -36 + bob, 16, 3), Palette.MAROON)
+		draw_rect(Rect2(-13, -44 + bob, 26, 20), StageArt.INK)
+		draw_rect(Rect2(-12, -43 + bob, 24, 18), Palette.DUSK)
+		draw_rect(Rect2(-10, -41 + bob, 20, 15), Palette.LIME)
+		draw_rect(Rect2(-8, -38 + bob, 5, 4), Palette.GOLD)
+		draw_rect(Rect2(3, -38 + bob, 5, 4), Palette.GOLD)
+		draw_rect(Rect2(-7, -37 + bob, 2, 2), StageArt.INK)
+		draw_rect(Rect2(4, -37 + bob, 2, 2), StageArt.INK)
+		draw_rect(Rect2(-8, -32 + bob, 16, 5), StageArt.INK)
+		draw_rect(Rect2(-7, -31 + bob, 14, 3), Palette.MAROON)
 		for tooth in 4:
-			draw_rect(Rect2(-7 + tooth * 4, -36 + bob, 2, 2), Palette.PAPER)
-		if charged:
-			StageArt.draw_alert(self, Vector2(0, -54), _anim)
+			draw_rect(Rect2(-6 + tooth * 4, -31 + bob, 2, 2), Palette.PAPER)
+
