@@ -13,6 +13,8 @@ extends Control
 signal finished(result: Dictionary)
 ## Each event as it starts to play (`{key, keys, text, fx, view, ...}`, see `BattleRules`): the hook for the sound effects (S10).
 signal event_played(event: Dictionary)
+## A track that plays once, for the audio manager (S10): `victory` when the result screen of a won fight opens.
+signal jingle(id: StringName)
 signal _chosen(pick: Dictionary)
 signal _line_done
 signal _result_closed
@@ -164,6 +166,8 @@ func _show_result() -> void:
 	var result := rules.result()
 	_build_result(result)
 	_result_panel.visible = true
+	if rules.outcome == "win":
+		jingle.emit(&"victory")
 	if _fast:
 		await get_tree().process_frame
 	else:
@@ -308,17 +312,21 @@ func _menu_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"btn_down"):
 		cursor = posmod(cursor + 1, MENU_ACTIONS.size())
 		_refresh_menu(true)
+		Audio.sfx(&"menu_move")
 	elif event.is_action_pressed(&"btn_up"):
 		cursor = posmod(cursor - 1, MENU_ACTIONS.size())
 		_refresh_menu(true)
+		Audio.sfx(&"menu_move")
 	elif event.is_action_pressed(&"btn_a"):
 		get_viewport().set_input_as_handled()
 		var action := MENU_ACTIONS[cursor]
 		if action == "flee":
 			_show_text(Loc.text(DESC_KEYS[cursor]))  # fleeing is a hold, not a press
 		elif action == "item":
+			Audio.sfx(&"menu_select")
 			_open_items()
 		else:
+			Audio.sfx(&"menu_select")
 			_chosen.emit({"action": action, "item": -1})
 
 
@@ -361,16 +369,21 @@ func _items_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"btn_down"):
 		_item_cursor = posmod(_item_cursor + 1, count)
 		_refresh_items()
+		Audio.sfx(&"menu_move")
 	elif event.is_action_pressed(&"btn_up"):
 		_item_cursor = posmod(_item_cursor - 1, count)
 		_refresh_items()
+		Audio.sfx(&"menu_move")
 	elif event.is_action_pressed(&"btn_b"):
+		Audio.sfx(&"menu_move")
 		_close_items()
 	elif event.is_action_pressed(&"btn_a"):
 		get_viewport().set_input_as_handled()
 		if _item_cursor == _items.size():
+			Audio.sfx(&"menu_move")
 			_close_items()
 		else:
+			Audio.sfx(&"menu_select")
 			_chosen.emit({"action": "item", "item": _item_cursor})
 
 

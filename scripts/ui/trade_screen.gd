@@ -161,6 +161,8 @@ func move(step: int) -> void:
 		return
 	var to := _nearest_selectable(clampi(cursor + step, 0, rows.size() - 1), step)
 	if rows[to].get("selectable", true):
+		if to != cursor:
+			Audio.sfx(&"menu_move")
 		cursor = to
 	_scroll_to_cursor()
 	_redraw()
@@ -184,8 +186,10 @@ func _process(_delta: float) -> void:
 		move(1)
 	elif Input.is_action_just_pressed(&"btn_a"):
 		if not rows.is_empty() and rows[cursor].get("selectable", true):
+			Audio.sfx(&"menu_select")
 			picked.emit(cursor)
 	elif Input.is_action_just_pressed(&"btn_b"):
+		Audio.sfx(&"menu_move")
 		picked.emit(-1)
 
 

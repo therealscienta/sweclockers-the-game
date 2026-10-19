@@ -55,6 +55,10 @@ func _ready() -> void:
 		debug_keys.name = "DebugKeys"
 		add_child(debug_keys)
 		debug_keys.begin(overworld)
+	var sounds := AudioDirector.new()  # music by place, sound by event (S10)
+	sounds.name = "AudioDirector"
+	add_child(sounds)
+	sounds.begin(overworld)
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory

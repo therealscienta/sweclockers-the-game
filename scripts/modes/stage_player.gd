@@ -41,6 +41,8 @@ func rect() -> Rect2:
 func tick(dt: float, world: StageWorld, controllable := true) -> void:
 	var input := _read_input() if controllable else {"dir": 0, "pressed": false, "held": false}
 	body.step(int(input.dir), bool(input.pressed), bool(input.held), dt, world)
+	if body.jumped and stage != null:
+		stage.sfx.emit(&"jump")
 	position = body.pos
 	invuln = maxf(invuln - dt, 0.0)
 	_hurt_left = maxf(_hurt_left - dt, 0.0)
@@ -56,6 +58,8 @@ func can_stomp(target: Rect2) -> bool:
 
 
 func stomp_bounce() -> void:
+	if stage != null:
+		stage.sfx.emit(&"stomp")
 	body.bounce(Game.const_float("ST_JUMP_VEL") if _jump_held() else Game.const_float("ST_STOMP_BOUNCE"), _jump_held())
 	_stomp_left = STOMP_POSE_SEC
 

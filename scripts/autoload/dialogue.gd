@@ -149,6 +149,11 @@ func has_flag(name: String) -> bool:
 	return bool(flags.get(name, false))
 
 
+## The name on the tab of the text that shows ("" for the narrator); the audio manager gives each speaker a blip pitch.
+func current_speaker() -> String:
+	return _box.speaker_name if _box != null else ""
+
+
 ## Connect to the overworld's `interacted(target_id, kind)`. Only "npc" targets are dialogue; news boards, help posts,
 ## shops and the Kaffemaskin are handled by the systems that own them (S8, S9, S6), which listen to the same signal.
 func on_interacted(target_id: String, kind: String) -> void:
