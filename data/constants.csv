@@ -382,3 +382,6 @@ MARKET_WEIGHT_SCAM,0.7,weight,Draw weight of a scam annons when the rest of a Ma
 MARKET_WEIGHT_BOT,0.5,weight,Draw weight of a bot annons when the rest of a Marknad cycle is filled (S9)
 BAG_RECEIPT_MAX,1,count,Returkvitton held at once: a new NetOffNet purchase replaces the old receipt (S9)
 MARKET_FIRST_SCAM_MAX_ASK,40,likes,Highest ask of the Undvik scam that cycle 1 is guaranteed to hold (GDD-items section 3: a cheap one teaches the Awards; S9)
+SET_VOLUME_STEPS,10,steps,"Settings (S11): the music and sound-effect sliders move in this many steps; 0 mutes the bus, the top step is full volume (0 dB)"
+SET_VOLUME_DEFAULT,8,steps,"Settings (S11): music and sound effects start here until the player moves a slider"
+CONTEST_CODE,,text,"The personal code the top 3 of the SweClockers contest receive (evidence due 15 Dec). The About screen (S11) shows it; empty until then, and the screen says so"

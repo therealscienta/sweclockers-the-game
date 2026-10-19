@@ -1,0 +1,186 @@
+# res://scripts/menus.gd
+class_name Menus
+extends Node
+## The title screen, the pause menu, the settings and the About screen (S11, docs/GDD-tech.md section 20), and the flow
+## between them and a running game. `Main` adds it before the `Session` (which stays `Main`'s last child) and calls
+## `begin`. It owns no game state: a game starts and ends through `Session`, and a click on Continue is `Session.continue_game()`.
+##
+## At boot the title comes first (`Main` skips it when asked to start at once). Continue loads the autosave and puts the
+## player back on their tile; Nytt spel asks first when a save exists, and a save that cannot be read is reported and
+## replaced by a new game. In a game, `Game` pauses the tree on btn_pause and this opens the pause menu from
+## `Game.pause_changed`: Fortsätt, Inställningar and, when it is safe, Till titelskärmen, which saves, fades out and asks
+## `Main` to start over (`to_title_requested`).
+##
+## The title and its screens run with `Profile.in_game` false (the Konami cheat and the autosave rely on that), and the
+## overworld stays locked until a game has started.
+
+## A game began from the title: `&"new"` or `&"continue"`.
+signal started(kind: StringName)
+## The player chose Till titelskärmen and the screen is covered: `Main` reloads itself.
+signal to_title_requested
+## A cursor moved or a row was picked in any of the screens (S10 plays the menu sounds from these two).
+signal moved
+signal picked
+
+## Frames the pause lasts after the key that ends it (see `_resume`).
+const RESUME_FRAMES := 2
+
+## Set by `Main` before it starts over: the next title fades in from the ink the last game faded out to.
+static var arrive_covered := false
+
+var title: TitleScreen
+var pause_menu: PauseMenu
+var settings: SettingsScreen
+var about: AboutScreen
+
+var _overworld: Overworld
+var _session: Session
+var _fade: Fade
+var _busy := false
+
+
+## `show_title` false starts at once (the game is already running when this is called).
+func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> void:
+	_overworld = world
+	_session = session
+	_fade = fade
+	title = _add(TitleScreen.new(), "Title") as TitleScreen
+	pause_menu = _add(PauseMenu.new(), "PauseMenu") as PauseMenu
+	settings = _add(SettingsScreen.new(), "Settings") as SettingsScreen
+	about = _add(AboutScreen.new(), "About") as AboutScreen
+	title.chosen.connect(_on_title_chosen)
+	pause_menu.chosen.connect(_on_pause_chosen)
+	Game.pause_changed.connect(_on_pause_changed)
+	for list: MenuList in [title.menu, pause_menu.menu, settings.list, settings.controls_list, about.list]:
+		list.moved.connect(moved.emit)
+		list.activated.connect(func(_i: int) -> void: picked.emit())
+	for box: PromptBox in [title.box, pause_menu.box]:
+		box.moved.connect(moved.emit)
+		box.answered.connect(func(_i: int) -> void: picked.emit())
+	if show_title:
+		_overworld.locked = true
+		title.show_title(Save.has_save())
+		if arrive_covered:
+			arrive_covered = false
+			_fade.cover()
+			_fade.fade_in()
+
+
+func _exit_tree() -> void:
+	if Game.pause_changed.is_connected(_on_pause_changed):
+		Game.pause_changed.disconnect(_on_pause_changed)
+
+
+## True while a screen of this node is up (the title, the settings, the About screen or the pause menu).
+func is_open() -> bool:
+	return title.is_open or pause_menu.is_open or settings.is_open or about.is_open
+
+
+# ---- the title ----
+
+func _on_title_chosen(action: StringName) -> void:
+	if _busy:
+		return
+	_busy = true
+	title.suspend()
+	match action:
+		&"continue":
+			await _continue()
+		&"new":
+			await _new_game()
+		&"settings":
+			await _over_title(settings)
+		&"about":
+			await _over_title(about)
+	_busy = false
+
+
+func _over_title(screen: MenuScreen) -> void:
+	screen.open()
+	await screen.closed
+	title.resume()
+
+
+## Loads the autosave under the fade. A save that cannot be read stays on the title with the notice, then a new game starts.
+func _continue() -> void:
+	await _fade.fade_out()
+	if _session.continue_game():
+		await _begin_game(&"continue")
+		return
+	await _fade.fade_in()
+	await title.notice(Loc.text("ui_save_corrupt"))
+	await _fade.fade_out()
+	_session.new_game()
+	await _begin_game(&"new")
+
+
+func _new_game() -> void:
+	if Save.has_save() and not await title.confirm(Loc.text("ui_new_confirm")):
+		title.resume()
+		return
+	await _fade.fade_out()
+	_session.new_game()
+	await _begin_game(&"new")
+
+
+## The game is running under the ink: close the title, fade in, and hand the overworld over.
+func _begin_game(kind: StringName) -> void:
+	title.close()
+	await _fade.fade_in()
+	_overworld.locked = false
+	started.emit(kind)
+
+
+# ---- the pause menu ----
+
+func _on_pause_changed(is_paused: bool) -> void:
+	if not is_paused:
+		pause_menu.close()
+		settings.close()
+		about.close()
+		return
+	if not Profile.in_game or _busy or title.is_open:
+		Game.set_paused(false)  # nothing to pause on the title, or while a game starts or ends
+		return
+	var can_leave := not EncounterManager.running and not Dialogue.active
+	pause_menu.show_pause(can_leave)
+
+
+func _on_pause_chosen(action: StringName) -> void:
+	match action:
+		&"resume":
+			await _resume()
+		&"settings":
+			pause_menu.suspend()
+			settings.open()
+			await settings.closed
+			pause_menu.resume()
+		&"title":
+			if await pause_menu.confirm_leave():
+				await _leave_to_title()
+
+
+## The pause ends a few frames after the key: the press that picked Fortsätt (or cancelled) must not also be read by the
+## game that wakes up (the overworld polls btn_a, the bag btn_b), and polling code sees a press for the whole frame it came in.
+func _resume() -> void:
+	pause_menu.suspend()
+	for i in RESUME_FRAMES:
+		await get_tree().process_frame
+		await get_tree().physics_frame
+	Game.set_paused(false)
+
+
+func _leave_to_title() -> void:
+	_busy = true
+	pause_menu.suspend()
+	_overworld.locked = true
+	Save.write(true)  # the latest state on disk, so "from the latest autosave" is also the latest
+	Game.set_paused(false)
+	await _fade.fade_out()
+	to_title_requested.emit()
+
+
+func _add(screen: MenuScreen, node_name: String) -> MenuScreen:
+	screen.name = node_name
+	add_child(screen)
+	return screen

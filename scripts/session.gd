@@ -39,7 +39,8 @@ func _process(_delta: float) -> void:
 
 
 ## Wires the overworld and starts the game: from the autosave unless `fresh`, or when there is none (or it is unusable).
-func begin(world: Overworld, hud: Hud, fresh := false) -> void:
+## With `start` false it only wires, and the title screen (S11, `Menus`) starts the game with `continue_game()` or `new_game()`.
+func begin(world: Overworld, hud: Hud, fresh := false, start := true) -> void:
 	overworld = world
 	_hud = hud
 	world.gate_check = Profile.gate_check
@@ -54,7 +55,7 @@ func begin(world: Overworld, hud: Hud, fresh := false) -> void:
 	EncounterManager.resolved.connect(_on_resolved)
 	Save.register(SAVE_SECTION, EncounterManager.snapshot, _restore_encounters)
 	hud.attach(world)
-	if fresh or not continue_game():
+	if start and (fresh or not continue_game()):
 		new_game()
 
 

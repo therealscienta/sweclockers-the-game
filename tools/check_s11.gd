@@ -1,0 +1,586 @@
+extends SceneTree
+## Headless S11 check: the title screen, the settings, the About screen and the pause menu. Run:
+##   godot --headless --fixed-fps 60 --path . --script res://tools/check_s11.gd
+## Part 1 checks the data. Part 2 checks `Settings` (volume steps, the two buses, the file, a hand-edited file). Part 3 plays
+## the real `Main` from the title with real key presses: the prompt, the menu, the settings and the About screen, a new game.
+## Part 4 pauses (the pause menu, the settings over it, a dialogue, the question before Till titelskärmen) and leaves for the
+## title, where Continue puts the player back on their tile and Nytt spel asks before it deletes. Part 5 starts from a save
+## that cannot be read. The checks use their own save and settings files (user://check_s11*) and never touch the player's.
+## Prints "S11 CHECK PASS" (exit 0), or every failure (exit 1).
+
+## Sums the process delta; without --fixed-fps a headless frame is not 1/60 s.
+class Clock extends Node:
+	var seconds := 0.0
+
+	func _process(delta: float) -> void:
+		seconds += delta
+
+
+const SAVE_PATH := "user://check_s11.json"
+const SETTINGS_PATH := "user://check_s11.cfg"
+const TEXT_KEYS: Array[String] = [
+	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
+	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
+	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen",
+	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_b",
+	"ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
+	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
+]
+const BUSES: Array[StringName] = [&"Music", &"SFX"]
+const PARTS := 5
+const WAIT := 6.0
+
+var _failures: PackedStringArray = []
+var _clock := Clock.new()
+var _game: Node
+var _profile: Node
+var _save: Node
+var _dialogue: Node
+var _settings: GDScript  # Settings and the rest are loaded at run time: they name autoloads
+var _menus_script: GDScript
+var _title_script: GDScript
+var _about_script: GDScript
+var _main: Node
+var _menus: Node
+var _ow: Node
+var _started: Array[StringName] = []
+var _volumes: Array = []
+var _added_buses: Array[StringName] = []
+var _parts := 0
+
+
+func _initialize() -> void:
+	_clock.process_mode = Node.PROCESS_MODE_ALWAYS  # the waits below also run while the game is paused
+	root.add_child(_clock)
+	await process_frame  # autoload _ready() has run after the first frame
+	TranslationServer.set_locale("sv")
+	_game = root.get_node("Game")
+	_profile = root.get_node("Profile")
+	_save = root.get_node("Save")
+	_dialogue = root.get_node("Dialogue")
+	_settings = load("res://scripts/settings.gd")
+	_menus_script = load("res://scripts/menus.gd")
+	_title_script = load("res://scripts/ui/title_screen.gd")
+	_about_script = load("res://scripts/ui/about_screen.gd")
+	_save.path = SAVE_PATH
+	_settings.path = SETTINGS_PATH
+	_cleanup()
+	_check_data()
+	await _check_settings()
+	await _check_title()
+	await _check_pause_and_leave()
+	await _check_corrupt_save()
+	_expect(_parts == PARTS, "all %d parts ran to their end (%d)" % [PARTS, _parts])
+	_cleanup()
+	if _failures.is_empty():
+		print("S11 CHECK PASS")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("S11 CHECK FAIL: ", f)
+		quit(1)
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+# ---- part 1: data ----
+
+func _check_data() -> void:
+	for key in TEXT_KEYS:
+		_expect(Loc.has(key), "text key %s exists" % key)
+	_expect(_game.const_int("SET_VOLUME_STEPS") >= 2, "SET_VOLUME_STEPS is at least 2")
+	var default: int = _game.const_int("SET_VOLUME_DEFAULT")
+	_expect(default >= 1 and default <= _game.const_int("SET_VOLUME_STEPS"), "SET_VOLUME_DEFAULT is a step of the slider (%d)" % default)
+	_expect(_game.constants.has("CONTEST_CODE"), "CONTEST_CODE is a row of constants.csv (the About screen shows it)")
+	_expect(_game.const_text("CONTEST_CODE") == _game.const_text("CONTEST_CODE").strip_edges(), "CONTEST_CODE has no stray spaces")
+	_parts += 1
+
+
+# ---- part 2: the settings ----
+
+func _check_settings() -> void:
+	var s := _settings
+	var steps: int = s.steps()
+	var default: int = _game.const_int("SET_VOLUME_DEFAULT")
+	_expect(steps == 10, "the sliders have 10 steps (%d)" % steps)
+	_expect(is_zero_approx(s.volume_db(steps)), "the top step is 0 dB")
+	_expect(is_equal_approx(s.volume_db(5), linear_to_db(0.5)), "half the steps is half the amplitude")
+	_expect(is_equal_approx(s.volume_db(1), linear_to_db(0.1)), "step 1 is a tenth of the amplitude")
+
+	# No file: the defaults.
+	DirAccess.remove_absolute(SETTINGS_PATH)
+	s.load_settings()
+	_expect(s.music == default and s.sfx == default and not s.fullscreen, "no file: the default volume and a window (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
+
+	# The buses: a volume applies to them and 0 mutes.
+	_add_buses()
+	s.apply()
+	var music := AudioServer.get_bus_index(&"Music")
+	var sfx := AudioServer.get_bus_index(&"SFX")
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(music), linear_to_db(default / float(steps))) and not AudioServer.is_bus_mute(music), "apply puts the default on the Music bus")
+	s.set_music(steps)
+	_expect(is_zero_approx(AudioServer.get_bus_volume_db(music)) and not AudioServer.is_bus_mute(music), "the top step is 0 dB on the bus")
+	s.set_music(0)
+	_expect(AudioServer.is_bus_mute(music), "step 0 mutes the Music bus")
+	s.set_music(5)
+	_expect(not AudioServer.is_bus_mute(music) and is_equal_approx(AudioServer.get_bus_volume_db(music), linear_to_db(0.5)), "from 0 back to step 5 unmutes it")
+	s.set_music(99)
+	_expect(s.music == steps, "a step above the top is the top (%d)" % s.music)
+	s.set_music(-4)
+	_expect(s.music == 0 and AudioServer.is_bus_mute(music), "a step below 0 is 0")
+	s.set_sfx(3)
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(sfx), linear_to_db(0.3)) and s.music == 0, "the SFX bus moves on its own")
+
+	# The file: a round trip, then a hand-edited one.
+	s.set_music(6)
+	s.set_sfx(2)
+	s.set_fullscreen(true)
+	_expect(s.is_fullscreen(), "a headless run answers with the preference")
+	s.music = -1
+	s.sfx = -1
+	s.fullscreen = false
+	s.load_settings()
+	_expect(s.music == 6 and s.sfx == 2 and s.fullscreen, "the file keeps music, sound effects and fullscreen (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
+	s.set_fullscreen(false)
+	_write(SETTINGS_PATH, "[audio]\nmusic=\"loud\"\nsfx=99\n[display]\nfullscreen=\"yes\"\n")
+	s.load_settings()
+	_expect(s.music == default and s.sfx == steps and not s.fullscreen, "a hand-edited file falls back key by key (%d, %d, %s)" % [s.music, s.sfx, s.fullscreen])
+	_write(SETTINGS_PATH, "[audio]\nmusic=3.0\nsfx=-5\n")
+	s.load_settings()
+	_expect(s.music == 3 and s.sfx == 0, "a float is a step and a negative one is 0 (%d, %d)" % [s.music, s.sfx])
+	_write(SETTINGS_PATH, "this is { not a settings file")
+	s.load_settings()
+	_expect(s.music == default and s.sfx == default, "a file that is not a settings file gives the defaults")
+	s.load_settings()
+
+	# A bus that appears after the settings were applied gets the volume at once (S10 creates them).
+	s.set_music(4)
+	_remove_buses()
+	s.apply()
+	s.set_music(4)  # no bus: nothing to apply, nothing breaks
+	_add_buses()
+	await _frames(2)
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.4)), "a bus added later gets the stored volume")
+	_remove_buses()
+	_cleanup()
+	_parts += 1
+
+
+# ---- part 3: the title, the settings and the About screen, a new game ----
+
+func _check_title() -> void:
+	_title_script.prompt_seen = false
+	_save.delete()
+	_settings.load_settings()
+	_add_buses()
+	_settings.set_music(3)  # Main applies the stored settings when it starts
+	await _boot(true)
+	var title: Node = _menus.title
+	_expect(not _profile.in_game, "the title runs with no game (Profile.in_game is false)")
+	_expect(_ow.locked, "the overworld is locked behind the title")
+	_expect(title.is_open and title.state == 0, "the title starts on the prompt")
+	_expect(not title.menu.visible, "the menu waits for the first key")
+	_expect(not _hud_visible(), "the HUD is hidden behind the title")
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.3)), "Main applies the stored music volume at start")
+	_expect(_has_label(title.root, _game.version_string()), "the title shows the version (%s)" % _game.version_string())
+	_expect(not root.get_node("Game").input_unlocked, "no key yet: audio still locked")
+	_expect(not _main.get_node("Cheat").available(), "the Konami cheat is off on the title")
+	await _key(KEY_ESCAPE)  # a key like any other for the prompt, and a pause for Game
+	_expect(title.state == 1 and title.menu.visible and title.menu.active, "a key leaves the prompt for the menu")
+	_expect(root.get_node("Game").input_unlocked, "the first key still unlocks the audio (the prompt does not swallow it)")
+	_expect(not paused, "a pause on the title is reverted")
+	await _key(KEY_ESCAPE)
+	_expect(not paused and title.menu.active, "and again on the menu")
+	_expect(_labels(title.menu) == ["Nytt spel", "Inställningar", "Om spelet"], "no save: Nytt spel, Inställningar, Om spelet (%s)" % str(_labels(title.menu)))
+	_expect(title.menu.index == 0, "the cursor starts on the first row")
+	await _key(KEY_UP)
+	_expect(title.menu.index == 2, "Up from the first row wraps to the last")
+	await _key(KEY_DOWN)
+	_expect(title.menu.index == 0, "Down from the last row wraps to the first")
+
+	# The settings.
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	var settings: Node = _menus.settings
+	_expect(settings.is_open and settings.list.active and not title.menu.active, "Inställningar opens the settings over the title")
+	_expect(settings.list.rows[0].bar == 3 and settings.list.rows[1].bar == _game.const_int("SET_VOLUME_DEFAULT"), "the sliders show the stored volumes")
+	_expect(settings.list.rows[2].value == "Av", "fullscreen reads Av")
+	settings.volume_changed.connect(func(bus: StringName, step: int) -> void: _volumes.append([bus, step]))
+	await _key(KEY_RIGHT)
+	_expect(_settings.music == 4 and settings.list.rows[0].bar == 4, "Right raises the music one step (%d)" % _settings.music)
+	_expect(_volumes == [[&"Music", 4]], "volume_changed says which bus and the new step (%s)" % str(_volumes))
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), linear_to_db(0.4)), "the bus follows the slider at once")
+	for i in 8:
+		await _key(KEY_RIGHT)
+	_expect(_settings.music == 10, "the slider stops at the top (%d)" % _settings.music)
+	_expect(_volumes.size() == 7, "a press at the top step changes nothing and says nothing (%d)" % _volumes.size())
+	await _key(KEY_DOWN)
+	await _key(KEY_LEFT)
+	_expect(_settings.sfx == _game.const_int("SET_VOLUME_DEFAULT") - 1 and _settings.music == 10, "Left lowers the sound effects only")
+	var stored := ConfigFile.new()
+	stored.load(SETTINGS_PATH)
+	_expect(stored.get_value("audio", "music") == 10 and stored.get_value("audio", "sfx") == _settings.sfx, "the change is on disk at once")
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(_settings.fullscreen and settings.list.rows[2].value == "På", "Z on Helskärm turns it on")
+	await _key(KEY_Z)
+	_expect(not _settings.fullscreen and settings.list.rows[2].value == "Av", "and off again")
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(settings.controls_list.active and not settings.list.active and settings._controls_view.visible, "Kontroller opens the controls list")
+	await _key(KEY_X)
+	_expect(settings.is_open and settings.list.active and not settings._controls_view.visible, "X closes the controls list, not the settings")
+	await _key(KEY_X)
+	_expect(not settings.is_open and title.menu.active and title.menu.index == 1, "X closes the settings and the title menu has the cursor where it was")
+
+	# The About screen with and without a contest code.
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	var about: Node = _menus.about
+	var code: String = _game.const_text("CONTEST_CODE")
+	_expect(about.is_open and about.list.active and not title.menu.active, "Om spelet opens the About screen")
+	_expect(about.code_label.text == (code if not code.is_empty() else Loc.text("ui_about_code_none")), "About shows the contest code constant (%s)" % about.code_label.text)
+	await _key(KEY_Z)
+	_expect(not about.is_open and title.menu.active, "Tillbaka closes it")
+	var saved_code: String = _game.constants.get("CONTEST_CODE", "")
+	_game.constants["CONTEST_CODE"] = " SWC-TEST-0001 "
+	var fresh: Node = _about_script.new()
+	root.add_child(fresh)
+	await _frames(2)
+	_expect(fresh.code_label.text == "SWC-TEST-0001", "a code in constants.csv shows on the About screen, trimmed (%s)" % fresh.code_label.text)
+	_game.constants["CONTEST_CODE"] = ""
+	var empty: Node = _about_script.new()
+	root.add_child(empty)
+	await _frames(2)
+	_expect(empty.code_label.text == Loc.text("ui_about_code_none"), "no code: the screen says so (%s)" % empty.code_label.text)
+	_game.constants["CONTEST_CODE"] = saved_code
+	fresh.free()
+	empty.free()
+
+	# Nytt spel with no save starts at once.
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	_expect(title.menu.index == 0, "the cursor is back on Nytt spel")
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _profile.in_game and _started.size() == 1, WAIT), "Nytt spel starts a game")
+	_expect(_started == [&"new"] and not title.is_open and not _ow.locked, "the title is gone and the overworld is free (%s)" % str(_started))
+	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "a new game starts in S1 (%s %s)" % [_ow.room.id, _ow.tile])
+	_expect(_profile.likes == _game.const_int("START_LIKES") and _save.has_save(), "with the starting Likes and a save on disk")
+	_parts += 1
+
+
+# ---- part 4: the pause menu, Till titelskärmen, Continue, a new game over a save ----
+
+func _check_pause_and_leave() -> void:
+	var pause: Node = _menus.pause_menu
+	var title: Node = _menus.title
+	await _frames(5)
+	await _key(KEY_ESCAPE)
+	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
+	_expect(_labels(pause.menu) == ["Fortsätt", "Inställningar", "Till titelskärmen"], "Fortsätt, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
+	_expect(_hud_visible(), "the HUD stays up beside the pause menu (HP and Likes stay readable)")
+	_expect(not _main.get_node("Cheat").available(), "the Konami cheat is off while paused")
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_expect(not paused and not pause.is_open, "Esc again resumes at once and closes the menu")
+
+	await _key(KEY_ESCAPE)
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return not paused, WAIT), "Fortsätt resumes (after the key that picked it is over)")
+	_expect(not pause.is_open and not _dialogue.active, "and the pick did not start a dialogue in the game")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_X)
+	_expect(await _until(func() -> bool: return not paused, WAIT), "X in the pause menu resumes too")
+
+	# Settings over the pause menu; Esc closes both.
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(_menus.settings.is_open and not pause.menu.active, "Inställningar opens over the pause menu")
+	await _key(KEY_X)
+	_expect(not _menus.settings.is_open and pause.menu.active and pause.is_open, "X goes back to the pause menu")
+	await _key(KEY_Z)
+	_expect(_menus.settings.is_open, "the settings open again")
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_expect(not paused and not _menus.settings.is_open and not pause.is_open, "Esc closes the settings and the pause menu together")
+
+	# The row to the title is left out while a dialogue runs.
+	_dialogue.say(["ui_coffee_use"])
+	await _frames(3)
+	_expect(_dialogue.active, "a dialogue is running")
+	await _key(KEY_ESCAPE)
+	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Inställningar"], "no Till titelskärmen during a dialogue (%s)" % str(_labels(pause.menu)))
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	await _close_dialogue()
+	_expect(not _dialogue.active and not paused, "the dialogue ends normally after the pause")
+
+	# Till titelskärmen: the question, Nej, an abandoned question, Ja.
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(pause.box.is_asking() and not pause.menu.active, "Till titelskärmen asks first")
+	_expect(pause.box._list.index == 1 and _labels(pause.box._list) == ["Ja", "Nej"], "with the cursor on Nej (%d)" % pause.box._list.index)
+	await _key(KEY_X)
+	_expect(not pause.box.is_asking() and pause.menu.active and paused and pause.menu.visible, "X answers Nej: the pause menu is back")
+	_expect(pause.menu.index == 2, "with the cursor where it was (%d)" % pause.menu.index)
+	await _key(KEY_UP)
+	await _key(KEY_UP)
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return not paused, WAIT), "and Fortsätt still works after it")
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(pause.box.is_asking(), "the question is up again")
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_expect(not paused and not pause.box.is_asking() and not pause.is_open, "Esc over the question closes it with the pause menu")
+	await _key(KEY_ESCAPE)
+	_expect(pause.is_open and pause.menu.visible and pause.menu.active and not pause.box.is_asking(), "the next pause menu is whole again")
+	await _key(KEY_Z)
+	await _until(func() -> bool: return not paused, WAIT)
+
+	# Leave from a state that only the leave itself saves: a counter set with no signal, so nothing autosaves it.
+	_profile.add_points(30)
+	_ow.start("S2", Vector2i(12, 3), Vector2i.LEFT)
+	await _frames(3)
+	_profile.likes += 3
+	var likes: int = _profile.likes
+	var points: int = _profile.points
+	_expect(_saved().get("likes") != float(likes), "the Likes are not on disk yet")
+	var old_main := _main.get_instance_id()
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	await _key(KEY_UP)
+	_expect(pause.box._list.index == 0, "Up moves the cursor to Ja")
+	await _key(KEY_Z)
+	_expect(await _until(_reloaded.bind(old_main), WAIT), "Ja starts the game over: Main reloads")
+	await _frames(3)
+	_main = current_scene
+	_attach()
+	title = _menus.title
+	_expect(not paused, "the new title is not paused")
+	_expect(not _profile.in_game and _ow.locked, "no game runs on the title it came back to")
+	_expect(title.is_open and title.state == 1 and title.menu.visible, "it opens on the menu (the page has had its first key)")
+	_expect(not _menus_script.arrive_covered, "and takes the fade-in flag")
+	_expect(_labels(title.menu) == ["Fortsätt", "Nytt spel", "Inställningar", "Om spelet"], "with a save there is a Fortsätt row (%s)" % str(_labels(title.menu)))
+	_expect(title.menu.index == 0, "the cursor starts on Fortsätt")
+	var data := _saved()
+	_expect(data.get("likes") == float(likes) and data.get("position", {}).get("room") == "S2", "the leave wrote the latest state (%s, %s)" % [str(data.get("likes")), str(data.get("position"))])
+
+	# Nytt spel over a save asks first; Nej keeps it.
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(title.box.is_asking() and title.box._list.index == 1, "Nytt spel over a save asks, the cursor on Nej")
+	await _key(KEY_X)
+	_expect(not title.box.is_asking() and _save.has_save() and title.menu.active and title.menu.index == 1, "X is Nej: the save stays and the menu is back")
+	_expect(_started.is_empty(), "no game started")
+
+	# Continue.
+	await _key(KEY_UP)
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "Fortsätt starts a game")
+	_expect(_started == [&"continue"] and _profile.in_game and not title.is_open and not _ow.locked, "from the autosave, the title gone, the overworld free (%s)" % str(_started))
+	_expect(_ow.room.id == "S2" and _ow.tile == Vector2i(12, 3) and _ow.facing == Vector2i.LEFT, "the player is back on their tile (%s %s %s)" % [_ow.room.id, _ow.tile, _ow.facing])
+	_expect(_profile.likes == likes and _profile.points == points, "with their Likes and Points (%d, %d)" % [_profile.likes, _profile.points])
+
+	# Back to the title and Nytt spel with Ja: the save is replaced.
+	await _frames(3)
+	old_main = _main.get_instance_id()
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	await _key(KEY_UP)
+	await _key(KEY_Z)
+	_expect(await _until(_reloaded.bind(old_main), WAIT), "the second trip to the title works")
+	await _frames(3)
+	_main = current_scene
+	_attach()
+	title = _menus.title
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	await _key(KEY_UP)
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "Nytt spel with Ja starts a game")
+	_expect(_started == [&"new"] and _profile.likes == _game.const_int("START_LIKES") and _ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "from scratch: S1, the starting Likes (%d)" % _profile.likes)
+	_expect(_saved().get("likes") == float(_game.const_int("START_LIKES")), "and the old save is gone")
+
+	# The autoloads outlive Main: the third Main talks and fights as the first one did.
+	var em: Node = root.get_node("EncounterManager")
+	_ow.start("S1", Vector2i(9, 6), Vector2i.UP)
+	await _tap(&"btn_up")
+	await _tap(&"btn_a")
+	await _frames(2)
+	_expect(_dialogue.active, "the overworld of the third game still talks to the NPCs")
+	await _close_dialogue()
+	await _frames(2)
+	var likes0: int = _profile.likes
+	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
+	em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_expect(await _until(func() -> bool: return em.running, 3.0), "an encounter starts in the third game")
+	_expect(await _until(func() -> bool: return not em.running, 8.0), "and ends")
+	await _frames(2)
+	_expect(_profile.likes > likes0 and not _ow.locked, "its reward went through the new Session and the overworld is free (%d to %d)" % [likes0, _profile.likes])
+	_parts += 1
+
+
+# ---- part 5: a save that cannot be read ----
+
+func _check_corrupt_save() -> void:
+	_main.queue_free()
+	await _frames(3)
+	_write(SAVE_PATH, "{ this is not a save")
+	await _boot(true)
+	var title: Node = _menus.title
+	await _key(KEY_SHIFT)
+	_expect(_labels(title.menu)[0] == "Fortsätt", "a file on disk gives a Fortsätt row (%s)" % str(_labels(title.menu)))
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return title.box.is_asking(), WAIT), "Fortsätt on a broken save tells the player")
+	_expect(_save.error == _save.Problem.CORRUPT and not _profile.in_game, "Save.error says CORRUPT and no game started")
+	_expect(not _started.is_empty() == false and FileAccess.file_exists(SAVE_PATH + ".bad"), "the broken file is kept as .bad (%s)" % str(_started))
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "OK starts a new game")
+	_expect(_started == [&"new"] and _profile.in_game and _ow.room.id == "S1" and _profile.likes == _game.const_int("START_LIKES"), "a fresh game in S1 (%s)" % str(_started))
+	_expect(_save.has_save(), "with a new save on disk")
+	_parts += 1
+	_main.queue_free()
+	await _frames(3)
+
+
+# ---- helpers ----
+
+func _boot(show_title: bool) -> void:
+	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main.set("show_title", show_title)
+	root.add_child(_main)
+	current_scene = _main
+	await _frames(3)
+	_attach()
+
+
+## True once the scene is another one than the Main with this instance id (`reload_current_scene` frees the old one).
+func _reloaded(old_id: int) -> bool:
+	return current_scene != null and current_scene.get_instance_id() != old_id
+
+
+## Finds the parts of the running Main (after a boot or a reload).
+func _attach() -> void:
+	_menus = _main.get_node("Menus")
+	_ow = _main.get_node("ModeHost").get_child(0)
+	_started.clear()
+	_menus.started.connect(func(kind: StringName) -> void: _started.append(kind))
+
+
+func _hud_visible() -> bool:
+	return (_main.get_node("Ui/Hud") as Control).visible
+
+
+func _labels(list: Node) -> Array[String]:
+	var out: Array[String] = []
+	for row: Dictionary in list.rows:
+		out.append(String(row.label))
+	return out
+
+
+func _has_label(node: Node, text: String) -> bool:
+	if node is Label and (node as Label).text == text:
+		return true
+	for child in node.get_children():
+		if _has_label(child, text):
+			return true
+	return false
+
+
+## A real key press and release, as the browser sends them.
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+	await _frames(2)
+
+
+## One tap of an input action: down for exactly one frame of the overworld's polling, then the started step finishes.
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await process_frame
+	Input.action_release(action)
+	var until := _clock.seconds + 2.0
+	while _ow.is_moving() and _clock.seconds < until:
+		await process_frame
+	await process_frame
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+## Waits until `cond` holds or `sec` game seconds pass; returns whether it held.
+func _until(cond: Callable, sec: float) -> bool:
+	var until := _clock.seconds + sec
+	while _clock.seconds < until:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()
+
+
+func _close_dialogue() -> void:
+	var until := _clock.seconds + 10.0
+	while _dialogue.active and _clock.seconds < until:
+		if _dialogue._box.visible:
+			for pressed in [true, false]:
+				var event := InputEventAction.new()
+				event.action = &"btn_a"
+				event.pressed = pressed
+				Input.parse_input_event(event)
+				await process_frame
+		else:
+			await process_frame
+	await process_frame
+
+
+func _add_buses() -> void:
+	for bus in BUSES:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+			_added_buses.append(bus)
+
+
+func _remove_buses() -> void:
+	for bus in _added_buses:
+		var index := AudioServer.get_bus_index(bus)
+		if index >= 0:
+			AudioServer.remove_bus(index)
+	_added_buses.clear()
+
+
+func _write(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func _saved() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	return parsed if parsed is Dictionary else {}
+
+
+func _cleanup() -> void:
+	for path in [SAVE_PATH, SAVE_PATH + ".bad", SAVE_PATH + ".tmp", SETTINGS_PATH]:
+		DirAccess.remove_absolute(path)
+	_remove_buses()
