@@ -146,9 +146,13 @@ func current_music() -> StringName:
 	return _current.id if _current != null and _current.player.playing else &""
 
 
-## Seconds into the current track (0 when there is none).
+## Seconds into the current track (0 when there is none), counted from the loop's start: the web's sample playback keeps
+## counting past the end of a loop, so a position over the length is folded back.
 func music_position() -> float:
-	return _current.player.get_playback_position() if _current != null and _current.player.playing else 0.0
+	if _current == null or not _current.player.playing:
+		return 0.0
+	var position := _current.player.get_playback_position()
+	return fposmod(position, _current.player.stream.get_length()) if bool(tracks[_current.id].loop) else position
 
 
 ## How many music players sound, fading ones included (the checks look at it).

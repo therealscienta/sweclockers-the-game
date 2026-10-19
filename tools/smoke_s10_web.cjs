@@ -61,6 +61,10 @@ const tapScript = () => {
 				if (!analyser) {
 					analyser = this.context.createAnalyser();
 					analyser.fftSize = 2048;
+					// Mix the way the destination does (a 6-channel bus down to stereo), not the analyser's own 5.1-to-mono (+3 dB).
+					analyser.channelCount = 2;
+					analyser.channelCountMode = "explicit";
+					analyser.channelInterpretation = "speakers";
 					taps.set(this.context, analyser);
 				}
 				connect.call(this, analyser);
@@ -113,6 +117,18 @@ const tapScript = () => {
 		for (const part of line.slice("[S10] audio ".length).split(" ")) { const [k, v] = part.split("="); out[k] = isNaN(Number(v)) ? v : Number(v); }
 		return out;
 	};
+	// Presses Z (skip the typing, then the next box) until the bag state says no dialogue is open.
+	const closeDialogue = async () => {
+		for (let i = 0; i < 30; i++) {
+			const before = count(logs, "[S9] bag");
+			await hook("bagState");
+			await waitFor(logs, "[S9] bag", 3000, before + 1);
+			if (!logs.filter((l) => l.startsWith("[S9] bag")).pop().includes("dialogue=true")) return true;
+			await page.keyboard.press("KeyZ");
+			await sleep(350);
+		}
+		return false;
+	};
 	const musicLog = () => logs.filter((l) => l.startsWith("[S10] music ")).map((l) => l.slice("[S10] music ".length));
 	const sfxLog = () => logs.filter((l) => l.startsWith("[S10] sfx ")).map((l) => l.slice("[S10] sfx ".length).split(" ")[0]);
 	const fmt = (s) => `peak ${s.peak.toFixed(3)}, mean ${s.mean.toFixed(4)}, min ${s.min.toFixed(4)}, max ${s.max.toFixed(4)}`;
@@ -147,23 +163,36 @@ const tapScript = () => {
 	s = await state();
 	expect(s.music === "marknad" && s.voices === 1, `Marknad plays after the move (${JSON.stringify(s)})`);
 	expect(fade.min > 0.0015, `no gap in the sound through the crossfade (${fmt(fade)})`);
-	await page.keyboard.press("KeyZ"); // the greeting of Marknad
-	await sleep(400);
-	await page.keyboard.press("KeyZ");
-	await sleep(400);
+	await closeDialogue(); // the greeting of Marknad
 
 	// 4. Two hardware tunes swap at the same position.
 	await hook("teleport", "D1", 10, 9, 0, -1);
-	await sleep(3500);
+	await sleep(4500);
 	const before = await state();
 	await hook("teleport", "G1", 10, 9, 0, -1);
 	const after = await state();
 	console.log(`     D1 -> G1: ${before.music} at ${before.pos.toFixed(2)} s, then ${after.music} at ${after.pos.toFixed(2)} s`);
 	expect(before.music === "hardware_stationara" && after.music === "hardware_grafikkort", `the hardware tunes follow the rooms (${before.music}, ${after.music})`);
-	expect(before.pos > 2.5 && after.pos > before.pos - 0.1 && after.pos - before.pos < 1.0, `and the swap keeps the position (${before.pos.toFixed(2)} s, ${after.pos.toFixed(2)} s)`);
+	expect(before.pos > 3 && after.pos > before.pos - 0.1 && after.pos - before.pos < 1.0, `and the swap keeps the position (${before.pos.toFixed(2)} s, ${after.pos.toFixed(2)} s)`);
 	await sleep(1500);
 	s = await state();
 	expect(s.voices === 1 && s.music === "hardware_grafikkort", `one voice is left once the swap ended (${JSON.stringify(s)})`);
+
+	// 4b. A tune loops: the position comes back to the start and the sound goes on without a gap.
+	await page.evaluate(() => window.__tap.reset());
+	let last = s.pos;
+	let wrapped = false;
+	for (let i = 0; i < 30 && !wrapped; i++) {
+		await sleep(1500);
+		const now = await state();
+		wrapped = now.pos < last - 5;
+		last = now.pos;
+	}
+	const looped = await page.evaluate(() => window.__tap.stats());
+	console.log(`     the loop wrapped to ${last.toFixed(2)} s; ${fmt(looped)}`);
+	expect(wrapped && last < 5, `the tune loops (back at ${last.toFixed(2)} s)`);
+	expect(looped.min > 0.0015, `and the sound has no gap through the loop (${fmt(looped)})`);
+	expect(count(logs, "[S10] music hardware_grafikkort") === 1, "and it was not started again");
 
 	// 5. The sliders: mute the music and a sound is heard alone; mute the sounds and it is not.
 	await hook("volume", "Music", 0);
