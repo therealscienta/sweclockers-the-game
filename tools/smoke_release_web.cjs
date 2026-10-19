@@ -1,7 +1,8 @@
 // Release smoke test: plays the UNPACKED web zip the way itch.io shows it. The game is served from one origin and embedded in
 // a 960x540 iframe of a page on another origin (itch.io's play page), with no COOP/COEP headers. It checks that the stamp the
 // game prints is the one in data/build_info.cfg and project.godot, that the canvas fills the frame, that a key press reaches
-// the game through the frame, and that the save (IndexedDB behind user://) survives a reload of the host page.
+// the game through the frame, and that the save (IndexedDB behind user://) survives a reload of the host page. Both visits go
+// through the real title screen (S11): a click and Z on Nytt spel the first time, a click and Z on Fortsätt the second.
 // Run: NODE_PATH=$(npm root -g) node tools/smoke_release_web.cjs <unpacked web zip dir> [outdir]   (tools/release.sh does it)
 const http = require("http");
 const fs = require("fs");
@@ -27,7 +28,7 @@ const game = http.createServer((req, res) => {
 	fs.createReadStream(file).pipe(res);
 });
 const host = http.createServer((req, res) => {
-	const src = `http://127.0.0.1:${game.address().port}/index.html?log_steps&test_hooks${req.url.includes("fresh") ? "&new_game" : ""}`;
+	const src = `http://127.0.0.1:${game.address().port}/index.html?log_steps&test_hooks`;
 	res.writeHead(200, { "Content-Type": "text/html" });
 	res.end(`<!doctype html><title>host</title><body style="margin:0;background:#222"><iframe src="${src}" width="${FRAME.width}" height="${FRAME.height}" frameborder="0" allowfullscreen allow="autoplay; fullscreen *; gamepad; cross-origin-isolated"></iframe>`);
 });
@@ -59,8 +60,8 @@ async function waitFor(logs, text, ms = 60000) {
 	const frame = () => page.frames().find((f) => f.url().startsWith(`http://127.0.0.1:${game.address().port}/`));
 	const state = () => (logs.filter((l) => l.startsWith("[S6] state")).pop() || "");
 
-	// 1. A first visit (no save): the stamp, the canvas and a key through the frame.
-	await page.goto(`${hostUrl}?fresh`);
+	// 1. A first visit (no save): the title, then Nytt spel; the stamp, the canvas and a key through the frame.
+	await page.goto(hostUrl);
 	expect(await waitFor(logs, "[S2] ready"), "the game booted inside the cross-origin iframe and printed [S2] ready");
 	const stamp = logs.find((l) => l.startsWith("[Game] "));
 	expect(!!version && !!commit && stamp === `[Game] v${version} (${commit}${dirty ? "+dirty" : ""}) Godot 4.7.2.stable`, `the version stamp is the build's own: "${stamp}"`);
@@ -69,7 +70,10 @@ async function waitFor(logs, text, ms = 60000) {
 	const box = await page.locator("iframe").boundingBox();
 	const canvas = await frame().locator("canvas").boundingBox();
 	expect(canvas && Math.round(canvas.width) === FRAME.width && Math.round(canvas.height) === FRAME.height, `the canvas fills the ${FRAME.width}x${FRAME.height} frame (${canvas && Math.round(canvas.width)}x${canvas && Math.round(canvas.height)} in a ${box.width}x${box.height} iframe)`);
-	await frame().locator("canvas").click();
+	await frame().locator("canvas").click();  // the first gesture: the prompt gives way to the menu
+	await sleep(300);
+	await page.keyboard.press("z");  // Nytt spel, the first row when there is no save
+	expect(await waitFor(logs, "[S11] game new", 8000), "the title menu took the click and Z through the frame and started a new game");
 	await page.keyboard.press("ArrowUp");
 	expect(await waitFor(logs, "[S2] step", 8000), "a key press reaches the game through the iframe (the mascot stepped)");
 	await page.screenshot({ path: path.join(outDir, "release-1-iframe.png") });
@@ -81,7 +85,11 @@ async function waitFor(logs, text, ms = 60000) {
 	logs = [];
 	await page.goto(hostUrl);
 	expect(await waitFor(logs, "[S2] ready"), "the host page reloaded and the game booted again");
-	await waitFor(logs, "[S6] state");
+	await frame().locator("canvas").click();
+	await sleep(300);
+	await page.keyboard.press("z");  // Fortsätt, the first row now that a save exists
+	expect(await waitFor(logs, "[S11] game continue", 8000), "the title offered Fortsätt and loaded the save");
+	await waitFor(logs, "[S6] state likes=25 ", 5000);
 	expect(/likes=25 /.test(state()), `after the reload the 25 Likes came back from the browser's storage (${state()})`);
 	await sleep(500);
 	await page.screenshot({ path: path.join(outDir, "release-2-after-reload.png") });

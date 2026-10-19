@@ -81,7 +81,7 @@ async function playBattle(page, logs, ms = 150000) {
 (async () => {
 	fs.mkdirSync(outDir, { recursive: true });
 	await new Promise((r) => server.listen(0, "127.0.0.1", r));
-	const url = `http://127.0.0.1:${server.address().port}/?log_steps`;
+	const url = `http://127.0.0.1:${server.address().port}/?log_steps&new_game`;
 	const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	const logs = [];
