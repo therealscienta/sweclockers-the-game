@@ -16,7 +16,8 @@ class Clock extends Node:
 		seconds += delta
 
 
-## Stands in for S10's `Audio` autoload, which is not in this branch: the part of its surface the menus and `Settings` use.
+## Stands in for S10's `Audio` autoload: the part of its surface the menus and `Settings` use, and a record of what they ask for.
+## The real autoload steps aside (see `_initialize`) so that `Settings.audio()` finds only what this check puts there.
 class FakeAudio extends Node:
 	const BUS_MUSIC := &"Music"
 	const BUS_SFX := &"SFX"
@@ -69,6 +70,7 @@ var _started: Array[StringName] = []
 var _volumes: Array = []
 var _added_buses: Array[StringName] = []
 var _audio: FakeAudio
+var _real_audio: Node
 var _parts := 0
 
 
@@ -81,6 +83,11 @@ func _initialize() -> void:
 	_profile = root.get_node("Profile")
 	_save = root.get_node("Save")
 	_dialogue = root.get_node("Dialogue")
+	_real_audio = root.get_node_or_null("Audio")  # S10's, when this build has it: renamed while the check runs, still in the tree
+	if _real_audio != null:
+		_real_audio.name = "AudioAside"
+		_real_audio.set("persist", false)
+		_real_audio.set("settings_path", "user://check_s11_audio.cfg")
 	_settings = load("res://scripts/settings.gd")
 	_menus_script = load("res://scripts/menus.gd")
 	_title_script = load("res://scripts/ui/title_screen.gd")
@@ -94,6 +101,8 @@ func _initialize() -> void:
 	await _check_pause_and_leave()
 	await _check_corrupt_save()
 	_expect(_parts == PARTS, "all %d parts ran to their end (%d)" % [PARTS, _parts])
+	if _real_audio != null:
+		_real_audio.name = "Audio"
 	_cleanup()
 	if _failures.is_empty():
 		print("S11 CHECK PASS")

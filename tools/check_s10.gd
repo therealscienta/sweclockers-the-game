@@ -8,6 +8,8 @@ extends SceneTree
 ## Part 3 is the sliders and the pause. Parts 4 to 7 play the real game through `Main`: the music of every area, the door,
 ## a battle won and lost (the track, the jingle, the sounds of its events), two boss stages (their own music, jump, stomp,
 ## the jingle at the clear card), and the hooks of the dialogue, the Likes and the rank-up banner, Marknad and the cheat.
+## Part 8 starts `Main` on the title (S11): the title theme, the sounds of the menus, the sliders of the settings reaching
+## `Audio`, the hub tune taking over, the pause menu, and the way back to the title.
 ## Nothing here is heard by a person: what a track or a mix sounds like is for ears (docs/GDD-tech.md section 19).
 ## Prints "S10 CHECK PASS" (exit 0), or every failure (exit 1). The checks use their own settings file and save file.
 
@@ -15,12 +17,16 @@ extends SceneTree
 class Clock extends Node:
 	var seconds := 0.0
 
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS  # it counts through a pause, which the checks put on and take off
+
 	func _process(delta: float) -> void:
 		seconds += delta
 
 
 const SAVE_PATH := "user://check_s10.json"
 const SETTINGS_PATH := "user://check_s10_audio.cfg"
+const UI_SETTINGS_PATH := "user://check_s10_settings.cfg"
 const MUSIC_DIR := "res://assets/audio/music/"
 const SFX_DIR := "res://assets/audio/sfx/"
 ## The sound keys of BattleRules (docs/GDD-tech.md section 15) plus the director's crit and "none".
@@ -34,7 +40,7 @@ const AUDIO_CONSTANTS: Array[String] = [
 ]
 ## Each part adds its name when it reaches its last line: a script error inside a part would otherwise end it early and
 ## still print PASS.
-const PARTS: Array[String] = ["data", "manager", "volume", "game", "battle", "stage", "hooks"]
+const PARTS: Array[String] = ["data", "manager", "volume", "game", "battle", "stage", "hooks", "title"]
 
 var _failures: PackedStringArray = []
 var _marks: Array[String] = []
@@ -45,6 +51,8 @@ var _save: Node
 var _dialogue: Node
 var _em: Node
 var _audio: Node
+var _settings: GDScript  # the static class Settings, loaded at run time: it names the Game autoload
+var _menus: Node
 var _main: Node
 var _ow: Node
 var _director: Node
@@ -72,6 +80,8 @@ func _initialize() -> void:
 	_save.path = SAVE_PATH
 	_audio.persist = false
 	_audio.settings_path = SETTINGS_PATH
+	_settings = load("res://scripts/settings.gd")
+	_settings.path = UI_SETTINGS_PATH
 	_audio.sfx_played.connect(func(id: StringName, pitch: float) -> void: _sounds.append([String(id), pitch]))
 	_audio.music_changed.connect(func(id: StringName) -> void: _tracks.append(String(id)))
 	_cleanup()
@@ -86,6 +96,7 @@ func _initialize() -> void:
 	await _check_battle()
 	await _check_stage()
 	await _check_hooks()
+	await _check_title()
 	_audio.stop_music(0.0)
 	_cleanup()
 	_finish()
@@ -721,6 +732,89 @@ func _check_hooks() -> void:
 	_marks.append("hooks")
 
 
+# ---- part 8: the title, the menus and the settings (S11) ----
+
+func _check_title() -> void:
+	var a := _audio
+	_main.queue_free()
+	await _frames(3)
+	a.stop_music(0.0)
+	_save.delete()
+	_settings.load_settings()
+	_tracks.clear()
+	_sounds.clear()
+	await _boot(true)
+	var title: Node = _menus.title
+	_expect(not _profile.in_game and title.is_open, "the title runs with no game")
+	_expect(a.current_music() == &"title" and _tracks == ["title"], "the title plays its own theme (%s)" % str(_tracks))
+	await _key(KEY_SHIFT)  # any key leaves the prompt
+	await _wall(0.1)
+	_sounds.clear()
+	await _key(KEY_DOWN)
+	_expect(_heard("menu_move") and title.menu.index == 1, "a cursor move in the title makes menu_move (%s)" % str(_sounds))
+	await _wall(0.1)
+	await _key(KEY_Z)
+	var settings: Node = _menus.settings
+	_expect(settings.is_open and _heard("menu_select"), "Inställningar opens with menu_select")
+	# The sliders hand their volume to Audio (Settings -> Audio.set_volume). The music is its own sample; the sound slider
+	# plays menu_move so the new level is heard.
+	await _wall(0.1)
+	_sounds.clear()
+	var music_step: int = _settings.music
+	_expect(music_step == _game.const_int("SET_VOLUME_STEPS"), "the slider starts at the top: Audio's own 100%% (%d)" % music_step)
+	await _key(KEY_LEFT)
+	_expect(_settings.music == music_step - 1 and not _heard("menu_move"), "the music slider moves with no sound of its own (%s)" % str(_sounds))
+	_expect(is_equal_approx(a.get_volume(&"Music"), (music_step - 1) / float(_game.const_int("SET_VOLUME_STEPS"))), "and Audio holds the new music volume (%.2f)" % a.get_volume(&"Music"))
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")), _game.const_float("AUDIO_MUSIC_GAIN_DB") + linear_to_db(a.get_volume(&"Music"))), "on the Music bus")
+	await _wall(0.1)
+	await _key(KEY_DOWN)
+	await _wall(0.1)
+	_sounds.clear()
+	var sfx_step: int = _settings.sfx
+	await _key(KEY_LEFT)
+	_expect(_settings.sfx == sfx_step - 1 and _heard("menu_move"), "the sound slider plays a sound so the level is heard (%s)" % str(_sounds))
+	_expect(is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"SFX")), _game.const_float("AUDIO_SFX_GAIN_DB") + linear_to_db((sfx_step - 1) / float(_game.const_int("SET_VOLUME_STEPS")))), "and that sound is on the SFX bus at the new step")
+	await _key(KEY_X)
+	_expect(not settings.is_open and title.menu.active, "B closes the settings")
+	await _key(KEY_UP)
+	_expect(title.menu.index == 0, "the cursor is on Nytt spel")
+	await _wall(0.1)
+	_sounds.clear()
+	_tracks.clear()
+	var started := []
+	_menus.started.connect(func(kind: StringName) -> void: started.append(kind))
+	await _key(KEY_Z)
+	_expect(_heard("menu_select"), "Nytt spel makes menu_select")
+	_expect(await _until(func() -> bool: return started.size() == 1, 8.0), "a new game starts")
+	await _gsec(0.5)
+	_expect(_tracks == ["hub"] and a.current_music() == &"hub" and a.music_voices_playing() <= 2, "and the hub tune takes over from the title theme (%s)" % str(_tracks))
+	await _gsec(0.5)
+	_expect(a.music_voices_playing() == 1, "with one voice left")
+
+	# A pause over the game: the menu has its sounds and the music is quieter; the pause key resumes.
+	await _key(KEY_ESCAPE)
+	_expect(root.get_tree().paused and _menus.pause_menu.is_open, "the pause key opens the pause menu")
+	_expect(is_equal_approx(_duck_db(), _game.const_float("AUDIO_PAUSE_DUCK_DB")), "and the music is quieter under it (%.1f dB)" % _duck_db())
+	await _wall(0.1)
+	_sounds.clear()
+	await _key(KEY_DOWN)
+	_expect(_heard("menu_move"), "the pause menu's cursor makes menu_move")
+	await _key(KEY_ESCAPE)
+	_expect(await _until(func() -> bool: return not root.get_tree().paused, 3.0) and is_equal_approx(_duck_db(), 0.0), "the pause key resumes and the music is back at its level")
+
+	# Back to the title: the scene starts over, the Audio node stays, and the title theme crossfades in.
+	_tracks.clear()
+	var old_id := _main.get_instance_id()
+	_main.call("return_to_title")
+	_expect(await _until(func() -> bool: return current_scene != null and current_scene.get_instance_id() != old_id, 5.0), "the scene is reloaded")
+	_main = current_scene
+	_attach()
+	await _gsec(1.0)
+	_expect(_menus.title.is_open and a.current_music() == &"title" and _tracks == ["title"], "the title theme comes back (%s)" % str(_tracks))
+	_expect(a.music_voices_playing() == 1 and is_equal_approx(_duck_db(), 0.0), "with one voice and no duck")
+	_marks.append("title")
+
+
 # ---- helpers ----
 
 func _heard(id: String) -> bool:
@@ -739,6 +833,12 @@ func _bus_peak(bus: String, seconds: float) -> float:
 		await process_frame
 		best = maxf(best, maxf(AudioServer.get_bus_peak_volume_left_db(index, 0), AudioServer.get_bus_peak_volume_right_db(index, 0)))
 	return best
+
+
+## How far the Music bus sits under the level its slider and AUDIO_MUSIC_GAIN_DB give: the pause's duck.
+func _duck_db() -> float:
+	var base: float = _game.const_float("AUDIO_MUSIC_GAIN_DB") + linear_to_db(maxf(_audio.get_volume(&"Music"), 0.001))
+	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")) - base
 
 
 func _frames(n: int) -> void:
@@ -804,7 +904,46 @@ func _close_dialogue() -> void:
 	await process_frame
 
 
+## A new Main (with or without the title), as `tools/check_s11.gd` boots one.
+func _boot(show_title: bool) -> void:
+	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	_main.set("show_title", show_title)
+	root.add_child(_main)
+	current_scene = _main
+	await _frames(3)
+	_attach()
+
+
+## Finds the parts of the running Main (after a boot or a reload).
+func _attach() -> void:
+	_menus = _main.get_node("Menus")
+	_ow = _main.get_node("ModeHost").get_child(0)
+
+
+## A real key press and release, as the browser sends them.
+func _key(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+	await _frames(2)
+
+
+## Waits until `cond` holds or `sec` game seconds pass; returns whether it held.
+func _until(cond: Callable, sec: float) -> bool:
+	var until := _clock.seconds + sec
+	while _clock.seconds < until:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()
+
+
 func _cleanup() -> void:
 	for suffix in ["", ".bak", ".tmp", ".bad"]:
 		DirAccess.remove_absolute(SAVE_PATH + suffix)
 		DirAccess.remove_absolute(SETTINGS_PATH + suffix)
+		DirAccess.remove_absolute(UI_SETTINGS_PATH + suffix)

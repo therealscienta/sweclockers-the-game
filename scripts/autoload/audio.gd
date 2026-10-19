@@ -25,6 +25,8 @@ const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_TABLE := "res://data/audio_music.csv"
 const SFX_TABLE := "res://data/audio_sfx.csv"
 const SETTINGS_PATH := "user://audio.cfg"
+## Headless runs (the checks) get their own file, so they never read or write a player's volumes.
+const HEADLESS_SETTINGS_PATH := "user://audio_headless.cfg"
 ## The current track, the one fading out, and one more for a change in the middle of a fade.
 const MUSIC_VOICES := 3
 const SAVE_DELAY_SEC := 0.6
@@ -47,11 +49,13 @@ var sounds: Dictionary[StringName, Dictionary] = {}
 var unlocked := true
 ## Checks turn this off (or point `settings_path` elsewhere) so a test never writes the player's settings.
 var persist := true
-var settings_path := SETTINGS_PATH
+var settings_path := HEADLESS_SETTINGS_PATH if DisplayServer.get_name() == "headless" else SETTINGS_PATH
 
 var _voices: Array[Voice] = []
 var _current: Voice
 var _wanted: StringName = &""
+var _wanted_fade := -1.0
+var _paused := false
 var _pool: Array[AudioStreamPlayer] = []
 var _pool_ids: Array[StringName] = []
 var _pool_msec: Array[int] = []
@@ -91,7 +95,8 @@ func _ready() -> void:
 # ---- music ----
 
 ## Starts the track `id`. The old track fades out over `fade` seconds as the new one fades in; a negative `fade` takes
-## AUDIO_MUSIC_FADE_SEC (AUDIO_JINGLE_DUCK_SEC for a jingle, AUDIO_SYNC_FADE_SEC between two tracks of a sync group).
+## the track's own `fade` of the table, else AUDIO_MUSIC_FADE_SEC (AUDIO_JINGLE_DUCK_SEC for a jingle, AUDIO_SYNC_FADE_SEC
+## between two tracks of a sync group).
 ## Asking for the track that already loops does nothing; &"" is `stop_music`.
 func play_music(id: StringName, fade := -1.0) -> void:
 	if id == &"":
@@ -101,6 +106,7 @@ func play_music(id: StringName, fade := -1.0) -> void:
 		push_error("Audio: no music '%s' in %s" % [id, MUSIC_TABLE])
 		return
 	_wanted = id
+	_wanted_fade = fade
 	if not unlocked:
 		return
 	var track := tracks[id]
@@ -116,6 +122,8 @@ func play_music(id: StringName, fade := -1.0) -> void:
 		from = fposmod(old.player.get_playback_position(), stream.get_length())
 		if fade < 0.0:
 			seconds = Game.const_float("AUDIO_SYNC_FADE_SEC")
+	if seconds < 0.0:
+		seconds = float(track.fade)
 	if seconds < 0.0:
 		seconds = Game.const_float("AUDIO_MUSIC_FADE_SEC" if bool(track.loop) else "AUDIO_JINGLE_DUCK_SEC")
 	var voice := _free_voice()
@@ -134,6 +142,7 @@ func play_music(id: StringName, fade := -1.0) -> void:
 ## Fades the music out (a negative `fade` takes AUDIO_MUSIC_FADE_SEC).
 func stop_music(fade := -1.0) -> void:
 	_wanted = &""
+	_wanted_fade = -1.0
 	if _current == null:
 		return
 	_fade(_current, 0.0, fade if fade >= 0.0 else Game.const_float("AUDIO_MUSIC_FADE_SEC"), true)
@@ -261,12 +270,19 @@ func _save_settings() -> void:
 func _on_first_input() -> void:
 	unlocked = true
 	if _wanted != &"":
-		play_music(_wanted)
+		play_music(_wanted, _wanted_fade)
 
 
 func _on_pause_changed(is_paused: bool) -> void:
+	_paused = is_paused
 	_duck_db = Game.const_float("AUDIO_PAUSE_DUCK_DB") if is_paused else 0.0
 	_apply_bus(BUS_MUSIC)
+
+
+## A pause that did not go through `Game.set_paused` (a scene reload sets `paused` straight) still ends the duck.
+func _process(_delta: float) -> void:
+	if get_tree().paused != _paused:
+		_on_pause_changed(get_tree().paused)
 
 
 func _make_player(bus: StringName) -> AudioStreamPlayer:
@@ -355,7 +371,7 @@ func _load_music_table() -> void:
 		var id := StringName(row.id)
 		tracks[id] = {
 			"id": id, "path": "%s%s.ogg" % [MUSIC_DIR, row.id], "loop": row.loop == "1", "sync": StringName(row.sync),
-			"gain": db_to_linear(row.gain_db.to_float()),
+			"gain": db_to_linear(row.gain_db.to_float()), "fade": row.fade.to_float() if not row.fade.is_empty() else -1.0,
 		}
 
 

@@ -45,7 +45,7 @@ func begin(world: Overworld) -> void:
 	Profile.likes_changed.connect(_on_likes_changed)
 	Profile.points_changed.connect(_on_points_changed)
 	Dialogue.blip.connect(_on_blip)
-	Dialogue.sfx.connect(Audio.sfx)
+	Dialogue.sfx.connect(_on_sfx)  # Dialogue outlives Main: a method, so a reload of Main does not connect twice
 	var trade := get_node_or_null(^"../Trade") as Trade
 	if trade != null:
 		trade.screen.sfx.connect(Audio.sfx)
@@ -123,12 +123,12 @@ func _on_mode_entered(mode: Node) -> void:
 	if mode.has_signal(&"event_played"):
 		mode.connect(&"event_played", _on_battle_event)
 	if mode.has_signal(&"sfx"):
-		mode.connect(&"sfx", _on_mode_sfx)
+		mode.connect(&"sfx", _on_sfx)
 	if mode.has_signal(&"jingle"):
 		mode.connect(&"jingle", _on_mode_jingle)
 
 
-func _on_mode_sfx(sound: StringName) -> void:
+func _on_sfx(sound: StringName) -> void:
 	Audio.sfx(sound)
 
 
