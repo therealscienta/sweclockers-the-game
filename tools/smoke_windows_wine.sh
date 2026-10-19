@@ -11,8 +11,11 @@ mkdir -p "$out/wine"; rm -f "$out"/wine/*
 exe="$(realpath build/windows/SweClockers_the_Game.exe)"
 WINE="$(command -v wine64 || echo /usr/lib/wine/wine64)"
 export WINEPREFIX="${WINEPREFIX:-${HOME}/.wine-sweclockers}" WINEDEBUG=-all WINEARCH=win64
+export LIBGL_ALWAYS_SOFTWARE=1
+# A fresh prefix is made without the overrides below: with setupapi off, wineboot cannot finish setting it up.
+[ -f "$WINEPREFIX/system.reg" ] || { timeout 180 xvfb-run -a "$WINE" wineboot --init >/dev/null 2>&1 || true; "$(dirname "$WINE")/wineserver" -w 2>/dev/null || true; }
 # Containers have no HID devices: Wine's joypad stack (setupapi, winebus) crashes at start without these two off.
-export WINEDLLOVERRIDES="setupapi=d;winebus.sys=d;winedbg.exe=d" LIBGL_ALWAYS_SOFTWARE=1
+export WINEDLLOVERRIDES="setupapi=d;winebus.sys=d;winedbg.exe=d"
 log="$out/wine/run.log"
 timeout 240 xvfb-run -a -s "-screen 0 1280x720x24" "$WINE" "$exe" --fixed-fps 30 --write-movie "Z:$out/wine/f.png" --quit-after 90 -- --new-game >"$log" 2>&1 || { cat "$log" >&2; echo "WINE SMOKE FAIL: the exe did not run" >&2; exit 1; }
 stamp="$(grep -m1 '^\[Game\] ' "$log" || true)"

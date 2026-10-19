@@ -1,0 +1,1372 @@
+extends SceneTree
+## Headless S9 check: the bag and the markets. Run:
+##   godot --headless --fixed-fps 60 --path . --script res://tools/check_s9.gd
+## Part 1 checks the data against docs/GDD-items.md and docs/GDD-systems.md section 7: items.csv and listings.csv against
+## their text keys, the price bands against MIN_BUY_RATIO and SELL_RATE (no buy-and-sell loop pays), the pickups, the
+## annonstavlor and deal posts of data/objects.csv. Part 2 runs the rules on the real `Inventory` and `Market` nodes of
+## `Main`: the 12 stacks, gear and the cable, use, the cycle (8 annonser, two per item, one cheap scam in cycle 1, the Crysis
+## pair), buying a legit, a scam and a bot annons (the scam penalises), the Garantibevis, haggling, selling, the Returkvitto,
+## the Daily find, and the save. Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
+## stays when the bag is full, the Marknad rules popup, an annonstavla (buy, haggle), the sell spot, the five deal threads,
+## Grindvakten's gate, the bag screen (equip, use) and a battle's items.
+## The checks use their own save file (user://check_s9.json) and never touch the player's.
+## Prints "S9 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
+
+## Sums the process delta; without --fixed-fps a headless frame is not 1/60 s.
+class Clock extends Node:
+	var seconds := 0.0
+
+	func _process(delta: float) -> void:
+		seconds += delta
+
+
+const SAVE_PATH := "user://check_s9.json"
+const GRADES: Array[String] = ["toppklass", "utmarkt", "bra_produkt", "missar_malet", "undvik"]
+const RETAILERS: Array[String] = ["unet", "webhallon", "eljatten", "inkomplett", "netoffnet"]
+const SLOTS: Array[String] = ["chip", "cooler", "psu"]
+const FLAGS: Array[String] = ["legit", "bargain", "scam", "bot"]
+const ARCHETYPES: Array[String] = ["veteran", "lowstar", "fakefive", "botacct", "clerk"]
+const TYPES: Array[String] = ["consumable", "gear", "key", "collectible"]
+
+var _failures: PackedStringArray = []
+var _clock := Clock.new()
+var _game: Node
+var _profile: Node
+var _save: Node
+var _dialogue: Node
+var _encounters: Node
+var _items: GDScript  # Items, Inventory, Market and Trade use the autoloads: loaded at run time, never named here
+var _main: Node
+var _ow: Node
+var _bag: Node
+var _market: Node
+var _trade: Node
+var _session: Node
+var _rooms: Dictionary = {}
+var _played := false
+
+
+func _initialize() -> void:
+	root.add_child(_clock)
+	await process_frame  # autoload _ready() has run after the first frame
+	TranslationServer.set_locale("sv")
+	_game = root.get_node("Game")
+	_profile = root.get_node("Profile")
+	_save = root.get_node("Save")
+	_dialogue = root.get_node("Dialogue")
+	_encounters = root.get_node("EncounterManager")
+	_save.path = SAVE_PATH
+	_items = load("res://scripts/items.gd")
+	_cleanup()
+	_check_data()
+	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	root.add_child(_main)
+	await _frames(3)
+	_ow = _main.get_node("ModeHost").get_child(0)
+	_bag = _main.get_node("Inventory")
+	_market = _main.get_node("Market")
+	_trade = _main.get_node("Trade")
+	_session = _main.get_node("Session")
+	_rooms = (load("res://scripts/modes/room_data.gd") as GDScript).load_all()
+	_check_inventory()
+	_check_market_cycle()
+	_check_market_trading()
+	_check_save()
+	await _check_play()
+	_expect(_played, "the overworld part ran to the end")
+	_main.queue_free()
+	await _frames(2)
+	_cleanup()
+	if _failures.is_empty():
+		print("S9 CHECK PASS")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("S9 CHECK FAIL: ", f)
+		quit(1)
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+# ---- part 1: data and text ----
+
+func _check_data() -> void:
+	var g := _game
+	_expect(g.const_int("B_DROPS_ENABLED") == 1, "battle drops are on since S9")
+	_expect(g.const_int("INV_SLOTS") == 12 and g.const_int("STACK_MAX") == 9, "the bag is 12 stacks of 9")
+	_expect(g.const_int("MARKET_BOARDS") == 4 and g.const_int("MARKET_LISTINGS_PER_CYCLE") == 8, "Marknad has 4 boards and 8 annonser a cycle")
+	_expect(g.const_float("SELL_RATE") + g.const_float("PERK_HEDERSMEDLEM_SELL_BONUS") < g.const_float("MIN_BUY_RATIO"), "selling at the best rate stays below the lowest buy ratio")
+
+	var items := CsvTable.rows("res://data/items.csv")
+	var item_ids: Dictionary = {}
+	for row in items:
+		var id: String = row.id
+		item_ids[id] = row
+		_expect(Loc.has("item_%s_name" % id) and Loc.has("item_%s_desc" % id), "%s: name and description exist" % id)
+		_expect(row.type in TYPES, "%s: type %s is known" % [id, row.type])
+		_expect(row.award in GRADES, "%s: award %s is a grade" % [id, row.award])
+		_expect(int(row.fair_value_likes) > 0 or id == "key_returkvitto", "%s: fair value is above zero (only the free Returkvitto has none)" % id)
+		for line: String in _items.effect_lines(id, row.award):
+			_expect(not line.begins_with("item_effect_"), "%s: effect line resolves (%s)" % [id, line])
+		var fx: Dictionary = _items.effects(id)
+		if row.type == "gear":
+			_expect(fx.get("slot", "") in SLOTS and (fx.has("atk") or fx.has("def") or fx.has("hp")), "%s: gear names a slot and a stat" % id)
+		if row.type == "consumable":
+			_expect(fx.has("heal") or fx.has("repel") or fx.has("cure") or fx.has("focus") or fx.has("clear_copies"), "%s: a consumable has an effect (%s)" % [id, row.effect])
+	for grade in GRADES:
+		_expect(_items.power(grade) > 0.0 and _items.price_mult(grade) > 0.0 and Loc.has(_items.NAME_KEYS[grade]), "grade %s has a power, a price and a name" % grade)
+
+	var sellers := CsvTable.rows("res://data/sellers.csv")
+	var archetypes: Dictionary = {}
+	for row in sellers:
+		archetypes[row.archetype] = true
+	var min_buy: float = g.const_float("MIN_BUY_RATIO")
+	var stock: Dictionary = {}
+	for retailer in RETAILERS:
+		stock[retailer] = {"staples": 0, "others": 0}
+	var marknad := 0
+	var scams_cheap := 0
+	var templates: Dictionary = {}
+	for row in CsvTable.rows("res://data/listings.csv"):
+		var id: String = row.id
+		templates[id] = row
+		_expect(Loc.has("listing_%s_title" % id.to_lower()) and Loc.has("listing_%s_desc" % id.to_lower()), "%s: title and description exist" % id)
+		_expect(item_ids.has(row.item_id), "%s: item %s exists" % [id, row.item_id])
+		_expect(row.flag in FLAGS and row.seller_archetype in ARCHETYPES, "%s: flag and seller archetype are known" % id)
+		_expect(row.seller_archetype == "clerk" or archetypes.has(row.seller_archetype), "%s: sellers.csv has a %s" % [id, row.seller_archetype])
+		_expect((row.flag == "scam") == (row.hidden_award == "undvik") and (row.flag == "bot") == (row.hidden_award == "none"), "%s: the hidden award follows the flag (%s, %s)" % [id, row.flag, row.hidden_award])
+		_expect((row.flag == "bot") == (row.seller_archetype == "botacct"), "%s: bots are the bot accounts" % id)
+		var lo := float(row.price_multiplier_min)
+		var hi := float(row.price_multiplier_max)
+		_expect(lo <= hi and lo > 0.0, "%s: the price band is a band" % id)
+		if row.venue == "marknad":
+			marknad += 1
+			_expect(row.seller_archetype != "clerk", "%s: Marknad is sold by members" % id)
+			if row.flag == "scam":
+				var top: int = roundi(_items.fair(row.item_id, item_ids[row.item_id].award) * hi)
+				scams_cheap += 1 if top <= g.const_int("MARKET_FIRST_SCAM_MAX_ASK") else 0
+		else:
+			_expect(row.venue in RETAILERS and row.seller_archetype in ["clerk", "botacct"], "%s: a retailer post is a clerk's or a bot's" % id)
+			if row.venue in RETAILERS:
+				var staple: bool = row.flag == "legit" and is_equal_approx(lo, 1.0) and is_equal_approx(hi, 1.0)
+				stock[row.venue]["staples" if staple else "others"] += 1
+				_expect(row.venue != "unet" or row.flag != "bot", "%s: Unet never posts a bot" % id)
+		# No buy-and-sell loop: the lowest price a player can pay for the shown grade stays above what a member offers.
+		if row.flag == "legit" or row.flag == "bargain":
+			var discount := 0.95 if row.venue == "marknad" else 1.0
+			if row.venue == "marknad" and row.flag == "legit":
+				discount *= 0.85  # the biggest haggle
+			_expect(lo * discount >= min_buy - 0.0001, "%s: the cheapest price %.3f of fair is not under MIN_BUY_RATIO %.2f" % [id, lo * discount, min_buy])
+	_expect(marknad >= 20, "Marknad has a pool of annonser to draw from (%d)" % marknad)
+	_expect(scams_cheap >= 1, "a cheap scam exists for cycle 1")
+	for retailer in RETAILERS:
+		_expect(stock[retailer].staples >= 1, "%s has a staple" % retailer)
+		_expect(stock[retailer].staples + stock[retailer].others >= 3, "%s has posts to draw from" % retailer)
+	_expect(templates.has("M01"), "the Monsterkortet annons M01 exists")
+
+	var pickups := CsvTable.rows("res://data/pickups.csv")
+	for row in pickups:
+		_expect(item_ids.has(row.item_id), "pickup %s: item %s exists" % [row.id, row.item_id])
+		_expect(row.get("class", "") == item_ids.get(row.item_id, {}).get("type", "?"), "pickup %s: class %s matches the item type" % [row.id, row.get("class", "")])
+
+	var boards := 0
+	var sells := 0
+	var deals: Array[String] = []
+	for row in CsvTable.rows("res://data/objects.csv"):
+		boards += 1 if row.kind == "annons" else 0
+		sells += 1 if row.kind == "sell" else 0
+		if row.kind == "deal":
+			deals.append(row.id.trim_prefix("deal_"))
+	deals.sort()
+	var wanted := RETAILERS.duplicate()
+	wanted.sort()
+	_expect(boards == g.const_int("MARKET_BOARDS") and sells == 1, "four annonstavlor and one sell spot on the map (%d, %d)" % [boards, sells])
+	_expect(deals == wanted, "one deal post for each of the five retailers (%s)" % str(deals))
+	for key in ["trade_use_heal", "trade_use_repel", "trade_nocable", "trade_nocable_note", "trade_receipt_covers", "trade_grind_wait_1", "trade_grind_wait_3"]:
+		_expect(Loc.has(key), "text key %s exists" % key)
+
+
+# ---- part 2: the rules on the real nodes ----
+
+func _fresh_game() -> void:
+	_profile.new_game()
+	_save.new_game()
+	_encounters.repel_steps = 0
+	_profile.likes = 1000
+
+
+func _check_inventory() -> void:
+	var bag := _bag
+	var p := _profile
+	_fresh_game()
+	_expect(bag.stacks.is_empty() and bag.keys.is_empty() and bag.equipment.is_empty(), "a new game starts with an empty bag")
+	_expect(p.gear == {"hp": 0, "atk": 0, "def": 0}, "and no gear bonus")
+
+	# Stacks: 9 to a stack, 12 stacks, key items outside them.
+	_expect(bag.add("con_kaffe", "bra_produkt", 9) == 9 and bag.stacks.size() == 1, "nine coffees are one stack")
+	_expect(bag.add("con_kaffe", "bra_produkt", 1) == 1 and bag.stacks.size() == 2 and bag.count("con_kaffe") == 10, "the tenth starts a second stack")
+	_expect(bag.add("con_kaffe", "toppklass", 1) == 1 and bag.stacks.size() == 3, "another grade is its own stack")
+	var fillers: Array[String] = []
+	for id: String in _items.table():
+		if _items.type_of(id) == "consumable" and id != "con_kaffe":
+			fillers.append(id)
+	for id in fillers:
+		if bag.stacks.size() < 12:
+			bag.add(id, "bra_produkt", 1)
+	var n := 0
+	while bag.stacks.size() < 12:
+		bag.add("col_flakt" if n % 2 == 0 else "col_diskett", "toppklass" if n < 2 else GRADES[n % GRADES.size()], 1)
+		n += 1
+		if n > 40:
+			break
+	_expect(bag.stacks.size() == 12 and bag.stacks_used() == bag.capacity(), "the bag fills to 12 stacks (%d)" % bag.stacks.size())
+	_expect(not bag.can_add("gear_does_not_exist", "bra_produkt") and bag.add("chip_quadcore", "bra_produkt", 1) == 0, "a full bag takes no new stack and an unknown item never")
+	_expect(bag.can_add("con_kaffe", "bra_produkt") and bag.add("con_kaffe", "bra_produkt", 1) == 1, "but a stack with room still takes more")
+	_expect(bag.add("key_kabel", "bra_produkt") == 1 and bag.keys.size() == 1 and bag.stacks.size() == 12, "a key item goes on the key list, not into a stack, even in a full bag")
+	_expect(bag.has_cable() and bag.count("key_kabel") == 1, "a held Strömkabel is seen")
+	bag.remove("key_kabel", "", 1)
+	_expect(not bag.has_cable() and bag.keys.is_empty(), "and gone when removed")
+	_fresh_game()
+
+	# Gear: effect x grade power, rounded per item; the cable.
+	for slot_item in [["chip_quadcore", "toppklass"], ["cool_orkan", "bra_produkt"], ["psu_stabil", "utmarkt"]]:
+		_expect(bag.add(slot_item[0], slot_item[1], 1) == 1, "%s goes in the bag" % slot_item[0])
+	var expect_bonus := {"hp": 0, "atk": 0, "def": 0}
+	for i in range(bag.stacks.size() - 1, -1, -1):
+		var item: String = bag.stacks[i].item_id
+		var grade: String = bag.stacks[i].grade
+		var fx: Dictionary = _items.effects(item)
+		_expect(bag.equip(i).ok, "%s is put on" % item)
+		for stat in expect_bonus:
+			if fx.has(stat):
+				expect_bonus[stat] += roundi(_items.effect_value(fx[stat]) * _items.power(grade))
+	_expect(bag.stacks.is_empty() and bag.equipment.size() == 3, "three slots are worn and the stacks are gone")
+	_expect(bag.gear_bonus() == expect_bonus and p.gear == expect_bonus, "the gear bonus is effect x grade power and Profile has it (%s)" % str(p.gear))
+	var atk_before: int = p.atk
+	_expect(bag.equipment_ids().size() == 3 and bag.equipment_ids().chip == "chip_quadcore", "the battle sees the worn ids")
+	# A better piece in a slot sends the old one back to the bag.
+	bag.add("chip_quadcore", "undvik", 1)
+	_expect(bag.equip(bag.stacks.size() - 1).ok and bag.equipment.chip.grade == "undvik" and bag.count("chip_quadcore", "toppklass") == 1, "a new chip replaces the old one, which goes back to the bag")
+	_expect(p.atk < atk_before, "and an Undvik chip is a worse bonus than a Toppklass one (%d)" % p.atk)
+	_expect(bag.unequip("chip").ok and bag.count("chip_quadcore", "undvik") == 1 and not bag.equipment.has("chip"), "a piece comes off into the bag")
+	_expect(not bag.unequip("chip").ok, "an empty slot has nothing to take off")
+	# A swap in a full bag: the unit leaves its stack first, so a one-unit stack frees the place for the old piece.
+	_fresh_game()
+	bag.add("chip_quadcore", "bra_produkt", 1)
+	bag.equip(0)
+	var g := 0
+	while bag.stacks.size() < 11:
+		bag.add(fillers[g % fillers.size()], GRADES[(g / fillers.size()) % 5], 1)
+		g += 1
+	bag.add("chip_amdo", "bra_produkt", 1)
+	_expect(bag.stacks.size() == 12, "the bag is full for the swap test (%d)" % bag.stacks.size())
+	_expect(bag.equip(11).ok and bag.equipment.chip.item_id == "chip_amdo" and bag.count("chip_quadcore") == 1 and bag.stacks.size() == 12, "a swap in a full bag works when the new piece frees its stack")
+	bag.add("chip_intal", "bra_produkt", 2)
+	var two_unit := -1
+	for i in bag.stacks.size():
+		if bag.stacks[i].item_id == "chip_intal":
+			two_unit = i
+	_expect(bag.stacks.size() == 12 or two_unit == -1, "the bag is still full")
+	if two_unit >= 0:
+		var worn_before: String = bag.equipment.chip.item_id
+		_expect(not bag.equip(two_unit).ok and bag.equipment.chip.item_id == worn_before and bag.count("chip_intal") == 2, "a swap that has nowhere to put the old piece changes nothing")
+	# A full bag keeps a piece worn rather than losing it.
+	var blocked: Dictionary = bag.unequip("chip")
+	_expect(not blocked.ok and blocked.reason == "full" and bag.equipment.has("chip"), "a full bag refuses to take a piece off, which stays worn")
+	_fresh_game()
+
+	# The cable: Inkomplett gear runs at CABLE_PENALTY until a Strömkabel is held.
+	bag.add("chip_quadcore", "bra_produkt", 1, {"nocable": true})
+	bag.add("chip_quadcore", "bra_produkt", 1)
+	_expect(bag.stacks.size() == 2 and bag.stacks[0].get("nocable", false) and not bag.stacks[1].get("nocable", false), "cableless gear is its own stack")
+	bag.remove("chip_quadcore", "bra_produkt", 1)
+	for i in bag.stacks.size():
+		if not bag.stacks[i].get("nocable", false):
+			bag.stacks.remove_at(i)
+			break
+	var full_atk := roundi(_items.effect_value(_items.effects("chip_quadcore").atk) * _items.power("bra_produkt"))
+	bag.equip(0)
+	var cut_atk := roundi(_items.effect_value(_items.effects("chip_quadcore").atk) * _items.power("bra_produkt") * _game.const_float("CABLE_PENALTY"))
+	_expect(p.gear.atk == cut_atk and cut_atk < full_atk, "without a cable the chip gives %d, not %d (%d)" % [cut_atk, full_atk, p.gear.atk])
+	bag.add("key_kabel", "bra_produkt")
+	_expect(p.gear.atk == full_atk, "with a Strömkabel it gives the full %d (%d)" % [full_atk, p.gear.atk])
+	bag.remove("key_kabel", "", 1)
+	_expect(p.gear.atk == cut_atk, "and the cable going again takes it back")
+	_fresh_game()
+
+	# Using a consumable outside a battle.
+	bag.add("con_kaffe", "bra_produkt", 2)
+	bag.add("con_ignorelista", "bra_produkt", 1)
+	p.hp = p.max_hp
+	_expect(bag.use(0).reason == "hp_full" and bag.count("con_kaffe") == 2, "a heal at full HP is refused and kept")
+	p.set_hp(5)
+	var healed: Dictionary = bag.use(0)
+	var small := roundi(_game.const_float("HEAL_SMALL") * _items.power("bra_produkt"))
+	_expect(healed.ok and p.hp == mini(5 + small, p.max_hp) and bag.count("con_kaffe") == 1, "a coffee heals HEAL_SMALL and is used up (%s, hp %d)" % [str(healed), p.hp])
+	var repel_index := -1
+	for i in bag.stacks.size():
+		if bag.stacks[i].item_id == "con_ignorelista":
+			repel_index = i
+	var repelled: Dictionary = bag.use(repel_index)
+	_expect(repelled.ok and _encounters.repel_steps == _game.const_int("REPEL_STEPS") and repelled.steps == _game.const_int("REPEL_STEPS"), "an Ignoreringslista starts REPEL_STEPS of Repel")
+	_expect(not bag.use(99).ok, "a bad index uses nothing")
+	_encounters.repel_steps = 0
+	# The battle is handed a copy.
+	var seen: Array = bag.battle_stacks()
+	seen[0]["qty"] = 0
+	_expect(bag.stacks[0].qty == 1, "the battle's list is a copy")
+	# What an encounter reports.
+	bag.apply_result([{"item_id": "con_pizza", "grade": "bra_produkt", "qty": 2}], [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 1}])
+	_expect(bag.count("con_pizza") == 2 and bag.count("con_kaffe") == 0, "used and won items change the bag")
+	bag.apply_result([], [{"item_id": "con_pizza", "grade": "bra_produkt", "qty": 5}])
+	_expect(bag.count("con_pizza") == 0, "losing more than there is empties it")
+	# The save: what is saved comes back, and a hand-edited file breaks no rule.
+	bag.add("key_garantibevis", "bra_produkt")
+	bag.add("chip_amdo", "utmarkt", 1)
+	bag.equip(bag.stacks.size() - 1)
+	var before_stacks: Array = bag.stacks.duplicate(true)
+	var before_keys: Array = bag.keys.duplicate(true)
+	var before_equipment: Dictionary = bag.equipment.duplicate(true)
+	var saved_stacks: Variant = JSON.parse_string(JSON.stringify(bag._collect_stacks()))
+	var saved_equipment: Variant = JSON.parse_string(JSON.stringify(bag._collect_equipment()))
+	bag.reset()
+	_expect(bag.stacks.is_empty() and bag.equipment.is_empty() and p.gear.atk == 0, "reset empties the bag and the gear bonus")
+	bag._apply_stacks(saved_stacks)
+	bag._apply_equipment(saved_equipment)
+	_expect(_same_list(bag.stacks, before_stacks) and _same_list(bag.keys, before_keys) and str(bag.equipment) == str(before_equipment), "the bag and the worn gear come back from the save")
+	_expect(p.gear.atk > 0, "and the gear bonus with them")
+	var hostile := {"stacks": [{"item_id": "nope", "grade": "bra_produkt", "qty": 3}, {"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 99}, {"item_id": "con_kaffe", "grade": "gold", "qty": 1}, {"item_id": "con_pizza", "grade": "bra_produkt", "qty": -4}, 7, "x"], "keys": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 1}]}
+	for i in 20:
+		hostile.stacks.append({"item_id": "con_energi" if i % 2 == 0 else "con_omstart", "grade": GRADES[i % 5], "qty": 1})
+	bag._apply_stacks(hostile)
+	_expect(bag.stacks.size() <= 12 and bag.stacks[0].qty <= 9 and bag.keys.is_empty(), "a hand-edited bag keeps the rules: no unknown items, qty clamped, at most 12 stacks (%d)" % bag.stacks.size())
+	bag._apply_equipment({"chip": {"item_id": "psu_stabil", "grade": "toppklass"}, "psu": 5, "cooler": {"item_id": "nope", "grade": "bra_produkt"}})
+	_expect(bag.equipment.is_empty(), "a piece in the wrong slot or an unknown one is not worn")
+	bag._apply_stacks(null)
+	bag._apply_equipment(null)
+	_expect(bag.stacks.is_empty() and bag.equipment.is_empty(), "a missing section is an empty bag")
+	_fresh_game()
+
+
+func _same_list(a: Array, b: Array) -> bool:
+	return JSON.stringify(a) == JSON.stringify(b)
+
+
+func _check_market_cycle() -> void:
+	var m := _market
+	var p := _profile
+	var bag := _bag
+	_fresh_game()
+	_expect(m.cycle == 0 and m.is_due() and m.listings.is_empty(), "before the first visit there is no cycle and one is due")
+	m.rng.seed = 1
+	_expect(m.refresh_if_due() and m.cycle == 1 and not m.is_due(), "the first visit starts cycle 1, and none is due after it")
+	_expect(not m.refresh_if_due(), "and a second look draws nothing new")
+
+	var by_item_max := 0
+	var scam_cheap_seen := 0
+	for seed_value in range(1, 61):
+		_fresh_game()
+		m.rng.seed = seed_value
+		m.start_cycle()
+		var on_marknad := _of_venue(m, "marknad")
+		_expect(on_marknad.size() == 8, "seed %d: cycle 1 has 8 annonser (%d)" % [seed_value, on_marknad.size()])
+		var per_item: Dictionary = {}
+		var bargains := 0
+		var consumable := false
+		var cheap_scam := false
+		for l in on_marknad:
+			per_item[l.item_id] = per_item.get(l.item_id, 0) + 1
+			bargains += 1 if l.flag == "bargain" else 0
+			consumable = consumable or (l.flag == "legit" and _items.type_of(l.item_id) == "consumable")
+			if l.flag == "scam" and l.ask <= _game.const_int("MARKET_FIRST_SCAM_MAX_ASK"):
+				cheap_scam = true
+			_expect(l.board >= 0 and l.board < 4 and l.state == "open", "seed %d: %s hangs on a board" % [seed_value, l.id])
+			_expect(l.shown == _items.award_of(l.item_id), "seed %d: an annons shows its item's own grade" % seed_value)
+			_expect(l.flag != "scam" or l.true_award == "undvik", "seed %d: a scam delivers Undvik" % seed_value)
+			_expect(l.ask >= 1, "seed %d: every ask is positive" % seed_value)
+		for id in per_item:
+			by_item_max = maxi(by_item_max, per_item[id])
+		_expect(bargains == 1, "seed %d: one bargain at Nybörjare (%d)" % [seed_value, bargains])
+		_expect(consumable, "seed %d: a legit consumable is up" % seed_value)
+		_expect(cheap_scam, "seed %d: cycle 1 holds a cheap Undvik scam" % seed_value)
+		scam_cheap_seen += 1 if cheap_scam else 0
+		for retailer in RETAILERS:
+			var thread: Array = m.thread_listings(retailer)
+			var staples := 0
+			for l in thread:
+				staples += 1 if l.staple else 0
+				if l.staple:
+					var fair_ask: int = _items.fair(l.item_id, l.shown)
+					if l.flash:
+						fair_ask = maxi(roundi(fair_ask * _game.const_float("FLASH_DEAL_MULT")), 1)
+					_expect(l.flag == "legit" and l.ask == fair_ask and l.seller == "clerk_" + retailer, "seed %d: the %s staple %s costs its fair value (%d against %d)" % [seed_value, retailer, l.item_id, l.ask, fair_ask])
+			_expect(staples >= 1 and thread.size() >= staples, "seed %d: %s keeps a staple (%d of %d posts)" % [seed_value, retailer, staples, thread.size()])
+			_expect(thread.size() <= staples + _game.const_int("DEAL_POSTS_PER_THREAD"), "seed %d: %s has at most %d posts" % [seed_value, retailer, staples + _game.const_int("DEAL_POSTS_PER_THREAD")])
+		# Webhallon's flash deal: exactly one legit post, at 0.75 of what it would ask.
+		var flashes := 0
+		for l in m.thread_listings("webhallon"):
+			flashes += 1 if l.flash else 0
+		_expect(flashes == 1, "seed %d: one Webhallon flash deal (%d)" % [seed_value, flashes])
+		# The Daily find: 1 bargain, 1 bot, 2 legit, from the retailer posts.
+		var flags: Array = []
+		for l in m.daily_posts():
+			flags.append(l.flag)
+			_expect(l.venue != "marknad", "seed %d: the Daily find is a retailer post" % seed_value)
+		flags.sort()
+		_expect(flags == ["bargain", "bot", "legit", "legit"], "seed %d: the Daily find is 1 bargain, 1 bot and 2 legit (%s)" % [seed_value, str(flags)])
+	_expect(by_item_max <= 2, "no item hangs more than twice in a cycle (%d)" % by_item_max)
+
+	# The Crysis pair: after boss 1, side by side, until the gate is open or a Toppklass card is held.
+	_fresh_game()
+	for round in 12:
+		_profile.flags.erase("boss_1")
+		m.rng.seed = 100 + round
+		m.cycle = 1
+		m.start_cycle()
+		_expect(_cards(m).is_empty(), "round %d: before boss 1 no Monsterkort is for sale" % round)
+		_profile.clear_boss(1)
+		m.start_cycle()
+		var cards: Array = _cards(m)
+		_expect(cards.size() == 2 and cards[0].board == cards[1].board, "round %d: after boss 1 the Monsterkort pair hangs on one board (%d)" % [round, cards.size()])
+		if cards.size() == 2:
+			var legit: Dictionary = cards[0] if cards[0].flag == "legit" else cards[1]
+			var decoy: Dictionary = cards[1] if cards[0].flag == "legit" else cards[0]
+			_expect(legit.flag == "legit" and legit.true_award == "toppklass" and decoy.flag == "scam" and decoy.true_award == "undvik", "round %d: one real Toppklass card and one Undvik decoy" % round)
+			_expect(decoy.shown == legit.shown, "round %d: both show the same grade" % round)
+		bag.add("key_monsterkort", "toppklass")
+		m.start_cycle()
+		_expect(_cards(m).is_empty(), "round %d: a held Toppklass card ends the pair" % round)
+		bag.remove("key_monsterkort", "", 1)
+		bag.add("key_monsterkort", "undvik")
+		m.start_cycle()
+		_expect(_cards(m).size() == 2, "round %d: a held decoy does not" % round)
+		bag.remove("key_monsterkort", "", 1)
+		_profile.set_flag("crysis_open")
+		m.start_cycle()
+		_expect(_cards(m).is_empty(), "round %d: an open gate ends the pair" % round)
+		_profile.flags.erase("crysis_open")
+		_profile.flags.erase("boss_1")
+
+	# Veteran adds a bargain.
+	_fresh_game()
+	_profile.points = _profile.threshold(2)
+	_expect(_profile.rank == 2, "2 ranks of Points is Veteran")
+	m.rng.seed = 7
+	m.cycle = 1
+	m.start_cycle()
+	var veteran_bargains := 0
+	for l in _of_venue(m, "marknad"):
+		veteran_bargains += 1 if l.flag == "bargain" else 0
+	_expect(veteran_bargains == 2 and _of_venue(m, "marknad").size() == 9, "a Veteran sees 2 bargains among 9 annonser (%d, %d)" % [veteran_bargains, _of_venue(m, "marknad").size()])
+
+	# When a cycle is due: a boss, 300 s of play.
+	_fresh_game()
+	m.cycle = 0
+	m.refresh_if_due()
+	_expect(not m.is_due(), "a fresh cycle is not due")
+	_profile.playtime_sec += _game.const_float("MARKET_REFRESH_SEC") - 1.0
+	_expect(not m.is_due(), "299 s of play later it is not due")
+	_profile.playtime_sec += 2.0
+	_expect(m.is_due(), "300 s later it is")
+	m.refresh_if_due()
+	_expect(not m.is_due(), "and not again after the new cycle")
+	_profile.clear_boss(1)
+	_expect(m.is_due(), "a boss defeat makes a cycle due")
+	m.refresh_if_due()
+	_profile.flags.erase("boss_1")
+	_fresh_game()
+
+
+func _of_venue(m: Node, venue: String) -> Array:
+	var out: Array = []
+	for l in m.listings:
+		if l.venue == venue:
+			out.append(l)
+	return out
+
+
+func _cards(m: Node) -> Array:
+	var out: Array = []
+	for l in m.listings:
+		if l.item_id == "key_monsterkort":
+			out.append(l)
+	return out
+
+
+## A listing of the shape Market draws, for the trade rules to buy.
+func _craft(id: String, item_id: String, venue: String, seller: String, flag: String, ask: int, extra: Dictionary = {}) -> Dictionary:
+	var shown: String = _items.award_of(item_id)
+	var listing := {
+		"id": id, "template": "L01" if venue != "marknad" else "M03", "item_id": item_id, "venue": venue, "seller": seller,
+		"shown": shown, "true_award": shown if flag != "scam" else "undvik", "flag": flag, "ask": ask, "board": 0 if venue == "marknad" else -1,
+		"state": "open", "haggle": 0.0, "flash": false, "staple": false,
+	}
+	if flag == "bot":
+		listing["true_award"] = "none"
+	listing.merge(extra, true)
+	return listing
+
+
+func _check_market_trading() -> void:
+	var m := _market
+	var p := _profile
+	var bag := _bag
+	_fresh_game()
+	m.cycle = 1
+	m.cycle_playtime = p.playtime_sec
+	m.cycle_bosses = 0
+	m.sellers = {"s01": {"stars": 4, "sales": 12}, "s10": {"stars": 1, "sales": 3}, "s14": {"stars": 5, "sales": 1}, "s18": {"stars": 2, "sales": 4}, "s02": {"stars": 5, "sales": 20}}
+	m.listings.assign([
+		_craft("t_legit", "chip_quadcore", "marknad", "s01", "legit", 100),
+		_craft("t_scam", "chip_intal", "marknad", "s14", "scam", 80),
+		_craft("t_bot", "chip_amdo", "marknad", "s18", "bot", 90),
+		_craft("t_bot2", "con_pizza", "marknad", "s18", "bot", 30),
+		_craft("t_vet5", "con_kaffe", "marknad", "s02", "legit", 40),
+		_craft("t_bargain", "psu_stabil", "marknad", "s01", "bargain", 60),
+	])
+	var likes: int = p.likes
+	# A legit annons delivers what it shows, the seller gains a star and a sale.
+	var legit: Dictionary = m.find("t_legit")
+	_expect(m.price_of(legit) == 100 and not m.has_star_discount(legit), "a four-star seller asks the ask")
+	var r: Dictionary = m.buy("t_legit")
+	_expect(r.ok and r.outcome == "delivered" and r.price == 100 and p.likes == likes - 100, "a legit annons costs its price (%s)" % str(r))
+	_expect(bag.count("chip_quadcore", "bra_produkt") == 1 and legit.state == "gone", "and delivers the item at its shown grade, the annons gone")
+	_expect(r.stars == 5 and m.sellers.s01.stars == 5 and m.sellers.s01.sales == 13, "the seller has a star and a sale more")
+	_expect(m.price_of(m.find("t_bargain")) == 57, "and a five-star veteran now asks 5%% less (%d)" % m.price_of(m.find("t_bargain")))
+	_expect(m.buy("t_legit").reason == "gone", "a sold annons cannot be bought again")
+	# A five-star veteran of the start gives the discount and cannot gain more.
+	var vet5: Dictionary = m.find("t_vet5")
+	_expect(m.has_star_discount(vet5) and m.price_of(vet5) == 38, "a five-star veteran asks 5%% less (%d)" % m.price_of(vet5))
+	likes = p.likes
+	r = m.buy("t_vet5")
+	_expect(r.ok and p.likes == likes - 38 and r.stars == 0, "paying that price gives no more stars (%s)" % str(r))
+	# A scam delivers Undvik and does not reward the seller.
+	likes = p.likes
+	var scam: Dictionary = m.find("t_scam")
+	r = m.buy("t_scam")
+	_expect(r.ok and r.outcome == "scam" and r.grade == "undvik" and p.likes == likes - 80, "a scam costs its price and delivers Undvik (%s)" % str(r))
+	_expect(bag.count("chip_intal", "undvik") == 1 and bag.count("chip_intal", "bra_produkt") == 0 and scam.state == "gone", "the junk is in the bag")
+	_expect(m.sellers.s14.stars == 5 and m.sellers.s14.sales == 1, "the scammer's numbers do not move")
+	# The junk is worth little: selling it returns SELL_RATE of an Undvik's price, not of what was paid.
+	var junk_value: int = m.sell_value("chip_intal", "undvik")
+	_expect(junk_value == roundi(_items.fair("chip_intal", "undvik") * _game.const_float("SELL_RATE")) and junk_value < 80 / 4, "a scam's Undvik sells for far less than was paid (%d for 80)" % junk_value)
+	# A bot takes the money, sends nothing, and the account takes its other posts down.
+	likes = p.likes
+	var bot_count: int = bag.stacks.size()
+	r = m.buy("t_bot")
+	_expect(r.ok and r.outcome == "bot" and p.likes == likes - 90 and bag.stacks.size() == bot_count, "a bot annons takes the Likes and sends nothing (%s)" % str(r))
+	_expect(m.find("t_bot").state == "gone" and m.find("t_bot2").state == "gone", "and the account's other annonser go too")
+	# Poor and full.
+	p.likes = 10
+	r = m.buy("t_bargain")
+	_expect(not r.ok and r.reason == "poor" and p.likes == 10 and m.find("t_bargain").state == "open", "too few Likes buys nothing and charges nothing")
+	p.likes = 1000
+	var fillers: Array[String] = []
+	for id: String in _items.table():
+		if _items.type_of(id) == "consumable":
+			fillers.append(id)
+	_bag.reset()
+	var g := 0
+	while bag.stacks.size() < 12 and g < 80:
+		bag.add(fillers[g % fillers.size()], GRADES[(g / fillers.size()) % 5], 1)
+		g += 1
+	_expect(bag.stacks.size() == 12, "the bag is full for the next test")
+	r = m.buy("t_bargain")
+	_expect(not r.ok and r.reason == "full" and p.likes == 1000 and m.find("t_bargain").state == "open", "a full bag refuses a purchase before charging")
+	_bag.reset()
+
+	# The Garantibevis: one use, Marknad only, 80% back on a scam or a bot, used up either way.
+	m.listings.assign([
+		_craft("w_scam", "chip_intal", "marknad", "s14", "scam", 80),
+		_craft("w_bot", "chip_amdo", "marknad", "s18", "bot", 90),
+		_craft("w_legit", "con_pizza", "marknad", "s01", "legit", 26),
+		_craft("w_shop", "con_kaffe", "unet", "clerk_unet", "legit", 12, {"staple": true}),
+	])
+	m.sellers.s01 = {"stars": 3, "sales": 5}
+	_expect(not m.can_use_warranty(m.find("w_scam")), "without a Garantibevis there is nothing to use")
+	bag.add("key_garantibevis", "bra_produkt")
+	_expect(m.can_use_warranty(m.find("w_scam")) and not m.can_use_warranty(m.find("w_shop")), "a held one covers a Marknad annons, not a shop post")
+	likes = p.likes
+	r = m.buy("w_scam", true)
+	_expect(r.ok and r.covered and r.refund == roundi(80 * _game.const_float("WARRANTY_REFUND")) and p.likes == likes - 80 + r.refund, "a covered scam pays back 80%% (%s)" % str(r))
+	_expect(not bag.has_item("key_garantibevis") and bag.count("chip_intal", "undvik") == 1, "the Garantibevis is used up and the junk is still delivered")
+	bag.add("key_garantibevis", "bra_produkt")
+	likes = p.likes
+	r = m.buy("w_bot", true)
+	_expect(r.ok and r.refund == 72 and p.likes == likes - 90 + 72, "a covered bot pays back 80%% too (%d)" % r.refund)
+	bag.add("key_garantibevis", "bra_produkt")
+	likes = p.likes
+	r = m.buy("w_legit", true)
+	_expect(r.ok and r.refund == 0 and p.likes == likes - 26 and not bag.has_item("key_garantibevis"), "a covered delivered purchase refunds nothing and the Garantibevis is gone")
+	bag.add("key_garantibevis", "bra_produkt")
+	m.listings[3]["state"] = "open"
+	r = m.buy("w_shop", true)
+	_expect(r.ok and not r.covered and bag.has_item("key_garantibevis"), "a shop post is not covered, and keeps the Garantibevis")
+	_bag.reset()
+
+	# Haggling.
+	m.listings.assign([_craft("h_a", "chip_quadcore", "marknad", "s01", "legit", 100), _craft("h_b", "chip_quadcore", "marknad", "s01", "bargain", 100), _craft("h_c", "con_kaffe", "netoffnet", "clerk_netoffnet", "legit", 12)])
+	p.points = 0
+	_expect(m.haggle_state(m.find("h_a")) == "locked" and not m.haggle("h_a", 5, &"saklig").ok, "a Nybörjare cannot haggle")
+	p.points = p.threshold(1)
+	_expect(p.rank == 1 and m.haggle_state(m.find("h_a")) == "ok", "a Medlem can")
+	_expect(m.haggle_state(m.find("h_b")) == "fixed" and m.haggle_state(m.find("h_c")) == "fixed", "a bargain and a shop post are fixed")
+	_expect(m.haggle("h_c", 5, &"saklig").state == "fixed" and m.find("h_c").state == "open", "haggling a shop post changes nothing")
+	_expect(m.price_with_haggle(m.find("h_a"), 10) == 90 and m.price_with_haggle(m.find("h_a"), 15) == 85, "the offer is the ask less the share")
+	for pair in [[5, &"saklig", 0.8], [10, &"saklig", 0.55], [15, &"saklig", 0.3], [10, &"snall", 0.65], [10, &"syrlig", 0.45], [15, &"snall", 0.4], [5, &"snall", 0.9]]:
+		_expect(is_equal_approx(m.haggle_chance(pair[0], pair[1]), pair[2]), "haggle chance %d%% %s is %.2f (%.2f)" % [pair[0], pair[1], pair[2], m.haggle_chance(pair[0], pair[1])])
+	m.rng.seed = 42
+	for pair in [[5, &"saklig", 0.8], [10, &"saklig", 0.55], [15, &"saklig", 0.3], [10, &"syrlig", 0.45]]:
+		var accepted := 0
+		var trials := 2000
+		for i in trials:
+			m.listings[0] = _craft("h_a", "chip_quadcore", "marknad", "s01", "legit", 100)
+			var result: Dictionary = m.haggle("h_a", pair[0], pair[1])
+			accepted += 1 if result.ok else 0
+			var listing: Dictionary = m.find("h_a")
+			if result.ok:
+				_expect(listing.state == "open" and is_equal_approx(listing.haggle, pair[0] / 100.0) and m.price_of(listing) == 100 - pair[0], "an accepted haggle keeps the annons at the new price")
+			else:
+				_expect(listing.state == "gone", "a refused haggle withdraws the annons")
+		_expect(absf(float(accepted) / trials - pair[2]) < 0.04, "%d%% haggled %s is accepted %.0f%% of the time (%.1f%%)" % [pair[0], pair[1], pair[2] * 100.0, 100.0 * accepted / trials])
+	m.listings[0] = _craft("h_a", "chip_quadcore", "marknad", "s01", "legit", 100)
+	m.rng.seed = 3
+	var tries := 0
+	while tries < 20 and m.find("h_a").state == "open":
+		var result: Dictionary = m.haggle("h_a", 5, &"snall")
+		tries += 1
+		if result.ok:
+			_expect(m.haggle("h_a", 5, &"snall").state == "used", "the one try is spent after an accepted haggle")
+			break
+	# Buying at a haggled price.
+	m.listings[0] = _craft("h_a", "chip_quadcore", "marknad", "s01", "legit", 100, {"haggle": 0.1})
+	likes = p.likes
+	r = m.buy("h_a")
+	_expect(r.ok and r.price == 90 and p.likes == likes - 90, "a haggled annons is bought at its new price")
+	_bag.reset()
+
+	# Selling.
+	_fresh_game()
+	bag.add("chip_quadcore", "utmarkt", 2)
+	bag.add("key_kabel", "bra_produkt")
+	var fair: int = _items.fair("chip_quadcore", "utmarkt")
+	_expect(m.sell_value("chip_quadcore", "utmarkt") == roundi(fair * 0.5), "a member offers SELL_RATE of the fair value at the true grade (%d of %d)" % [m.sell_value("chip_quadcore", "utmarkt"), fair])
+	likes = p.likes
+	r = m.sell(0)
+	_expect(r.ok and r.price == roundi(fair * 0.5) and p.likes == likes + r.price and bag.count("chip_quadcore") == 1, "selling pays and takes one unit")
+	_expect(not m.sell(5).ok and bag.keys.size() == 1, "a bad index sells nothing, and key items are not in the list")
+	p.points = p.threshold(3)
+	_expect(p.rank == 3 and m.sell_value("chip_quadcore", "utmarkt") == roundi(fair * 0.55), "a Hedersmedlem is offered 5% more")
+	p.points = 0
+	_fresh_game()
+
+	# The cashier's gear, the cable and the Returkvitto.
+	m.cycle = 1
+	m.listings.assign([
+		_craft("n_gear", "chip_quadcore", "inkomplett", "clerk_inkomplett", "legit", 40, {"staple": true}),
+		_craft("n_cable", "key_kabel", "inkomplett", "clerk_inkomplett", "legit", 6, {"staple": true}),
+		_craft("n_buy", "con_kaffe", "netoffnet", "clerk_netoffnet", "legit", 12, {"staple": true}),
+		_craft("n_buy2", "con_pizza", "netoffnet", "clerk_netoffnet", "legit", 24, {"staple": true}),
+	])
+	r = m.buy("n_gear")
+	_expect(r.ok and r.nocable and bag.stacks[0].get("nocable", false), "Inkomplett's gear comes without its cable")
+	_expect(m.find("n_gear").state == "open", "and the staple stays in stock")
+	r = m.buy("n_buy")
+	_expect(r.ok and r.receipt and bag.has_item("key_returkvitto") and m.receipt().covers.item_id == "con_kaffe", "a NetOffNet purchase brings a Returkvitto for it")
+	_expect(m.return_state() == "ok", "and the return is open")
+	r = m.buy("n_buy2")
+	_expect(bag.count("key_returkvitto") == 1 and m.receipt().covers.item_id == "con_pizza", "a new purchase replaces the old receipt (BAG_RECEIPT_MAX)")
+	likes = p.likes
+	r = m.do_return()
+	_expect(r.ok and r.price == roundi(24 * 0.8) and p.likes == likes + r.price and bag.count("con_pizza") == 0 and not bag.has_item("key_returkvitto"), "a return takes the pizza back for 80%% of what was paid (%s)" % str(r))
+	m.buy("n_buy")
+	_expect(m.return_state() == "used" and not m.do_return().ok, "one return per cycle")
+	m.cycle += 1
+	_expect(m.return_state() == "ok", "and a new cycle opens it again")
+	bag.remove("con_kaffe", "", 9)
+	_expect(m.return_state() == "none", "a receipt for something that is gone returns nothing")
+	_fresh_game()
+
+
+func _check_save() -> void:
+	var m := _market
+	var p := _profile
+	_fresh_game()
+	m.rng.seed = 11
+	m.cycle = 0
+	m.start_cycle()
+	m.find(m.listings[0].id).haggle = 0.05
+	var copy: Variant = JSON.parse_string(JSON.stringify(m._collect()))
+	var before: Array = m.listings.duplicate(true)
+	var cycle: int = m.cycle
+	var daily: Array = m.daily_ids.duplicate()
+	m._apply(null)
+	_expect(m.cycle == 0 and m.listings.is_empty() and m.daily_ids.is_empty() and m.sellers.is_empty(), "a missing section is a new game")
+	m._apply(copy)
+	_expect(m.cycle == cycle and m.listings.size() == before.size() and m.daily_ids == daily, "the cycle, the listings and the Daily find come back")
+	var same := true
+	for i in before.size():
+		for key in ["id", "item_id", "ask", "flag", "board", "true_award", "seller"]:
+			same = same and before[i][key] == m.listings[i][key]
+	_expect(same and is_equal_approx(m.listings[0].haggle, 0.05), "each listing and a haggle come back exactly")
+	_expect(not m.is_due(), "and no new cycle is due just because of a load")
+	m._apply({"cycle": "x", "listings": [{"template": "nope", "item_id": "con_kaffe"}, 5, {"template": "L01", "item_id": "nope"}, {"template": "L01", "item_id": "con_kaffe", "id": "g1", "ask": -5, "haggle": 7.0, "venue": "unet", "seller": "clerk_unet", "state": "open", "flag": "legit", "shown": "bra_produkt", "true_award": "bra_produkt"}], "daily": ["g1", "zz"], "sellers": {"s01": {"stars": 99, "sales": -4}, "zz": 4}, "bots": 5})
+	_expect(m.listings.size() == 1 and m.listings[0].ask >= 1 and m.listings[0].haggle <= 0.5 and m.daily_ids == ["g1"], "a hand-edited market keeps the rules: unknown items and templates dropped, ask and haggle clamped")
+	_expect(m.sellers.size() == 1 and m.sellers.s01.stars <= 5 and m.sellers.s01.sales >= 0, "and the sellers' stars stay between 0 and 5")
+	m._apply(null)
+	_fresh_game()
+	p.likes = 20
+
+
+# ---- part 3: the real overworld ----
+
+func _check_play() -> void:
+	var p := _profile
+	var m := _market
+	var bag := _bag
+	_fresh_game()
+	_session.new_game()
+	await _frames(3)
+	p.likes = 20
+	_expect(p.in_game and bag.stacks.is_empty() and m.cycle == 0, "Main starts a game with an empty bag and no cycle")
+
+	# A pickup goes into the bag.
+	await _stand(Vector2i(17, 2), Vector2i.RIGHT, "S2")
+	await _walk(&"btn_right", Vector2i(18, 2))
+	var boxes := await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("ui_pickup_item", {"item": "Kopp kaffe"}), "stepping on the coffee says what you took (%s)" % _texts(boxes))
+	_expect(bag.count("con_kaffe", "bra_produkt") == 1, "and the coffee is in the bag")
+	await _walk(&"btn_left", Vector2i(17, 2))
+	await _walk(&"btn_right", Vector2i(18, 2))
+	_expect(bag.count("con_kaffe") == 1 and not _dialogue.active, "walking over the empty tile takes nothing more")
+	# A collectible has its own line.
+	await _stand(Vector2i(17, 8), Vector2i.RIGHT, "S1")
+	await _walk(&"btn_right", Vector2i(18, 8))
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text.begins_with("Ett samlarobjekt!"), "a collectible is announced (%s)" % _texts(boxes))
+	_expect(bag.count("col_forsta_gilla") == 1, "and goes in the bag")
+
+	# A full bag leaves the pickup where it is.
+	bag.reset()
+	var fillers: Array[String] = []
+	for id: String in _items.table():
+		if _items.type_of(id) == "consumable" and id != "con_kaffe":
+			fillers.append(id)
+	var g := 0
+	while bag.stacks.size() < 12 and g < 80:
+		bag.add(fillers[g % fillers.size()], GRADES[(g / fillers.size()) % 5], 1)
+		g += 1
+	_expect(bag.stacks.size() == 12, "the bag is full")
+	await _stand(Vector2i(17, 9), Vector2i.RIGHT, "D2")
+	await _walk(&"btn_right", Vector2i(18, 9))
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("ui_pickup_full", {"item": "Kopp kaffe"}), "a full bag says so (%s)" % _texts(boxes))
+	_expect(bag.count("con_kaffe") == 0 and not _ow._collected.has("p06") and _ow._pickup_sprites.has(Vector2i(18, 9)), "and the coffee stays on its tile")
+	bag.remove(fillers[0], "", 99)
+	await _walk(&"btn_left", Vector2i(17, 9))
+	await _walk(&"btn_right", Vector2i(18, 9))
+	await _talk_through()
+	_expect(bag.count("con_kaffe") == 1 and _ow._collected.has("p06"), "with room again the next step takes it")
+	bag.reset()
+
+	# Marknad: the rules popup once, then the cycle.
+	p.likes = 500
+	await _stand(Vector2i(10, 9), Vector2i.UP, "M1")
+	boxes = await _talk_through(5.0)
+	_expect(boxes.size() == 5 and boxes[0].text == Loc.text("npc_marknad_rules_1") and p.has_flag("seen_marknad_rules"), "the first visit to Marknad shows the 5 rules boxes (%d)" % boxes.size())
+	_expect(m.cycle == 1 and _of_venue(m, "marknad").size() == 8, "and the first cycle is drawn")
+	await _stand(Vector2i(10, 9), Vector2i.UP, "M1")
+	await _frames(30)
+	_expect(not _dialogue.active, "the rules are shown only once")
+
+	# An annonstavla: the intro bark, the list, a card per annons.
+	var board_tile := _tile_of("M1", "annons_m1_1")
+	await _stand(board_tile + Vector2i.DOWN, Vector2i.UP, "M1")
+	var listings: Array = m.board_listings(0)
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text in _variants("npc_marknad_board_intro"), "the board greets with one of its two lines (%s)" % _texts(boxes))
+	await _wait_screen()
+	var screen: CanvasLayer = _trade.screen
+	_expect(screen.is_open and screen.rows.size() == listings.size() and _ow.locked, "the list opens with one row per annons and the overworld locked (%d rows)" % screen.rows.size())
+	_expect(screen.card_text().contains(Loc.text("npc_marknad_card_seller", {"seller": m.seller_name(listings[0])})), "the card names the seller")
+	_expect(screen.card_text().contains(Loc.text("npc_marknad_card_ask", {"price": m.price_of(listings[0])})) and screen.card_text().contains("Betyg:"), "and the ask and the grade (%s)" % screen.card_text().replace("\n", " / "))
+	_expect(screen.heading == Loc.plural("npc_marknad_board_count", listings.size()), "the header counts the annonser")
+	var second_card := ""
+	if listings.size() > 1:
+		await _tap(&"btn_down")
+		second_card = screen.card_text()
+		_expect(screen.cursor == 1 and second_card != "" and second_card.contains(m.seller_name(listings[1])), "the cursor moves to the next annons and the card follows")
+		await _tap(&"btn_up")
+	# Köp on the first one.
+	var first: Dictionary = listings[0]
+	var price: int = m.price_of(first)
+	var likes_before: int = p.likes
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # Köp
+	_expect(boxes.size() >= 2 and boxes[0].options.contains("Köp") and boxes[0].options.contains("Pruta") and boxes[0].options.contains("Tillbaka"), "A on an annons offers Köp, Pruta and Tillbaka (%s)" % _texts(boxes))
+	_expect(p.likes == likes_before - price, "buying costs the price (%d to %d, price %d)" % [likes_before, p.likes, price])
+	_expect(first.state == "gone", "and the annons is gone")
+	match first.flag:
+		"bot":
+			_expect(bag.stacks.is_empty() and boxes[1].text == Loc.text("npc_marknad_buy_bot"), "a bot sends nothing and says so (%s)" % _texts(boxes))
+		"scam":
+			_expect(bag.count(first.item_id, "undvik") == 1 and boxes[1].text.contains("Undvik"), "a scam delivers an Undvik and says so (%s)" % _texts(boxes))
+		_:
+			_expect(bag.count(first.item_id, first.true_award) >= 1, "a legit annons delivers its item (%s)" % _texts(boxes))
+	await _wait_screen()
+	_expect(screen.rows.size() == listings.size() - 1, "the list shrinks by the sold annons")
+	# Pruta on the next one (a Nybörjare is told to wait for Medlem).
+	if m.board_listings(0).size() > 0:
+		var next: Dictionary = m.board_listings(0)[0]
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1, 2])  # Pruta, then Tillbaka
+		_expect(boxes.size() == 3 and boxes[1].text == Loc.text("npc_marknad_haggle_locked"), "a Nybörjare is told haggling needs Medlem, and is back at the menu (%s)" % _texts(boxes))
+		await _wait_screen()
+		_expect(next.state == "open", "and the annons stays")
+	await _close_screen()
+	_expect(not screen.is_open, "B closes the list")
+	await _frames(40)
+	_expect(not _ow.locked and not _dialogue.active, "and gives the overworld back")
+
+	# As a Medlem: haggle on a board's legit annons.
+	p.points = p.threshold(1)
+	var legit_board := -1
+	for board in 4:
+		for l in m.board_listings(board):
+			if l.flag == "legit" and legit_board < 0:
+				legit_board = board
+	_expect(legit_board >= 0, "some board holds a legit annons to haggle")
+	if legit_board >= 0:
+		var target: Dictionary = {}
+		var index := 0
+		for l in m.board_listings(legit_board):
+			if l.flag == "legit" and target.is_empty():
+				target = l
+				index = m.board_listings(legit_board).find(l)
+		var offer_5: int = m.price_with_haggle(target, 5)
+		await _stand_at_board(legit_board)
+		await _tap(&"btn_a")
+		await _talk_through()
+		await _wait_screen()
+		for i in index:
+			await _tap(&"btn_down")
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1, 0, 0, 2])  # Pruta, 5 %, Saklig, and Tillbaka if the annons is still up
+		var texts := _texts(boxes)
+		_expect(boxes.size() >= 4 and boxes[1].options.contains("5 %") and boxes[2].options.contains("Saklig"), "Pruta asks how much and in which tone (%s)" % texts)
+		_expect(boxes.size() >= 4 and boxes[3].text == Loc.text("npc_marknad_haggle_say_saklig", {"price": offer_5}), "the player names the discounted price (%s)" % texts)
+		_expect(target.state == "gone" or is_equal_approx(target.haggle, 0.05), "the seller either accepts the 5% or withdraws the annons")
+		await _wait_screen()
+		_expect(_trade.screen.rows.size() == m.board_listings(legit_board).size(), "the list follows the board (%d rows, %d annonser)" % [_trade.screen.rows.size(), m.board_listings(legit_board).size()])
+		await _close_screen()
+	await _frames(40)
+
+	# The sell spot.
+	bag.reset()
+	await _stand(_tile_of("M1", "sell_m1") + Vector2i.DOWN, Vector2i.UP, "M1")
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_marknad_sell_none"), "with nothing to sell the spot says so (%s)" % _texts(boxes))
+	await _frames(40)
+	bag.add("chip_quadcore", "utmarkt", 1)
+	bag.add("key_kabel", "bra_produkt")
+	await _tap(&"btn_a")
+	await _talk_through()
+	await _wait_screen()
+	_expect(screen.rows.size() == 2 and screen.rows[0].right == str(m.sell_value("chip_quadcore", "utmarkt")), "the sell list shows the offer on each stack, and the key items dimmed (%d rows)" % screen.rows.size())
+	await _tap(&"btn_down")
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_marknad_sell_key"), "a key item cannot be sold (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _tap(&"btn_up")
+	likes_before = p.likes
+	var offer: int = m.sell_value("chip_quadcore", "utmarkt")
+	await _wait_screen()
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])  # the offer, Nej
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_marknad_sell_offer", {"price": offer, "item": "Hyfsad quadcore"}), "an offer is made (%s)" % _texts(boxes))
+	_expect(p.likes == likes_before and bag.count("chip_quadcore") == 1, "Nej sells nothing")
+	await _wait_screen()
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # Ja
+	_expect(p.likes == likes_before + offer and bag.count("chip_quadcore") == 0, "Ja sells the unit for the offer (%d)" % offer)
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_marknad_sell_done", {"price": offer}), "and says so (%s)" % _texts(boxes))
+	await _frames(40)
+	_expect(not screen.is_open and not _ow.locked, "with nothing left to sell the list closes by itself")
+	bag.reset()
+
+	await _check_threads()
+	await _check_gate()
+	await _check_bag_screen()
+	await _check_battle_items()
+	_played = true
+
+
+func _check_threads() -> void:
+	var p := _profile
+	var m := _market
+	var bag := _bag
+	p.likes = 1000
+	p.points = 0
+	await _stand(Vector2i(2, 5), Vector2i.RIGHT, "F1")
+	# Unet: the greeting, the list with the staples first, a purchase and the thanks.
+	var unet_staples: Array = []
+	for l in m.thread_listings("unet"):
+		if l.staple:
+			unet_staples.append(l)
+	_expect(unet_staples.size() >= 1 and m.thread_listings("unet")[0].staple, "Unet's staples head its list")
+	await _stand(_tile_of("F1", "deal_unet") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	var boxes := await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_fynd_unet_greet") and boxes[0].speaker == "Unet-expediten", "the Unet clerk greets first (%s)" % _texts(boxes))
+	await _wait_screen()
+	var screen: CanvasLayer = _trade.screen
+	_expect(screen.rows.size() == m.thread_listings("unet").size(), "the list shows Unet's posts")
+	var bought: Dictionary = m.thread_listings("unet")[0]
+	var likes_before: int = p.likes
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # Köp
+	_expect(boxes.size() >= 3 and boxes[0].options.contains("Köp") and not boxes[0].options.contains("Pruta"), "a shop post offers Köp and Tillbaka, no haggling (%s)" % _texts(boxes))
+	_expect(p.likes == likes_before - bought.ask and bag.count(bought.item_id) == 1, "buying at Unet costs the fixed price and delivers (%d)" % (likes_before - p.likes))
+	_expect(boxes[1].text == Loc.text("ui_trade_bought", {"item": _items.name_of(bought.item_id)}) and boxes[2].text in _variants("npc_fynd_unet_thanks"), "the clerk confirms and thanks (%s)" % _texts(boxes))
+	_expect(bought.state == "open", "a staple stays in stock")
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+	# Back to the list: the greeting is a bark the second time in a cycle.
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text in _variants("npc_fynd_unet_idle"), "the second visit in a cycle is a bark (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+
+	# Eljätten: the upsell, and the Garantibevis explained once; then the key is in the key list.
+	await _stand(_tile_of("F1", "deal_eljatten") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	await _talk_through()
+	await _wait_screen()
+	var warranty_row := _row_of("eljatten", "key_garantibevis")
+	_expect(warranty_row >= 0, "Eljätten sells the Garantibevis")
+	for i in warranty_row:
+		await _tap(&"btn_down")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(bag.has_item("key_garantibevis") and bag.keys.size() == 1, "the Garantibevis goes on the key list")
+	_expect(boxes.size() >= 5 and boxes[boxes.size() - 1].text == Loc.text("npc_fynd_eljatten_warranty_2") and p.has_flag("heard_warranty"), "and the clerk explains it, once (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	var plain_buy := _texts(boxes)
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_fynd_eljatten_upsell") or not boxes[boxes.size() - 1].text.contains("Garantibevis gäller"), "a second purchase gets the upsell, not the explanation (%s)" % plain_buy)
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+
+	# Webhallon: the flash deal is announced.
+	await _stand(_tile_of("F1", "deal_webhallon") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	var flash: Dictionary = {}
+	for l in m.thread_listings("webhallon"):
+		if l.flash:
+			flash = l
+	_expect(boxes.size() == 2 and boxes[1].text == Loc.text("npc_fynd_webhallon_flash", {"item": _items.name_of(flash.item_id), "price": m.price_of(flash)}), "Webhallon announces the flash deal (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+
+	# Inkomplett: gear comes without a cable; the cashier explains and offers one.
+	m.listings.append({"id": "play_gear", "template": "L15", "item_id": "chip_quadcore", "venue": "inkomplett", "seller": "clerk_inkomplett", "shown": "bra_produkt", "true_award": "bra_produkt", "flag": "legit", "ask": 40, "board": -1, "state": "open", "haggle": 0.0, "flash": false, "staple": true})
+	await _stand(_tile_of("F1", "deal_inkomplett") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	await _talk_through()
+	await _wait_screen()
+	var gear_row := _row_of("inkomplett", "chip_quadcore")
+	for i in gear_row:
+		await _tap(&"btn_down")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 0])  # Köp, then Ja to the cable
+	var cableless := false
+	for stack in bag.stacks:
+		cableless = cableless or (stack.item_id == "chip_quadcore" and stack.get("nocable", false))
+	_expect(cableless, "the gear comes in the bag marked as cableless (%s)" % _texts(boxes))
+	_expect(bag.has_cable(), "and the cashier's offer buys the Strömkabel (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+
+	# NetOffNet: a purchase brings the receipt, and the return desk takes it back.
+	await _stand(_tile_of("F1", "deal_netoffnet") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	await _talk_through()
+	await _wait_screen()
+	likes_before = p.likes
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(bag.has_item("key_returkvitto") and boxes[boxes.size() - 1].text == Loc.text("npc_fynd_netoffnet_receipt"), "a NetOffNet purchase hands over the Returkvitto (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+	var paid: int = m.receipt().covers.paid
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # the bark, then the return prompt: Ja
+	_expect(boxes.size() >= 2 and boxes[boxes.size() - 1].text == Loc.text("npc_fynd_netoffnet_return_done", {"price": roundi(paid * 0.8)}), "the desk takes it back for 80%% (%s)" % _texts(boxes))
+	_expect(not bag.has_item("key_returkvitto"), "and keeps the receipt")
+	await _frames(40)
+	bag.reset()
+
+
+func _check_gate() -> void:
+	var p := _profile
+	var m := _market
+	var bag := _bag
+	p.flags.erase("crysis_open")
+	p.flags.erase("met_grindvakten")
+	_dialogue.flags.erase("met_grindvakten")
+	var grind: Vector2i = _tile_of("G1", "grindvakten")
+	_expect(grind == Vector2i(11, 5), "Grindvakten holds the gap of G1 at (11,5)")
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "G1")
+	# No card: the greeting, the question, and the refusal with the hint.
+	await _tap(&"btn_a")
+	var boxes := await _talk_through([1])  # Nej
+	_expect(boxes.size() == 4 and boxes[0].text == Loc.text("npc_grafikkort_grind_greet_1") and boxes[2].text == Loc.text("npc_grafikkort_grind_ask"), "the first talk is the greeting and the question (%s)" % _texts(boxes))
+	_expect(boxes[3].text == Loc.text("npc_grafikkort_grind_refuse_1") and not p.has_flag("crysis_open"), "Nej is refused at once")
+	await _frames(40)
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # Ja, no card
+	_expect(boxes.size() >= 3 and boxes[0].text in _variants("trade_grind_wait") and boxes[1].text == Loc.text("npc_grafikkort_grind_ask"), "later talks are a bark and the question (%s)" % _texts(boxes))
+	_expect(boxes[2].text in [Loc.text("npc_grafikkort_grind_refuse_2"), Loc.text("npc_grafikkort_grind_refuse_3")] and boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_hint_marknad"), "Ja without a card is refused, and the hint points to Marknad (%s)" % _texts(boxes))
+	await _frames(40)
+	# The decoy: Undvik is named for what it is.
+	bag.add("key_monsterkort", "undvik")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_fail_undvik") and boxes[boxes.size() - 2].text == Loc.text("npc_grafikkort_grind_check_prompt") and not p.has_flag("crysis_open"), "the Undvik decoy is turned down by name (%s)" % _texts(boxes))
+	await _frames(40)
+	# A real GPU that is not Toppklass.
+	bag.reset()
+	bag.add("key_monsterkort", "utmarkt")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_fail_grade") and not p.has_flag("crysis_open"), "a card below Toppklass is turned down (%s)" % _texts(boxes))
+	await _frames(40)
+	# The Toppklass card opens the gate, and he steps aside.
+	bag.reset()
+	bag.add("key_monsterkort", "toppklass")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(boxes[boxes.size() - 2].text == Loc.text("npc_grafikkort_grind_pass_1") and boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_pass_2") and p.has_flag("crysis_open"), "the real card opens the gate (%s)" % _texts(boxes))
+	await _frames(10)
+	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(Vector2i(10, 4)) and _ow.room.objects[Vector2i(10, 4)].id == "grindvakten", "Grindvakten steps aside to (10,4)")
+	await _frames(40)
+	await _walk(&"btn_right", Vector2i(11, 5))
+	await _walk(&"btn_right", Vector2i(12, 5))
+	_expect(_ow.tile == Vector2i(12, 5), "and the player walks through the gap (%s)" % str(_ow.tile))
+	# He keeps standing aside after a reload of the room, and talks in barks.
+	await _stand(Vector2i(10, 5), Vector2i.UP, "G1")
+	_expect(_ow.room.objects.has(Vector2i(10, 4)) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
+	await _tap(&"btn_a")
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text in _variants("npc_grafikkort_grind_idle"), "and says an idle line (%s)" % _texts(boxes))
+	# A new game puts him back.
+	_fresh_game()
+	_profile.flags.erase("crysis_open")
+	_profile.standing_changed.emit()
+	await _frames(3)
+	_expect(_ow.room.objects.has(grind), "a new game puts him back in the gap")
+	# Setting the flag moves him in the room you stand in, and a load brings the gate and the bag back with him.
+	p.set_flag("crysis_open")
+	await _frames(3)
+	_expect(_ow.room.objects.has(Vector2i(10, 4)), "setting the flag moves him in the room you stand in")
+	bag.add("chip_amdo", "toppklass", 1)
+	bag.equip(0)
+	bag.add("con_kaffe", "utmarkt", 4)
+	bag.add("key_garantibevis", "bra_produkt")
+	m.rng.seed = 5
+	m.cycle = 0
+	m.start_cycle()
+	p.set_hp(p.max_hp)
+	var max_hp: int = p.max_hp
+	var gear: Dictionary = p.gear.duplicate()
+	var stacks: Array = bag.stacks.duplicate(true)
+	var listings: Array = m.listings.duplicate(true)
+	_expect(_save.write(true), "the game is written")
+	var file := _saved()
+	_expect(file.has("inventory") and file.has("equipment") and file.has("market") and file.flags.get("crysis_open") == true, "the file has the bag, the gear, the market and the gate flag")
+	p.in_game = false  # a new game would autosave over the file we are about to load
+	_fresh_game()
+	await _frames(3)
+	_expect(bag.stacks.is_empty() and not p.has_flag("crysis_open") and _ow.room.objects.has(grind), "a new game empties the bag, shuts the gate and puts him back")
+	_expect(_save.load_game(), "the save loads")
+	p.in_game = true
+	await _frames(3)
+	_expect(_same_list(bag.stacks, stacks) and bag.has_item("key_garantibevis") and bag.equipment.chip.item_id == "chip_amdo", "the bag, the key items and the worn chip come back")
+	_expect(p.gear == gear and p.max_hp == max_hp and p.hp == max_hp, "and so do the gear bonus and the HP that the gear raised (%d of %d)" % [p.hp, p.max_hp])
+	_expect(_same_list(m.listings, listings) and m.cycle == 1, "the market comes back with the same annonser")
+	_expect(p.has_flag("crysis_open") and _ow.room.objects.has(Vector2i(10, 4)), "the gate is open and Grindvakten is aside")
+	_fresh_game()
+	await _frames(3)
+
+
+func _saved() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_save.path))
+	return parsed if parsed is Dictionary else {}
+
+
+func _check_bag_screen() -> void:
+	var p := _profile
+	var bag := _bag
+	_fresh_game()
+	await _stand(Vector2i(10, 5), Vector2i.UP, "S1")
+	bag.add("chip_quadcore", "toppklass", 1)
+	bag.add("con_kaffe", "bra_produkt", 2)
+	bag.add("col_flakt", "bra_produkt", 1)
+	bag.add("key_kabel", "bra_produkt")
+	p.set_hp(5)
+	await _tap(&"btn_b")
+	await _wait_screen()
+	var screen: CanvasLayer = _trade.screen
+	_expect(screen.is_open and _ow.locked, "B opens the bag and locks the overworld")
+	var labels: Array[String] = []
+	for row in screen.rows:
+		labels.append(row.label)
+	_expect(labels[0] == "Utrustning" and labels.size() >= 9, "the bag lists the gear slots, then the stacks and the key items (%s)" % str(labels))
+	_expect(screen.cursor == 1, "the cursor starts on the first slot, past the heading")
+	# Equip the chip: move down to it and press A.
+	var chip_row := -1
+	for i in screen.rows.size():
+		if screen.rows[i].label == "Hyfsad quadcore":
+			chip_row = i
+	_expect(chip_row >= 0, "the chip is listed")
+	await _cursor_to(chip_row)
+	_expect(screen.card_text().contains(_items.effect_lines("chip_quadcore", "toppklass")[0]), "its card shows the effect (%s)" % screen.card_text().replace("\n", " / "))
+	await _tap(&"btn_a")
+	await _frames(5)
+	_expect(bag.equipment.has("chip") and bag.count("chip_quadcore") == 0 and p.gear.atk > 0, "A on gear puts it on and the bonus counts (atk %d)" % p.gear.atk)
+	# Use the coffee.
+	var coffee_row := -1
+	for i in screen.rows.size():
+		if screen.rows[i].label == "Kopp kaffe":
+			coffee_row = i
+	await _cursor_to(coffee_row)
+	var hp_before: int = p.hp
+	await _tap(&"btn_a")
+	var boxes := await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text.begins_with("Du använde Kopp kaffe") and p.hp > hp_before and bag.count("con_kaffe") == 1, "A on a coffee heals and says so (%s, hp %d to %d)" % [_texts(boxes), hp_before, p.hp])
+	await _wait_screen()
+	# A key item and a collectible only show their card.
+	var flakt_row := -1
+	for i in screen.rows.size():
+		if screen.rows[i].label.begins_with("Fläkt") or screen.rows[i].label.begins_with("Gammal"):
+			flakt_row = i
+	if flakt_row >= 0:
+		await _cursor_to(flakt_row)
+		await _tap(&"btn_a")
+		await _frames(5)
+		_expect(bag.count("col_flakt") == 1 and not _dialogue.active, "A on a collectible does nothing")
+	# Take the chip off again by its slot.
+	await _cursor_to(1)
+	await _tap(&"btn_a")
+	await _frames(5)
+	_expect(not bag.equipment.has("chip") and bag.count("chip_quadcore") == 1 and p.gear.atk == 0, "A on a worn slot takes it off")
+	await _close_screen()
+	await _frames(40)
+	_expect(not _ow.locked and not screen.is_open, "B closes the bag and gives the overworld back")
+	# The cableless chip is marked in the bag until the cable is held.
+	bag.remove("key_kabel", "", 1)
+	bag.add("chip_amdo", "bra_produkt", 1, {"nocable": true})
+	await _tap(&"btn_b")
+	await _wait_screen()
+	var tagged := false
+	for row in screen.rows:
+		tagged = tagged or String(row.label).contains(Loc.text("trade_nocable"))
+	_expect(tagged, "cableless gear carries a tag in the bag")
+	await _close_screen()
+	await _frames(40)
+	# The B of the Konami code (S12) is the code's, not a request for the bag: the code still fires.
+	for action in [&"btn_up", &"btn_up", &"btn_down", &"btn_down", &"btn_left", &"btn_right", &"btn_left", &"btn_right", &"btn_b"]:
+		await _press(action)
+	await _frames(3)
+	_expect(not _trade.screen.is_open and not _ow.locked, "the B that ends the Konami code's first nine inputs does not open the bag")
+	await _press(&"btn_a")
+	await _frames(3)
+	_expect(_dialogue.active and _profile.has_flag("cheat_konami"), "and the A after it fires the code")
+	await _talk_through()
+	await _frames(40)
+	await _tap(&"btn_b")
+	await _wait_screen()
+	_expect(_trade.screen.is_open, "a plain B opens the bag again afterwards")
+	await _close_screen()
+	await _frames(40)
+	_fresh_game()
+
+
+func _check_battle_items() -> void:
+	var bag := _bag
+	_fresh_game()
+	bag.add("con_kaffe", "bra_produkt", 3)
+	bag.add("chip_amdo", "toppklass", 1)
+	bag.equip(1)
+	var state: Dictionary = _session._player_state()
+	_expect(state.inventory.size() == 1 and state.inventory[0].item_id == "con_kaffe" and state.inventory[0].qty == 3, "the battle gets the bag's stacks (%s)" % str(state.inventory))
+	_expect(state.equipment.chip == "chip_amdo" and state.atk == _profile.atk, "and the worn ids and the geared attack")
+	_profile.likes = 50
+	_session._on_resolved({"kind": "wild"}, {}, {"outcome": "win", "hp": _profile.hp, "likes": 7, "points": 5, "items_gained": [{"item_id": "con_pizza", "grade": "utmarkt", "qty": 1}], "items_lost": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}], "respawn": false})
+	_expect(bag.count("con_kaffe") == 1 and bag.count("con_pizza", "utmarkt") == 1 and _profile.likes == 57, "what a battle used and won goes to the bag")
+	_fresh_game()
+
+
+# ---- helpers ----
+
+func _texts(boxes: Array[Dictionary]) -> String:
+	var out: Array[String] = []
+	for b in boxes:
+		out.append(String(b.text).replace("\n", " / "))
+	return " | ".join(out)
+
+
+func _variants(prefix: String) -> Array[String]:
+	var out: Array[String] = []
+	for key in Loc.series(prefix):
+		out.append(Loc.text(key))
+	return out
+
+
+func _tile_of(room_id: String, object_id: String) -> Vector2i:
+	var room: RefCounted = _rooms[room_id]
+	for row in CsvTable.rows("res://data/objects.csv"):
+		if row.room == room_id and row.id == object_id:
+			return Vector2i(int(row.col), int(row.row))
+	_expect(false, "%s has %s" % [room_id, object_id])
+	return Vector2i.ZERO
+
+
+func _row_of(retailer: String, item_id: String) -> int:
+	var posts: Array = _market.thread_listings(retailer)
+	for i in posts.size():
+		if posts[i].item_id == item_id:
+			return i
+	return -1
+
+
+func _stand_at_board(board: int) -> void:
+	var ids := ["annons_m1_1", "annons_m1_2", "annons_m2_1", "annons_m2_2"]
+	var rooms := ["M1", "M1", "M2", "M2"]
+	await _stand(_tile_of(rooms[board], ids[board]) + Vector2i.DOWN, Vector2i.UP, rooms[board])
+
+
+func _stand(at: Vector2i, facing: Vector2i, room_id: String) -> void:
+	_ow.start(room_id, at, facing)
+	await _frames(3)
+
+
+## Holds a direction until the player stands on `to` (or a second passes).
+func _walk(action: StringName, to: Vector2i) -> void:
+	Input.action_press(action)
+	var until := _clock.seconds + 1.5
+	while _clock.seconds < until and _ow.tile != to:
+		await process_frame
+	Input.action_release(action)
+	await _frames(2)
+	await _until(func() -> bool: return not _ow.is_moving(), 1.0)
+
+
+## Plays the dialogue that opens within `wait` s (or is open) with real key presses and returns the boxes in the order they
+## were read, each as {speaker, text, options}. At each choice `picks` gives the option to take (default the first).
+func _talk_through(arg: Variant = [], wait := 1.0) -> Array[Dictionary]:
+	var picks: Array = []
+	if arg is Array:
+		picks = (arg as Array).duplicate()
+	else:
+		wait = float(arg)
+	var seen: Array[Dictionary] = []
+	var box: DialogueBox = _dialogue._box
+	await _until(func() -> bool: return _dialogue.active, wait)
+	var until := _clock.seconds + 90.0
+	while _dialogue.active and _clock.seconds < until:
+		match box.state:
+			DialogueBox.State.TYPING:
+				await _press(&"btn_a")
+			DialogueBox.State.WAIT:
+				seen.append(_snapshot(box))
+				await _press(&"btn_a")
+			DialogueBox.State.CHOOSING:
+				seen.append(_snapshot(box))
+				var pick: int = int(picks.pop_front()) if not picks.is_empty() else 0
+				for i in pick:
+					await _press(&"btn_down")
+				await _press(&"btn_a")
+			_:
+				await process_frame
+	return seen
+
+
+func _snapshot(box: DialogueBox) -> Dictionary:
+	return {
+		"speaker": box.get_node("%Name").text if box.get_node("%Tab").visible else "",
+		"text": box.get_node("%Text").text,
+		"options": box.get_node("%ChoiceText").text if box.state == DialogueBox.State.CHOOSING else "",
+	}
+
+
+## Waits until the trade screen is open and listening (no dialogue, every key let go).
+func _wait_screen() -> void:
+	var ok := await _until(func() -> bool: return _trade.screen.is_open and _trade.screen._waiting and _trade.screen._armed and not _dialogue.active, 6.0)
+	_expect(ok, "the trade screen is open and waiting")
+
+
+## Moves the list cursor to `row` with real key presses (headings are skipped, so it counts rows, not presses).
+func _cursor_to(row: int) -> void:
+	var guard := 0
+	while _trade.screen.cursor != row and guard < 40:
+		await _tap(&"btn_down" if _trade.screen.cursor < row else &"btn_up")
+		guard += 1
+
+
+func _close_screen() -> void:
+	await _wait_screen()
+	await _tap(&"btn_b")
+	await _until(func() -> bool: return not _trade.screen.is_open, 2.0)
+
+
+func _press(action: StringName) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
+
+
+## One tap that the polling code sees: the action is down for exactly one frame.
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await process_frame
+	Input.action_release(action)
+	await process_frame
+
+
+func _cleanup() -> void:
+	for path in [SAVE_PATH, SAVE_PATH + ".bad", SAVE_PATH + ".tmp"]:
+		DirAccess.remove_absolute(path)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+## Waits until `cond` holds or `sec` game seconds pass; returns whether it held.
+func _until(cond: Callable, sec: float) -> bool:
+	var until := _clock.seconds + sec
+	while _clock.seconds < until:
+		if cond.call():
+			return true
+		await process_frame
+	return cond.call()

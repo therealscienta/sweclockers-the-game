@@ -29,6 +29,23 @@ func _ready() -> void:
 	community.name = "Community"
 	add_child(community)
 	community.begin(overworld)
+	# The bag, the markets and the trade flows register their save sections before the session loads the game.
+	var inventory := Inventory.new()
+	inventory.name = "Inventory"
+	add_child(inventory)
+	inventory.begin()
+	var market := Market.new()
+	market.name = "Market"
+	add_child(market)
+	market.begin(inventory)
+	var trade := Trade.new()
+	trade.name = "Trade"
+	add_child(trade)
+	trade.begin(overworld, inventory, market)
+	trade.bought.connect(func(id: String, result: Dictionary) -> void: print("[S9] bought ", id, " ", result.outcome, " price=", result.price, " item=", result.item_id, " grade=", result.grade, " refund=", result.refund))
+	trade.sold.connect(func(result: Dictionary) -> void: print("[S9] sold ", result.item_id, " ", result.grade, " price=", result.price))
+	trade.gate_opened.connect(func() -> void: print("[S9] gate opened"))
+	market.cycle_started.connect(func(cycle: int) -> void: print("[S9] cycle ", cycle))
 	var cheat := Cheat.new()  # the Konami cheat; the Session stays the last child of Main
 	cheat.name = "Cheat"
 	add_child(cheat)
@@ -39,12 +56,14 @@ func _ready() -> void:
 		add_child(debug_keys)
 		debug_keys.begin(overworld)
 	var session := Session.new()
+	session.name = "Session"
+	session.inventory = inventory
 	add_child(session)
 	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for
 	# `?test_hooks` in the page URL logs the profile and lets tools/smoke_s6_web.cjs add Likes and Points from the page
 	# and tools/smoke_s5_web.cjs start a battle.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('test_hooks')"):
-		_install_test_hooks(overworld)
+		_install_test_hooks(overworld, inventory, market, trade)
 	print("[S2] ready")
 
 
@@ -58,7 +77,7 @@ func _wants_new_game() -> bool:
 	return OS.get_cmdline_user_args().has("--new-game")
 
 
-func _install_test_hooks(overworld: Overworld) -> void:
+func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Market, trade: Trade) -> void:
 	var log_state := func() -> void:
 		print("[S6] state likes=%d points=%d hp=%d rank=%d room=%s tile=%s" % [Profile.likes, Profile.points, Profile.hp, Profile.rank, overworld.room.id, overworld.tile])
 	Save.saved.connect(log_state)
@@ -67,7 +86,7 @@ func _install_test_hooks(overworld: Overworld) -> void:
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))
 	# One won encounter against a troll_bait through the real EncounterManager (the stub battle answers after a second).
 	var fight := JavaScriptBridge.create_callback(func(_args: Array) -> void: EncounterManager.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"}))
-	# A real battle (S5): battle(enemy_id, level, with_items). `with_items` gives the bag two coffees and a spam filter, since the inventory (S9) is not there yet.
+	# A real battle (S5): battle(enemy_id, level, with_items). `with_items` hands the battle two coffees and a spam filter whatever the bag holds.
 	var battle := JavaScriptBridge.create_callback(func(args: Array) -> void:
 		var plan := {"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": String(args[0]), "level": int(args[1]), "seed": 5}
 		if args.size() > 2 and bool(args[2]):
@@ -79,7 +98,35 @@ func _install_test_hooks(overworld: Overworld) -> void:
 		var node := get_tree().get_first_node_in_group(&"stage") as Stage
 		if node != null and node.data != null:
 			print("[S7] state phase=%d x=%d y=%d hp=%d lives=%d coins=%d hits=%d boss=%d/%d" % [node.phase, node.player.position.x, node.player.position.y, node.hp, node.lives, node.coin_count(), node.hits, node.boss.hits_taken if node.boss != null else -1, node.boss.hits_total if node.boss != null else -1]))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state])
+	# S9 (tools/smoke_s9_web.cjs): put the player at a tile, hand over an item or a boss, and log the bag and the market.
+	var teleport := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		overworld.start(String(args[0]), Vector2i(int(args[1]), int(args[2])), Vector2i(int(args[3]), int(args[4]))))
+	var give := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		inventory.add(String(args[0]), String(args[1]), int(args[2])))
+	var clear_boss := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.clear_boss(int(args[0])))
+	var clear_bag := JavaScriptBridge.create_callback(func(_args: Array) -> void: inventory.reset())
+	var bag_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var stacks: Array[String] = []
+		for stack in inventory.stacks:
+			stacks.append("%s:%s:%d" % [stack.item_id, stack.grade, stack.qty])
+		var keys: Array[String] = []
+		for key in inventory.keys:
+			keys.append("%s:%s" % [key.item_id, key.grade])
+		print("[S9] bag stacks=", ",".join(stacks), " keys=", ",".join(keys), " equip=", inventory.equipment_ids(), " gear=", Profile.gear, " likes=", Profile.likes, " hp=", Profile.hp, "/", Profile.max_hp, " screen=", trade.screen.is_open, " dialogue=", Dialogue.active, " gate=", Profile.has_flag(Market.FLAG_CRYSIS_OPEN), " room=", overworld.room.id, " tile=", overworld.tile))
+	var market_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		print("[S9] market cycle=", market.cycle, " listings=", market.listings.size())
+		for board in Game.const_int("MARKET_BOARDS"):
+			var posts: Array[String] = []
+			for l in market.board_listings(board):
+				posts.append("%s|%s|%s|%d" % [l.id, l.item_id, l.flag, market.price_of(l)])
+			print("[S9] board ", board, " ", ",".join(posts)))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state])
+	api.teleport = teleport
+	api.give = give
+	api.clearBoss = clear_boss
+	api.clearBag = clear_bag
+	api.bagState = bag_state
+	api.marketState = market_state
 	api.addLikes = add_likes
 	api.addPoints = add_points
 	api.fight = fight

@@ -7,8 +7,9 @@ stammisen_d1,!met_stammisen_d1,boxes,npc_hub_stammisen_name,npc_stationara_stamm
 stammisen_d1,,bark,npc_hub_stammisen_name,npc_stationara_stammisen_idle,,D1 later talks: one of 3
 stammisen_o1,!met_stammisen_o1,boxes,npc_hub_stammisen_name,npc_ovriga_stammisen_greet,met_stammisen_o1,O1 first talk: 3 boxes
 stammisen_o1,,bark,npc_hub_stammisen_name,npc_ovriga_stammisen_idle,,O1 later talks: one of 3
-grindvakten,!met_grindvakten,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_greet,met_grindvakten,G1 first talk: 2 boxes. The gate question and the card check belong to S9
-grindvakten,,bark,npc_grafikkort_grind_name,npc_grafikkort_grind_refuse,,G1 stand-in until the gate check exists: one of 3 refusals
+grindvakten,!met_grindvakten,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_greet,met_grindvakten,G1 first talk: 2 boxes. Then Trade (S9) asks the gate question
+grindvakten,crysis_open,bark,npc_grafikkort_grind_name,npc_grafikkort_grind_idle,,G1 gate open: one of 3. Trade asks nothing more
+grindvakten,,bark,npc_grafikkort_grind_name,trade_grind_wait,,G1 gate shut: one of 3. Then Trade (S9) asks the gate question
 overklockaren,!met_overklockaren,boxes,npc_kylning_over_name,npc_kylning_over_greet,met_overklockaren,K1 first talk: 3 boxes
 overklockaren,,bark,npc_kylning_over_name,npc_kylning_over_idle,,K1 later talks: one of 3
 rep_webhallon,!met_rep_webhallon,boxes,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_greet,met_rep_webhallon,F2 first talk

@@ -20,7 +20,7 @@ var hazard_sprite := ""
 var grid: PackedStringArray = []
 var start := NO_TILE
 var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate}; kind is pager, link or boss
-var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite}; solid, interact from a neighbour tile
+var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 
 
@@ -43,7 +43,7 @@ static func load_all() -> Dictionary[String, RoomData]:
 			"kind": row.kind, "to": row.to, "to_tile": Vector2i(int(row.to_col), int(row.to_row)), "gate": row.gate,
 		}
 	for row in CsvTable.rows(DATA + "objects.csv"):
-		rooms[row.room].objects[_tile(row)] = {"kind": row.kind, "id": row.id, "sprite": row.sprite}
+		rooms[row.room].objects[_tile(row)] = {"kind": row.kind, "id": row.id, "sprite": row.sprite, "home": _tile(row)}
 	for row in CsvTable.rows(DATA + "pickups.csv"):
 		rooms[row.room].pickups[_tile(row)] = {"id": row.id, "item_id": row.item_id, "class": row["class"]}
 	return rooms

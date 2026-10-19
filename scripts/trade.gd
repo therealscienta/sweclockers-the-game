@@ -1,0 +1,615 @@
+# res://scripts/trade.gd
+class_name Trade
+extends Node
+## Everything the player does with the bag and the markets (S9, docs/GDD-tech.md section 18), as a listener on the
+## overworld like `Community` and `Session`: the annonstavlor and the sell spot of Marknad, the deal posts of the five
+## retailers in Fyndtrådar, the bag (btn_b), pickups, and Grindvakten's Crysis gate. The overworld knows nothing of any of
+## it; the rules are `Market` and `Inventory`, the list is `TradeScreen`, every question and answer is a `Dialogue` box.
+##
+## While a flow runs the overworld is locked, and it is locked again whenever a dialogue closes inside the flow
+## (`Dialogue` unlocks it at the end of each text, and the list screen stays open between texts).
+
+signal bought(listing_id: String, result: Dictionary)
+signal sold(result: Dictionary)
+signal gate_opened
+
+const GRIND_ID := "grindvakten"
+const ASIDE_TILES: Array[Vector2i] = [Vector2i(10, 4), Vector2i(10, 6), Vector2i(12, 4), Vector2i(12, 6)]
+## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
+const BOARDS: Dictionary[String, int] = {"annons_m1_1": 0, "annons_m1_2": 1, "annons_m2_1": 2, "annons_m2_2": 3}
+const FLAG_RULES := "seen_marknad_rules"
+const FLAG_WARRANTY := "heard_warranty"
+const FLAG_GRIND_HINT := "heard_grind_hint"
+
+var screen: TradeScreen
+var market: Market
+var inventory: Inventory
+
+var _ow: Overworld
+var _busy := false
+var _left_frame := 0  ## the frame a flow ended in: the btn_b that closed it must not open the bag again
+var _notice_pending := false
+var _rules_pending := false
+var _greeted: Dictionary[String, int] = {}  ## retailer -> the cycle it greeted the player in
+var _seen_boards: Dictionary[int, int] = {}  ## board -> the cycle its intro bark played in
+var _gate_was_open := false
+var _targets: Array[Dictionary] = []
+
+
+## Starts listening to `world`.
+func begin(world: Overworld, bag: Inventory, shop: Market) -> void:
+	_ow = world
+	inventory = bag
+	market = shop
+	screen = TradeScreen.new()
+	add_child(screen)
+	world.interacted.connect(_on_interacted)
+	world.room_changed.connect(_on_room_changed)
+	world.pickup_collected.connect(_on_pickup)
+	world.pickup_blocked.connect(_on_pickup_blocked)
+	world.pickup_check = _can_take
+	world.place_object = _place_object
+	Profile.standing_changed.connect(_on_standing_changed)
+	Profile.reset.connect(_on_standing_changed)
+	Dialogue.finished.connect(_relock)
+	_gate_was_open = Profile.has_flag(Market.FLAG_CRYSIS_OPEN)
+
+
+func _exit_tree() -> void:
+	if Dialogue.finished.is_connected(_relock):
+		Dialogue.finished.disconnect(_relock)
+
+
+func _process(_delta: float) -> void:
+	if _ow == null or _ow.room == null or not Profile.in_game or _busy or Dialogue.active or _ow.locked or _ow.is_moving() or EncounterManager.running or get_tree().paused:
+		return
+	if _rules_pending:
+		_rules_pending = false
+		_say_rules()
+	elif _notice_pending and _ow.room.area == "M":
+		_notice_pending = false
+		_notice()
+	elif Input.is_action_just_pressed(&"btn_b") and Engine.get_process_frames() > _left_frame and not _is_code_b():
+		open_bag()
+
+
+## The B of the Konami code (S12) is not a request for the bag: the Cheat counted it a moment ago in its input handler.
+func _is_code_b() -> bool:
+	var cheat := get_tree().get_first_node_in_group(&"cheat") as Cheat
+	return cheat != null and cheat.buffer.awaiting_final()
+
+
+# ---- the overworld listener ----
+
+func _on_interacted(target_id: String, kind: String) -> void:
+	match kind:
+		"annons":
+			if BOARDS.has(target_id):
+				await visit_board(BOARDS[target_id])
+		"sell":
+			await visit_sell_spot()
+		"deal":
+			await visit_deal(target_id.trim_prefix("deal_"))
+		"npc":
+			if target_id == GRIND_ID:
+				await _grind_gate()
+
+
+func _on_room_changed(room_id: String) -> void:
+	var area := _ow.room.area
+	if area == "M" or area == "F":
+		if market.refresh_if_due() and market.cycle > 1:
+			_notice_pending = true
+	if room_id == "M1" and not Profile.has_flag(FLAG_RULES):
+		_rules_pending = true
+
+
+func _on_standing_changed() -> void:
+	var open := Profile.has_flag(Market.FLAG_CRYSIS_OPEN)
+	if open != _gate_was_open:
+		_gate_was_open = open
+		_ow.refresh_objects()
+
+
+func _notice() -> void:
+	if not _enter():
+		_notice_pending = true
+		return
+	await _say(["npc_marknad_refresh"])
+	_leave()
+
+
+func _say_rules() -> void:
+	if not _enter():
+		_rules_pending = true
+		return
+	Profile.set_flag(FLAG_RULES)
+	await Dialogue.start("npc_marknad_rules", {"top": false})
+	_leave()
+
+
+# ---- a flow's frame ----
+
+## Takes the overworld for a flow. False when something else (a dialogue, an encounter, another flow) has it.
+func _enter(allow_dialogue := false) -> bool:
+	if _busy or EncounterManager.running or (Dialogue.active and not allow_dialogue):
+		return false
+	_busy = true
+	_ow.locked = true
+	return true
+
+
+func _leave() -> void:
+	screen.close()
+	_busy = false
+	_left_frame = Engine.get_process_frames()
+	if not Dialogue.active:
+		_ow.locked = false
+
+
+## A dialogue inside a flow ends and `Dialogue` unlocks the overworld; the list is still up, so lock it again.
+func _relock() -> void:
+	if _busy and _ow != null:
+		_ow.locked = true
+
+
+func _say(keys: Array, vars: Dictionary = {}, speaker := "") -> void:
+	var opts := {"top": false, "vars": vars}
+	if speaker != "":
+		opts["speaker"] = speaker
+	await Dialogue.say(keys, opts)
+
+
+func _ask(prompt: String, options: Array, cancel := -1, speaker := "", vars: Dictionary = {}) -> int:
+	var opts := {"top": false, "cancel": cancel, "vars": vars}
+	if speaker != "":
+		opts["speaker"] = speaker
+	return await Dialogue.ask(prompt, options, opts)
+
+
+func _bark(prefix: String, speaker := "") -> void:
+	var opts := {"top": false}
+	if speaker != "":
+		opts["speaker"] = speaker
+	await Dialogue.bark(prefix, opts)
+
+
+# ---- Marknad: the annonstavlor ----
+
+func visit_board(board: int) -> void:
+	if not _enter():
+		return
+	market.refresh_if_due()
+	if _seen_boards.get(board, 0) != market.cycle:
+		_seen_boards[board] = market.cycle
+		await _bark("npc_marknad_board_intro")
+	var entries := market.board_listings(board)
+	if entries.is_empty():
+		await _say(["npc_marknad_empty"])
+		_leave()
+		return
+	screen.open(Loc.plural("npc_marknad_board_count", entries.size()), _listing_rows(entries), 4)
+	while true:
+		var pick := await screen.wait_pick()
+		if pick < 0 or pick >= entries.size():
+			break
+		await _annons_menu(entries[pick])
+		entries = market.board_listings(board)
+		if entries.is_empty():
+			break
+		screen.set_rows(_listing_rows(entries), Loc.plural("npc_marknad_board_count", entries.size()))
+	_leave()
+
+
+## The Köp / Pruta / Tillbaka menu under an annons, until the player buys, leaves or the annons is gone.
+func _annons_menu(listing: Dictionary) -> void:
+	while market.find(listing.id).state == "open":
+		var pick := await _ask(market.title_of(listing), ["npc_marknad_act_buy", "npc_marknad_act_haggle", "ui_back"], 2)
+		if pick == 0:
+			await _buy(listing)
+			return
+		if pick == 1:
+			await _haggle(listing)
+			screen.set_rows(_listing_rows(_listing_entries(listing)))
+		else:
+			return
+
+
+func _listing_entries(listing: Dictionary) -> Array[Dictionary]:
+	return market.board_listings(int(listing.board)) if listing.venue == Market.VENUE_MARKNAD else market.thread_listings(String(listing.venue))
+
+
+func _haggle(listing: Dictionary) -> void:
+	match market.haggle_state(listing):
+		"locked":
+			await _say(["npc_marknad_haggle_locked"])
+			return
+		"fixed", "used":
+			await _say(["npc_marknad_haggle_fixed"])
+			return
+	var pick := await _ask("npc_marknad_haggle_pick", ["npc_marknad_haggle_5", "npc_marknad_haggle_10", "npc_marknad_haggle_15", "ui_back"], 3)
+	if pick < 0 or pick > 2:
+		return
+	var percent: int = [5, 10, 15][pick]
+	var tone := await Dialogue.ask_tone({"top": false})
+	if tone == &"":
+		return
+	var offer := market.price_with_haggle(listing, percent)
+	await _say(["npc_marknad_haggle_say_%s" % tone], {"price": offer}, "ui_player_name")
+	var result := market.haggle(String(listing.id), percent, tone)
+	var seller := market.seller_name(listing)
+	if result.ok:
+		await _bark_as("npc_marknad_haggle_ok", seller)
+	else:
+		await _bark_as("npc_marknad_haggle_fail", seller)
+
+
+func _bark_as(prefix: String, speaker: String) -> void:
+	await Dialogue.bark(prefix, {"top": false, "speaker": speaker})
+
+
+## One purchase, from either kind of venue: checks, the Garantibevis question, the deal, and what the seller says.
+func _buy(listing: Dictionary) -> void:
+	var price := market.price_of(listing)
+	if Profile.likes < price:
+		await _say(["ui_trade_poor"])
+		return
+	var extra := {"nocable": true} if listing.venue == "inkomplett" and Items.is_gear(String(listing.item_id)) else {}
+	if listing.flag != "bot" and not inventory.can_add(String(listing.item_id), String(listing.true_award), 1, extra):
+		await _say(["ui_trade_full"])
+		return
+	var use_warranty := false
+	if market.can_use_warranty(listing):
+		use_warranty = await _ask("npc_marknad_warranty_ask", ["ui_yes", "ui_no"], 1) == 0
+	var result := market.buy(String(listing.id), use_warranty)
+	if not result.ok:
+		await _say(["ui_trade_poor" if result.reason == "poor" else "ui_trade_full"])
+		return
+	bought.emit(String(listing.id), result)
+	var item_name := Items.name_of(String(result.item_id))
+	if listing.venue == Market.VENUE_MARKNAD:
+		match result.outcome:
+			"delivered":
+				await _say(["npc_marknad_buy_ok"], {"item": item_name})
+				if int(result.stars) > 0:
+					await _say(["npc_marknad_stars_up"], {"stars": result.stars})
+			"scam":
+				await _say(["npc_marknad_buy_scam"], {"item": item_name})
+			"bot":
+				await _say(["npc_marknad_buy_bot"])
+		if int(result.refund) > 0:
+			await _say(["npc_marknad_warranty_refund"], {"price": result.refund})
+	else:
+		await _after_retail_purchase(listing, result, item_name)
+
+
+## The clerk's thanks and the retailer's quirk (docs/GDD-systems.md section 7).
+func _after_retail_purchase(listing: Dictionary, result: Dictionary, item_name: String) -> void:
+	var retailer := String(listing.venue)
+	var clerk := "npc_fynd_%s_name" % retailer
+	if result.outcome == "bot":
+		await _say(["npc_marknad_buy_bot"])
+		return
+	await _say(["ui_trade_bought"], {"item": item_name})
+	await _bark("npc_fynd_%s_thanks" % retailer, clerk)
+	match retailer:
+		"eljatten":
+			if listing.item_id == Market.KEY_WARRANTY and not Profile.has_flag(FLAG_WARRANTY):
+				Profile.set_flag(FLAG_WARRANTY)
+				await Dialogue.say(Loc.series("npc_fynd_eljatten_warranty"), {"top": false, "speaker": clerk})
+			else:
+				await _say(["npc_fynd_eljatten_upsell"], {}, clerk)
+		"inkomplett":
+			if result.nocable and not inventory.has_cable():
+				await _say(["npc_fynd_inkomplett_cable_note"], {}, clerk)
+				await _offer_cable(clerk)
+		"netoffnet":
+			if result.receipt:
+				await _say(["npc_fynd_netoffnet_receipt"], {}, clerk)
+
+
+## The cashier's "do you want a cable with that": Ja buys the Strömkabel of the thread for its price.
+func _offer_cable(clerk: String) -> void:
+	var cable: Dictionary = {}
+	for post in market.thread_listings("inkomplett"):
+		if post.item_id == Inventory.KEY_CABLE:
+			cable = post
+	if cable.is_empty():
+		return
+	if await _ask("npc_fynd_inkomplett_cable_ask", ["ui_yes", "ui_no"], 1, clerk) != 0:
+		return
+	if Profile.likes < market.price_of(cable):
+		await _say(["ui_trade_poor"])
+		return
+	var result := market.buy(String(cable.id))
+	if result.ok:
+		bought.emit(String(cable.id), result)
+		await _say(["ui_trade_bought"], {"item": Items.name_of(Inventory.KEY_CABLE)})
+
+
+# ---- Marknad: the sell spot ----
+
+func visit_sell_spot() -> void:
+	if not _enter():
+		return
+	if inventory.stacks.is_empty():
+		await _say(["npc_marknad_sell_none"])
+		_leave()
+		return
+	await _say(["npc_marknad_sell_intro"])
+	screen.open(Loc.text("ui_player_name"), _sell_rows(), 6)
+	while true:
+		var pick := await screen.wait_pick()
+		if pick < 0:
+			break
+		var target := _targets[pick]
+		if target.kind == "key":
+			await _say(["npc_marknad_sell_key"])
+		elif target.kind == "stack":
+			var stack := inventory.stacks[int(target.index)]
+			var offer := market.sell_value(stack.item_id, stack.grade)
+			var vars := {"price": offer, "item": Items.name_of(stack.item_id)}
+			if await _ask("npc_marknad_sell_offer", ["ui_yes", "ui_no"], 1, "", vars) == 0:
+				var result := market.sell(int(target.index))
+				sold.emit(result)
+				await _say(["npc_marknad_sell_done"], {"price": result.price})
+		if inventory.stacks.is_empty():
+			break
+		screen.set_rows(_sell_rows())
+	_leave()
+
+
+func _sell_rows() -> Array[Dictionary]:
+	_targets.clear()
+	var rows: Array[Dictionary] = []
+	for i in inventory.stacks.size():
+		var stack := inventory.stacks[i]
+		var offer := market.sell_value(stack.item_id, stack.grade)
+		rows.append({"label": _stack_label(stack), "right": str(offer), "card": _item_card(stack)})
+		_targets.append({"kind": "stack", "index": i})
+	for key in inventory.keys:
+		rows.append({"label": Items.name_of(key.item_id), "right": "", "dim": true, "card": _item_card(key)})
+		_targets.append({"kind": "key"})
+	return rows
+
+
+# ---- Fyndtrådar: the deal posts ----
+
+func visit_deal(retailer: String) -> void:
+	if not RETAILER_OK.has(retailer) or not _enter():
+		return
+	market.refresh_if_due()
+	var clerk := "npc_fynd_%s_name" % retailer
+	if _greeted.get(retailer, 0) != market.cycle:
+		_greeted[retailer] = market.cycle
+		await _say(["npc_fynd_%s_greet" % retailer], {}, clerk)
+	else:
+		await _bark("npc_fynd_%s_idle" % retailer, clerk)
+	if retailer == "webhallon":
+		for post in market.thread_listings(retailer):
+			if post.flash:
+				await _say(["npc_fynd_webhallon_flash"], {"item": Items.name_of(post.item_id), "price": market.price_of(post)}, clerk)
+	if retailer == "netoffnet" and await _offer_return(clerk):
+		_leave()
+		return
+	var entries := market.thread_listings(retailer)
+	screen.open(Loc.text(clerk), _listing_rows(entries), 4)
+	while true:
+		var pick := await screen.wait_pick()
+		if pick < 0 or pick >= entries.size():
+			break
+		var listing := entries[pick]
+		var choice := await _ask(market.title_of(listing), ["npc_marknad_act_buy", "ui_back"], 1)
+		if choice == 0:
+			await _buy(listing)
+		entries = market.thread_listings(retailer)
+		if entries.is_empty():
+			break
+		screen.set_rows(_listing_rows(entries), Loc.text(clerk))
+	_leave()
+
+
+const RETAILER_OK: Array[String] = ["unet", "webhallon", "eljatten", "inkomplett", "netoffnet"]
+
+
+## NetOffNet's return desk. True when the player returned something (the visit ends there).
+func _offer_return(clerk: String) -> bool:
+	if market.receipt().is_empty():
+		return false
+	if await _ask("npc_fynd_netoffnet_return_prompt", ["ui_yes", "ui_no"], 1, clerk) != 0:
+		return false
+	var result := market.do_return()
+	if result.ok:
+		await _say(["npc_fynd_netoffnet_return_done"], {"price": result.price}, clerk)
+		return true
+	await _say(["npc_fynd_netoffnet_return_used" if result.state == "used" else "npc_fynd_netoffnet_return_none"], {}, clerk)
+	return false
+
+
+# ---- listing rows and cards ----
+
+func _listing_rows(entries: Array[Dictionary]) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for listing in entries:
+		var price := market.price_of(listing)
+		rows.append({"label": market.title_of(listing), "right": str(price), "dim": Profile.likes < price, "card": _listing_card(listing)})
+	return rows
+
+
+func _listing_card(listing: Dictionary) -> Dictionary:
+	# The seller (a long handle) and the discount note take the width of the card; the grade and the price sit in the right
+	# column from the second line on, so they never meet it.
+	var left: Array[String] = [Loc.text("npc_marknad_card_seller", {"seller": market.seller_name(listing)})]
+	if not market.is_clerk(listing):
+		left.append(Loc.text("npc_marknad_card_stars", {"stars": market.seller_stars(listing)}))
+		left.append(Loc.plural("npc_marknad_card_sales", market.seller_sales(listing)))
+		if market.has_star_discount(listing):
+			left.append(Loc.text("npc_marknad_discount_5star", {"percent": roundi(Game.const_float("REP_DISCOUNT_5STAR") * 100.0)}))
+	var right: Array[String] = [
+		"",
+		Loc.text("npc_marknad_card_grade", {"grade": Items.grade_name(String(listing.shown))}),
+		Loc.text("npc_marknad_card_ask", {"price": market.price_of(listing)}),
+	]
+	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown}
+
+
+# ---- the bag ----
+
+func open_bag() -> void:
+	if not _enter():
+		return
+	screen.open(_bag_title(), _bag_rows(), 7)
+	while true:
+		var pick := await screen.wait_pick()
+		if pick < 0:
+			break
+		await _bag_action(_targets[pick])
+		screen.set_rows(_bag_rows(), _bag_title())
+	_leave()
+
+
+func _bag_title() -> String:
+	return "%s   %s %d/%d" % [Loc.text("ui_player_name"), Loc.text("ui_hud_hp"), Profile.hp, Profile.max_hp]
+
+
+func _bag_rows() -> Array[Dictionary]:
+	_targets.clear()
+	var rows: Array[Dictionary] = []
+	rows.append({"label": Loc.text("ui_inv_gear_title"), "selectable": false})
+	_targets.append({"kind": "heading"})
+	for slot in Items.SLOTS:
+		var piece: Dictionary = inventory.equipment.get(slot, {})
+		var label := "%s: %s" % [Loc.text(Items.SLOT_KEYS[slot]), _stack_label(piece) if not piece.is_empty() else Loc.text("ui_inv_slot_empty")]
+		rows.append({"label": label, "right": Loc.text("ui_inv_equipped") if not piece.is_empty() else "", "card": _item_card(piece) if not piece.is_empty() else {"head": Loc.text(Items.SLOT_KEYS[slot]), "body": [Loc.text("ui_inv_slot_empty")]}})
+		_targets.append({"kind": "slot", "slot": slot})
+	rows.append({"label": Loc.text("ui_inv_title", {"count": inventory.stacks_used(), "n": inventory.capacity()}), "selectable": false})
+	_targets.append({"kind": "heading"})
+	if inventory.stacks.is_empty():
+		rows.append({"label": Loc.text("ui_inv_empty"), "selectable": false})
+		_targets.append({"kind": "heading"})
+	for i in inventory.stacks.size():
+		var stack := inventory.stacks[i]
+		rows.append({"label": _stack_label(stack), "right": "x%d" % int(stack.qty), "card": _item_card(stack)})
+		_targets.append({"kind": "stack", "index": i})
+	if not inventory.keys.is_empty():
+		rows.append({"label": Loc.text("item_type_key"), "selectable": false})
+		_targets.append({"kind": "heading"})
+		for key in inventory.keys:
+			rows.append({"label": Items.name_of(key.item_id), "right": "", "card": _item_card(key)})
+			_targets.append({"kind": "key"})
+	return rows
+
+
+## What a press on a bag row does: take a piece off, put gear on, use a consumable. Anything else only shows its card.
+func _bag_action(target: Dictionary) -> void:
+	match target.kind:
+		"slot":
+			var result := inventory.unequip(String(target.slot))
+			if not result.ok and result.reason == "full":
+				await _say(["ui_inv_full"])
+		"stack":
+			var stack := inventory.stacks[int(target.index)]
+			if Items.is_gear(stack.item_id):
+				var result := inventory.equip(int(target.index))
+				if not result.ok and result.reason == "full":
+					await _say(["ui_inv_full"])
+			else:
+				var item_name := Items.name_of(stack.item_id)
+				var result := inventory.use(int(target.index))
+				if result.ok:
+					if int(result.steps) > 0:
+						await _say(["trade_use_repel"], {"item": item_name, "n": result.steps})
+					else:
+						await _say(["trade_use_heal"], {"item": item_name, "hp": result.hp})
+				else:
+					await _say(["ui_inv_hp_full" if result.reason == "hp_full" else "ui_inv_cant_use"])
+
+
+func _stack_label(stack: Dictionary) -> String:
+	var label := Items.name_of(String(stack.item_id))
+	if bool(stack.get("nocable", false)) and not inventory.has_cable():
+		label += " (%s)" % Loc.text("trade_nocable")
+	return label
+
+
+## The card of a stack, a key item or a worn piece: name and grade, its effects, value and count, then the description.
+func _item_card(stack: Dictionary) -> Dictionary:
+	var item_id := String(stack.item_id)
+	var grade := String(stack.grade)
+	var right: Array[String] = [Loc.text("ui_inv_value", {"price": Items.fair(item_id, grade)})]
+	if stack.has("qty"):
+		right.append(Loc.text("ui_inv_qty", {"n": stack.qty}))
+	var left := Items.effect_lines(item_id, grade)
+	if bool(stack.get("nocable", false)) and not inventory.has_cable():
+		left.append(Loc.text("trade_nocable_note", {"percent": roundi(Game.const_float("CABLE_PENALTY") * 100.0)}))
+	var body: Array[String] = []
+	body.append_array(Loc.text("item_%s_desc" % item_id).split("\n"))
+	if stack.get("covers") is Dictionary:
+		body.append_array(Loc.text("trade_receipt_covers", {"item": Items.name_of(String(stack.covers.item_id)), "price": stack.covers.paid}).split("\n"))
+	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade}
+
+
+# ---- pickups ----
+
+func _can_take(pickup: Dictionary) -> bool:
+	var item_id := String(pickup.item_id)
+	return inventory.can_add(item_id, Items.award_of(item_id))
+
+
+func _on_pickup(_pickup_id: String, item_id: String) -> void:
+	inventory.add(item_id, Items.award_of(item_id), 1)
+	var key := "ui_pickup_collectible" if Items.type_of(item_id) == "collectible" else "ui_pickup_item"
+	await Dialogue.say([key], {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
+
+
+func _on_pickup_blocked(_pickup_id: String, item_id: String) -> void:
+	await Dialogue.say(["ui_pickup_full"], {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
+
+
+func _tile_row() -> int:
+	return maxi(_ow.tile.y, _ow.tile.y + _ow.facing.y)
+
+
+# ---- Grindvakten's gate ----
+
+## Where Grindvakten stands: on his post in the wall of G1, or beside it once the gate is open.
+func _place_object(object: Dictionary) -> Vector2i:
+	if object.id != GRIND_ID or not Profile.has_flag(Market.FLAG_CRYSIS_OPEN):
+		return object.home
+	for aside in ASIDE_TILES:
+		if _ow.room != null and _ow.room.glyph(aside) == "." and not _ow.room.doors.has(aside) and aside != _ow.tile:
+			return aside
+	return object.home
+
+
+## The talk with Grindvakten, after `Dialogue` has played his table row (the first greeting, or a hint): the question, the
+## card check, and the gate. Once the gate is open his idle barks are the whole talk.
+func _grind_gate() -> void:
+	if Profile.has_flag(Market.FLAG_CRYSIS_OPEN):
+		return
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not _enter():
+		return
+	var grind := "npc_grafikkort_grind_name"
+	var answer := await _ask("npc_grafikkort_grind_ask", ["ui_yes", "ui_no"], 1, grind)
+	if answer != 0:
+		await _say(["npc_grafikkort_grind_refuse_1"], {}, grind)
+	elif not inventory.has_item(Market.KEY_CARD):
+		await _say(["npc_grafikkort_grind_refuse_%d" % randi_range(2, 3)], {}, grind)
+		if not Profile.has_flag(FLAG_GRIND_HINT):
+			Profile.set_flag(FLAG_GRIND_HINT)
+			await _say(["npc_grafikkort_grind_hint_marknad"], {}, grind)
+	else:
+		await _say(["npc_grafikkort_grind_check_prompt"], {}, grind)
+		var best := inventory.best_grade(Market.KEY_CARD)
+		if best == Game.constants.get("GATE_CRYSIS_GRADE", "toppklass"):
+			await Dialogue.say(Loc.series("npc_grafikkort_grind_pass"), {"top": false, "speaker": grind})
+			Profile.set_flag(Market.FLAG_CRYSIS_OPEN)
+			gate_opened.emit()
+		elif best == "undvik":
+			await _say(["npc_grafikkort_grind_fail_undvik"], {}, grind)
+		else:
+			await _say(["npc_grafikkort_grind_fail_grade"], {}, grind)
+	_leave()

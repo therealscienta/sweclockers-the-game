@@ -11,6 +11,8 @@ signal stepped(at: Vector2i)
 ## `kind` is npc, news, help, fynd, annons, sell, deal or kaffe; `target_id` is the id in data/objects.csv.
 signal interacted(target_id: String, kind: String)
 signal pickup_collected(pickup_id: String, item_id: String)
+## The player stepped on a pickup that `pickup_check` refused (the bag is full); it stays where it is.
+signal pickup_blocked(pickup_id: String, item_id: String)
 ## Share of max HP for one step onto a `~` tile (OW_HAZARD_PCT). Whoever owns HP applies it.
 signal hazard_stepped(damage_pct: float)
 ## The player pushed against a door that `gate_check` refused, with the gate string from doors.csv.
@@ -32,6 +34,11 @@ var locked := false
 var gate_check: Callable = func(_atom: String) -> bool: return true
 ## Multiplies the zone chance: Entusiast x0.8 and Repel x0.3 (S4 and S6 set it).
 var chance_mult := 1.0
+## Takes one pickup row ({id, item_id, class}) and says whether the player can take it (S9: there is room in the bag).
+var pickup_check: Callable = func(_pickup: Dictionary) -> bool: return true
+## Takes one object row ({kind, id, sprite, home}) and answers the tile it stands on now (S9: Grindvakten steps aside once
+## the gate is open). `home` is the tile of data/objects.csv.
+var place_object: Callable = func(object: Dictionary) -> Vector2i: return object.home
 var show_zones := false: set = _set_show_zones
 var room: RoomData
 var tile := Vector2i.ZERO
@@ -105,6 +112,12 @@ func encounter_finished() -> void:
 func refresh_gates() -> void:
 	for t in _lock_sprites:
 		_lock_sprites[t].visible = not _gate_open(room.doors[t].gate)
+
+
+## Puts the objects back on the tiles `place_object` names and redraws them (after a flag changed where one stands).
+func refresh_objects() -> void:
+	if room != null:
+		_build_props()
 
 
 func snapshot() -> Dictionary:
@@ -237,6 +250,9 @@ func _collect(at: Vector2i) -> void:
 	var pickup := room.pickups[at]
 	if _collected.has(pickup.id):
 		return
+	if not pickup_check.call(pickup):
+		pickup_blocked.emit(pickup.id, pickup.item_id)
+		return
 	_collected[pickup.id] = true
 	_anim_sprites.erase(_pickup_sprites[at])
 	_pickup_sprites[at].queue_free()
@@ -254,6 +270,7 @@ func _gate_open(gate: String) -> bool:
 func _build_props() -> void:
 	for child in _props.get_children():
 		child.free()
+	_place_objects()
 	_anim_sprites.clear()
 	_pickup_sprites.clear()
 	_lock_sprites.clear()
@@ -273,6 +290,17 @@ func _build_props() -> void:
 		for t in room.tiles_of("~"):
 			_add_prop(t, Art.tile(room.hazard_sprite, room.area), 6.0)
 	refresh_gates()
+
+
+## Re-keys the room's objects by the tile each stands on now. An object that has nowhere to go stays on its home tile.
+func _place_objects() -> void:
+	var placed: Dictionary[Vector2i, Dictionary] = {}
+	for object in room.objects.values():
+		var at: Vector2i = place_object.call(object)
+		if placed.has(at) or (at != object.home and room.objects.has(at) and room.objects[at] != object):
+			at = object.home
+		placed[at] = object
+	room.objects = placed
 
 
 func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _props) -> Sprite2D:

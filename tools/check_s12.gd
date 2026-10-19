@@ -525,7 +525,8 @@ func _check_debug() -> void:
 		_expect(dbg.run(&"warp") and _ow.room.id == ids[at], "F9 enters %s (%s)" % [ids[at], _ow.room.id])
 		_expect(_ow.room.glyph(_ow.tile) != "#" and not _ow.room.objects.has(_ow.tile) and not _ow.room.doors.has(_ow.tile), "and stands on an open tile of %s, not on a door (%s)" % [_ow.room.id, str(_ow.tile)])
 		rooms_seen += 1
-		await process_frame
+		await _frames(3)
+		await _close_dialogue()  # Marknad's rules popup (S9) opens on the first visit to M1
 	_expect(rooms_seen == ids.size() and _ow.room.id == "S1", "F9 went round all %d rooms and came back to S1" % ids.size())
 	# fight: the zone's rows, one after the other
 	_ow.start("S2", Vector2i(5, 5))
