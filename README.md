@@ -11,21 +11,29 @@ You play swec-gubben, a bald veteran member with round glasses and a tie, who ha
 
 One first playthrough is planned at 15 to 20 minutes. All in-game text is Swedish; everything else in the repo is English.
 
+## Play
+
+The browser build and a Windows zip go on the game's itch.io page, which is created for the first M3 build. **There is no public link yet:** this line gets it when the page exists. Until then, build it yourself (below).
+
 ## Status
 
-Early. The design is written and the content pipelines run, but there is **no playable game yet**: the only scene is the S1 skeleton test screen (placeholder font, Swedish test string, input check, pause). Gameplay starts with the overworld (S2).
+**Vertical slice in progress (milestone M3, due Fri 6 Nov 2026).** You can walk the forum, talk to its members, fight trolls and bots in turn-based debates, run the four boss stages, comment on a news article for Likes, rank up and save. There is no title screen or menu yet, the music and sound effects are not wired in, and the art is still being drawn, so some screens show code-drawn placeholders.
 
-| Area | State on `main` |
+| Area | State on `main` (2026-10-19) |
 |---|---|
-| Engine skeleton | Godot 4.7.2 project, 320×180 integer-scaled viewport, input map, `Game` autoload. Web export smoke-tested, Windows exe run once by hand |
-| Design | Concept Pack, systems, levels (19 rooms, 4 boss stages) and items chapters, technical design |
-| Art | Art Bible, 145-row asset list, first 12 rows drawn as run 1 of 5 (mascot, Stammisen, five foes, overworld wall, floor and doors). Runs 2 to 5 follow a style review |
-| Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script. Not yet listened to by a person |
-| Text | 920 Swedish rows in 16 sections. Proofreading is still to do |
+| Engine and builds | Godot 4.7.2 project, 320×180 integer-scaled viewport. One command makes the web and Windows zips: `tools/release.sh`. The web export is played in Chromium by smoke tests. The Windows exe boots under Wine in the cloud and is run by hand on a Windows PC |
+| Overworld (S2) | 19 rooms in 7 forum sections, doors, gates, pickups, hidden wild encounters |
+| Dialogue and text (S3) | Typewriter dialogue box, choices, a tone prompt, seven NPCs, all text read from Swedish CSV |
+| Encounters and battle (S4, S5) | The `EncounterManager` picks the fight and mode from data. The turn-based battle has four actions, enemy AI, status effects and Product Awards as outcome tiers |
+| Boss stages (S7) | Four side-scrolling stages and their bosses, playable from door to exit |
+| Likes, Points, rank, save (S6) | HUD, ranks, HP, autosave in `user://`, Continue |
+| Community (S8) | The news comment pays Likes and Points. Daily finds and forum help come later |
+| Art | Art Bible and a 145-row asset list. 48 of the 52 first-priority sprites are drawn (runs 1 to 4 of 5) |
+| Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script. Not yet played in the game, and not yet listened to by a person |
+| Text | 920 Swedish rows in 16 sections. Proofreading follows the milestones |
+| Still to come | Title screen and menu, audio, Marknad and the inventory, Konami cheat |
 
-The plan, with milestones M0 to M7 and the submission target of Fri 27 Nov 2026, is [`docs/PLAN.md`](docs/PLAN.md). That file is the source of truth for status; this table is only a snapshot (2026-10-18).
-
-There is no hosted build yet. The first web and Windows builds are scheduled for milestone M3.
+The plan, with milestones M0 to M7 and the submission target of Fri 27 Nov 2026, is [`docs/PLAN.md`](docs/PLAN.md). That file is the source of truth for status; this table is only a snapshot, refreshed at M3, M5 and M7.
 
 ## Run it
 
@@ -39,29 +47,33 @@ You need [Godot 4.7.2.stable](https://godotengine.org/) (the standard build, not
 GODOT=/path/to/godot tools/build.sh          # web and Windows into build/
 GODOT=/path/to/godot tools/build.sh web      # web only
 python -m http.server 8060 --directory build/web    # then open http://localhost:8060
+GODOT=/path/to/godot tools/release.sh        # a release: checks, both exports, the two zips and a play test, into build/release/
 ```
 
-The Windows exe is unsigned, so SmartScreen may warn on first launch. Controls: arrow keys or WASD to move, Z or Space for A, X for B, Enter, P or Esc to pause.
+[`docs/RELEASE.md`](docs/RELEASE.md) covers releases and the itch.io page. The title bar (Windows) and the browser console show the version stamp, such as `v0.3.0 (1603fae)`.
+
+The Windows exe is unsigned, so SmartScreen may warn on first launch. Controls: arrow keys or WASD to move, Z or Space for A, X for B, hold X in a battle to flee, Enter, P or Esc to pause. A browser save lives in that browser's storage (clear the site data to start over).
 
 ## Checks
 
 ```
-godot --headless --path . --script res://tools/check_s1.gd    # prints "S1 CHECK PASS"
+GODOT=/path/to/godot tools/check_all.sh                       # every tools/check_*.gd, the text rules and the sprite check
+godot --headless --path . --script res://tools/check_s1.gd    # one check; prints "S1 CHECK PASS"
 python3 tools/check_strings.py                                # in-game text rules
 python3 tools/forge.py --check                                # sprites on disk match their source grids
 ```
 
-`check_strings.py` needs only Python 3, and `forge.py` needs Pillow. `tools/smoke_web.cjs` is a Chromium smoke test for the web export and needs Node and the `playwright` package.
+`check_strings.py` needs only Python 3, and `forge.py` needs Pillow. The `tools/smoke_*.cjs` files are Chromium smoke tests for the web export and need Node and the `playwright` package.
 
 ## Repository map
 
 | Path | What is in it |
 |---|---|
-| `scenes/`, `scripts/` | The Godot project: `main.tscn` and the `Game` autoload |
-| `data/` | CSV tables the code reads: constants, items, listings, sellers, pickups, and the master asset list |
+| `scenes/`, `scripts/` | The Godot project: `main.tscn`, the autoloads (`Game`, `Dialogue`, `Profile`, `Save`, `EncounterManager`) and the three game modes |
+| `data/` | The tables and text layouts the code reads: constants, items, listings, rooms, doors, encounters, stages, and the master asset list |
 | `locale/` | In-game text. One CSV per section in `locale/sections/`, assembled into `locale/strings.csv` by `tools/check_strings.py --assemble`. Rules and glossary in [`locale/README.md`](locale/README.md) |
 | `assets/` | Sprites, tiles, music and sound effects. These are generated output. Change the source in `tools/` and re-render |
-| `tools/` | Build script, checkers, the sprite generator (`forge.py`, `forge_art/`) and the chiptune synth (`chip.py`). Not shipped in exports |
+| `tools/` | Build and release scripts, checkers, smoke tests, the sprite generator (`forge.py`, `forge_art/`) and the chiptune synth (`chip.py`). Not shipped in exports |
 | `docs/` | Plan, design chapters, Art Bible, culture sheet and the project records below |
 
 ## Documents
@@ -74,6 +86,7 @@ python3 tools/forge.py --check                                # sprites on disk 
 | [`docs/GDD-tech.md`](docs/GDD-tech.md) | Technical design: folders, display, input, autoloads, the `EncounterManager` contract, data formats |
 | [`docs/ART-BIBLE.md`](docs/ART-BIBLE.md) | The 16-colour palette and the sprite, tileset and UI spec |
 | [`docs/CULTURE.md`](docs/CULTURE.md) | The site culture sheet that every joke and name is checked against |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | How to make a release and set up the itch.io page |
 | [`docs/STORE-PAGE-SV.md`](docs/STORE-PAGE-SV.md) | Draft Swedish itch.io page text, including the Windows warning how-to |
 | [`docs/LOG.md`](docs/LOG.md) | Dev log: what was tried, what went wrong, the fix and the lesson |
 | [`docs/TOKENS.md`](docs/TOKENS.md) | Token ledger, local against cloud |
