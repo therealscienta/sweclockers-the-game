@@ -220,21 +220,32 @@ ASSUMED (S6):
 
 ## 13. Community actions (S8)
 
-**`Community`** (`scripts/community.gd`, a node `Main` adds next to `Session`, named `Community`) is the home of the actions a member does on the forum to earn Likes and Points without a fight. Only the news comment exists so far; Dagens fynd and forum help join it. It is a listener like the EncounterManager and `Session`: `begin(overworld)` reads `data/news.csv` and connects to `interacted(target_id, kind)`, and the overworld still knows nothing of Likes. It is a node, not an autoload, because it keeps no state of its own (the record is a profile flag, below), so it goes when `Main` goes and a check can start a game as often as it likes. `Dialogue` is the whole UI.
+**`Community`** (`scripts/community.gd`, a node `Main` adds after `Trade`, named `Community`) is the home of the three things a member does on the forum to earn Likes and Points without a fight: the news comment, the Gilla on the Dagens fynd board and the answer to a forum help post. It is a listener like the EncounterManager and `Session`: `begin(overworld, market)` reads `data/news.csv` and `data/help.csv`, registers the save section `payouts`, and connects to `interacted(target_id, kind)`, and the overworld still knows nothing of Likes. It takes the `Market` because the Dagens fynd board shows the cycle's four posts (`Market.daily_posts()`). It is a node, not an autoload: it keeps two numbers of its own (the `payouts` section, below) and the rest is profile flags, so it goes when `Main` goes and a check can start a game as often as it likes. `Dialogue` is the UI for the news comment and for every line told; the Dagens fynd list and the help answers are a `TradeScreen` list with a card (section 18), because a choice in the dialogue box is one line and the player has to read and compare.
 
 | Member | Does |
 |---|---|
 | `comment_on(board_id)` | The whole news comment at a board (awaitable). Ignored while a dialogue is open or another board runs. A board that is done opens one box, `community_news_done`. |
 | `is_done(board_id)` | The board's flag `<board id>_done` (`news_s1_done`) is set in `Profile.flags`. |
 | `worth(board_id, tone)` | What a comment is worth without paying it: `{mult, likes, points, penalty}`. |
-| `commented(board_id, tone, likes, points)` | After the last box. `likes` is the real change (negative for a penalty, 0 when the player had none), `points` what was added. |
+| `visit_fynd()` | The whole Dagens fynd board (awaitable): intro, list of the four posts, confirmation, result. |
+| `daily_state()` | `open`, `tried` (a Gilla in this cycle) or `capped` (`DAILY_MAX_PAYOUTS` paid in this save). |
+| `daily_worth(flag)` | What a Gilla on a `bargain`, `bot` or `legit` post is worth: `{likes, points, penalty}`. |
+| `answer_help(thread_id)` | The whole help post (awaitable): the question, the answers as a list, the answer posted, the reply. |
+| `help_state(thread_id)` | `open`, `solved` (answered right) or `closed` (both answers wrong). |
+| `help_worth(thread_id, tone, second_try)` | What an answer is worth without paying it: `{mult, likes, points}`. |
+| `help_tried(thread_id)` | The tones already answered wrong, from the flags. |
+| `commented(board_id, tone, likes, points)` | After the last box of a news comment. `likes` is the real change (negative for a penalty, 0 when the player had none), `points` what was added. |
+| `liked(post_id, flag, likes, points)` | After the last box of a Gilla. |
+| `helped(thread_id, tone, likes, points)` | After the last box of a help post that is over (right, or the second wrong answer). `tone` is the last answer. |
+
+The three flows share one frame: `_enter()` refuses while a flow, a dialogue or an encounter runs and locks the overworld, `_leave()` closes the list and gives the overworld back one frame later (the B press that closes a list is still "just pressed" that frame, and `Trade` would open the bag on it), and `_relock()` locks it again whenever a box inside a flow ends and `Dialogue` unlocks it.
 
 **The comment** (about 10 s for a reader who waits for every box, measured by `tools/check_s8.gd`; `ACTION_SEC_AVG` is 17 s, the limit 30 s):
 
 1. Boxes read from the board, speaker `thread_obj_news` (Nyheter): the headline (`thread_<id>_headline`), then the article (`<text>_body_1`, `_2`). The headline is the hint: Stammisen says to read it first.
 2. `Dialogue.ask_tone()`: Saklig, Syrlig or Snäll. It cannot be cancelled; the answer is final.
 3. Paid at once, in one frame, so one autosave: the flag, `Profile.add_points`, `Profile.add_likes`. A tab closed during the reaction keeps what was earned.
-4. The player's comment (`<text>_reply_<tone>`, speaker Swec-gubben), the community's reaction (`<text>_react_<tone>`), and the payout line: `community_news_paid_*` (`+16 upp-tummar`, `+60 poäng`) or, for a penalty, `community_news_lost_*` (not shown when the player had no Likes to lose).
+4. The player's comment (`<text>_reply_<tone>`, speaker Swec-gubben), the community's reaction (`<text>_react_<tone>`), and the payout line: `community_paid_*` (`+16 upp-tummar`, `+60 poäng`) or, for a penalty, `community_news_lost_*` (not shown when the player had no Likes to lose).
 
 **Pay** (`GDD-systems.md` section 6, constants in `data/constants.csv`): Likes are `NEWS_LIKES_BASE` (16) and Points `NEWS_POINTS_BASE` (60), each times the multiplier, rounded.
 
@@ -246,22 +257,77 @@ ASSUMED (S6):
 
 **`data/news.csv`**: `id,best_tone,headline,text,notes`. `id` is the board's id in `data/objects.csv` (`news_s1`, `news_d1`, `news_g1`, `news_k1`, `news_o1`), `best_tone` is `saklig`, `snall` or `syrlig`, `headline` is a text key and `text` the P-08 prefix of the article (`npc_hub_news_s1` for `_body_1`, `_reply_<tone>`, `_react_<tone>`). The best tones are Snäll (S1, K1), Saklig (D1) and Syrlig (G1, O1), as P-08 wrote them. `NEWS_MAX_PAYOUTS` (5) is the number of boards, and the check fails if the table grows past it.
 
-**Record.** There is no save section: the flag `<board id>_done` is in `Profile.flags`, which `Save` already writes and `Profile.new_game()` clears, so a board stays done after a reload and starts unread in a new game. `Dialogue` rows ask the same flag. `stammisen_s1` in `data/dialogues.csv` has two rows after the intro: `news_s1_done !heard_after_news_s1` plays `npc_hub_stammisen_after_news` once (and sets `heard_after_news_s1`), and `!news_s1_done` plays `npc_hub_stammisen_hint_tone` on every talk until the news is commented, instead of an idle bark.
+### Dagens fynd
+
+The board is the object `fynd_f1` (kind `fynd`) in room F1, the first thread of Dagens fynd, reached by the page turn at the east end of S2. It lists what `Market.daily_posts()` returns for the cycle: one bargain, one bot and two legit posts, from the retailers' threads (not Marknad). The player may Gilla one post per Market cycle.
+
+1. `visit_fynd()` calls `market.refresh_if_due()` first, so a board visited after a boss or after the playtime step sees the new cycle. `capped` and `tried` say one box (`npc_fynd_board_done`, `npc_fynd_board_already`) and leave.
+2. The intro (`npc_fynd_board_intro`, `npc_fynd_board_pick`, speaker `thread_obj_daily`) is said once per cycle (`_intro_cycle`, not saved: it is only a greeting).
+3. A `TradeScreen` list of the four posts and a last row, `Hoppa över`. Each row is the post's title and price, its card is `TradeScreen.listing_card` (the same card as the retailer threads: seller, grade, price, the market's own hint). A post that is no longer `open` (bought in the thread) is not selectable and has `Borta` where the price was. B or the last row leaves without using the cycle's try.
+4. A pick asks `community_fynd_confirm` (Ja / Nej, B is Nej). No goes back to the list, Yes closes it and runs `_gilla`.
+5. `_gilla` spends the try (`daily_cycle = market.cycle`), pays in one frame (Points, Likes, `Market.hold`), autosaves once, and then tells it. The heading of the list is `thread_obj_daily` (Dagens fynd-lista) and not a longer name: the title is left-aligned and the Likes counter is right-aligned in the same row, so a heading over about 25 characters ran into it.
+
+| Post | Likes | Points | Text |
+|---|---|---|---|
+| Bargain | `DAILY_LIKES_BASE` (20) x (1 + `DAILY_RANK_BONUS` (0.1) x rank), rounded: 20, 22, 24, 26, 28, 30 at Nybörjare to Legend | `DAILY_POINTS_BASE` (60) | `npc_fynd_board_success`, then `community_paid_*` |
+| Bot | -`DAILY_FAIL_LIKES` (6), never below 0 | 0 | `npc_fynd_board_bot` for the full loss; `community_fynd_bot_part_*` when fewer than 6 Likes were left; `community_fynd_bot_none` when none |
+| Legit | 0 | 0 | `npc_fynd_board_legit` |
+
+`DAILY_MAX_PAYOUTS` (6) is the number of bargains that may pay in one save. Only a Gilla that paid Likes counts toward it, a legit post or a bot does not, and the cycle's try is spent either way.
+
+**The bargain is held for the player.** `npc_fynd_board_success` promises it, and S9's `Market.buy` already holds the retailer rules, so S8 adds no Likes to posts. `Market.hold(listing_id)` marks one open retailer bargain (`held_id`, saved as `held` in the `market` section; a new Gilla replaces the old). `Market.start_cycle()` takes `held()` before it redraws and `_carry_held` puts that listing back into the new cycle's threads, at its old price, unless the new cycle drew the same template at the same retailer (then the new one stands and nothing is held). It leaves the list by being bought (`Market.buy` moves a bargain to `gone`) or by the next held one. `daily_posts()` is not touched, so a held post from the last cycle is in its thread but not on the board.
+
+### Forum help
+
+Each forum region has one help post, an object of kind `help` in the second room of its section (S2, D2, G2, K2, O2). The five rows of `data/help.csv` are `id,asker_tone,correct_tone,subject,text,notes`. `id` is the thread's id in `data/objects.csv` (`help_s2`, `help_d2`, `help_g2`, `help_k2`, `help_o2`), `subject` the text key of the thread title, `text` the P-08 prefix: `<text>_q` is the question (two boxes), `<text>_a_<tone>` the three answers, `_right`, `_tone_bonus`, `_wrong_1` and `_wrong_2` the asker's replies. `HELP_MAX_REQUESTS` (5) is the number of rows. The pay follows the area of the room the post stands in (`EncounterManager.AREA_MULT_KEYS`: S 1.0, D 1.0, G 1.25, K 1.5, O 1.75; `Community` reads it from `objects.csv` and `rooms.csv` in `begin`).
+
+1. `answer_help()` on a solved or closed post says `community_help_solved` or `community_help_closed` and leaves.
+2. The question, in two boxes, speaker `thread_obj_help` (Obesvarad fråga).
+3. A list of the answers not yet tried, labelled Saklig, Syrlig or Snäll (the order of `Dialogue.TONES`). Each row's card is the thread subject, the question lines and the answer text, so the player reads the whole answer before posting it. B leaves with nothing spent: the thread stays open.
+4. The answer is posted (speaker Swec-gubben), then the asker replies. A right answer sets `<id>_done` and `<id>_solved`, pays in one frame and autosaves, then says `_right`, `_tone_bonus` if the tone is the asker's, and `community_paid_*`. A wrong one sets `<id>_tried_<tone>`, says `_wrong_1` and goes back to the list with the two answers left. A second wrong one sets `<id>_done` and says `_wrong_2`: the asker has moved on, nothing is paid.
+
+Pay is `HELP_LIKES_BASE` (18) and `HELP_POINTS_BASE` (70) times the area multiplier, times `HELP_SECOND_TRY_MULT` (0.5) on the second answer, times `HELP_TONE_MATCH_MULT` (1.2) when the answer's tone is the asker's, each rounded:
+
+| Area | First try | Second try |
+|---|---|---|
+| S, D (x1.0) | 22 Likes, 84 Points | 11, 42 |
+| G (x1.25) | 27, 105 | 14, 53 |
+| K (x1.5) | 32, 126 | 16, 63 |
+| O (x1.75) | 38, 147 | 19, 74 |
+
+Those are the numbers for an answer in the asker's tone. The rounding is half-up with a hair on top (`_round`), because 70 x 1.05 is 73.49999999999999 in floating point and the plain `roundi` would pay 73 instead of 74. The check pins every cell of the table, and it dies on a round-down mutant.
+
+**Record.** The flags `<id>_done`, `_solved` and `_tried_<tone>` are in `Profile.flags`, which `Save` already writes and `Profile.new_game()` clears. A player who leaves after a wrong answer comes back to the second try, also after a reload. `dialogues.csv` asks the same flags: Stammisen (S1, D1, O1), Grindvakten (G1, only with the gate open, because a shut gate is Trade's question) and Överklockaren (K1) each have a hint row that replaces their idle barks until the post is closed (`!help_<id>_done`) and a thanks row once (`help_<id>_solved !heard_after_help_<id>`), the same pattern as the news comment. The hints are P-08's.
+
+### Save section `payouts`
+
+`Save.register("payouts", _collect, _apply)`: `{"daily": <bargains that paid>, "daily_cycle": <the Market cycle of the last Gilla>}`. `_apply(null)` (a new game) resets both and `_apply` reads defensively (a missing or wrongly typed field is 0, never below 0). The news and help records are flags, so they are not in this section. `Community` is added to `Main` after `Trade`, so `Market` has registered its section when the session loads the game and `daily_cycle` is compared with a restored `market.cycle`.
 
 **Verify.**
 
-1. `python3 tools/check_strings.py --assemble`, `godot --headless --path . --import` twice, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s8.gd` prints `S8 CHECK PASS`: `news.csv` against the news boards of `objects.csv`, every key of every article, each board's best tone against its P-08 `_context`, the multipliers against the GDD, the typing time of the longest comment, Stammisen's three states; then the real overworld through `Main` with real key presses: a slow reader's comment on Startsidan (the 7 boxes in order, the payout, the HUD, the autosave, under 30 s), the four other boards with the other tones (x1.4, x0.7, x0.5 and the penalty), the Likes floor, a board that pays once, a dialogue that is already open, and the flags after a load and after a new game.
-2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s8_web.cjs`: Chromium walks to the Startsidan board, reads the article, picks Snäll with the keyboard, checks 36 Likes and 60 Points in the autosave, reloads the page and checks that the board stays commented (browser storage), and that `?new_game` makes it unread again. It prints `SMOKE PASS`.
-3. By hand: walk up and east to the board in Startsidan (15, 1) and press Z.
+1. `python3 tools/check_strings.py --assemble`, `godot --headless --path . --import` twice, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s8.gd` prints `S8 CHECK PASS`:
+   - Data: `news.csv` against the news boards of `objects.csv`, every key of every article, each board's best tone against its P-08 `_context`, the multipliers against the GDD, the typing time of the longest comment, `help.csv` against the five help objects and their areas, every help key, the constants of Dagens fynd and help, and each NPC's hint, thanks and bark cycle.
+   - News, through the real overworld in `Main` with real key presses: a slow reader's comment on Startsidan (the 7 boxes in order, the payout, the HUD, the autosave, under 30 s), the four other boards with the other tones (x1.4, x0.7, x0.5 and the penalty), the Likes floor, a board that pays once, a dialogue that is already open, and the flags after a load and after a new game.
+   - Dagens fynd: the list and its cards, B, the skip row, No at the confirmation, a slow reader's bargain (about 11 s), one try per cycle, a legit post, the three bot texts, a Veteran's 24 Likes, the cap of six, save and load, a new game, a post that is gone, an open dialogue; and the hold: bought bargains leave it, a held post stays through a new cycle, a new Gilla replaces it.
+   - Help: the pay table for every area and try, a slow reader's S2 (about 13 s), a wrong answer then the right one at D2, two wrong answers at G2, B and a second try that survives a save and a load at K2, O2, and the flags.
+2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s8_web.cjs`: Chromium walks to the Startsidan board and comments with the keyboard, then to the Dagens fynd room: B leaves, the skip row leaves, the bargain is found from the `[S8] fynd cycle` log line and Gilla'd with a confirmation (+20 Likes, +60 Points in the autosave), a second visit says the try is spent, and a reload keeps it spent. Then the help posts at Startsidan (right: +22 and +84) and Stationära datorer (wrong, then right: +11 and +42), and a reload that finds both solved. It checks the console for errors, takes screenshots of the list, a card and the help card, and prints `SMOKE PASS`.
+3. By hand: from Startsidan (S1) turn the page east to S2 (the help post is the board at (12, 8)), then east again through the page turn at (19, 5) to Dagens fynd F1, where the list board is at (1, 3). Press Z at the board or the post.
 
 ASSUMED (S8):
 - A board pays once, whatever the tone: the answer is final and the penalty too. A retry would make Syrlig a free probe that costs 4 Likes.
 - The tone prompt cannot be cancelled with btn_b. `Dialogue.ask_tone` has no cancel option (three tones, no fourth entry), and a comment is 15 to 30 s.
-- The flag is the record, so the `payouts` key of `GDD-systems.md` section 10 is not used by the news comment. Dagens fynd and forum help can register it for their per-cycle counts.
 - Likes and Points are paid right after the tone is chosen, before the comment is shown, and rounded to whole numbers (16 x 1.4 is 22).
 - The headline is its own first box. P-08 wrote it as the board headline and the Stammisen hint says to read it.
-- Stammisen's tone hint replaces his idle barks until the news is commented, and a player who never met him still gets the intro first.
+- Stammisen's tone hint replaces his idle barks until the news is commented, and a player who never met him still gets the intro first. The help hints do the same for their NPC until their post is closed.
 - The blinking dot of the news board tile (`ov_board_news`) goes on blinking after the comment: swapping the tile is S2's and P-06's, and nothing reads it.
+- "One try" on Dagens fynd is one Gilla per Market cycle, not one visit. B and the skip row spend nothing. A Gilla on a legit post or a bot spends the cycle's try like a bargain does.
+- `DAILY_MAX_PAYOUTS` counts the Gillas that paid Likes, so a bot or a legit post never moves the player towards the cap.
+- "It is held for you at its price" is `Market.hold`: one held bargain at a time, carried into the next cycle's thread, and no Likes on posts (S9's rule). The held post is bought through the ordinary `Market.buy`.
+- The wrong answer on a help post is final per tone: the second try offers the two tones left, never the one already tried. B at the list spends nothing and the tried tones persist (flags), so a player cannot reset a try by walking away.
+- The x1.2 for the asker's tone is paid on the right answer when its tone is the asker's. In P-08's content the correct answer is always in the asker's tone (the `correct_tone` and `asker_tone` columns of `help.csv` agree on all five rows), so the multiplier is paid on every right answer. The column exists so a later row can differ.
+- The help question and the answers are read from a list screen, not from dialogue choices, because the longest answer is three lines and a box choice is one.
+- Help is paid by the area the thread is in, which is why the same answer is worth 22 Likes in S2 and 38 in O2.
+- The list headings are the short `thread_obj_daily` and `thread_obj_help` (from P-08's `thread_obj_*` section) so they stay left of the Likes counter.
 
 ## 14. Boss stages (S7)
 

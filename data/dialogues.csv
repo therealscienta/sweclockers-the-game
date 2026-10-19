@@ -1,16 +1,26 @@
 id,when,kind,speaker,text,sets,notes
 stammisen_s1,!met_stammisen_s1,boxes,npc_hub_stammisen_name,npc_hub_stammisen_intro,met_stammisen_s1,S1 first talk: 5 boxes
 stammisen_s1,news_s1_done !heard_after_news_s1,boxes,npc_hub_stammisen_name,npc_hub_stammisen_after_news,heard_after_news_s1,S1 after the news comment (S8): 2 boxes once
+stammisen_s1,help_s2_solved !heard_after_help_s2,boxes,npc_hub_stammisen_name,npc_hub_stammisen_after_help,heard_after_help_s2,S1 after the S2 help post is answered right (S8): once
 stammisen_s1,!news_s1_done,boxes,npc_hub_stammisen_name,npc_hub_stammisen_hint_tone,,S1 until the news is commented (S8): the tone hint instead of a bark
+stammisen_s1,!help_s2_done,boxes,npc_hub_stammisen_name,npc_hub_stammisen_hint_help,,S1 until the S2 help post is closed (S8): the sladd hint instead of a bark
 stammisen_s1,,bark,npc_hub_stammisen_name,npc_hub_stammisen_idle,,S1 later talks: one of 3
 stammisen_d1,!met_stammisen_d1,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_greet,met_stammisen_d1,D1 first talk: 3 boxes
+stammisen_d1,help_d2_solved !heard_after_help_d2,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_after_help,heard_after_help_d2,D1 after the D2 help post is answered right (S8): once
+stammisen_d1,!help_d2_done,boxes,npc_hub_stammisen_name,npc_stationara_stammisen_hint_screen,,D1 until the D2 help post is closed (S8): the screen cable hint instead of a bark
 stammisen_d1,,bark,npc_hub_stammisen_name,npc_stationara_stammisen_idle,,D1 later talks: one of 3
 stammisen_o1,!met_stammisen_o1,boxes,npc_hub_stammisen_name,npc_ovriga_stammisen_greet,met_stammisen_o1,O1 first talk: 3 boxes
+stammisen_o1,help_o2_solved !heard_after_help_o2,boxes,npc_hub_stammisen_name,npc_ovriga_stammisen_after_help,heard_after_help_o2,O1 after the O2 help post is answered right (S8): once
+stammisen_o1,!help_o2_done,boxes,npc_hub_stammisen_name,npc_ovriga_stammisen_hint_help,,O1 until the O2 help post is closed (S8): answer the question that was asked
 stammisen_o1,,bark,npc_hub_stammisen_name,npc_ovriga_stammisen_idle,,O1 later talks: one of 3
 grindvakten,!met_grindvakten,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_greet,met_grindvakten,G1 first talk: 2 boxes. Then Trade (S9) asks the gate question
+grindvakten,crysis_open help_g2_solved !heard_after_help_g2,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_after_help,heard_after_help_g2,"G1 gate open, after the G2 help post is answered right (S8): once"
+grindvakten,crysis_open !help_g2_done,boxes,npc_grafikkort_grind_name,npc_grafikkort_grind_hint_dust,,"G1 gate open, until the G2 help post is closed (S8): the dust hint instead of a bark"
 grindvakten,crysis_open,bark,npc_grafikkort_grind_name,npc_grafikkort_grind_idle,,G1 gate open: one of 3. Trade asks nothing more
 grindvakten,,bark,npc_grafikkort_grind_name,trade_grind_wait,,G1 gate shut: one of 3. Then Trade (S9) asks the gate question
 overklockaren,!met_overklockaren,boxes,npc_kylning_over_name,npc_kylning_over_greet,met_overklockaren,K1 first talk: 3 boxes
+overklockaren,help_k2_solved !heard_after_help_k2,boxes,npc_kylning_over_name,npc_kylning_over_after_help,heard_after_help_k2,K1 after the K2 help post is answered right (S8): once
+overklockaren,!help_k2_done,boxes,npc_kylning_over_name,npc_kylning_over_hint_film,,K1 until the K2 help post is closed (S8): the protective film hint instead of a bark
 overklockaren,,bark,npc_kylning_over_name,npc_kylning_over_idle,,K1 later talks: one of 3
 rep_webhallon,!met_rep_webhallon,boxes,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_greet,met_rep_webhallon,F2 first talk
 rep_webhallon,,bark,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_idle,,F2 later talks: one of 3

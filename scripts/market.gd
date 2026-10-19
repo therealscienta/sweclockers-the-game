@@ -41,6 +41,9 @@ var return_cycle := 0
 var listings: Array[Dictionary] = []
 ## The four posts of the cycle's Daily find (docs/GDD-systems.md section 6): one bargain, one bot, two legit. S8 reads them.
 var daily_ids: Array[String] = []
+## The bargain the player Gilla'd on the Dagens fynd board (S8, docs/GDD-tech.md section 13): it is held for them at its price,
+## so it stays in its thread through new cycles until it is bought or the next Gilla'd bargain takes its place.
+var held_id := ""
 var sellers: Dictionary = {}  ## seller id -> {stars, sales}; created the first time a listing names it
 var bot_names: Dictionary = {}  ## "marknad" and "threads" -> the seller id of this cycle's bot account
 
@@ -100,6 +103,7 @@ func refresh_if_due() -> bool:
 
 ## Draws a whole new set of listings: Marknad's annonser, then each retailer's staples and other posts, then the Daily find.
 func start_cycle() -> void:
+	var kept := held()
 	cycle += 1
 	cycle_playtime = Profile.playtime_sec
 	cycle_bosses = bosses_cleared()
@@ -108,6 +112,7 @@ func start_cycle() -> void:
 	_draw_marknad()
 	_draw_threads()
 	_draw_daily()
+	_carry_held(kept)
 	cycle_started.emit(cycle)
 	changed.emit()
 
@@ -224,6 +229,18 @@ func _draw_daily() -> void:
 	daily_ids.shuffle()
 
 
+## The held bargain stays in its thread, unless the new cycle drew the same post (then that one stands) or it is gone.
+func _carry_held(kept: Dictionary) -> void:
+	held_id = ""
+	if kept.is_empty():
+		return
+	for listing in listings:
+		if listing.template == kept.template and listing.venue == kept.venue:
+			return
+	listings.append(kept)
+	held_id = String(kept.id)
+
+
 func _make_listing(template: Dictionary, board: int) -> Dictionary:
 	var item_id := String(template.item_id)
 	var shown := Items.award_of(item_id)
@@ -283,6 +300,23 @@ func daily_posts() -> Array[Dictionary]:
 		if not listing.is_empty():
 			out.append(listing)
 	return out
+
+
+## Holds a retailer's open bargain for the player (S8: the Gilla on the Dagens fynd board). One at a time: a new one replaces
+## the old. False for anything that is not a bargain post of a retailer's thread.
+func hold(listing_id: String) -> bool:
+	var listing := find(listing_id)
+	if listing.is_empty() or listing.state != "open" or listing.flag != "bargain" or listing.venue == VENUE_MARKNAD:
+		return false
+	held_id = listing_id
+	changed.emit()
+	return true
+
+
+## The held bargain while it is still for sale, or an empty dictionary.
+func held() -> Dictionary:
+	var listing := find(held_id) if held_id != "" else {}
+	return listing if not listing.is_empty() and listing.state == "open" else {}
 
 
 func is_clerk(listing: Dictionary) -> bool:
@@ -643,6 +677,7 @@ func _collect() -> Dictionary:
 	return {
 		"cycle": cycle, "cycle_playtime": cycle_playtime, "cycle_bosses": cycle_bosses, "return_cycle": return_cycle,
 		"listings": listings.duplicate(true), "daily": daily_ids.duplicate(), "sellers": sellers.duplicate(true), "bots": bot_names.duplicate(),
+		"held": held_id,
 	}
 
 
@@ -654,6 +689,7 @@ func _apply(data: Variant) -> void:
 	return_cycle = 0
 	listings.clear()
 	daily_ids.clear()
+	held_id = ""
 	sellers.clear()
 	bot_names = {}
 	if not data is Dictionary:
@@ -678,6 +714,9 @@ func _apply(data: Variant) -> void:
 	for id: Variant in saved.get("daily", []):
 		if find(String(id)).is_empty() == false:
 			daily_ids.append(String(id))
+	var saved_held := String(saved.get("held", ""))
+	if saved_held != "" and not find(saved_held).is_empty():
+		held_id = saved_held
 	var saved_sellers: Variant = saved.get("sellers")
 	if saved_sellers is Dictionary:
 		for id: Variant in saved_sellers:
