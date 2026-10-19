@@ -290,6 +290,7 @@ SE_SCALPER_TELL_SEC,0.5,s,The crouch before a dash (S7)
 SE_SCALPER_DASH_SEC,1.4,s,Longest dash (S7)
 SE_SCALPER_REST_SEC,1.0,s,Pause between dashes (S7)
 SE_SCALPER_FLEE_SEC,4.0,s,A thief runs this long before it is gone with the coins (S7)
+ST_HURT_FRAME_SEC,0.3,s,"How long a stomped enemy or a popped capacitor stays on screen in its hurt frame, flickering the last half (S7)"
 BOSS_START_PAUSE_SEC,1.0,s,The boss waits this long after its intro before the first attack (S7)
 BOSS_HIT_FLASH_SEC,0.6,s,A boss flickers this long after a hit and cannot be hit again (S7)
 BOSS_DEFEAT_SEC,1.4,s,The boss blinks out this long after the last hit before the defeat line (S7)
@@ -305,7 +306,7 @@ BOSS_TROLL_COIN_FLIGHT_SEC,1.1,s,Flight time of a thrown bait coin to where the 
 BOSS_TROLL_COIN_GRAVITY,160,px/s2,Gravity of a thrown bait coin (S7)
 BOSS_TROLL_WALL_SPEED,60,px/s,Speed of the bot spam wall (S7)
 BOSS_TROLL_WALL_WARN_SEC,1.0,s,Warning before the spam wall enters (S7)
-BOSS_TROLL_WALL_BOTS,3,count,Bots stacked in the spam wall (S7; 12 px each, so the wall is jumpable)
+BOSS_TROLL_WALL_BOTS,2,count,"Segments stacked in the spam wall (S7; 16 px each like the st_spam_wall tile, so the wall is 32 px and jumpable)"
 NEWS_LIKES_BASE,16,likes,Times tone multiplier
 NEWS_POINTS_BASE,60,points,Times tone multiplier
 NEWS_MULT_BEST_SAKLIG,1.0,ratio,

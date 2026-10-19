@@ -4,43 +4,131 @@ extends CanvasLayer
 ## The screen of a boss stage (S7, Art Bible section 7): a 320x16 band with HP, lives, coins and the clock, the boss
 ## plate with its hit pips, a line for tips and the boss's remarks, a prompt line, GrillForce's heat gauge and the clear
 ## and fail cards. The overworld HUD is off while a stage runs (`Session` hides it), so this one is the stage's own.
-## Presentation only: it reads the `Stage` and has no state of its own beyond what is shown.
+## Presentation only: it reads the `Stage` and has no state of its own beyond what is shown. The HP bar is the shared
+## `HpBar`; the lives, the boss's pips, the heat gauge and the Likes icon use P-06's 8x8 parts (`spr_ui_life_*`,
+## `spr_ui_boss_pips_*`, `spr_ui_heat_meter_*`, `spr_ui_hud_like_icon`) and keep the old text and rectangles until a part is in the repo.
 
 const BAND_H := 16
 ## The theme font draws its caps this far below the top of a Label (the same offset as the overworld HUD).
 const TEXT_RISE := 3
 const BAR_X := 20
 const BAR_W := 48
-const PIP := 6
 const BARK_Y := 19
 const PROMPT_Y := 150
 const HEAT_W := 40
 const HEAT_X := 276
 ## The gauge sits on the dark ground strip at the bottom right, clear of the line under the band and the prompt.
-const HEAT_Y := 164
+const HEAT_Y := 163
+const ICON := 8
 const CARD := Rect2(40, 22, 240, 136)
 
 var stage: Stage
 
 var _root: Control
-var _hp_bar: ColorRect
+var _hp_bar: HpBar
 var _hp_text: Label
 var _lives: Label
+var _life_row: IconRow
+var _coin_icon: TextureRect
 var _coins: Label
 var _time: Label
 var _boss_name: Label
-var _pips: Array[ColorRect] = []
+var _pip_row: IconRow
 var _bark: Label
 var _bark_left := 0.0
 var _prompt: Label
 var _heat_label: Label
-var _heat_frame: ColorRect
-var _heat_inner: ColorRect
-var _heat_fill: ColorRect
+var _heat: HeatGauge
 var _heat_on := false
 var _card: Panel
 var _card_blink: Label
 var _last: Dictionary[String, String] = {}
+
+
+## A row of 8x8 icons, the first `filled` of `count` in the `full` look and the rest `empty`. Without the two textures it
+## draws 6x6 squares of `full_color` and `empty_color` when `squares` is set (the boss's pips) and nothing otherwise (the
+## lives, which then show as text).
+class IconRow extends Control:
+	var full: Texture2D
+	var empty: Texture2D
+	var squares := false
+	var full_color := Palette.RED
+	var empty_color := Palette.DUSK
+	var count := 0:
+		set(value):
+			count = value
+			queue_redraw()
+	var filled := 0:
+		set(value):
+			filled = value
+			queue_redraw()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func has_sprites() -> bool:
+		return full != null and empty != null
+
+	## How many pixels wide the row is now.
+	func width() -> int:
+		return count * ICON
+
+	func _draw() -> void:
+		for i in count:
+			var at := Vector2(i * ICON, 0)
+			if has_sprites():
+				draw_texture(full if i < filled else empty, at)
+			elif squares:
+				draw_rect(Rect2(at + Vector2.ONE, Vector2(ICON - 2, ICON - 2)), full_color if i < filled else empty_color)
+
+
+## GrillForce's heat gauge: a cap cell, then `CELLS` cells that fill pixel by pixel with `cool` (heat under half), `hot`, or
+## `throttle` (while the card is throttled) over an `empty` tray. Rectangles of the same size when a cell is missing.
+class HeatGauge extends Control:
+	const CELLS := 4
+	var amount := 0.0:
+		set(value):
+			amount = clampf(value, 0.0, 1.0)
+			queue_redraw()
+	var throttled := false:
+		set(value):
+			throttled = value
+			queue_redraw()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = Vector2(HEAT_W, ICON)
+
+	func _cell(cell_name: String) -> Texture2D:
+		return StageArt.strip("ui", "spr_ui_heat_meter_" + cell_name)
+
+	## Pixels of fill, 0 to CELLS * 8.
+	func fill_width() -> int:
+		return roundi(CELLS * ICON * amount)
+
+	## The cell the fill is drawn with.
+	func cell_kind() -> String:
+		return "throttle" if throttled else ("hot" if amount >= 0.5 else "cool")
+
+	func _draw() -> void:
+		var cap := _cell("cap")
+		var tray := _cell("empty")
+		var fill := _cell(cell_kind())
+		var width := fill_width()
+		if cap == null or tray == null or fill == null:
+			draw_rect(Rect2(0, 1, HEAT_W, 6), Palette.STEEL)
+			draw_rect(Rect2(1, 2, HEAT_W - 2, 4), Palette.INK)
+			var color := Palette.SKY if throttled else (Palette.ORANGE if amount < 1.0 else Palette.RED)
+			draw_rect(Rect2(1, 2, minf(width, HEAT_W - 2), 4), color)
+			return
+		draw_texture(cap, Vector2.ZERO)
+		for i in CELLS:
+			draw_texture(tray, Vector2(ICON + i * ICON, 0))
+		var x := 0
+		while x < width:
+			var part := mini(ICON, width - x)
+			draw_texture_rect_region(fill, Rect2(ICON + x, 0, part, ICON), Rect2(0, 0, part, ICON))
+			x += ICON
 
 
 func setup(owner_stage: Stage) -> void:
@@ -84,34 +172,37 @@ func show_heat(on: bool) -> void:
 
 
 func set_heat(amount: float, throttled: bool) -> void:
-	_heat_fill.size.x = roundf((HEAT_W - 2) * clampf(amount, 0.0, 1.0))
-	_heat_fill.color = Palette.SKY if throttled else (Palette.ORANGE if amount < 1.0 else Palette.RED)
+	_heat.amount = amount
+	_heat.throttled = throttled
 	_set_text(_heat_label, Loc.text("boss_hud_throttled") if throttled else Loc.text("boss_hud_heat"), "heat")
 
 
 func refresh() -> void:
 	if stage == null or stage.data == null:
 		return
-	var ratio := clampf(float(stage.hp) / float(stage.max_hp), 0.0, 1.0)
-	_hp_bar.size.x = float(maxi(roundi(BAR_W * ratio), 1) if stage.hp > 0 else 0)
-	_hp_bar.color = Palette.LIME if ratio > 0.5 else (Palette.GOLD if ratio > 0.25 else Palette.RED)
+	_hp_bar.value = clampf(float(stage.hp) / float(stage.max_hp), 0.0, 1.0)
 	_set_text(_hp_text, Loc.text("ui_hud_invincible") if stage.invincible else "%d/%d" % [stage.hp, stage.max_hp], "hp")
-	_set_text(_lives, Loc.text("boss_hud_lives", {"n": stage.lives}), "lives")
-	_set_text(_coins, Loc.text("boss_hud_coins", {"count": stage.coin_count()}), "coins")
+	if _life_row.has_sprites():
+		_life_row.count = maxi(stage.lives_start, stage.lives)
+		_life_row.filled = maxi(stage.lives, 0)
+	else:
+		_set_text(_lives, Loc.text("boss_hud_lives", {"n": stage.lives}), "lives")
+	if _coin_icon.texture != null:
+		_set_text(_coins, str(stage.coin_count()), "coins")
+	else:
+		_set_text(_coins, Loc.text("boss_hud_coins", {"count": stage.coin_count()}), "coins")
 	_set_text(_time, Loc.text("boss_hud_time", {"time": clock(stage.run_time)}), "time")
 	var boss := stage.boss
 	_boss_name.visible = boss != null
 	if boss != null:
 		_set_text(_boss_name, Loc.text("boss_name_" + stage.data.boss), "boss")
 		_boss_name.position.x = 128.0
-		for i in _pips.size():
-			_pips[i].visible = i < boss.hits_total
-			_pips[i].color = Palette.RED if i < boss.hits_total - boss.hits_taken else Palette.DUSK
-			_pips[i].position.x = 128.0 + _boss_name.text.length() * 8 + 6 + i * (PIP + 2)
+		_pip_row.count = boss.hits_total
+		_pip_row.filled = boss.hits_total - boss.hits_taken
+		_pip_row.position.x = 128.0 + _boss_name.text.length() * 8 + 6
+	_pip_row.visible = boss != null
 	_heat_label.visible = _heat_on
-	_heat_frame.visible = _heat_on
-	_heat_inner.visible = _heat_on
-	_heat_fill.visible = _heat_on
+	_heat.visible = _heat_on
 
 
 ## m:ss
@@ -179,35 +270,47 @@ func _build() -> void:
 	band.add_theme_stylebox_override(&"panel", style)
 	_root.add_child(band)
 	_root.add_child(_label(Loc.text("ui_hud_hp"), Vector2(2, -TEXT_RISE)))
-	_root.add_child(_rect(Rect2(BAR_X, 2, BAR_W + 2, 6), Palette.STEEL))
-	_root.add_child(_rect(Rect2(BAR_X + 1, 3, BAR_W, 4), Palette.DUSK))
-	_hp_bar = _rect(Rect2(BAR_X + 1, 3, BAR_W, 4), Palette.LIME)
+	_hp_bar = HpBar.new()
+	_hp_bar.cells = BAR_W / HpBar.CELL
+	_hp_bar.position = Vector2(BAR_X, 2)
 	_root.add_child(_hp_bar)
 	_hp_text = _label("", Vector2(BAR_X + BAR_W + 6, -TEXT_RISE))
 	_root.add_child(_hp_text)
 	_lives = _label("", Vector2(128, -TEXT_RISE))
 	_root.add_child(_lives)
+	_life_row = IconRow.new()
+	_life_row.full = StageArt.strip("ui", "spr_ui_life_full")
+	_life_row.empty = StageArt.strip("ui", "spr_ui_life_empty")
+	_life_row.position = Vector2(128, 0)
+	_life_row.visible = _life_row.has_sprites()
+	_lives.visible = not _life_row.has_sprites()
+	_root.add_child(_life_row)
 	_time = _label("", Vector2(232, -TEXT_RISE))
 	_root.add_child(_time)
-	_coins = _label("", Vector2(2, 8 - TEXT_RISE))
+	_coin_icon = TextureRect.new()  # the Likes icon of the overworld HUD, 8x8
+	_coin_icon.texture = load(Hud.LIKE_ICON_PATH) if ResourceLoader.exists(Hud.LIKE_ICON_PATH) else null
+	_coin_icon.position = Vector2(2, 8)
+	_coin_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_coin_icon)
+	_coins = _label("", Vector2(12 if _coin_icon.texture != null else 2, 8 - TEXT_RISE))
 	_root.add_child(_coins)
 	_boss_name = _label("", Vector2(128, 8 - TEXT_RISE))
 	_boss_name.visible = false
 	_root.add_child(_boss_name)
-	for i in 4:
-		var pip := _rect(Rect2(0, 9, PIP, PIP), Palette.RED)
-		pip.visible = false
-		_root.add_child(pip)
-		_pips.append(pip)
+	_pip_row = IconRow.new()
+	_pip_row.full = StageArt.strip("ui", "spr_ui_boss_pips_full")
+	_pip_row.empty = StageArt.strip("ui", "spr_ui_boss_pips_empty")
+	_pip_row.squares = true
+	_pip_row.position = Vector2(0, 8)
+	_pip_row.visible = false
+	_root.add_child(_pip_row)
 	_heat_label = _label("", Vector2(HEAT_X - 52, HEAT_Y - 2 - TEXT_RISE))
 	_heat_label.size.x = 48
 	_heat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_heat_frame = _rect(Rect2(HEAT_X, HEAT_Y, HEAT_W, 6), Palette.STEEL)
-	_heat_inner = _rect(Rect2(HEAT_X + 1, HEAT_Y + 1, HEAT_W - 2, 4), Palette.INK)
-	_heat_fill = _rect(Rect2(HEAT_X + 1, HEAT_Y + 1, 0, 4), Palette.ORANGE)
-	_root.add_child(_heat_frame)
-	_root.add_child(_heat_inner)
-	_root.add_child(_heat_fill)
+	_heat = HeatGauge.new()
+	_heat.position = Vector2(HEAT_X, HEAT_Y)
+	_heat.visible = false
+	_root.add_child(_heat)
 	_root.add_child(_heat_label)
 	_bark = _label("", Vector2(0, BARK_Y - TEXT_RISE))
 	_bark.size.x = 320

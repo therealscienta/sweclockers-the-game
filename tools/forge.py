@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from forge_art import pix  # noqa: E402
+MASK_BITS = (1, 2, 4, 8)   # a ground tile's neighbour bits N, E, S, W (stage_tiles.py)
 
 ASSETS_CSV = ROOT / "data" / "assets.csv"
 BIBLE = ROOT / "docs" / "ART-BIBLE.md"
@@ -43,6 +44,8 @@ RUNS = {
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
     7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
         "ov_vent", "ov_pool", "overklockaren", "unet", "webhallon"],
+    8: ["boss_beige", "boss_gpu", "boss_psu", "st_ground", "st_oneway", "st_spike", "st_checkpoint", "st_exit",
+        "st_beige", "st_gpu", "st_psu", "st_troll"],
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -66,9 +69,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, font, foes, fx, items, mascot, npcs, stage_foes, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_tiles, tiles, tilesets, tilesets_areas, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -301,21 +304,28 @@ ROOMS = {
 UI_BOXES = ((8, 8, 151, 39), (168, 64, 311, 103), (8, 112, 167, 175), (168, 112, 311, 175))
 
 
+STAGE_LEGEND = ["slots  0-15 ground (mask N1 E2 S4 W8)   16-18 one-way plate l m r   19 spike   20-21 checkpoint idle   22-23 checkpoint active",
+                "24 exit shut   25 exit open   26-47 left blank: nothing reads the area hazards or the decor in a stage"]
+
+
 def tileset_block(a, row, area, scale=3):
-    """One baked tileset on its floor colour, 16 slots to a row, with the slot legend under it."""
+    """One baked tileset on its floor colour (a stage set on the stage's steel), 16 slots to a row, with the slot legend under it."""
     font = load_font()
     (frames,) = a.anims.values()
-    floor = pix.PALETTE[pix.slot_map(area)["F"]]
-    sheet = Image.new("RGBA", (256, 64), "#" + floor)
+    stage = a.id.startswith("st_")
+    legend = STAGE_LEGEND if stage else SLOT_LEGEND
+    h = (len(frames) // 16) * 16
+    floor = pix.PALETTE["2" if stage else pix.slot_map(area)["F"]]
+    sheet = Image.new("RGBA", (256, h), "#" + floor)
     sheet.alpha_composite(render_sheet(frames, 16, area))
-    sheet = sheet.resize((256 * scale, 64 * scale), Image.NEAREST)
-    blk = Image.new("RGBA", (256 * scale, 64 * scale + 18 + 12 * len(SLOT_LEGEND)), "#" + pix.PALETTE["0"])
+    sheet = sheet.resize((256 * scale, h * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (256 * scale, h * scale + 18 + 12 * len(legend)), "#" + pix.PALETTE["0"])
     d = ImageDraw.Draw(blk)
     name = f"ts_{a.id}.png" if len(row["area"].split("+")) == 1 else f"ts_{a.id}_{area}.png"
     text(d, (4, 2), f"{name}  {row['size']}  area {area}", font)
     blk.paste(sheet, (0, 18))
-    for i, line in enumerate(SLOT_LEGEND):
-        text(d, (4, 18 + 64 * scale + 12 * i), line, font, pix.PALETTE["3"])
+    for i, line in enumerate(legend):
+        text(d, (4, 18 + h * scale + 12 * i), line, font, pix.PALETTE["3"])
     return blk
 
 
@@ -709,6 +719,57 @@ def stage_mock(found, scale=4):
     return blk
 
 
+STAGE_ACCENTS = {"st_beige": "6", "st_gpu": "9", "st_psu": "a", "st_troll": "f"}
+
+
+def stage_level_block(found, tsid, area, boss_id, scale=3):
+    """A 20x11 tile window of a stage drawn the way StageArt draws it (steel wall with dusk ribs and the accent band, ground
+    by mask, a pit, a raised block, a one-way plate, a spike strip, a checkpoint, the exit, the mascot and the boss), cut
+    from the baked tileset by slot. Preview only; the tile placement is not a GDD layout."""
+    font = load_font()
+    (frames,) = found[tsid].anims.values()
+    cols, rows, floor = 20, 11, 9
+    img = Image.new("RGBA", (cols * 16, rows * 16), "#" + pix.PALETTE["2"])
+    d = ImageDraw.Draw(img)
+    dusk = hexrgb("1")
+    for x in range(0, cols * 16, 64):
+        d.rectangle((x, 0, x, rows * 16), fill=dusk)
+        d.rectangle((x + 32, 40, x + 32, 88), fill=dusk)
+    d.rectangle((0, 28, cols * 16, 31), fill=hexrgb(STAGE_ACCENTS[tsid]))
+    d.rectangle((0, 32, cols * 16, 32), fill=dusk)
+    solid = {(x, y) for x in range(cols) for y in range(floor, rows)} - {(x, y) for x in (6, 7, 8) for y in range(floor, rows)}
+    solid |= {(12, 8), (13, 8), (13, 7)}
+    def mask(x, y):
+        m = 0
+        for bit, (dx, dy) in zip(MASK_BITS, ((0, -1), (1, 0), (0, 1), (-1, 0))):
+            nx, ny = x + dx, y + dy
+            if (nx, ny) in solid or nx < 0 or nx >= cols or ny >= rows:
+                m |= bit
+        return m
+    def put(slot, x, y):
+        img.alpha_composite(render_frame(frames[slot], area), (x * 16, y * 16))
+    for x, y in sorted(solid):
+        put(mask(x, y), x, y)
+    for i, x in enumerate((2, 3, 4)):                                            # a one-way plate, left end, middle, right end
+        put(16 + i, x, 6)
+    for x in (10, 11):
+        put(19, x, floor - 1)                                                    # spikes
+    put(22, 1, floor - 1)                                                        # a checkpoint that is on
+    put(20, 5, floor - 1)                                                         # one that is not (idle)
+    put(24, 17, floor - 1)                                                       # the exit, shut
+    put(25, 18, floor - 1)                                                       # and open
+    side = found["swec_side"].anims
+    img.alpha_composite(render_frame(side["idle"][0]), (3 * 16 + 1, floor * 16 - 16))
+    if boss_id in found:
+        boss = found[boss_id].anims["idle"][0]
+        img.alpha_composite(render_frame(boss), (15 * 16 + 8 - len(boss[0]) // 2, floor * 16 - len(boss)))
+    img = img.resize((cols * 16 * scale, rows * 16 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), f"{tsid} in a stage window: ground by mask, pit, block, one-way plate, spikes, checkpoint on and idle, exit shut and open, mascot, boss (idle)", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -783,6 +844,10 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_mock(found))
     if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
         blocks.append(foes_mock(found))
+    for tsid, area, boss in (("st_beige", "D", "boss_beige"), ("st_gpu", "G", "boss_gpu"), ("st_psu", "K", "boss_psu"),
+                             ("st_troll", "O", "boss_troll")):
+        if tsid in ids and tsid in found and "swec_side" in found:
+            blocks.append(stage_level_block(found, tsid, area, boss))
     for tsid, area, room, npc in (("ov_marknad", "M", "M1", None), ("ov_grafikkort", "G", "G1", "grindvakten"),
                                   ("ov_grafikkort", "G", "G3", None), ("ov_kylning", "K", "K1", "overklockaren"),
                                   ("ov_kylning", "K", "K2", None), ("ov_kylning", "K", "K3", None),
