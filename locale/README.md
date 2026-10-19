@@ -48,6 +48,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | items, listings | `item_`, `listing_` |
 | battle, boss_stage | `battle_`, `boss_` |
 | ui, enemy_barks, quest_log, ending | `ui_`, `enemy_`, `quest_`, `ending_` |
+| community | `community_` |
 
 ## Reading the text in code (S3)
 

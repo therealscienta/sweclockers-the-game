@@ -1,0 +1,6 @@
+key,sv,_context,_max_chars
+community_news_done,Du har redan kommenterat den här\nnyheten. Tråden har gått vidare.,"News board whose comment has paid out already (any tone, also the one that cost Likes). One box, no speaker. S8.",72
+community_news_paid_one,+{n} upp-tumme\n+{points} poäng,"News comment payout, the box after the community's reaction. {n} is the Likes paid, {points} the Points. The singular only shows if a Likes constant changes.",48
+community_news_paid_other,+{n} upp-tummar\n+{points} poäng,"News comment payout, plural of the line above.",48
+community_news_lost_one,Din kommentar får tummen ner.\n-{n} upp-tumme,"News comment that cost Likes (Syrlig on the wrong article, NEWS_FAIL_LIKES or what the player holds). Singular when one Like was left.",72
+community_news_lost_other,Din kommentar får tummen ner.\n-{n} upp-tummar,"News comment that cost Likes, plural of the line above.",72
