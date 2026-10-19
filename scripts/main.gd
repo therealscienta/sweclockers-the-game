@@ -29,6 +29,15 @@ func _ready() -> void:
 	community.name = "Community"
 	add_child(community)
 	community.begin(overworld)
+	var cheat := Cheat.new()  # the Konami cheat; the Session stays the last child of Main
+	cheat.name = "Cheat"
+	add_child(cheat)
+	cheat.begin(overworld)
+	if DebugKeys.enabled():
+		var debug_keys := DebugKeys.new()
+		debug_keys.name = "DebugKeys"
+		add_child(debug_keys)
+		debug_keys.begin(overworld)
 	var session := Session.new()
 	add_child(session)
 	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for

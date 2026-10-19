@@ -1,6 +1,6 @@
-# GDD technical design (P-09, S1 to S4, S6 to S8)
+# GDD technical design (P-09, S1 to S4, S6 to S8, S12)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12), S8 (section 13, the news comment) S7 (section 14, the boss stages) and S5 (section 15, the battle) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12), S8 (section 13, the news comment) S7 (section 14, the boss stages), S5 (section 15, the battle) and S12 (section 16, the Konami cheat and the debug keys) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -34,7 +34,7 @@ Physical keys, so layouts do not matter. Controller events are present but a Cou
 | `btn_b` | X | B |
 | `btn_pause` | Esc, Enter, P | Start |
 
-Esc leaves browser fullscreen, which is why Enter and P also pause.
+Esc leaves browser fullscreen, which is why Enter and P also pause. The Konami code (section 16) is read from the same actions, and the debug function keys F2 to F9 exist only in a debug build or with `?debug`.
 
 ## 5. Autoloads
 
@@ -42,7 +42,7 @@ Esc leaves browser fullscreen, which is why Enter and P also pause.
 
 ## 6. Scene tree
 
-Since S2, `scenes/main.tscn` is the game root: `Main` (Node, `scripts/main.gd`) holds `ModeHost` (Node, the current mode scene), `Ui` (CanvasLayer 10: HUD; the dialogue box is not here, see section 11) and `Fade` (CanvasLayer 100, `scripts/fade.gd`: ink fade in quarter steps with `await fade_out()` and `await fade_in()`). `Main` instances the overworld into `ModeHost`, hands it the `Fade` and calls `EncounterManager.attach(overworld, ModeHost, Fade)`; from then on `EncounterManager` puts each mode scene into `ModeHost` next to the hidden overworld. The S1 test screen lives on as `scenes/dev/s1_test.tscn` (open it with F6). Modes never reference each other.
+Since S2, `scenes/main.tscn` is the game root: `Main` (Node, `scripts/main.gd`) holds `ModeHost` (Node, the current mode scene), `Ui` (CanvasLayer 10: HUD; the dialogue box is not here, see section 11) and `Fade` (CanvasLayer 100, `scripts/fade.gd`: ink fade in quarter steps with `await fade_out()` and `await fade_in()`). `Main` instances the overworld into `ModeHost`, hands it the `Fade` and calls `EncounterManager.attach(overworld, ModeHost, Fade)`. Its other children are `Community` (S8), `Cheat` (S12, and `DebugKeys` beside it when they are on) and, last, the `Session` (S6). From then on `EncounterManager` puts each mode scene into `ModeHost` next to the hidden overworld. The S1 test screen lives on as `scenes/dev/s1_test.tscn` (open it with F6). Modes never reference each other.
 
 ## 7. EncounterManager (S4)
 
@@ -355,3 +355,61 @@ ASSUMED (S5):
 - The tier is worked out at the end of a win from the HP share and the round count; a flee, a timeout or Skalpbotten leaving has no tier and no reward.
 - The Konami flag (`Profile.FLAG_INVINCIBLE`) makes the player unhittable; everything else plays.
 - A defeat while Gnällspiken has Likes keeps them gone on top of the manager's `DEFEAT_LIKES_PCT` cost; the manager caps the sum at the Likes the player has.
+
+## 16. Konami cheat and debug shortcuts (S12)
+
+**What it is.** Up, up, down, down, left, right, left, right, B, A (`docs/GDD-systems.md` section 8) works in the overworld, in the menus of a battle and in a boss stage, while a game runs. The first activation per save pays `KONAMI_LIKES` (99) Likes, fills HP, turns invincibility on and sets `cheat_konami`; every later one flips invincibility (and fills HP again) without paying. A box shows a joke line (`ui_konami_first`, `ui_konami_on`, `ui_konami_off`), a short burst flashes on the mascot, and the final A is swallowed.
+
+| File | Does |
+|---|---|
+| `scripts/konami.gd` (`Konami`) | The rolling buffer with no node in it. `feed(action, now)` forgets everything after `timeout_sec` without a press, keeps the last `length` presses (`KONAMI_BUFFER_LEN`, at least 10) and answers whether they end in the code; a match clears it. Only the four directions, `btn_b` and `btn_a` count. |
+| `scripts/cheat.gd` (`Cheat`) | The node that listens (`_input`), decides whether a press may count (`available()`), applies the effects (`activate()`) and shows the line. `Main` adds it before the `Session`, so the Session stays the last child (`check_s6` relies on that). It joins the group `cheat`. |
+| `scripts/ui/cheat_flash.gd` (`CheatFlash`) | CanvasLayer 12, above the dialogue box (11) and below the fade (100): plays P-06's `assets/fx/spr_fx_cheat_flash_burst.png` (4 frames of 32x32, 12 fps) when that file exists, otherwise draws gold and sky rays in code. Replacing the PNG needs no code change. |
+| `scripts/debug_keys.gd` (`DebugKeys`) | The function-key shortcuts below. `Main` adds it only when `DebugKeys.enabled()`. |
+
+**When a press counts.** `Cheat.available()` is true only when all hold, and a press while it is false also clears the buffer, so a half-typed code never survives a locked moment: `Profile.in_game`; no activation running; `Dialogue.active` false; no `block()` held; the tree not paused; and either (a) an encounter runs and its mode scene (`EncounterManager.mode_node`) has no `cheat_ready()` or answers true, or (b) the overworld exists, is not `locked` and not `is_fading()`. A held key repeats as echo events, which do not count, and a stick counts only on the event that crosses its dead zone. The title screen and the settings never need a check of their own: both run with `Profile.in_game` false (a contract S11 has to keep), and a settings overlay that opens during a game calls `block`.
+
+**One input event.** The buffer is fed in `Cheat._input`, which runs before any node's `_unhandled_input`. On the final A, `activate()` runs synchronously up to the point where the dialogue box opens, so by the time anything else polls `btn_a` the overworld is locked by `Dialogue.active`, a stage is in `Phase.TALK`, and `set_input_as_handled()` has already kept a battle menu from selecting. Nobody talks to the NPC in front of the player, the stage does not jump and the menu does not pick Argumentera.
+
+**Mode hooks** (all optional; a mode without them, such as a stub, is treated as ready and gets only the generic box):
+
+| Hook | Does | Battle | Stage |
+|---|---|---|---|
+| `cheat_ready() -> bool` | False while the cheat must wait | Only in `State.MENU` with no outcome (while a round plays, the rules have already decided it) | Only in `Phase.GO` or `Phase.PLAY` (not while it talks, loses a life or ends) |
+| `cheat_applied(invincible)` | The cheat has filled `Profile` HP and set the flag; the mode updates its own copy | `rules.invincible`, `rules.hp = max_hp`, plate refreshed | `hp = max_hp` and `ctx["hp"] = max_hp`, so full HP also comes back out of the stage |
+| `cheat_say(key, vars)` | Shows the line the mode's way, awaitable | not used (the box over the battle, at the top) | `talk()` (the stage freezes while the box is open) |
+| `cheat_spot() -> Vector2` | Screen position for the flash | `PLAYER_POS + (16, 16)` | the mascot's middle |
+
+In the overworld the box follows the usual rule for its row (`tile_row` of the player) and the flash goes on `Overworld.player_center()`. `EncounterManager.mode_node` is the running mode scene, set when it is added to `ModeHost` and cleared before it is freed.
+
+**For other systems.** `Cheat.activated(first, invincible)` fires after the effects and before the line, so S10 can play `assets/audio/sfx/cheat_on.wav` from one connection. A screen that opens inside a game and must not be cheated in (the Marketplace, S9; settings, S11) calls `get_tree().call_group(&"cheat", "block", &"<reason>")` while it is open and `unblock` after it; a screen that sets `Overworld.locked` needs nothing. The ending screen (no step owns it yet) reads `Profile.has_flag("cheat_konami")` for the line `ending_stats_cheat`.
+
+**Debug shortcuts.** They exist in a debug build (`OS.is_debug_build()`), on the web with `?debug` in the URL and on desktop with `-- --debug`; a release build and a plain web build have none, and `tools/smoke_s12_web.cjs` checks that F7 does nothing there. Each prints `[S12] debug <id> ok` or `ignored` and `DebugKeys.run(id, shift)` returns the same answer. F5, F11 and F12 stay free (the engine, fullscreen and the browser use them).
+
+| Key | Id | Does |
+|---|---|---|
+| F2 | `zones` | Shows or hides the encounter lanes of the room (`Overworld.show_zones`) |
+| F3 | `fight` | A wild battle with the next row of this tile's zone in `data/encounters.csv` (enemy, level and mode from the row), so repeated presses walk through every enemy of a zone |
+| F4 | `stage` | The next boss stage, B1 to B4; Shift+F4 starts it at the arena (`debug_start: "arena"`) |
+| F6 | `rank` | Adds the Points up to the next rank threshold (ignored at Legend) |
+| F7 | `likes` | +100 Likes |
+| F8 | `god` | Flips invincibility and fills HP, without the Konami payout or its flag |
+| F9 | `warp` | The next room of `data/rooms.csv`, one tile inside the first door that leads to it (the room's start tile when none does) |
+
+Fight, stage, rank, god and warp wait for a free overworld (no encounter, no dialogue, not locked, no step or fade) and print `ignored` otherwise; zones and likes work anywhere in a game. Fight and stage lock the overworld before `EncounterManager.start` the way a rolled encounter does, so `encounter_finished()` hands control back.
+
+**Tunables.** `KONAMI_BUFFER_LEN`, `KONAMI_TIMEOUT_SEC` and `KONAMI_LIKES` in `data/constants.csv`. In code: `DebugKeys.DEBUG_LIKES` (100), the key table and the flash's frame timing.
+
+**Verify.**
+
+1. `python3 tools/check_strings.py --assemble`, `godot --headless --path . --import`, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s12.gd` prints `S12 CHECK PASS`. Six parts, each marked at its end so a crash cannot still print PASS: data (constants, the three line keys, the code), the buffer on its own (the code, a wrong order, the timeout, longer input before the code, echo, the stick), the overworld through the real `Main` with real input events (the payout once, HP, flags, the final A talking to nobody, the HUD tag, the autosave, a second and a third code flipping invincibility, and every blocked case: dialogue, `block`, locked, paused, no game, fading, a 1.2 s gap, a code cut by a lock), a battle menu, a boss stage (`hurt_player` false while invincible, true after the flip, full HP handed back) and the debug keys (including a warp through every room). The check was also run against 40 deliberate rule breaks (a missing clear, an echo counted, the dialogue ignored, the pause ignored, a wrong HP, a swallowed A that is not swallowed and so on); all 40 fail it.
+2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s12_web.cjs`: Chromium types the code with the keyboard in the overworld (119 Likes, HP 30, invincible), in a real battle menu (invincibility off, Argumentera not chosen) and in stage B1 (on again, the mascot stands still while the line shows). It prints `SMOKE PASS` and saves four screenshots.
+3. By hand: start a new game, type the code with the arrow keys, X and Z; walk into a fight and type it in the menu; start a boss stage and type it after the GO line. On the web, add `?debug` to try F2 to F9.
+
+ASSUMED (S12):
+- A battle accepts the code only in its menus, and a stage only while it runs (GO or PLAY), because the round or the death animation is already decided by then. The GDD only says "works in all three modes".
+- The first activation per save is the one that turns `cheat_konami` on, not the first time the flag is off: it pays once and every later code only flips invincibility. A new game clears the flags, so it pays again.
+- Full HP in a stage also sets the `hp` the stage hands back, so the cheat refills the forum HP, not only the run's.
+- The joke line and the flash show on every activation. The flash uses P-06's burst when it exists; until run 5 of the sprite forge merges, the code-drawn rays stand in.
+- The Konami hint line `npc_hub_stammisen_hint_konami` still has no `data/dialogues.csv` row. When and where Stammisen says it is a design call (a row for `stammisen_s1` after the news comment would do it), so it is left open; the cheat does not need it.
+- The function keys F2 to F9 (F5 left out) are this module's choice; the PLAN names no keys. F6 and F8 are also run shortcuts of the Godot editor; the game gets them when its own window has focus, and this was not tried with the game embedded in the editor.
