@@ -13,25 +13,28 @@ One first playthrough is planned at 15 to 20 minutes. All in-game text is Swedis
 
 ## Play
 
-There is no hosted build yet. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. Where to host them is still open; [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen.
+There is no hosted build yet, so this README has no play link. The M3 build (v0.3.0, 19 Oct) exists as two zips, one for the web and one for Windows. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. Where to host them is still open; [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen.
 
 ## Status
 
-**Vertical slice in progress (milestone M3, due Fri 6 Nov 2026).** You can walk the forum, talk to its members, fight trolls and bots in turn-based debates, run the four boss stages, comment on a news article for Likes, rank up and save. There is no title screen or menu yet, the music and sound effects are not wired in, and the art is still being drawn, so some screens show code-drawn placeholders.
+**Vertical slice built (milestone M3, due Fri 6 Nov 2026).** The game opens on a title screen and plays from there: walk the forum, talk to its members, earn Likes with the news comment, a Dagens fynd and a forum help post, buy, haggle and sell on Marknad, fight trolls and bots in turn-based debates, run the four boss stages, rank up and save. The music and sound effects are in the game. The quest log and the ending are not built yet, nobody has listened to the audio, and the boss stages and most of the areas still show code-drawn or reused placeholder art while the sprites are drawn.
 
-| Area | State on `main` (2026-10-19) |
+| Area | State at the M3 build (2026-10-19) |
 |---|---|
 | Engine and builds | Godot 4.7.2 project, 320×180 integer-scaled viewport. One command makes the web and Windows zips: `tools/release.sh`. The web export is played in Chromium by smoke tests. The Windows exe boots under Wine in the cloud and is run by hand on a Windows PC |
 | Overworld (S2) | 19 rooms in 7 forum sections, doors, gates, pickups, hidden wild encounters |
-| Dialogue and text (S3) | Typewriter dialogue box, choices, a tone prompt, seven NPCs, all text read from Swedish CSV |
+| Dialogue and text (S3) | Typewriter dialogue box and HUD drawn from the P-06 sprites, choices, a tone prompt, the NPCs and the clerks, all text read from Swedish CSV |
 | Encounters and battle (S4, S5) | The `EncounterManager` picks the fight and mode from data. The turn-based battle has four actions, enemy AI, status effects and Product Awards as outcome tiers |
 | Boss stages (S7) | Four side-scrolling stages and their bosses, playable from door to exit |
 | Likes, Points, rank, save (S6) | HUD, ranks, HP, autosave in `user://`, Continue |
-| Community (S8) | The news comment pays Likes and Points. Daily finds and forum help come later |
-| Art | Art Bible and a 145-row asset list. 48 of the 52 first-priority sprites are drawn (runs 1 to 4 of 5) |
-| Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script. Not yet played in the game, and not yet listened to by a person |
-| Text | 920 Swedish rows in 16 sections. Proofreading follows the milestones |
-| Still to come | Title screen and menu, audio, Marknad and the inventory, Konami cheat |
+| Community (S8) | All three actions pay Likes and Points: the news comment, the Dagens fynd threads and forum help |
+| Marknad and the bag (S9) | Annonstavlor with Product Award grades, buying, haggling, selling, returns, the bag and worn gear, Grindvakten's gate |
+| Title, menus and settings (S11) | Title screen, pause menu, settings (volume, fullscreen) and the About screen |
+| Konami cheat (S12) | The Konami code makes the player unhittable; Stammisen drops a hint about it |
+| Art | Art Bible and a 145-row asset list. 76 of the rows are drawn (116 PNGs, P-06 runs 1 to 7): all 52 first-priority ones and 24 more, among them the area tilesets. The rest is still to come |
+| Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script and played in the game since S10 (music by area, mode and stage, sound by event). No person has listened to it yet |
+| Text | 940 Swedish rows in 18 sections. Proofreading follows the milestones |
+| Still to come | The quest log and the ending, the stage art wiring, the other P-06 sprites, the M3 playtest and the audio listening check |
 
 The plan, with milestones M0 to M7 and the submission target of Fri 27 Nov 2026, is [`docs/PLAN.md`](docs/PLAN.md). That file is the source of truth for status; this table is only a snapshot, refreshed at M3, M5 and M7.
 
@@ -94,7 +97,7 @@ python3 tools/forge.py --check                                # sprites on disk 
 
 ## Working on it
 
-Open Claude Code in this folder. [`CLAUDE.md`](CLAUDE.md) carries the project brief and conventions, so nothing needs pasting. The short version: typed GDScript, signals for decoupling, data in CSV under `data/` rather than in code, no Swedish literals in code (use `tr("key")`), and nothing that the web export cannot run. Game modes are separate scenes that never reference each other; the `EncounterManager` loads them from data.
+Open Claude Code in this folder. [`CLAUDE.md`](CLAUDE.md) carries the project brief and conventions, so nothing needs pasting. The short version: typed GDScript, signals for decoupling, data in CSV under `data/` rather than in code, no Swedish literals in code (use `Loc.text("key")`), and nothing that the web export cannot run. Game modes are separate scenes that never reference each other; the `EncounterManager` loads them from data.
 
 ## AI use and rights
 
