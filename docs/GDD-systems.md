@@ -138,6 +138,8 @@ Each takes 15 to 30s. Payouts are capped per save.
 | Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5) |
 | Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
 
+A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30).
+
 ## 7. Marknad and Dagens fynd
 
 **Marknad** is the site's second-hand marketplace, an area off the hub: members list used hardware as *annonser*, with seller stars, scams, bots and haggling. **Dagens fynd** are threads in the forum subsection Fyndtrådar, one per parody retailer, where the retailer's clerk posts new-product deals at fixed prices. A retailer never scams. Both use `listings.csv`; its `venue` is `marknad` or a retailer id.
@@ -204,7 +206,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | equipment | `{chip, cooler, psu}` item ids |
 | position | room id, tile, last Kaffemaskin room |
 | flags | bosses cleared, doors opened, key items, `cheat_konami`, `invincible` |
-| payouts | counts per action type; ids of finished news boards and help threads |
+| payouts | counts per action type for Dagens fynd and forum help. A finished news board is the flag `<board id>_done` in `flags` (S8) |
 | stage_clears | per stage: first-clear flag, best time, best tier |
 | repeat | win counter per `area:enemy` |
 | encounter | steps and zone steps since the last fight |
@@ -225,7 +227,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 
 ASSUMED:
 - Files: `docs/GDD-systems.md` and `data/constants.csv`; `docs/GDD.md` is assembled at M2 from the P-02, P-03, P-04 and P-09 chapters.
-- Battle and stage share one HP pool; stage hits are a share of max HP.
+- Battle hits and stage hits are a share of max HP. A battle spends the forum HP. A boss stage runs on its own HP, which a checkpoint refills, and returns the forum HP it was handed on a clear and on a fail (S7, settled in the Master plan).
 - Gear has three slots (Chip, Cooler, PSU); consumables heal `HEAL_SMALL` (15) or `HEAL_BIG` (30). Both guide P-04.
 - The Kaffemaskin is a free rest point in each area's pinned thread (its first room).
 - Rank perks, thresholds and the Legend gap are mine, tuned to the Section 1 route.
