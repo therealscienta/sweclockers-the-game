@@ -16,6 +16,12 @@ done
 mkdir -p build/web build/windows
 touch build/.gdignore  # keeps the editor and the exporter out of build/
 
+# The version stamp (Game.version_string): the commit and date of this build, in a git-ignored file the presets include.
+commit="$(git rev-parse --short=7 HEAD 2>/dev/null || echo unknown)"
+dirty=false
+[ -z "$(git status --porcelain 2>/dev/null)" ] || dirty=true
+printf '[build]\ncommit="%s"\ndate="%s"\ndirty=%s\n' "$commit" "$(date -u +%Y-%m-%d)" "$dirty" > data/build_info.cfg
+
 # The game text is assembled from locale/sections/ (the checker fails on any bad row); Godot imports the result.
 $PYTHON tools/check_strings.py --assemble >/dev/null || { $PYTHON tools/check_strings.py >&2; exit 1; }
 

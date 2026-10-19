@@ -299,16 +299,16 @@ Box 304x48, nine-slice with an 8 px border, 36 columns and 3 lines at 10 px pitc
 .....................+----------------+.
 ........................................
 .+------------------++----------------+.
-.|A wild X          ||                |.
-.|appears!          ||> Attack  Defend|.
-.|                  ||                |.
-.|                  ||  Special Item  |.
-.|                  ||                |.
+.|A wild X          ||> Attack        |.
+.|appears!          ||  Defend        |.
+.|                  ||  Special       |.
+.|                  ||  Item          |.
+.|                  ||  Flee          |.
 .|                  ||                |.
 .+------------------++----------------+.
 ```
 
-Enemy plate top left, portrait top right with the red "!" intent marker above it. Spambotten copies use the 16x16 stage sprite. Player portrait lower left, plate right, then the message box and the 2x2 menu. Labels are at most 7 characters.
+Enemy plate top left, portrait top right with the red "!" intent marker above it. Spambotten copies use the 16x16 stage sprite. Player portrait lower left, plate right, then the message box and the menu. The menu is a list of five rows with a cursor (Argumentera, Håll god ton, Källhänvisning, Prylar, Lämna tråden), labels up to 14 characters, in a 154x64 box. The message box is 154x64 too, 17 columns by 4 lines: a longer event wraps between words and is paged. S5 chose this layout (19 Oct) because the P-08 labels do not fit the 2x2 grid of 7-character slots; the nine-slices stretch, so P-06's art is used as drawn.
 
 **Marketplace**
 

@@ -1,0 +1,60 @@
+# Release guide (S13)
+
+How a milestone build gets from `main` to the itch.io page: one web zip (the play page) and one Windows zip (the same page, next to it). The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
+
+## Make a release
+
+From a clean, committed tree on the commit you want to ship:
+
+```
+GODOT=/path/to/godot tools/release.sh        # Windows Git Bash: PYTHON=python GODOT=... tools/release.sh
+```
+
+It does, in order, and stops at the first failure:
+
+1. `tools/build.sh all`: writes `data/build_info.cfg` (commit, date), imports, and exports the web and Windows presets into `build/`.
+2. `tools/check_all.sh`: every `tools/check_*.gd`, the text rules and the sprite check (under 2 minutes; `--skip-checks` leaves them out).
+3. `tools/pack_release.py`: checks the exports against itch.io's limits and writes `build/release/`:
+   - `SweClockers_the_Game_web_v<version>_<commit>.zip`: `index.html` at the root, about 15 MB zipped.
+   - `SweClockers_the_Game_windows_v<version>_<commit>.zip`: the one exe (the PCK is embedded), about 41 MB zipped.
+   - `SHA256.txt` (`sha256sum -c SHA256.txt` verifies the zips) and `BUILD.txt` (version, commit, sizes, the exe's own hash).
+4. `tools/smoke_release_web.cjs`: unpacks the web zip and plays it the way itch.io shows it: another origin, in a 960×540 iframe, no special headers. It checks the stamp, the canvas size, a key press and that a save survives a reload. Needs Node and the `playwright` package; skipped with a notice without them.
+5. `tools/smoke_windows_wine.sh`, only where Wine is installed (`apt install wine64 xvfb libgl1-mesa-dri x11-utils`): boots the exe, records a frame and reads the window title.
+
+A build from a dirty tree is refused (the stamp would name a commit that is not what was built). `ALLOW_DIRTY=1` packs it anyway and names the files `-dirty`; never upload those.
+
+## Version stamp
+
+`config/version` in `project.godot` is `0.<milestone>.<n>`: `0.3.0` is the M3 slice, `0.3.1` a fix to it, `0.4.0` the M4 build, and `1.0.0` the submitted build. Bump it in the change that precedes the release. `tools/build.sh` adds the commit in `data/build_info.cfg` (git-ignored, shipped through `include_filter`), and `Game.version_string()` turns the two into `v0.3.0 (1603fae)`, which shows in the Windows title bar and as the first `[Game]` line of the browser console. Ask bug reporters for that line. A run from the editor says `(dev)`. The title screen (S11) should show `Game.version_string()` too.
+
+## The itch.io page (the owner's account, once)
+
+Nothing here can be done from a cloud session: it publishes under your account.
+
+1. **Create the game.** Dashboard, Create new project. Kind of project: **HTML**. Pricing: No payments. Leave it a **Draft** until the checks below pass, then **Restricted** (only people with the private link, enough for the M3 share) and **Public** only when you decide to.
+2. **Upload both zips** from `build/release/` (drag and drop, or `tools/itch_push.sh`, below).
+   - Web zip: tick **This file will be played in the browser**.
+   - Windows zip: tick **Windows**.
+3. **Embed options** (shown once an upload is ticked as browser-playable): Embed in page, viewport **960 × 540** (an exact 3× of the 320×180 view; 1280 × 720 works too but needs a taller screen), **Fullscreen button** on, **Mobile friendly** off (there are no touch controls), **Automatically start on page load** off, scrollbars off, **SharedArrayBuffer support** off (the build is single-threaded).
+4. **Page text.** Paste the Swedish text from `docs/STORE-PAGE-SV.md`. The Windows warning wording in it still has to be checked on a Swedish Windows install (its own `[CHECK]` note).
+5. **Images.** The page needs a cover (630 × 500 recommended, 315 × 250 minimum) and screenshots. None is made yet; `build/release-check/release-1-iframe.png` from the smoke test is a stand-in screenshot.
+6. **Before you share the link:** play the page once in the browser, on a different computer if you can, and run the Windows zip once (checklist below). Then set the page to Restricted or Public.
+
+With butler (optional, and faster for later builds): install it, `butler login`, then `ITCH_TARGET=<user>/<slug> tools/itch_push.sh`. It pushes the channels `web` and `windows` with the version as the build label, after checking `SHA256.txt`. Tick "played in the browser" on the web upload once, in Edit game, Uploads: butler cannot set it. The page's visibility stays as you left it.
+
+## Windows checklist (the exe has only run under Wine in the cloud)
+
+Extract the zip, then:
+
+- Double-click the exe. SmartScreen should show "Windows skyddade datorn" (or its English form): does it match the wording in `docs/STORE-PAGE-SV.md`? Fix the page text, not the code.
+- The title bar reads `SweClockers the Game v0.3.0 (<commit>)`. The first screen is Startsidan with the HUD.
+- Walk, talk (Z), open a door, win or lose one fight, quit and start again: the game continues where you left it. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
+- There is no fullscreen yet (S11's settings add it). Maximizing the window scales in whole steps.
+- Note the graphics card and Windows version of the PC you tried it on.
+
+## Known limits
+
+- The exe keeps Godot's stock icon and file properties: setting them needs `rcedit`, which runs on Windows or Wine only. To do it, set `application/modify_resources=true` and the icon in the Windows preset on a Windows machine.
+- The exe is unsigned. The page explains the warning; the web build is the front door.
+- There is no title screen, so a browser visitor with a save cannot start over except by clearing the site data (`?new_game` in the URL works when playing the page on its own).
+- The web build is about 45 MB unpacked (15 MB as a zip, mostly the engine's `index.wasm`), so a first load on a slow connection takes a while and shows Godot's loading bar. Browsers cache it after that.
