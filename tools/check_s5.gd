@@ -590,6 +590,20 @@ func _tap(action: StringName) -> void:
 	await process_frame
 
 
+## Presses btn_a on every page that waits until the battle is in `state` (the text waits for the player now). Stops before
+## the press that would pick a menu row.
+func _read_until(b: Node, state: int, timeout: float) -> bool:
+	var end := _clock.seconds + timeout
+	while _clock.seconds < end:
+		if b.state == state:
+			return true
+		if b._waiting:
+			await _tap(&"btn_a")
+		else:
+			await process_frame
+	return b.state == state
+
+
 func _until(done: Callable, timeout: float) -> bool:
 	var end := _clock.seconds + timeout
 	while _clock.seconds < end:
@@ -704,7 +718,14 @@ func _check_input() -> void:
 	_expect(b != null, "the typed battle comes up")
 	if b == null:
 		return
-	_expect(await _until(func() -> bool: return b.state == 1, 15.0), "the menu opens after the opening line")
+	# Nothing goes by on a timer: the opening line types out and stays until btn_a closes it.
+	_expect(await _until(func() -> bool: return b._waiting, 5.0), "the opening line types out and waits for btn_a")
+	var opening: String = b._message.text
+	_expect(b._message.visible_characters == -1 or b._message.visible_characters >= opening.length(), "all of the line shows")
+	var moved := await _until(func() -> bool: return b.state != 0 or not b._waiting or b._message.text != opening, 5.0)
+	_expect(not moved, "a typed page stays up for 5 s without a press")
+	await _tap(&"btn_a")
+	_expect(await _until(func() -> bool: return b.state == 1, 5.0), "btn_a closes the opening line and the menu opens")
 	_expect(b.cursor == 0 and b._menu_box.visible, "the menu starts on Argumentera")
 	await _tap(&"btn_down")
 	_expect(b.cursor == 1, "btn_down moves the cursor")
@@ -724,7 +745,14 @@ func _check_input() -> void:
 	b._refresh_menu()
 	await _tap(&"btn_a")
 	_expect(b.state == 3, "A on Argumentera starts the round")
-	_expect(await _until(func() -> bool: return b.state == 1, 15.0), "the round plays out and the menu opens again")
+	# The first press shows the rest of a page that still types; the second closes it.
+	_expect(await _until(func() -> bool: return b._typing and not b._waiting, 2.0), "the round's first line starts to type")
+	var first_page: String = b._message.text
+	await _tap(&"btn_a")
+	_expect(b._waiting and b._message.visible_characters == -1 and b._message.text == first_page, "the first press shows the rest of the page and keeps it up")
+	await _tap(&"btn_a")
+	_expect(b._message.text != first_page or b.state != 3, "the second press moves on")
+	_expect(await _read_until(b, 1, 30.0), "pressing btn_a through the round's lines opens the menu again")
 	_expect(b.rules.round_no == 2 and b.rules.e_hp < b.rules.e_max_hp, "the Attack landed")
 	# Fleeing is a hold of btn_b for B_FLEE_HOLD_SEC; Pedanten blocks Argumentera now, so the row says so.
 	_expect(b.rules.blocked == "attack" and b._menu_rows[0].text == Loc.text("battle_status_blocked"), "Pedanten's block shows on the menu row (%s)" % b._menu_rows[0].text)
@@ -735,7 +763,7 @@ func _check_input() -> void:
 	Input.action_release(&"btn_b")
 	var held := _clock.seconds - start
 	_expect(fled and held >= _game.const_float("B_FLEE_HOLD_SEC") - 0.1 and held <= _game.const_float("B_FLEE_HOLD_SEC") + 0.4, "holding btn_b for a second flees (%.2f s)" % held)
-	_expect(await _until(func() -> bool: return b.state == 4, 20.0), "the result screen opens after the flee line")
+	_expect(await _read_until(b, 4, 30.0), "the result screen opens after the flee line")
 	await _tap(&"btn_a")
 	_expect(await _until(func() -> bool: return _resolved.size() > _before, 5.0), "A closes the result screen and the flee resolves")
 	await _until(func() -> bool: return not _em.running, 5.0)

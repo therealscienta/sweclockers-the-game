@@ -33,15 +33,20 @@ async function waitFor(logs, text, ms = 60000, times = 1) {
 	return false;
 }
 
-// Mash Z until `text` has been logged `times` times. Z skips typing, picks the menu row under the cursor and closes the result.
+// Mash Z until `text` has been logged `times` times. Z shows the rest of a page, closes it (every page waits for Z), picks the
+// menu row under the cursor and closes the result.
 async function mash(page, logs, text, ms = 90000, times = 1) {
+	return mashUntil(page, () => count(logs, text) >= times, ms);
+}
+
+async function mashUntil(page, done, ms = 90000) {
 	const end = Date.now() + ms;
 	while (Date.now() < end) {
-		if (count(logs, text) >= times) return true;
+		if (done()) return true;
 		await page.keyboard.press("KeyZ");
 		await sleep(300);
 	}
-	return count(logs, text) >= times;
+	return done();
 }
 
 (async () => {
@@ -75,7 +80,10 @@ async function mash(page, logs, text, ms = 90000, times = 1) {
 	expect(await waitFor(logs, "[S4] mode battle", 6000), "the data-chosen mode is battle");
 	await sleep(600);
 	await shot("s5-web-intro.png");
-	expect(await waitFor(logs, "[S5] menu round 1", 20000), "the opening line plays and the menu opens in round 1");
+	await sleep(3000);
+	expect(count(logs, "[S5] menu round 1") === 0, "the opening line waits for Z: no menu after 3 s without a press");
+	await shot("s5-web-intro-waiting.png");
+	expect(await mash(page, logs, "[S5] menu round 1", 20000), "Z closes the opening line and the menu opens in round 1");
 	await sleep(400);
 	await shot("s5-web-menu.png");
 
@@ -91,7 +99,7 @@ async function mash(page, logs, text, ms = 90000, times = 1) {
 	for (let i = 0; i < 3; i++) { await page.keyboard.press("ArrowUp"); await sleep(120); } // Prylar -> Argumentera
 	await sleep(200);
 	await page.keyboard.press("KeyZ");
-	expect(await waitFor(logs, "[S5] menu round 2", 20000), "A on the first row plays the round and the next menu opens");
+	expect(await mash(page, logs, "[S5] menu round 2", 20000), "A on the first row plays the round, Z reads its lines and the next menu opens");
 	await shot("s5-web-round2.png");
 
 	// Play it out with Z (Attack each round), and look at the result screen.
@@ -106,16 +114,17 @@ async function mash(page, logs, text, ms = 90000, times = 1) {
 	// Battle 2: hold X on the menu to flee (60%: a failed hold costs the turn, so hold again).
 	const done = count(logs, "[S4] done");
 	await page.evaluate(() => window.sweclockersTest.battle("troll_bait", 1, false));
-	expect(await waitFor(logs, "[S5] menu round 1", 25000, 2), "the second battle opens its menu");
+	expect(await waitFor(logs, "[S4] mode battle", 8000, 2), "the second battle starts");
+	expect(await mash(page, logs, "[S5] menu round 1", 25000, 2), "the second battle opens its menu");
 	let fled = false;
 	for (let i = 0; i < 8 && !fled; i++) {
 		await sleep(300);
 		await page.keyboard.down("KeyX");
 		await sleep(1400);
 		await page.keyboard.up("KeyX");
-		await sleep(1200);
+		// The line of the hold (the flee, or the failed try that costs the turn) waits for Z, then the result screen or the next menu opens.
+		await mashUntil(page, () => count(logs, "[S5] result screen flee") > 0 || count(logs, "[S5] menu round " + (i + 2)) > 0, 15000);
 		fled = count(logs, "[S5] result screen flee") > 0;
-		if (!fled) await mash(page, logs, "[S5] menu round " + (i + 2), 15000);
 	}
 	expect(fled, "holding X for a second leaves the thread");
 	if (fled) {

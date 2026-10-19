@@ -28,6 +28,7 @@ signal mode_entered(mode: Node)
 ## not await: the fade back starts right after this signal.
 signal resolved(plan: Dictionary, result: Dictionary, rewards: Dictionary)
 signal _mode_done
+signal _line_over
 
 const TABLE_PATH := "res://data/encounters.csv"
 const MODE_DIR := "res://scenes/modes/"
@@ -36,6 +37,8 @@ const BANNER_LAYER := 101
 ## Shares of ENC_TRANSITION_SEC: ink fade out, the line on the ink, ink fade in on the mode (the shares add up to 1).
 const SHARE_FLASH := 0.25
 const SHARE_LINE := 0.5
+## A btn_a press this soon after the line came up is not a reply to it: it was meant for the overworld or still on its way.
+const LINE_GUARD_SEC := 0.4
 ## Rank index of Entusiast, the first rank with the encounter perk (docs/GDD-systems.md section 2).
 const RANK_ENTUSIAST := 4
 const OUTCOMES: Array[String] = ["win", "lose", "flee", "timeout", "clear", "fail"]
@@ -68,6 +71,9 @@ var _repeat: Dictionary[String, int] = {}  ## wins per "area:enemy_id"
 var _banner: Label
 var _have_result := false
 var _result: Dictionary = {}
+var _holding_line := false
+var _line_ticket := 0
+var _line_age := 0.0
 
 
 func _ready() -> void:
@@ -164,7 +170,7 @@ func start(encounter: Dictionary) -> void:
 	_banner.text = _line(plan)
 	_banner.visible = true
 	print("[S4] line ", _banner.text)
-	await get_tree().create_timer(seconds * SHARE_LINE, false).timeout
+	await _hold_line(_banner.text, seconds * SHARE_LINE)
 	var mode := _spawn(String(plan.mode))
 	if mode == null:
 		_banner.visible = false
@@ -307,6 +313,31 @@ func _on_stepped(_at: Vector2i) -> void:
 
 func _on_room_changed(_id: String) -> void:
 	refresh_chance()
+
+
+## Keeps the line on the ink for `minimum` seconds or as long as it takes to read it (`Game.read_sec`), whichever is longer.
+## btn_a ends it early once LINE_GUARD_SEC have passed.
+func _hold_line(text: String, minimum: float) -> void:
+	_line_ticket += 1
+	var ticket := _line_ticket
+	get_tree().create_timer(maxf(minimum, Game.read_sec(text)), false).timeout.connect(func() -> void:
+		if ticket == _line_ticket:
+			_line_over.emit())
+	_line_age = 0.0
+	_holding_line = true
+	await _line_over
+	_holding_line = false
+
+
+func _process(delta: float) -> void:
+	if _holding_line:
+		_line_age += delta
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _holding_line and event.is_action_pressed(&"btn_a") and _line_age >= LINE_GUARD_SEC:
+		get_viewport().set_input_as_handled()
+		_line_over.emit()
 
 
 func _on_mode_finished(result: Dictionary) -> void:

@@ -97,7 +97,8 @@ async function typeCode(page) {
 
 	// 2. A battle menu: the second code turns invincibility off; the final A must not attack.
 	await page.evaluate(() => window.sweclockersTest.battle("troll_bait", 1, false));
-	expect(await waitFor(logs, "[S5] menu round 1", 25000), "the battle opens its menu");
+	expect(await waitFor(logs, "[S4] mode battle", 8000), "the battle starts");
+	expect(await mash(page, logs, "[S5] menu round 1", 25000), "and opens its menu once Z has closed its opening line");
 	await sleep(600);
 	await typeCode(page);
 	expect(await waitFor(logs, "[S12] konami first=false invincible=false", 5000), "the second code in the battle menu is not a first one and turns invincibility off");

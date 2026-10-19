@@ -34,6 +34,7 @@ var _fade: Node
 var _plans: Array = []
 var _resolved: Array = []
 var _gate_calls := 0
+var _started_at := 0.0
 
 
 func _initialize() -> void:
@@ -107,7 +108,7 @@ func _check_data() -> void:
 			_expect(node.has_method(&"begin") and node.has_signal(&"finished"), "%s has begin(ctx) and finished(result)" % mode)
 			node.free()
 	_expect(is_equal_approx(_em.SHARE_FLASH * 2.0 + _em.SHARE_LINE, 1.0), "the transition shares add up to ENC_TRANSITION_SEC")
-	for key in ["REPEAT_DECAY", "REPEAT_FLOOR_LIKES", "REPEAT_POINTS_CUTOFF", "DEFEAT_LIKES_PCT", "DEFEAT_LIKES_CAP", "REPEL_STEPS", "REPEL_MULT", "PERK_ENTUSIAST_ENC_REDUCTION", "ENC_TRANSITION_SEC"]:
+	for key in ["REPEAT_DECAY", "REPEAT_FLOOR_LIKES", "REPEAT_POINTS_CUTOFF", "DEFEAT_LIKES_PCT", "DEFEAT_LIKES_CAP", "REPEL_STEPS", "REPEL_MULT", "PERK_ENTUSIAST_ENC_REDUCTION", "ENC_TRANSITION_SEC", "READ_BASE_SEC", "READ_SEC_PER_CHAR"]:
 		_expect(_game.constants.has(key), "constant %s exists" % key)
 	for key in _em.TIER_MULT_KEYS.values() + _em.AREA_MULT_KEYS.values():
 		_expect(_game.constants.has(key), "constant %s exists" % key)
@@ -227,7 +228,9 @@ func _check_play() -> void:
 	await process_frame
 	_ow = _main.get_node("ModeHost").get_child(0)
 	_fade = _main.get_node("Fade")
-	_em.started.connect(func(plan: Dictionary) -> void: _plans.append(plan))
+	_em.started.connect(func(plan: Dictionary) -> void:
+		_plans.append(plan)
+		_started_at = _clock.seconds)
 	_em.resolved.connect(func(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void: _resolved.append([plan, result, rewards, _gate_calls]))
 	_ow.gate_check = func(_atom: String) -> bool:
 		_gate_calls += 1
@@ -261,6 +264,11 @@ func _check_play() -> void:
 		lines.append(Loc.text(key, {"enemy": Loc.text(_em.enemy_name_key(plan.get("enemy_id", "")))}))
 	_expect(_em._banner.visible and _em._banner.text in lines, "the ink screen shows the enemy line (%s)" % _em._banner.text)
 	_expect(is_equal_approx(_fade.get_node("Rect").color.a, 1.0), "the screen is covered while the line shows")
+	# A line that goes by itself stays up as long as it takes to read it: ink fade out, then Game.read_sec(line).
+	var line_text: String = _em._banner.text
+	var hidden := await _until(func() -> bool: return not _em._banner.visible, 6.0)
+	var held: float = _clock.seconds - _started_at - _game.const_float("ENC_TRANSITION_SEC") * _em.SHARE_FLASH
+	_expect(hidden and held >= _game.read_sec(line_text) - 0.1, "the line stays up as long as it takes to read it (%.2f s for %d characters)" % [held, line_text.length()])
 	_expect(await _until(func() -> bool: return _main.get_node("ModeHost").get_child_count() == 2, 3.0), "the mode scene is added to ModeHost")
 	var mode: Node = _main.get_node("ModeHost").get_child(1)
 	_expect(mode.name == "StubBattle", "stub_battle.tscn is the mode (%s)" % mode.name)
@@ -306,6 +314,19 @@ func _check_play() -> void:
 	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
 	await _wait(0.1)
 	_expect(_plans.size() == before + 1, "a request during an encounter is ignored")
+	await _until(func() -> bool: return not _em.running, 6.0)
+
+	# btn_a ends the line early, but a press in its first moments (meant for the overworld) does not.
+	before = _plans.size()
+	_ow.locked = true  # the overworld's own request locks it; a debug start does not, and a press would talk to whoever stands near
+	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
+	await _until(func() -> bool: return _em._banner.visible, 2.0)
+	await _tap_a()
+	_expect(_em._banner.visible, "a press the moment the line comes up does not skip it")
+	await _wait(0.5)
+	await _tap_a()
+	_expect(await _until(func() -> bool: return not _em._banner.visible, 0.3), "btn_a ends the line early")
+	_expect(_clock.seconds - _started_at < _game.read_sec(_em._banner.text) + 0.3, "and it ended well before its reading time")
 	await _until(func() -> bool: return not _em.running, 6.0)
 
 	# A boss link: stand under D3's link and step onto it. A stage returns the player to the link tile.
@@ -392,6 +413,16 @@ func _check_perks() -> void:
 # ---- helpers ----
 
 ## Game seconds, counted from the process delta.
+## One tap of Z, the key of btn_a: down for a frame, then released (a real key event, as the player sends it).
+func _tap_a() -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_Z
+		key.pressed = pressed
+		Input.parse_input_event(key)
+		await process_frame
+
+
 func _wait(seconds: float) -> void:
 	var until := _clock.seconds + seconds
 	while _clock.seconds < until:

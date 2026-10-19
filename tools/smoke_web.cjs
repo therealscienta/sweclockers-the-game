@@ -72,6 +72,9 @@ async function playBattle(page, logs, ms = 150000) {
 			closed = true;
 			await sleep(600);
 			await page.keyboard.press("KeyZ");
+		} else if (!closed) {
+			await page.keyboard.press("KeyZ"); // every page of a round's lines waits for Z
+			await sleep(250);
 		}
 		await sleep(200);
 	}
@@ -147,7 +150,12 @@ async function playBattle(page, logs, ms = 150000) {
 	expect(await waitFor(logs, "[S4] line", 3000), "the transition line shows on the ink");
 	await shot("s4-web-line.png");
 	expect(await waitFor(logs, "[S4] mode battle", 4000), "the data-chosen mode scene starts");
-	expect(await waitFor(logs, "[S5] menu round 1", 20000), "the battle opens its menu");
+	// The opening lines stay up until Z closes them (the first press shows the rest of a page, the second moves on).
+	for (let end = Date.now() + 20000; Date.now() < end && !logs.some((l) => l.startsWith("[S5] menu round 1")); ) {
+		await page.keyboard.press("KeyZ");
+		await sleep(300);
+	}
+	expect(logs.some((l) => l.startsWith("[S5] menu round 1")), "the battle opens its menu once Z has closed the opening line");
 	await shot("s4-web-battle.png");
 	expect(await playBattle(page, logs), "the battle is played to its result screen and the EncounterManager hands control back");
 	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the win is rewarded");

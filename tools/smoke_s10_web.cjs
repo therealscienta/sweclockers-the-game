@@ -258,7 +258,8 @@ const tapScript = () => {
 	const mark = musicLog().length;
 	const sfxMark = sfxLog().length;
 	await hook("battle", "troll_bait", 1, false);
-	expect(await waitFor(logs, "[S5] menu round 1", 25000), "a battle opens its menu");
+	expect(await waitFor(logs, "[S4] mode battle", 8000), "a battle starts");
+	expect(await mash(page, logs, "[S5] menu round 1", 25000), "and opens its menu once Z has closed its opening line");
 	s = await state();
 	expect(s.music === "battle", `the battle tune plays (${s.music})`);
 	expect(sfxLog().slice(sfxMark).includes("error"), `the wild flash made its sound (${sfxLog().slice(sfxMark).join(",")})`);
