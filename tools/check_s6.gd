@@ -599,10 +599,10 @@ func _check_encounters(hud: Control) -> void:
 	_expect(not p.has_boss(2), "boss 2 has not fallen yet")
 	var fallen: Array = []
 	p.boss_cleared.connect(func(boss: int) -> void: fallen.append(boss))
-	_em.start({"kind": "boss", "stage_id": "B3", "stub_outcome": "fail"})
+	_em.start({"kind": "boss", "stage_id": "B3", "mode": "stub_stage", "stub_outcome": "fail"})
 	await _until(func() -> bool: return paid.size() == 4 and not _em.running, 6.0)
 	_expect(paid.size() == 4 and paid[3][2].outcome == "fail" and not p.has_boss(3) and fallen.is_empty(), "a failed stage clears no boss")
-	_em.start({"kind": "boss", "stage_id": "B2"})
+	_em.start({"kind": "boss", "stage_id": "B2", "mode": "stub_stage"})
 	await _until(func() -> bool: return paid.size() == 5 and not _em.running, 6.0)
 	_expect(paid.size() == 5 and paid[4][2].outcome == "clear" and p.has_boss(2) and fallen == [2], "clearing stage B2 is boss 2 (%s)" % str(fallen))
 	_expect(p.gate_check("boss:2") and _ow.visible and not _ow.locked, "its gate answers yes and the overworld is back")

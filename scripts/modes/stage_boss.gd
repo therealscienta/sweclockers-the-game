@@ -1,0 +1,171 @@
+# res://scripts/modes/stage_boss.gd
+class_name StageBoss
+extends StageActor
+## What the four bosses of the boss stages share (S7, docs/GDD-systems.md section 5): the hit count the HUD shows, the
+## stomp rules, the flicker after a hit, the defeat and the hazards a boss throws (which die with it and come back with
+## `reset_cycle()` after a lost life). `StageBosses` has the four bosses and the factory.
+##
+## A stomp on the weak point while the boss is `vulnerable()` is a hit; a stomp at any other time only bounces the mascot;
+## anything else that touches the body hurts by `ST_BOSS_HIT_PCT`. The boss keeps its hits when the mascot loses a life.
+
+signal defeated
+
+var boss_id := ""
+var hits_total := 3
+var hits_taken := 0
+var started := false
+var finished := false
+var facing := -1
+var home := Vector2.ZERO
+var _t := 0.0
+var _anim := 0.0
+var _flash := 0.0
+var _hazards: Array[StageActor] = []
+
+
+## The fight begins: after a short pause the first attack.
+func start() -> void:
+	started = true
+	home = position
+	_t = Game.const_float("BOSS_START_PAUSE_SEC")
+	_on_start()
+
+
+## After a lost life: the pattern begins again from its start, with the hits kept.
+func reset_cycle() -> void:
+	_clear_hazards()
+	_flash = 0.0
+	if started and not finished:
+		_on_reset()
+
+
+## True while a stomp on the weak point counts as a hit.
+func vulnerable() -> bool:
+	return false
+
+
+## The name of the pattern state the boss is in (tools/check_s7.gd reads it).
+func state_name() -> String:
+	return ""
+
+
+## Where a stomp counts (the top of the body unless a boss says otherwise).
+func weak_rect() -> Rect2:
+	return hit_rect()
+
+
+## Where the mascot should land next to score a hit, or an empty rectangle while nothing can be hit (the bot of
+## tools/check_s7.gd steers by it).
+func stomp_rect() -> Rect2:
+	return weak_rect() if started and not finished and vulnerable() else Rect2()
+
+
+func tick(dt: float) -> void:
+	_anim += dt
+	_flash = maxf(_flash - dt, 0.0)
+	if finished:
+		_t -= dt
+		if _t <= 0.0:
+			visible = false
+	elif started:
+		_fight(dt)
+	queue_redraw()
+
+
+func on_player_touch(player: StagePlayer) -> void:
+	if finished or not started:
+		return
+	if player.can_stomp(weak_rect()):
+		player.stomp_bounce()
+		if vulnerable() and _flash <= 0.0:
+			_take_hit()
+		else:
+			stage.sfx.emit(&"hit")
+	elif _contact_harms() and not player.recently_stomped():
+		stage.hurt_player(Game.const_float("ST_BOSS_HIT_PCT"), position.x, self)
+
+
+func _take_hit() -> void:
+	hits_taken += 1
+	_flash = Game.const_float("BOSS_HIT_FLASH_SEC")
+	stage.sfx.emit(&"enemy_defeated")
+	if hits_taken >= hits_total:
+		_defeat()
+	else:
+		_on_hit()
+
+
+func _defeat() -> void:
+	finished = true
+	_t = Game.const_float("BOSS_DEFEAT_SEC")
+	_clear_hazards()
+	stage.hud.clear_prompt()
+	_on_defeat()
+	print("[S7] boss defeated ", boss_id, " hits ", hits_taken)
+	defeated.emit()
+
+
+func _contact_harms() -> bool:
+	return true
+
+
+func _on_start() -> void:
+	pass
+
+
+func _on_reset() -> void:
+	pass
+
+
+func _on_hit() -> void:
+	pass
+
+
+func _on_defeat() -> void:
+	pass
+
+
+func _fight(_dt: float) -> void:
+	pass
+
+
+func _add_hazard(hazard: StageActor) -> void:
+	stage.add_actor(hazard)
+	_hazards.append(hazard)
+
+
+func _clear_hazards() -> void:
+	for hazard in _hazards:
+		if is_instance_valid(hazard):
+			hazard.die(false)
+	_hazards.clear()
+
+
+## How many of the hazards of one kind (a script) still exist.
+func _count_hazards(kind: Script) -> int:
+	var n := 0
+	for hazard in _hazards:
+		if is_instance_valid(hazard) and not hazard.dead and hazard.get_script() == kind:
+			n += 1
+	return n
+
+
+## The boss's remark: `prefix` plus a number from 1 to `variants`, in the line under the HUD band.
+func _remark(prefix: String, variants: int, seconds := 2.0) -> void:
+	stage.hud.bark(Loc.text("%s_%d" % [prefix, stage.rng.randi_range(1, variants)]), seconds)
+
+
+func _face_player() -> void:
+	facing = 1 if stage.player.position.x >= position.x else -1
+
+
+func _draw() -> void:
+	if finished and int(_t * 14.0) % 2 == 0:
+		return
+	if _flash > 0.0 and not finished and int(_flash * 16.0) % 2 == 0:
+		return
+	_paint()
+
+
+func _paint() -> void:
+	pass

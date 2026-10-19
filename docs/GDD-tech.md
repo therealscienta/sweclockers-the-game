@@ -1,6 +1,6 @@
-# GDD technical design (P-09, S1 to S4, S6 and S8)
+# GDD technical design (P-09, S1 to S4, S6 to S8)
 
-Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12) and S8 (section 13, the news comment) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
+Draft for M0 · 2026-10-17 · Prompt P-09 for system S1, extended 2026-10-18 for S2 (section 10), S3 (section 11), S4 (section 7), S6 (section 12), S8 (section 13, the news comment) and S7 (section 14, the boss stages) · Inputs: `CLAUDE.md`, `docs/PLAN.md` v0.13, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/ART-BIBLE.md` (P-05 draft). Section 7 (S4) is the contract the battle (S5) and the boss stages (S7) build to, section 10 (S2) the contract for the overworld, section 11 (S3) the contract for text and dialogue and section 12 (S6) the contract for Likes, Points, the save and the HUD. `docs/GDD.md` takes this page at M2.
 
 ## 1. Stack and pin
 
@@ -262,3 +262,55 @@ ASSUMED (S8):
 - The headline is its own first box. P-08 wrote it as the board headline and the Stammisen hint says to read it.
 - Stammisen's tone hint replaces his idle barks until the news is commented, and a player who never met him still gets the intro first.
 - The blinking dot of the news board tile (`ov_board_news`) goes on blinking after the comment: swapping the tile is S2's and P-06's, and nothing reads it.
+
+## 14. Boss stages (S7)
+
+**`Stage`** (`scenes/modes/stage.tscn`, `scripts/modes/stage.gd`) is the mode of the four `boss` rows of `data/encounters.csv` (`B1` to `B4`, mode `stage`). The `EncounterManager` adds it next to the overworld, calls `begin(ctx)` and takes `finished(result)` back (section 7). A stage reports `{outcome: clear|fail, hp, likes_delta, points_delta, tier}` and never touches `Profile`; `Session._on_resolved` pays it and sets `boss_N` (section 12). The stage has its own camera, its own HP for the run, lives, a bag of Like coins and a clock.
+
+| Script | Does |
+|---|---|
+| `stage.gd` (`Stage`) | The flow: phases, camera, lives, HP, checkpoints, the coin bag, the arena, rewards. |
+| `stage_data.gd` (`StageData`) | Reads a stage: the text layout `data/stages/b<N>.txt` and its rows in `stages.csv`, `stage_movers.csv` and `stage_tips.csv`. |
+| `stage_world.gd`, `stage_body.gd` | The tiles and the moving platforms, and the mascot's physics (custom AABB at 60 Hz, no `CharacterBody2D`, so a bot can run the same code on a copy). |
+| `stage_player.gd`, `stage_actor.gd` | The mascot (reads `btn_left`, `btn_right` and `btn_a`/`btn_up`; `input_source` replaces the keyboard for a bot) and the base of every enemy, hazard and boss (`tick`, `hit_rect`, `on_player_touch`, `die`). |
+| `stage_enemies.gd` | The five stage enemies: Betestrollet, Pedanten (and its ruler), Gnällspiken, Spambotten, Skalpbotten. One stomp kills each (`SE_ENEMY_HP`). |
+| `stage_hazards.gd` | What the bosses throw: floppy disks, floor lanes, capacitors, bait coins, the spam wall. They die with the boss and come back with `reset_cycle()` after a lost life. |
+| `stage_boss.gd`, `stage_bosses.gd` | The shared boss rules (hit count, stomp only while `vulnerable()`, flicker after a hit, defeat) and the four bosses with `StageBosses.create(id)`. |
+| `stage_view.gd`, `stage_art.gd`, `scripts/ui/stage_hud.gd` | The drawing (tiles and sprites are code-drawn in the Art Bible palette until P-06 delivers the stage tilesets) and the HUD (HP, lives, coins, time, boss name and pips, the heat gauge, the bark line, the clear and fail cards). |
+
+**Layouts** (`data/stages/b<N>.txt`): 11 rows, one glyph per tile, the legend in the header of `stage_data.gd` and in `GDD-levels.md` section 1. The arena is always the last 20 columns, from the last `C` to the `X`. The files are not imported, so `data/stages/*.txt` is in the `include_filter` of both export presets. `stages.csv` is `id,file,boss,tileset,music,enemies` (the `enemies` column lists the types of the `b` glyphs left to right: `bait`, `pedant`, `whiner`, `spam`, `scalper`); `stage_movers.csv` is `stage,col,row,dx,dy,sec,dwell,phase` for the `m` glyphs; `stage_tips.csv` is `stage,col,key` for the one-line tips that show on a first clear.
+
+**Phases.** `GO` (`ST_GO_SEC`: the stage is frozen while the start call shows), `PLAY`, `DYING` (`ST_DEATH_SEC`, then the respawn or the fail), `TALK` (the boss's lines and the outro, in the `Dialogue` boxes at the top; the stage waits), `DEFEAT` (the beaten boss blinks out for `BOSS_DEFEAT_SEC`, then has its last line), `ENDING` (the clear or fail card; `btn_a` or `btn_b` after `RESULT_INPUT_DELAY`) and `DONE`.
+
+**Rules** (constants in `data/constants.csv`, `ST_*`, `SE_*` and `BOSS_*`; the numbers are `GDD-systems.md` section 5):
+
+- The stage has the mascot's max HP and starts full; a checkpoint heals fully (`ST_CHECKPOINT_HEAL_PCT`). A hit takes a share of max HP (contact 20%, spike and fire 25%, fire also burns 4% a second for 3 s, steam 15%, a boss 30%, a heat zone 5% a second after 1 s), gives `ST_INVULN_SEC` of invulnerability and a knockback. A pit costs a life, so does HP 0. Lives are `ST_LIVES` (3, plus `PERK_LEGEND_LIVES` at Legend). A respawn is at the last checkpoint with full HP and `ST_SPAWN_INVULN_SEC`.
+- **Stomp.** Falling with the feet above the top of the target (`ST_STOMP_MARGIN`, a little more at speed) is a stomp: it kills an enemy, bounces the mascot (`ST_STOMP_BOUNCE`, or a full jump with the button held) and counts as a boss hit only while the boss is `vulnerable()` and not flickering. For `STOMP_POSE_SEC` (0.15 s) after a stomp nothing hurts the mascot, so the bounce does not turn into a second, unfair hit.
+- **Coins.** A Like coin goes into the bag. A checkpoint banks what is in it; a lost life empties the unbanked part and the coins are in the world again. Gnällspiken drops `SE_WHINER_COIN_LOSS` unbanked coins (they cannot be picked up again for 1.5 s), Skalpbotten holds `SE_SCALPER_COIN_STEAL` of them: a stomp gives them back, a thief that gets away drops them. The bag is separate from the gold coins of Stortrollet, which only charge the stomp.
+- **Boss.** The boss keeps its hits when the mascot loses a life; its pattern starts again (`reset_cycle()`). A boss stage is finished when the boss is down, its last line is read and the mascot reaches the exit.
+- **Rewards** (`Stage.rewards()`, first clear only; a replay pays nothing): Likes `ST_COIN_LIKES` per coin plus `ST<N>_CLEAR_LIKES` times the tier multiplier; Points `ST_CLEAR_POINTS` times the multiplier, plus `ST_COIN_POINTS` per coin, plus `ST_TIME_POINTS_PER_SEC` per whole second under `ST<N>_PAR_SEC` (at most `ST_TIME_POINTS_MAX`). The tier is by hits taken in the run: 0 Toppklass, 1 Utmärkt, up to 3 Bra produkt, more Missar målet (`RESULT_MULT_*`: 1.5, 1.25, 1.0, 0.7). A fail with all lives gone pays and costs nothing.
+- **HP.** The stage returns the forum HP it was handed (`ctx.hp`) on a clear and on a fail: its own HP is for the run only. `Profile` heals on a rank-up as always, so a clear that crosses a rank ends with full HP.
+
+**The bosses.**
+
+| Boss | Pattern (constants `BOSS_*`) |
+|---|---|
+| Beigetornet (B1) | Winds up for 2 s, rams at 140 px/s to the wall, is dazed for 3 s (the top fan is the weak point), recovers for 1.5 s and returns. Floppy disks fall and roll, at most 3 on the floor, one every 2 s. 3 stomps. |
+| GrillForce Ugn 9000 (B2) | The heat climbs from 0 to 100 in 6 s. From 50 the arena is hot (steam jets fire, the shimmer burns). At 100 it throttles for 4 s: blue, stompable. One stomp resets the heat after 3 s of cool-down. 3 stomps. |
+| Glödvolt 850 (B3) | Two of the floor lanes spark for 0.8 s and burn for 1.2 s, 1.5 s apart. Three capacitors ride the moving platforms and pop when stomped, then the core can be stomped. 3 + 1 hits. A lost life keeps the popped capacitors. |
+| Stortrollet (B4) | Throws a bait coin every 1.6 s; 40% are red (Undvik, hurt), the rest gold. Catching 3 gold coins charges a stomp. Every 8 s a wall of three spam bots sweeps the floor (warned 1 s ahead, 60 px/s, jumpable, a stomp only bounces). 3 charged stomps. |
+
+**Verify.**
+
+1. `python3 tools/check_strings.py --assemble`, `godot --headless --path . --import` twice, then `godot --headless --fixed-fps 60 --path . --script res://tools/check_s7.gd` prints `S7 CHECK PASS` (about 90 s). It has six parts, each of which can be run alone (`-- data`, `physics`, `rules`, `bosses`, `clears`, `flow`): the constants against the GDD, the Swedish text, the four layouts against the GDD's coordinates (checkpoints, boss, exit, coins, enemy mix, pits no wider than 3, steps no higher than 3, a weak body that is 10% slower and jumps 7% lower still crosses everything); the physics (jump height, coyote, buffer, movers, one-way floors); the rules above; every boss pattern timed against its constants; a bot (`tools/stage_bot.gd`, a look-ahead player that never touches a spike, fire strip or Undvik coin) that plays each of the four stages from the door to the exit with the weak body and has to take every checkpoint, land every boss hit and be paid exactly as the formula says; and the real flow through `main.tscn` (the door in D3 starts B1, the clear is paid once and saved, a replay pays nothing, two failed B2 runs cost nothing). Each rule was broken once on purpose to prove the check notices (25 mutations of the rules, the constants and the layouts, 25 caught).
+2. `GODOT=<path> tools/build.sh web`, then `NODE_PATH=$(npm root -g) node tools/smoke_s7_web.cjs`: Chromium starts B1 through the page hooks, runs and jumps with the keyboard, then walks into the arena of each of the four stages, clicks through the boss's line and checks the boss is in the arena.
+3. By hand: in the browser, `?test_hooks` and `sweclockersTest.stage("B1")` (or `("B3", "arena")`); the real route to B1 is the boss link at the top of page 2 of the thread "Intal eller AMDÖ?" (room D3, tile (16, 0)).
+
+ASSUMED (S7):
+- The stage returns the forum HP on both outcomes. `GDD-systems.md` leaves it open and "the door heals fully" is the stage's own HP.
+- Only the first clear pays and a replay pays nothing, as the table says; `stage_clears` (best time and tier per stage) is not saved yet, because nothing reads it until S11's menu.
+- The sound names the stage emits (`Stage.sfx`) are real files of `assets/audio/sfx`, but nothing plays them until S10 connects the signal. The same goes for the stage music ids in `stages.csv`.
+- The stage tiles and sprites are code-drawn placeholders in the palette, so the game is playable and checkable now. They are replaced by the P-06 stage tilesets and sprites by changing `stage_art.gd` and `stage_view.gd`; the rules do not depend on the drawing.
+- The weak body of the reach rule (10% slower, 7% lower jump) is a design margin of the check and not a game mode.
+- A beaten boss blinks out and has one last line before the exit opens, so the player can see the fight end. This was found by the check: the first version of the stage never removed the beaten boss.
+- Stomping a boss or the spam wall makes the mascot safe for 0.15 s. Without it the bounce through the boss's body counted as touching the boss a tick later (also found by the check).
