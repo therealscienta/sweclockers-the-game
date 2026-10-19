@@ -17,7 +17,7 @@ There is no hosted build yet, so this README has no play link. The M3 build (v0.
 
 ## Status
 
-**Vertical slice built (milestone M3, due Fri 6 Nov 2026).** The game opens on a title screen and plays from there: walk the forum, talk to its members, earn Likes with the news comment, a Dagens fynd and a forum help post, buy, haggle and sell on Marknad, fight trolls and bots in turn-based debates, run the four boss stages, rank up and save. The music and sound effects are in the game. The quest log and the ending are not built yet, nobody has listened to the audio, and the boss stages and most of the areas still show code-drawn or reused placeholder art while the sprites are drawn.
+**Vertical slice built (milestone M3, due Fri 6 Nov 2026).** The game opens on a title screen and plays from there: walk the forum, talk to its members, earn Likes with the news comment, a Dagens fynd and a forum help post, buy, haggle and sell on Marknad, fight trolls and bots in turn-based debates, run the four boss stages, rank up and save. The music and sound effects are in the game, the pause menu has the quest log (Uppdrag) and clearing the last boss starts the ending. Nobody has listened to the audio yet, and the last boss, the stage hazards and some of the areas still show code-drawn or reused placeholder art while the sprites are drawn.
 
 | Area | State at the M3 build (2026-10-19) |
 |---|---|
@@ -25,16 +25,17 @@ There is no hosted build yet, so this README has no play link. The M3 build (v0.
 | Overworld (S2) | 19 rooms in 7 forum sections, doors, gates, pickups, hidden wild encounters |
 | Dialogue and text (S3) | Typewriter dialogue box and HUD drawn from the P-06 sprites, choices, a tone prompt, the NPCs and the clerks, all text read from Swedish CSV |
 | Encounters and battle (S4, S5) | The `EncounterManager` picks the fight and mode from data. The turn-based battle has four actions, enemy AI, status effects and Product Awards as outcome tiers |
-| Boss stages (S7) | Four side-scrolling stages and their bosses, playable from door to exit |
+| Boss stages (S7) | Four side-scrolling stages and their bosses, playable from door to exit. Three of the bosses and the stage tiles are drawn; Stortrollet and the hazard strips are not yet |
 | Likes, Points, rank, save (S6) | HUD, ranks, HP, autosave in `user://`, Continue |
 | Community (S8) | All three actions pay Likes and Points: the news comment, the Dagens fynd threads and forum help |
 | Marknad and the bag (S9) | Annonstavlor with Product Award grades, buying, haggling, selling, returns, the bag and worn gear, Grindvakten's gate |
 | Title, menus and settings (S11) | Title screen, pause menu, settings (volume, fullscreen) and the About screen |
 | Konami cheat (S12) | The Konami code makes the player unhittable; Stammisen drops a hint about it |
-| Art | Art Bible and a 145-row asset list. 76 of the rows are drawn (116 PNGs, P-06 runs 1 to 7): all 52 first-priority ones and 24 more, among them the area tilesets. The rest is still to come |
+| Quest log and ending (S14) | Seven quests with 34 steps, a toast when one ticks, the Uppdrag and Logg screens behind the pause menu, and the ending after the last boss: epilogue, credits, statistics and the choice between roaming and the title |
+| Art | Art Bible and a 145-row asset list. 88 of the rows are drawn (142 PNGs, P-06 runs 1 to 8): all 52 first-priority ones and 36 more, among them the area tilesets, three bosses and the stage tiles. The rest is still to come |
 | Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script and played in the game since S10 (music by area, mode and stage, sound by event). No person has listened to it yet |
 | Text | 940 Swedish rows in 18 sections. Proofreading follows the milestones |
-| Still to come | The quest log and the ending, the stage art wiring, the other P-06 sprites, the M3 playtest and the audio listening check |
+| Still to come | The other P-06 sprites (Stortrollet, the hazard strips and the overworld leftovers), the M3 playtest and the audio listening check |
 
 The plan, with milestones M0 to M7 and the submission target of Fri 27 Nov 2026, is [`docs/PLAN.md`](docs/PLAN.md). That file is the source of truth for status; this table is only a snapshot, refreshed at M3, M5 and M7.
 
