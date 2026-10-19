@@ -396,3 +396,7 @@ BAG_RECEIPT_MAX,1,count,Returkvitton held at once: a new NetOffNet purchase repl
 MARKET_FIRST_SCAM_MAX_ASK,40,likes,Highest ask of the Undvik scam that cycle 1 is guaranteed to hold (GDD-items section 3: a cheap one teaches the Awards; S9)
 SET_VOLUME_STEPS,10,steps,"Settings (S11): the music and sound-effect sliders move in this many steps; 0 mutes the bus, the top step is full volume (0 dB)"
 CONTEST_CODE,,text,"The personal code the top 3 of the SweClockers contest receive (evidence due 15 Dec). The About screen (S11) shows it; empty until then, and the screen says so"
+QUEST_TOAST_SEC,2.5,s,"Quest log (S14): how long a quest toast (new quest, step, done) stays up"
+CREDITS_SPEED,22,px/s,"Ending (S14): the credits scroll at this speed"
+CREDITS_FAST_MULT,4,ratio,"Ending (S14): holding btn_a multiplies the credits speed by this"
+CREDITS_END_HOLD_SEC,2,s,"Ending (S14): the last credits line rests on the screen for this long before the statistics"

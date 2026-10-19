@@ -1,12 +1,12 @@
 # res://scripts/ui/pause_menu.gd
 class_name PauseMenu
 extends MenuScreen
-## The pause menu (S11, docs/GDD-tech.md section 20): "Pausad" over the frozen game with Fortsätt, Inställningar and, when
-## it is safe to leave, Till titelskärmen. `Game` pauses the tree on btn_pause (Esc, Enter or P) and `Menus` opens this
+## The pause menu (S11, docs/GDD-tech.md section 20): "Pausad" over the frozen game with Fortsätt, Uppdrag (the quest log,
+## S14), Inställningar and, when it is safe to leave, Till titelskärmen. `Game` pauses the tree on btn_pause (Esc, Enter or P) and `Menus` opens this
 ## menu from `Game.pause_changed`; the same key closes it again, and so does btn_b. The row to the title is left out
 ## while a dialogue or an encounter runs: they are coroutines that cannot be cut off, and the next ones would never start.
 
-## A row was picked: `&"resume"`, `&"settings"` or `&"title"`.
+## A row was picked: `&"resume"`, `&"quests"`, `&"settings"` or `&"title"`.
 signal chosen(action: StringName)
 
 const WIDTH := 176
@@ -20,6 +20,7 @@ var _heading: Label
 
 
 func _init() -> void:
+	super()  # without it the base `_init` never ran: the menu sat at layer 1 with its box drawn in the top left corner from the start
 	hides_hud = false  # a small box in the middle: HP and Likes stay readable beside it
 
 
@@ -35,12 +36,12 @@ func _build() -> void:
 	root.add_child(box)
 
 
-## Opens the menu; `can_leave` adds the row to the title.
-func show_pause(can_leave: bool) -> void:
-	var rows: Array[Dictionary] = [
-		{"label": Loc.text("ui_pause_resume"), "id": &"resume"},
-		{"label": Loc.text("ui_menu_settings"), "id": &"settings"},
-	]
+## Opens the menu; `can_leave` adds the row to the title and `has_log` the row to the quest log (Uppdrag, after Fortsätt).
+func show_pause(can_leave: bool, has_log := false) -> void:
+	var rows: Array[Dictionary] = [{"label": Loc.text("ui_pause_resume"), "id": &"resume"}]
+	if has_log:
+		rows.append({"label": Loc.text("quest_menu_title"), "id": &"quests"})
+	rows.append({"label": Loc.text("ui_menu_settings"), "id": &"settings"})
 	if can_leave:
 		rows.append({"label": Loc.text("ui_pause_to_title"), "id": &"title"})
 	var height := FRAME * 2 + LINE + TITLE_GAP + rows.size() * MenuList.ROW
