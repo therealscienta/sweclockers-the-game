@@ -309,6 +309,9 @@ func _check_play() -> void:
 	await _until(func() -> bool: return not _em.running, 6.0)
 
 	# A boss link: stand under D3's link and step onto it. A stage returns the player to the link tile.
+	# The shipped rows name the real stage since S7; this part tests the flow, so the table names the stub (tools/check_s7.gd
+	# plays the real stage).
+	_swap_table("stage", "stub_stage")
 	_ow.start("D3", Vector2i(16, 1), Vector2i.UP)
 	_ow._roller.grace = 0
 	await _step(&"btn_up")

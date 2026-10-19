@@ -1,7 +1,7 @@
 # res://scripts/modes/battle.gd
 class_name Battle
 extends Control
-## S5: the turn-based battle mode (docs/GDD-systems.md section 4, docs/GDD-tech.md section 13). The EncounterManager adds
+## S5: the turn-based battle mode (docs/GDD-systems.md section 4, docs/GDD-tech.md section 15). The EncounterManager adds
 ## this scene to ModeHost, calls `begin(ctx)` and takes the result from `finished(result)`; the battle never touches `Profile`.
 ## `BattleRules` decides everything; this node shows it: the plates, the two portraits, the message box that types each event,
 ## the menu and the result screen. Layout is Art Bible section 7 (message box lower left, menu lower right, enemy top right,

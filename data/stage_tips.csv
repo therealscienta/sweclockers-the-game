@@ -1,0 +1,11 @@
+stage,col,key
+B1,3,boss_tip_coin
+B1,8,boss_tip_stomp
+B1,12,boss_tip_pit
+B1,19,boss_tip_spike
+B2,9,boss_tip_heat
+B2,23,boss_tip_steam
+B3,9,boss_tip_sparks
+B3,17,boss_tip_platform
+B4,8,boss_tip_bait
+B4,81,boss_tip_wall

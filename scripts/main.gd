@@ -64,10 +64,18 @@ func _install_test_hooks(overworld: Overworld) -> void:
 		if args.size() > 2 and bool(args[2]):
 			plan["inventory"] = [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}, {"item_id": "con_spamfilter", "grade": "toppklass", "qty": 1}]
 		EncounterManager.start(plan))
-	_hooks.append_array([add_likes, add_points, fight, battle])
+	# A boss stage through the real EncounterManager: stage("B1") from the door, stage("B2", "arena") from the arena checkpoint.
+	var play_stage := JavaScriptBridge.create_callback(func(args: Array) -> void: EncounterManager.start({"kind": "boss", "stage_id": String(args[0]), "debug_start": String(args[1]) if args.size() > 1 else ""}))
+	var stage_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var node := get_tree().get_first_node_in_group(&"stage") as Stage
+		if node != null and node.data != null:
+			print("[S7] state phase=%d x=%d y=%d hp=%d lives=%d coins=%d hits=%d boss=%d/%d" % [node.phase, node.player.position.x, node.player.position.y, node.hp, node.lives, node.coin_count(), node.hits, node.boss.hits_taken if node.boss != null else -1, node.boss.hits_total if node.boss != null else -1]))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state])
 	api.addLikes = add_likes
 	api.addPoints = add_points
 	api.fight = fight
 	api.battle = battle
+	api.stage = play_stage
+	api.stageState = stage_state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

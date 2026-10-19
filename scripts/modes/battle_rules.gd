@@ -1,7 +1,7 @@
 # res://scripts/modes/battle_rules.gd
 class_name BattleRules
 extends RefCounted
-## S5: the rules of one turn-based battle (docs/GDD-systems.md section 4, docs/GDD-tech.md section 13). It holds no nodes:
+## S5: the rules of one turn-based battle (docs/GDD-systems.md section 4, docs/GDD-tech.md section 15). It holds no nodes:
 ## the `Battle` scene asks for the round's `intent()`, passes the player's choice to `play_round()` and shows the events
 ## that come back, and `tools/check_s5.gd` plays thousands of fights on it. Every number is a row of data/constants.csv
 ## (`B_*`, `TRICK_*`, `TILT_*`, `E_<ENEMY>_*` ...); what is code is each enemy's one pattern.

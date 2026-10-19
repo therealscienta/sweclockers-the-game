@@ -126,7 +126,7 @@ func _check_data() -> void:
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1
-			_expect(row.mode == "stub_stage", "boss row %s still runs the stage stub (%s)" % [row.id, row.mode])
+			_expect(row.mode == "stage", "boss row %s runs the stage mode, not the battle (%s)" % [row.id, row.mode])
 		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id), "%s names a known enemy (%s)" % [row.id, row.enemy_id])
 	_expect(wild == 47 and boss == 4, "the table has 47 wild and 4 boss rows (%d, %d)" % [wild, boss])
 	_expect(ResourceLoader.exists("res://scenes/modes/battle.tscn"), "scenes/modes/battle.tscn exists")
@@ -696,6 +696,6 @@ func _check_input() -> void:
 	_done("input")
 
 
-## A boss row still runs the stage stub: the battle mode is for wild rows only.
+## A boss row runs the stage mode: the battle mode is for wild rows only.
 func _check_boss_untouched() -> void:
-	_expect(_em.rows_for("B1")[0].mode == "stub_stage" and not _em.rows_for("S2").is_empty() and _em.rows_for("S2")[0].mode == "battle", "boss rows keep stub_stage, wild rows run battle")
+	_expect(_em.rows_for("B1")[0].mode == "stage" and not _em.rows_for("S2").is_empty() and _em.rows_for("S2")[0].mode == "battle", "boss rows keep stage, wild rows run battle")
