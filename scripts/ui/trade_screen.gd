@@ -1,7 +1,7 @@
 # res://scripts/ui/trade_screen.gd
 class_name TradeScreen
 extends CanvasLayer
-## The list screen of the bag and the markets (S9, docs/GDD-tech.md section 16): a title and the Likes on top, a framed
+## The list screen of the bag and the markets (S9, docs/GDD-tech.md section 18): a title and the Likes on top, a framed
 ## list with a cursor, and under it the card of the row the cursor is on. It shows rows and reports a pick; what a pick
 ## means (buy, sell, use) is `Trade`'s, and its questions and answers are `Dialogue` boxes at the bottom of the same view.
 ##

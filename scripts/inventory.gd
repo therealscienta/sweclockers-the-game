@@ -1,7 +1,7 @@
 # res://scripts/inventory.gd
 class_name Inventory
 extends Node
-## The bag (S9, docs/GDD-tech.md section 16): up to INV_SLOTS stacks of at most STACK_MAX, the key items that live outside
+## The bag (S9, docs/GDD-tech.md section 18): up to INV_SLOTS stacks of at most STACK_MAX, the key items that live outside
 ## them, and the three gear slots (chip, cooler, PSU). It holds state and the rules around it and shows nothing; the
 ## screens are `Trade`'s. Likes, Points and HP stay `Profile`'s: the bag only tells it the gear bonus (`Profile.set_gear`).
 ##

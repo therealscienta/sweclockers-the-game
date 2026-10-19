@@ -1,7 +1,7 @@
 # res://scripts/trade.gd
 class_name Trade
 extends Node
-## Everything the player does with the bag and the markets (S9, docs/GDD-tech.md section 16), as a listener on the
+## Everything the player does with the bag and the markets (S9, docs/GDD-tech.md section 18), as a listener on the
 ## overworld like `Community` and `Session`: the annonstavlor and the sell spot of Marknad, the deal posts of the five
 ## retailers in Fyndtrådar, the bag (btn_b), pickups, and Grindvakten's Crysis gate. The overworld knows nothing of any of
 ## it; the rules are `Market` and `Inventory`, the list is `TradeScreen`, every question and answer is a `Dialogue` box.

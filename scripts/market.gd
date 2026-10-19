@@ -1,7 +1,7 @@
 # res://scripts/market.gd
 class_name Market
 extends Node
-## Marknad and the Dagens fynd threads (S9, docs/GDD-systems.md section 7, docs/GDD-tech.md section 16): the cycle, the
+## Marknad and the Dagens fynd threads (S9, docs/GDD-systems.md section 7, docs/GDD-tech.md section 18): the cycle, the
 ## annonser and deal posts it holds, the sellers' stars, and the rules of buying, haggling, selling and returning. It holds
 ## state and rules and shows nothing; the screens are `Trade`'s. Likes go through `Profile` and the goods through the
 ## `Inventory`.
