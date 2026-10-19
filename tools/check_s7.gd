@@ -2259,10 +2259,11 @@ func _art_enemies(assets: Dictionary[String, Dictionary]) -> void:
 	_facts.append("art: act frames by state for Bait, Pedant and Skalpbot; the hurt frame of a stomp stays %.1f s" % _game.const_float("ST_HURT_FRAME_SEC"))
 
 
-## The `StageArt.Ghost` in the stage, if any (the check cannot name the class).
+## The `StageArt.Ghost` in the stage, if any (the check cannot name the class): the child with a texture and a flip that
+## is not an actor (an actor has a `box`).
 func _ghost(stage: Node) -> Node:
 	for node in stage._actors_root.get_children():
-		if not node.is_queued_for_deletion() and "texture" in node and "flip" in node and not (node in stage.actors()):
+		if not node.is_queued_for_deletion() and "texture" in node and "flip" in node and "box" not in node:
 			return node
 	return null
 
