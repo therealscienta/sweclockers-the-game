@@ -48,7 +48,7 @@ With butler (optional, and faster for later builds): install it, `butler login`,
 
 Extract the zip, then:
 
-- Double-click the exe. SmartScreen should show "Windows skyddade datorn" (or its English form): does it match the wording in `docs/STORE-PAGE-SV.md`? Fix the page text, not the code.
+- Double-click the exe. SmartScreen shows "Windows har skyddat datorn" (checked on a Swedish Windows PC on 19 Oct; the page text matches). The buttons "Mer information" and "Kör ändå" match too. The browser's download warning ("Behåll") is not checked yet; fix the page text, not the code, if it differs.
 - The title bar reads `SweClockers the Game v0.3.0 (<commit>)`. The first screen is Startsidan with the HUD.
 - Walk, talk (Z), open a door, win or lose one fight, quit and start again: the game continues where you left it. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
 - There is no fullscreen yet (S11's settings add it). Maximizing the window scales in whole steps.
