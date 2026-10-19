@@ -57,6 +57,14 @@ func const_float(key: String) -> float:
 	return constants[key].to_float()
 
 
+## A constant that is text, not a number (`CONTEST_CODE`). Empty when the row has no value.
+func const_text(key: String) -> String:
+	if not constants.has(key):
+		push_error("Unknown constant: %s" % key)
+		return ""
+	return constants[key].strip_edges()
+
+
 ## "v0.3.0 (1603fae)": what a player quotes in a bug report and what the window title shows.
 func version_string() -> String:
 	return "v%s (%s)" % [version, build_id]

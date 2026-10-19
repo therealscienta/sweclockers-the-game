@@ -4,6 +4,10 @@ extends Node
 
 const OVERWORLD: PackedScene = preload("res://scenes/modes/overworld.tscn")
 
+## Whether the title screen comes first. Left null it follows `_wants_title()`; a check that instances Main sets it before the
+## node enters the tree.
+var show_title: Variant = null
+
 # JavaScript callbacks must stay referenced, or the browser loses them.
 var _hooks: Array = []
 
@@ -12,6 +16,8 @@ var _hooks: Array = []
 
 
 func _ready() -> void:
+	Settings.load_settings()
+	Settings.apply()
 	var overworld: Overworld = OVERWORLD.instantiate()
 	overworld.fade = _fade
 	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
@@ -59,32 +65,62 @@ func _ready() -> void:
 	sounds.name = "AudioDirector"
 	add_child(sounds)
 	sounds.begin(overworld)
+	var menus := Menus.new()  # the title, the pause menu, the settings and the About screen (S11)
+	menus.name = "Menus"
+	add_child(menus)
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
 	add_child(session)
-	session.begin(overworld, $Ui/Hud, _wants_new_game())  # the autosave, unless there is none or a new game is asked for
+	# Till titelskärmen (`Menus.arrive_covered`) always lands on the title, whatever the page URL asks for.
+	var title_first: bool = bool(show_title) if show_title != null else Menus.arrive_covered or _wants_title()
+	# The autosave, unless there is none or a new game is asked for; with the title first the player's pick starts the game.
+	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
+	menus.begin(overworld, session, _fade, title_first)
+	menus.started.connect(func(kind: StringName) -> void: print("[S11] game ", kind))
+	menus.settings.volume_changed.connect(func(bus: StringName, step: int) -> void: print("[S11] volume ", bus, " ", step))
+	menus.to_title_requested.connect(return_to_title)
 	# `?test_hooks` in the page URL logs the profile and lets tools/smoke_s6_web.cjs add Likes and Points from the page
 	# and tools/smoke_s5_web.cjs start a battle.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('test_hooks')"):
-		_install_test_hooks(overworld, inventory, market, trade)
+		_install_test_hooks(overworld, inventory, market, trade, menus)
 	print("[S2] ready")
 
 
-## Until the title screen (S11) has New game: `?new_game` in the page URL or `-- --new-game` on the command line.
-## A headless run (the tools/check_*.gd scripts) always starts fresh.
+## Starts over without the title screen: `?new_game` in the page URL or `-- --new-game` on the command line. A headless run
+## (the tools/check_*.gd scripts) always starts fresh.
 func _wants_new_game() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
+	return _asked_for("new_game")
+
+
+## The title screen comes first, except where something asks for the game at once: a headless run, `?new_game` or `?continue`
+## in the page URL (desktop: `-- --new-game`, `-- --continue`). The play tests use them.
+func _wants_title() -> bool:
+	return DisplayServer.get_name() != "headless" and not _asked_for("new_game") and not _asked_for("continue")
+
+
+func _asked_for(flag: String) -> bool:
 	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("location.search.includes('new_game')"))
-	return OS.get_cmdline_user_args().has("--new-game")
+		return bool(JavaScriptBridge.eval("location.search.includes('%s')" % flag))
+	return OS.get_cmdline_user_args().has("--" + flag.replace("_", "-"))
 
 
-func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Market, trade: Trade) -> void:
+## Back to the title screen: the scene starts over, which drops the game that ran. The disk keeps the save.
+func return_to_title() -> void:
+	print("[S11] title")
+	Menus.arrive_covered = true
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Market, trade: Trade, menus: Menus) -> void:
+	print("[S11] settings music=%d sfx=%d fullscreen=%s" % [Settings.music, Settings.sfx, Settings.fullscreen])  # what the page started with
 	var log_state := func() -> void:
 		print("[S6] state likes=%d points=%d hp=%d rank=%d room=%s tile=%s" % [Profile.likes, Profile.points, Profile.hp, Profile.rank, overworld.room.id, overworld.tile])
 	Save.saved.connect(log_state)
+	menus.started.connect(func(_kind: StringName) -> void: log_state.call())  # a game that starts from the title
 	var api: JavaScriptObject = JavaScriptBridge.create_object("Object")
 	var add_likes := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_likes(int(args[0])))
 	var add_points := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.add_points(int(args[0])))
@@ -124,14 +160,19 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			for l in market.board_listings(board):
 				posts.append("%s|%s|%s|%d" % [l.id, l.item_id, l.flag, market.price_of(l)])
 			print("[S9] board ", board, " ", ",".join(posts)))
-	# S10 (tools/smoke_s10_web.cjs): the audio state on one line, a sound, a volume, and a log line for every tune and sound.
+	# S10 (tools/smoke_s10_web.cjs): the audio state on one line, a sound, a slider step, and a log line for every tune and sound.
 	var audio_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		print("[S10] audio music=%s voices=%d pos=%.3f unlocked=%d vol_music=%.2f vol_sfx=%.2f db_music=%.2f db_sfx=%.2f" % [
 			Audio.current_music() if Audio.current_music() != &"" else &"none", Audio.music_voices_playing(), Audio.music_position(), int(Audio.unlocked),
 			Audio.get_volume(Audio.BUS_MUSIC), Audio.get_volume(Audio.BUS_SFX), AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_MUSIC)),
 			AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_SFX))]))
 	var play_sfx := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.sfx(StringName(String(args[0]))))
-	var set_volume := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.set_volume(StringName(String(args[0])), float(args[1])))
+	# A slider step of the settings screen, through Settings as the screen does it (it hands the volume to Audio).
+	var set_volume := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		if String(args[0]) == "SFX":
+			Settings.set_sfx(int(args[1]))
+		else:
+			Settings.set_music(int(args[1])))
 	Audio.music_changed.connect(func(id: StringName) -> void: print("[S10] music ", id))
 	Audio.sfx_played.connect(func(id: StringName, pitch: float) -> void: print("[S10] sfx ", id, " ", pitch))
 	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume])

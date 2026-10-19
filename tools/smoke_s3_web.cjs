@@ -66,7 +66,7 @@ async function waitFor(logs, text, ms = 60000, from = 0) {
 	page.on("pageerror", (e) => errors.push(String(e)));
 	const shot = (name) => page.screenshot({ path: path.join(outDir, `s3-${name}.png`) });
 	const press = async (key, wait = 120) => { await page.keyboard.press(key); await sleep(wait); };
-	await page.goto(`http://127.0.0.1:${server.address().port}/`);
+	await page.goto(`http://127.0.0.1:${server.address().port}/?new_game`);
 
 	expect(await waitFor(logs, "[S3] ready"), "demo scene booted");
 	const ready = logs.find((l) => l.startsWith("[S3] ready")) || "";

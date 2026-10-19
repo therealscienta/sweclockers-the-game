@@ -1,7 +1,8 @@
-// Web smoke test for S10: serves build/web, loads it in Chromium with `?test_hooks&new_game` and listens to the page's Web Audio
+// Web smoke test for S10: serves build/web, loads it in Chromium with `?test_hooks` (so the title comes first) and listens to the page's Web Audio
 // graph with a tap (an AnalyserNode that every connection to the destination is copied to), so that "music plays" and "a sound
 // plays" are read off the audio the browser really mixes, not off what the game says it does. It checks that: nothing sounds
-// before the first key (the browser's autoplay lock), the hub tune starts on the first key, a tune moves on in real time, a
+// before the first key (the browser's autoplay lock), the title theme starts on the first key, the title's menu has its sounds,
+// Nytt spel crossfades to the hub tune, a tune moves on in real time, a
 // door to another area crossfades to the next tune without a gap, two hardware tunes swap at the same position, a sound is
 // heard on its own when the music is muted, the volume of each bus silences its sound, a pause makes the music quieter, a battle
 // and a boss stage bring their own tunes and sounds and the area tune comes back after them.
@@ -95,7 +96,7 @@ const tapScript = () => {
 
 (async () => {
 	await new Promise((r) => server.listen(0, "127.0.0.1", r));
-	const url = `http://127.0.0.1:${server.address().port}/?test_hooks&new_game`;
+	const url = `http://127.0.0.1:${server.address().port}/?test_hooks`;
 	const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	const logs = [];
@@ -136,19 +137,39 @@ const tapScript = () => {
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	expect(await page.evaluate(() => typeof window.sweclockersTest.audioState === "function"), "the page has the audio test hooks");
 
-	// 1. The browser's lock: nothing sounds before the first key, and the tune that was asked for waits.
+	// 1. The browser's lock: nothing sounds before the first key, and the theme that was asked for waits.
 	let quiet = await tap(1500);
 	expect(quiet.peak < 0.002, `silent before the first key (${fmt(quiet)})`);
 	let s = await state();
 	expect(s.unlocked === 0 && s.voices === 0, `Audio is locked and plays nothing (${JSON.stringify(s)})`);
 
-	// 2. The first key unlocks it and the hub tune starts.
+	// 2. The first key unlocks it: the title theme starts (with its BIOS beep, which the quick fade leaves), the menu has its
+	// sounds, and Nytt spel moves on to the hub tune.
+	await page.evaluate(() => window.__tap.reset());
 	await page.keyboard.press("Shift");
-	await sleep(1200);
+	await sleep(800);
+	const beep = await page.evaluate(() => window.__tap.stats());
+	expect(beep.peak > 0.06, `the first key starts the theme and its opening beep is heard (${fmt(beep)})`);
+	await sleep(3200);
+	const theme = await tap(1500);
+	s = await state();
+	expect(s.unlocked === 1 && s.music === "title" && s.voices === 1, `the title theme plays (${JSON.stringify(s)})`);
+	expect(theme.peak > 0.03 && theme.mean > 0.03, `and the browser mixes its tune (${fmt(theme)}, context ${await page.evaluate(() => window.__tap.state())})`);
+	const sfxStart = sfxLog().length;
+	await page.keyboard.press("ArrowDown");
+	await sleep(300);
+	await page.keyboard.press("ArrowUp");
+	await sleep(300);
+	expect(sfxLog().slice(sfxStart).filter((x) => x === "menu_move").length >= 1, `the title's menu makes menu_move (${sfxLog().slice(sfxStart).join(",")})`);
+	await page.keyboard.press("KeyZ"); // Nytt spel
+	expect(await waitFor(logs, "[S11] game new", 20000), "Nytt spel starts a game");
+	expect(sfxLog().slice(sfxStart).includes("menu_select"), "and the pick makes menu_select");
+	await sleep(2500);
 	const hub = await tap(1500);
 	s = await state();
-	expect(s.unlocked === 1 && s.music === "hub" && s.voices === 1, `the first key starts the hub tune (${JSON.stringify(s)})`);
-	expect(hub.peak > 0.03 && hub.mean > 0.005, `and the browser mixes it (${fmt(hub)}, context ${await page.evaluate(() => window.__tap.state())})`);
+	expect(s.music === "hub" && s.voices === 1, `the hub tune takes over from the title theme (${JSON.stringify(s)})`);
+	expect(musicLog().slice(0, 2).join(",") === "title,hub", `the tunes went title, hub (${musicLog().join(",")})`);
+	expect(hub.peak > 0.03 && hub.mean > 0.005, `and it is mixed (${fmt(hub)})`);
 	const pos1 = s.pos;
 	await sleep(1000);
 	const pos2 = (await state()).pos;
@@ -198,7 +219,7 @@ const tapScript = () => {
 	await hook("volume", "Music", 0);
 	await sleep(700);
 	const muted = await tap(800);
-	expect(muted.peak < 0.004, `Music at 0 is silent (${fmt(muted)})`);
+	expect(muted.peak < 0.004, `Music at step 0 is silent (${fmt(muted)})`);
 	await page.evaluate(() => window.__tap.reset());
 	await hook("sfx", "error");
 	await sleep(600);
@@ -211,12 +232,12 @@ const tapScript = () => {
 	await hook("sfx", "error");
 	await sleep(600);
 	const hushed = await page.evaluate(() => window.__tap.stats());
-	expect(hushed.peak < 0.004, `SFX at 0 silences it (${fmt(hushed)})`);
-	await hook("volume", "SFX", 1);
-	await hook("volume", "Music", 1);
+	expect(hushed.peak < 0.004, `SFX at step 0 silences it (${fmt(hushed)})`);
+	await hook("volume", "SFX", 8);
+	await hook("volume", "Music", 8);
 	await sleep(500);
 	const back = await tap(800);
-	expect(back.peak > 0.03, `and the music is back at 100% (${fmt(back)})`);
+	expect(back.peak > 0.03, `and the music is back at the stored step (${fmt(back)})`);
 
 	// 6. The pause makes the music quieter and does not stop it.
 	const loud = (await state());
@@ -224,12 +245,12 @@ const tapScript = () => {
 	await sleep(700);
 	const paused = await state();
 	const duck = await tap(800);
-	expect(paused.db_music < loud.db_music - 5 && paused.pos > loud.pos, `paused: ${paused.db_music.toFixed(1)} dB on the Music bus, the tune goes on (${loud.pos.toFixed(2)} s, ${paused.pos.toFixed(2)} s)`);
+	expect(paused.duck < -5 && paused.db_music === loud.db_music && paused.pos > loud.pos, `paused: the music is ${paused.duck.toFixed(1)} dB lower and the bus is as Settings left it, the tune goes on (${loud.pos.toFixed(2)} s, ${paused.pos.toFixed(2)} s)`);
 	expect(duck.mean < back.mean * 0.8 && duck.peak > 0.005, `and it is quieter in the browser (${duck.mean.toFixed(4)} against ${back.mean.toFixed(4)})`);
 	await page.keyboard.press("Escape");
 	await sleep(500);
 	s = await state();
-	expect(Math.abs(s.db_music - loud.db_music) < 0.1, `unpaused: the Music bus is back (${s.db_music.toFixed(1)} dB)`);
+	expect(Math.abs(s.duck) < 0.1, `unpaused: the duck is gone (${s.duck.toFixed(1)} dB)`);
 
 	// 7. A battle: its tune, the sounds of its events, the jingle at the end, and the tune of the room again.
 	await hook("teleport", "S1", 3, 9, 0, -1);

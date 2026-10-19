@@ -192,7 +192,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	const cycleLine = logs.filter((l) => l.startsWith("[S9] market")).pop() || "";
 	await sleep(2000); // the browser copies user:// to IndexedDB after the write
 	logs = [];
-	await page.goto(base);
+	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
 	await press("Shift");
 	const restored = await bag();

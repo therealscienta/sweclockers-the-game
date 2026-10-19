@@ -18,6 +18,11 @@ func fade_in(sec := FADE_SEC) -> void:
 	await _fade_to(0.0, sec)
 
 
+## Covers the view at once (a scene that starts under the ink, such as the title after Till titelskärmen).
+func cover() -> void:
+	_set_alpha(1.0)
+
+
 func _fade_to(alpha: float, sec: float) -> void:
 	var tween := create_tween()
 	tween.tween_method(_set_alpha, _rect.color.a, alpha, sec)
