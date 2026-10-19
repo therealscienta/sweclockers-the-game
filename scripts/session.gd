@@ -14,6 +14,8 @@ extends Node
 const SAVE_SECTION := "encounters"
 
 var overworld: Overworld
+## The bag (S9): Main adds it before the session and sets it here, so the battle gets its stacks and gives its items back.
+var inventory: Inventory
 var _hud: Hud
 var _loading := false
 
@@ -29,11 +31,11 @@ func _exit_tree() -> void:
 		EncounterManager.player_state = Callable()
 
 
-## The HUD gives way to a battle or a stage while one runs, and returns (with a waiting rank-up banner) when the
-## encounter has handed the overworld back.
+## The HUD gives way to a battle or a stage while one runs, and to a full screen of its own (the bag and the markets: group
+## "modal_screen"), and returns (with a waiting rank-up banner) when the overworld is handed back.
 func _process(_delta: float) -> void:
 	if _hud != null:
-		_hud.enabled = not EncounterManager.running
+		_hud.enabled = not EncounterManager.running and get_tree().get_first_node_in_group(&"modal_screen") == null
 
 
 ## Wires the overworld and starts the game: from the autosave unless `fresh`, or when there is none (or it is unusable).
@@ -101,19 +103,24 @@ func _sync_overworld() -> void:
 		overworld.refresh_gates()
 
 
-## The numbers an encounter's mode starts from (`ctx` in docs/GDD-tech.md section 7). Inventory and equipment are S9's;
-## `atk` and `def` are extra keys so the battle (S5) does not have to reach for Profile.
+## The numbers an encounter's mode starts from (`ctx` in docs/GDD-tech.md section 7). The bag stacks and the worn gear
+## come from the `Inventory` (S9); `atk` and `def` are extra keys so the battle (S5) does not have to reach for Profile.
 func _player_state() -> Dictionary:
 	return {
 		"hp": Profile.hp, "max_hp": Profile.max_hp, "likes": Profile.likes, "points": Profile.points, "rank": Profile.rank,
 		"atk": Profile.atk, "def": Profile.def, "flags": Profile.flags,
+		"inventory": inventory.battle_stacks() if inventory != null else [],
+		"equipment": inventory.equipment_ids() if inventory != null else {},
 	}
 
 
 ## An encounter is over and the screen is still covered (EncounterManager.resolved): apply what it paid, once. HP first,
 ## so a rank-up from the new Points still heals fully; a defeat wakes the player at the last Kaffemaskin. The Likes of a
-## defeat are already in `rewards.likes`. Items are S9's.
+## defeat are already in `rewards.likes`. The items the battle used, lost and won go to the bag first, since a heal of the
+## gear can change the HP ceiling.
 func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
+	if inventory != null:
+		inventory.apply_result(rewards.get("items_gained", []), rewards.get("items_lost", []))
 	Profile.set_hp(int(rewards.hp))
 	Profile.add_likes(int(rewards.likes))
 	Profile.add_points(maxi(int(rewards.points), 0))

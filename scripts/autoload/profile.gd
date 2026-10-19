@@ -132,6 +132,14 @@ func add_points(amount: int) -> int:
 
 # ---- HP ----
 
+## The gear bonus changed (S9 calls it whenever the equipment, the cable or a grade does). Max HP follows, so HP is held
+## to the new maximum, and the HUD redraws either way.
+func set_gear(bonus: Dictionary) -> void:
+	gear = {"hp": int(bonus.get("hp", 0)), "atk": int(bonus.get("atk", 0)), "def": int(bonus.get("def", 0))}
+	hp = clampi(hp, 0, max_hp)
+	hp_changed.emit(hp, max_hp)
+
+
 func set_hp(value: int) -> void:
 	var clamped := clampi(value, 0, max_hp)
 	if clamped != hp:

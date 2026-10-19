@@ -1,0 +1,288 @@
+# res://scripts/ui/trade_screen.gd
+class_name TradeScreen
+extends CanvasLayer
+## The list screen of the bag and the markets (S9, docs/GDD-tech.md section 16): a title and the Likes on top, a framed
+## list with a cursor, and under it the card of the row the cursor is on. It shows rows and reports a pick; what a pick
+## means (buy, sell, use) is `Trade`'s, and its questions and answers are `Dialogue` boxes at the bottom of the same view.
+##
+## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade}`: a headline with
+## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon. A row that
+## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
+## "modal_screen" tells the Konami buffer (S12) that a screen is open.
+
+## The cursor row was confirmed (btn_a), or -1 for btn_b. Only while `wait_pick()` is running.
+signal picked(index: int)
+
+const LIST_TOP := 14
+const ROW := 9
+const FRAME := 8
+const LINE := 10
+const TEXT_RISE := 3
+const LIST_LEFT := 4
+const LIST_WIDTH := 312
+## Inside the list panel: the cursor, the row text, and the right edge of the right-hand text (the scroll arrows sit past it).
+const CURSOR_X := 8
+const TEXT_X := 18
+const RIGHT_EDGE := 296
+const ARROW_X := 298
+const CARD_GAP := 2
+const MAX_ROWS := 8
+const ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down"]
+const GRADE_TIER: Dictionary[String, String] = {
+	"toppklass": "toppklass", "utmarkt": "utmarkt", "bra_produkt": "bra", "missar_malet": "missar", "undvik": "undvik",
+}
+
+var rows: Array[Dictionary] = []
+var cursor := 0
+var first := 0  ## the first row in view
+var heading := ""
+var is_open := false
+var visible_rows := 4
+
+var _waiting := false
+var _armed := false
+var _arm_frame := 0
+var _title: Label
+var _likes: Label
+var _list: Panel
+var _card: Panel
+var _row_labels: Array[Label] = []
+var _row_rights: Array[Label] = []
+var _cursor_sprite: TextureRect
+var _more_up: Label
+var _more_down: Label
+var _head: Label
+var _head_right: Label
+var _left: Label
+var _right: Label
+var _body: Label
+var _icon: TextureRect
+
+
+func _ready() -> void:
+	layer = 10
+	visible = false
+	var root := Control.new()
+	root.size = Vector2(Game.VIEW_SIZE)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	var ink := ColorRect.new()
+	ink.color = Palette.INK
+	ink.size = root.size
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ink)
+	_title = _label("", Vector2(LIST_LEFT + 4, 2), root)
+	_likes = _label("", Vector2(LIST_LEFT + LIST_WIDTH - 4 - 150, 2), root)
+	_likes.size = Vector2(150, LINE)
+	_likes.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_list = _panel(root)
+	_card = _panel(root)
+	for i in MAX_ROWS:
+		_row_labels.append(_label("", Vector2(TEXT_X, FRAME + i * ROW), _list))
+		var right := _label("", Vector2(RIGHT_EDGE - 120, FRAME + i * ROW), _list)
+		right.size = Vector2(120, LINE)
+		right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_row_rights.append(right)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load("res://assets/ui/spr_ui_cursor_idle.png")
+	atlas.region = Rect2(0, 0, 8, 8)
+	_cursor_sprite = TextureRect.new()
+	_cursor_sprite.texture = atlas
+	_cursor_sprite.size = Vector2(8, 8)
+	_cursor_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(_cursor_sprite)
+	_more_up = _label(char(0x2191), Vector2(ARROW_X, FRAME), _list)
+	_more_down = _label(char(0x2193), Vector2(ARROW_X, FRAME), _list)
+	_head = _label("", Vector2(FRAME, FRAME), _card)
+	_head_right = _label("", Vector2(LIST_WIDTH - FRAME - 150 - 24, FRAME), _card)
+	_head_right.size = Vector2(150, LINE)
+	_head_right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_left = _label("", Vector2(FRAME, FRAME + LINE + 2), _card)
+	_right = _label("", Vector2(LIST_WIDTH / 2.0, FRAME + LINE + 2), _card)
+	_body = _label("", Vector2(FRAME, FRAME + LINE * 4 + 6), _card)
+	_icon = TextureRect.new()
+	_icon.size = Vector2(16, 16)
+	_icon.position = Vector2(LIST_WIDTH - FRAME - 16, FRAME - 4)
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(_icon)
+	Profile.likes_changed.connect(func(_now: int, _delta: int) -> void: _refresh_likes())
+
+
+# ---- opening and closing ----
+
+## Shows the screen with `new_rows`, `rows_in_view` of them at a time (up to 8; the card takes the rest of the view).
+func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, start := 0) -> void:
+	heading = new_heading
+	rows = new_rows
+	visible_rows = clampi(rows_in_view, 1, MAX_ROWS)
+	first = 0
+	cursor = _nearest_selectable(clampi(start, 0, maxi(rows.size() - 1, 0)), 1)
+	_list.position = Vector2(LIST_LEFT, LIST_TOP)
+	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
+	_card.position = Vector2(LIST_LEFT, LIST_TOP + _list.size.y + CARD_GAP)
+	_card.size = Vector2(LIST_WIDTH, Game.VIEW_SIZE.y - 4 - _card.position.y)
+	is_open = true
+	visible = true
+	add_to_group(&"modal_screen")
+	_redraw()
+
+
+func close() -> void:
+	is_open = false
+	_waiting = false
+	visible = false
+	remove_from_group(&"modal_screen")
+
+
+## Replaces the rows (after a purchase) and keeps the cursor on the same place, or the nearest row that is still there.
+func set_rows(new_rows: Array[Dictionary], new_heading := "") -> void:
+	rows = new_rows
+	if new_heading != "":
+		heading = new_heading
+	cursor = _nearest_selectable(clampi(cursor, 0, maxi(rows.size() - 1, 0)), -1)
+	_scroll_to_cursor()
+	_redraw()
+
+
+## Waits for the player to pick a row (its index) or press btn_b (-1). Input counts once every key has been let go, so the
+## press that opened the screen, or closed a box, is not read as a pick.
+func wait_pick() -> int:
+	_waiting = true
+	_armed = false
+	_arm_frame = Engine.get_process_frames()
+	var index: int = await picked
+	_waiting = false
+	return index
+
+
+## Moves the cursor like the up and down keys do (the checks use it with real key presses too).
+func move(step: int) -> void:
+	if rows.is_empty():
+		return
+	var to := _nearest_selectable(clampi(cursor + step, 0, rows.size() - 1), step)
+	if rows[to].get("selectable", true):
+		cursor = to
+	_scroll_to_cursor()
+	_redraw()
+
+
+## The card text of the row under the cursor, joined, for the checks.
+func card_text() -> String:
+	return "\n".join([_head.text, _head_right.text, _left.text, _right.text, _body.text])
+
+
+func _process(_delta: float) -> void:
+	if not is_open or not _waiting or Dialogue.active:
+		return
+	if not _armed:
+		if Engine.get_process_frames() > _arm_frame and not _any_pressed():
+			_armed = true
+		return
+	if Input.is_action_just_pressed(&"btn_up"):
+		move(-1)
+	elif Input.is_action_just_pressed(&"btn_down"):
+		move(1)
+	elif Input.is_action_just_pressed(&"btn_a"):
+		if not rows.is_empty() and rows[cursor].get("selectable", true):
+			picked.emit(cursor)
+	elif Input.is_action_just_pressed(&"btn_b"):
+		picked.emit(-1)
+
+
+func _any_pressed() -> bool:
+	for action in ACTIONS:
+		if Input.is_action_pressed(action):
+			return true
+	return false
+
+
+# ---- drawing ----
+
+func _redraw() -> void:
+	_title.text = heading
+	_refresh_likes()
+	for i in MAX_ROWS:
+		var index := first + i
+		var show := i < visible_rows and index < rows.size()
+		_row_labels[i].visible = show
+		_row_rights[i].visible = show
+		if show:
+			var row := rows[index]
+			var color := Palette.PAPER
+			if not row.get("selectable", true):
+				color = Palette.MIST
+			elif row.get("dim", false):
+				color = Palette.STEEL
+			_row_labels[i].text = String(row.get("label", ""))
+			_row_rights[i].text = String(row.get("right", ""))
+			_row_labels[i].add_theme_color_override(&"font_color", color)
+			_row_rights[i].add_theme_color_override(&"font_color", color)
+			_row_labels[i].position.x = TEXT_X if row.get("selectable", true) else CURSOR_X
+	_cursor_sprite.visible = not rows.is_empty() and cursor >= first and cursor < first + visible_rows
+	_cursor_sprite.position = Vector2(CURSOR_X, FRAME + (cursor - first) * ROW)
+	_more_up.visible = first > 0
+	_more_down.visible = first + visible_rows < rows.size()
+	_more_down.position.y = FRAME + (visible_rows - 1) * ROW - TEXT_RISE
+	_draw_card(rows[cursor].get("card", {}) if not rows.is_empty() else {})
+
+
+func _draw_card(card: Dictionary) -> void:
+	_head.text = String(card.get("head", ""))
+	_head_right.text = String(card.get("head_right", ""))
+	_left.text = "\n".join(card.get("left", []))
+	_right.text = "\n".join(card.get("right", []))
+	_body.text = "\n".join(card.get("body", []))
+	var columns := maxi((card.get("left", []) as Array).size(), (card.get("right", []) as Array).size())
+	_body.position.y = FRAME + LINE + 2 + columns * LINE + 3 - TEXT_RISE
+	var grade := String(card.get("grade", ""))
+	_icon.visible = GRADE_TIER.has(grade)
+	if _icon.visible:
+		_icon.texture = BattleArt.award(GRADE_TIER[grade])
+
+
+func _refresh_likes() -> void:
+	if _likes != null:
+		_likes.text = Loc.plural("ui_likes", Profile.likes)
+
+
+func _scroll_to_cursor() -> void:
+	if cursor < first:
+		first = cursor
+	elif cursor >= first + visible_rows:
+		first = cursor - visible_rows + 1
+	# A heading just above the cursor belongs in view with it.
+	if cursor > 0 and first == cursor and not rows[cursor - 1].get("selectable", true):
+		first = cursor - 1
+	first = clampi(first, 0, maxi(rows.size() - visible_rows, 0))
+
+
+## The closest selectable row from `index` in direction `step` (back the other way when there is none).
+func _nearest_selectable(index: int, step: int) -> int:
+	if rows.is_empty():
+		return 0
+	for direction in [signi(step) if step != 0 else 1, -(signi(step) if step != 0 else 1)]:
+		var i := index
+		while i >= 0 and i < rows.size():
+			if rows[i].get("selectable", true):
+				return i
+			i += direction
+	return index
+
+
+# ---- building ----
+
+func _panel(parent: Control) -> Panel:
+	var panel := Panel.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override(&"panel", BattleArt.frame("box"))
+	parent.add_child(panel)
+	return panel
+
+
+func _label(text: String, at: Vector2, parent: Control) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = at - Vector2(0, TEXT_RISE)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label

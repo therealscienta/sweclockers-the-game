@@ -99,7 +99,7 @@ REPEAT_DECAY,0.8,ratio,Reward x0.8^(n-1) for the nth win over one enemy type in 
 REPEAT_FLOOR_LIKES,0.1,ratio,Likes never decay below this
 REPEAT_POINTS_CUTOFF,0.2,ratio,Below this multiplier Points drop to 0
 DROP_CHANCE,0.15,ratio,Consumable drop per win; multiplied by the repeat multiplier
-B_DROPS_ENABLED,0,flag,"1 lets a won battle roll its drop. Off until the inventory (S9) takes items_gained, so no line promises an item that never arrives"
+B_DROPS_ENABLED,1,flag,"1 lets a won battle roll its drop. On since S9: the bag takes items_gained, so every promised item arrives"
 E_TROLL_BAIT_HP,20,hp,Level 1
 E_TROLL_BAIT_ATK,5,atk,Level 1
 E_TROLL_BAIT_DEF,1,def,Level 1
@@ -372,3 +372,13 @@ KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only
 SAVE_VERSION,1,int,Bump on any schema change
 OW_HAZARD_PCT,0.1,ratio,"Overworld ~ tile: share of max HP lost per step onto it; never below 1 HP (P-03)"
+HAGGLE_MIN_RANK,1,rank index,Medlem: haggling opens (PERK_MEDLEM_HAGGLE; S9)
+BARGAIN_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_BARGAIN_SLOTS more bargain annonser per cycle (S9)
+SELL_BONUS_MIN_RANK,3,rank index,Hedersmedlem: PERK_HEDERSMEDLEM_SELL_BONUS is added to SELL_RATE from here (S9)
+MARKET_BOARDS,4,boards,Annonstavlor in Marknad (M1 twice and M2 twice); a cycle's annonser are spread over them (S9)
+MARKET_BARGAINS_BASE,1,annonser,Bargain annonser in every Marknad cycle before the Veteran perk (S9)
+MARKET_WEIGHT_LEGIT,1.0,weight,Draw weight of a legit annons when the rest of a Marknad cycle is filled (S9)
+MARKET_WEIGHT_SCAM,0.7,weight,Draw weight of a scam annons when the rest of a Marknad cycle is filled (S9)
+MARKET_WEIGHT_BOT,0.5,weight,Draw weight of a bot annons when the rest of a Marknad cycle is filled (S9)
+BAG_RECEIPT_MAX,1,count,Returkvitton held at once: a new NetOffNet purchase replaces the old receipt (S9)
+MARKET_FIRST_SCAM_MAX_ASK,40,likes,Highest ask of the Undvik scam that cycle 1 is guaranteed to hold (GDD-items section 3: a cheap one teaches the Awards; S9)
