@@ -41,6 +41,8 @@ RUN_SIZE = 12
 RUNS = {
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
+    7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
+        "ov_vent", "ov_pool", "overklockaren", "unet", "webhallon"],
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -64,9 +66,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import awards, backdrops, font, foes, fx, items, mascot, npcs, stage_foes, tiles, tilesets, ui
+    from forge_art import area_tiles, awards, backdrops, font, foes, fx, items, mascot, npcs, stage_foes, tiles, tilesets, tilesets_areas, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, awards, items, ui, fx, font, tiles, tilesets, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -270,7 +272,7 @@ def room_preview(a_wall, a_floor, a_pager, a_link, area, sprites, scale=2):
 
 
 SLOT_LEGEND = ["slots  0-15 wall (mask N1 E2 S4 W8)   16-19 floor   20-27 doors e e w w n n s s   28 lock   29-30 pickup base",
-               "31-32 Kaffemaskin   33-34 news board   35-36 help board   37-40 boss link (a later run)   41-52 props   53-63 decor"]
+               "31-32 Kaffemaskin   33-34 news board   35-36 help board   37-40 boss link (D, G, K, O)   41-52 props   53-63 decor"]
 
 ROOMS = {
     "S1": """####################
@@ -317,14 +319,15 @@ def tileset_block(a, row, area, scale=3):
     return blk
 
 
-def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2):
-    """A GDD room (S1 or D1) built from a baked tileset: border walls, doors, floor, the two
-    2x2 blocks as props, Kaffemaskin, news board, a pickup base, and sprites on top."""
+def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2, objects=None, scatter=()):
+    """A GDD room built from a baked tileset: border walls, doors, floor, the 2x2 blocks as props, Kaffemaskin, news
+    board, a pickup base, and sprites on top. `objects` maps a glyph (S, ~, ...) to a frame, or to a function of (x, y)
+    returning one, `scatter` lists (slot, x, y) of props and decor to drop on the floor."""
     import random
     rows = layout.split("\n")
     nr, nc = len(rows), len(rows[0])
     border = lambda x, y: x in (0, nc - 1) or y in (0, nr - 1)
-    solid = lambda x, y: not (0 <= x < nc and 0 <= y < nr) or rows[y][x] == "D" or (rows[y][x] == "#" and border(x, y))
+    solid = lambda x, y: not (0 <= x < nc and 0 <= y < nr) or rows[y][x] in "DB" or (rows[y][x] == "#" and border(x, y))
     rnd = random.Random(3)
     img = Image.new("RGBA", (nc * 16, nr * 16), (0, 0, 0, 255))
 
@@ -345,6 +348,13 @@ def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2):
             elif ch == "#" and border(x, y):
                 put(sum(b for b, (dx, dy) in zip((1, 2, 4, 8), ((0, -1), (1, 0), (0, 1), (-1, 0)))
                         if solid(x + dx, y + dy)), x, y)
+            elif ch == "B":
+                put(37, x, y)
+            elif ch == "#" and (x, y) not in used and not all(
+                    0 < x + dx < nc - 1 and 0 < y + dy < nr - 1 and rows[y + dy][x + dx] == "#" and (x + dx, y + dy) not in used
+                    for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1))):   # a single interior wall piece: autotile by its neighbours
+                put(sum(b for b, (dx, dy) in zip((1, 2, 4, 8), ((0, -1), (1, 0), (0, 1), (-1, 0)))
+                        if solid(x + dx, y + dy) or rows[y + dy][x + dx] == "#"), x, y)
             elif ch == "#" and (x, y) not in used:
                 base = 41 if blocks % 2 == 0 else 45
                 blocks += 1
@@ -357,6 +367,11 @@ def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2):
                 put(33, x, y)
             elif ch == "I":
                 put(29, x, y)
+            elif objects and ch in objects:
+                obj = objects[ch]
+                img.alpha_composite(render_frame(obj(x, y) if callable(obj) else obj, area), (x * 16, y * 16))
+    for slot, x, y in scatter:
+        put(slot, x, y)
     for frame, (x, y) in sprites:
         img.alpha_composite(render_frame(frame), (x * 16, y * 16))
     return img.resize((img.width * scale, img.height * scale), Image.NEAREST)
@@ -712,6 +727,34 @@ def foes_mock(found, scale=2):
     return blk
 
 
+def area_room_block(found, tsid, area, room, npc, font):
+    """A real room of an area (data/rooms) drawn from its baked tileset, with the shop and hazard tiles, the room's
+    NPC, and a scatter of props and decor on the floor to judge them in place."""
+    import random
+    layout = (ROOT / "data" / "rooms" / f"{room}.txt").read_text(encoding="utf-8").strip("\n")
+    rows = layout.split("\n")
+    (frames,) = found[tsid].anims.values()
+    hazard = {"K2": "ov_vent", "K3": "ov_pool"}.get(room)
+    objects = {"S": lambda x, y: found["ov_shop_sell" if x == 9 else "ov_shop_annons"].anims["idle"][0]}
+    if hazard:
+        objects["~"] = found[hazard].anims["idle"][0]
+    rnd = random.Random(7)
+    floor = [(x, y) for y, r in enumerate(rows) for x, ch in enumerate(r)
+             if ch == "." and 2 <= x <= len(r) - 3 and 2 <= y <= len(rows) - 3]
+    rnd.shuffle(floor)
+    scatter = [(rnd.choice((49, 50, 51, 52)), *floor[i]) for i in range(3)]
+    scatter += [(53 + i % 11, *floor[3 + i]) for i in range(11)]
+    sprites = []
+    if npc:
+        glyph = next((x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "N")
+        sprites.append((found[npc].anims["idle"][0], glyph))
+    pic = room_from_tileset(frames, layout, area, sprites, lock_door=False, objects=objects, scatter=scatter)
+    blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), f"{room} from {tsid}: GDD layout, walls, doors, boss link, boards, shop tiles, hazards, NPC, props and decor", font)
+    blk.paste(pic, (0, 18))
+    return blk
+
+
 def contact_sheet(selected, rows_by_id, found, path, legs=False):
     ids = {a.id for a in selected}
     blocks = []
@@ -740,6 +783,12 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_mock(found))
     if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
         blocks.append(foes_mock(found))
+    for tsid, area, room, npc in (("ov_marknad", "M", "M1", None), ("ov_grafikkort", "G", "G1", "grindvakten"),
+                                  ("ov_grafikkort", "G", "G3", None), ("ov_kylning", "K", "K1", "overklockaren"),
+                                  ("ov_kylning", "K", "K2", None), ("ov_kylning", "K", "K3", None),
+                                  ("ov_ovriga", "O", "O1", "stammisen"), ("ov_ovriga", "O", "O3", None)):
+        if tsid in ids and tsid in found:
+            blocks.append(area_room_block(found, tsid, area, room, npc, font))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
     for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):
