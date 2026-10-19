@@ -323,6 +323,14 @@ func _check_manager() -> void:
 	a._on_first_input()
 	_expect(a.unlocked and a.current_music() == &"hub", "the first key starts the track that was asked for")
 	a.stop_music(0.0)
+	# A fade asked for while locked is kept for the first key, and a track's own `fade` (the title's) is the default.
+	a.unlocked = false
+	a.play_music(&"hub", 3.0)
+	a._on_first_input()
+	await _gsec(0.3)
+	_expect(float(a._current.player.volume_linear) < 0.5, "the fade asked for before the unlock is kept (%.2f at 0.3 s of 3 s)" % float(a._current.player.volume_linear))
+	a.stop_music(0.0)
+	_expect(is_equal_approx(float(a.tracks[&"title"].fade), 0.1) and float(a.tracks[&"hub"].fade) < 0.0, "the title has a 0.1 s fade of its own and the others use the default")
 
 	# Sounds: cooldown, the pool, voices per sound, cuts, play once.
 	_sounds.clear()

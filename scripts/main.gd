@@ -162,10 +162,12 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			print("[S9] board ", board, " ", ",".join(posts)))
 	# S10 (tools/smoke_s10_web.cjs): the audio state on one line, a sound, a slider step, and a log line for every tune and sound.
 	var audio_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
-		print("[S10] audio music=%s voices=%d pos=%.3f unlocked=%d vol_music=%.2f vol_sfx=%.2f db_music=%.2f db_sfx=%.2f" % [
+		var music_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_MUSIC))
+		var level_db := Game.const_float("AUDIO_MUSIC_GAIN_DB") + linear_to_db(maxf(Audio.get_volume(Audio.BUS_MUSIC), Audio.MUTE_BELOW))
+		print("[S10] audio music=%s voices=%d pos=%.3f unlocked=%d vol_music=%.2f vol_sfx=%.2f db_music=%.2f db_sfx=%.2f duck=%.2f" % [
 			Audio.current_music() if Audio.current_music() != &"" else &"none", Audio.music_voices_playing(), Audio.music_position(), int(Audio.unlocked),
-			Audio.get_volume(Audio.BUS_MUSIC), Audio.get_volume(Audio.BUS_SFX), AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_MUSIC)),
-			AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_SFX))]))
+			Audio.get_volume(Audio.BUS_MUSIC), Audio.get_volume(Audio.BUS_SFX), music_db, AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_SFX)),
+			music_db - level_db]))
 	var play_sfx := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.sfx(StringName(String(args[0]))))
 	# A slider step of the settings screen, through Settings as the screen does it (it hands the volume to Audio).
 	var set_volume := JavaScriptBridge.create_callback(func(args: Array) -> void:

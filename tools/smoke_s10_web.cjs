@@ -245,7 +245,7 @@ const tapScript = () => {
 	await sleep(700);
 	const paused = await state();
 	const duck = await tap(800);
-	expect(paused.duck < -5 && paused.db_music === loud.db_music && paused.pos > loud.pos, `paused: the music is ${paused.duck.toFixed(1)} dB lower and the bus is as Settings left it, the tune goes on (${loud.pos.toFixed(2)} s, ${paused.pos.toFixed(2)} s)`);
+	expect(paused.duck < -5 && Math.abs(loud.duck) < 0.1 && paused.pos > loud.pos, `paused: the Music bus is ${paused.duck.toFixed(1)} dB lower and the tune goes on (${loud.pos.toFixed(2)} s, ${paused.pos.toFixed(2)} s)`);
 	expect(duck.mean < back.mean * 0.8 && duck.peak > 0.005, `and it is quieter in the browser (${duck.mean.toFixed(4)} against ${back.mean.toFixed(4)})`);
 	await page.keyboard.press("Escape");
 	await sleep(500);
