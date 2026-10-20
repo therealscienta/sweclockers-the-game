@@ -1,4 +1,4 @@
-id,area,safe,zone_scale,split_x,hazard,page,pages
+id,area,safe,zone_scale,split_x,hazard,page,pages,tileset,zone_sprite
 S1,S,1,0,0,,0,0
 S2,S,0,1.0,0,,0,0
 M1,M,1,0,0,,0,0
@@ -18,3 +18,4 @@ K3,K,0,1.5,0,ov_pool,2,2
 O1,O,1,0,0,,0,0
 O2,O,0,1.5,0,,1,2
 O3,O,0,1.5,0,,2,2
+MAP,S,0,1.0,0,,0,0,MAP,ov_tangle

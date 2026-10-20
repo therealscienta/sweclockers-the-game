@@ -122,9 +122,8 @@ func _warp() -> bool:
 	var id := ids[(ids.find(overworld.room.id) + 1) % ids.size()]
 	for door in CsvTable.rows("res://data/doors.csv"):
 		if door.to == id:
-			var at := Vector2i(int(door.to_col), int(door.to_row))
-			var way_in := RoomData.inward(at)
-			overworld.start(id, at + way_in, way_in)
+			var arrival := overworld.room_of(id).arrival(Vector2i(int(door.to_col), int(door.to_row)), door.get("way", ""))
+			overworld.start(id, arrival.tile, arrival.facing)
 			return true
 	overworld.start(id)  # no door leads here: the room's own start tile
 	return true

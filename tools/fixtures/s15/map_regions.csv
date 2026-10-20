@@ -1,0 +1,4 @@
+room,col,row,w,h,area
+MAP,1,1,17,20,S
+MAP,22,1,17,20,M
+MAP,24,12,4,3,F

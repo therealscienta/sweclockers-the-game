@@ -1,0 +1,5 @@
+room,col,row,slot,what,w,h
+MAP,8,3,64,building front,4,3
+MAP,28,3,68,building front,4,3
+MAP,2,12,60,bullets,2,1
+H1,4,3,41,post block,,

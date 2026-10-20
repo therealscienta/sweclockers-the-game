@@ -77,7 +77,10 @@ func _check_data() -> void:
 			if _rooms[id].doors[t].kind == "boss":
 				stages[_rooms[id].doors[t].to] = true
 	var ids: Array = _em.zone_ids()
-	_expect(zones.size() == 12, "the rooms have 12 encounter zones (%d)" % zones.size())
+	var map_zones := 0  # the map's zone is not one of the threads' 12: check_s15 holds it
+	for id in _rooms:
+		map_zones += 1 if _rooms[id].scrolls() and not _rooms[id].tiles_of("Z").is_empty() else 0
+	_expect(zones.size() - map_zones == 12, "the threads have 12 encounter zones (%d)" % (zones.size() - map_zones))
 	_expect(stages.size() == 4, "the rooms link 4 boss stages (%d)" % stages.size())
 	for id in zones:
 		_expect(not _em.rows_for(id).is_empty(), "zone %s has encounter rows" % id)

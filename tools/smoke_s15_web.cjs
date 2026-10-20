@@ -1,0 +1,158 @@
+// Web smoke test for S15, the world map: serves build/web, loads it in Chromium and walks the map with the keyboard. The test hooks
+// (`?test_hooks`) put the player on a tile; every step after that is a real key press. It checks that the camera follows (the
+// `[S15] camera` lines), that a town's name is said when the player walks into it (`[S15] region`), that a building's door leads to
+// the partner door and leaves the player in front of it, that a shut barrier says "Ingen behörighet" and holds the player, that the
+// cable tangles fight, and that a reload puts the player back on the map. Screenshots go to the output directory.
+// Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s15_web.cjs [outdir]   (needs the playwright package)
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const root = path.resolve(__dirname, "..", "build", "web");
+const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
+const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".pck": "application/octet-stream" };
+
+const server = http.createServer((req, res) => {
+	const file = path.join(root, decodeURIComponent(req.url.split("?")[0]).replace(/^\/$/, "/index.html"));
+	if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404).end(); return; }
+	res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
+	fs.createReadStream(file).pipe(res);
+});
+
+const failures = [];
+const expect = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures.push(what); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor(logs, text, ms = 60000, count = 1) {
+	const end = Date.now() + ms;
+	while (Date.now() < end) {
+		if (logs.filter((l) => l.includes(text)).length >= count) return true;
+		await sleep(100);
+	}
+	return false;
+}
+
+(async () => {
+	fs.mkdirSync(outDir, { recursive: true });
+	await new Promise((r) => server.listen(0, "127.0.0.1", r));
+	const base = `http://127.0.0.1:${server.address().port}/?log_steps&test_hooks`;
+	const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+	let logs = [];
+	const errors = [];
+	page.on("console", (m) => { logs.push(m.text()); if (m.type() === "error") errors.push(m.text()); });
+	page.on("pageerror", (e) => errors.push(String(e)));
+	const shot = (name) => page.screenshot({ path: path.join(outDir, name) });
+	const hook = (name, ...args) => page.evaluate(([n, a]) => window.sweclockersTest[n](...a), [name, args]);
+	const press = async (key, wait = 150) => { await page.keyboard.press(key); await sleep(wait); };
+	// Holds a direction for `ms`, then lets the started step finish.
+	const walk = async (key, ms) => { await page.keyboard.down(key); await sleep(ms); await page.keyboard.up(key); await sleep(400); };
+	const lastStep = () => {
+		const line = logs.filter((l) => /^\[S2\] step \(/.test(l)).pop() || "";
+		const m = line.match(/\((\d+), (\d+)\)/);
+		return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : null;
+	};
+	const lastCamera = () => {
+		const line = logs.filter((l) => l.startsWith("[S15] camera")).pop() || "";
+		const m = line.match(/\((-?\d+), (-?\d+)\)/);
+		return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : null;
+	};
+	const lastRoom = () => {
+		const line = logs.filter((l) => l.startsWith("[S2] room")).pop() || "";
+		const m = line.match(/^\[S2\] room (\S+) \((\d+), (\d+)\)/);
+		return m ? { id: m[1], x: parseInt(m[2], 10), y: parseInt(m[3], 10) } : null;
+	};
+
+	// 1. A new game, then the map: the player on Startsidan's square, the camera on them.
+	await page.goto(`${base}&new_game`);
+	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
+	await press("Shift"); // first key press: unlocks audio, moves nothing
+	await hook("teleport", "MAP", 30, 40, 0, 1);
+	expect(await waitFor(logs, "[S15] region S", 5000), "entering the map in Startsidan says the town");
+	await sleep(1200);
+	await shot("s15-1-map-start.png");
+
+	// 2. Walk onto the road and east: the camera follows, and the tile steps are the room's.
+	await walk("ArrowDown", 100);
+	expect(JSON.stringify(lastStep()) === "[30,41]", `one step down puts the player on the road (${JSON.stringify(lastStep())})`);
+	logs.length = 0;
+	await walk("ArrowRight", 1100);
+	let at = lastStep();
+	await hook("cameraNow");
+	await sleep(200);
+	let cam = lastCamera();
+	expect(at !== null && at[0] >= 33, `holding right walks east along the road (${JSON.stringify(at)})`);
+	// The bottom of the map holds the camera back, so only the column is exact.
+	expect(cam !== null && at !== null && cam[0] === at[0] * 16 - 144 && cam[1] >= 0 && cam[1] <= at[1] * 16 - 80, `the camera follows the player: column 9 of the screen, never past row 5 (${JSON.stringify(cam)})`);
+	await shot("s15-2-road-east.png");
+
+	// 3. Fyndtrådar: the town's name when the player walks in.
+	logs.length = 0;
+	await hook("teleport", "MAP", 39, 41, 1, 0);
+	await sleep(300);
+	logs.length = 0;
+	await walk("ArrowRight", 1000);
+	expect(await waitFor(logs, "[S15] region F", 3000), "walking east into Fyndtrådar says the town");
+	await sleep(500);
+	await shot("s15-3-town-name.png");
+
+	// 4. A building's door: the door of F leads to the door of Startsidan's second building, and the player stands in front of it.
+	logs.length = 0;
+	await hook("teleport", "MAP", 46, 40, 0, -1);
+	await sleep(300);
+	logs.length = 0;
+	await walk("ArrowUp", 300);
+	await sleep(1200);
+	const room = lastRoom();
+	expect(room !== null && room.id === "MAP" && room.x === 32 && room.y === 40, `the door leads to the partner door, one tile in front of it (${JSON.stringify(room)})`);
+	expect(await waitFor(logs, "[S15] region S", 2000), "and the player is in Startsidan");
+	await shot("s15-4-door-partner.png");
+
+	// 5. A shut barrier: Ingen behörighet, and the player stays.
+	await hook("teleport", "MAP", 38, 30, 1, 0);
+	await sleep(400);
+	logs.length = 0;
+	await walk("ArrowRight", 350);
+	await sleep(800);
+	expect(lastStep() === null, `a shut barrier holds the player on the road (${JSON.stringify(lastStep())})`);
+	await shot("s15-5-barrier-shut.png");
+	await press("z", 400);
+	await press("z", 400);
+	await press("z", 400);
+
+	// 6. The cable tangles north of Startsidan: visible, and they fight.
+	await hook("teleport", "MAP", 29, 38, 0, -1);
+	await sleep(400);
+	logs.length = 0;
+	await walk("ArrowUp", 900);
+	await shot("s15-6-tangles.png");
+	for (let i = 0; i < 70 && !logs.some((l) => l.startsWith("[S2] encounter")); i++) {
+		await walk(i % 2 === 0 ? "ArrowDown" : "ArrowUp", 260);
+	}
+	expect(logs.some((l) => l.startsWith("[S2] encounter") && l.includes("MAP")), "a wild fight comes on the tangles, in zone MAP");
+
+	// 7. Reload: the player comes back on the map with the camera on them.
+	await sleep(3000);
+	logs = [];
+	await page.goto(`${base}&new_game`);
+	await waitFor(logs, "[S2] ready");
+	await press("Shift");
+	await hook("teleport", "MAP", 29, 38, 0, -1);
+	await sleep(2500); // the browser copies user:// to IndexedDB after the write
+	logs = [];
+	await page.goto(`${base}&continue`);
+	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
+	await press("Shift");
+	await sleep(800);
+	const back = lastRoom();
+	expect(back !== null && back.id === "MAP", `a reload puts the player back on the map (${JSON.stringify(back)})`);
+	await shot("s15-7-after-reload.png");
+
+	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
+	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);
+	await browser.close();
+	server.close();
+	console.log(failures.length ? `SMOKE FAIL (${failures.length})` : "SMOKE PASS");
+	process.exit(failures.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

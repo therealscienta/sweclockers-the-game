@@ -21,12 +21,14 @@ func _ready() -> void:
 	var overworld: Overworld = OVERWORLD.instantiate()
 	overworld.fade = _fade
 	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
+	overworld.region_changed.connect(func(area: String) -> void: print("[S15] region ", area))
 	overworld.interacted.connect(func(id: String, kind: String) -> void: print("[S2] interact ", id, " ", kind))
 	overworld.pickup_collected.connect(func(id: String, item: String) -> void: print("[S2] pickup ", id, " ", item))
 	overworld.encounter_requested.connect(func(encounter: Dictionary) -> void: print("[S2] encounter ", encounter))
 	# `?log_steps` in the page URL logs every step: the browser smoke test (tools/smoke_web.cjs) steers by it.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('log_steps')"):
 		overworld.stepped.connect(func(at: Vector2i) -> void: print("[S2] step ", at))
+		overworld.stepped.connect(func(_at: Vector2i) -> void: print("[S15] camera ", overworld.camera))
 	_mode_host.add_child(overworld)
 	EncounterManager.attach(overworld, _mode_host, _fade)
 	# The bag, the markets, the trade flows and the community actions register their save sections before the session loads the game.
@@ -159,6 +161,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	# S9 (tools/smoke_s9_web.cjs): put the player at a tile, hand over an item or a boss, and log the bag and the market.
 	var teleport := JavaScriptBridge.create_callback(func(args: Array) -> void:
 		overworld.start(String(args[0]), Vector2i(int(args[1]), int(args[2])), Vector2i(int(args[3]), int(args[4]))))
+	# S15 (tools/smoke_s15_web.cjs): where the camera stands once the player has stopped (the log with a step is a frame behind).
+	var camera_now := JavaScriptBridge.create_callback(func(_args: Array) -> void: print("[S15] camera ", overworld.camera))
 	var give := JavaScriptBridge.create_callback(func(args: Array) -> void:
 		inventory.add(String(args[0]), String(args[1]), int(args[2])))
 	var clear_boss := JavaScriptBridge.create_callback(func(args: Array) -> void: Profile.clear_boss(int(args[0])))
@@ -206,8 +210,9 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 				done += 1 if step.done else 0
 			parts.append("%s:%s:%d/%d" % [entry.id, entry.status, done, entry.steps.size()])
 		print("[S14] quests ", ",".join(parts), " wins=", quests_node.wins))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume, ending_play, quest_state])
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume, ending_play, quest_state])
 	api.teleport = teleport
+	api.cameraNow = camera_now
 	api.give = give
 	api.clearBoss = clear_boss
 	api.clearBag = clear_bag

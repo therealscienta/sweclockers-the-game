@@ -59,6 +59,7 @@ func begin(world: Overworld, trade: Trade, community: Community) -> void:
 	_load_tables()
 	Save.register(SECTION, _collect, _apply)
 	world.room_changed.connect(func(room_id: String) -> void: note("room:" + room_id))
+	world.region_changed.connect(func(area: String) -> void: note("region:" + area))
 	world.interacted.connect(func(target_id: String, _kind: String) -> void: note("used:" + target_id))
 	world.encounter_requested.connect(_on_encounter_requested)
 	trade.sold.connect(func(_result: Dictionary) -> void: note("sold"))
