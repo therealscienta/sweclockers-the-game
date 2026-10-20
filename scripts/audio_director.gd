@@ -39,6 +39,8 @@ func begin(world: Overworld) -> void:
 	world.pickup_collected.connect(func(_id: String, _item: String) -> void: event(&"pickup"))
 	world.pickup_blocked.connect(func(_id: String, _item: String) -> void: event(&"pickup_blocked"))
 	world.hazard_stepped.connect(func(_pct: float, _kind: String) -> void: event(&"hazard"))
+	world.chase_started.connect(_on_chase_started)
+	world.chase_ended.connect(_on_chase_ended)
 	EncounterManager.started.connect(_on_encounter_started)
 	EncounterManager.mode_entered.connect(_on_mode_entered)
 	EncounterManager.resolved.connect(_on_resolved)
@@ -101,6 +103,27 @@ func _on_room_changed(_room_id: String) -> void:
 	if _ow.is_fading():  # a door: the fade is running, and a warp or a load is not one
 		event(&"door")
 	refresh()
+
+
+## S16: the Moderator appears. His sting plays, and the chase tune (the row `mode,chase`, when there is one) takes over from the map's.
+func _on_chase_started() -> void:
+	event(&"mod_chase_start")
+	var track := StringName(routes["mode"].get("chase", ""))
+	if track != &"":
+		Audio.play_music(track, Game.const_float("AUDIO_ENCOUNTER_FADE_SEC"))
+
+
+## A catch is the hammer, and the chase tune goes on under the ban notice until the player wakes. An escape plays its chime, and every
+## other end (the player put in another room, the Moderator sent away by the invincibility) gives the map's tune back.
+func _on_chase_ended(how: String) -> void:
+	match how:
+		"caught":
+			event(&"mod_catch")
+		"building", "road":
+			event(&"mod_chase_end")
+			refresh()
+		_:
+			refresh()
 
 
 func _on_encounter_started(plan: Dictionary) -> void:

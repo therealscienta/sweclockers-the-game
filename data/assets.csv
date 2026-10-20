@@ -145,3 +145,4 @@ undvik_big,award,32x32,icon:1,all,P2,"32 px badge, no text: red plate, paper thu
 avatar_member,ui,16x16,a1:1;a2:1;a3:1;a4:1;a5:1;a6:1,all,P2,"Six generic member avatars assigned by seller id, never reveal the archetype"
 explosion,fx,32x32,boom:6,all,P2,"Boss explosion: orange and paper blast, six frames"
 con_voltpryl,item,16x16,icon:1,all,P1,"battery pack with bare wires, a spark and a scorch mark"
+ov_moderator,npc,16x16,walk_d:2;walk_u:2;walk_l:2;walk_r:2;swing:1,O,P1,"Moderatorn (S16): dark hooded figure with a ban hammer, 4 colours: ink body, steel trim, mist hammer head, red eyes. Chases the player on the map in Övriga; swing is the hammer raised over the hood. Check him on the map tileset"

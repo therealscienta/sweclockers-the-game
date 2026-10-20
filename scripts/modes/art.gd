@@ -76,6 +76,12 @@ static func prompt() -> Texture2D:
 	return _load("res://assets/ui/spr_ui_interact_prompt_bob.png", "interact_prompt")
 
 
+## The Moderator's strip for `anim`: walk_d, walk_u, walk_l, walk_r (two frames each) or swing (one), `ov_moderator` of
+## data/assets.csv. Until P-06 draws them they are code-drawn stand-ins in the same size and frame count.
+static func moderator(anim: String) -> Texture2D:
+	return _load("res://assets/characters/spr_npc_ov_moderator_%s.png" % anim, "ov_moderator_" + anim)
+
+
 static func _from_tileset(id: String, area: String) -> Texture2D:
 	var path := "res://assets/tiles/%s.png" % TILESETS.get(area, "")
 	if not SLOTS.has(id) or not TILESETS.has(area) or not ResourceLoader.exists(path):
@@ -131,6 +137,8 @@ static func _placeholder(id: String) -> Texture2D:
 ## replaced by `tile_<id>.png` (or a slot of the map tileset) with no code change; a strip with several frames is read by
 ## position (the floors) or animated (the objects).
 static func _stand_in(id: String) -> Image:
+	if id.begins_with("ov_moderator_"):
+		return _moderator_strip(id.trim_prefix("ov_moderator_"))
 	match id:
 		"ov_road":
 			return _road_strip()
@@ -141,6 +149,48 @@ static func _stand_in(id: String) -> Image:
 		"ov_door_building":
 			return _door_strip()
 	return null
+
+
+## The Moderator: a dark hooded figure with a ban hammer, in four colours (ink body, steel trim and handle, a mist hammer head, red
+## eyes). The steel rim is what keeps the ink figure from vanishing on the dusk ground. A walk strip is two 16x16 frames, the second a
+## step later (the hem and the hammer a pixel off); `swing` is one frame with the hammer raised over the hood.
+static func _moderator_strip(anim: String) -> Image:
+	var frames := 1 if anim == "swing" else 2
+	var image := Image.create_empty(TILE * frames, TILE, false, Image.FORMAT_RGBA8)
+	for frame in frames:
+		var x := frame * TILE
+		var bob := frame  # the step: the figure sits a pixel lower in the second frame
+		var side := anim == "walk_l" or anim == "walk_r"
+		var flip := anim == "walk_l"  # the strip is drawn facing right and mirrored for left
+		var cloak := Rect2i(x + 4, 6 + bob, 8, 9 - bob)
+		image.fill_rect(cloak.grow(1), Palette.STEEL)
+		image.fill_rect(cloak, Palette.INK)
+		image.fill_rect(Rect2i(x + 5, 1 + bob, 6, 6), Palette.STEEL)  # the hood
+		image.fill_rect(Rect2i(x + 6, 2 + bob, 4, 5), Palette.INK)
+		if anim == "walk_d" or anim == "swing":
+			image.fill_rect(Rect2i(x + 6, 4 + bob, 1, 1), Palette.RED)
+			image.fill_rect(Rect2i(x + 9, 4 + bob, 1, 1), Palette.RED)
+		elif side:
+			image.fill_rect(Rect2i(x + 9, 4 + bob, 1, 1), Palette.RED)
+		var step := 1 if frame == 1 else 0  # the hem: one foot, then the other
+		image.fill_rect(Rect2i(x + 5 + step, 14, 2, 2), Palette.STEEL)
+		image.fill_rect(Rect2i(x + 9 - step, 14, 2, 2), Palette.STEEL)
+		if anim == "swing":
+			image.fill_rect(Rect2i(x + 11, 4, 1, 8), Palette.STEEL)  # the handle, up
+			image.fill_rect(Rect2i(x + 9, 0, 6, 4), Palette.MIST)  # the head over the hood
+			image.fill_rect(Rect2i(x + 9, 3, 6, 1), Palette.STEEL)
+		elif anim != "walk_u":
+			image.fill_rect(Rect2i(x + 12, 7 + bob, 1, 7), Palette.STEEL)  # the handle, held low at his side
+			image.fill_rect(Rect2i(x + 11, 5 + bob, 4, 3), Palette.MIST)
+			image.fill_rect(Rect2i(x + 11, 7 + bob, 4, 1), Palette.STEEL)
+		else:
+			image.fill_rect(Rect2i(x + 3, 7 + bob, 1, 6), Palette.STEEL)  # seen from behind the hammer is on the other shoulder
+			image.fill_rect(Rect2i(x + 2, 5 + bob, 3, 3), Palette.MIST)
+		if flip:
+			var strip := image.get_region(Rect2i(x, 0, TILE, TILE))
+			strip.flip_x()
+			image.blit_rect(strip, Rect2i(0, 0, TILE, TILE), Vector2i(x, 0))
+	return image
 
 
 ## Four road tiles: steel with mist specks, a different scatter each.

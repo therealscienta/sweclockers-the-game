@@ -16,6 +16,8 @@ const SAVE_SECTION := "encounters"
 var overworld: Overworld
 ## The bag (S9): Main adds it before the session and sets it here, so the battle gets its stacks and gives its items back.
 var inventory: Inventory
+## The Moderator's lines and ban (S16), a child of this node.
+var moderation: Moderation
 var _hud: Hud
 var _loading := false
 
@@ -56,6 +58,10 @@ func begin(world: Overworld, hud: Hud, fresh := false, start := true) -> void:
 	EncounterManager.resolved.connect(_on_resolved)
 	Save.register(SAVE_SECTION, EncounterManager.snapshot, _restore_encounters)
 	hud.attach(world)
+	moderation = Moderation.new()
+	moderation.name = "Moderation"
+	add_child(moderation)
+	moderation.begin(world, hud)
 	if start and (fresh or not continue_game()):
 		new_game()
 
@@ -128,6 +134,8 @@ func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) ->
 	Profile.add_points(maxi(int(rewards.points), 0))
 	if plan.get("kind") == "boss" and rewards.outcome == "clear":
 		Profile.clear_boss(String(plan.get("stage_id", "B0")).trim_prefix("B").to_int())
+	if plan.get("kind") == "mod" and rewards.outcome == "lose":  # a ban clears the warning: the next derail link warns again
+		Profile.set_flag(Moderation.FLAG_WARNED, false)
 	if rewards.respawn:
 		wake_at_rest()
 	Save.autosave()
@@ -161,6 +169,9 @@ func _on_hazard(pct: float, kind: String) -> void:
 ## A push against a padlocked link: a box titled "Ingen behörighet" that says what the link asks for, "Krävs: rangen Medlem."
 ## and "Krävs: besegra Beigetornet." One need goes under the notice; two (the way to Kylning och överklockning) get a box of their own.
 func _on_door_blocked(gate: String) -> void:
+	if gate == Overworld.GATE_MODERATOR:  # the building the Moderator locked: no reason to read, only who did it
+		await Dialogue.say(["thread_locked_mod"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
+		return
 	var needs: Array[String] = []
 	for atom in Profile.gate_lacks(gate):
 		var need := Profile.gate_need(atom)
@@ -179,7 +190,7 @@ func _on_interacted(target_id: String, kind: String) -> void:
 	if kind == "kaffe":
 		await _drink_coffee()
 	elif kind == "sign":  # a sign at a building's door: one box, no speaker; its text key is the object id under `thread_`
-		await Dialogue.say(["thread_" + target_id], {"tile_row": overworld.interact_tile_row})
+		await Dialogue.say([overworld.sign_key(target_id)], {"tile_row": overworld.interact_tile_row})
 
 
 ## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player.

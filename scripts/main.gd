@@ -23,6 +23,8 @@ func _ready() -> void:
 	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
 	overworld.region_changed.connect(func(area: String) -> void: print("[S15] region ", area))
 	overworld.interacted.connect(func(id: String, kind: String) -> void: print("[S2] interact ", id, " ", kind))
+	overworld.chase_started.connect(func() -> void: print("[S16] chase started"))
+	overworld.chase_ended.connect(func(how: String) -> void: print("[S16] chase ended ", how))
 	overworld.pickup_collected.connect(func(id: String, item: String) -> void: print("[S2] pickup ", id, " ", item))
 	overworld.encounter_requested.connect(func(encounter: Dictionary) -> void: print("[S2] encounter ", encounter))
 	# `?log_steps` in the page URL logs every step: the browser smoke test (tools/smoke_web.cjs) steers by it.
@@ -210,7 +212,9 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 				done += 1 if step.done else 0
 			parts.append("%s:%s:%d/%d" % [entry.id, entry.status, done, entry.steps.size()])
 		print("[S14] quests ", ",".join(parts), " wins=", quests_node.wins))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume, ending_play, quest_state])
+	# S16 (tools/smoke_s16_web.cjs): the profile on one log line, for a check of Likes and Points that no save has logged yet.
+	var state := JavaScriptBridge.create_callback(func(_args: Array) -> void: log_state.call())
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume, ending_play, quest_state, state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -229,5 +233,6 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.volume = set_volume
 	api.endingPlay = ending_play
 	api.questState = quest_state
+	api.state = state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

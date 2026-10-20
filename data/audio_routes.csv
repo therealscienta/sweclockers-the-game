@@ -10,8 +10,10 @@ mode,battle,battle,
 mode,stub_battle,battle,
 mode,stage,boss_stage,"Used when stages.csv names no music"
 mode,stub_stage,boss_stage,
+mode,ban,,"The ban notice has no music of its own: the chase tune (mode chase, when P-07 renders it) or the map tune goes on until the player wakes"
 start,wild,error,The sound at the flash of a wild encounter
 start,boss,dialup_burst,The sound at the flash of a boss link
+start,mod,,"Silent on purpose: the hammer (event mod_catch) is the sound"
 fx,player_hit,hit,Battle events (event.fx)
 fx,player_crit,hit like_earned,A Toppklass hit
 fx,player_special,hit,
@@ -46,3 +48,6 @@ event,likes,like_earned,Likes gained
 event,points,points_tick,Points gained
 event,cheat_on,cheat_on,
 event,cheat_off,cheat_on,Pitched down
+event,mod_chase_start,error,"The Moderator appears. Stand-in until P-07 renders mod_alert"
+event,mod_chase_end,like_earned,"An escape (building or road). Stand-in chime; a catch and a cancelled chase are silent"
+event,mod_catch,hurt,"The ban hammer comes down. Stand-in until P-07 renders ban_hammer"

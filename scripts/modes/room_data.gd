@@ -50,7 +50,7 @@ var grid: PackedStringArray = []
 var cols := COLS  ## the grid's width and height in tiles
 var rows := ROWS
 var start := NO_TILE
-var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is pager, link, boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
+var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is pager, link, derail (a link that the Moderator watches, S16), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
@@ -104,6 +104,16 @@ static func load_moves(dir := DATA) -> Dictionary[String, String]:
 		for row in CsvTable.rows(dir + "room_moves.csv"):
 			moves[row.old_room] = row.new_room
 	return moves
+
+
+## Where the Moderator appears on the map for a chase out of a thread (data/mod_spawns.csv, `room,col,row`): thread room id -> tile of
+## the map. A data folder without the file has no chases.
+static func load_mod_spawns(dir := DATA) -> Dictionary[String, Vector2i]:
+	var spawns: Dictionary[String, Vector2i] = {}
+	if FileAccess.file_exists(dir + "mod_spawns.csv"):
+		for row in CsvTable.rows(dir + "mod_spawns.csv"):
+			spawns[row.room] = _tile(row)
+	return spawns
 
 
 ## The top left of what the screen shows, in pixels, with the player's top left at `at` (a pixel of the room): the player stays at
