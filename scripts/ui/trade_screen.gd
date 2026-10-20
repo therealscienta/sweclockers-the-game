@@ -129,7 +129,7 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 	var right: Array[String] = [
 		"",
 		Loc.text("npc_marknad_card_grade", {"grade": Items.grade_name(String(listing.shown))}),
-		Loc.text("npc_marknad_card_ask", {"price": market.price_of(listing)}),
+		Loc.plural("npc_marknad_card_ask", market.price_of(listing)),
 	]
 	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown}
 

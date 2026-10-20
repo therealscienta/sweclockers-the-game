@@ -475,9 +475,15 @@ func _reward_seller(listing: Dictionary) -> int:
 	return int(record.stars) if int(record.stars) > stars else 0
 
 
+## Hands over the Returkvitto of a NetOffNet purchase. A full bag of receipts makes room by dropping a dead one first, then the oldest.
 func _give_receipt(item_id: String, grade: String, paid: int) -> void:
 	while inventory.count(KEY_RECEIPT) >= Game.const_int("BAG_RECEIPT_MAX"):
-		inventory.remove(KEY_RECEIPT, "", 1)
+		var at := _receipt_at(false)
+		if at < 0:
+			at = _receipt_at(true)
+		if at < 0:
+			break
+		_drop_receipt_at(at)
 	inventory.add(KEY_RECEIPT, Items.award_of(KEY_RECEIPT), 1, {"covers": {"item_id": item_id, "grade": grade, "paid": paid}})
 
 
@@ -508,22 +514,22 @@ func sell(stack_index: int) -> Dictionary:
 
 # ---- returns (NetOffNet) ----
 
-## The held Returkvitto, or an empty dictionary.
+## The first held Returkvitto whose purchase is still in the bag or on the body, or an empty dictionary.
 func receipt() -> Dictionary:
-	for key in inventory.keys:
-		if key.item_id == KEY_RECEIPT:
-			return key
-	return {}
+	var at := _receipt_at(true)
+	return inventory.keys[at] if at >= 0 else {}
 
 
-## none (no receipt, or the purchase is not in the bag any more), used (one return per cycle) or ok.
+## The first held Returkvitto whose purchase is gone (sold, used or lost), or an empty dictionary. The desk offers to tear it up.
+func stale_receipt() -> Dictionary:
+	var at := _receipt_at(false)
+	return inventory.keys[at] if at >= 0 else {}
+
+
+## none (no receipt at all), stale (receipts, but none of their purchases is held any more), used (one return per cycle) or ok.
 func return_state() -> String:
-	var slip := receipt()
-	if slip.is_empty():
-		return "none"
-	var covers: Dictionary = slip.get("covers", {})
-	if not _holds(String(covers.get("item_id", "")), String(covers.get("grade", ""))):
-		return "none"
+	if receipt().is_empty():
+		return "none" if stale_receipt().is_empty() else "stale"
 	return "used" if return_cycle == cycle else "ok"
 
 
@@ -532,15 +538,43 @@ func do_return() -> Dictionary:
 	var state := return_state()
 	if state != "ok":
 		return {"ok": false, "state": state}
-	var slip := receipt()
-	var covers: Dictionary = slip.covers
+	var at := _receipt_at(true)
+	var covers: Dictionary = inventory.keys[at].covers
 	var refund := roundi(float(covers.paid) * Game.const_float("RETURN_RATE"))
 	_take_back(String(covers.item_id), String(covers.grade))
-	inventory.remove(KEY_RECEIPT, "", 1)
+	_drop_receipt_at(at)
 	return_cycle = cycle
 	Profile.add_likes(refund)
 	changed.emit()
 	return {"ok": true, "state": "ok", "price": refund, "item_id": covers.item_id}
+
+
+## Throws away the first dead Returkvitto. True when there was one.
+func discard_stale_receipt() -> bool:
+	var at := _receipt_at(false)
+	if at < 0:
+		return false
+	_drop_receipt_at(at)
+	changed.emit()
+	return true
+
+
+## The index in `inventory.keys` of the first Returkvitto whose purchase is held (`live`) or gone, or -1.
+func _receipt_at(live: bool) -> int:
+	for i in inventory.keys.size():
+		var key := inventory.keys[i]
+		if key.item_id != KEY_RECEIPT:
+			continue
+		var covers: Dictionary = key.get("covers", {})
+		if _holds(String(covers.get("item_id", "")), String(covers.get("grade", ""))) == live:
+			return i
+	return -1
+
+
+func _drop_receipt_at(at: int) -> void:
+	if at >= 0:
+		inventory.keys.remove_at(at)
+		inventory.changed.emit()
 
 
 func _holds(item_id: String, grade: String) -> bool:

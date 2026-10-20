@@ -20,6 +20,8 @@ const BOARDS: Dictionary[String, int] = {"annons_m1_1": 0, "annons_m1_2": 1, "an
 const FLAG_RULES := "seen_marknad_rules"
 const FLAG_WARRANTY := "heard_warranty"
 const FLAG_GRIND_HINT := "heard_grind_hint"
+## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
+const LEFT_GUARD_SEC := 0.35
 
 var screen: TradeScreen
 var market: Market
@@ -27,7 +29,7 @@ var inventory: Inventory
 
 var _ow: Overworld
 var _busy := false
-var _left_frame := 0  ## the frame a flow ended in: the btn_b that closed it must not open the bag again
+var _since_left := LEFT_GUARD_SEC  ## game seconds since a flow ended, so a check at a fixed frame rate sees the same
 var _notice_pending := false
 var _rules_pending := false
 var _greeted: Dictionary[String, int] = {}  ## retailer -> the cycle it greeted the player in
@@ -60,7 +62,8 @@ func _exit_tree() -> void:
 		Dialogue.finished.disconnect(_relock)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_since_left += delta
 	if _ow == null or _ow.room == null or not Profile.in_game or _busy or Dialogue.active or _ow.locked or _ow.is_moving() or EncounterManager.running or get_tree().paused:
 		return
 	if _rules_pending:
@@ -69,7 +72,7 @@ func _process(_delta: float) -> void:
 	elif _notice_pending and _ow.room.area == "M":
 		_notice_pending = false
 		_notice()
-	elif Input.is_action_just_pressed(&"btn_b") and Engine.get_process_frames() > _left_frame and not _is_code_b():
+	elif Input.is_action_just_pressed(&"btn_b") and _since_left >= LEFT_GUARD_SEC and not _is_code_b():
 		open_bag()
 
 
@@ -142,7 +145,7 @@ func _enter(allow_dialogue := false) -> bool:
 func _leave() -> void:
 	screen.close()
 	_busy = false
-	_left_frame = Engine.get_process_frames()
+	_since_left = 0.0
 	if not Dialogue.active:
 		_ow.locked = false
 
@@ -250,6 +253,9 @@ func _bark_as(prefix: String, speaker: String) -> void:
 
 ## One purchase, from either kind of venue: checks, the Garantibevis question, the deal, and what the seller says.
 func _buy(listing: Dictionary) -> void:
+	if market.find(String(listing.id)).get("state", "gone") != "open":
+		await _say(["npc_marknad_gone"])
+		return
 	var price := market.price_of(listing)
 	if Profile.likes < price:
 		await _say(["ui_trade_poor"])
@@ -263,7 +269,7 @@ func _buy(listing: Dictionary) -> void:
 		use_warranty = await _ask("npc_marknad_warranty_ask", ["ui_yes", "ui_no"], 1) == 0
 	var result := market.buy(String(listing.id), use_warranty)
 	if not result.ok:
-		await _say(["ui_trade_poor" if result.reason == "poor" else "ui_trade_full"])
+		await _say(["npc_marknad_gone" if result.reason == "gone" else "ui_trade_poor" if result.reason == "poor" else "ui_trade_full"])
 		return
 	bought.emit(String(listing.id), result)
 	var item_name := Items.name_of(String(result.item_id))
@@ -278,7 +284,7 @@ func _buy(listing: Dictionary) -> void:
 			"bot":
 				await _say(["npc_marknad_buy_bot"])
 		if int(result.refund) > 0:
-			await _say(["npc_marknad_warranty_refund"], {"price": result.refund})
+			await _say([Loc.plural("npc_marknad_warranty_refund", int(result.refund))])
 	else:
 		await _after_retail_purchase(listing, result, item_name)
 
@@ -293,6 +299,9 @@ func _after_retail_purchase(listing: Dictionary, result: Dictionary, item_name: 
 	await _say(["ui_trade_bought"], {"item": item_name})
 	await _bark("npc_fynd_%s_thanks" % retailer, clerk)
 	match retailer:
+		"unet":
+			if market.find(String(listing.id)).state != "open":  # the last unit of a lagerrensning post
+				await _say(["npc_fynd_unet_soldout"], {}, clerk)
 		"eljatten":
 			if listing.item_id == Market.KEY_WARRANTY and not Profile.has_flag(FLAG_WARRANTY):
 				Profile.set_flag(FLAG_WARRANTY)
@@ -348,11 +357,10 @@ func visit_sell_spot() -> void:
 		elif target.kind == "stack":
 			var stack := inventory.stacks[int(target.index)]
 			var offer := market.sell_value(stack.item_id, stack.grade)
-			var vars := {"price": offer, "item": Items.name_of(stack.item_id)}
-			if await _ask("npc_marknad_sell_offer", ["ui_yes", "ui_no"], 1, "", vars) == 0:
+			if await _ask(Loc.plural("npc_marknad_sell_offer", offer, {"item": Items.name_of(stack.item_id)}), ["ui_yes", "ui_no"], 1) == 0:
 				var result := market.sell(int(target.index))
 				sold.emit(result)
-				await _say(["npc_marknad_sell_done"], {"price": result.price})
+				await _say([Loc.plural("npc_marknad_sell_done", int(result.price))])
 		if inventory.stacks.is_empty():
 			break
 		screen.set_rows(_sell_rows())
@@ -365,7 +373,7 @@ func _sell_rows() -> Array[Dictionary]:
 	for i in inventory.stacks.size():
 		var stack := inventory.stacks[i]
 		var offer := market.sell_value(stack.item_id, stack.grade)
-		rows.append({"label": _stack_label(stack), "right": str(offer), "card": _item_card(stack)})
+		rows.append({"label": _stack_label(stack), "right": Loc.text("trade_sell_bid", {"n": offer}), "card": _item_card(stack)})
 		_targets.append({"kind": "stack", "index": i})
 	for key in inventory.keys:
 		rows.append({"label": Items.name_of(key.item_id), "right": "", "dim": true, "card": _item_card(key)})
@@ -388,7 +396,7 @@ func visit_deal(retailer: String) -> void:
 	if retailer == "webhallon":
 		for post in market.thread_listings(retailer):
 			if post.flash:
-				await _say(["npc_fynd_webhallon_flash"], {"item": Items.name_of(post.item_id), "price": market.price_of(post)}, clerk)
+				await _say([Loc.plural("npc_fynd_webhallon_flash", market.price_of(post), {"item": Items.name_of(post.item_id)})], {}, clerk)
 	if retailer == "netoffnet" and await _offer_return(clerk):
 		_leave()
 		return
@@ -412,18 +420,31 @@ func visit_deal(retailer: String) -> void:
 const RETAILER_OK: Array[String] = ["unet", "webhallon", "eljatten", "inkomplett", "netoffnet"]
 
 
-## NetOffNet's return desk. True when the player returned something (the visit ends there).
+## NetOffNet's return desk. True when the player returned something (the visit ends there). When every Returkvitto held covers
+## a purchase that is gone, the clerk says so and offers to tear one up.
 func _offer_return(clerk: String) -> bool:
-	if market.receipt().is_empty():
-		return false
+	match market.return_state():
+		"none":
+			return false
+		"stale":
+			await _tear_up_stale(clerk)
+			return false
 	if await _ask("npc_fynd_netoffnet_return_prompt", ["ui_yes", "ui_no"], 1, clerk) != 0:
 		return false
 	var result := market.do_return()
 	if result.ok:
-		await _say(["npc_fynd_netoffnet_return_done"], {"price": result.price}, clerk)
+		await _say([Loc.plural("npc_fynd_netoffnet_return_done", int(result.price))], {}, clerk)
 		return true
 	await _say(["npc_fynd_netoffnet_return_used" if result.state == "used" else "npc_fynd_netoffnet_return_none"], {}, clerk)
 	return false
+
+
+func _tear_up_stale(clerk: String) -> void:
+	var covers: Dictionary = market.stale_receipt().get("covers", {})
+	var vars := {"item": Items.name_of(String(covers.get("item_id", "")))}
+	if await _ask("npc_fynd_netoffnet_return_stale", ["ui_yes", "ui_no"], 1, clerk, vars) == 0:
+		market.discard_stale_receipt()
+		await _say(["npc_fynd_netoffnet_return_torn"], {}, clerk)
 
 
 # ---- listing rows and cards ----
@@ -532,7 +553,7 @@ func _item_card(stack: Dictionary) -> Dictionary:
 	var body: Array[String] = []
 	body.append_array(Loc.text("item_%s_desc" % item_id).split("\n"))
 	if stack.get("covers") is Dictionary:
-		body.append_array(Loc.text("trade_receipt_covers", {"item": Items.name_of(String(stack.covers.item_id)), "price": stack.covers.paid}).split("\n"))
+		body.append_array(Loc.plural("trade_receipt_covers", int(stack.covers.paid), {"item": Items.name_of(String(stack.covers.item_id))}).split("\n"))
 	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade}
 
 

@@ -9,7 +9,7 @@ L07,Energidryck,Hallå! Ny deal varje timme!,con_energi,webhallon,1.0,1.1,clerk,
 L08,Hyfsad quadcore GRATIS!!!,KLICKA HÄR FÖR GRATIS UPPGRADERING,chip_quadcore,webhallon,0.9,0.9,botacct,bot,none
 L09,LAN-pizza,Förlängd garanti? Klart du vill.,con_pizza,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L10,Luftkylare Orkan,Kyler som ett kylskåp. Nästan.,cool_orkan,eljatten,1.0,1.0,clerk,legit,bra_produkt
-L11,Garantibevis,Gäller annonser. Inte egen dumhet.,key_garantibevis,eljatten,1.0,1.0,clerk,legit,bra_produkt
+L11,Garantibevis,Gäller en annons på Marknad. Inte egen dumhet.,key_garantibevis,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L12,Kärnkraft 8,Garanti rekommenderas starkt.,chip_karnkraft,eljatten,1.0,1.15,clerk,legit,utmarkt
 L13,Strömkabel,Kablarna? Säljs separat. Alltid.,key_kabel,inkomplett,1.0,1.0,clerk,legit,bra_produkt
 L14,Guldkabeln Järv 3000,Objektivt testad. Skillnad: noll.,junk_guldkabel,inkomplett,1.0,1.15,clerk,legit,missar_malet
