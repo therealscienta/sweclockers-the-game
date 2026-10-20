@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_art import pix  # noqa: E402
+from forge_art import painted, pix  # noqa: E402
 MASK_BITS = (1, 2, 4, 8)   # a ground tile's neighbour bits N, E, S, W (stage_tiles.py)
 
 ASSETS_CSV = ROOT / "data" / "assets.csv"
@@ -57,7 +57,7 @@ RUNS = {
          "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
     14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
-BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
+BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
@@ -65,6 +65,9 @@ UI_BUDGET = 5                    # colours per UI part, ink counted
 GROUPS = {"player": "characters", "npc": "characters", "enemy": "foes", "boss": "foes",
           "item": "items", "award": "items", "like": "items", "fx": "fx", "ui": "ui",
           "font": "ui", "tile": "tiles", "tileset": "tiles", "backdrop": "backdrops"}
+
+
+PAINTED_PROBLEMS: dict[str, list[str]] = {}   # what is wrong with the PNG of a painted asset (forge_art/painted.py)
 
 
 # ---------------------------------------------------------------- loading
@@ -79,13 +82,26 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, ui
+    from forge_art import area_tiles, awards, bosses, font, foes, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, moderator, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, backdrops):
+    for mod in (mascot, moderator, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
             found[a.id] = a
+    rows = {r["id"]: r for r in load_rows()}
+    for i in painted.IDS:                                       # art that is its own source: read the PNGs back as frames
+        if i in found:
+            sys.exit(f"duplicate asset id {i} (painted, and drawn in forge_art)")
+        if i not in rows:
+            sys.exit(f"painted asset {i} is not in data/assets.csv")
+        w, h = (int(v) for v in rows[i]["size"].split("x"))
+        anims, single = {}, len(parse_frames(rows[i]["frames"])) == 1
+        for anim, n in parse_frames(rows[i]["frames"]).items():
+            path = OUT / "backdrops" / f"bg_{i}.png" if rows[i]["type"] == "backdrop" else OUT / GROUPS[rows[i]["type"]] / out_name(rows[i], anim, single)
+            anims[anim], problems = painted.read_strip(path, w, h, n)
+            PAINTED_PROBLEMS.setdefault(i, []).extend(problems)
+        found[i] = pix.Asset(i, anims)
     return found
 
 
@@ -101,7 +117,7 @@ def check_palette():
 # ------------------------------------------------------------ validating
 def asset_errors(a, row):
     """Hard errors for one asset, plus notes (silhouette checks)."""
-    errs, notes = [], []
+    errs, notes = list(PAINTED_PROBLEMS.get(a.id, [])), []
     if row is None:
         return [f"{a.id}: not in data/assets.csv"], notes
     kind = row["type"]
@@ -1120,7 +1136,7 @@ def main():
     stale, wrote = [], 0
     for a in selected:
         row = rows_by_id[a.id]
-        for path, img in outputs(a, row):
+        for path, img in ([] if a.id in painted.IDS else outputs(a, row)):   # a painted PNG is the source: checked above, never written
             if args.check:
                 if not same_pixels(path, img):
                     stale.append(path.relative_to(ROOT))
