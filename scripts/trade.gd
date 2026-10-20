@@ -203,7 +203,7 @@ func visit_board(board: int) -> void:
 		await _say(["npc_marknad_empty"])
 		_leave()
 		return
-	screen.open(Loc.plural("npc_marknad_board_count", entries.size()), _listing_rows(entries), 4)
+	screen.open(Loc.plural("npc_marknad_board_count", entries.size()), _listing_rows(entries), 4, 0, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0 or pick >= entries.size():
@@ -367,7 +367,7 @@ func visit_sell_spot() -> void:
 		_leave()
 		return
 	await _say(["npc_marknad_sell_intro"])
-	screen.open(Loc.text("ui_player_name"), _sell_rows(), 6)
+	screen.open(Loc.text("ui_player_name"), _sell_rows(), 6, 0, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0:
@@ -422,7 +422,7 @@ func visit_deal(retailer: String) -> void:
 		_leave()
 		return
 	var entries := market.thread_listings(retailer)
-	screen.open(Loc.text(clerk), _listing_rows(entries), 4)
+	screen.open(Loc.text(clerk), _listing_rows(entries), 4, 0, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0 or pick >= entries.size():
