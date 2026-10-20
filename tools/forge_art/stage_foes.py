@@ -104,31 +104,48 @@ def _stack(c, *layers):
                     c.px(x, y, layer.get(x, y))
 
 
+WHINER_CLOUD = [   # the storm cloud: three bumps on a flat belly, drawn in dusk
+    "................",
+    ".....111........",
+    "...1111111.11...",
+    "..1111111111111.",
+    "...111111111111.",
+]
+
+
 def troll_whiner_st(phase=0, mood="sulk"):
-    """Gnällspiken. Colours: 0 ink, 1 dusk (skin, darker than the stage's steel), 3 mist (cloud, lit skin), e sky (rain). It crawls along the floor under
-    its own rain cloud; `phase` 0 to 3 is the crawl (the rain falls one row each frame)."""
+    """Gnällspiken. Colours: 0 ink, 1 dusk (the hunched back and the storm cloud), 3 mist (the face, the hand, the lit rims), e sky (rain). It crawls
+    along the floor under its own rain cloud; `phase` 0 to 3 is the crawl (the rain falls one row each frame). The back is dark and the face is light:
+    a dark troll on the steel stage was one lump with two mist dots for eyes, and the cloud above it read as its hat. The face now carries the sprite
+    (tall eye slits, a big nose and a hanging frown) and the cloud has bumps."""
     c = Canvas(16, 16)
-    sq = 1 if mood == "hurt" else 0
+    hurt = mood == "hurt"
+    sq = 1 if hurt else 0
     reach = [0, 1, 2, 1][phase]
-    body = Canvas(16, 16)
-    body.ellipse(5.2, 12 + sq, 4.4, 2.8 - sq * 0.6, DUSK, _lit(DUSK, MIST, 0.7))       # the hunched back
-    body.rect(1 + reach // 2, 14, 3 + reach // 2, 14, DUSK)                               # back foot
-    body.rect(10 + reach, 14, 13 + reach, 14, DUSK)                                       # the reaching hand
+    lift = [0, 1, 0, 1][phase]
+    cl = Canvas(16, 16, WHINER_CLOUD + ["." * 16] * (16 - len(WHINER_CLOUD)))
+    back = Canvas(16, 16)
+    back.ellipse(5.0, 11.8 + sq, 4.4, 3.4 - sq, DUSK, lambda nx, ny: MIST if (nx * -0.5 + ny * -0.9) > 0.62 else None)   # the hunched back, lit along the ridge
+    back.rect(1, 14, 3, 14, DUSK)                                                      # hind foot
+    back.rect(4 + lift, 14, 5 + lift, 14, DUSK)                                        # knee under the belly
     head = Canvas(16, 16)
-    head.ellipse(11.2, 11.2 + sq, 3.2, 3.0, DUSK, _lit(DUSK, MIST, 0.5))               # the head, hanging low
-    if mood == "hurt":
-        head.pts(INK, (10, 10 + sq), (11, 11 + sq), (10, 12 + sq), (13, 10 + sq), (14, 11 + sq), (13, 12 + sq))
+    head.ellipse(10.2, 10.9 + sq, 3.3, 3.2 - sq * 0.6, MIST)                          # the head, hanging low
+    head.pts(MIST, (13, 11 + sq), (14, 11 + sq))                                       # a big nose
+    head.rect(8 + reach, 14, 12 + reach, 14, MIST)                                     # the reaching hand under the chin
+    _stack(c, cl, back, head)
+    c.pts(MIST, (6, 1), (5, 2), (4, 3))                                                # the lit rim of the cloud
+    if hurt:
+        c.rect(9, 10, 10, 10, INK)                                                     # squeezed eyes, an open mouth
+        c.rect(12, 10, 13, 10, INK)
+        c.rect(10, 12, 12, 13, INK)
     else:
-        head.pts(MIST, (10, 10), (13, 10))                                                 # eyes
-        head.pts(INK, (10, 13), (11, 12), (12, 12), (13, 13))                              # a frown
-    cl = Canvas(16, 16)
-    cl.ellipse(7.2, 2.4, 2.4, 1.8, MIST)
-    cl.ellipse(10.4, 1.9, 2.9, 1.9, MIST)
-    cl.rect(5, 3, 12, 3, MIST)
-    cl.rect(5, 4, 12, 4, MIST)
-    _stack(c, body, head, cl)
-    for i, x in enumerate((7, 10, 13)):
-        c.px(x, 6 + (phase + i) % 3, SKY)
+        for i, x in enumerate((4, 7, 10)):
+            y = 5 + (phase + i) % 3
+            c.pts(SKY, (x, y), (x, y + 1))                                             # rain, in two-pixel streaks
+        c.rect(10, 9, 10, 10, INK)                                                     # eyes, tall slits
+        c.rect(12, 9, 12, 10, INK)
+        c.rect(10, 12, 12, 12, INK)                                                    # a frown
+        c.pts(INK, (9, 13), (13, 13))
     return c.rows()
 
 
