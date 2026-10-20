@@ -19,6 +19,8 @@ const SLOTS: Dictionary[String, Array] = {
 	"ov_door_pager_e": [20, 2], "ov_door_pager_w": [22, 2], "ov_door_link_n": [24, 2], "ov_door_link_s": [26, 2],
 	"ov_lock": [28, 1], "ov_pickup_base": [29, 2], "ov_kaffemaskin": [31, 2], "ov_board_news": [33, 2],
 	"ov_board_help": [35, 2], "ov_boss_link": [37, 4],
+	# The map's own tiles (`ts_ov_map.png` only; the other sets leave these slots empty and fall back to the `tile_<id>.png` files).
+	"ov_road": [124, 4], "ov_tangle": [140, 2], "ov_barrier": [142, 1], "ov_door_building": [143, 1], "ov_sign_door": [156, 2],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {

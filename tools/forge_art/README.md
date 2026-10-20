@@ -1,6 +1,6 @@
 # forge_art
 
-Sprite sources for P-06. Every sprite is a text grid, one character per pixel, built by the Python modules here and rendered to PNG by `tools/forge.py` (Pillow only). The PNGs under `assets/` are output: change the grids and re-run, never edit the PNGs.
+Sprite sources for P-06. Every sprite is a text grid, one character per pixel, built by the Python modules here and rendered to PNG by `tools/forge.py` (Pillow only). The PNGs under `assets/` are output: change the grids and re-run, never edit the PNGs. The one exception is painted art (see "Painted art and the Leonardo cleanup" below), whose PNG is the source.
 
 ```
 python3 tools/forge.py                 # render everything defined, write tools/forge_review/contact_sheet.png
@@ -21,14 +21,38 @@ python3 tools/forge.py --run 10        # the stage HUD parts (boss pips, heat ga
                                        # fynd board and the five deal posts, and the Voltpryl item icon (row 146)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
-python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
 ```
 
 `--check` compares decoded pixels, not PNG bytes, because zlib output differs between versions.
 
 ## What `forge.py` checks
 
-Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, UI parts = 5 per frame, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, 64x64 painted battle sprites = 10, tiles and tileset cells = 5 per cell, UI parts = 5 per frame, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+
+## Painted art and the Leonardo cleanup
+
+Art from Leonardo (AI, pixel-art styles) is not drawn as a grid here. It goes through `tools/leonardo_clean.py` (library: `leonardo.py`, needs numpy and Pillow), is touched up by hand, and the **PNG under `assets/` is then the source**. List its `data/assets.csv` id in `IDS` of `painted.py` and delete any grid of that id from the other modules: the forge then reads the PNG back as frames and checks its size against the row, that every pixel is one of the 16 colours at alpha 0 or 255, the colour budget and the ink outline, and **never writes the file**. `forge.py --check` fails on a painted PNG that breaks a rule. The raw Leonardo images are not committed; they stay in the project files, and `docs/ASSETS.md` names the tool, model and prompt of each asset.
+
+```
+python3 tools/leonardo_clean.py sprite raw/swec_idle1.png raw/swec_idle2.png --size 64x64 --colours 10 \
+        --out assets/characters/spr_player_swec_battle_idle.png --preview /tmp/swec_idle.png
+python3 tools/leonardo_clean.py backdrop raw/forum.png --size 320x180 --colours 8 --dither --out assets/backdrops/bg_battle_forum.png
+python3 tools/leonardo_clean.py dump assets/foes/spr_enemy_troll_bait_idle.png --size 64x64     # the forge's text grid, for the hand pass
+python3 tools/check_leonardo.py                  # self-check: builds an AI-looking image of a known grid and checks it is rebuilt
+```
+
+`sprite` (one image per frame, in order, written as one strip):
+
+1. **Background.** The median colour of the image border is the key (a flat magenta in the prompts), or `--bg #rrggbb`, or `--bg alpha` for a PNG with transparency. A pixel within `--tol` (redmean distance, default 60) of the key is background. Red `d6334a` is 97 away from the magenta `de308c`, so it survives.
+2. **Pixel grid.** A web-app image is an even grid of squares about 16 px wide with soft edges. The cell size and offset are found on each axis by scoring combs of lines against the colour-change profile (the mean on the lines minus the mean between them, so s is told from s/2 and 2s), then fitted to the edges by least squares. `--cells MIN:MAX` bounds the search (the sprite is MIN to MAX art pixels tall, default 24:90), `--grid SX,SY` forces a size.
+3. **Cells.** Each cell's colour is the median of its middle 40 %, snapped to the palette (`--palette ink,dusk,...` limits which colours may appear). The report says the **crispness**, the share of those pixels that sit on their cell's colour: 99 % for a clean web-app image, about 75 % for a connector image (the connector mixes 8 and 16 px pixels and has no grid), and under 90 % prints a warning.
+4. **Budget.** `--colours N` (ink counted) merges the rarest colour into its nearest one until N are left; `--keep` names colours that are never dropped (default ink).
+5. **Fit.** The sprite is placed bottom centre on `--size`. A sprite that fits is **not resampled**; one that does not is shrunk by a majority vote per target pixel (ink counts 1.35 times, so outlines survive). It is never grown, except with `--height H`, which scales every frame of a character to H px so idle, attack and hurt agree. `--pad` keeps empty pixels round it, `--anchor center` centres it vertically.
+6. **Tidy.** Loose blobs under `--min-blob` pixels (6) are dropped, and the outer ring of the silhouette is made ink (`--no-outline` skips this).
+
+`--preview` writes the original, the rebuilt grid and the result side by side. Frames of one animation are generated from separate images, so check the strip in the game and fix the registration and the odd pixel by hand.
+
+`backdrop` is for full-frame images with no usable grid (Lucid Origin from the connector, Ideogram lettering): area-average to `--size` (`--fit cover` crops to the aspect, `stretch` squeezes), snap, keep the `--colours` (8, the backdrop budget) the picture uses most, and with `--dither` set a 2x2 Bayer pattern between neighbouring colours (backdrops only; `--strength` is how far a threshold moves a pixel).
 
 ## Characters
 
@@ -64,7 +88,18 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 ## Backdrops
 
-`bg_<id>.png`, 320x180, in `assets/backdrops/`. Built for the battle layout in Art Bible section 7: the enemy stands top right on its plinth and the player lower left, the bottom 64 px sit under the message box and menu. `battle_forum.png` serves Startsidan and Marknad, `battle_stationara.png` serves Stationära datorer. The contact sheet shows each one with the portraits and the UI footprints (preview only).
+`bg_<id>.png`, 320x180, in `assets/backdrops/`: the four battle backdrops and `bg_title_screen.png`. They are **painted** (`painted.IDS`): Lucid Origin pictures from the Leonardo connector, shrunk and snapped to at most 8 colours with a 2x2 Bayer dither, and the committed PNG is the source. They carry no plinth: battle code draws the shadow under each combatant. `battle_forum.png` serves Startsidan, Marknad and Fyndtrådar, `battle_stationara.png` serves Stationära datorer, `battle_hardware.png` Grafikkort and Kylning, `battle_ovriga.png` Övriga ämnen (`BattleArt.BACKDROPS`). In battle only the top right and the left middle show (the plates and boxes cover the rest), so keep those calm.
+
+```
+python3 tools/backdrop_prep.py raw.jpg prep.png --lift 0.6          # crop the letterbox, lift the levels, grow sky, darken text zones
+python3 tools/leonardo_clean.py backdrop prep.png --palette ink,dusk,steel,mist,paper,sky,navy --dither --out assets/backdrops/bg_battle_forum.png
+```
+
+`backdrop_prep.py` exists because the connector's pictures come darker than a backdrop may be (Art Bible: steel or lighter) and sometimes with black bars. `--crop x0,y0,x1,y1` takes a 16:9 window of the source, `--lift` is a gamma (below 1 brightens), `--sky-top PX --stars N` stacks flat sky above a crop that came with bars, and `--ground PX --fade PX` and `--veil x0,y0,x1,y1,alpha,feather` lay soft ink behind text (a smooth ramp in the prep that the shrink turns into Bayer). The title uses both, so the menu, the prompt and the version string read. The exact commands for each backdrop, with their prompts, are in `docs/ASSETS.md`.
+
+## Title logo
+
+`title_logo.py` draws `title_logo` (160x48, the only baked text) from rectangles per letter, in 5 colours: a four-pixel stroke, a paper bevel on the top and left edges, an orange one on the bottom and right, a one-pixel maroon extrusion, chip pins under each letter and chip traces beside the tagline, then the ink outline. It is a redraw of an Ideogram lettering sketch and is not traced from any wordmark. Change the `LETTERS` and `TAG` rectangles and re-run `python3 tools/forge.py --only title_logo`.
 
 ## Font
 
@@ -138,9 +173,18 @@ The chips share `_chip_body` (a mist square, a lit top and left edge, a row of p
 
 The game shows an item icon in two places: floated over a pickup in a room (`Art.item`, the pickups of `data/pickups.csv`) and, since this run, in front of the headline of a card in the bag, the market and the deal threads (`TradeScreen`, the card's `item` key). The contact sheet adds a block with every icon of the run as a pickup on the Startsidan, Marknad and Grafikkort floors.
 
-## Mascot trousers
+## Mascot jacket (run 14)
 
-The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
+Swec-gubben wears a suit jacket in every frame of `swec_ov` (15) and `swec_side` (9), still four colours: ink, sand, paper and steel. Jacket and trousers are one steel suit (the run 2 pick of steel over dusk, which vanished on dusk floors). The shirt shows as a paper V under the chin and the tie is ink, which replaces the steel tie of run 2: a steel tie on a steel jacket would disappear, ink reads on the jacket and on the paper.
+
+| View | Torso |
+|---|---|
+| Front (`idle_d`, `walk_d`) | Three rows under the unchanged head: a paper collar between steel lapels, two paper edges round the ink tie knot, the tie hanging to the hem. The passing frames lose the last row, as before, so the tie bobs |
+| Back (`idle_u`, `walk_u`) | Steel jacket with a 2 px paper collar at the nape |
+| Profile (`idle_r`, `walk_r`) | Steel jacket, the shirt as a paper edge at the front and the ink tie below it |
+| Stage profile (`swec_side`) | A steel body with the paper shirt on the front column and the ink tie beside it; in the run frames the tie lifts and streams back as ink pixels over the jacket |
+
+The head rows never change, so the face does not jitter. The battle portrait `swec_battle` is untouched (the 64x64 battle sprites replace it). `python3 tools/forge.py --run 14` writes the 12 PNGs and a contact sheet with the mascot on the dusk, brown, ink and steel floors; it replaces the old `--legs` sheet, which compared three trouser options that no longer exist.
 
 ## Run 6: the profile mascot, the stage enemies and the last battle foes
 
@@ -148,7 +192,7 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 
 | File | Size | Holds |
 |---|---|---|
-| `spr_player_swec_side_{idle,run,jump,fall,stomp,hurt}.png` | 16x16 (`run` 4 frames) | The mascot in profile, facing right (the stage flips for west). Bald head with a round lens and a nose, tie that flaps in the run frames, steel trousers like the overworld. `jump` has the legs tucked, `fall` splayed with a glint on the lens, `stomp` has the feet together and a speed line, `hurt` leans back with the glasses pushed up the dome and an open mouth. Four colours |
+| `spr_player_swec_side_{idle,run,jump,fall,stomp,hurt}.png` | 16x16 (`run` 4 frames) | The mascot in profile, facing right (the stage flips for west). Bald head with a round lens and a nose, tie that flaps in the run frames, and (from run 14) a steel jacket and trousers like the overworld. `jump` has the legs tucked, `fall` splayed with a glint on the lens, `stomp` has the feet together and a speed line, `hurt` leans back with the glasses pushed up the dome and an open mouth. Four colours |
 | `spr_npc_grindvakten_idle.png` | 16x16, 2 frames | Grindvakten: steel helmet with an orange crest, stern face, arms crossed, the huge monitor against his side and the tiny gate by his boots. Frame 2 sags 1 px and the screen flickers |
 | `spr_enemy_{troll_whiner,bot_scalper,fan_nvidja}_{idle,hurt}.png` | 32x32, `idle` 2 frames | Gnällspiken (pale hunched troll under a rain cloud), Skalpbotten (slim robot with a gold price-tag head and a sack of parts) and the Nvidja fanboy (green cap and scarf, a swallowtail flag, chin up). Six colours each. These replace `BattleArt.FOE_COLORS` |
 | `spr_enemy_<id>_st_{walk,act,hurt}.png` | 16x16, `walk` 4 frames, `act` 2 | The stage enemies (`troll_bait`, `troll_pedant`, `troll_whiner`, `bot_spam`, `bot_scalper`). Whiner and Spam have no `act`. They face right. None uses steel, because the stage walls and floors are steel; Spam is mist, paper and red, Skalp brown, gold and mist, Pedant dusk, violet and gold, Bait forest, lime and paper, Whiner dusk with sky and mist |
@@ -283,6 +327,36 @@ The last stage files and the overworld leftovers (rows 56 to 58, 73, 76 to 80, 1
 
 The contact sheet adds the stage HUD parts on the ink band and on the dark ground strip (the gauge cool, hot, full and throttled), and F1 from the hub tileset baked for the F area, with the board, the five posts and their clerks in front of them (the clerks are there for the preview only).
 
+## Run 15: the world map tileset
+
+The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts_ov_map.png` (256x160, 16 slots to a row, ten rows), named by the `tileset` column of `rooms.csv`. It keeps the slot contract above, so `Art.SLOTS` stays one table; the five tiles the map adds (`ov_road`, `ov_tangle`, `ov_barrier`, `ov_door_building`, `ov_sign_door`) are in it now, and the other sets leave those slots empty and fall back to `tile_<id>.png`. Two assets in `tilesets_map.py`: `ov_map` and `ov_sign_crumb` (a `tile_` file, because the crumb stands in the pinned threads, which draw from their own area sheets).
+
+| Slots | Holds |
+|---|---|
+| 0-15 | The wall autotile redrawn as a hedge of server racks. Mask 15, the fill of the whole interior, is ink with dusk rack tops and a lamp each, quiet on purpose. Every open side gets a band: a mist rim on the road side, a cable tray (steel with ink rungs), a rack face with sky lamps, an ink shadow. Where two sides are open the rim wins in the corner |
+| 16-19, 29-30, 35-36, 41-63 | The hub's floor, pickup base, help post and the props and decor of Startsidan, copied, so the square and the posts at G2's doorstep draw as before |
+| 20-28, 31-34, 37-40 | Blank: doors, lock, Kaffemaskin, news board and boss link are not used on the map |
+| 64-111, 112-123, 128-139, 144-155 | The building fronts, 4x3 tiles each, read row by row (`props.csv` `w` and `h`): S 64, M 68, F 72, D 76, G 112, K 116, O 120 |
+| 124-127 | `ov_road`, four variants picked by tile position: steel with mist specks and dusk pits, no edges (the hedge draws them) |
+| 140-141 | `ov_tangle`, two variants: three forest cables with lime top lights along the tile and two across, over and under each other, on dark ground. Every cable meets the tile edge at the same rows and columns, so the 7x5 field reads as one knot |
+| 142 | `ov_barrier`: a hazard-striped bar on two steel trestle legs with an orange lamp. Each barrier tile is a whole trestle, so a pair reads as a barricade whether the road runs along or across it |
+| 143 | `ov_door_building`: a brown door with a sand window and a gold handle in an ink frame, drawn over the plain wall tile at column 1, row 2 of a front |
+| 156-157 | `ov_sign_door`: a paper signboard with an orange door icon on a brown post, the board 1 px higher on the second frame |
+
+The fronts share a footprint: an ink ring, row 0 the roof, row 1 the windows, row 2 the wall, the plain wall tile for the door at column 1, row 2. A back door is a tile on the side of D, G or K (column 3 for D, column 0 for G and K, row 1), so those three keep their windows to columns 1 and 2. A tile cell holds five colours at most, which fixed the palettes:
+
+| Town | Look | Colours besides ink |
+|---|---|---|
+| S Startsidan | The forum index as a page: a navy header bar with a logo and three sky tabs for the roof, a nav column and two post cards for the windows, page numbers on the wall | navy, sky, paper, mist |
+| M Marknad | A bazaar stall: a striped orange and paper awning with scalloped edge, planks, an open counter with goods, crates | orange, paper, brown, sand |
+| F Fyndtrådar | A shop under a lime banner of three gold price tags with red sale stripes, two display windows with gold tags | forest, lime, gold, dusk, mist |
+| D Stationära | A beige case on its side: vent slits on the top, an optical and a floppy drive as the windows, a mesh grille, a badge and the power button | sand, brown, paper, lime, gold |
+| G Grafikkort | A graphics card's shroud: a steel PCIe bracket along the eave, two round fan windows, orange vents | maroon, orange, steel, mist |
+| K Kylning | A radiator block: vertical fins, two navy pipes with flanges along the eave, two round sight glasses | navy, sky, mist, steel |
+| O Övriga | A crooked tent: a violet canopy with the peak off to the left and a fringe of uneven flaps over taped cardboard hung with forum signs | violet, dusk, sand, brown, paper |
+
+The contact sheet adds a 1x preview of the whole map (`map_preview.py` reads `data/rooms/MAP.txt` and the `MAP` rows of `props.csv`, `doors.csv` and `objects.csv`, so it shows whatever layout is in the repo).
+
 ## Run 16: the Moderator
 
 `moderator.py` holds `ov_moderator` (16x16, `spr_npc_ov_moderator_<anim>.png`), the chaser of the Moderator build (S16, `/mnt/project-files/moderator/design.md`). Four colours: ink for the body, steel for the lit rim of the hood, the ring round the face, shoulders, belt, hem and the hammer's handle, mist for the hammer head and red for the eyes. Ink is a dark colour on the map (the dusk floor, the ink hedge fill), so the steel is what draws him: the road is steel and he stands out against it as a black shape.
@@ -301,7 +375,7 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
-| `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
+| `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages); the suit jacket of run 14 is in the overworld and profile frames |
 | `moderator.py` | `ov_moderator`: the Moderator, 9 frames |
 | `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
@@ -309,6 +383,7 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
+| `tilesets_map.py` | `ov_map` (the world map's 160-slot sheet) and `ov_sign_crumb`; `map_preview.py` draws the whole map from it for the contact sheet |
 | `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool`, `ov_board_fynd` and the five `ov_shop_deal_*` posts |
 | `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32) and `boss_troll` (48x48), all facing left |
 | `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |
@@ -318,7 +393,8 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life), `boss_pips` and `heat_meter` (the stage HUD); `frame()` builds every nine-slice |
 | `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup`, `fire`, `heat_shimmer` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
-| `backdrops.py` | `battle_forum`, `battle_stationara`, `battle_hardware`, `battle_ovriga` |
+| `title_logo.py` | `title_logo`: the blocky SWECLOCKERS lettering with the tagline, chip pins and traces |
+| `painted.py`, `leonardo.py` | The painted ids (the four battle backdrops and the title screen so far) and the Leonardo cleanup library |
 
 Each module ends with an `ASSETS` list that `forge.py` imports.
 
