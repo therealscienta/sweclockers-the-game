@@ -288,15 +288,18 @@ def shrink(cells: np.ndarray, scale: float, out_w: int, out_h: int) -> np.ndarra
     return out
 
 
-def fit(cells: np.ndarray, size: tuple[int, int], height: int | None = None, pad: int = 0, anchor: str = "bottom") -> tuple[np.ndarray, float]:
+def fit(cells: np.ndarray, size: tuple[int, int], height: int | None = None, pad: int = 0, anchor: str = "bottom",
+        max_height: int | None = None, scale: float | None = None) -> tuple[np.ndarray, float]:
     """The sprite on a `size` canvas, bottom centre by default. It is left alone when it fits, shrunk (never grown) to
-    fit when it does not, or scaled to `height` px tall when that is given (frames of one character share a height)."""
+    fit when it does not, or scaled to `height` px tall when that is given. `max_height` is a ceiling under the canvas
+    (the sprite is shrunk to it, never grown), `scale` a ready-made factor that overrides both (see `sprites`)."""
     W, H = size
     nh, nw = cells.shape
     room_w, room_h = W - 2 * pad, H - 2 * pad
-    scale = height / nh if height else min(1.0, room_h / nh, room_w / nw)
-    if height and (round(nw * scale) > room_w or height > room_h):
-        raise CleanupError(f"a sprite {height} px tall and {round(nw * scale)} wide does not fit {W}x{H} with {pad} px of padding")
+    if scale is None:
+        scale = height / nh if height else min(1.0, min(room_h, max_height or room_h) / nh, room_w / nw)
+    if round(nh * scale) > room_h or round(nw * scale) > room_w:
+        raise CleanupError(f"a sprite {round(nw * scale)}x{round(nh * scale)} px does not fit {W}x{H} with {pad} px of padding")
     if abs(scale - 1.0) < 1e-9:
         body = cells
     else:
@@ -380,24 +383,48 @@ def strip(frames: list[np.ndarray]) -> Image.Image:
     return out
 
 
-def sprite(path: str | Path, size: tuple[int, int] = (64, 64), colours: int | None = None, palette: str | None = None,
-           keep: str | None = None, height: int | None = None, pad: int = 0, anchor: str = "bottom", outline: bool = True,
-           bg: str = "auto", tol: float = BG_TOL, min_blob: int = 6, cells: tuple[int, int] = (24, 90),
-           forced: tuple[float, float] | None = None) -> tuple[np.ndarray, dict]:
-    """One image to one sprite frame of `size`: (palette indices, report)."""
+def sprites(paths: list[str | Path], size: tuple[int, int] = (64, 64), colours: int | None = None, palette: str | None = None,
+            keep: str | None = None, height: int | None = None, heights: list[int] | None = None, max_height: int | None = None,
+            pad: int = 0, anchor: str = "bottom", outline: bool = True, bg: str = "auto", tol: float = BG_TOL,
+            min_blob: int = 6, cells: tuple[int, int] = (24, 90), forced: tuple[float, float] | None = None) -> list[tuple[np.ndarray, dict]]:
+    """The frames of one animation set, one image each: [(palette indices, report)]. The frames of a character should
+    show one pixel density, so they share a scale. `height` scales the first frame to that many px tall and gives the
+    others the same factor; `heights` names a height for each frame (when the images came out at different grids, whose
+    same character is then 51 and 57 cells tall); `max_height` shrinks all by the smallest factor that brings every frame
+    under it; with none of them the smallest factor that makes every frame fit the canvas."""
     allowed = parse_palette(palette)
-    native, info = rebuild(path, bg, allowed, cells, forced, tol)
-    if colours:
-        kept = tuple(parse_palette(keep)) if keep else (INK,)
-        native = reduce_colours(native, colours, kept)
-    frame, scale = fit(native, size, height, pad, anchor)
-    frame = tidy(frame, outline, min_blob)
-    if colours:                              # the outline can add ink, and a shrink can drop a colour: hold the budget again
-        frame = reduce_colours(frame, colours, tuple(parse_palette(keep)) if keep else (INK,))
-    used = counts(frame)
-    info.update(scale=scale, colours={NAMES[c]: n for c, n in sorted(used.items(), key=lambda kv: -kv[1])},
-                native_cells=native)
-    return frame, info
+    kept = tuple(parse_palette(keep)) if keep else (INK,)
+    natives, infos = [], []
+    for p in paths:
+        native, info = rebuild(p, bg, allowed, cells, forced, tol)
+        natives.append(reduce_colours(native, colours, kept) if colours else native)
+        infos.append(info)
+    W, H = size
+    room_w, room_h = W - 2 * pad, min(H - 2 * pad, max_height or H)
+    if heights:
+        if len(heights) != len(natives):
+            raise CleanupError(f"{len(heights)} heights for {len(natives)} images")
+        scales = [h / n.shape[0] for h, n in zip(heights, natives)]
+    elif height:
+        scales = [height / natives[0].shape[0]] * len(natives)
+    else:
+        scales = [min(1.0, room_h / n.shape[0], room_w / n.shape[1]) for n in natives]
+        scales = [min(scales)] * len(natives)
+    out = []
+    for native, info, sc in zip(natives, infos, scales):
+        frame, scale = fit(native, size, pad=pad, anchor=anchor, scale=sc)
+        frame = tidy(frame, outline, min_blob)
+        if colours:                          # the outline can add ink, and a shrink can drop a colour: hold the budget again
+            frame = reduce_colours(frame, colours, kept)
+        info.update(scale=scale, colours={NAMES[c]: n for c, n in sorted(counts(frame).items(), key=lambda kv: -kv[1])},
+                    native_cells=native)
+        out.append((frame, info))
+    return out
+
+
+def sprite(path: str | Path, *args, **kwargs) -> tuple[np.ndarray, dict]:
+    """One image to one sprite frame (see `sprites`)."""
+    return sprites([path], *args, **kwargs)[0]
 
 
 # ---------------------------------------------------------------- backdrops

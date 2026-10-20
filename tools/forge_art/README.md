@@ -19,6 +19,8 @@ python3 tools/forge.py --run 9         # Stortrollet (48x48), the eight things o
                                        # wall, ruler, capacitor, lane), the fire and heat shimmer fx and the stage life icon
 python3 tools/forge.py --run 10        # the stage HUD parts (boss pips, heat gauge), the Eljätten, Inkomplett and NetOffNet clerks, the Dagens
                                        # fynd board and the five deal posts, and the Voltpryl item icon (row 146)
+python3 tools/forge.py --run 11        # the twelve consumable and gear item icons (the first of the three runs that finish the art after the hold)
+python3 tools/forge.py --run 12        # the eight key, collectible and junk icons, the status icons, the seller stars, the Marknad panel and the button
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 ```
@@ -47,7 +49,7 @@ python3 tools/check_leonardo.py                  # self-check: builds an AI-look
 2. **Pixel grid.** A web-app image is an even grid of squares about 16 px wide with soft edges. The cell size and offset are found on each axis by scoring combs of lines against the colour-change profile (the mean on the lines minus the mean between them, so s is told from s/2 and 2s), then fitted to the edges by least squares. `--cells MIN:MAX` bounds the search (the sprite is MIN to MAX art pixels tall, default 24:90), `--grid SX,SY` forces a size.
 3. **Cells.** Each cell's colour is the median of its middle 40 %, snapped to the palette (`--palette ink,dusk,...` limits which colours may appear). The report says the **crispness**, the share of those pixels that sit on their cell's colour: 99 % for a clean web-app image, about 75 % for a connector image (the connector mixes 8 and 16 px pixels and has no grid), and under 90 % prints a warning.
 4. **Budget.** `--colours N` (ink counted) merges the rarest colour into its nearest one until N are left; `--keep` names colours that are never dropped (default ink).
-5. **Fit.** The sprite is placed bottom centre on `--size`. A sprite that fits is **not resampled**; one that does not is shrunk by a majority vote per target pixel (ink counts 1.35 times, so outlines survive). It is never grown, except with `--height H`, which scales every frame of a character to H px so idle, attack and hurt agree. `--pad` keeps empty pixels round it, `--anchor center` centres it vertically.
+5. **Fit.** The sprite is placed bottom centre on `--size`. A sprite that fits is **not resampled**; one that does not is shrunk by a majority vote per target pixel (ink counts 1.35 times, so outlines survive). It is never grown, except with `--height`. The frames of one animation share a scale, so the character keeps one pixel density: by default the smallest factor that makes every frame fit the canvas; `--max-height M` is a ceiling under the canvas (the mascot's battle sprite is at most 51 rows, an enemy's 60); `--height H` scales the first frame to H px and gives the others the same factor; `--heights 51,49,50` names one height per frame, for images that came out at different grids. `--pad` keeps empty pixels round it, `--anchor center` centres it vertically.
 6. **Tidy.** Loose blobs under `--min-blob` pixels (6) are dropped, and the outer ring of the silhouette is made ink (`--no-outline` skips this).
 
 `--preview` writes the original, the rebuilt grid and the result side by side. Frames of one animation are generated from separate images, so check the strip in the game and fix the registration and the odd pixel by hand.
@@ -172,6 +174,29 @@ The first of three runs that draw what `data/assets.csv` still had undrawn on 20
 The chips share `_chip_body` (a mist square, a lit top and left edge, a row of pins on every side), so the six read as one family and only the cap, the cores and the flag tell them apart. Where the colour budget has no room for a lit edge (the Intal chip, which needs navy and sky) the edge is left mist.
 
 The game shows an item icon in two places: floated over a pickup in a room (`Art.item`, the pickups of `data/pickups.csv`) and, since this run, in front of the headline of a card in the bag, the market and the deal threads (`TradeScreen`, the card's `item` key). The contact sheet adds a block with every icon of the run as a pickup on the Startsidan, Marknad and Grafikkort floors.
+
+## Run 12: the key and collectible icons, status icons, stars, market panel and button
+
+The second of the three runs (see run 11). `RUNS[12]` lists the eight item ids and the four UI assets. The icons are 16x16 with four colours, ink counted; the UI parts follow the five-colours-a-frame budget.
+
+| File | Holds |
+|---|---|
+| `spr_item_key_monsterkort_icon` | Monsterkortet: a huge graphics card from the front, a mist shroud with three steel fans, a gold stripe and gold edge teeth |
+| `spr_item_key_kabel_icon` | Strömkabel: a steel cable coiled into a loop, its tail running to a mist plug with two gold prongs |
+| `spr_item_key_garantibevis_icon` | Garantibevis: a paper certificate folded in three, small print, a turned corner and a red wax stamp |
+| `spr_item_key_returkvitto_icon` | Returkvitto: a long paper receipt with a torn foot and a sky return arrow |
+| `spr_item_col_flakt_icon` | Trasig fläkt: a square mist fan frame, three paper blades round a steel disc, the fourth gone, and a crack |
+| `spr_item_col_kylpasta_icon` | Tom tub kylpasta: a flat squeezed-out tube with a sky label stripe, its cap lying beside it |
+| `spr_item_col_bannhammare_icon` | Bannhammaren: a small gavel with a brown head, a red band at each end and a sand handle |
+| `spr_item_junk_guldkabel_icon` | Guldkabeln Järv 3000: a gold-plated cable loop with an orange underside and a paper price tag |
+| `spr_ui_status_icons_<tilt,lagg,overclocked,reflect,blocked>` | The five battle status icons, 8x8, one file each (see below) |
+| `spr_ui_stars_<full,empty>` | The seller's rating star, 8x8: gold with a glint, or the same shape hollow (mist outline on dusk) so the count reads by shape |
+| `spr_ui_market_panel_nine` | 24x24 nine-slice with 8 px margins: the dusk panel with a sand rim and a brown line inside, the Marknad's own frame |
+| `spr_ui_button_<up,down,disabled>` | 24x16 nine-slice buttons with 8 px caps: raised, pressed and greyed |
+
+What the game shows: the item icons float over a pickup in a room (`col_flakt`, `col_kylpasta`, `col_bannhammare` are pickups) and head the card in the bag. The stars follow the seller's line of an annons or a deal thread card (`TradeScreen`, the card keys `stars` and `stars_line`), and the market panel is the frame of the Marknad and the deal threads (`TradeScreen.open(..., market := true)`; the bag keeps the dusk frame). `npc_marknad_card_stars` is now the label only (`Stjärnor:`), the icons are drawn after it. A headline that the item icon pushes into the type beside it (`Guldkabeln Järv 3000` and `Samlarobjekt`) moves the type to the first line under it.
+
+The status icons are the battle's: the file names are `spr_ui_status_icons_<id>.png` for the ids `tilt`, `lagg`, `overclocked`, `reflect` and `blocked`. `battle.gd` is not in this run, so the battle does not load them yet. The buttons are drawn but no screen uses them: the menus are text rows. The contact sheet adds a block with the item icons as pickups and a mock of the market panel (a list, a card with the item icon and stars, buttons and a battle plate with the five status icons).
 
 ## Mascot jacket (run 14)
 

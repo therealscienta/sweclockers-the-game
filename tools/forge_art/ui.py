@@ -13,10 +13,10 @@ from forge_art.pix import Asset, Canvas, grid
 INK, DUSK, STEEL, MIST, PAPER = "0", "1", "2", "3", "4"
 
 
-def frame(w: int, h: int, bottom: bool = True, inner: str = STEEL, shadow: int = 2) -> Canvas:
+def frame(w: int, h: int, bottom: bool = True, inner: str = STEEL, shadow: int = 2, rim: str = MIST) -> Canvas:
     """A framed panel of w x h pixels. The frame itself is w-`shadow` by h-`shadow`; the last columns
     and rows hold the drop shadow. With `bottom` off (the tab) there is no bottom edge and no shadow
-    below. `inner` is the colour of the line inside the lit rim."""
+    below. `inner` is the colour of the line inside the lit rim, `rim` the colour of the rim."""
     c = Canvas(w, h)
     xr = w - 1 - shadow                                  # last column of the frame
     yb = h - 1 - shadow if bottom else 10 * h            # last row of the frame (far off the sprite for the tab)
@@ -26,7 +26,7 @@ def frame(w: int, h: int, bottom: bool = True, inner: str = STEEL, shadow: int =
                 if x in (0, xr) or y == 0 or y == yb:
                     col = INK
                 elif x == 1 or y == 1:
-                    col = MIST
+                    col = rim
                 elif x == 2 or y == 2 or x == xr - 1 or y == yb - 1:
                     col = inner
                 else:
@@ -264,6 +264,121 @@ def heat_cell(kind: str) -> list[str]:
     return c.rows()
 
 
+# ------------------------------------------------------------------- run 12
+STATUS8 = {
+    # Tilt: an angry orange face, the brows meeting in a V (you lost your cool, so you aim worse).
+    "tilt": grid("""
+        ..0000..
+        .099990.
+        09099090
+        09909909
+        09999990
+        09900990
+        .099990.
+        ..0000..
+    """),
+    # Lagg: an hourglass, ink caps and glass, gold sand.
+    "lagg": grid("""
+        .000000.
+        .0aaaa0.
+        ..0aa0..
+        ...00...
+        ...00...
+        ..0a40..
+        .0aaaa0.
+        .000000.
+    """),
+    # Överklockad: a gold bolt, the overclock that stacks.
+    "overclocked": grid("""
+        ....000.
+        ...0aa0.
+        ..0aa0..
+        .0aaaa0.
+        .0000a0.
+        ...0a0..
+        ..0a0...
+        ..00....
+    """),
+    # Studs: a navy and sky shield with a paper glint, the Nvidja bounce.
+    "reflect": grid("""
+        .000000.
+        0eeeeee0
+        0e44eed0
+        0e4eeed0
+        0eeeedd0
+        .0eedd0.
+        ..0dd0..
+        ...00...
+    """),
+    # Spärrad: the red disc with a paper bar that every sign uses for no.
+    "blocked": grid("""
+        ..0000..
+        .088880.
+        08888880
+        08444480
+        08444480
+        08888880
+        .088880.
+        ..0000..
+    """),
+}
+
+
+STAR8 = grid("""
+    ...00...
+    ..0aa0..
+    .00aa00.
+    0aaaaaa0
+    .0aaaa0.
+    .0aaaa0.
+    .0aa0aa0
+    ..00.00.
+""")
+
+
+def star(full: bool) -> list[str]:
+    """The seller's rating star, 8x8: gold with a paper glint and an orange shade, ink outline; a hollow star is the same
+    outline in mist round a dusk fill, so the count of lit stars reads by shape and not only by colour."""
+    if full:
+        c = Canvas(8, 8, STAR8)
+        c.px(3, 2, PAPER)
+        c.pts("9", (5, 5), (6, 6), (5, 6))
+        return c.rows()
+    return [r.replace("0", MIST).replace("a", DUSK) for r in STAR8]
+
+
+def button(state: str) -> list[str]:
+    """24x16 button, a nine-slice with 8 px caps (stretch the middle only): `up` is raised, a lit mist rim on the top and left
+    and a dusk shade on the bottom and right round a steel face; `down` is the same pushed in, a dusk face with an ink rim on
+    the top and left and a steel line below; `disabled` is flat dusk with a steel outline and no rim. Text is drawn over the
+    face by the game: paper on `up` and `down`, steel on `disabled`. Colours: 0 ink, 3 mist, 2 steel, 1 dusk."""
+    w, h = 24, 16
+    c = Canvas(w, h)
+    c.rect(0, 0, w - 1, h - 1, INK)
+    for x, y in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        c.px(x, y, ".")                                  # rounded corners
+    if state == "up":
+        c.rect(1, 1, w - 2, h - 2, STEEL)
+        c.rect(1, 1, w - 2, 1, MIST)
+        c.rect(1, 1, 1, h - 2, MIST)
+        c.rect(2, h - 2, w - 2, h - 2, DUSK)
+        c.rect(w - 2, 2, w - 2, h - 2, DUSK)
+    elif state == "down":
+        c.rect(1, 1, w - 2, h - 2, DUSK)
+        c.rect(2, 2, w - 3, 2, INK)
+        c.rect(2, 2, 2, h - 3, INK)
+        c.rect(2, h - 2, w - 3, h - 2, STEEL)
+    else:
+        c.rect(1, 1, w - 2, h - 2, DUSK)
+        for x in range(1, w - 1):
+            c.px(x, 1, STEEL)
+            c.px(x, h - 2, STEEL)
+        for y in range(1, h - 1):
+            c.px(1, y, STEEL)
+            c.px(w - 2, y, STEEL)
+    return c.rows()
+
+
 ASSETS = [
     Asset("dialogue_box", {"nine": [dialogue_box()]}),
     Asset("nameplate", {"tab": [nameplate()]}),
@@ -280,4 +395,8 @@ ASSETS = [
     Asset("life", {"full": [life_icon(True)], "empty": [life_icon(False)]}),
     Asset("boss_pips", {"full": [boss_pip(True)], "empty": [boss_pip(False)]}),
     Asset("heat_meter", {k: [heat_cell(k)] for k in ("cap", "cool", "hot", "throttle", "empty")}),
+    Asset("status_icons", {k: [STATUS8[k]] for k in ("tilt", "lagg", "overclocked", "reflect", "blocked")}),
+    Asset("stars", {"empty": [star(False)], "full": [star(True)]}),
+    Asset("market_panel", {"nine": [frame(24, 24, inner="5", rim="6").rows()]}),
+    Asset("button", {k: [button(k)] for k in ("up", "down", "disabled")}),
 ]

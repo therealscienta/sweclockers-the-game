@@ -210,7 +210,7 @@ func visit_fynd() -> void:
 	for post in posts:
 		shown.append("%s:%s" % [post.id, post.flag])
 	print("[S8] fynd cycle ", market.cycle, " posts ", ",".join(shown))
-	screen.open(Loc.text(SPEAKER_DAILY), _fynd_rows(posts), posts.size() + 1)
+	screen.open(Loc.text(SPEAKER_DAILY), _fynd_rows(posts), posts.size() + 1, 0, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0 or pick >= posts.size():

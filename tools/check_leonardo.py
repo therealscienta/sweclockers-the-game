@@ -163,6 +163,25 @@ def numpy_part(tmp):
     frame, info = lc.sprite(path, (64, 64), height=36)
     ys, _ = np.where(frame >= 0)
     check(ys.max() - ys.min() + 1 == 36, f"fit: --height 36 gives {ys.max() - ys.min() + 1} px")
+    # a ceiling: shrink, never grow, and every frame of a set takes the same factor
+    frame, info = lc.sprite(path, (64, 64), max_height=30)
+    ys, _ = np.where(frame >= 0)
+    check(ys.max() - ys.min() + 1 <= 30 and info["scale"] < 1, f"fit: --max-height 30 gives {ys.max() - ys.min() + 1} px")
+    _, info = lc.sprite(path, (64, 64), max_height=60)
+    check(info["scale"] == 1.0, "fit: --max-height above the sprite leaves it alone")
+    short = Path(tmp) / "ai_short.png"
+    aiify(lc, native[:28], 16.4, 16.1, (211, 140)).save(short)
+    both = lc.sprites([path, short], (64, 64), max_height=30)
+    check(both[0][1]["scale"] == both[1][1]["scale"] < 1, f"frames of a set share one factor ({both[0][1]['scale']:.3f}, {both[1][1]['scale']:.3f})")
+    ys0, _ = np.where(both[0][0] >= 0)
+    ys1, _ = np.where(both[1][0] >= 0)
+    check(ys0.max() - ys0.min() + 1 <= 30 and ys1.max() - ys1.min() + 1 < ys0.max() - ys0.min() + 1, "the shorter frame stays shorter")
+    pair = lc.sprites([path, short], (64, 64), height=40)
+    check(pair[0][1]["scale"] == pair[1][1]["scale"], "--height scales the first frame to H and the others by the same factor")
+    pair = lc.sprites([path, short], (64, 64), heights=[40, 20])
+    ys0, _ = np.where(pair[0][0] >= 0)
+    ys1, _ = np.where(pair[1][0] >= 0)
+    check(ys0.max() - ys0.min() + 1 == 40 and ys1.max() - ys1.min() + 1 == 20, "--heights names a height per frame")
     # outline: the silhouette's outer ring is ink
     op = frame >= 0
     p = np.pad(op, 1)

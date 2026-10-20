@@ -7,7 +7,9 @@ extends CanvasLayer
 ##
 ## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade, item}`: a headline with
 ## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon and `item` the
-## item whose icon stands in front of the headline. A row that
+## item whose icon stands in front of the headline, and `stars` (0 to 5) the seller's rating, drawn as star icons after the card's
+## left-column line `stars_line`. A screen opened with `market` set (Marknad, the deal threads, the sell spot) is framed in the
+## market panel, sand and brown, instead of the dialogue box's mist and steel. A row that
 ## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
 ## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
 ## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
@@ -35,6 +37,12 @@ const CARD_GAP := 2
 ## and the headline moves right by `ITEM_ICON_SHIFT` to make room.
 const ITEM_ICON_Y := 2
 const ITEM_ICON_SHIFT := 18
+## The seller's stars on a card: five 8x8 icons in a row, `STAR_GAP` after the text of their line.
+const STARS := 5
+const STAR_GAP := 6
+const STAR_DROP := 2
+const MARKET_PANEL := "res://assets/ui/spr_ui_market_panel_nine.png"
+const STAR_FILES: Array[String] = ["res://assets/ui/spr_ui_stars_empty.png", "res://assets/ui/spr_ui_stars_full.png"]
 ## The least space between a line of the card's left column and a line of its right column on the same row.
 const COLUMN_GAP := 8
 const MAX_ROWS := 8
@@ -70,6 +78,8 @@ var _right: Label
 var _body: Label
 var _icon: TextureRect
 var _item_icon: TextureRect
+var _star_icons: Array[TextureRect] = []
+var _market := false
 
 
 func _ready() -> void:
@@ -123,6 +133,13 @@ func _ready() -> void:
 	_item_icon.position = Vector2(FRAME, ITEM_ICON_Y)
 	_item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.add_child(_item_icon)
+	for i in STARS:
+		var star := TextureRect.new()
+		star.size = Vector2(8, 8)
+		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		star.visible = false
+		_card.add_child(star)
+		_star_icons.append(star)
 	Profile.likes_changed.connect(func(_now: int, _delta: int) -> void: _refresh_likes())
 
 
@@ -133,7 +150,7 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 	# column from the second line on, so they never meet it.
 	var left: Array[String] = [Loc.text("npc_marknad_card_seller", {"seller": market.seller_name(listing)})]
 	if not market.is_clerk(listing):
-		left.append(Loc.text("npc_marknad_card_stars", {"stars": market.seller_stars(listing)}))
+		left.append(Loc.text("npc_marknad_card_stars"))
 		left.append(Loc.plural("npc_marknad_card_sales", market.seller_sales(listing)))
 		if market.has_star_discount(listing):
 			left.append(Loc.text("npc_marknad_discount_5star", {"percent": roundi(Game.const_float("REP_DISCOUNT_5STAR") * 100.0)}))
@@ -142,14 +159,17 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 		Loc.text("npc_marknad_card_grade", {"grade": Items.grade_name(String(listing.shown))}),
 		Loc.plural("npc_marknad_card_ask", market.price_of(listing)),
 	]
-	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown, "item": listing.item_id}
+	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown, "item": listing.item_id,
+			"stars": -1 if market.is_clerk(listing) else market.seller_stars(listing), "stars_line": 1}
 
 
 # ---- opening and closing ----
 
 ## Shows the screen with `new_rows`, `rows_in_view` of them at a time (up to 8; the card takes the rest of the view).
-func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, start := 0) -> void:
+func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, start := 0, market := false) -> void:
 	heading = new_heading
+	_market = market
+	_apply_frames()
 	rows = new_rows
 	visible_rows = clampi(rows_in_view, 1, MAX_ROWS)
 	first = 0
@@ -294,9 +314,15 @@ func _draw_card(card: Dictionary) -> void:
 		atlas.region = Rect2(0, 0, 16, 16)
 		_item_icon.texture = atlas
 	_head.position.x = FRAME + (ITEM_ICON_SHIFT if _item_icon.visible else 0)
-	_head_right.text = String(card.get("head_right", ""))
+	var head_right := String(card.get("head_right", ""))
 	var left: Array = card.get("left", [])
 	var right: Array = card.get("right", [])
+	if head_right != "" and _head.position.x + text_width(_head.text) + COLUMN_GAP > _head_right.position.x + _head_right.size.x - text_width(head_right):
+		# A long headline (shifted right by the item icon) would run into the type beside it: the type goes on the first line below.
+		left = left.duplicate()
+		left.insert(0, head_right)
+		head_right = ""
+	_head_right.text = head_right
 	if _columns_collide(left, right):
 		# A long line on the left (an effect such as "Ingen effekt, bara stolthet") would be drawn over the value beside it:
 		# the right column goes below it, on one line.
@@ -312,10 +338,23 @@ func _draw_card(card: Dictionary) -> void:
 	_body.text = "\n".join(card.get("body", []))
 	var columns := maxi(left.size(), right.size())
 	_body.position.y = FRAME + LINE + 2 + columns * LINE + 3 - TEXT_RISE
+	_draw_stars(card, left)
 	var grade := String(card.get("grade", ""))
 	_icon.visible = GRADE_TIER.has(grade)
 	if _icon.visible:
 		_icon.texture = BattleArt.award(GRADE_TIER[grade])
+
+
+## The seller's stars after the text of the card's line `stars_line`, when it has them and the star art is drawn.
+func _draw_stars(card: Dictionary, left: Array) -> void:
+	var count := int(card.get("stars", -1))
+	var line := int(card.get("stars_line", -1))
+	var show := count >= 0 and line >= 0 and line < left.size() and ResourceLoader.exists(STAR_FILES[0]) and ResourceLoader.exists(STAR_FILES[1])
+	for i in STARS:
+		_star_icons[i].visible = show
+		if show:
+			_star_icons[i].texture = load(STAR_FILES[1 if i < count else 0])
+			_star_icons[i].position = Vector2(FRAME + text_width(String(left[line])) + STAR_GAP + i * 9, _left.position.y + line * LINE + STAR_DROP)
 
 
 ## True when a line of the left column of a card would run into a line of its right column on the same row.
@@ -370,6 +409,21 @@ func _panel(parent: Control) -> Panel:
 	panel.add_theme_stylebox_override(&"panel", BattleArt.frame("box"))
 	parent.add_child(panel)
 	return panel
+
+
+## The list and the card take the market panel while a market screen is open (the dialogue box's frame until it is drawn).
+func _apply_frames() -> void:
+	var style: StyleBox = BattleArt.frame("box")
+	if _market and ResourceLoader.exists(MARKET_PANEL):
+		var texture := StyleBoxTexture.new()
+		texture.texture = load(MARKET_PANEL)
+		texture.texture_margin_left = 8
+		texture.texture_margin_top = 8
+		texture.texture_margin_right = 8
+		texture.texture_margin_bottom = 8
+		style = texture
+	for panel in [_list, _card]:
+		panel.add_theme_stylebox_override(&"panel", style)
 
 
 func _label(text: String, at: Vector2, parent: Control) -> Label:

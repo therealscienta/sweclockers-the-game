@@ -292,6 +292,155 @@ def psu_stabil() -> list[str]:
     return c.rows()
 
 
+# ---------------------------------------------------------------- run 12: the key items, the collectibles and the junk
+
+def key_monsterkort() -> list[str]:
+    """Monsterkortet: a huge graphics card seen from the front, a mist shroud with three steel fans, a gold stripe along the
+    top and gold edge-connector teeth along the foot. Colours: 0 ink, 3 mist, 2 steel, a gold."""
+    c = Canvas(16, 16)
+    c.rect(1, 2, 14, 11, "3")
+    c.rect(1, 2, 14, 2, "a")                             # gold trim
+    for cx in (4.0, 8.0, 12.0):
+        c.ellipse(cx, 6.5, 2.1, 2.5, "2")                # the fans
+        c.pts("3", (int(cx), 5), (int(cx) - 1, 7))       # two blade gaps, so each disc looks turned
+    for x in range(2, 14, 2):
+        c.rect(x, 12, x, 13, "a")                        # the edge connector
+    c.rect(1, 10, 14, 10, "2")                           # shade along the shroud's foot
+    c.outline("0")
+    return c.rows()
+
+
+def key_kabel() -> list[str]:
+    """Strömkabel: a steel cable coiled into a loop (lit mist on its upper left) with its tail running to a mist plug with two
+    gold prongs. Colours: 0 ink, 2 steel, 3 mist, a gold."""
+    c = Canvas(16, 16)
+    c.ellipse(6.5, 6.5, 6.0, 5.7, "2")                   # the coil
+    c.ellipse(6.5, 6.5, 3.0, 2.8, ".")                   # its hole
+    for y in range(16):
+        for x in range(16):
+            if c.get(x, y) == "2" and int(math.degrees(math.atan2(y - 6.5, x - 6.5)) % 360 // 45) % 2 == 0:
+                c.px(x, y, "3")                          # windings: the cable alternates lit and shaded
+    c.line(10, 10, 12, 12, "2")                          # the tail
+    c.line(9, 10, 11, 12, "2")
+    c.rect(11, 11, 13, 14, "3")                          # the plug
+    c.pts("a", (14, 11), (14, 13), (15, 11), (15, 13))   # prongs
+    c.outline("0")
+    return c.rows()
+
+
+def key_garantibevis() -> list[str]:
+    """Garantibevis: a paper certificate, folded in three (mist creases), with a header bar and lines of small print, a corner
+    turned over and a red wax stamp. Colours: 0 ink, 4 paper, 3 mist, 8 red."""
+    c = Canvas(16, 16)
+    c.rect(2, 1, 13, 14, "4")
+    c.rect(4, 3, 9, 3, "3")                              # header
+    for y in (6, 8):
+        c.rect(4, y, 11, y, "3")                         # small print
+    c.rect(2, 5, 13, 5, "3")                             # the two folds...
+    c.rect(2, 10, 13, 10, "3")
+    c.pts(".", (13, 1), (12, 1), (13, 2))                # ...and a corner turned over
+    c.pts("3", (12, 2), (11, 2), (12, 3))
+    c.ellipse(9.5, 11.5, 2.5, 2.5, "8")                  # the stamp
+    c.px(8, 11, "4")
+    c.outline("0")
+    return c.rows()
+
+
+def key_returkvitto() -> list[str]:
+    """Returkvitto: a long paper receipt with a torn, zigzag foot and two lines of print, and a sky return arrow (a U-turn
+    ending in a head pointing left) on it. Colours: 0 ink, 4 paper, 3 mist, e sky."""
+    c = Canvas(16, 16)
+    c.rect(3, 1, 12, 13, "4")
+    for x in range(3, 13, 2):
+        c.px(x, 14, "4")                                 # the torn foot
+    c.rect(5, 2, 10, 2, "3")
+    c.rect(5, 3, 8, 3, "3")
+    c.pts("e", (7, 5), (6, 6), (7, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7),   # the head, then the line out...
+          (6, 8), (7, 8), (11, 8), (7, 9), (11, 9), (10, 10), (8, 11), (9, 11))           # ...round the turn and back
+    c.rect(5, 12, 10, 12, "3")
+    c.outline("0")
+    return c.rows()
+
+
+def col_flakt() -> list[str]:
+    """Trasig fläkt: a square mist fan frame with four steel screw holes, three paper blades round a steel disc, the fourth
+    blade gone, and a steel crack running into the corner. Colours: 0 ink, 3 mist, 2 steel, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(1, 1, 14, 14, "3")
+    for x, y in ((2, 2), (13, 2), (2, 13)):
+        c.px(x, y, "2")                                  # screws (the fourth corner is cracked off)
+    c.ellipse(7.5, 7.5, 5.3, 5.3, "2")                   # the opening
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 7.5, y + 0.5 - 7.5
+            r = (dx * dx + dy * dy) ** 0.5
+            if c.get(x, y) == "2" and 1.6 < r < 5.3:
+                ang = math.degrees(math.atan2(dy, dx)) % 360
+                if 0 <= (ang + r * 14) % 120 < 70 and not 200 < (ang + r * 14) % 360 < 300:
+                    c.px(x, y, "4")                      # a blade
+    c.rect(7, 7, 8, 8, "3")
+    c.pts(".", (14, 14), (13, 14), (14, 13))             # the cracked-off corner
+    c.pts("2", (13, 12), (12, 12), (12, 11), (11, 11))   # and the crack
+    c.outline("0")
+    return c.rows()
+
+
+def col_kylpasta() -> list[str]:
+    """Tom tub kylpasta: a flat, squeezed-out tube with a crimped end, a sky label stripe and a bare nozzle, and its cap lying
+    next to it. Colours: 0 ink, 3 mist, 4 paper, e sky."""
+    c = Canvas(16, 16)
+    c.poly([(1.0, 3.0), (11.0, 5.0), (11.0, 10.0), (1.0, 12.0)], "3")   # the tube, wide at the crimp
+    c.rect(11, 6, 13, 9, "3")                            # shoulder and nozzle
+    c.rect(13, 7, 14, 8, "3")
+    c.rect(1, 3, 1, 12, "4")                             # the crimp
+    for y in range(4, 12, 2):
+        c.px(2, y, "4")
+    c.rect(5, 6, 9, 9, "e")                              # label
+    c.rect(3, 4, 10, 4, "4")                             # a lit top edge
+    c.rect(10, 13, 13, 14, "e")                          # the cap
+    c.rect(10, 13, 13, 13, "4")
+    c.outline("0")
+    return c.rows()
+
+
+def col_bannhammare() -> list[str]:
+    """Bannhammaren: a small gavel: a brown head with a lit sand top and a red band at each end, and a sand handle running
+    down to the right. Colours: 0 ink, 5 brown, 6 sand, 8 red."""
+    c = Canvas(16, 16)
+    c.rect(2, 2, 11, 7, "5")
+    c.rect(2, 2, 11, 3, "6")                             # lit top
+    c.rect(3, 2, 3, 7, "8")                              # bands
+    c.rect(10, 2, 10, 7, "8")
+    for i in range(0, 7):                                # the handle, two pixels thick
+        c.px(6 + i, 8 + i, "6")
+        c.px(7 + i, 8 + i, "6")
+    c.px(13, 14, "5")
+    c.px(14, 14, "5")
+    c.outline("0")
+    return c.rows()
+
+
+def junk_guldkabel() -> list[str]:
+    """Guldkabeln Järv 3000: a gold-plated cable in a loop with an orange shaded underside and a gold plug, a paper price
+    tag hanging off it on an orange string, and a paper sparkle. Colours: 0 ink, a gold, 9 orange, 4 paper."""
+    c = Canvas(16, 16)
+    c.ellipse(6.0, 8.0, 5.2, 4.6, "a")                   # the loop
+    c.ellipse(6.0, 8.0, 2.4, 1.9, ".")
+    for y in range(16):
+        for x in range(16):
+            if c.get(x, y) == "a" and (x - 6.0) + (y - 8.0) > 3.4:
+                c.px(x, y, "9")                          # shaded lower right
+    c.rect(11, 10, 14, 12, "a")                          # the plug
+    c.pts("9", (11, 12), (12, 12), (13, 12))
+    c.pts("4", (14, 9), (15, 9))                         # a lit prong
+    c.rect(1, 12, 5, 15, "4")                            # the price tag
+    c.pts("9", (3, 11), (3, 10), (4, 9))                 # its string
+    c.rect(2, 14, 4, 14, "9")                            # the price scrawl
+    c.pts("4", (12, 2), (12, 3), (12, 4), (11, 3), (13, 3))   # a sparkle
+    c.outline("0")
+    return c.rows()
+
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
@@ -310,4 +459,12 @@ ASSETS = [
     Asset("chip_nvidja", {"icon": [chip_nvidja()]}),
     Asset("cool_orkan", {"icon": [cool_orkan()]}),
     Asset("psu_stabil", {"icon": [psu_stabil()]}),
+    Asset("key_monsterkort", {"icon": [key_monsterkort()]}),
+    Asset("key_kabel", {"icon": [key_kabel()]}),
+    Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
+    Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
+    Asset("col_flakt", {"icon": [col_flakt()]}),
+    Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
+    Asset("col_bannhammare", {"icon": [col_bannhammare()]}),
+    Asset("junk_guldkabel", {"icon": [junk_guldkabel()]}),
 ]
