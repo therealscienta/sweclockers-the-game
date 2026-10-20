@@ -8,7 +8,7 @@ Sajten is the forum itself (Core Block v0.6). Startsidan is the forum index with
 
 **Exits.** A *page turn* is an E or W door inside a thread. A *section link* is a door from the index into a section (in Fyndtrådar, from the pinned thread into a store subsection), or from a thread's last page into the next section, and walking back through it is the *breadcrumb link*. A *boss link* (`B`) enters a stage and returns to the same tile. *Derail links* (Ö only) are crossed doors that loop. Coordinates are (column, row) from the top left, zero-based. Door pairs: S1(19,5)–S2(0,5) · S2(2,0)–M1(10,10) · S2(6,0)–D1(10,10) · S2(10,0)–G1(4,10) · S2(14,0)–K1(10,10) · S2(18,0)–O1(4,10) · M1(19,5)–M2(0,5) · S2(19,5)–F1(0,5) · F1(5,10)–F2(10,0) · F1(14,10)–F3(10,0) · D1(19,5)–D2(0,5) · D2(19,5)–D3(0,5) · D3(19,5)–G1(0,5) · G1(19,5)–G2(0,5) · G2(19,5)–G3(0,5) · G3(19,5)–K1(0,5) · K1(19,5)–K2(0,5) · K2(19,5)–K3(0,5) · K3(19,5)–O1(0,5) · O1(19,5)–O2(0,5) · O1(10,0)–O2(10,10) · O1(10,10)–O2(10,0) · O2(19,5)–O3(0,5).
 
-**Overworld legend** (1 character = one 16×16 tile): `#` wall, `.` floor, `D` door, `N` NPC, `Z` encounter zone (floor; nothing is drawn), `I` one-time pickup, `A` community action, `S` shop point (an annonstavla or the sell spot in Marknad, a deal post in Fyndtrådar), `B` boss link, `K` Kaffemaskin, `~` hazard, `P` new-game start. Every tile is reachable without stepping on a `~` tile. Help posts, the M2 boards and the boss links sit inside or behind zones on purpose, and K2 makes you pick between vents and lanes.
+**Overworld legend** (1 character = one 16×16 tile): `#` wall, `.` floor, `D` door, `N` NPC, `Z` encounter zone (floor; nothing is drawn), `I` one-time pickup, `A` community action, `S` shop point (an annonstavla or the sell spot in Marknad, a deal post in Fyndtrådar), `B` boss link, `K` Kaffemaskin, `~` hazard, `P` new-game start. Every tile is reachable without stepping on a `~` tile. Help posts, the M2 boards and the boss links sit inside or behind zones on purpose, and K2 makes you pick between vents and lanes. Props and decor are not glyphs; `data/props.csv` places them over `#` and `.`/`Z` tiles, and every free-standing 2x2 `##` block in the room diagrams is a prop.
 
 **Stage legend:** `#` solid, `=` one-way platform, `^` spike, `F` fire, `o` Like coin, `b` troll or bot spawn, `C` checkpoint, `P` start, `X` exit, `.` air, plus `B` boss spawn, `s` steam jet (solid emitter in the floor), `~` heat shimmer (air), `m` moving platform (home position) and `u` Undvik bait coin (hurts like contact, `ST_CONTACT_PCT`). The arena locks at its `C` while the boss lives, and `X` opens when it is beaten.
 
@@ -261,11 +261,11 @@ D.......ZZZZZZZZZZ.D
 
 ### K. Kylning och överklockning
 
-**Purpose** Cooling and volts. Överklockaren sells volt gear that backfires. **Chain** News comment (K1), help post (K2) past three baffles, boss link (K3), Stage 3. **Gating** Boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). **Time** 3:51 on the P-02 route. **Teaching beat** Hazard tiles. Each K2 baffle has a one-tile vent `~`: the short way costs `OW_HAZARD_PCT` of max HP, the lanes cost encounters.
+**Purpose** Cooling and volts. Överklockaren sells volt gear that backfires: the Voltpryl, a consumable at 20 Likes. **Chain** News comment (K1), help post (K2) past three baffles, boss link (K3), Stage 3. **Gating** Boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). **Time** 3:51 on the P-02 route. **Teaching beat** Hazard tiles. Each K2 baffle has a one-tile vent `~`: the short way costs `OW_HAZARD_PCT` of max HP, the lanes cost encounters.
 
 | Room | Page | Thread title (sv) | Zones | Placed | Exits |
 |---|---|---|---|---|---|
-| K1 | Pinned: Kylning och överklockning | Klistrad: Kylning och säkra volt | safe | K (2,1) · N Överklockaren (9,3) · A news board (17,1) · I collectible (1,9) | (0,5)→G3, (19,5)→K2, (10,10)→S2 |
+| K1 | Pinned: Kylning och överklockning | Klistrad: Kylning och säkra volt | safe | K (2,1) · N Överklockaren (9,3), sells the Voltpryl · A news board (17,1) · I collectible (1,9) | (0,5)→G3, (19,5)→K2, (10,10)→S2 |
 | K2 | Thread "More volts?", p1 | Mer volt? (sida 1) | 33 Z, 23.6%, ×0.6 | A help post (8,9) · I consumable (18,2), (1,9) · 3 vents `~` | (0,5)→K1, (19,5)→K3 |
 | K3 | Same thread, p2 | Mer volt? (sida 2) | 39 Z, 26.7%, ×1.5 | B boss link to B3 (16,0) · I consumable (18,9) · 8 pool tiles `~` | (0,5)→K2, (19,5)→O1 |
 
