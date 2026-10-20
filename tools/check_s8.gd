@@ -529,7 +529,7 @@ func _check_fynd(main: Node) -> void:
 	_expect(labels.size() == 5 and labels[4] == Loc.text("npc_fynd_board_skip"), "four posts and a skip row (%s)" % str(labels))
 	for i in 4:
 		var card: String = shown.get("cards", {}).get(i, "")
-		_expect(labels[i] == m.title_of(posts[i]) and card.contains(m.seller_name(posts[i])) and card.contains(Loc.text("npc_marknad_card_ask", {"price": m.price_of(posts[i])})), "row %d is %s, its card names the seller and the price" % [i, labels[i]])
+		_expect(labels[i] == m.title_of(posts[i]) and card.contains(m.seller_name(posts[i])) and card.contains(Loc.plural("npc_marknad_card_ask", m.price_of(posts[i]))), "row %d is %s, its card names the seller and the price" % [i, labels[i]])
 	_expect(c.daily_state() == "open" and not c.screen.is_open and not _trade.screen.is_open and not _ow.locked, "B leaves the board: the try is not used, no list stays open, the bag did not open")
 
 	# The skip row leaves too; the intro is said once per cycle.

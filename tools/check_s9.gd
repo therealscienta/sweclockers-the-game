@@ -75,6 +75,7 @@ func _initialize() -> void:
 	await _check_play()
 	_expect(_played, "the overworld part ran to the end")
 	await _check_card_layout()
+	await _check_review_d()
 	_main.queue_free()
 	await _frames(2)
 	_cleanup()
@@ -186,7 +187,7 @@ func _check_data() -> void:
 	wanted.sort()
 	_expect(boards == g.const_int("MARKET_BOARDS") and sells == 1, "four annonstavlor and one sell spot on the map (%d, %d)" % [boards, sells])
 	_expect(deals == wanted, "one deal post for each of the five retailers (%s)" % str(deals))
-	for key in ["trade_use_heal", "trade_use_repel", "trade_nocable", "trade_nocable_note", "trade_receipt_covers", "trade_grind_wait_1", "trade_grind_wait_3"]:
+	for key in ["trade_use_heal", "trade_use_repel", "trade_nocable", "trade_nocable_note", "trade_receipt_covers_one", "trade_receipt_covers_other", "trade_sell_bid", "trade_grind_wait_1", "trade_grind_wait_3"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 
 
@@ -688,7 +689,43 @@ func _check_market_trading() -> void:
 	m.cycle += 1
 	_expect(m.return_state() == "ok", "and a new cycle opens it again")
 	bag.remove("con_kaffe", "", 9)
-	_expect(m.return_state() == "none", "a receipt for something that is gone returns nothing")
+	_expect(m.receipt().is_empty() and m.return_state() == "stale" and m.stale_receipt().covers.item_id == "con_kaffe", "a receipt for something that is gone is stale, not missing")
+	_expect(not m.do_return().ok and m.do_return().state == "stale", "and returns nothing")
+	_expect(m.discard_stale_receipt() and not bag.has_item("key_returkvitto") and m.return_state() == "none", "tearing it up leaves no receipt")
+	_expect(not m.discard_stale_receipt(), "and there is nothing more to tear up")
+	_fresh_game()
+
+	# Several receipts (BAG_RECEIPT_MAX raised): a dead one in front does not hide a good one behind it.
+	var receipt_max: String = _game.constants["BAG_RECEIPT_MAX"]
+	_game.constants["BAG_RECEIPT_MAX"] = "3"
+	m.cycle = 1
+	m.return_cycle = 0
+	m.listings.append_array([
+		_craft("r_a", "con_kaffe", "netoffnet", "clerk_netoffnet", "legit", 12, {"staple": true}),
+		_craft("r_b", "con_pizza", "netoffnet", "clerk_netoffnet", "legit", 24, {"staple": true}),
+		_craft("r_c", "cool_orkan", "netoffnet", "clerk_netoffnet", "legit", 50, {"staple": true}),
+	])
+	m.buy("r_a")
+	m.buy("r_b")
+	_expect(bag.count("key_returkvitto") == 2, "two receipts fit with BAG_RECEIPT_MAX 3 (%d)" % bag.count("key_returkvitto"))
+	bag.remove("con_kaffe", "", 9)
+	_expect(m.receipt().covers.item_id == "con_pizza" and m.return_state() == "ok", "the dead first receipt does not hide the good second one")
+	_expect(m.stale_receipt().covers.item_id == "con_kaffe", "and the dead one is still found")
+	likes = p.likes
+	r = m.do_return()
+	_expect(r.ok and r.item_id == "con_pizza" and p.likes == likes + roundi(24 * 0.8) and bag.count("con_pizza") == 0, "the return takes the pizza back")
+	_expect(bag.count("key_returkvitto") == 1 and m.stale_receipt().covers.item_id == "con_kaffe", "and spends the receipt it used, not the dead one in front (%d)" % bag.count("key_returkvitto"))
+	m.return_cycle = 0
+	m.buy("r_b")
+	m.buy("r_c")
+	_expect(bag.count("key_returkvitto") == 3, "three receipts are the limit (%d)" % bag.count("key_returkvitto"))
+	bag.remove("con_pizza", "", 9)  # the pizza receipt is dead now; the coffee bought below makes the first one good again
+	m.buy("r_a")
+	var covered: Array[String] = []
+	for key in bag.keys:
+		covered.append(String(key.covers.item_id))
+	_expect(covered == ["con_kaffe", "cool_orkan", "con_kaffe"], "a fourth makes room by dropping the dead receipt, not the oldest (%s)" % str(covered))
+	_game.constants["BAG_RECEIPT_MAX"] = receipt_max
 	_fresh_game()
 
 
@@ -794,7 +831,7 @@ func _check_play() -> void:
 	var screen: CanvasLayer = _trade.screen
 	_expect(screen.is_open and screen.rows.size() == listings.size() and _ow.locked, "the list opens with one row per annons and the overworld locked (%d rows)" % screen.rows.size())
 	_expect(screen.card_text().contains(Loc.text("npc_marknad_card_seller", {"seller": m.seller_name(listings[0])})), "the card names the seller")
-	_expect(screen.card_text().contains(Loc.text("npc_marknad_card_ask", {"price": m.price_of(listings[0])})) and screen.card_text().contains("Betyg:"), "and the ask and the grade (%s)" % screen.card_text().replace("\n", " / "))
+	_expect(screen.card_text().contains(Loc.plural("npc_marknad_card_ask", m.price_of(listings[0]))) and screen.card_text().contains("Betyg:"), "and the ask and the grade (%s)" % screen.card_text().replace("\n", " / "))
 	_expect(screen.heading == Loc.plural("npc_marknad_board_count", listings.size()), "the header counts the annonser")
 	var second_card := ""
 	if listings.size() > 1:
@@ -880,7 +917,7 @@ func _check_play() -> void:
 	await _tap(&"btn_a")
 	await _talk_through()
 	await _wait_screen()
-	_expect(screen.rows.size() == 2 and screen.rows[0].right == str(m.sell_value("chip_quadcore", "utmarkt")), "the sell list shows the offer on each stack, and the key items dimmed (%d rows)" % screen.rows.size())
+	_expect(screen.rows.size() == 2 and screen.rows[0].right == Loc.text("trade_sell_bid", {"n": m.sell_value("chip_quadcore", "utmarkt")}), "the sell list shows the offer on each stack, and the key items dimmed (%d rows)" % screen.rows.size())
 	await _tap(&"btn_down")
 	await _tap(&"btn_a")
 	boxes = await _talk_through()
@@ -892,13 +929,13 @@ func _check_play() -> void:
 	await _wait_screen()
 	await _tap(&"btn_a")
 	boxes = await _talk_through([1])  # the offer, Nej
-	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_marknad_sell_offer", {"price": offer, "item": "Hyfsad quadcore"}), "an offer is made (%s)" % _texts(boxes))
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.plural("npc_marknad_sell_offer", offer, {"item": "Hyfsad quadcore"}), "an offer is made (%s)" % _texts(boxes))
 	_expect(p.likes == likes_before and bag.count("chip_quadcore") == 1, "Nej sells nothing")
 	await _wait_screen()
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Ja
 	_expect(p.likes == likes_before + offer and bag.count("chip_quadcore") == 0, "Ja sells the unit for the offer (%d)" % offer)
-	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_marknad_sell_done", {"price": offer}), "and says so (%s)" % _texts(boxes))
+	_expect(boxes[boxes.size() - 1].text == Loc.plural("npc_marknad_sell_done", offer), "and says so (%s)" % _texts(boxes))
 	await _frames(40)
 	_expect(not screen.is_open and not _ow.locked, "with nothing left to sell the list closes by itself")
 	bag.reset()
@@ -979,7 +1016,7 @@ func _check_threads() -> void:
 	for l in m.thread_listings("webhallon"):
 		if l.flash:
 			flash = l
-	_expect(boxes.size() == 2 and boxes[1].text == Loc.text("npc_fynd_webhallon_flash", {"item": _items.name_of(flash.item_id), "price": m.price_of(flash)}), "Webhallon announces the flash deal (%s)" % _texts(boxes))
+	_expect(boxes.size() == 2 and boxes[1].text == Loc.plural("npc_fynd_webhallon_flash", m.price_of(flash), {"item": _items.name_of(flash.item_id)}), "Webhallon announces the flash deal (%s)" % _texts(boxes))
 	await _wait_screen()
 	await _close_screen()
 	await _frames(40)
@@ -1019,7 +1056,7 @@ func _check_threads() -> void:
 	var paid: int = m.receipt().covers.paid
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # the bark, then the return prompt: Ja
-	_expect(boxes.size() >= 2 and boxes[boxes.size() - 1].text == Loc.text("npc_fynd_netoffnet_return_done", {"price": roundi(paid * 0.8)}), "the desk takes it back for 80%% (%s)" % _texts(boxes))
+	_expect(boxes.size() >= 2 and boxes[boxes.size() - 1].text == Loc.plural("npc_fynd_netoffnet_return_done", roundi(paid * 0.8)), "the desk takes it back for 80%% (%s)" % _texts(boxes))
 	_expect(not bag.has_item("key_returkvitto"), "and keeps the receipt")
 	await _frames(40)
 	bag.reset()
@@ -1211,6 +1248,16 @@ func _check_bag_screen() -> void:
 	await _wait_screen()
 	_expect(_trade.screen.is_open, "a plain B opens the bag again afterwards")
 	await _close_screen()
+	# One B too many after backing out of the bag is not a request for it (L16): LEFT_GUARD_SEC, not only the frame it closed in.
+	await _frames(12)
+	await _tap(&"btn_b")
+	await _frames(5)
+	_expect(not _trade.screen.is_open and not _ow.locked, "a B tapped 0.2 s after the bag closed does not open it again")
+	await _frames(40)
+	await _tap(&"btn_b")
+	await _wait_screen()
+	_expect(_trade.screen.is_open, "and a B after the guard does")
+	await _close_screen()
 	await _frames(40)
 	_fresh_game()
 
@@ -1279,6 +1326,81 @@ func _check_battle_items() -> void:
 
 
 # ---- helpers ----
+
+## Part 5: the fixes of the v0.3.0 review for Marknad, the retailers and the bag (batch D): the singular upp-tumme (M7), the
+## Returkvitto whose purchase is gone (M8), the lines that were written but never played (M5), the wording of L8, L10 and L13.
+func _check_review_d() -> void:
+	var m := _market
+	var bag := _bag
+	_fresh_game()
+	for prefix: String in ["npc_marknad_card_ask", "npc_marknad_warranty_refund", "npc_marknad_sell_offer", "npc_marknad_sell_done", "npc_fynd_webhallon_flash", "npc_fynd_netoffnet_return_done", "trade_receipt_covers"]:
+		var one := Loc.plural(prefix, 1, {"item": "Kopp kaffe"}).replace("\n", " ")
+		var many := Loc.plural(prefix, 7, {"item": "Kopp kaffe"}).replace("\n", " ")
+		_expect(Loc.has(prefix + "_one") and Loc.has(prefix + "_other") and not Loc.has(prefix), "%s is a singular and a plural" % prefix)
+		_expect(one.contains("1 upp-tumme") and not one.contains("upp-tummar") and many.contains("7 upp-tummar"), "%s says 1 upp-tumme and 7 upp-tummar (%s | %s)" % [prefix, one, many])
+	_expect(Loc.text("listing_l11_desc") == Loc.text("item_key_garantibevis_desc"), "the Garantibevis listing says what the item says (%s)" % Loc.text("listing_l11_desc").replace("\n", " / "))
+	_expect(Loc.text("community_fynd_confirm").contains("Dagens fynd"), "the Dagens fynd confirmation capitalises the name")
+	_expect(Loc.text("npc_marknad_rules_3").contains("Få affärer men fem stjärnor?"), "Regel 2 keeps the contrast of few sales and five stars")
+	_expect(Loc.series("npc_fynd_eljatten_idle").size() == 4 and not Loc.has("npc_fynd_unet_stock") and not Loc.has("npc_fynd_eljatten_vitvaror"), "the appliance gag is Eljätten's fourth bark, and Unet has no stock line to play")
+
+	# M7 in the flow: an Undvik tub of paste fetches 1 upp-tumme, and the offer and the receipt of the sale say so.
+	_expect(m.sell_value("col_kylpasta", "undvik") == 1, "a Tom tub kylpasta of grade Undvik fetches 1 upp-tumme (%d)" % m.sell_value("col_kylpasta", "undvik"))
+	bag.add("col_kylpasta", "undvik", 1)
+	_profile.set_flag("seen_marknad_rules")
+	await _stand(_tile_of("M1", "sell_m1") + Vector2i.DOWN, Vector2i.UP, "M1")
+	await _tap(&"btn_a")
+	await _talk_through()
+	await _wait_screen()
+	_expect(_trade.screen.rows[0].right == "Bud: 1", "the sell list labels the offer (%s)" % _trade.screen.rows[0].right)
+	await _tap(&"btn_a")
+	var boxes := await _talk_through([0])
+	_expect(boxes[0].text == "En medlem bjuder 1 upp-tumme\nför Tom tub kylpasta.", "the offer says 1 upp-tumme (%s)" % _texts(boxes))
+	_expect(boxes[boxes.size() - 1].text == "Sålt! Du fick 1 upp-tumme.", "and so does the sale (%s)" % _texts(boxes))
+	await _frames(40)
+
+	# M8: the return desk with a receipt whose purchase is gone.
+	_fresh_game()
+	var slip := {"covers": {"item_id": "con_kaffe", "grade": "bra_produkt", "paid": 12}}
+	bag.add("key_returkvitto", _items.award_of("key_returkvitto"), 1, slip)
+	await _stand(_tile_of("F1", "deal_netoffnet") + Vector2i.DOWN, Vector2i.UP, "F1")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])  # the greeting, then Nej to tearing it up
+	_expect(boxes.size() == 2 and boxes[1].text == "Kvittot gäller Kopp kaffe.\nVaran är borta. Ska jag riva det?", "the clerk says the purchase is gone and offers to tear the receipt up (%s)" % _texts(boxes))
+	_expect(bag.has_item("key_returkvitto"), "Nej keeps the receipt")
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])  # a bark, then Ja
+	_expect(boxes.size() == 3 and boxes[2].text == Loc.text("npc_fynd_netoffnet_return_torn"), "Ja has it torn up, and the clerk says so (%s)" % _texts(boxes))
+	_expect(not bag.has_item("key_returkvitto") and m.return_state() == "none", "and the receipt is gone")
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+	bag.add("key_returkvitto", _items.award_of("key_returkvitto"), 1, slip)
+	bag.add("con_kaffe", "bra_produkt", 1)
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])  # a good receipt gets the ordinary return prompt
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_fynd_netoffnet_return_prompt"), "a receipt whose purchase is held still gets the ordinary prompt (%s)" % _texts(boxes))
+	await _wait_screen()
+	await _close_screen()
+	await _frames(40)
+
+	# M5: an annons that is gone says so, and Unet's last unit sells out.
+	_fresh_game()
+	var gone := _craft("d_gone", "con_kaffe", "marknad", "s01", "legit", 20, {"state": "gone"})
+	m.listings.append(gone)
+	_trade._buy(gone)
+	boxes = await _talk_through()
+	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("npc_marknad_gone") and bag.count("con_kaffe") == 0, "buying an annons that is gone says so (%s)" % _texts(boxes))
+	var last := _craft("d_last", "chip_intal", "unet", "clerk_unet", "bargain", 40)
+	m.listings.append(last)
+	_trade._buy(last)
+	boxes = await _talk_through()
+	_expect(boxes.size() == 3 and boxes[2].text == Loc.text("npc_fynd_unet_soldout") and boxes[2].speaker == "Unet-expediten" and last.state != "open", "the last unit of a post at Unet sells out, and the clerk counts it (%s)" % _texts(boxes))
+	await _frames(40)
+	_fresh_game()
+
 
 func _texts(boxes: Array[Dictionary]) -> String:
 	var out: Array[String] = []

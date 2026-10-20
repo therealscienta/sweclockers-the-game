@@ -20,7 +20,7 @@ listing_l09_desc,Förlängd garanti? Klart du vill.\nGäller även pizzan.,"Body
 listing_l10_title,Luftkylare Orkan,"Title of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
 listing_l10_desc,Kyler som ett kylskåp. Nästan.,"Body text of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt).",72
 listing_l11_title,Garantibevis,"Title of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc. Title text kept as in data/listings.csv.",30
-listing_l11_desc,Gäller annonser. Inte egen dumhet.,"Body text of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc.",72
+listing_l11_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Body text of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc.",72
 listing_l12_title,Kärnkraft 8,"Title of listing template L12 (eljatten, clerk, legit, hidden award utmarkt). Title text kept as in data/listings.csv.",30
 listing_l12_desc,Garanti rekommenderas starkt.\nElräkning ingår inte.,"Body text of listing template L12 (eljatten, clerk, legit, hidden award utmarkt).",72
 listing_l13_title,Strömkabel,"Title of listing template L13 (inkomplett, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30

@@ -3,7 +3,9 @@ trade_use_heal,Du använde {item}.\nDu fick tillbaka {hp} HP.,"Bag: a healing it
 trade_use_repel,Du använde {item}.\nFärre diskussioner i {n} steg.,"Bag: a Repel item used outside a battle. {n} is REPEL_STEPS.",72
 trade_nocable,utan kabel,"Tag after the name of Inkomplett gear in the bag and on the equipment list while no Strömkabel is held.",12
 trade_nocable_note,Utan kabel: {percent} % effekt,"Item card line for cableless gear while no Strömkabel is held. {percent} is CABLE_PENALTY as a percent.",36
-trade_receipt_covers,Gäller: {item}\nBetalt: {price} upp-tummar,"Item card body lines of a Returkvitto: the purchase it takes back and what was paid.",72
+trade_receipt_covers_one,Gäller: {item}\nBetalt: {n} upp-tumme,"Item card body lines of a Returkvitto: the purchase it takes back and what was paid, singular.",72
+trade_receipt_covers_other,Gäller: {item}\nBetalt: {n} upp-tummar,"Item card body lines of a Returkvitto, plural of the line above.",72
+trade_sell_bid,Bud: {n},"Sell list (the Lägg ut annons spot in M1): the right-hand text of a row, what a member bids for the item. The card under the list says Värde, the fair value, so the bid needs its own label.",12
 trade_grind_wait_1,Du igen. Vi tar frågan en gång till.,"Grindvakten bark in G1 on every talk after the first while the gate is shut, variant 1 of 3. Then Trade asks the gate question.",36
 trade_grind_wait_2,Samma regler som sist. Ingen nåd.,"Grindvakten bark in G1 while the gate is shut, variant 2 of 3.",36
 trade_grind_wait_3,Kortet avgör. Inget annat.,"Grindvakten bark in G1 while the gate is shut, variant 3 of 3.",36

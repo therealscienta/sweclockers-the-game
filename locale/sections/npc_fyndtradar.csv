@@ -4,8 +4,7 @@ npc_fynd_unet_greet,Välkommen till Unet. Lagret är\nräknat fyra gånger sedan
 npc_fynd_unet_idle_1,Lagersaldo: tre. Jag räknade själv.,"Unet clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
 npc_fynd_unet_idle_2,Fast pris är fast pris. Det står på\nskylten. Jag skrev den själv.,"Unet clerk bark, variant 2 of 3.",72
 npc_fynd_unet_idle_3,Paketen står i alfabetisk ordning.\nJag har även en lista över listan.,"Unet clerk bark, variant 3 of 3.",72
-npc_fynd_unet_stock,Lagersaldo: {n}. Jag räknade själv.,Unet clerk line on a post that is in stock. {n} is the stock count.,36
-npc_fynd_unet_soldout,Slut i lager. Räknat två gånger.,Unet clerk line on a post that is sold out.,36
+npc_fynd_unet_soldout,Slut i lager. Räknat två gånger.,"Unet clerk line after the player buys a post that sells out (the lagerrensning post, last units). Unet has no stock count, so there is no in-stock line.",36
 npc_fynd_unet_thanks_1,Tack. Kvitto bifogas. Kopior finns.,"Unet clerk after a purchase, variant 1 of 2.",36
 npc_fynd_unet_thanks_2,Ordern är registrerad. Lagersaldo\nminskat med ett.,"Unet clerk after a purchase, variant 2 of 2.",72
 npc_fynd_webhallon_name,Webhallon-säljaren,Name tag: Webhallon clerk. Also speaks as the store rep in F2.,24
@@ -13,18 +12,19 @@ npc_fynd_webhallon_greet,HALLÅ! Välkommen till Webhallon!\nHar du hört? Dagen
 npc_fynd_webhallon_idle_1,"Hallå! Dagens deal, bara idag!","Webhallon clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
 npc_fynd_webhallon_idle_2,NY DEAL VARJE TIMME! Eller när jag\nhar luft i megafonen!,"Webhallon clerk bark, variant 2 of 3.",72
 npc_fynd_webhallon_idle_3,Priserna är så låga att jag måste\nskrika för att de ska höras!,"Webhallon clerk bark, variant 3 of 3.",72
-npc_fynd_webhallon_flash,HALLÅ! BLIXTDEAL!!\n{item}\nbara {price} upp-tummar!,Webhallon clerk announcing this cycle's flash deal (one legit post at 0.75 x fair). {item} on its own line.,108
+npc_fynd_webhallon_flash_one,HALLÅ! BLIXTDEAL!!\n{item}\nbara {n} upp-tumme!,"Webhallon clerk announcing this cycle's flash deal (one legit post at 0.75 x fair), singular. {item} on its own line.",108
+npc_fynd_webhallon_flash_other,HALLÅ! BLIXTDEAL!!\n{item}\nbara {n} upp-tummar!,"Webhallon clerk announcing this cycle's flash deal, plural of the line above.",108
 npc_fynd_webhallon_thanks_1,TACK! Du är min favoritkund idag!,"Webhallon clerk after a purchase, variant 1 of 2.",36
 npc_fynd_webhallon_thanks_2,"Kvitto i påsen, glädje i hjärtat!\nHallå!","Webhallon clerk after a purchase, variant 2 of 2.",72
 npc_fynd_eljatten_name,Eljätten-säljaren,Name tag: Eljätten clerk.,24
 npc_fynd_eljatten_greet,Välkommen till Eljätten. Ta dig tid.\nVi har gott om... garantier.,"Eljätten clerk, opening the Eljätten deal post in F1. Smooth, upselling.",72
-npc_fynd_eljatten_idle_1,Förlängd garanti? Klart du vill.,"Eljätten clerk bark, variant 1 of 3. Sample line from the Concept Pack.",36
-npc_fynd_eljatten_idle_2,Den här produkten är fantastisk.\nMen vad händer om den går sönder?,"Eljätten clerk bark, variant 2 of 3.",72
-npc_fynd_eljatten_idle_3,En garanti är en present till ditt\nframtida jag.,"Eljätten clerk bark, variant 3 of 3.",72
+npc_fynd_eljatten_idle_1,Förlängd garanti? Klart du vill.,"Eljätten clerk bark, variant 1 of 4. Sample line from the Concept Pack.",36
+npc_fynd_eljatten_idle_2,Den här produkten är fantastisk.\nMen vad händer om den går sönder?,"Eljätten clerk bark, variant 2 of 4.",72
+npc_fynd_eljatten_idle_3,En garanti är en present till ditt\nframtida jag.,"Eljätten clerk bark, variant 3 of 4.",72
+npc_fynd_eljatten_idle_4,"Se även: vår gamla tråd om vitvaror.\nÖverklocka ugnen, benchmarka kylen.","Eljätten clerk bark, variant 4 of 4. The appliances-as-hardware running joke (2007 April Fools theme only, no real titles or names), spoken as a see-also link.",72
 npc_fynd_eljatten_upsell,Dessutom: ett Garantibevis kostar\nbara en bråkdel. Tänk på framtiden.,Eljätten clerk upsell shown after any purchase at Eljätten.,72
 npc_fynd_eljatten_warranty_1,Garantibevis gäller en annons på\nMarknad. Du väljer själv vilken.,"Eljätten clerk explaining the Garantibevis, box 1 of 2. One use, covers one Marknad purchase.",72
 npc_fynd_eljatten_warranty_2,"Blir det skräp eller kommer inget,\nfår du största delen tillbaka.","Eljätten clerk explaining the Garantibevis, box 2 of 2. Refund is 80 % of the price; no number in the text on purpose.",72
-npc_fynd_eljatten_vitvaror,"Se även: vår gamla tråd om vitvaror.\nÖverklocka ugnen, benchmarka kylen.","Eljätten clerk gag: the appliances-as-hardware running joke (2007 April Fools theme only, no real titles or names). Could-have link.",72
 npc_fynd_eljatten_thanks_1,Fint val. Tack för att du handlar\nhos oss.,"Eljätten clerk after a purchase, variant 1 of 2.",72
 npc_fynd_eljatten_thanks_2,Garantin gäller tills vidare. Eller\ntills du läser det finstilta.,"Eljätten clerk after a purchase, variant 2 of 2.",72
 npc_fynd_inkomplett_name,Inkomplett-kassören,Name tag: Inkomplett cashier.,24
@@ -44,9 +44,12 @@ npc_fynd_netoffnet_idle_3,Allt går att lösa. Efter en omstart.\nOch kaffe. Mes
 npc_fynd_netoffnet_thanks,Ja. Tack. Kvitto ingår. Spara det.,NetOffNet clerk after a purchase.,36
 npc_fynd_netoffnet_receipt,Här är ett Returkvitto. Spara det.\nDu kommer behöva det.,NetOffNet clerk handing over the free Returkvitto that comes with a purchase.,72
 npc_fynd_netoffnet_return_prompt,Vill du lämna tillbaka något?\nStarta om först.,NetOffNet clerk when the player holds a Returkvitto and opens the return.,72
-npc_fynd_netoffnet_return_done,Returnerat. Du får {price} upp-tummar\ntillbaka. Starta om innan nästa köp.,NetOffNet clerk after a return (80 % of the price back).,72
+npc_fynd_netoffnet_return_done_one,Returnerat. Du får {n} upp-tumme\ntillbaka. Starta om innan nästa köp.,"NetOffNet clerk after a return (80 % of the price back), singular.",72
+npc_fynd_netoffnet_return_done_other,Returnerat. Du får {n} upp-tummar\ntillbaka. Starta om innan nästa köp.,"NetOffNet clerk after a return, plural of the line above.",72
 npc_fynd_netoffnet_return_used,Du har redan returnerat något nu.\nVänta tills nya fynd lagts ut.,NetOffNet clerk when the one return per cycle is used up.,72
-npc_fynd_netoffnet_return_none,"Inget kvitto, ingen retur.\nSå är det.",NetOffNet clerk when the player has no Returkvitto.,72
+npc_fynd_netoffnet_return_none,"Inget kvitto, ingen retur.\nSå är det.","NetOffNet clerk when no usable Returkvitto is left at the moment of the return. The desk only offers a return while a receipt is held, so this is a fallback.",72
+npc_fynd_netoffnet_return_stale,Kvittot gäller {item}.\nVaran är borta. Ska jag riva det?,"NetOffNet clerk when a Returkvitto is held but its purchase was sold, used or lost, and no other receipt is good. Asked with Ja / Nej; Ja tears the receipt up. {item} is the covered item.",72
+npc_fynd_netoffnet_return_torn,Rivet. Ingen retur på ingenting.,"NetOffNet clerk after the player had a dead Returkvitto torn up (Ja to the line above).",36
 npc_fynd_rep_webhallon_greet,Hallå! Välkommen till frågetråden!\nFråga på. Jag svarar snabbt!,"F2 Webhallon rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72
 npc_fynd_rep_webhallon_idle_1,Är det något du undrar över? Jag\nsvarar. Högt.,"F2 Webhallon rep bark, variant 1 of 3.",72
 npc_fynd_rep_webhallon_idle_2,Frågor är gratis! Svaren också!\nMegafonen går på batterier.,"F2 Webhallon rep bark, variant 2 of 3.",72
