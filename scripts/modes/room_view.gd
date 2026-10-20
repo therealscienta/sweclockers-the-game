@@ -4,7 +4,8 @@ extends Node2D
 ## Draws a room's walls and floor from its area's tileset. Walls pick their autotile by neighbour mask (N 1, E 2, S 4, W 8; doors and the
 ## outside of the room count as solid), floors pick one of four speck variants by position. A `#` tile with a prop (props.csv)
 ## is drawn as floor with the prop over it and counts as open to the walls around it; decor is drawn over a floor tile. A road
-## tile (`R`) is drawn as the road, and a zone tile (`Z`) as the room's zone sprite when it has one (the map's cable tangles).
+## tile (`R`) is drawn as the road (so is a start tile `P` that touches one), and a zone tile (`Z`) as the room's zone sprite when it has one
+## (the map's cable tangles).
 ## Doors, objects and pickups are sprites in the Props node, not drawn here. A room bigger than the screen is drawn only
 ## where the camera sees it (`set_view`), so the web build does not draw a map of 2600 tiles every frame.
 
@@ -74,6 +75,8 @@ func _draw() -> void:
 				strip = _road
 			elif glyph == "Z" and _zone != null:
 				strip = _zone
+			elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
+				strip = _road
 			draw_texture_rect_region(strip, at, Rect2(_variant(strip, tile) * TILE, 0, TILE, TILE))
 			if _sheet != null and (room.props.has(tile) or room.decor.has(tile)):
 				draw_texture_rect_region(_sheet, at, Art.slot_rect(room.props.get(tile, room.decor.get(tile, 0))))
@@ -104,6 +107,14 @@ func _draw_stand_in(prop: Dictionary) -> void:
 func _variant(strip: Texture2D, tile: Vector2i) -> int:
 	var variants := maxi(strip.get_width() / TILE, 1)
 	return posmod(hash(Vector3i(tile.x, tile.y, room.id.hash())), mini(variants, 4))
+
+
+## True when a road tile (`R`) lies next to `tile`.
+func _touches_road(tile: Vector2i) -> bool:
+	for side in SIDES:
+		if room.glyph(tile + side) == "R":
+			return true
+	return false
 
 
 ## A `#` tile drawn as a wall: not one that stands as a prop.

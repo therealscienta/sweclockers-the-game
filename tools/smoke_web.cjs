@@ -1,4 +1,4 @@
-// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> S2 with the keyboard, waits for a wild encounter, plays the real battle (S5) with the keyboard and walks back.
+// Web smoke test: serves build/web, loads it in Chromium, walks S1 -> the map (MAP) with the keyboard, waits for a wild encounter on the cable tangles, plays the real battle (S5) with the keyboard and walks back.
 // Run: NODE_PATH=$(npm root -g) node tools/smoke_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -119,23 +119,27 @@ async function playBattle(page, logs, ms = 150000) {
 	await sleep(600);
 	expect(talks() === 2, `the bark closed without a third talk (${talks()} talks)`);
 
-	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room S2")), 25);
-	expect(await waitFor(logs, "[S2] room S2 (1, 5)", 5000), "walking east through the door lands in S2 at (1, 5)");
+	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room MAP")), 25);
+	expect(await waitFor(logs, "[S2] room MAP (26, 38)", 5000), "walking east through the door lands on the map at (26, 38), in front of Startsidan");
 	await sleep(500);
-	await page.screenshot({ path: path.join(outDir, "s2-web-s2.png") });
+	await page.screenshot({ path: path.join(outDir, "s2-web-map.png") });
 
-	// Down into the S2 zone lane, then pace along it until the hidden zone rolls an encounter (the pity step forces one by 40).
-	expect(await walk(page, logs, "ArrowDown", (p) => p.y === 7), "S2 (1, 7), the first zone tile, is reachable");
+	// Along the road to the cable tangles north of the square (7 wide, rows 28 to 32), then pace up and down the column of the
+	// road until the zone rolls an encounter (the pity step forces one by 40).
+	await walk(page, logs, "ArrowDown", (p) => p.y === 39);
+	await walk(page, logs, "ArrowRight", (p) => p.x === 31);
+	expect(await walk(page, logs, "ArrowUp", (p) => p.y === 32), "MAP (31, 32), the first tangle tile, is reachable");
 	const end = Date.now() + 70000;
-	let key = "ArrowRight";
+	let key = "ArrowUp";
 	while (Date.now() < end && !logs.some((l) => l.includes("[S2] encounter"))) {
 		await page.keyboard.down(key);
-		await sleep(2600);
+		await sleep(900);
 		await page.keyboard.up(key);
-		key = key === "ArrowRight" ? "ArrowLeft" : "ArrowRight";
+		await sleep(300);
+		key = key === "ArrowUp" ? "ArrowDown" : "ArrowUp";
 	}
 	const encounter = logs.find((l) => l.includes("[S2] encounter")) || "";
-	expect(encounter.includes('"wild"') && encounter.includes('"S2"'), `a wild encounter fires in zone S2 (${encounter})`);
+	expect(encounter.includes('"wild"') && encounter.includes('"MAP"'), `a wild encounter fires in zone MAP (${encounter})`);
 	await page.screenshot({ path: path.join(outDir, "s2-web-encounter.png") });
 
 	// S4: the EncounterManager plays the transition (1.2 s), runs the battle mode and hands control back.
@@ -161,11 +165,11 @@ async function playBattle(page, logs, ms = 150000) {
 	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the win is rewarded");
 	await sleep(300);
 
-	// Walk to the lane's west end, up to row 5 and out through the west door to S1.
-	await walk(page, logs, "ArrowLeft", (p) => p.x === 1);
-	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
-	await walk(page, logs, "ArrowLeft", () => logs.filter((l) => l.startsWith("[S2] room S1")).length >= 2, 4);
-	expect(await waitFor(logs, "[S2] room S1 (18, 5)", 5000), "control comes back after the encounter and the west door leads to S1 at (18, 5)");
+	// Back down the road, west along it and up through the door of Startsidan to S1.
+	await walk(page, logs, "ArrowDown", (p) => p.y === 39);
+	await walk(page, logs, "ArrowLeft", (p) => p.x === 26);
+	await walk(page, logs, "ArrowUp", () => logs.filter((l) => l.startsWith("[S2] room S1")).length >= 2, 4);
+	expect(await waitFor(logs, "[S2] room S1 (18, 5)", 5000), "control comes back after the encounter and the door of Startsidan leads to S1 at (18, 5)");
 	await sleep(500);
 	await page.screenshot({ path: path.join(outDir, "s2-web-back.png") });
 

@@ -1,7 +1,7 @@
 // Web smoke test for S15, the world map: serves build/web, loads it in Chromium and walks the map with the keyboard. The test hooks
 // (`?test_hooks`) put the player on a tile; every step after that is a real key press. It checks that the camera follows (the
 // `[S15] camera` lines), that a town's name is said when the player walks into it (`[S15] region`), that a building's door leads to
-// the partner door and leaves the player in front of it, that a shut barrier says "Ingen behörighet" and holds the player, that the
+// the thread and the way out leaves the player in front of the building, that a shut barrier holds the player, that the
 // cable tangles fight, and that a reload puts the player back on the map. Screenshots go to the output directory.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s15_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
@@ -68,14 +68,14 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	await press("Shift"); // first key press: unlocks audio, moves nothing
-	await hook("teleport", "MAP", 30, 40, 0, 1);
+	await hook("teleport", "MAP", 30, 39, 0, 1);
 	expect(await waitFor(logs, "[S15] region S", 5000), "entering the map in Startsidan says the town");
 	await sleep(1200);
 	await shot("s15-1-map-start.png");
 
 	// 2. Walk onto the road and east: the camera follows, and the tile steps are the room's.
 	await walk("ArrowDown", 100);
-	expect(JSON.stringify(lastStep()) === "[30,41]", `one step down puts the player on the road (${JSON.stringify(lastStep())})`);
+	expect(JSON.stringify(lastStep()) === "[30,40]", `one step down stays on the road in front of the square (${JSON.stringify(lastStep())})`);
 	logs.length = 0;
 	await walk("ArrowRight", 1100);
 	let at = lastStep();
@@ -89,7 +89,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 
 	// 3. Fyndtrådar: the town's name when the player walks in.
 	logs.length = 0;
-	await hook("teleport", "MAP", 39, 41, 1, 0);
+	await hook("teleport", "MAP", 44, 40, 1, 0);
 	await sleep(300);
 	logs.length = 0;
 	await walk("ArrowRight", 1000);
@@ -97,23 +97,30 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await sleep(500);
 	await shot("s15-3-town-name.png");
 
-	// 4. A building's door: the door of F leads to the door of Startsidan's second building, and the player stands in front of it.
+	// 4. A building's door: the door of Fyndtrådar's pinned thread leads into the thread, and the way out puts the player on the road
+	// in front of the building, facing away from it.
 	logs.length = 0;
-	await hook("teleport", "MAP", 46, 40, 0, -1);
+	await hook("teleport", "MAP", 49, 38, 0, -1);
 	await sleep(300);
 	logs.length = 0;
 	await walk("ArrowUp", 300);
 	await sleep(1200);
-	const room = lastRoom();
-	expect(room !== null && room.id === "MAP" && room.x === 32 && room.y === 40, `the door leads to the partner door, one tile in front of it (${JSON.stringify(room)})`);
-	expect(await waitFor(logs, "[S15] region S", 2000), "and the player is in Startsidan");
+	const inside = lastRoom();
+	expect(inside !== null && inside.id === "F1" && inside.x === 1 && inside.y === 5, `the front door leads into the thread, one tile in from its door (${JSON.stringify(inside)})`);
+	await shot("s15-4-door-inside.png");
+	logs.length = 0;
+	await walk("ArrowLeft", 300);
+	await sleep(1200);
+	const outside = lastRoom();
+	expect(outside !== null && outside.id === "MAP" && outside.x === 49 && outside.y === 38, `the way out puts the player on the road in front of the door (${JSON.stringify(outside)})`);
+	expect(await waitFor(logs, "[S15] region F", 2000), "and the player is in Fyndtrådar");
 	await shot("s15-4-door-partner.png");
 
-	// 5. A shut barrier: Ingen behörighet, and the player stays.
-	await hook("teleport", "MAP", 38, 30, 1, 0);
+	// 5. A shut barrier (Medlem, north of the square): the player stays.
+	await hook("teleport", "MAP", 31, 27, 0, -1);
 	await sleep(400);
 	logs.length = 0;
-	await walk("ArrowRight", 350);
+	await walk("ArrowUp", 350);
 	await sleep(800);
 	expect(lastStep() === null, `a shut barrier holds the player on the road (${JSON.stringify(lastStep())})`);
 	await shot("s15-5-barrier-shut.png");
@@ -122,7 +129,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await press("z", 400);
 
 	// 6. The cable tangles north of Startsidan: visible, and they fight.
-	await hook("teleport", "MAP", 29, 38, 0, -1);
+	await hook("teleport", "MAP", 31, 34, 0, -1);
 	await sleep(400);
 	logs.length = 0;
 	await walk("ArrowUp", 900);
@@ -138,7 +145,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await page.goto(`${base}&new_game`);
 	await waitFor(logs, "[S2] ready");
 	await press("Shift");
-	await hook("teleport", "MAP", 29, 38, 0, -1);
+	await hook("teleport", "MAP", 30, 38, 0, -1);
 	await sleep(2500); // the browser copies user:// to IndexedDB after the write
 	logs = [];
 	await page.goto(`${base}&continue`);

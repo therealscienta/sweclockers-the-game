@@ -1,6 +1,6 @@
 id,room,col,row,item_id,class
 p01,S1,18,8,col_forsta_gilla,collectible
-p02,S2,18,2,con_kaffe,consumable
+p02,MAP,34,42,con_kaffe,consumable
 p03,M2,2,8,con_spamfilter,consumable
 p04,M2,17,8,con_omstart,consumable
 p05,D1,17,9,col_diskett,collectible

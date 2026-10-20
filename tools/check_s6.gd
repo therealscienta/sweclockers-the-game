@@ -75,15 +75,17 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	# Every gate atom in doors.csv is one that Profile.gate_check answers.
 	var atoms := 0
+	var map_atoms := 0  # every padlock of the world sits on the map: its barriers and one guarded side door
 	for row in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(row.gate).split("+", false):
-			atoms += 0 if row.room == "MAP" else 1  # the map's barriers are check_s15's
+			atoms += 0 if row.room == "MAP" else 1
+			map_atoms += 1 if row.room == "MAP" else 0
 			var kind := atom.get_slice(":", 0)
 			var arg := atom.get_slice(":", 1)
 			_expect(kind in ["boss", "rank", "flag"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
 			if kind == "rank":
 				_expect(_game.constants.has(arg), "gate atom '%s' names a constant of constants.csv" % atom)
-	_expect(atoms == 8, "doors.csv holds 8 gate atoms (%d)" % atoms)
+	_expect(atoms == 0 and map_atoms == 11, "doors.csv holds 11 gate atoms, all on the map, and none in a thread (%d, %d)" % [map_atoms, atoms])
 	# The rank table of GDD-systems section 2: Points, max HP, ATK, DEF per rank.
 	var table := _gdd_ranks()
 	_expect(table.size() == 6, "GDD-systems section 2 lists 6 ranks (%d)" % table.size())
@@ -409,34 +411,34 @@ func _check_session() -> void:
 	_expect(hud._hp_bar.value <= 0.25 and hud._hp_bar.fill_width() == 8, "5/30 HP: an 8 px bar in the red state")
 	p.heal_full()
 
-	# A door changes the room: autosave and the band moves where S2 has doors in the top row.
+	# A door changes the room: autosave, and the map keeps the band on its top row (a thread with doors there moves it: check_s15).
 	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
 	await _tap(&"btn_right")
 	await _wait(0.9)
 	await _frames(2)
-	_expect(_ow.room.id == "S2" and hud._band.position == Vector2(0, 162), "S2 puts the HUD band at the bottom left")
-	_expect(hud._band_pieces.all(func(piece: TextureRect) -> bool: return piece.flip_v), "and turns its pieces over, so the rim faces the floor")
-	_expect(hud._status_on_top and hud._entry_lines == PackedStringArray(["Startsidan", "Forumöversikt"]), "and the status bar on the top wall row, naming Forumöversikt")
-	_expect(_saved().get("position", {}).get("room") == "S2", "a room change is autosaved")
+	_expect(_ow.room.id == "MAP" and hud._band.position == Vector2(0, 2), "the map puts the HUD band at the top left")
+	_expect(hud._band_pieces.all(func(piece: TextureRect) -> bool: return not piece.flip_v), "with its rim at the bottom")
+	_expect(not hud._status_on_top and hud._entry_lines == PackedStringArray(["Startsidan"]), "and the status bar on the bottom wall row, naming the town the player came out in")
+	_expect(_saved().get("position", {}).get("room") == "MAP", "a room change is autosaved")
 
 	# Gates: a boss opens boss:1, a rank opens Stationära datorer, and the padlocks follow at once.
-	_ow.start("S2", Vector2i(10, 1), Vector2i.UP)
-	var boss_door := Vector2i(10, 0)
-	var rank_door := _door_with("S2", "rank:GATE_RANK_STATIONARA")
-	_expect(_ow._lock_sprites[boss_door].visible, "the boss gate shows a padlock")
-	_expect(hud._faced_name().get("text") == "Grafikkort", "facing the link, the bar names it (%s)" % str(hud._faced_name()))
-	await _tap(&"btn_up")
-	_expect(_ow.room.id == "S2", "a closed boss gate holds the player back")
+	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
+	var boss_door := Vector2i(39, 21)
+	var rank_door := _door_with("MAP", "rank:GATE_RANK_STATIONARA")
+	_expect(_ow._lock_sprites[boss_door].visible, "the boss barrier is shut")
+	_expect(hud._faced_name().get("text") == "Låst: Grafikkort", "facing the barrier, the bar names it (%s)" % str(hud._faced_name()))
+	await _tap(&"btn_right")
+	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(38, 21), "a closed boss barrier holds the player back")
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet", "a closed link opens a box titled Ingen behörighet")
 	_expect(_dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.\nKrävs: besegra Beigetornet.", "that says what it needs: boss 1 (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("S2", Vector2i(6, 1), Vector2i.UP)
+	_ow.start("MAP", Vector2i(31, 27), Vector2i.UP)
 	await _tap(&"btn_up")
 	await _frames(2)
-	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text.ends_with("\nKrävs: rangen Medlem."), "the link to Stationära datorer asks for the rank Medlem (%s)" % _dialogue._box.get_node("%Text").text)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text.ends_with("\nKrävs: rangen Medlem."), "the road to Stationära datorer asks for the rank Medlem (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("S2", Vector2i(14, 1), Vector2i.UP)
+	_ow.start("MAP", Vector2i(47, 13), Vector2i.UP)
 	await _tap(&"btn_up")
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.", "the way to Kylning och överklockning asks for two things: the notice comes first")
@@ -445,13 +447,13 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("S2", Vector2i(10, 1), Vector2i.UP)
+	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
 	p.clear_boss(1)
-	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 removes the padlock without a room change")
-	_expect(_ow._lock_sprites[rank_door].visible, "the rank gate still shows a padlock at Nybörjare")
+	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")
+	_expect(_ow._lock_sprites[rank_door].visible, "the rank barrier is still shut at Nybörjare")
 	var banner_before: int = hud._banners.size()
 	p.add_points(100)
-	_expect(p.rank == 1 and not _ow._lock_sprites[rank_door].visible, "reaching Medlem removes the Stationära datorer padlock")
+	_expect(p.rank == 1 and not _ow._lock_sprites[rank_door].visible, "reaching Medlem opens the road to Stationära datorer")
 	_expect(hud._banners.size() == banner_before + 1, "a rank-up queues the banner")
 	await _frames(2)
 	_expect(hud._banner.visible and hud._banner_title.text == "Ny rang!" and hud._banner_body.text == "Du är nu Medlem.\nHP fylldes på.", "the rank-up banner reads Ny rang! / Du är nu Medlem.")
@@ -465,8 +467,8 @@ func _check_session() -> void:
 	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast puts x0.8 on the overworld's encounter chance")
 	_em.use_repel()
 	_expect(is_equal_approx(_ow.chance_mult, 0.24), "Repel puts x0.24 on it")
-	await _tap(&"btn_up")
-	_expect(_ow.room.id == "G1", "the open boss gate leads to G1")
+	await _tap(&"btn_right")
+	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(39, 21), "the open boss barrier is plain road")
 	_expect(_em.repel_steps == 99 or _em.repel_steps == 98, "a step wears the Repel down (%d)" % _em.repel_steps)
 	await _wait(BANNER_WAIT)
 	_expect(not hud._banner.visible, "the banner goes away by itself")
@@ -609,12 +611,12 @@ func _check_encounters(hud: Control) -> void:
 	p.heal_full()
 	p.points = 100
 	p.hp = 20
-	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
+	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
 	var likes0: int = p.likes
 	var points0: int = p.points
 
 	# A win: the mode sees the profile's numbers, the HUD gives way, the table reward is paid once and saved.
-	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return _mode_scene() != null, 3.0), "an encounter puts its mode scene on screen")
 	var ctx: Dictionary = _mode_scene()._ctx if _mode_scene() != null else {}
 	_expect(ctx.get("likes") == likes0 and ctx.get("points") == points0 and ctx.get("hp") == 20 and ctx.get("max_hp") == p.max_hp and ctx.get("rank") == 1, "the mode starts from the profile's numbers (%s)" % str([ctx.get("likes"), ctx.get("points"), ctx.get("hp"), ctx.get("rank")]))
@@ -625,7 +627,7 @@ func _check_encounters(hud: Control) -> void:
 	_expect(paid.size() == 1 and paid[0][2].likes == 8 and paid[0][2].points == 14, "a first win over a troll_bait in Startsidan pays 8 Likes and 14 Points (%s)" % str(paid[0][2] if not paid.is_empty() else {}))
 	_expect(p.likes == likes0 + 8 and p.points == points0 + 14 and p.hp == 20, "Profile got exactly that, once (%d, %d)" % [p.likes, p.points])
 	await _frames(2)
-	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(3, 3), "the HUD is back and the player is on the same tile, free to move")
+	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(29, 39), "the HUD is back and the player is on the same tile, free to move")
 	var data := _saved()
 	_expect(data.get("likes") == float(p.likes) and data.get("points") == float(p.points), "the reward was autosaved")
 	_expect(data.get("encounters", {}).get("repeat", {}).get("S:troll_bait") == 1.0, "the win is in the encounters section of the file")
@@ -634,7 +636,7 @@ func _check_encounters(hud: Control) -> void:
 	p.points = 295
 	p.hp = 5
 	var banners: int = hud._banners.size()
-	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	await _until(func() -> bool: return paid.size() == 2 and not _em.running, 6.0)
 	_expect(paid.size() == 2 and paid[1][2].likes == 6 and paid[1][2].points == 11, "the second win decays to 6 Likes and 11 Points (%s)" % str(paid[1][2] if paid.size() > 1 else {}))
 	_expect(p.points == 306 and p.rank == 2 and p.hp == p.max_hp, "295 + 11 Points is Veteran, and the rank-up healed the 5 HP (%d, rank %d, %d HP)" % [p.points, p.rank, p.hp])
@@ -646,8 +648,8 @@ func _check_encounters(hud: Control) -> void:
 	p.likes = 100
 	p.hp = 12
 	var points1: int = p.points
-	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
-	_em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
+	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
+	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
 	await _until(func() -> bool: return paid.size() == 3 and not _em.running, 6.0)
 	_expect(paid.size() == 3 and paid[2][2].likes == -25 and paid[2][2].respawn, "a defeat costs 25 of 100 Likes (%s)" % str(paid[2][2] if paid.size() > 2 else {}))
 	_expect(p.likes == 75 and p.points == points1, "Profile lost 25 Likes once and no Points (%d)" % p.likes)

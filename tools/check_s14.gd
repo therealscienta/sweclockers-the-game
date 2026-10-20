@@ -154,6 +154,8 @@ func _check_data() -> void:
 	# The log shows every padlock of the world: each atom of a door's gate is the condition of a gate step.
 	for door: Dictionary in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(door.gate).split("+", false):
+			if door.kind == "link" and atom.begins_with("flag:"):
+				continue  # a guarded side door (the back door of G2's building opens with Grindvakten's gate) is no padlock of the log
 			_expect(gate_conds.has(atom), "door gate %s (%s to %s) is a gate step of the log" % [atom, door.room, door.to])
 	_parts += 1
 
@@ -220,11 +222,11 @@ func _check_quests() -> void:
 	_toasts.clear()
 
 	# Marknad: not in the log until the player comes; its payoff step is hidden until boss 1.
-	q.note("room:M1")
+	q.note("region:M")
 	await _frames(3)
-	_expect(q.status("m") == &"open" and _ids_of(q.list()).has("m"), "the first step into M1 opens Marknad")
+	_expect(q.status("m") == &"open" and _ids_of(q.list()).has("m"), "the first step into the town of Marknad opens Marknad")
 	_expect(_toasts.size() == 2 and _toasts[0][0] == &"new" and _toasts[0][1] == "Nytt uppdrag:\n" + Loc.text("quest_m_title") and _toasts[1][0] == &"done", "with its toast and the done toast of Kom igång (%s)" % str(_toasts))
-	_expect(q.status("s") == &"done" and q.is_step_done("s", "link"), "the section link finished Kom igång (it needs any of the five rooms)")
+	_expect(q.status("s") == &"done" and q.is_step_done("s", "link"), "walking into a town finished Kom igång (it needs any of three)")
 	_toasts.clear()
 	_expect(_steps_of(q.entry("m")) == ["read", "sell"], "Marknad hides the card step before boss 1 (%s)" % str(_steps_of(q.entry("m"))))
 	for id in ["annons_m1_1", "annons_m1_2", "annons_m2_1"]:
@@ -271,16 +273,16 @@ func _check_quests() -> void:
 	_save.write(true)
 	var saved := _saved()
 	var section: Dictionary = saved.get("quests", {})
-	_expect(section.get("ticked", []).has("s.talk") and section.get("facts", []).has("room:M1") and section.get("done", []).has("s") and int(section.get("wins", 0)) == 3, "the save has a quests section (%s)" % str(section.keys()))
+	_expect(section.get("ticked", []).has("s.talk") and section.get("facts", []).has("region:M") and section.get("done", []).has("s") and int(section.get("wins", 0)) == 3, "the save has a quests section (%s)" % str(section.keys()))
 	var text := FileAccess.get_file_as_string(SAVE_PATH)
 	_session.new_game()
 	await _frames(3)
-	_expect(not q.is_step_done("s", "talk") and not q.has_fact("room:M1") and q.status("s") == &"open" and q.wins == 0, "a new game forgets the log")
+	_expect(not q.is_step_done("s", "talk") and not q.has_fact("region:M") and q.status("s") == &"open" and q.wins == 0, "a new game forgets the log")
 	_toasts.clear()
 	_write(SAVE_PATH, text)
 	_expect(_session.continue_game(), "the save loads")
 	await _frames(8)
-	_expect(q.is_step_done("s", "talk") and q.has_fact("room:M1") and q.status("s") == &"done" and q.status("m") == &"done" and q.wins == 3, "and the log is back as it was (%s %s %s %s %d)" % [q.is_step_done("s", "talk"), q.has_fact("room:M1"), q.status("s"), q.status("m"), q.wins])
+	_expect(q.is_step_done("s", "talk") and q.has_fact("region:M") and q.status("s") == &"done" and q.status("m") == &"done" and q.wins == 3, "and the log is back as it was (%s %s %s %s %d)" % [q.is_step_done("s", "talk"), q.has_fact("region:M"), q.status("s"), q.status("m"), q.wins])
 	_expect(_toasts.is_empty(), "with no toast for what was already done (%s)" % str(_toasts))
 
 	# A save from before the log: what the player has done counts, quietly.
@@ -341,7 +343,7 @@ func _check_log_screen() -> void:
 	var texts: Array[String] = []
 	for label: Label in screen.step_labels:
 		texts.append(label.text)
-	_expect(texts == ["Prata med Stammisen.", "Kommentera nyhetsartikeln.", "Svara på den obesvarade frågan.", "Ta en länk vidare till en sektion."], "with its four steps (%s)" % str(texts))
+	_expect(texts == ["Prata med Stammisen.", "Kommentera nyhetsartikeln.", "Svara på den obesvarade frågan.", "Gå ut och besök en annan sektion."], "with its four steps (%s)" % str(texts))
 	_expect(screen.step_labels[0].get_theme_color(&"font_color") != screen.step_labels[1].get_theme_color(&"font_color"), "the ticked one has another colour")
 	await _key(KEY_RIGHT)
 	_expect(screen.current == "d" and screen.step_labels.size() == 1, "Right shows the next quest (%s)" % screen.current)

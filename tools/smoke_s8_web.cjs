@@ -201,9 +201,9 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await press("z", 600);
 	expect(listed() === 0 && state() === "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", `the try is still spent after the reload: no list, no pay (${state()})`);
 
-	// 8. Help posts. Startsidan (12, 8): the player below it. Snäll is right, and it is the asker's tone: x1.2.
+	// 8. Help posts. The help post on the square of Startsidan, MAP (32, 41): the player below it. Snäll is right, and it is the asker's tone: x1.2.
 	const answers = (id) => logs.filter((l) => l.startsWith(`[S8] answers ${id}`)).length;
-	await teleport("S2", 12, 9, 0, -1);
+	await teleport("MAP", 32, 42, 0, -1);
 	await sleep(900);
 	await press("z", 100);
 	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the help post in Startsidan reaches it");
@@ -248,7 +248,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(await waitFor(logs, "[S2] ready"), "the page booted after the help reload");
 	expect(state().startsWith("[S6] state likes=73 points=186"), `after the reload: 73 Likes, 186 Points (${state()})`);
 	await press("Shift");
-	await teleport("S2", 12, 9, 0, -1);
+	await teleport("MAP", 32, 42, 0, -1);
 	await sleep(500);
 	await press("z", 100);
 	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the solved help post reaches it");
