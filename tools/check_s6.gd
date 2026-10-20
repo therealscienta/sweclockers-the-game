@@ -77,7 +77,7 @@ func _check_data() -> void:
 	var atoms := 0
 	for row in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(row.gate).split("+", false):
-			atoms += 1
+			atoms += 0 if row.room == "MAP" else 1  # the map's barriers are check_s15's
 			var kind := atom.get_slice(":", 0)
 			var arg := atom.get_slice(":", 1)
 			_expect(kind in ["boss", "rank", "flag"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])

@@ -443,7 +443,7 @@ static func _round(value: float) -> int:
 func _opts() -> Dictionary:
 	if _overworld == null or _overworld.room == null:
 		return {}
-	return {"tile_row": maxi(_overworld.tile.y, _overworld.tile.y + _overworld.facing.y)}
+	return {"tile_row": _overworld.interact_tile_row}
 
 
 static func _with(opts: Dictionary, speaker: String) -> Dictionary:

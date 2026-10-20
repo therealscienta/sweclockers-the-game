@@ -408,7 +408,7 @@ func _confirm_boss(encounter: Dictionary) -> bool:
 	var n := String(encounter.get("stage_id", "")).trim_prefix("B")
 	var opts := {"speaker": "thread_b%s_title" % n, "cancel": 1}
 	if is_instance_valid(_overworld):
-		opts["tile_row"] = _overworld.tile.y
+		opts["tile_row"] = _overworld.view_row(_overworld.tile.y)
 	var text := "%s\n%s" % [Loc.text("boss_b%s_preview" % n), Loc.text("boss_enter_prompt")]
 	var answer := await Dialogue.ask(text, ["ui_yes", "ui_no"], opts)
 	while Dialogue.active:

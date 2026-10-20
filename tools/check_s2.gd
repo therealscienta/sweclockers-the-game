@@ -32,7 +32,10 @@ func _initialize() -> void:
 	await process_frame  # autoload _ready() has run after the first frame
 	_game = root.get_node("Game")
 	TranslationServer.set_locale("sv")
-	_rooms = RoomData.load_all()
+	var everything := RoomData.load_all()
+	for id in everything:  # the threads: a room bigger than the screen, the map, is check_s15's
+		if not everything[id].scrolls():
+			_rooms[id] = everything[id]
 	_check_data()
 	_check_roller()
 	await _check_play()

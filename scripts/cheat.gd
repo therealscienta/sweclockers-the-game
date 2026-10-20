@@ -139,7 +139,7 @@ func _box_opts(mode: Node, vars: Dictionary) -> Dictionary:
 	if mode != null:
 		opts["top"] = true
 	elif is_instance_valid(overworld) and overworld.room != null:
-		opts["tile_row"] = overworld.tile.y
+		opts["tile_row"] = overworld.view_row(overworld.tile.y)
 	return opts
 
 

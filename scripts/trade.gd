@@ -590,7 +590,7 @@ func _on_pickup_blocked(_pickup_id: String, item_id: String) -> void:
 
 
 func _tile_row() -> int:
-	return maxi(_ow.tile.y, _ow.tile.y + _ow.facing.y)
+	return _ow.interact_tile_row
 
 
 # ---- Grindvakten's gate ----

@@ -172,12 +172,14 @@ func _on_door_blocked(gate: String) -> void:
 		boxes = [body + "\n" + needs[0]]
 	elif needs.size() > 1:
 		boxes.append("\n".join(needs))
-	await Dialogue.say(boxes, {"speaker": "thread_locked_title", "tile_row": maxi(overworld.tile.y, overworld.tile.y + overworld.facing.y)})
+	await Dialogue.say(boxes, {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 
 
-func _on_interacted(_target_id: String, kind: String) -> void:
+func _on_interacted(target_id: String, kind: String) -> void:
 	if kind == "kaffe":
 		await _drink_coffee()
+	elif kind == "sign":  # a sign at a building's door: one box, no speaker; its text key is the object id under `thread_`
+		await Dialogue.say(["thread_" + target_id], {"tile_row": overworld.interact_tile_row})
 
 
 ## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player.
@@ -185,4 +187,4 @@ func _drink_coffee() -> void:
 	Profile.set_rest(overworld.room.id, overworld.tile.x, overworld.tile.y, overworld.facing)
 	Profile.heal_full()
 	Save.autosave()
-	await Dialogue.say(["ui_coffee_use"], {"tile_row": maxi(overworld.tile.y, overworld.tile.y + overworld.facing.y)})
+	await Dialogue.say(["ui_coffee_use"], {"tile_row": overworld.interact_tile_row})

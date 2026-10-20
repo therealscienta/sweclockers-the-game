@@ -5,11 +5,12 @@ extends RefCounted
 ## same size and frame count, so the real PNG replaces it with no code change.
 
 const TILE := 16
-## Overworld tileset per area, baked by tools/forge.py (`ts_<id>[_<area>].png`). An area whose set is not drawn yet uses the
-## Startsidan tile files, so the look improves as sprite runs land and no code changes.
+## Overworld tileset per area, baked by tools/forge.py (`ts_<id>[_<area>].png`), and `MAP`, the world map's own (a room names it
+## in the `tileset` column of rooms.csv). An area whose set is not drawn yet uses the Startsidan tile files, so the look improves as
+## sprite runs land and no code changes.
 const TILESETS: Dictionary[String, String] = {
 	"S": "ts_ov_hub_S", "F": "ts_ov_hub_F", "M": "ts_ov_marknad", "D": "ts_ov_stationara",
-	"G": "ts_ov_grafikkort", "K": "ts_ov_kylning", "O": "ts_ov_ovriga",
+	"G": "ts_ov_grafikkort", "K": "ts_ov_kylning", "O": "ts_ov_ovriga", "MAP": "ts_ov_map",
 }
 ## Tile id -> [first slot, frame count] in an overworld tileset (slot table in tools/forge_art/README.md). Frames sit in
 ## consecutive slots; a slot is column + 16 * row. The boss link slots 37 to 40 stay empty until that sprite is drawn.
@@ -31,6 +32,8 @@ const CRATES: Dictionary[String, Array] = {
 	"ov_pool": [Palette.NAVY, Palette.SKY],
 	"ov_pickup": [Palette.GOLD, Palette.PAPER],
 	"ov_lock": [Palette.GOLD, Palette.INK],
+	"ov_sign_crumb": [Palette.PAPER, Palette.GOLD],
+	"ov_sign_door": [Palette.PAPER, Palette.ORANGE],
 	"interact_prompt": [Palette.GOLD, Palette.PAPER],
 }
 const PEOPLE: Array[Color] = [Palette.RED, Palette.ORANGE, Palette.NAVY, Palette.FOREST, Palette.VIOLET, Palette.STEEL]
@@ -38,7 +41,7 @@ const PEOPLE: Array[Color] = [Palette.RED, Palette.ORANGE, Palette.NAVY, Palette
 static var _cache: Dictionary[String, Texture2D] = {}
 
 
-## A tile strip: from the area's tileset when it has the tile, else the `tile_<id>.png` file, else a placeholder.
+## A tile strip: from the tileset (an area letter, or `MAP`) when it has the tile, else the `tile_<id>.png` file, else a placeholder.
 static func tile(id: String, area := "") -> Texture2D:
 	var strip := _from_tileset(id, area)
 	return strip if strip != null else _load("res://assets/tiles/tile_%s.png" % id, id)
@@ -97,6 +100,9 @@ static func _load(path: String, id: String) -> Texture2D:
 
 ## Two frames side by side; the second sits 1 px higher so placeholders bob like the real idle loops.
 static func _placeholder(id: String) -> Texture2D:
+	var stand_in := _stand_in(id)
+	if stand_in != null:
+		return ImageTexture.create_from_image(stand_in)
 	var image := Image.create_empty(TILE * 2, TILE, false, Image.FORMAT_RGBA8)
 	var style: Array = []
 	if id == "ov_pickup_base":  # only the shadow under a floating icon
@@ -119,3 +125,65 @@ static func _placeholder(id: String) -> Texture2D:
 			image.fill_rect(Rect2i(x + 2, y + 1, 12, 12), style[0])
 			image.fill_rect(Rect2i(x + 5, y + 4, 6, 6), style[1])
 	return ImageTexture.create_from_image(image)
+
+
+## Tiles of the world map that P-06 has not drawn: a strip of 16x16 frames, or null for an id that is not one of them. Each one is
+## replaced by `tile_<id>.png` (or a slot of the map tileset) with no code change; a strip with several frames is read by
+## position (the floors) or animated (the objects).
+static func _stand_in(id: String) -> Image:
+	match id:
+		"ov_road":
+			return _road_strip()
+		"ov_tangle":
+			return _tangle_strip()
+		"ov_barrier":
+			return _barrier_strip()
+		"ov_door_building":
+			return _door_strip()
+	return null
+
+
+## Four road tiles: steel with mist specks, a different scatter each.
+static func _road_strip() -> Image:
+	var image := Image.create_empty(TILE * 4, TILE, false, Image.FORMAT_RGBA8)
+	image.fill(Palette.STEEL)
+	for frame in 4:
+		for i in 7:
+			var h := hash(Vector2i(frame, i))
+			image.set_pixel(frame * TILE + posmod(h, 15) + 0, posmod(h >> 8, 15), Palette.MIST)
+	return image
+
+
+## Two cable-tangle tiles on the dark ground: lime and forest strands, the second a pixel off the first.
+static func _tangle_strip() -> Image:
+	var image := Image.create_empty(TILE * 2, TILE, false, Image.FORMAT_RGBA8)
+	image.fill(Palette.DUSK)
+	for frame in 2:
+		var x := frame * TILE
+		for t in TILE - 4:
+			var wave := roundi(sin(t * 0.9 + frame) * 2.0)
+			image.set_pixel(x + 2 + t, 4 + wave, Palette.LIME)
+			image.set_pixel(x + 2 + t, 8 + wave + frame, Palette.FOREST)
+			image.set_pixel(x + 2 + t, 12 - wave, Palette.LIME if t % 3 == 0 else Palette.FOREST)
+	return image
+
+
+## A closed road: a red and paper bar across the tile, on two ink posts.
+static func _barrier_strip() -> Image:
+	var image := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(1, 3, 3, 12), Palette.INK)
+	image.fill_rect(Rect2i(12, 3, 3, 12), Palette.INK)
+	image.fill_rect(Rect2i(0, 5, TILE, 6), Palette.INK)
+	for x in range(1, TILE - 1):
+		image.fill_rect(Rect2i(x, 6, 1, 4), Palette.RED if (x / 3) % 2 == 0 else Palette.PAPER)
+	return image
+
+
+## A building's door: a brown door in an ink frame with a gold handle.
+static func _door_strip() -> Image:
+	var image := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(2, 1, 12, 15), Palette.INK)
+	image.fill_rect(Rect2i(3, 2, 10, 14), Palette.BROWN)
+	image.fill_rect(Rect2i(4, 3, 8, 5), Palette.SAND)
+	image.fill_rect(Rect2i(10, 10, 2, 2), Palette.GOLD)
+	return image

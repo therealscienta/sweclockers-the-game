@@ -128,7 +128,7 @@ func _check_data() -> void:
 	var boss := 0
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		if row.kind == "wild":
-			wild += 1
+			wild += 0 if row.id == "MAP" else 1  # the map's rows are not among the threads' 47
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1

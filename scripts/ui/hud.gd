@@ -92,12 +92,14 @@ func _ready() -> void:
 	_refresh()
 
 
-## Follows an overworld: the band moves with the room, the status bar names the thread that was entered and what the player faces.
+## Follows an overworld: the band moves with the room, the status bar names the thread that was entered (or, on a map, the town
+## the player walked into) and what the player faces.
 func attach(overworld: Overworld) -> void:
 	_overworld = overworld
 	overworld.room_changed.connect(func(_id: String) -> void:
 		place_for(overworld.room)
 		_enter(overworld.room))
+	overworld.region_changed.connect(_enter_region)
 	if overworld.room != null:
 		place_for(overworld.room)
 		_enter(overworld.room)
@@ -110,14 +112,15 @@ func show_notice(text: String) -> void:
 	_notice_left = maxf(NOTICE_SEC, Game.read_sec(text))
 
 
-## Top left unless a tile of the band's span in the top row is not wall; then bottom left. The rim only borders the side
+## Top left unless a tile of the band's span in the top row is not wall; then bottom left. A room that scrolls always has it
+## on top: its top row is on the screen's top row only at the room's edge, which is wall. The rim only borders the side
 ## that faces the floor (the pieces are drawn with it at the bottom and turned over for the bottom of the room), so the two
 ## 8 px text rows keep the whole height.
 func place_for(room: RoomData) -> void:
 	var cols := BAND_SIZE.x / RoomData.TILE
 	var top_clear := true
 	for col in cols:
-		top_clear = top_clear and room.glyph(Vector2i(col, 0)) == "#"
+		top_clear = top_clear and (room.scrolls() or room.glyph(Vector2i(col, 0)) == "#")
 	var y := ROOM_TOP if top_clear else ROOM_TOP + ROOM_HEIGHT - BAND_SIZE.y
 	_status_on_top = not top_clear
 	_status_shown = ""
@@ -176,8 +179,21 @@ func _show_banner(rank: int) -> void:
 	banner_shown.emit(rank)
 
 
-## A room was entered: the section and the thread (with its page of a thread over several rooms) wait on the status bar.
+## The player walked into a town of a map: its name waits on the status bar, like a town's name in a game of tall grass.
+func _enter_region(area: String) -> void:
+	_entry_lines = PackedStringArray([Loc.text(RoomData.AREA_KEYS[area])])
+	_entry_left = maxf(ENTRY_SEC, Game.read_sec(_entry_lines[0]))
+	_notice_left = 0.0
+
+
+## A room was entered: the section and the thread (with its page of a thread over several rooms) wait on the status bar. A map has
+## no thread of its own: it names its towns as the player walks into them (`_enter_region`).
 func _enter(room: RoomData) -> void:
+	if not room.regions.is_empty():
+		_entry_lines = PackedStringArray()
+		_entry_left = 0.0
+		_notice_left = 0.0
+		return
 	var title := Loc.text(room.title_key())
 	if room.pages > 1:
 		title += " (%s)" % Loc.text("thread_page_label", {"page": room.page, "pages": room.pages})
@@ -222,11 +238,11 @@ func _faced_name() -> Dictionary:
 	var at := _overworld.tile + _overworld.facing
 	var door := _overworld.facing_door()
 	if not door.is_empty():
-		var in_side_wall := at.x == 0 or at.x == RoomData.COLS - 1
-		return {"text": RoomData.door_label(door), "x": Game.VIEW_SIZE.x / 2.0 if in_side_wall else float(at.x * RoomData.TILE + RoomData.TILE / 2)}
+		var in_side_wall := not _overworld.room.scrolls() and (at.x == 0 or at.x == _overworld.room.cols - 1)
+		return {"text": RoomData.door_label(door), "x": Game.VIEW_SIZE.x / 2.0 if in_side_wall else _overworld.view_x(at.x)}
 	var key := RoomData.object_label_key(_overworld.facing_object())
 	if not key.is_empty():
-		return {"text": Loc.text(key), "x": float(at.x * RoomData.TILE + RoomData.TILE / 2)}
+		return {"text": Loc.text(key), "x": _overworld.view_x(at.x)}
 	return {}
 
 

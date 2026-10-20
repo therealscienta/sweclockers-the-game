@@ -4,7 +4,9 @@ extends RefCounted
 ## Reads a header-row CSV from res:// into one Dictionary per row. Every value stays a String.
 
 
-static func rows(path: String) -> Array[Dictionary]:
+## A row shorter than the header is kept with its missing last columns empty, so a file can gain an optional column without every
+## row naming it (a row of one empty field is a blank line and is dropped). With `pad` false a short row is dropped as well.
+static func rows(path: String, pad := true) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -13,10 +15,10 @@ static func rows(path: String) -> Array[Dictionary]:
 	var header := file.get_csv_line()
 	while not file.eof_reached():
 		var line := file.get_csv_line()
-		if line.size() < header.size():  # blank line at the end of the file
+		if line.size() < header.size() and not (pad and line.size() > 1):  # blank line at the end of the file
 			continue
 		var row := {}
 		for i in header.size():
-			row[header[i]] = line[i]
+			row[header[i]] = line[i] if i < line.size() else ""
 		out.append(row)
 	return out

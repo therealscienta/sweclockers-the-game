@@ -3,7 +3,9 @@ extends SceneTree
 ## Headless check of the area props and decor (data/props.csv). Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_props.gd
 ## Exits 1 and lists every failure; prints "PROPS CHECK PASS" when all checks hold.
 ## Props stand on `#` tiles and decor lies on `.` or `Z` tiles, so no grid, no floor count and no path changes: this check holds the
-## table to that, to the tileset (every slot it names is drawn) and to the hidden zones (decor must not outline them).
+## table to that, to the tileset (every slot it names is drawn) and to the hidden zones (decor must not outline them). A row with
+## `w` and `h` is a rectangle of the tileset (a building front on the map), which may cover `#` and `D` tiles and, until the room's
+## tileset is drawn, is a stand-in.
 
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 ## Decor on a zone tile has to be at least this share of the decor density on plain floor, or the lane shows up as a bare patch.
@@ -58,37 +60,56 @@ func _table(rows: Array[Dictionary]) -> void:
 		if room == null:
 			continue
 		var slot := int(row.slot)
-		_expect(_valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52) or decor (53 to 63)" % [where, slot])
+		var rect := _is_rect(row)
+		_expect(rect or _valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52) or decor (53 to 63)" % [where, slot])
 		_expect(row.what != "", "%s: says what it is" % where)
 		var at := Vector2i(int(row.col), int(row.row))
 		var cells: Array[Vector2i] = [at]
-		if slot in RoomData.BLOCK_SLOTS:
+		if slot in RoomData.BLOCK_SLOTS and not rect:
 			cells = [at, at + Vector2i.RIGHT, at + Vector2i.DOWN, at + Vector2i.ONE]
+		if rect:
+			cells = _rect_cells(row)
 		for cell in cells:
 			var key := "%s:%d,%d" % [row.room, cell.x, cell.y]
 			_expect(not claimed.has(key), "%s: tile %s is used twice" % [where, cell])
 			claimed[key] = true
-			if slot >= RoomData.FIRST_DECOR_SLOT:
+			if rect:
+				_expect(room.glyph(cell) in ["#", "D", ".", "Z", "R"], "%s: a rectangle lies on wall, door or floor tiles (%s)" % [where, room.glyph(cell)])
+				_expect(cell.x >= 0 and cell.y >= 0 and cell.x < room.cols and cell.y < room.rows, "%s: a rectangle is inside the room" % where)
+			elif slot >= RoomData.FIRST_DECOR_SLOT:
 				_expect(room.glyph(cell) in [".", "Z"], "%s: decor lies on a . or Z tile (%s)" % [where, room.glyph(cell)])
 				_expect(not _in_front_of_door(room, cell), "%s: decor leaves the tile in front of a door open" % where)
 			else:
 				_expect(room.glyph(cell) == "#", "%s: a prop stands on a # tile (%s)" % [where, room.glyph(cell)])
-				_expect(not _on_edge(cell), "%s: a prop is not part of the room's outer wall" % where)
+				_expect(not _on_edge(room, cell), "%s: a prop is not part of the room's outer wall" % where)
 
 
-func _on_edge(cell: Vector2i) -> bool:
-	return cell.x in [0, RoomData.COLS - 1] or cell.y in [0, RoomData.ROWS - 1]
+## A row of props.csv with `w` and `h`: a rectangle of the tileset, read row by row from `slot`.
+func _is_rect(row: Dictionary) -> bool:
+	return int(row.get("w", "0")) > 0 and int(row.get("h", "0")) > 0
+
+
+func _rect_cells(row: Dictionary) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for dy in int(row.h):
+		for dx in int(row.w):
+			cells.append(Vector2i(int(row.col) + dx, int(row.row) + dy))
+	return cells
+
+
+func _on_edge(room: RoomData, cell: Vector2i) -> bool:
+	return cell.x in [0, room.cols - 1] or cell.y in [0, room.rows - 1]
 
 
 func _in_front_of_door(room: RoomData, cell: Vector2i) -> bool:
-	return room.doors.keys().any(func(door: Vector2i) -> bool: return door + RoomData.inward(door) == cell)
+	return room.doors.keys().any(func(door: Vector2i) -> bool: return door + RoomData.inward(door, Vector2i(room.cols, room.rows)) == cell)
 
 
 func _room(room: RoomData) -> void:
 	# A block of wall that stands free of the room's edge is furniture: it has to be a prop.
 	var seen: Dictionary[Vector2i, bool] = {}
-	for y in RoomData.ROWS:
-		for x in RoomData.COLS:
+	for y in room.rows:
+		for x in room.cols:
 			var start := Vector2i(x, y)
 			if seen.has(start) or room.glyph(start) != "#":
 				continue
@@ -100,16 +121,17 @@ func _room(room: RoomData) -> void:
 				piece.append(tile)
 				for side in SIDES:
 					var next := tile + side
-					if not seen.has(next) and room.glyph(next) == "#" and next.x >= 0 and next.y >= 0 and next.x < RoomData.COLS and next.y < RoomData.ROWS:
+					if not seen.has(next) and room.glyph(next) == "#" and next.x >= 0 and next.y >= 0 and next.x < room.cols and next.y < room.rows:
 						seen[next] = true
 						queue.append(next)
-			if piece.any(_on_edge):
+			if piece.any(func(tile: Vector2i) -> bool: return _on_edge(room, tile)):
 				continue
 			for tile in piece:
 				_expect(room.props.has(tile), "%s %s: a free-standing wall is a prop, not plain wall" % [room.id, tile])
-	# Decor must not show where the hidden zones are: the zone tiles carry some of it, in rough proportion to the floor.
+	# Decor must not show where the hidden zones are: the zone tiles carry some of it, in rough proportion to the floor. A room that
+	# draws its zones (the map's cable tangles) has nothing to hide.
 	var zones := room.tiles_of("Z")
-	if zones.is_empty():
+	if zones.is_empty() or room.zone_sprite != "":
 		return
 	var plain := room.tiles_of(".")
 	var on_zone := zones.filter(func(t: Vector2i) -> bool: return room.decor.has(t)).size()
@@ -124,16 +146,21 @@ func _room(room: RoomData) -> void:
 func _tilesets(rows: Array[Dictionary]) -> void:
 	var drawn: Dictionary[String, Image] = {}
 	for row in rows:
-		var area := String(_rooms[row.room].area)
+		var area := String(_rooms[row.room].tileset)
 		if not drawn.has(area):
 			var sheet := Art.tileset(area)
-			_expect(sheet != null, "area %s has an overworld tileset" % area)
+			_expect(sheet != null or area == "MAP", "tileset %s is drawn" % area)  # the map's is still a stand-in
 			drawn[area] = sheet.get_image() if sheet != null else null
 		if drawn[area] == null:
 			continue
 		var slots: Array[int] = [int(row.slot)]
-		if int(row.slot) in RoomData.BLOCK_SLOTS:
+		if int(row.slot) in RoomData.BLOCK_SLOTS and not _is_rect(row):
 			slots = [int(row.slot), int(row.slot) + 1, int(row.slot) + 2, int(row.slot) + 3]
+		if _is_rect(row):
+			slots = []
+			for dy in int(row.h):
+				for dx in int(row.w):
+					slots.append(int(row.slot) + dx + RoomData.SHEET_COLS * dy)
 		for slot in slots:
 			_expect(not drawn[area].get_region(Rect2i(Art.slot_rect(slot))).is_invisible(), "%s (%s, %s): slot %d of the %s tileset is drawn" % [row.room, row.col, row.row, slot, area])
 

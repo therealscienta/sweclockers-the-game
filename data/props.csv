@@ -1,4 +1,4 @@
-room,col,row,slot,what
+room,col,row,slot,what,w,h
 S1,4,3,41,post block
 S1,14,3,45,quote block
 S1,4,6,45,quote block
@@ -426,3 +426,11 @@ O3,16,2,63,doodle
 O3,9,8,62,rubber duck
 O3,7,9,55,big question mark
 O3,17,7,57,sock
+MAP,5,37,68,building front,4,3
+MAP,25,37,64,building front,4,3
+MAP,31,37,80,building front,4,3
+MAP,45,37,72,building front,4,3
+MAP,25,26,76,building front,4,3
+MAP,45,26,112,building front,4,3
+MAP,45,15,116,building front,4,3
+MAP,25,4,120,building front,4,3
