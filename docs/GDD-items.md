@@ -6,12 +6,12 @@ Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd
 
 | File | Rows | Contents |
 |---|---|---|
-| `data/items.csv` | 24 | 6 consumables, 8 gear, 4 key items, 6 collectibles. Columns as P-04: `id,name_en,name_sv,type,effect,fair_value_likes,award,rarity,source,icon_description` |
+| `data/items.csv` | 25 | 7 consumables, 8 gear, 4 key items, 6 collectibles. Columns as P-04: `id,name_en,name_sv,type,effect,fair_value_likes,award,rarity,source,icon_description` |
 | `data/listings.csv` | 40 | 20 Marknad annonser (`M01` to `M20`) and 20 Dagens fynd deal posts (`L01` to `L20`, 4 per retailer). `id,title_sv,desc_sv,item_id,venue,price_multiplier_min,price_multiplier_max,seller_archetype,flag,hidden_award` |
 | `data/sellers.csv` | 20 | Seller name pool: `id,name,archetype` |
 | `data/pickups.csv` | 22 | The one-time overworld pickups of `GDD-levels.md`, placed on their `I` tiles: `id,room,col,row,item_id,class` |
 
-**Item columns.** `fair_value_likes` is the grade-neutral base (price at Bra produkt). `award` is the item's true grade, and the shown grade of every listing of it. `effect` is `;`-separated `key:value` tokens, where a value is a number or a `constants.csv` name: `heal:HEAL_SMALL`, `repel:REPEL_STEPS` (chance x`REPEL_MULT`), `cure:tilt+lagg`, `focus:B_SPECIAL_COST`, `clear_copies`, `slot:chip|cooler|psu` with `atk:`, `def:` or `hp:` (base values at Bra produkt, effective = base x `GRADE_POWER_*`, rounded half up), `camp:none|intal|amdo|nvidja` on chips, `gate:crysis`, `fix:cable`, `claim:warranty`, `claim:return`, `none`. `source` tags: `staple:<retailer>` (always in that retailer's thread), `deal` (a rotating retailer post), `marknad`, `pickup`, `drop`, `service:netoffnet` (the Returkvitto comes with a NetOffNet purchase). It is derived from the other files.
+**Item columns.** `fair_value_likes` is the grade-neutral base (price at Bra produkt). `award` is the item's true grade, and the shown grade of every listing of it. `effect` is `;`-separated `key:value` tokens, where a value is a number or a `constants.csv` name: `heal:HEAL_SMALL`, `repel:REPEL_STEPS` (chance x`REPEL_MULT`), `cure:tilt+lagg`, `focus:B_SPECIAL_COST`, `clear_copies`, `volt:VOLT_POWER` with `backfire:VOLT_BACKFIRE_CHANCE` (the Voltpryl), `slot:chip|cooler|psu` with `atk:`, `def:` or `hp:` (base values at Bra produkt, effective = base x `GRADE_POWER_*`, rounded half up), `camp:none|intal|amdo|nvidja` on chips, `gate:crysis`, `fix:cable`, `claim:warranty`, `claim:return`, `none`. `source` tags: `staple:<retailer>` (always in that retailer's thread), `deal` (a rotating retailer post), `marknad`, `pickup`, `drop`, `service:netoffnet` (the Returkvitto comes with a NetOffNet purchase), `npc:overklockaren` (an NPC sells it; not a drop, listing or pickup). It is derived from the other files.
 
 **Listing columns.** `venue` is `marknad` or one of `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`. The ask is the fair value at the shown grade x a draw in `price_multiplier_min` to `max`, and every range sits inside its flag's band in `constants.csv`. `hidden_award` is the grade that arrives: the item's grade for `legit` and `bargain`, `undvik` for `scam`, `none` for `bot`. A legit retailer template with min = max = 1.0 is a staple: always in its thread, outside the `DEAL_POSTS_PER_THREAD` other posts.
 
@@ -27,7 +27,7 @@ Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd
 
 | Group | Items (grade) |
 |---|---|
-| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies); all Bra produkt |
+| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies), Voltpryl (hits 3x Attack, 30 % backfire for 20 % max HP, never lethal); all Bra produkt |
 | Chips (3 neutral, 3 camp) | Överklockad dualcore (Missar målet, ATK 3), Hyfsad quadcore (Bra, 4), Kärnkraft 8 (Utmärkt, 6); Intal Kärna 9 (Bra, 4), AMDÖ Trådrivaren (Bra, 4), GrillForce Spis 60 (Bra, 5) |
 | Cooler, PSU | Luftkylare Orkan (Bra, DEF 2), Nätagg Stabil 750 (Bra, HP 12) |
 | Key | Monsterkortet (Toppklass, the Crysis GPU), Strömkabel (the Kabel), Garantibevis (Eljätten sells it; one use, covers a Marknad purchase), Returkvitto (comes with a NetOffNet purchase) |
@@ -75,17 +75,17 @@ Selling all 22 at 50% yields 130 Likes (25 collectibles, 105 consumables), 20% o
 
 ## 5. Checks run
 
-A script read the final files and passed: 24 items in a 6/8/4/6 split, 40 listings (20 Marknad, 20 Dagens fynd with 4 per retailer), 13 scam and bot templates, every `item_id` found, name and text limits, every multiplier inside its `constants.csv` band, hidden awards by flag, scams only in Marknad, no bot at Unet, the retailer quirks, a legit consumable in Marknad, four cycle-1 scams with an ask of 40 or less, no buy-then-sell loop that pays (also with a Garantibevis), the gate pair in Marknad, and all 22 pickups on the `I` tiles of the `GDD-levels.md` layouts with collectibles in safe rooms. A second run fed it 18 deliberately broken copies, and it rejected all of them.
+A script read the final files and passed: 25 items in a 7/8/4/6 split, 40 listings (20 Marknad, 20 Dagens fynd with 4 per retailer), 13 scam and bot templates, every `item_id` found, name and text limits, every multiplier inside its `constants.csv` band, hidden awards by flag, scams only in Marknad, no bot at Unet, the retailer quirks, a legit consumable in Marknad, four cycle-1 scams with an ask of 40 or less, no buy-then-sell loop that pays (also with a Garantibevis), the gate pair in Marknad, and all 22 pickups on the `I` tiles of the `GDD-levels.md` layouts with collectibles in safe rooms. A second run fed it 18 deliberately broken copies, and it rejected all of them.
 
 ## 6. Hand-offs
 
 - **Plan owner:** the inventory has 12 stacks. Key items, receipts and equipped gear should sit outside them, or a player holding 6 consumables, 5 collectibles and a spare chip is already full.
 - **P-03:** applied. `GDD-levels.md` has four Marknad annonstavlor and a sell spot (M1, M2), and the Dagens fynd board and five deal posts in Fyndtrådar (F1); the `marknad` venue maps to the M1 and M2 boards and each retailer venue to its F1 deal post. The two M2 pickups (Spamfilter, Omstartsknapp) stay on their `I` tiles.
 - **P-10:** the PSU is one item (HP 12). The P-02 difficulty table assumed 15 to 17 HP of gear at Kylning and Övriga ämnen, so those fights run 3 to 5 HP lighter. Retune on the build, or raise the PSU base to 14.
-- **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six consumables. Rarity is informational; weights are left to P-09.
+- **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six droppable consumables (every consumable but the Voltpryl). Rarity is informational; weights are left to P-09.
 - **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and listing keys; annons in Marknad, inlägg in the threads.
-- **P-05:** the 24 `icon_description` rows are the icon list. Camp chips take the camp colours.
-- **Open:** Överklockaren sells "volt gear that backfires" in the Concept Pack, but no item or listing carries it.
+- **P-05:** the 25 `icon_description` rows are the icon list. Camp chips take the camp colours.
+- **Closed:** the Voltpryl, sold by Överklockaren at 20 Likes.
 
 ASSUMED:
 - Two files beyond the spec, `sellers.csv` and `pickups.csv`, because the pool needs archetypes and the 22 pickups need coordinates.

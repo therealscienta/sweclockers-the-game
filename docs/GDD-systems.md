@@ -70,7 +70,7 @@ Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and 
 | Attack | power 1, hit `B_ACC_ATTACK` (95%), targets the enemy |
 | Defend | incoming `B_DEFEND_REDUCTION` (x0.5), heal `B_DEFEND_HEAL_PCT` (10%) of max HP (min 2), FOCUS +`B_FOCUS_GAIN_DEFEND` (2) |
 | Special | costs `B_SPECIAL_COST` (3) FOCUS, power `B_SPECIAL_POWER` (x2), hit `B_ACC_SPECIAL` (85%), also removes all spam copies |
-| Item | use one consumable; takes the turn |
+| Item | use one consumable; takes the turn. The Voltpryl hits for `VOLT_POWER` (x3) of an Attack, cannot miss or crit, and with `VOLT_BACKFIRE_CHANCE` (30%) backfires instead for `VOLT_BACKFIRE_PCT` (20%) of max HP, never below 1 HP. It is not an Attack or a Special, so Betestrollet's counter and Nvidja's reflect ignore it; AMDÖ's Item heal comes before its hit, so a Voltpryl that kills is a win |
 
 FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at `B_FOCUS_MAX` (6). Hold B for `B_FLEE_HOLD_SEC` (1s) to flee (`B_FLEE_CHANCE` (60%), costs the turn, no reward). After `B_TURN_LIMIT` (12) rounds the enemy logs off: no reward, no penalty.
 
@@ -171,7 +171,7 @@ A news board pays once, whatever the tone, so the wrong tone's penalty is final 
 
 **Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try; failing withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
 
-**Sell** (in Marknad): any non-key item at `SELL_RATE` (50%) of its fair value at the true grade.
+**Sell** (in Marknad): any non-key item at `SELL_RATE` (50%) of its fair value at the true grade. The Voltpryl, which Överklockaren sells at its fair value of 20, sells back at 10.
 
 ## 8. Konami cheat
 
