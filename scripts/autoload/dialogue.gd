@@ -9,6 +9,13 @@ extends Node
 ##   top      bool     show the box at the top of the screen
 ##   tile_row int      row of the player or speaker; the box flips to the top from DIALOGUE_FLIP_ROW down
 ##
+## A row of data/dialogues.csv has a `kind`: `boxes` (the series of its text, in order), `bark` (one variant of the series,
+## picked at random) or `rotate`. The text of a `rotate` row is a space separated list of entries, and each talk plays the
+## next one, round and round, so an NPC gives all his hints and not just one. An entry is `key`, or `key,key` for two
+## texts in one talk, and may end in `|flag+!flag`: it plays only while those flags hold (the `when` rules, `+` for a
+## space), so a hint about a post or a boss is skipped once that is done. The position is the int flag `rot_<id>`, saved
+## with the other flags. An entry that does not hold is passed over and the next one that does plays.
+##
 ## The overworld (group "overworld", signal interacted(target_id, kind), bool property `locked`) needs no wiring:
 ## this node connects to it when it enters the tree, plays the dialogue of every "npc" target and holds `locked`
 ## true while any dialogue is open. The box flips to the top from the tile row of the player or the target
@@ -27,6 +34,8 @@ const BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
 const UI_LAYER := 11
 const TONES: Array[StringName] = [&"saklig", &"syrlig", &"snall"]
 const TONE_KEYS: Array[String] = ["ui_tone_saklig", "ui_tone_syrlig", "ui_tone_snall"]
+## The flag that keeps the position of a `rotate` row: ROTATION_FLAG + the row's id.
+const ROTATION_FLAG := "rot_"
 
 ## True from the first box of a dialogue until DIALOGUE_LOCK_SEC after its last box closed. Overworld input and the
 ## Konami buffer ignore the player while this is set.
@@ -145,10 +154,17 @@ func start_for(target_id: StringName, opts: Dictionary = {}) -> void:
 	var o := opts.duplicate()
 	if not o.has("speaker") and not String(row["speaker"]).is_empty():
 		o["speaker"] = row["speaker"]
-	if row["kind"] == "bark":
-		await bark(row["text"], o)
-	else:
-		await start(row["text"], o)
+	match String(row["kind"]):
+		"bark":
+			await bark(row["text"], o)
+		"rotate":
+			var keys := _next_rotation(String(target_id), String(row["text"]))
+			if keys.is_empty():
+				push_warning("Rotation '%s' has no entry that holds" % target_id)
+				return
+			await say(keys, o)
+		_:
+			await start(row["text"], o)
 	for name in String(row["sets"]).split(" ", false):
 		flags[name] = true
 
@@ -239,6 +255,24 @@ func _find_row(id: String) -> Dictionary:
 		if _when_holds(String(row["when"])):
 			return row
 	return {}
+
+
+## The texts of the next entry of a `rotate` row (see the header), from the position kept in `ROTATION_FLAG + id`.
+## Empty when no entry holds, which the checker of the table rules out by asking for one without a condition.
+func _next_rotation(id: String, entries_text: String) -> Array[String]:
+	var entries := entries_text.split(" ", false)
+	var start_at := int(flags.get(ROTATION_FLAG + id, 0))
+	var keys: Array[String] = []
+	for step in entries.size():
+		var index := (start_at + step) % entries.size()
+		var parts := entries[index].split("|", true, 1)
+		if parts.size() == 2 and not _when_holds(parts[1].replace("+", " ")):
+			continue
+		flags[ROTATION_FLAG + id] = (index + 1) % entries.size()
+		for key in parts[0].split(",", false):
+			keys.append_array(Loc.series(key))
+		break
+	return keys
 
 
 ## `when` is a space separated list of flag names that must all be set; a leading ! asks for "not set".

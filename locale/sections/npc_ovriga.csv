@@ -7,7 +7,7 @@ npc_ovriga_stammisen_idle_2,Har du läst tråden? Nej. Det har\ningen.,"Stammise
 npc_ovriga_stammisen_idle_3,Vi håller oss till ämnet. Vilket\när oklart.,"Stammisen O1 idle bark, variant 3 of 3.",72
 npc_ovriga_stammisen_hint_derail,"Länkar som börjar med Apropå,\nSidospår eller Se även går bara\ni cirklar. Låt bli dem.",Stammisen O1 hint: the derail doors loop between O1 and O2. Matches the thread_link_derail labels.,108
 npc_ovriga_stammisen_hint_help,"Svara på frågan som ställdes, inte\npå den du hade velat få.","Stammisen O1 hint toward the O2 help post: answer the question, do not derail.",72
-npc_ovriga_stammisen_hint_boss,Stortrollet kastar bete. Guldmynt är\nbra. Röda mynt är bete. Ta inte det.,Stammisen O1 hint: boss 4 throws gold coins (charge a stomp) and red Undvik coins (hurt).,72
+npc_ovriga_stammisen_hint_boss,Stortrollet kastar bete. Guldmynt är\nbra. Röda mynt är bete. Ta inte dem.,Stammisen O1 hint: boss 4 throws gold coins (charge a stomp) and red Undvik coins (hurt).,72
 npc_ovriga_stammisen_hint_enemies,"Här finns alla sorter. Använd det du\nhar lärt dig, inget annat funkar.","Stammisen O1 hint: Ö has every troll, bot and fan camp.",72
 npc_ovriga_stammisen_after_help,Du svarade på frågan. Det är mer än\nmånga gör här.,"Stammisen O1, after the O2 help post is answered correctly.",72
 npc_ovriga_news_o1_body_1,Tråden om bästa LAN-pizzan har nått\nsida 91. Den började som en fråga om\nnätagg.,"O1 news article, box 1 of 2. Best tone: Syrlig (a thread that never ends).",108
