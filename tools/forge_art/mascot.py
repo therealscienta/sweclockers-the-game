@@ -1,10 +1,8 @@
 """Swec-gubben (docs/ART-BIBLE.md section 3). Own shapes, nothing traced.
 
-Colours: 0 ink, 6 sand (skin), 4 paper (shirt, tufts, lens centres),
-1 dusk (tie, trousers). The battle portrait adds 3 mist and 5 brown.
+Colours of the 16x16 mascot: 0 ink (outline, tie), 6 sand (skin), 4 paper (shirt V, tufts, lens centres),
+2 steel (suit jacket and trousers). The battle portrait keeps its own six: it adds 1 dusk, 3 mist and 5 brown.
 """
-import re
-
 from forge_art.pix import Asset, Canvas, grid
 
 # ---------------------------------------------------------------- overworld
@@ -57,82 +55,62 @@ def build(head, body):
     return rows + ["." * 16] * (16 - len(rows))
 
 
-# front bodies (rows 11..)
-SHIRT_D = "...0444114440..."
-SHIRT_U = "...0444444440..."
-LEGS_STAND = ["....01100110....", "....000..000...."]
-LEGS_L_DOWN = ["....0110.000....", "....000........."]
-LEGS_R_DOWN = ["....000.0110....", ".........000...."]
-LEGS_PASS_A = ["....01101110....", ".....000000....."]
-LEGS_PASS_B = ["....01110110....", ".....000000....."]
+# front bodies (rows 11..): a steel suit jacket over a paper shirt, an ink tie, steel trousers. The jacket opens
+# in a V under the chin, so the shirt shows as a paper collar (A), then two paper edges round the tie (B).
+JACKET_D = ["...0224444220...", "...0224004220...", "...0222002220..."]
+JACKET_U = ["...0222442220...", "...0222222220...", "...0222222220..."]
+LEGS_STAND = ["....02200220....", "....000..000...."]
+LEGS_L_DOWN = ["....0220.000....", "....000........."]
+LEGS_R_DOWN = ["....000.0220....", ".........000...."]
+LEGS_PASS_A = ["....02202220....", ".....000000....."]
+LEGS_PASS_B = ["....02220220....", ".....000000....."]
 
 
-# The Art Bible's dusk tie and trousers vanish on dusk floors (Startsidan, Fyndtrådar). Two fixes within
-# the four-colour budget were compared at the run 2 style review:
-#   dusk:  the Art Bible as drawn
-#   steel: tie and trousers steel (2) instead of dusk
-#   rim:   the first pixel of every trouser run is paper (4), a lit edge on the left
-# Dennis picked steel. STYLE is what ships; the portrait keeps its dusk, which reads on the steel-or-lighter backdrops.
-LEG_STYLES = ("dusk", "steel", "rim")
-STYLE = "steel"
+def front(head, jacket, legs, n=3):
+    return build(head, jacket[:n] + legs)
 
 
-def _dress(shirt, legs, style):
-    if style == "steel":
-        return shirt.replace("1", "2"), [r.replace("1", "2") for r in legs]
-    if style == "rim":
-        lit = lambda r: re.sub(r"(?<!1)1", "4", r)
-        return shirt, [lit(r) for r in legs]
-    return shirt, legs
-
-
-def front(head, shirt, legs, n_shirt=3, style="dusk"):
-    shirt, legs = _dress(shirt, legs, style)
-    return build(head, [shirt] * n_shirt + legs)
-
-
-def walk(head, shirt, style="dusk"):
+def walk(head, jacket):
     # contact, passing, contact, passing; on passing frames the body rises
-    # 1 px (the shirt loses a row and the feet leave row 15), the head stays
+    # 1 px (the jacket loses its last row and the feet leave row 15), the head stays
     return [
-        front(head, shirt, LEGS_L_DOWN, 3, style),
-        front(head, shirt, LEGS_PASS_A, 2, style),
-        front(head, shirt, LEGS_R_DOWN, 3, style),
-        front(head, shirt, LEGS_PASS_B, 2, style),
+        front(head, jacket, LEGS_L_DOWN, 3),
+        front(head, jacket, LEGS_PASS_A, 2),
+        front(head, jacket, LEGS_R_DOWN, 3),
+        front(head, jacket, LEGS_PASS_B, 2),
     ]
 
 
-# profile bodies (rows 11..), tie hangs as a dusk column at the front
-SHIRT_R = "....0444110....."
-SHIRT_R_PASS = "....0441110....."
-R_STAND = [".....01110......", ".....0000000...."]
-R_CONTACT_A = ["....0110.0110...", "...000..0000...."]
-R_CONTACT_B = ["....0110.0110...", "....000..0000..."]
-R_PASS = [".....011110.....", ".....000000....."]
+# profile bodies (rows 11..): the jacket in steel, the shirt a paper edge and the ink tie at the front
+JACKET_R = ["....0222440.....", "....0222040.....", "....0222020....."]
+JACKET_R_PASS = ["....0222440.....", "....0222040....."]
+R_STAND = [".....02220......", ".....0000000...."]
+R_CONTACT_A = ["....0220.0220...", "...000..0000...."]
+R_CONTACT_B = ["....0220.0220...", "....000..0000..."]
+R_PASS = [".....022220.....", ".....000000....."]
 
 
-def prof(shirt, legs, n=3, style="dusk"):
-    shirt, legs = _dress(shirt, legs, style)
-    return build(HEAD_R, [shirt] * n + legs)
+def prof(jacket, legs):
+    return build(HEAD_R, jacket + legs)
 
 
-def overworld(style):
+def overworld():
     return {
-        "idle_d": [front(HEAD_D, SHIRT_D, LEGS_STAND, 3, style)],
-        "idle_u": [front(HEAD_U, SHIRT_U, LEGS_STAND, 3, style)],
-        "idle_r": [prof(SHIRT_R, R_STAND, 3, style)],
-        "walk_d": walk(HEAD_D, SHIRT_D, style),
-        "walk_u": walk(HEAD_U, SHIRT_U, style),
+        "idle_d": [front(HEAD_D, JACKET_D, LEGS_STAND)],
+        "idle_u": [front(HEAD_U, JACKET_U, LEGS_STAND)],
+        "idle_r": [prof(JACKET_R, R_STAND)],
+        "walk_d": walk(HEAD_D, JACKET_D),
+        "walk_u": walk(HEAD_U, JACKET_U),
         "walk_r": [
-            prof(SHIRT_R, R_CONTACT_A, 3, style),
-            prof(SHIRT_R_PASS, R_PASS, 2, style),
-            prof(SHIRT_R, R_CONTACT_B, 3, style),
-            prof(SHIRT_R_PASS, R_PASS, 2, style),
+            prof(JACKET_R, R_CONTACT_A),
+            prof(JACKET_R_PASS, R_PASS),
+            prof(JACKET_R, R_CONTACT_B),
+            prof(JACKET_R_PASS, R_PASS),
         ],
     }
 
 
-swec_ov = Asset("swec_ov", overworld(STYLE))
+swec_ov = Asset("swec_ov", overworld())
 
 
 # ------------------------------------------------------------------ battle
@@ -250,12 +228,12 @@ def _side(legs, oy=0, hx=0, tx=0, tie=None, mood="smile", glint=False, line=Fals
     c = Canvas(16, 16)
     for x0, y0, x1, y1 in legs:
         c.rect(x0, y0, x1, y1, STEEL_)
-    c.rect(5 + tx, 10 + oy, 9 + tx, 11 + oy, PAPER_)          # shirt
-    c.rect(5 + tx, 12 + oy, 9 + tx, 12 + oy, STEEL_)          # trousers
+    c.rect(5 + tx, 10 + oy, 9 + tx, 12 + oy, STEEL_)          # jacket and trousers, one steel suit
+    c.pts(PAPER_, (9 + tx, 10 + oy), (9 + tx, 11 + oy))       # the shirt in the open jacket
     if tie is None:
-        c.rect(8 + tx, 10 + oy, 9 + tx, 11 + oy, STEEL_)
+        c.rect(8 + tx, 10 + oy, 8 + tx, 11 + oy, INK_)
     else:
-        c.pts(STEEL_, *[(x + tx, y + oy) for x, y in tie])
+        c.pts(INK_, *[(x + tx, y + oy) for x, y in tie])
     hy = oy
     c.ellipse(8 + hx, 4.6 + hy, 5.4, 4.0, SAND_)              # head
     c.pts(SAND_, (13 + hx, 5 + hy))                           # the nose

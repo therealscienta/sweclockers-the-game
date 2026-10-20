@@ -8,7 +8,6 @@ Needs Pillow only.
   python tools/forge.py --run 1         only rows 1-12 of data/assets.csv (12 rows per run)
   python tools/forge.py --only swec_ov  only the named asset ids
   python tools/forge.py --check         write nothing, fail if a PNG on disk differs from a fresh render
-  python tools/forge.py --legs          add the mascot trouser options to the contact sheet (always on for --run 2)
 
 Files (ART-BIBLE section 2): sprites `spr_<type>_<id>_<anim>.png`, one horizontal strip per animation.
 Tiles are drawn once in slot letters (F S W R A H) and baked per area; `tile_<id>[_<anim>].png` is the
@@ -29,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_art import pix  # noqa: E402
+from forge_art import painted, pix  # noqa: E402
 MASK_BITS = (1, 2, 4, 8)   # a ground tile's neighbour bits N, E, S, W (stage_tiles.py)
 
 ASSETS_CSV = ROOT / "data" / "assets.csv"
@@ -40,6 +39,8 @@ RUN_SIZE = 12
 # Runs 1 to 5 took 12 rows each in file order (the 52 first-priority rows). From run 6 the rows are picked by what the
 # merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
 RUNS = {
+    15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
+    16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
     7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
@@ -56,8 +57,9 @@ RUNS = {
          "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
     12: ["key_monsterkort", "key_kabel", "key_garantibevis", "key_returkvitto", "col_flakt", "col_kylpasta", "col_bannhammare",
          "junk_guldkabel", "status_icons", "stars", "market_panel", "button"],
+    14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
-BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
+BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
@@ -65,6 +67,9 @@ UI_BUDGET = 5                    # colours per UI part, ink counted
 GROUPS = {"player": "characters", "npc": "characters", "enemy": "foes", "boss": "foes",
           "item": "items", "award": "items", "like": "items", "fx": "fx", "ui": "ui",
           "font": "ui", "tile": "tiles", "tileset": "tiles", "backdrop": "backdrops"}
+
+
+PAINTED_PROBLEMS: dict[str, list[str]] = {}   # what is wrong with the PNG of a painted asset (forge_art/painted.py)
 
 
 # ---------------------------------------------------------------- loading
@@ -79,13 +84,26 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, bosses, font, foes, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, moderator, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
             found[a.id] = a
+    rows = {r["id"]: r for r in load_rows()}
+    for i in painted.IDS:                                       # art that is its own source: read the PNGs back as frames
+        if i in found:
+            sys.exit(f"duplicate asset id {i} (painted, and drawn in forge_art)")
+        if i not in rows:
+            sys.exit(f"painted asset {i} is not in data/assets.csv")
+        w, h = (int(v) for v in rows[i]["size"].split("x"))
+        anims, single = {}, len(parse_frames(rows[i]["frames"])) == 1
+        for anim, n in parse_frames(rows[i]["frames"]).items():
+            path = OUT / "backdrops" / f"bg_{i}.png" if rows[i]["type"] == "backdrop" else OUT / GROUPS[rows[i]["type"]] / out_name(rows[i], anim, single)
+            anims[anim], problems = painted.read_strip(path, w, h, n)
+            PAINTED_PROBLEMS.setdefault(i, []).extend(problems)
+        found[i] = pix.Asset(i, anims)
     return found
 
 
@@ -101,7 +119,7 @@ def check_palette():
 # ------------------------------------------------------------ validating
 def asset_errors(a, row):
     """Hard errors for one asset, plus notes (silhouette checks)."""
-    errs, notes = [], []
+    errs, notes = list(PAINTED_PROBLEMS.get(a.id, [])), []
     if row is None:
         return [f"{a.id}: not in data/assets.csv"], notes
     kind = row["type"]
@@ -415,24 +433,23 @@ def backdrop_block(a, found, scale=2):
     return blk
 
 
-def legs_block(scale=6):
-    """The mascot's trouser options, run 2 style review: each style on a dusk, ink and brown floor."""
-    from forge_art import mascot
+def mascot_block(found, scale=4):
+    """The 16x16 mascot in his suit jacket on every floor he stands on: all 15 overworld frames, then the 9 of the profile."""
     font = load_font()
-    cols = []
-    for st in mascot.LEG_STYLES:
-        fr = mascot.overworld(st)
-        cols.append((st, [fr["idle_d"][0]] + fr["walk_d"] + [fr["idle_r"][0]] + fr["walk_r"][:2]))
-    floors = (("1", "Startsidan, Fyndtrådar"), ("5", "Marknad, Stationära"), ("0", "Grafikkort, Kylning, Övriga"))
+    ov, side = found["swec_ov"].anims, found["swec_side"].anims
+    sets = (ov["idle_d"] + ov["walk_d"] + ov["idle_u"] + ov["walk_u"] + ov["idle_r"] + ov["walk_r"],
+            side["idle"] + side["run"] + side["jump"] + side["fall"] + side["stomp"] + side["hurt"])
+    floors = (("1", "Startsidan, Fyndtrådar"), ("5", "Marknad, Stationära"), ("0", "Grafikkort, Kylning, Övriga"),
+              ("2", "steel: stage wall, road"))
     cell = 16 * scale + 4
-    label_w, head = 150, 18
-    blk = Image.new("RGBA", (label_w + len(cols[0][1]) * cell + 4, head + len(floors) * len(cols) * cell + 4), "#" + pix.PALETTE["0"])
+    label_w, head = 190, 18
+    blk = Image.new("RGBA", (label_w + len(sets[0]) * cell + 4, head + len(floors) * len(sets) * cell + 4), "#" + pix.PALETTE["0"])
     d = ImageDraw.Draw(blk)
-    text(d, (4, 2), f"mascot trousers: dusk (Art Bible) / steel (tie and trousers) / rim (lit paper edge); ships: {mascot.STYLE}; idle_d, walk_d, idle_r, walk_r", font)
+    text(d, (4, 2), "mascot in the suit jacket: swec_ov (idle_d, walk_d, idle_u, walk_u, idle_r, walk_r) and swec_side (idle, run, jump, fall, stomp, hurt)", font)
     y = head
     for fl, where in floors:
-        for st, frames in cols:
-            text(d, (4, y + 4), f"{st}  on {where}", font, pix.PALETTE["3"])
+        for name, frames in zip(("ov", "side"), sets):
+            text(d, (4, y + 4), f"{name} on {where}", font, pix.PALETTE["3"])
             for i, f in enumerate(frames):
                 t = Image.new("RGBA", (16, 16), "#" + pix.PALETTE[fl])
                 t.alpha_composite(render_frame(f))
@@ -877,6 +894,19 @@ def stage_hud_block(found, scale=3):
     return blk
 
 
+def map_block(found, font):
+    """The whole world map drawn from the map tileset with the layout in data/ (a preview, not a design)."""
+    from forge_art import map_preview
+    (frames,) = found["ov_map"].anims.values()
+    sprites = [(found["swec_ov"].anims["idle_d"][0], (28, 39)), (found["swec_ov"].anims["walk_r"][0], (40, 39)),
+               (found["grindvakten"].anims["idle"][0], (51, 21))]
+    pic = map_preview.render(frames, lambda f: render_frame(f, "S"), ROOT, sprites)
+    blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "MAP from data/rooms/MAP.txt, props.csv, doors.csv and objects.csv at 1x: hedge, roads, seven fronts, the tangle field, barriers, door signs", font)
+    blk.paste(pic, (0, 18))
+    return blk
+
+
 def fynd_room_block(found, font):
     """F1, the safe thread of the Fyndtrådar, from the hub tileset baked for the F area: the Dagens fynd board where the
     layout's A is, the five deal posts along the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its clerk
@@ -1016,7 +1046,7 @@ def area_room_block(found, tsid, area, room, npc, font):
     return blk
 
 
-def contact_sheet(selected, rows_by_id, found, path, legs=False):
+def contact_sheet(selected, rows_by_id, found, path):
     ids = {a.id for a in selected}
     blocks = []
     for a in selected:
@@ -1030,8 +1060,8 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         else:
             blocks.append(asset_block(a, row))
     font = load_font()
-    if legs:
-        blocks.append(legs_block())
+    if {"swec_ov", "swec_side"} <= ids:
+        blocks.append(mascot_block(found))
     if {"main", "dialogue_box", "nameplate", "dialogue_arrow", "cursor"} <= ids:
         blocks.append(dialogue_mock(found))
     if {"hud_panel", "hp_bar", "hud_like"} <= ids:
@@ -1054,6 +1084,8 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_things_block(found))
     if {"boss_pips", "heat_meter"} <= ids and "life" in found:
         blocks.append(stage_hud_block(found))
+    if "ov_map" in ids and {"swec_ov", "grindvakten"} <= set(found):
+        blocks.append(map_block(found, font))
     if {"ov_board_fynd", "ov_shop_deal_unet", "eljatten", "inkomplett", "netoffnet"} <= ids and "ov_hub" in found:
         blocks.append(fynd_room_block(found, font))
     for tsid, area, boss in (("st_beige", "D", "boss_beige"), ("st_gpu", "G", "boss_gpu"), ("st_psu", "K", "boss_psu"),
@@ -1122,7 +1154,6 @@ def main():
     ap.add_argument("--run", type=int, help="only the rows of run N: rows (N-1)*12+1 .. N*12 of data/assets.csv for runs 1 to 5, the listed ids from run 6")
     ap.add_argument("--only", nargs="+", metavar="ID", help="only these asset ids")
     ap.add_argument("--check", action="store_true", help="write nothing; fail if files on disk differ")
-    ap.add_argument("--legs", action="store_true", help="add the mascot trouser options to the contact sheet (always on for run 2)")
     args = ap.parse_args()
 
     check_palette()
@@ -1155,7 +1186,7 @@ def main():
     stale, wrote = [], 0
     for a in selected:
         row = rows_by_id[a.id]
-        for path, img in outputs(a, row):
+        for path, img in ([] if a.id in painted.IDS else outputs(a, row)):   # a painted PNG is the source: checked above, never written
             if args.check:
                 if not same_pixels(path, img):
                     stale.append(path.relative_to(ROOT))
@@ -1172,7 +1203,7 @@ def main():
         print("assets match the grids")
         return
     sheet = REVIEW / (f"contact_run{args.run}.png" if args.run else "contact_sheet.png")
-    contact_sheet(selected, rows_by_id, found, sheet, legs=args.legs or args.run == 2)
+    contact_sheet(selected, rows_by_id, found, sheet)
     print(f"wrote {wrote} PNGs and {sheet.relative_to(ROOT)}")
 
 
