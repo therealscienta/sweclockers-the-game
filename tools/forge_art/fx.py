@@ -303,6 +303,82 @@ def heat_shimmer() -> list[list[str]]:
     return out
 
 
+def _blob(c: Canvas, cx: float, cy: float, lobes, bands, hollow: float = 0.0) -> None:
+    """A lumpy blast: the union of `lobes` ((angle in degrees, distance from the middle, radius), the first one the middle one),
+    coloured by how far from the middle each pixel is. `bands` is ((limit, colour), ...) in fractions of the blast's reach,
+    nearest first; a pixel beyond the last limit takes the last colour. `hollow` cuts the middle out to that fraction."""
+    reach = max(d + r for _, d, r in lobes)
+    for y in range(c.h):
+        for x in range(c.w):
+            px_, py_ = x + 0.5, y + 0.5
+            inside = False
+            for ang, d, r in lobes:
+                lx, ly = cx + d * math.cos(math.radians(ang)), cy + d * math.sin(math.radians(ang))
+                if math.hypot(px_ - lx, py_ - ly) <= r:
+                    inside = True
+                    break
+            if not inside:
+                continue
+            t = math.hypot(px_ - cx, py_ - cy) / reach
+            if t < hollow:
+                continue
+            c.px(x, y, next((col for lim, col in bands if t <= lim), bands[-1][1]))
+
+
+def _sparks(c: Canvas, cx: float, cy: float, r: float, cols: tuple[str, ...], n: int = 8, turn: float = 22.5, size: int = 2) -> None:
+    """`n` square sparks of `size` px on a ring of radius `r`, their colours taken from `cols` in turn."""
+    for k in range(n):
+        ang = math.radians(turn + k * 360 / n)
+        x, y = round(cx + r * math.cos(ang) - size / 2), round(cy + r * math.sin(ang) - size / 2)
+        c.rect(x, y, x + size - 1, y + size - 1, cols[k % len(cols)])
+
+
+def explosion() -> list[list[str]]:
+    """The boss's death blast, 32x32 and six frames at 12 fps: a paper flash, a fireball that swells to a lumpy cloud (a red edge,
+    orange body, gold heart, paper core), the same cloud burning out hollow, embers drifting apart, and the last sparks. 1 px
+    ink outline so it reads on the light backdrops too. Colours: 0 ink, 4 paper, a gold, 9 orange, 8 red, 7 maroon."""
+    cx = cy = 16.0
+    ring = lambda r, rr, n=8, off=0.0: [(off + k * 360 / n, r, rr) for k in range(n)]
+    out = []
+    # 0: the flash, a small paper burst with gold tips
+    c = Canvas(32, 32)
+    _blob(c, cx, cy, [(0, 0, 4.2)] + ring(4.6, 1.8, 4), ((0.45, "4"), (1.0, "a")))
+    out.append(c)
+    # 1: a round fireball
+    c = Canvas(32, 32)
+    _blob(c, cx, cy, [(0, 0, 6.6)] + ring(6.4, 3.8, 6, 15), ((0.28, "4"), (0.55, "a"), (0.8, "9"), (1.0, "8")))
+    out.append(c)
+    # 2: the widest, lumpy
+    c = Canvas(32, 32)
+    _blob(c, cx, cy, [(0, 0, 8.2)] + ring(9.0, 5.0, 8, 10) + ring(11.4, 2.6, 8, 32), ((0.2, "4"), (0.42, "a"), (0.7, "9"), (1.0, "8")))
+    _sparks(c, cx, cy, 13.0, ("4", "a"), 4, 45, 2)
+    out.append(c)
+    # 3: burning out: the core goes dark, the cloud keeps its size
+    c = Canvas(32, 32)
+    _blob(c, cx, cy, [(0, 0, 8.0)] + ring(8.5, 4.6, 8, 20) + ring(11.0, 2.4, 6, 5), ((0.3, "7"), (0.55, "8"), (0.8, "9"), (1.0, "8")), hollow=0.0)
+    c.ellipse(cx, cy, 3.0, 3.0, "a")
+    _sparks(c, cx, cy, 12.8, ("a", "9"), 8, 0, 2)
+    out.append(c)
+    # 4: embers drifting apart, maroon smoke with orange sparks
+    c = Canvas(32, 32)
+    for k in range(8):
+        ang = math.radians(k * 45 + 22.5)
+        c.ellipse(cx + 10.5 * math.cos(ang), cy + 10.5 * math.sin(ang), 3.3 if k % 2 else 2.6, 3.3 if k % 2 else 2.6, "7" if k % 2 else "8")
+    _sparks(c, cx, cy, 6.2, ("9", "a"), 6, 0, 2)
+    out.append(c)
+    # 5: the last sparks
+    c = Canvas(32, 32)
+    _sparks(c, cx, cy, 12.8, ("a", "9"), 8, 22.5, 2)
+    _sparks(c, cx, cy, 8.0, ("7",), 4, 0, 1)
+    out.append(c)
+    for f in out:
+        f.outline(INK)
+    for i, f in enumerate(out):
+        edge = f.rows()[0] + f.rows()[-1] + "".join(r[0] + r[-1] for r in f.rows())
+        assert set(edge) == {"."}, f"explosion frame {i} touches the edge of its cell"
+    return [f.rows() for f in out]
+
+
 ASSETS = [
     Asset("hit_spark", {"burst": hit_spark()}),
     Asset("like_plus", {"pop": like_plus()}),
@@ -314,4 +390,5 @@ ASSETS = [
     Asset("miss_popup", {"miss": miss_popup()}),
     Asset("fire", {"flame": fire()}),
     Asset("heat_shimmer", {"wave": heat_shimmer()}),
+    Asset("explosion", {"boom": explosion()}),
 ]

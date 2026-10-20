@@ -21,6 +21,7 @@ python3 tools/forge.py --run 10        # the stage HUD parts (boss pips, heat ga
                                        # fynd board and the five deal posts, and the Voltpryl item icon (row 146)
 python3 tools/forge.py --run 11        # the twelve consumable and gear item icons (the first of the three runs that finish the art after the hold)
 python3 tools/forge.py --run 12        # the eight key, collectible and junk icons, the status icons, the seller stars, the Marknad panel and the button
+python3 tools/forge.py --run 13        # the market row, the six member avatars, the boss explosion and the five 32 px awards
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 ```
@@ -197,6 +198,21 @@ The second of the three runs (see run 11). `RUNS[12]` lists the eight item ids a
 What the game shows: the item icons float over a pickup in a room (`col_flakt`, `col_kylpasta`, `col_bannhammare` are pickups) and head the card in the bag. The stars follow the seller's line of an annons or a deal thread card (`TradeScreen`, the card keys `stars` and `stars_line`), and the market panel is the frame of the Marknad and the deal threads (`TradeScreen.open(..., market := true)`; the bag keeps the dusk frame). `npc_marknad_card_stars` is now the label only (`Stjärnor:`), the icons are drawn after it. A headline that the item icon pushes into the type beside it (`Guldkabeln Järv 3000` and `Samlarobjekt`) moves the type to the first line under it.
 
 The status icons are the battle's: the file names are `spr_ui_status_icons_<id>.png` for the ids `tilt`, `lagg`, `overclocked`, `reflect` and `blocked`. `battle.gd` is not in this run, so the battle does not load them yet. The buttons are drawn but no screen uses them: the menus are text rows. The contact sheet adds a block with the item icons as pickups and a mock of the market panel (a list, a card with the item icon and stars, buttons and a battle plate with the five status icons).
+
+## Run 13: the market row, member avatars, explosion and the 32 px awards
+
+The last of the three runs. `RUNS[13]` lists `market_row`, `avatar_member`, `explosion` and the five `_big` awards.
+
+| File | Holds |
+|---|---|
+| `spr_ui_market_row_<row,row_sel>` | 24x16 listing row of the Marknad: an 18 px well (ink, in a steel rim, or an orange one when selected) for the item icon, then a body of which columns 18 to 23 are repeated to the width wanted: a steel line under the row, or a brown bar with a sand line above and below. Colours: 0, 2, 9, 5, 6 |
+| `spr_ui_avatar_member_<a1..a6>` | Six 16x16 member pictures in an ink frame, four colours each: a smiling member with brown hair, a cat, a penguin, a coffee mug, a toadstool, a member in sunglasses. None of them says what kind of seller it is |
+| `spr_fx_explosion_boom` | The boss's death blast, 32x32, six frames at 12 fps: a gold and paper flash, a fireball (paper core, gold heart, orange body, red edge), the widest lumpy cloud, the cloud burning out round a dark red ring, drifting maroon and red embers, and the last sparks. 1 px ink outline, 6 colours (ink, paper, gold, orange, red, maroon); no frame touches the edge of its cell (the forge asserts it) |
+| `spr_award_<toppklass,utmarkt,bra_produkt,missar_malet,undvik>_big_icon` | The five badges at 32x32, redrawn from the 16 px ones (`awards.py`): a round plate with an ink outline, a 2 px paper rim shaded in a crescent on its lower right, the plate lit on its upper left and shaded on its lower right, and the same glyph at twice the detail: a gold-faceted paper star on orange, two thumbs-up (paper in front with a navy halo, sky behind) on navy, one paper thumb on dusk, an ink target with an orange bullseye and a red arrow whose tail pokes out of the plate, a paper thumbs-down on red. Six colours at most |
+
+The thumbs are one 22 px drawing (`_thumb` in `awards.py`: a polygon for the hand, lines between the fingers, a cuff, a mist shade on the edges that face away from the light), scaled to fit and flipped for Undvik; only the pixels that fall on the plate are drawn.
+
+What the game shows: the explosion plays over a defeated boss (`StageBoss._paint_blasts`: three blasts, on the middle of the body and a little to each side, starting 0, 0.25 and 0.45 s after the last hit, while the boss blinks out for `BOSS_DEFEAT_SEC`). The avatar sits beside the grade badge on the card of an annons and of a deal-thread post of a member (`TradeScreen`, the card key `avatar`; the seller's avatar is a column of `data/sellers.csv`, scattered over the archetypes on purpose, and the clerks of the Dagens fynd threads have none). The market row and the 32 px awards are drawn but no screen uses them: the list of the Marknad is text rows, and no screen has room for a 32 px badge yet. The contact sheet shows how the row is meant to be used (the well, the body repeated, the item icon in the well, the shown award and the price).
 
 ## Mascot jacket (run 14)
 

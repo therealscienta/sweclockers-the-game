@@ -10,6 +10,10 @@ extends StageActor
 
 signal defeated
 
+## The blasts of the defeat: x and y from the middle of the body, and the seconds after the last hit that each one starts.
+const BLASTS: Array[Vector3] = [Vector3(0, 0, 0.0), Vector3(-9, -5, 0.25), Vector3(9, 4, 0.45)]
+const BLAST_FPS := 12.0
+
 var boss_id := ""
 var hits_total := 3
 var hits_taken := 0
@@ -186,6 +190,26 @@ func _hurt_shown() -> bool:
 
 
 func _draw() -> void:
+	_draw_body()
+	if finished:
+		_paint_blasts()
+
+
+## The blasts of the defeat, over the blinking boss: P-06's `explosion` strip (32x32, six frames at 12 a second), three times, on the
+## middle of the body and a little to each side, each starting later than the one before. Nothing while the strip is not drawn.
+func _paint_blasts() -> void:
+	var blast := StageArt.strip("fx", "spr_fx_explosion_boom")
+	if blast == null:
+		return
+	var elapsed := Game.const_float("BOSS_DEFEAT_SEC") - _t
+	var frames := maxi(blast.get_width() / blast.get_height(), 1)
+	for spec in BLASTS:
+		var frame := int((elapsed - spec.z) * BLAST_FPS)
+		if frame >= 0 and frame < frames:
+			StageArt.draw_frame(self, blast, frame, Vector2(spec.x, spec.y - box.y * 0.5 + blast.get_height() * 0.5))
+
+
+func _draw_body() -> void:
 	if finished and int(_t * 14.0) % 2 == 0:
 		return  # the blink-out of the defeat
 	if _hurt_shown():

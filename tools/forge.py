@@ -57,6 +57,7 @@ RUNS = {
          "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
     12: ["key_monsterkort", "key_kabel", "key_garantibevis", "key_returkvitto", "col_flakt", "col_kylpasta", "col_bannhammare",
          "junk_guldkabel", "status_icons", "stars", "market_panel", "button"],
+    13: ["market_row", "avatar_member", "explosion", "toppklass_big", "utmarkt_big", "bra_produkt_big", "missar_malet_big", "undvik_big"],
     14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
 BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
@@ -1000,6 +1001,39 @@ def market_mock(found, scale=3):
     return blk
 
 
+def rows_mock(found, scale=3):
+    """The run 13 UI parts at 1x, scaled 3x (preview only; the game does not draw the rows, so this is how the strip is meant to
+    be used): the Marknad panel with four listing rows (the well of `market_row` and its body repeated to the width, the item icon
+    in the well, the title, the shown award and the price), the selected one on `row_sel`, then the six member avatars and the
+    five 32 px awards."""
+    font = load_font()
+    masks = glyph_masks(found)
+    paper, mist = ("#" + pix.PALETTE[k] for k in "43")
+    img = Image.new("RGBA", (320, 130), "#" + pix.PALETTE["0"])
+    def put(frame, x, y):
+        img.alpha_composite(render_frame(frame), (x, y))
+    put(nine_slice(found["market_panel"].anims["nine"][0], 312, 76), 4, 2)
+    rows = (("LAN-pizza, o\u00f6ppnad", "con_pizza", "bra_produkt", "27"), ("Luftkylare Orkan, ny", "cool_orkan", "utmarkt", "29"),
+            ("Intal K\u00e4rna 9, felfri", "chip_intal", "toppklass", "61"), ("GrillForce Spis 60", "chip_nvidja", "missar_malet", "99"))
+    for i, (title, item, award, price) in enumerate(rows):
+        strip = found["market_row"].anims["row_sel" if i == 1 else "row"][0]
+        wide = [r[:18] + "".join(r[18 + (x % 6)] for x in range(284 - 18)) for r in strip]
+        put(wide, 12, 8 + 16 * i)
+        put(found[item].anims["icon"][0], 13, 8 + 16 * i)
+        draw_text(img, (36, 12 + 16 * i), title, paper if i == 1 else mist, masks)
+        put(found[award].anims["icon"][0], 262, 8 + 16 * i)
+        draw_text(img, (286, 12 + 16 * i), price, paper if i == 1 else mist, masks)
+    for i in range(6):
+        put(found["avatar_member"].anims["a%d" % (i + 1)][0], 6 + 20 * i, 84)
+    for i, k in enumerate(("toppklass", "utmarkt", "bra_produkt", "missar_malet", "undvik")):
+        put(found[k + "_big"].anims["icon"][0], 134 + 36 * i, 90)
+    img = img.resize((320 * scale, 130 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "market rows on the panel, the six member avatars and the five 32 px awards (1x scaled 3x)", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -1076,6 +1110,9 @@ def contact_sheet(selected, rows_by_id, found, path):
         blocks.append(foes_mock(found))
     if {"status_icons", "stars", "market_panel", "button"} <= ids and {"con_pizza", "battle_plate", "cursor"} <= set(found):
         blocks.append(market_mock(found))
+    if {"market_row", "avatar_member", "explosion", "toppklass_big", "utmarkt_big", "bra_produkt_big", "missar_malet_big", "undvik_big"} <= ids \
+            and {"con_pizza", "cool_orkan", "chip_intal", "chip_nvidja", "market_panel", "toppklass"} <= set(found):
+        blocks.append(rows_mock(found))
     drawn_items = [a for a in selected if rows_by_id[a.id]["type"] == "item"]
     if drawn_items and {"ov_floor", "ov_pickup_base"} <= set(found):
         blocks.append(items_block(found, drawn_items, font))
