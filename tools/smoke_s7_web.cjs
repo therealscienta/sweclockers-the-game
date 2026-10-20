@@ -55,6 +55,18 @@ const parse = (line) => {
 		for (let i = 0; i < 40 && logs.filter((l) => l.startsWith("[S7] state")).length === before; i++) await sleep(50);
 		return parse(logs.filter((l) => l.startsWith("[S7] state")).pop());
 	};
+	// Samples the stage every `step` ms until `done(sample)` holds or `ms` have passed. A slow run (software GL, other work on the
+	// machine) stretches every wait, so nothing here asserts on the stage at a fixed moment after a key: it polls for the change.
+	const until = async (done, ms, step = 100) => {
+		const end = Date.now() + ms;
+		let s = null;
+		do {
+			s = await state();
+			if (s !== null && done(s)) return { ok: true, s };
+			await sleep(step);
+		} while (Date.now() < end);
+		return { ok: false, s };
+	};
 	const boot = async () => {
 		logs = [];
 		await page.goto(base);
@@ -67,21 +79,25 @@ const parse = (line) => {
 	await boot();
 	await page.evaluate(() => window.sweclockersTest.stage("B1"));
 	expect(await waitFor(logs, "[S7] begin B1", 20000), "stage B1 started through the encounter flow");
-	await sleep(2200); // the start call (ST_GO_SEC) and the transition
+	const go = await until((st) => st.phase === 1, 20000); // phase 0 is the start call (ST_GO_SEC) and the transition
+	await sleep(400);
 	await shot("s7-1-b1-start.png");
-	let s0 = await state();
+	const s0 = go.s;
 	expect(s0 !== null && s0.phase === 1 && s0.lives === 3 && s0.hp === 30, `the stage is running with 3 lives and full HP (${JSON.stringify(s0)})`);
 	await page.keyboard.down("ArrowRight");
-	await sleep(1500);
+	const ran = await until((st) => st.x > s0.x + 40, 10000);
+	await sleep(600);
 	await shot("s7-2-b1-run.png");
-	let s1 = await state();
+	const s1 = await state();
 	await page.keyboard.up("ArrowRight");
-	expect(s1 !== null && s0 !== null && s1.x > s0.x + 40, `holding right runs the mascot (x ${s0 && s0.x} -> ${s1 && s1.x})`);
+	expect(ran.ok, `holding right runs the mascot (x ${s0 && s0.x} -> ${ran.s && ran.s.x})`);
+	// The jump lasts 0.71 s of game time (ST_JUMP_VEL): hold Space and watch for the mascot to leave the ground, however
+	// late the browser gets to the key.
+	const ground = Math.max(s0.y, ran.s ? ran.s.y : 0, s1 ? s1.y : 0);
 	await page.keyboard.down("Space");
-	await sleep(150);
-	let s2 = await state();
+	const jumped = await until((st) => st.y < ground - 10, 4000, 50);
 	await page.keyboard.up("Space");
-	expect(s2 !== null && s1 !== null && s2.y < 140, `Space jumps (y ${s2 && s2.y})`);
+	expect(jumped.ok, `Space jumps (y ${jumped.s && jumped.s.y}, the ground is at ${ground})`);
 	await sleep(1200);
 
 	// 2. Every boss on its arena checkpoint.
@@ -92,7 +108,7 @@ const parse = (line) => {
 		await sleep(2000);
 		await shot(`s7-3-${id.toLowerCase()}-arena-door.png`);
 		await page.keyboard.down("ArrowRight");
-		const entered = await waitFor(logs, `[S7] arena ${id}`, 8000);
+		const entered = await waitFor(logs, `[S7] arena ${id}`, 20000);
 		await page.keyboard.up("ArrowRight");
 		expect(entered, `${id}: walking right enters the arena`);
 		await sleep(1500);
@@ -102,7 +118,7 @@ const parse = (line) => {
 		await shot(`s7-5-${id.toLowerCase()}-fight.png`);
 		await sleep(5000);
 		await shot(`s7-6-${id.toLowerCase()}-fight-later.png`);
-		const s = await state();
+		const { s } = await until((st) => st.bossTotal > 0, 10000);
 		expect(s !== null && s.bossTotal > 0, `${id}: the boss is in the arena with ${s && s.bossTotal} hits to land (${JSON.stringify(s)})`);
 	}
 

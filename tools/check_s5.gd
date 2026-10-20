@@ -12,8 +12,6 @@ const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "b
 const ENEMY_KEYS: Array[String] = ["name", "intro", "low", "defeat", "win", "bark_1", "bark_2"]
 const SOURCES: Array[String] = ["res://scripts/modes/battle_rules.gd", "res://scripts/modes/battle.gd", "res://scripts/modes/battle_art.gd", "res://scripts/ui/hp_bar.gd"]
 const TIERS: Array[String] = ["toppklass", "utmarkt", "bra", "missar"]
-## Keys the code uses when P-08 has written them (it falls back to the plain line when they are missing).
-const OPTIONAL_KEYS: Array[String] = ["battle_log_defend_full"]
 
 ## Sums the process delta. Without --fixed-fps a headless run renders frames as fast as it can, so a frame is not 1/60 s.
 class Clock extends Node:
@@ -157,7 +155,7 @@ func _check_text() -> void:
 		var keys := RegEx.create_from_string("\"((?:battle|ui)_[a-z0-9_]+)\"")
 		for hit in keys.search_all(source):
 			var key := hit.get_string(1)
-			if key.ends_with("_") or OPTIONAL_KEYS.has(key):
+			if key.ends_with("_"):
 				continue
 			_expect(Loc.has(key) or Loc.has(key + "_one") or not Loc.series(key).is_empty(), "%s names the string %s" % [path.get_file(), key])
 	for base in ["battle_log_attack", "battle_log_miss", "battle_log_enemy_hit", "battle_log_enemy_miss"]:
@@ -278,7 +276,10 @@ func _check_actions() -> void:
 	var small := _rules("troll_bait", 1, {"hp": 5, "max_hp": 10})
 	_expect(_round(small, "defend")[0].heal == 2, "Defend heals at least 2")
 	var full := _rules("troll_bait")
-	_expect(_round(full, "defend")[0].heal == 0, "Defend at full HP heals nothing")
+	var full_defend: Dictionary = _round(full, "defend")[0]
+	_expect(full_defend.heal == 0, "Defend at full HP heals nothing")
+	_expect(full_defend.key == "battle_log_defend_full" and not full_defend.text.contains("+0"), "and its line does not say +0 HP (%s)" % full_defend.text.replace("\n", " / "))
+	_expect(events[0].key == "battle_log_defend" and events[0].text.contains("+3 HP"), "a Defend that heals says how much (%s)" % events[0].text.replace("\n", " / "))
 	# Special: costs 3 FOCUS, x2, refused without the FOCUS and the refusal costs nothing.
 	var s := _rules("troll_bait")
 	s.focus = 2

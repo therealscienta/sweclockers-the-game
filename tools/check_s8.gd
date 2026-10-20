@@ -173,6 +173,20 @@ func _check_data() -> void:
 	d.flags["help_s2_done"] = true
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_tone", "the Konami code is not spelled out before the news is commented")
 	d.flags.clear()
+	# D1 and O1: Stammisen says a line after the news comment too, once, whatever the tone was.
+	for area in [["stammisen_d1", "d1", "npc_stationara_stammisen_after_news"], ["stammisen_o1", "o1", "npc_ovriga_stammisen_after_news"]]:
+		var npc: String = area[0]
+		d.flags.clear()
+		d.flags["met_" + npc] = true
+		_expect(_row(npc).kind == "rotate", "%s: before the news he rotates through his hints" % npc)
+		d.flags["news_%s_done" % area[1]] = true
+		_expect(_row(npc).text == area[2] and _row(npc).sets == "heard_after_news_" + area[1], "%s: after the news he says his line, once" % npc)
+		_expect(Loc.series(area[2]).size() == 2, "%s: in 2 boxes" % npc)
+		d.flags["heard_after_news_" + area[1]] = true
+		_expect(_row(npc).kind == "rotate", "%s: and then rotates again" % npc)
+		d.flags["help_%s_solved" % ("d2" if area[1] == "d1" else "o2")] = true
+		_expect(_row(npc).text.contains("after_help"), "%s: a solved help post is still thanked once the news line is heard" % npc)
+	d.flags.clear()
 	_check_help_rows()
 	_check_help_data()
 	_check_daily_data()
@@ -379,8 +393,17 @@ func _check_play() -> void:
 		var hint := await _talk()
 		_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_tone"), "talk %d before the news is the tone hint, not a bark (%d boxes)" % [i + 2, hint.size()])
 
-	# A slow reader's comment on Startsidan: Snäll is the best tone of that article.
+	# Backing out of the tone prompt, with the row Tillbaka and with btn_b, pays nothing and leaves the board open.
 	await _stand_at_board("S1")
+	for how in [3, -1]:
+		_events.clear()
+		await _tap(&"btn_a")
+		var backed := await _play(how, true)
+		_expect(backed.size() == 4 and backed[3].text == Loc.text("ui_tone_prompt") and _options_are(backed[3].options, ["Saklig", "Syrlig", "Snäll", "Tillbaka"]), "%s: the board reads the article, then offers the tones and a way back (%d boxes)" % ["Tillbaka" if how == 3 else "btn_b", backed.size()])
+		_expect(not _community.is_done("news_s1") and not p.has_flag("news_s1_done") and _events.is_empty(), "%s: backing out leaves the board unread" % ["Tillbaka" if how == 3 else "btn_b"])
+		_expect(p.likes == 20 and p.points == 0 and not _dialogue.active and not _ow.locked, "%s: nothing was paid and the overworld is free again (%d Likes, %d Points)" % ["Tillbaka" if how == 3 else "btn_b", p.likes, p.points])
+
+	# A slow reader's comment on Startsidan: Snäll is the best tone of that article.
 	_expect(not _ow.locked, "the overworld is free before the board is read")
 	var started := _clock.seconds
 	await _tap(&"btn_a")
@@ -393,7 +416,7 @@ func _check_play() -> void:
 			_expect(boxes[i].speaker == "Nyheter", "box %d is read from the board (the name tab says %s)" % [i + 1, boxes[i].speaker])
 		_expect(boxes[0].text == Loc.text("thread_s1_headline"), "the headline comes first")
 		_expect(boxes[1].text == Loc.text("npc_hub_news_s1_body_1") and boxes[2].text == Loc.text("npc_hub_news_s1_body_2"), "then the two article boxes")
-		_expect(boxes[3].speaker == "Swec-gubben" and boxes[3].text == Loc.text("ui_tone_prompt") and _options_are(boxes[3].options, ["Saklig", "Syrlig", "Snäll"]), "the tone prompt offers Saklig, Syrlig and Snäll (%s)" % boxes[3].options.replace("\n", "/"))
+		_expect(boxes[3].speaker == "Swec-gubben" and boxes[3].text == Loc.text("ui_tone_prompt") and _options_are(boxes[3].options, ["Saklig", "Syrlig", "Snäll", "Tillbaka"]), "the tone prompt offers Saklig, Syrlig, Snäll and a way back (%s)" % boxes[3].options.replace("\n", "/"))
 		_expect(boxes[4].speaker == "Swec-gubben" and boxes[4].text == Loc.text("npc_hub_news_s1_reply_snall"), "the player's comment is the Snäll one")
 		_expect(boxes[5].text == Loc.text("npc_hub_news_s1_react_snall") and boxes[5].speaker == "", "the community reacts to it")
 		_expect(boxes[6].text == "+16 upp-tummar\n+60 poäng", "the payout line reads +16 upp-tummar / +60 poäng (%s)" % boxes[6].text.replace("\n", " / "))
@@ -945,7 +968,7 @@ func _talk() -> Array[Dictionary]:
 
 ## Plays the open dialogue with real key presses and returns the boxes in the order they were read, each as
 ## {speaker, text, options}. btn_a finishes typing and advances; at the tone prompt `pick` is the option (0 Saklig,
-## 1 Syrlig, 2 Snäll). With `read` the player waits for every box to finish typing before pressing.
+## 1 Syrlig, 2 Snäll, 3 Tillbaka; -1 presses btn_b). With `read` the player waits for every box to finish typing before pressing.
 func _play(pick: int, read: bool) -> Array[Dictionary]:
 	var seen: Array[Dictionary] = []
 	var box: DialogueBox = _dialogue._box
@@ -962,9 +985,12 @@ func _play(pick: int, read: bool) -> Array[Dictionary]:
 				await _press(&"btn_a")
 			DialogueBox.State.CHOOSING:
 				seen.append(_snapshot(box))
-				for i in pick:
-					await _press(&"btn_down")
-				await _press(&"btn_a")
+				if pick < 0:  # backs out with btn_b
+					await _press(&"btn_b")
+				else:
+					for i in pick:
+						await _press(&"btn_down")
+					await _press(&"btn_a")
 			_:
 				await process_frame
 	await _until(func() -> bool: return not _ow.locked, 2.0)

@@ -28,6 +28,7 @@ battle_log_crit,Toppklass! Alla gillar det här.\n{n} i skada.,Player critical h
 battle_log_miss_1,Missar målet! Ingen läste inlägget.,"Player miss, variant 1 of 2 (the Missar målet popup).",36
 battle_log_miss_2,Missar målet! Du glömde källan.,"Player miss, variant 2 of 2.",36
 battle_log_defend,"Du håller god ton.\n+{hp} HP, +{n} Fokus.","Defend result. {hp} is the HP healed, {n} the FOCUS gained.",72
+battle_log_defend_full,"Du håller god ton.\nHP var redan full. +{n} Fokus.","Defend result when nothing could be healed (HP already full). {n} is the FOCUS gained. Replaces battle_log_defend then.",72
 battle_log_special,Källhänvisning! Länken fungerar.\n{n} i skada.,Special hit. {n} is the damage.,72
 battle_log_special_clear,Alla spamkopior rensas bort.,Special removed the Spambotten copies.,36
 battle_log_special_miss,Länken var död. Missar målet!,Special miss.,36
