@@ -49,7 +49,7 @@ With butler (optional, and faster for later builds): install it, `butler login`,
 Extract the zip, then:
 
 - Double-click the exe. SmartScreen shows "Windows har skyddat datorn" (checked on a Swedish Windows PC on 19 Oct; the page text matches). The buttons "Mer information" and "Kör ändå" match too. The browser's download warning ("Behåll") is not checked yet; fix the page text, not the code, if it differs.
-- The title bar reads `SweClockers the Game v0.3.0 (<commit>)`. The first screen is the title ("Tryck på valfri tangent", then Nytt spel, Inställningar and Om spelet); Nytt spel opens Startsidan with the HUD.
+- The title bar reads `SweClockers: The Game v0.3.0 (<commit>)` (`ui_title` and the version; the save folder below keeps `config/name`). The first screen is the title ("Tryck på valfri tangent", then Nytt spel, Inställningar and Om spelet); Nytt spel opens Startsidan with the HUD.
 - Walk, talk (Z), open a door, win or lose one fight, quit and start again: the title offers Fortsätt, and it puts the mascot back on the tile they left. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
 - Inställningar has a Helskärm toggle (the only way into fullscreen; not run on Windows yet), and the volume sliders move the Music and SFX buses once S10 creates them. Maximizing the window scales in whole steps. The settings are in `settings.cfg` next to `save.json`.
 - Note the graphics card and Windows version of the PC you tried it on.

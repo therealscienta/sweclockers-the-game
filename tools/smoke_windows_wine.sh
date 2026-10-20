@@ -25,8 +25,8 @@ echo "$stamp"
 # The title bar carries the same stamp (read from the X window the exe opens; needs xwininfo, from x11-utils).
 if command -v xwininfo >/dev/null; then
 	title="$(timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" bash -c '"$0" "$1" --quit-after 300 -- --new-game >/dev/null 2>&1 &
-		for i in $(seq 1 30); do sleep 1; t="$(xwininfo -root -tree | grep -o "\"SweClockers the Game[^\"]*\"" | head -1)"; [ -n "$t" ] && { echo "$t"; break; }; done; wait' "$WINE" "$exe" || true)"
-	want="SweClockers the Game ${stamp#\[Game\] }"; want="${want% Godot *}"
+		for i in $(seq 1 30); do sleep 1; t="$(xwininfo -root -tree | grep -o "\"SweClockers: The Game[^\"]*\"" | head -1)"; [ -n "$t" ] && { echo "$t"; break; }; done; wait' "$WINE" "$exe" || true)"
+	want="SweClockers: The Game ${stamp#\[Game\] }"; want="${want% Godot *}"
 	[ "$title" = "\"$want\"" ] || { echo "WINE SMOKE FAIL: the window title is $title, expected \"$want\"" >&2; exit 1; }
 	echo "window title $title"
 fi

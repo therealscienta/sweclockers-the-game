@@ -164,8 +164,8 @@ func _on_pause_changed(is_paused: bool) -> void:
 	if not Profile.in_game or _busy or title.is_open or get_tree().get_first_node_in_group(NO_PAUSE_GROUP) != null:
 		Game.set_paused(false)  # nothing to pause on the title, while a game starts or ends, or in the ending (S14)
 		return
-	var can_leave := not EncounterManager.running and not Dialogue.active
-	pause_menu.show_pause(can_leave, can_leave and quest_screen != null)
+	var can_leave := not EncounterManager.running and not Dialogue.active  # only the way to the title cuts a coroutine off
+	pause_menu.show_pause(can_leave, quest_screen != null)  # reading the log leaves nothing, so it is there during a dialogue too
 
 
 func _on_pause_chosen(action: StringName) -> void:

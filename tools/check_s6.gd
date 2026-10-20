@@ -452,7 +452,7 @@ func _check_session() -> void:
 	await _tap(&"btn_a")
 	await _frames(2)
 	_expect(p.hp == p.max_hp, "the Kaffemaskin heals fully")
-	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du dricker en kopp.\nHP fylld, status botad.", "the Kaffemaskin says Du dricker en kopp.")
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du dricker en kopp.\nFull HP igen.", "the Kaffemaskin says Du dricker en kopp.")
 	_expect(p.rest.room == "D1" and int(p.rest.col) == 2 and int(p.rest.row) == 2, "the Kaffemaskin is the new rest point")
 	await _close_dialogue()
 	await _frames(2)

@@ -2,9 +2,10 @@
 class_name PauseMenu
 extends MenuScreen
 ## The pause menu (S11, docs/GDD-tech.md section 20): "Pausad" over the frozen game with Fortsätt, Uppdrag (the quest log,
-## S14), Inställningar and, when it is safe to leave, Till titelskärmen. `Game` pauses the tree on btn_pause (Esc, Enter or P) and `Menus` opens this
-## menu from `Game.pause_changed`; the same key closes it again, and so does btn_b. The row to the title is left out
-## while a dialogue or an encounter runs: they are coroutines that cannot be cut off, and the next ones would never start.
+## S14), Inställningar and, when it is safe to leave, Till titelskärmen. `Game` pauses the tree on btn_pause (Esc or P; Enter
+## does not, because players press it to confirm) and `Menus` opens this menu from `Game.pause_changed`; the same key closes
+## it again, and so does btn_b. Only the row to the title is left out while a dialogue or an encounter runs: they are
+## coroutines that cannot be cut off, and the next ones would never start. Reading the log leaves nothing, so Uppdrag stays.
 
 ## A row was picked: `&"resume"`, `&"quests"`, `&"settings"` or `&"title"`.
 signal chosen(action: StringName)

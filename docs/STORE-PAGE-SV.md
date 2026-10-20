@@ -10,7 +10,7 @@ Rädda Sajten från troll, spam och chipkrig. Ett fanspel för alla som någonsi
 
 ## Spela
 
-**I webbläsaren.** Starta spelet här på sidan. Ljudet startar först när du trycker på en tangent, det är webbläsarens regel och inte ett fel. Esc stänger helskärm, så pausa med Enter eller P.
+**I webbläsaren.** Starta spelet här på sidan. Ljudet startar först när du trycker på en tangent, det är webbläsarens regel och inte ett fel. Esc stänger helskärm, så pausa gärna med P.
 
 **På Windows.** Ladda ned zip-filen, högerklicka och välj Extrahera alla, och starta sedan spelet från den nya mappen. Kör du det direkt från zip-filen saknas filer.
 
@@ -19,9 +19,9 @@ Rädda Sajten från troll, spam och chipkrig. Ett fanspel för alla som någonsi
 | Tangent | Gör |
 |---|---|
 | Piltangenter eller WASD | Gå |
-| Z eller mellanslag | Välj |
-| X | Avbryt (håll nere i strid för att fly) |
-| Esc, Enter eller P | Paus |
+| Z eller mellanslag (A) | Välj, prata, hoppa i banorna |
+| X (B) | Tillbaka, öppna väskan (håll nere i strid för att fly) |
+| Esc eller P | Paus |
 
 ## Windows säger att appen är okänd
 

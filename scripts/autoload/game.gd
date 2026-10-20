@@ -27,7 +27,7 @@ func _ready() -> void:
 	TranslationServer.set_locale(LOCALE)
 	_check_engine_pin()
 	constants = _load_constants(CONSTANTS_PATH)
-	get_window().title = "%s %s" % [ProjectSettings.get_setting("application/config/name", ""), version_string()]
+	get_window().title = "%s %s" % [Loc.text("ui_title"), version_string()]  # the title screen's spelling; config/name stays, it names the user:// folder
 	print("[Game] %s Godot %s" % [version_string(), engine_string()])  # the first line of a bug report from the browser console
 
 

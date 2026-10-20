@@ -25,9 +25,11 @@ ui_settings_on,På,Toggle value.,8
 ui_settings_off,Av,Toggle value.,8
 ui_settings_controls,Kontroller,Settings: opens the controls list.,16
 ui_controls_move,Pilar eller WASD: gå,Controls list: btn_up/down/left/right.,36
-ui_controls_a,Z eller mellanslag: välj,Controls list: btn_a.,36
-ui_controls_b,"X: avbryt, håll för att fly",Controls list: btn_b (hold in battle to flee).,36
-ui_controls_pause,"Esc, Enter eller P: paus","Controls list: btn_pause. Esc leaves browser fullscreen, hence the alternatives.",36
+ui_controls_a,"Z eller mellanslag (A): välj, prata","Controls list: btn_a. The game text says A and B; this row says which keys they are. Talk on the map, choose in a menu, read a box.",36
+ui_controls_jump,I banorna hoppar du med A eller upp,"Controls list: the jump in the boss stages is btn_a or btn_up (W).",36
+ui_controls_b,"X (B): tillbaka, öppna väskan","Controls list: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
+ui_controls_flee,Håll X (B) i strid för att fly,"Controls list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
+ui_controls_pause,Esc eller P: paus,"Controls list: btn_pause. Esc leaves browser fullscreen, hence P too. Enter does not pause: players press it to confirm.",36
 ui_about_title,Om spelet,About screen title.,24
 ui_about_fan,Ett fanprojekt för SweClockers\ncommunity.,About: what this is.,72
 ui_about_contest,Ett bidrag till SweClockers\ntävling.,About: the contest entry.,72
@@ -88,7 +90,7 @@ ui_inv_hp_full,Du har redan full HP.,Healing item with nothing to heal.,36
 ui_pickup_item,Du tog {item}.,One-time overworld pickup.,36
 ui_pickup_collectible,Ett samlarobjekt!\n{item},Pickup of a collectible.,72
 ui_pickup_full,Väskan är full.\n{item} blev kvar.,Pickup refused because the 12 stacks are full; the pickup stays.,72
-ui_coffee_use,"Du dricker en kopp.\nHP fylld, status botad.","Kaffemaskin used: full heal and cure, free and unlimited.",72
+ui_coffee_use,"Du dricker en kopp.\nFull HP igen.","Kaffemaskin used: full heal, free and unlimited. Statuses only exist inside a battle, so the line does not mention them.",72
 ui_hazard_vent,En ventil fräser till!\n-{hp} HP.,"Overworld vent tile (OW_HAZARD_PCT of max HP, never below 1).",72
 ui_hazard_pool,Du klev i en pöl kylvätska.\n-{hp} HP.,Overworld pool tile.,72
 ui_trade_poor,Du har för få upp-tummar.,Any purchase the player cannot afford.,36

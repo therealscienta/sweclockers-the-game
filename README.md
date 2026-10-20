@@ -56,7 +56,7 @@ GODOT=/path/to/godot tools/release.sh        # a release: checks, both exports, 
 
 [`docs/RELEASE.md`](docs/RELEASE.md) covers releases and, if wanted, an itch.io page. The title bar (Windows) and the browser console show the version stamp, such as `v0.3.0 (1603fae)`.
 
-The Windows exe is unsigned, so SmartScreen may warn on first launch. Controls: arrow keys or WASD to move, Z or Space for A, X for B, hold X in a battle to flee, Enter, P or Esc to pause. A browser save lives in that browser's storage (clear the site data to start over).
+The Windows exe is unsigned, so SmartScreen may warn on first launch. Controls: arrow keys or WASD to move, Z or Space for A, X for B, hold X in a battle to flee, X also opens the bag on the map, Esc or P to pause (Enter does not). A browser save lives in that browser's storage (clear the site data to start over).
 
 ## Checks
 
