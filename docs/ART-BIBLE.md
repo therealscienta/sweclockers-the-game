@@ -342,7 +342,7 @@ With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 c
 
 ```
 
-Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button.
+Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button. As drawn in P-06 run 12 (PR #119): `market_panel` is the dusk panel with a sand rim and a brown inner line, and frames Marknad, the sell spot and the deal threads; the seller stars are 8x8, gold or hollow (a mist outline on dusk), drawn after `Stjärnor:` on the annons card. The same run drew the five 8x8 battle status icons (Tilt, Lagg, Överklockad, Studs, Spärrad; up to five colours, ink outline) and the 24x16 button nine-slice with 8 px caps (`up` a lit mist rim, `down` a dusk face with an ink rim, `disabled` flat dusk with a steel outline). No screen loads the status icons or the buttons yet.
 
 **Title**
 
@@ -477,6 +477,8 @@ Enemy prompts describe the asset row's look, face left, and end with the style b
 4. Make the background transparent (backdrops keep theirs).
 5. Hold the colour budget it is given (8 to 10 for a battle sprite, 8 for a backdrop).
 6. Add a 1 px ink outline outside the silhouette (sprites only).
+
+The frames of one sprite are fitted together at one shared scale (PR #107), so idle, attack and hurt keep one pixel density: `--max-height` sets a ceiling (51 rows for the mascot, 60 for an enemy, from the battle layout), `--height` scales the first frame and gives the others its factor, and `--heights` gives one height per frame for images that came out on different grids.
 
 Then a hand pass fixes what the script missed. The touched-up PNG is the committed source; `forge.py --check` checks that it uses only the palette, stays in its budget and has the right size, instead of comparing it to a render.
 
