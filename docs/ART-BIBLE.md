@@ -1,6 +1,8 @@
 # Art Bible
 
-Draft for M2 · 2026-10-17 · Prompt P-05 · Inputs: `docs/CONCEPT.md`, `docs/CULTURE.md` v0.4, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/GDD-items.md`, `data/*.csv`. The master asset list is `data/assets.csv` (145 rows, section 5); this page is its spec. P-06 takes the palette, section 2 and the asset rows as input.
+Draft for M2 · 2026-10-17 · Prompt P-05 · Inputs: `docs/CONCEPT.md`, `docs/CULTURE.md` v0.4, `docs/GDD-systems.md`, `docs/GDD-levels.md`, `docs/GDD-items.md`, `data/*.csv`. The master asset list is `data/assets.csv` (146 rows, section 5); this page is its spec. P-06 takes the palette, section 2 and the asset rows as input.
+
+Changed 2026-10-20 (art redo, Dennis's decisions of 20 Oct): the screen, the palette, the no-anti-aliasing rule and the per-image colour budgets hold for every asset. Overworld and stage sprites stay 16x16, and Swec-gubben wears a steel suit with an ink tie on them (section 3). Battle sprites grow to 64x64 and come from Leonardo art (section 8). The map tileset `ts_ov_map.png` has its own section (9). How Leonardo is used, and what it may and may not receive, is section 10. Rules moved to section 11. Sections 1 to 7 keep their numbers. Sources: `/mnt/project-files/art-redo/handover.md`, `/mnt/project-files/world-map/tile-list.md`, `/mnt/project-files/world-map/engine-handover.md`.
 
 ## 1. Palette
 
@@ -8,9 +10,9 @@ Draft for M2 · 2026-10-17 · Prompt P-05 · Inputs: `docs/CONCEPT.md`, `docs/CU
 
 | # | Key | Hex | Role |
 |---|---|---|---|
-| 0 | ink | #14121f | Outline, deepest shade, screen bars |
-| 1 | dusk | #2b2d4a | Dark panels, the portrait's tie, black-badge plate |
-| 2 | steel | #5a6182 | Metal, wall shade, mid neutral, the overworld mascot's tie and trousers |
+| 0 | ink | #14121f | Outline, deepest shade, screen bars, the 16x16 mascot's tie |
+| 1 | dusk | #2b2d4a | Dark panels, black-badge plate |
+| 2 | steel | #5a6182 | Metal, wall shade, mid neutral, the 16x16 mascot's suit |
 | 3 | mist | #a9b4cf | Metal light, steam, secondary text |
 | 4 | paper | #f1efe6 | Shirt, text, highlights, envelope |
 | 5 | brown | #6a4332 | Wood, floor shade, beige shade |
@@ -59,10 +61,11 @@ Run by script: WCAG contrast, CIEDE2000 (ΔE) and Machado 2009 colour-blind simu
 
 - Screen 320x180, integer scale, nearest filter, no mipmaps, 1-bit transparency, whole-pixel positions, no sprite rotation or scaling.
 - Rooms are 20x11 tiles, 320x176. The spare 4 px become 2 px ink bars top and bottom. UI sits on a 40x22 grid of 8 px cells.
-- Sizes: tiles, overworld sprites, stage sprites, items, awards and small FX 16x16. Battle portraits, bosses and large FX 32x32; Stortrollet 48x48. UI parts in multiples of 8. Backdrops 320x180.
-- Outline: 1 px ink outside the silhouette of every sprite. Inside, use shade and light colours; ink only for eyes, lenses, mouth and tie edge. Tiles have no outline except wall rims.
+- Sizes: tiles, overworld sprites, stage sprites, items, awards and small FX 16x16. Battle sprites (Swec-gubben and the 8 enemy types) 64x64 (section 8). Bosses and large FX 32x32; Stortrollet 48x48. UI parts in multiples of 8. Backdrops 320x180; `title_logo` 160x48.
+- Outline: 1 px ink outside the silhouette of every sprite. Inside, use shade and light colours; ink only for eyes, lenses, mouth, the tie edge and the 16x16 mascot's tie. Tiles have no outline except wall rims.
 - Shading: at most 3 tones per material (shade, base, light), light from the top left, no dither in sprites. Backdrops and heat shimmer may use a 2x2 Bayer dither.
-- Colour budget per image, ink counted, transparent not: 16x16 four, 32x32 six, 48x48 eight, tiles five, backdrops eight.
+- No anti-aliasing anywhere, whatever tool made the image. Every asset, forge-drawn or from Leonardo, uses only the 16 colours.
+- Colour budget per image, ink counted, transparent not: 16x16 four, 32x32 six, 48x48 eight, 64x64 eight to ten (suggested; section 8), tiles five, backdrops eight.
 
 | Animation | Frames | fps |
 |---|---|---|
@@ -80,9 +83,11 @@ Atlases: six pages by group (characters, foes, items with awards and Likes, FX, 
 
 ## 3. Mascot: Swec-gubben
 
-Built from the traits bald head with side tufts, round glasses, wide smile, white shirt, dark tie. Original shapes; nothing was traced. Colours: ink, sand (skin), paper (shirt, tufts, lens centres), steel (tie, trousers). The first draft used dusk for both, which vanished on the dusk floors of Startsidan and Fyndtrådar, so the overworld sprite ships steel (Dennis's pick at the P-06 run 2 style review). The portrait keeps dusk and adds mist and brown.
+Built from the traits bald head with side tufts, round glasses, wide smile, suit jacket, white shirt, dark tie. Original shapes; nothing was traced. He wears a suit jacket everywhere: overworld, stages, battle and title (Dennis, 20 Oct 2026).
 
-Anchor, `swec_ov` idle_d:
+**16x16 colours.** The budget is four: ink, sand (skin), paper (shirt V, tufts, lens centres), steel (suit). With four colours the jacket and trousers are one steel suit, and the tie is ink on a paper shirt V. History: the first draft had a dusk tie and trousers, which vanished on the dusk floors of Startsidan and Fyndtrådar, so P-06 run 2 shipped a steel tie and steel trousers on a white shirt (Dennis's pick). The jacket now takes steel, and the tie moves to ink, which reads on the paper V on any floor. The 64x64 battle sprite has its own colours (section 8).
+
+Anchor, `swec_ov` idle_d, with the jacket. This is the target for the forge redraw (art redo job 1); `tools/forge_art/mascot.py` holds the drawn frames, and until job 1 lands they still show the white shirt.
 
 ```
 .....000000.....
@@ -96,25 +101,25 @@ Anchor, `swec_ov` idle_d:
 ...0660000660...
 ....06666660....
 .....000000.....
-...0444114440...
-...0444114440...
-...0444114440...
-....01100110....
+...0244004420...
+...0224004220...
+...0222002220...
+....02200220....
 ....000..000....
 ```
 
-Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are two 3x3 ink rings with a paper centre, joined by a 2 px bridge. Smile: ink corners, flat base. Shirt rows 11 to 13 with a 2 px steel tie, steel trousers, ink soles.
+Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are two 3x3 ink rings with a paper centre, joined by a 2 px bridge. Smile: ink corners, flat base. Rows 11 to 13 are the steel jacket, open in a paper V that narrows downward, with a 2 px ink tie down the middle; steel trousers, ink soles.
 
-**Overworld, 16x16, 8 fps.** West is the east frame flipped and never drawn.
+**Overworld, 16x16, 8 fps** (`swec_ov`, 15 frames). West is the east frame flipped and never drawn.
 
 - idle_d: the anchor.
 - walk_d (4): frames 1 and 3 are contact, 2 and 4 passing. On contact one foot steps 1 px lower and the other lifts 1 px. On passing the feet meet and the body rises 1 px. The head never changes, so the face does not jitter.
-- idle_u: back of the head, same dome and tufts, no glasses, no smile, plain white back.
+- idle_u: back of the head, same dome and tufts, no glasses, no smile, plain steel jacket back.
 - walk_u (4): walk_d from behind.
-- idle_r: profile. Head 2 px narrower, one tuft at the back, one lens ring at the front edge with an arm line to the tuft, a 2 px smile curve on the front edge, tie hanging as a steel column.
+- idle_r: profile. Head 2 px narrower, one tuft at the back, one lens ring at the front edge with an arm line to the tuft, a 2 px smile curve on the front edge, steel jacket with a paper shirt edge at the front and the tie hanging as an ink column.
 - walk_r (4): walk_d in profile; the tie swings 1 px back on passing frames.
 
-**Side view, 16x16, 10 fps** (`swec_side`, boss stages, facing right).
+**Side view, 16x16, 10 fps** (`swec_side`, 9 frames, boss stages, facing right). Same four colours and the same steel suit, paper V and ink tie as the overworld sprite.
 
 - idle: standing in profile, tie straight.
 - run (4): leans 1 px forward, legs scissor, tie streams back 2 px on frames 1 and 3, 1 px on 2 and 4.
@@ -123,11 +128,7 @@ Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are 
 - stomp: legs together pointing down, head tucked 1 px, a 1 px paper speed line over the dome.
 - hurt: head tilted back, glasses pushed up, mouth an ink "o". The blink is engine-side.
 
-**Battle portrait, 32x32** (`swec_battle`, six colours). Three-quarter view facing the enemy up and right, so lenses and smile stay visible.
-
-- idle (2, 2 fps): upright, hands behind. Frame 2 drops the shoulders 1 px and moves the 2 px mist lens glint from left to right.
-- attack: lunges 3 px toward the enemy, one arm out with a pointing finger, tie flipped back, smile unchanged.
-- hurt: leans back 2 px, eyes become ink dashes, smile a flat 4 px line, tufts stand 1 px out.
+**Battle sprite, 64x64** (`swec_battle`): section 8.
 
 ## 4. Awards and Likes (16x16, no text)
 
@@ -198,24 +199,26 @@ Undvik  Likes
 
 ## 5. Master asset list
 
-`data/assets.csv`, columns `id,type,size,frames,area,priority,description`. Frames read `anim:count;anim:count`, descriptions are at most 15 words. It holds 145 rows: 576 baked tileset cells and 510 drawn frames (219 sprite, 121 tile, 53 UI, 112 glyphs, 5 backdrops). Order is P0 first, mascot first, so P-06 takes rows in file order, 12 per run (P0 needs five runs).
+`data/assets.csv`, columns `id,type,size,frames,area,priority,description`. Frames read `anim:count;anim:count`, descriptions are at most 15 words. It held 145 rows at P-05 (576 baked tileset cells and 510 drawn frames: 219 sprite, 121 tile, 53 UI, 112 glyphs, 5 backdrops); row 146 is the Voltpryl icon. Order is P0 first, mascot first, so P-06 takes rows in file order, 12 per run (P0 needs five runs). The art redo of 20 Oct redraws most rows; the counts above are from before it.
 
 | Type | Rows | Notes |
 |---|---|---|
-| player | 3 | Swec-gubben: overworld, side, battle |
+| player | 3 | Swec-gubben in his suit jacket: overworld 16x16, side 16x16, battle 64x64 (section 8) |
 | npc | 8 | Stammisen, Grindvakten, Överklockaren, five clerks (Unet and Webhallon clerks double as store reps) |
-| enemy | 13 | 8 portraits at 32x32; 5 stage sprites at 16x16 for trolls and bots, none for fanboys |
+| enemy | 13 | 8 battle sprites at 64x64 from Leonardo (section 8); 5 stage sprites at 16x16 for trolls and bots, none for fanboys |
 | boss | 4 | Beigetornet, GrillForce, Glödvolt, Stortrollet |
-| tile, tileset | 33, 10 | 6 overworld sets (Hub serves S and F), 4 stage sets |
-| backdrop | 5 | 4 battle, 1 title |
+| tile, tileset | 33, 10 | 6 overworld sets (Hub serves S and F), 4 stage sets. The map set `ts_ov_map.png` (section 9) is not a row yet |
+| backdrop | 5 | 4 battle, 1 title. Made with the Leonardo connector and shrunk (section 10) |
 | award, like | 10, 1 | 5 badges at 16x16 and 32x32; coin |
-| item | 24 | Ids and icon text from `items.csv` |
-| ui, font | 22, 1 | Section 7 pieces, bitmap font |
+| item | 25 | Ids and icon text from `items.csv` |
+| ui, font | 22, 1 | Section 7 pieces, bitmap font. `title_logo` is sketched in Ideogram and redrawn (section 10) |
 | fx | 11 | Hit, popups, rank-up, cheat flash, poof, fire, shimmer, explosion |
+
+The rows `swec_battle` and the 8 enemy rows in `data/assets.csv` still say 32x32; they read 64x64 once the battle sprites land. Who makes what: tiles, UI, item icons and effects are drawn by the forge (`tools/forge.py`); the 64x64 battle sprites, the backdrops and the title come through Leonardo (section 10).
 
 Priority: P0 is the vertical slice, 52 rows (Hub and Stationära datorer sets, mascot, Stammisen, the five enemies of S2, D2 and D3, five awards, Likes coin, UI core, FX core). P1 is the full game, 85 rows. P2 is polish, 8 rows: `_big` awards, title screen, explosion, member avatars.
 
-Tileset slots, 16 per row. Overworld 256x64, 64 slots; stage 256x48, 48 slots.
+Tileset slots, 16 per row. Overworld 256x64, 64 slots; stage 256x48, 48 slots. The map set is 256x160, 160 slots, and keeps the overworld slot contract below (section 9).
 
 | Overworld | Stage |
 |---|---|
@@ -248,7 +251,7 @@ Metrics: body 5 px wide in columns 1 to 5. Baseline row 6, capitals rows 1 to 6,
 
 ## 7. UI layouts
 
-40x22 cells of 8 px; the ink bars are not drawn. `#` wall, `.` floor, `@` player, `I` icon, `B` award badge, `A` avatar (all 16x16), `E` enemy portrait and `P` player portrait (32x32), `c` Spambotten copy, `M` mascot, `$` Likes icon and `*` seller star (8x8). All text comes from `tr()`; the layouts use English placeholders.
+40x22 cells of 8 px; the ink bars are not drawn. `#` wall, `.` floor, `@` player, `I` icon, `B` award badge, `A` avatar (all 16x16), `E` enemy portrait and `P` player portrait (32x32 in the battle grid below, which predates the 64x64 battle sprites), `c` Spambotten copy, `M` mascot, `$` Likes icon and `*` seller star (8x8). All text comes from `tr()`; the layouts use English placeholders.
 
 **HUD** (rows 0 to 5 of an overworld room)
 
@@ -310,6 +313,8 @@ Box 304x48, nine-slice with an 8 px border, 36 columns and 3 lines at 10 px pitc
 
 Enemy plate top left, portrait top right with the red "!" intent marker above it. Spambotten copies use the 16x16 stage sprite. Player portrait lower left, plate right, then the message box and the menu. The menu is a list of five rows with a cursor (Argumentera, Håll god ton, Källhänvisning, Prylar, Lämna tråden), labels up to 14 characters, in a 154x64 box. The message box is 154x64 too, 17 columns by 4 lines: a longer event wraps between words and is paged. S5 chose this layout (19 Oct) because the P-08 labels do not fit the 2x2 grid of 7-character slots; the nine-slices stretch, so P-06's art is used as drawn.
 
+With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 cells. The plates and boxes stay; the positions in `scripts/modes/battle.gd` (`ENEMY_POS`, `PLAYER_POS`, the two centres at +32 instead of +16, `COPY_SPOTS`, popup and FX offsets) move in art redo job 3b. The player's head must clear the enemy plate `Rect2(4, 4, 144, 46)`: in the mock (`leonardo-test/battle-and-connector-test.png`) the feet at y 101 put the head just touching it, so the player drops a few pixels. This grid is updated when 3b lands.
+
 **Marketplace**
 
 ```
@@ -368,13 +373,122 @@ Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: 
 
 Logo 160x48 is the only baked text. The first state shows "Press any key", which also unlocks web audio; the menu replaces it.
 
-## 8. Rules
+## 8. Battle sprites (64x64)
 
-1. Do outline in ink outside the shape. Don't outline in any other dark colour or draw ink lines inside.
-2. Do stay inside the 16 colours and the per-size budget. Don't blend, dither sprites, anti-alias or fade with alpha.
-3. Do carry sprites on light fills over dark floors. Don't use red, maroon, steel or violet as the main fill of anything the player must read there.
+Swec-gubben and the 8 enemy types are 64x64 in battle (Dennis, 20 Oct 2026). Leonardo's web app draws on an even grid of about 16 to 17 px per pixel, so a 1024x1024 image is about 60 pixels across and 64x64 is its natural size. The 16x16 stage sprites and the 16 px Spambotten copy stay as they are.
+
+| Id | Frames | Facing |
+|---|---|---|
+| `swec_battle` | idle 2, attack 1, hurt 1 | three-quarter view, turned right toward the enemy |
+| `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` | idle 2, hurt 1 each | left, toward the player |
+
+28 frames in all. The player stands lower left and the enemy upper right (section 7), so enemies face left. The looks of each enemy are its row in `data/assets.csv`; camps keep their colour and their flag shape (section 1).
+
+**Colour budget.** Eight to ten colours per 64x64 image, ink counted, transparent not (suggested; the cleanup script holds the number it is given). Only the 16 palette colours, 1 px ink outline outside the silhouette, no anti-aliasing, no gradients, no dither, light from the top left, at most 3 tones per material.
+
+**Swec-gubben.** The same traits as section 3 with the suit jacket: bald dome with small tufts, round black-rimmed glasses, wide smile, jacket, white shirt, dark tie, trousers. The battle prompt (section 10) asks for a dark navy jacket and grey trousers, but navy is not in the prompt's palette line, so the cleanup snaps the jacket to the nearest listed colour (dusk). Settle the jacket colour on the first cleaned image.
+
+- idle (2, 2 fps): upright, ready to argue. Frame 2 drops the shoulders a pixel or two and moves the mist lens glint from left to right.
+- attack: lunges toward the enemy, one arm out with a pointing finger, tie flipped back, smile unchanged.
+- hurt: leans back, eyes become ink dashes, smile a flat line, tufts stand out.
+
+**Enemies.** idle (2, 2 fps) and hurt (1), as before. The hurt frame is a redraw of the idle pose, not a recolour.
+
+**Where they come from.** Dennis generates them in the Leonardo web app, the cleanup script snaps them to the palette, and a hand pass fixes what it misses (section 10). The touched-up PNG is the committed source: `forge.py --check` checks its palette and size instead of drawing it.
+
+## 9. Map tileset (`ts_ov_map.png`)
+
+The world map `MAP` (60x44 tiles, scrolls) draws from `ts_ov_map.png` (`rooms.csv`, `MAP` row, `tileset` column). The full plan, tile by tile, is `/mnt/project-files/world-map/tile-list.md`; this section is its summary. All tiles 16x16, palette and tile budget as section 2. Forge-drawn; Leonardo only for town concepts.
+
+The sheet is 16 slots wide and 10 rows (256x160). It shares the slot contract of the other overworld sets (section 5, `tools/forge_art/README.md` "Overworld tilesets"): `Art.SLOTS` is one table for all of them, so slots 0 to 40 keep their meaning and the map adds its own ids in slots no other set uses.
+
+| Slots | Holds |
+|---|---|
+| 0 to 15 | Wall autotile, redrawn for the map: a hedge of server racks and cable trays, with the mist rim on sides that face a road. Mask 15 (fully enclosed) fills the interior and must be dark and quiet |
+| 16 to 63 | As the hub set (floor, pickup base, help post, Startsidan props and decor); slots not used on the map may stay blank |
+| 64, 68, 72, 76, 112, 116, 120 | Building fronts, 4x3 tiles each, read row by row, 16 slots to a row: S Startsidan, M Marknad, F Fyndtrådar, D Stationära datorer, G Grafikkort, K Kylning och överklockning, O Övriga ämnen |
+| 124 to 127 | `ov_road`, 4 variants picked by tile position |
+| 140 to 141 | `ov_tangle`, 2 variants: the cable tangles of the encounter field |
+| 142 | `ov_barrier`, a closed road while the gate is shut |
+| 143 | `ov_door_building`, laid over a front's door tile |
+| 156 to 157 | `ov_sign_door`, 2 frames that bob |
+| 158 to 159 | Free |
+
+**Building fronts.** One design per town, reused for every building of the town; the door sign tells them apart. Row 0 is roof, row 1 windows, row 2 wall. The door is the bottom row, second column, so that tile is a plain wall; back doors sit on a side tile of row 1, which stays free of windows. Each front's look and its roof and accent colours follow the area's accent row (section 1); the list is in `tile-list.md`.
+
+**Stand-in ids.** Until the sheet exists the engine paints stand-ins in the 16 colours (`Art`), and the map falls back to the Startsidan files. Each stand-in is replaced by a slot of the sheet (then the id goes into `Art.SLOTS`) or by `assets/tiles/tile_<id>.png`, frames of 16x16 side by side, with no code change.
+
+| Id | Stand-in today | Frames |
+|---|---|---|
+| `ov_road` | steel with mist specks | 4 |
+| `ov_tangle` | lime and forest cable strands on dark ground; must read as "you will be stopped here" without text | 2 |
+| `ov_barrier` | red and paper bar on two posts | 1 |
+| `ov_door_building` | brown door in an ink frame | 1 (2 would animate) |
+| `ov_sign_door` | paper and orange crate | 2 (bob) |
+| `ov_sign_crumb` | paper and gold crate; the final art is a gold `>` chevron on a post | 2 (bob) |
+| building front | ink outline, mist wall, coloured roof, a row of windows | slots 64 and up |
+
+`ov_sign_crumb` is not on the map: it stands in the six pinned threads, which draw from their own area sheets, so it stays a file, `tile_ov_sign_crumb.png`. Grindvakten now stands on the road at MAP (51,21) and must read on road tiles as well as on the floor.
+
+## 10. Leonardo pipeline
+
+Leonardo.ai makes two kinds of input: battle sprites (web app) and backdrops and the title (connector). Everything else is drawn by the forge: tiles, the map tileset, UI, item icons, effects, the 16x16 sprites and the bosses. Nothing from Leonardo is committed as it comes out; it goes through the cleanup script and a hand pass first.
+
+| Tool | Used for | Not used for |
+|---|---|---|
+| Leonardo web app (Dennis, 1024x1024, a pixel-art model or style preset, 4 to 8 images per subject) | The 64x64 battle sprites | Anything at 16x16 |
+| Leonardo connector, Lucid Origin (about $0.012 per image) | The 4 battle backdrops, `title_screen`, concepts (such as town looks for the map), contest images | Sprites: it mixes 8 and 16 px pixels and ignores pose instructions, and it has no negative prompt, style preset or reference image |
+| Leonardo connector, Ideogram 3.0 | A lettering sketch for `title_logo`, which is then redrawn by hand or in the forge | A final logo |
+| `tools/forge.py` | Tiles, UI, item icons, effects, every 16x16 sprite | |
+
+**What Leonardo may receive.** Text prompts, and as an image guide only our own redraws. Never the original SweClockers mascot, Likes icon or Awards, not even as a reference: draw by eye. No real logos, brands, staff or members in a prompt. `title_logo` must never imitate SweClockers' real logo.
+
+**Battle prompt** (web app, 1024x1024), Swec-gubben:
+
+```
+Pixel art battle sprite for a retro RPG, NES 8-bit style, on a 64 by 64 pixel grid. A cheerful bald man in three-quarter view turned to the right, full body, standing ready to argue. Big round shiny bald head with small grey tufts at the sides, round black-rimmed glasses, wide friendly smile, dark navy suit jacket, white shirt, dark tie, grey trousers. 1-pixel black outline, flat colours from this palette only: #14121f #2b2d4a #5a6182 #a9b4cf #f1efe6 #6a4332 #d9a877 #7d1f3a. Hard square pixels, no anti-aliasing, no gradients, no dithering. Plain flat magenta background.
+```
+
+Negative prompt:
+
+```
+blurry, anti-aliasing, gradient, soft shading, 3D, realistic, fine detail, text, logo, watermark, several characters, scenery, drop shadow
+```
+
+Shared style block, the prompt's last three sentences, reused word for word in every enemy prompt; only the palette line changes, and only where an enemy needs its camp colour:
+
+```
+1-pixel black outline, flat colours from this palette only: #14121f #2b2d4a #5a6182 #a9b4cf #f1efe6 #6a4332 #d9a877 #7d1f3a. Hard square pixels, no anti-aliasing, no gradients, no dithering. Plain flat magenta background.
+```
+
+Enemy prompts describe the asset row's look, face left, and end with the style block. They are written in the art thread and logged in `docs/ASSETS.md` as they are used.
+
+**Backdrops and title.** Generated at 16:9 with the connector, then shrunk to 320x180 and snapped by the cleanup script. A 2x2 Bayer dither is allowed in backdrops, and the colour budget is eight. They sit at steel or lighter with at most one thin accent band (section 1), so the ink outline carries the sprites. The connector's result states each cost, and each cost is shown to Dennis.
+
+**Cleanup script** (art redo job 4, in `tools/forge_art/`, built from `leonardo-test/shrink.py`):
+
+1. Find the image's pixel grid (cell size and offset) from the colour edges.
+2. Take the median colour of each cell's centre.
+3. Snap each cell to the nearest of the 16 colours.
+4. Make the background transparent (backdrops keep theirs).
+5. Hold the colour budget it is given (8 to 10 for a battle sprite, 8 for a backdrop).
+6. Add a 1 px ink outline outside the silhouette (sprites only).
+
+Then a hand pass fixes what the script missed. The touched-up PNG is the committed source; `forge.py --check` checks that it uses only the palette, stays in its budget and has the right size, instead of comparing it to a render.
+
+**Downloads.** A cloud session reaches `cdn.leonardo.ai` only if Dennis has added the domain to the project's cloud environment (allowed domains). Try one download first; if it is blocked, Dennis downloads the image and uploads it.
+
+**Rights and logging.** Dennis has still to confirm that his Leonardo plan gives him rights to the output; the contest makes him guarantee his rights and license the entry to SweClockers and ASUS (open item). Every Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend goes beside `docs/TOKENS.md`.
+
+## 11. Rules
+
+1. Do outline in ink outside the shape. Don't outline in any other dark colour or draw ink lines inside (eyes, lenses, mouth, tie edge and the 16x16 mascot's tie excepted).
+2. Do stay inside the 16 colours and the per-size budget, whatever tool made the image. Don't blend, dither sprites, anti-alias or fade with alpha.
+3. Do carry sprites on light fills over dark floors. Don't use red, maroon, steel or violet as the main fill of anything the player must read there. The 16x16 mascot's steel suit is carried by his sand head, paper V and ink outline.
 4. Do pair every camp and state colour with a shape. Don't rely on hue alone.
 5. Do draw from the traits and your own shapes. Don't trace, import or recolour any SweClockers original, use real logos, real staff or real members, or put text in sprites except `title_logo`.
+6. Do give Leonardo only text prompts and our own redraws. Don't upload the original SweClockers mascot, Likes icon or Awards to it, and don't commit its output before the cleanup script and a hand pass.
+7. Do log the tool, model and prompt of every asset in `docs/ASSETS.md`, and the Leonardo spend beside `docs/TOKENS.md`.
 
 ASSUMED:
 
@@ -383,6 +497,9 @@ ASSUMED:
 - Overworld tilesets need 64 slots, not about 48, because shared tiles plus decor fill 50 to 59.
 - The HUD overlays the wall row, because rooms are 320x176 and leave 4 px. S2 is the exception.
 - Battle portrait is three-quarter, not a back view, to keep the traits visible.
+- Enemies face left, toward the player (from the art redo hand-over of 20 Oct; the page did not say before).
+- The 16x16 jacket anchor in section 3 is a target for the forge redraw, not a drawn frame; job 1 may adjust it.
+- The battle sprite's jacket colour is open until the first cleaned image (section 8).
 - Font is an 8x8-cell sheet; P-09 confirms the import format at M0 (BMFont or Godot image font).
 - Colour-blind checks are simulation only; no testers.
 - Tileset bake script ships with P-06's first run.
