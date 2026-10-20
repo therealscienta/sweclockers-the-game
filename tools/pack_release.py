@@ -123,7 +123,7 @@ def check_windows(commit: str) -> None:
 
 def exe_has_own_properties() -> bool:
     """True when rcedit stamped the exe: its product name sits in the version resource as UTF-16 (the stock template has Godot's)."""
-    return contains(WINDOWS / EXE, "SweClockers the Game".encode("utf-16-le"))
+    return contains(WINDOWS / EXE, "SweClockers: The Game".encode("utf-16-le"))
 
 
 def main() -> int:
@@ -154,7 +154,7 @@ def main() -> int:
     write_zip(win_zip, [WINDOWS / EXE], WINDOWS)
     (OUT / "SHA256.txt").write_text("".join(f"{sha256(z)}  {z.name}\n" for z in (web_zip, win_zip)), encoding="utf-8")
     (OUT / "BUILD.txt").write_text(
-        f"SweClockers the Game v{version}\ncommit {commit}, built {info['date']} (UTC), Godot 4.7.2.stable\n"
+        f"SweClockers: The Game v{version}\ncommit {commit}, built {info['date']} (UTC), Godot 4.7.2.stable\n"
         f"{web_zip.name}: {web_zip.stat().st_size / 2**20:.1f} MB zipped, {sum(f.stat().st_size for f in web_files) / 2**20:.1f} MB unpacked, {len(web_files)} files\n"
         f"{win_zip.name}: {win_zip.stat().st_size / 2**20:.1f} MB zipped\n"
         f"{EXE} (inside the Windows zip) sha256 {sha256(WINDOWS / EXE)}\n",
