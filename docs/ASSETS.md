@@ -62,6 +62,8 @@ How tool, model and prompt are logged (from 20 Oct 2026, the art redo):
 | `tools/forge_review/contact_run8.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 | `tools/forge_review/contact_run9.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 | `tools/forge_review/contact_run10.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
+| `tools/forge_review/contact_run16.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
+| `assets/characters/spr_npc_ov_moderator_{walk_d,walk_u,walk_r,walk_l,swing}.png` | `tools/forge_art/moderator.py`, rendered by `tools/forge.py`. Written by Claude (claude-sonnet-5-5, project thread) from the Moderator design (`/mnt/project-files/moderator/design.md`): a generic hooded moderator with a ban hammer, not any real staff member's name or look | Python and Pillow, Godot only for `.png.import` | Own work, original | Draft. P-06 run 16 |
 
 ## Leonardo assets
 

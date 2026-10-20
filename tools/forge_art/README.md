@@ -260,12 +260,26 @@ The last stage files and the overworld leftovers (rows 56 to 58, 73, 76 to 80, 1
 
 The contact sheet adds the stage HUD parts on the ink band and on the dark ground strip (the gauge cool, hot, full and throttled), and F1 from the hub tileset baked for the F area, with the board, the five posts and their clerks in front of them (the clerks are there for the preview only).
 
+## Run 16: the Moderator
+
+`moderator.py` holds `ov_moderator` (16x16, `spr_npc_ov_moderator_<anim>.png`), the chaser of the Moderator build (S16, `/mnt/project-files/moderator/design.md`). Four colours: ink for the body, steel for the lit rim of the hood, the ring round the face, shoulders, belt, hem and the hammer's handle, mist for the hammer head and red for the eyes. Ink is a dark colour on the map (the dusk floor, the ink hedge fill), so the steel is what draws him: the road is steel and he stands out against it as a black shape.
+
+| Anim | Frames | Holds |
+|---|---|---|
+| `walk_d`, `walk_u` | 2 | Facing the player (red eyes, the hammer upright at his left) and facing away (the seam of the hood, the hammer at his right). The second frame lifts the robe 1 px and drops the hammer 1 px, so he bobs along |
+| `walk_r` | 2 | Profile, one red eye in a ring turned to the right, the hammer carried behind him |
+| `walk_l` | 2 | `walk_r` mirrored with `flip_h`; the build can use it or flip `walk_r` |
+| `swing` | 1 | The catch: he leans in, the hammer head comes down on the floor on his right and the ground jumps (steel specks) |
+
+The strips are 32x16 (16x16 for `swing`), frames side by side like every character. The hammer in `walk_d` and `walk_r` is clipped by the left edge of the tile (its head is 5 px wide there, 6 px elsewhere).
+
 ## Files
 
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
 | `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
+| `moderator.py` | `ov_moderator`: the Moderator, 9 frames |
 | `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |

@@ -40,6 +40,7 @@ RUN_SIZE = 12
 # Runs 1 to 5 took 12 rows each in file order (the 52 first-priority rows). From run 6 the rows are picked by what the
 # merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
 RUNS = {
+    16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
     7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
@@ -73,9 +74,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, moderator, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
