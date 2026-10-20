@@ -138,7 +138,7 @@ Each takes 15 to 30s. Payouts are capped per save.
 | Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5), offering the two tones not yet answered. A tone answered wrong stays tried (it is saved) |
 | Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
 
-A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30). In the P-08 help threads the correct tone is always the asker's, so the x1.2 is paid on every right answer (S8).
+A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30). In three of the five help threads (S2, D2, O2) the right tone is the asker's, so the x1.2 is paid there; in G2 (asker Syrlig, right Saklig) and K2 (asker Snäll, right Syrlig) it is not, and the answer in the asker's own tone is a wrong one (S8).
 
 ## 7. Marknad and Dagens fynd
 
