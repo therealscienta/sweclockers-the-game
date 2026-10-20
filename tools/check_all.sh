@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every headless check (tools/check_*.gd), the text rules and the sprite check. Prints one line each and exits 1 if any failed.
+# Runs every headless check (tools/check_*.gd), the text rules, the sprite check and the Leonardo cleanup check. Prints one line each and exits 1 if any failed.
 # Usage: GODOT=/path/to/godot tools/check_all.sh     (needs the import done once: tools/build.sh does it)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -20,6 +20,7 @@ for f in tools/check_*.gd; do
 done
 run check_strings - "$PYTHON" tools/check_strings.py
 run forge_check - "$PYTHON" tools/forge.py --check
+run check_leonardo "CHECK PASS" "$PYTHON" tools/check_leonardo.py
 
 if [ ${#failed[@]} -gt 0 ]; then echo "CHECKS FAILED: ${failed[*]}"; exit 1; fi
 echo "ALL CHECKS PASS"

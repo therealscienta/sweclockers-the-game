@@ -1,6 +1,6 @@
 # forge_art
 
-Sprite sources for P-06. Every sprite is a text grid, one character per pixel, built by the Python modules here and rendered to PNG by `tools/forge.py` (Pillow only). The PNGs under `assets/` are output: change the grids and re-run, never edit the PNGs.
+Sprite sources for P-06. Every sprite is a text grid, one character per pixel, built by the Python modules here and rendered to PNG by `tools/forge.py` (Pillow only). The PNGs under `assets/` are output: change the grids and re-run, never edit the PNGs. The one exception is painted art (see "Painted art and the Leonardo cleanup" below), whose PNG is the source.
 
 ```
 python3 tools/forge.py                 # render everything defined, write tools/forge_review/contact_sheet.png
@@ -28,7 +28,32 @@ python3 tools/forge.py --legs          # add the mascot trouser options to the c
 
 ## What `forge.py` checks
 
-Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, tiles and tileset cells = 5 per cell, UI parts = 5 per frame, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+Against `docs/ART-BIBLE.md` and `data/assets.csv`: the palette table in `pix.py` equals the Art Bible table, frame counts and frame sizes match the CSV row, only legal characters appear, and the colour budget holds (ink counted: 16x16 = 4, 32x32 = 6, 48x48 = 8, 64x64 painted battle sprites = 10, tiles and tileset cells = 5 per cell, UI parts = 5 per frame, backdrops = 8 in all). The font sheet is checked on import of `font.py`: its glyph order must equal `character_ranges` in `assets/ui/font_main.png.import`, and å ä ö Å Ä Ö must equal the sample block in Art Bible section 6. A tileset must fill its sheet (64 cells of 16x16 in 256x64). A silhouette pixel without a 1 px ink outline is printed as a `note`, not an error: thin details such as antennas and flag poles are drawn that way on purpose.
+
+## Painted art and the Leonardo cleanup
+
+Art from Leonardo (AI, pixel-art styles) is not drawn as a grid here. It goes through `tools/leonardo_clean.py` (library: `leonardo.py`, needs numpy and Pillow), is touched up by hand, and the **PNG under `assets/` is then the source**. List its `data/assets.csv` id in `IDS` of `painted.py` and delete any grid of that id from the other modules: the forge then reads the PNG back as frames and checks its size against the row, that every pixel is one of the 16 colours at alpha 0 or 255, the colour budget and the ink outline, and **never writes the file**. `forge.py --check` fails on a painted PNG that breaks a rule. The raw Leonardo images are not committed; they stay in the project files, and `docs/ASSETS.md` names the tool, model and prompt of each asset.
+
+```
+python3 tools/leonardo_clean.py sprite raw/swec_idle1.png raw/swec_idle2.png --size 64x64 --colours 10 \
+        --out assets/characters/spr_player_swec_battle_idle.png --preview /tmp/swec_idle.png
+python3 tools/leonardo_clean.py backdrop raw/forum.png --size 320x180 --colours 8 --dither --out assets/backdrops/bg_battle_forum.png
+python3 tools/leonardo_clean.py dump assets/foes/spr_enemy_troll_bait_idle.png --size 64x64     # the forge's text grid, for the hand pass
+python3 tools/check_leonardo.py                  # self-check: builds an AI-looking image of a known grid and checks it is rebuilt
+```
+
+`sprite` (one image per frame, in order, written as one strip):
+
+1. **Background.** The median colour of the image border is the key (a flat magenta in the prompts), or `--bg #rrggbb`, or `--bg alpha` for a PNG with transparency. A pixel within `--tol` (redmean distance, default 60) of the key is background. Red `d6334a` is 97 away from the magenta `de308c`, so it survives.
+2. **Pixel grid.** A web-app image is an even grid of squares about 16 px wide with soft edges. The cell size and offset are found on each axis by scoring combs of lines against the colour-change profile (the mean on the lines minus the mean between them, so s is told from s/2 and 2s), then fitted to the edges by least squares. `--cells MIN:MAX` bounds the search (the sprite is MIN to MAX art pixels tall, default 24:90), `--grid SX,SY` forces a size.
+3. **Cells.** Each cell's colour is the median of its middle 40 %, snapped to the palette (`--palette ink,dusk,...` limits which colours may appear). The report says the **crispness**, the share of those pixels that sit on their cell's colour: 99 % for a clean web-app image, about 75 % for a connector image (the connector mixes 8 and 16 px pixels and has no grid), and under 90 % prints a warning.
+4. **Budget.** `--colours N` (ink counted) merges the rarest colour into its nearest one until N are left; `--keep` names colours that are never dropped (default ink).
+5. **Fit.** The sprite is placed bottom centre on `--size`. A sprite that fits is **not resampled**; one that does not is shrunk by a majority vote per target pixel (ink counts 1.35 times, so outlines survive). It is never grown, except with `--height H`, which scales every frame of a character to H px so idle, attack and hurt agree. `--pad` keeps empty pixels round it, `--anchor center` centres it vertically.
+6. **Tidy.** Loose blobs under `--min-blob` pixels (6) are dropped, and the outer ring of the silhouette is made ink (`--no-outline` skips this).
+
+`--preview` writes the original, the rebuilt grid and the result side by side. Frames of one animation are generated from separate images, so check the strip in the game and fix the registration and the odd pixel by hand.
+
+`backdrop` is for full-frame images with no usable grid (Lucid Origin from the connector, Ideogram lettering): area-average to `--size` (`--fit cover` crops to the aspect, `stretch` squeezes), snap, keep the `--colours` (8, the backdrop budget) the picture uses most, and with `--dither` set a 2x2 Bayer pattern between neighbouring colours (backdrops only; `--strength` is how far a threshold moves a pixel).
 
 ## Characters
 
