@@ -21,7 +21,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges", "layout"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -783,6 +783,24 @@ func _start(plan: Dictionary) -> Node:
 
 
 var _before := 0
+var _layout_checked := false
+
+
+## The 64x64 layout (S5, art redo): where the feet stand against the plates and the name tab, and the oval under them.
+func _check_layout(b: Node) -> void:
+	_expect(b._player_size == b.SPRITE and b._enemy_size == b.SPRITE or b._player_size == 32 and b._enemy_size == 32, "both strips are 64x64 (or both the old 32x32): %d, %d" % [b._player_size, b._enemy_size])
+	var tab_top: float = b.MESSAGE_BOX.position.y - 14.0  # the speaker tab (`_build_message`)
+	_expect(b._player_home.y + b._player_size <= tab_top - 1.0, "the mascot's feet stand over the message box's name tab (%.0f vs %.0f)" % [b._player_home.y + b._player_size, tab_top])
+	_expect(b._enemy_home.y + b._enemy_size <= b.PLAYER_PLATE.position.y - 4.0, "the enemy's feet and the oval under them clear the mascot's plate (%.0f vs %.0f)" % [b._enemy_home.y + b._enemy_size, b.PLAYER_PLATE.position.y])
+	_expect(b.PLAYER_POS.y + (b.SPRITE - 51) >= b.ENEMY_PLATE.end.y, "a mascot 51 rows tall clears the enemy's plate with his head (%.0f vs %.0f)" % [b.PLAYER_POS.y + (b.SPRITE - 51), b.ENEMY_PLATE.end.y])
+	_expect(b._home(b.PLAYER_POS, 32).y + 32 == b.PLAYER_POS.y + b.SPRITE and b._home(b.PLAYER_POS, 32).x == b.PLAYER_POS.x + 16, "an old 32x32 strip keeps its feet and the middle of the cell")
+	var ovals := 0
+	for child in b.get_children():
+		if child is GroundShadow:
+			ovals += 1
+	_expect(ovals == 2, "an oval is drawn under each of the two sprites (%d)" % ovals)
+	_expect(b._enemy_center() == b._enemy_home + Vector2(b._enemy_size, b._enemy_size) / 2.0 and b.cheat_spot() == b._player_center(), "the effects aim at the middle of the cells")
+	_done("layout")
 
 
 func _run(plan: Dictionary, pick: Callable) -> Array:
@@ -792,6 +810,9 @@ func _run(plan: Dictionary, pick: Callable) -> Array:
 	if battle == null:
 		return []
 	_expect(battle is Control and battle.has_method("begin") and battle.has_signal("finished"), "the scene root has begin() and finished")
+	if not _layout_checked:
+		_layout_checked = true
+		_check_layout(battle)
 	var ctx: Dictionary = battle._ctx
 	for key in ["hp", "max_hp", "likes", "points", "rank", "inventory", "equipment", "flags", "kind", "zone_id", "room", "area", "mode", "enemy_id", "level", "repeat_mult"]:
 		_expect(ctx.has(key), "the battle context has %s" % key)
