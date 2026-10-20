@@ -72,6 +72,11 @@ func begin(world: Overworld, shop: Market) -> void:
 	Save.register(SECTION, _collect, _apply)
 	Dialogue.finished.connect(_relock)
 	world.interacted.connect(_on_interacted)
+	world.object_used = is_used
+	commented.connect(_refresh_boards.unbind(4))
+	liked.connect(_refresh_boards.unbind(4))
+	helped.connect(_refresh_boards.unbind(4))
+	market.cycle_started.connect(_refresh_boards.unbind(1))
 
 
 func _exit_tree() -> void:
@@ -99,6 +104,24 @@ func _on_interacted(target_id: String, kind: String) -> void:
 			await visit_fynd()
 		"help":
 			await answer_help(target_id)
+
+
+## True when a board has nothing more to give right now, so the overworld draws it used (grey and still): a news board that has
+## paid, a help post that is solved or closed, and the Dagens fynd board once this cycle's Gilla is spent or the cap is reached.
+func is_used(object: Dictionary) -> bool:
+	match String(object.kind):
+		"news":
+			return is_done(String(object.id))
+		"help":
+			return help_state(String(object.id)) != "open"
+		"fynd":
+			return daily_state() != "open"
+	return false
+
+
+## The room's boards are drawn again: one has just been used up, or a new cycle gave the Dagens fynd board back.
+func _refresh_boards() -> void:
+	_overworld.refresh_objects()
 
 
 # ---- the news comment ----

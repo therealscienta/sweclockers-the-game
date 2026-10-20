@@ -71,6 +71,9 @@ var pickup_check: Callable = func(_pickup: Dictionary) -> bool: return true
 ## Takes one object row ({kind, id, sprite, home}) and answers the tile it stands on now (S9: Grindvakten steps aside once
 ## the gate is open). `home` is the tile of data/objects.csv.
 var place_object: Callable = func(object: Dictionary) -> Vector2i: return object.home
+## Takes one object row and answers true once it has paid out and should look used: a board is then drawn grey and still
+## (`Art.used`). Whoever owns what the boards give says so (Community) and calls `refresh_objects()` when it changes.
+var object_used: Callable = func(_object: Dictionary) -> bool: return false
 var show_zones := false: set = _set_show_zones
 var room: RoomData
 var tile := Vector2i.ZERO
@@ -543,7 +546,14 @@ func _build_props() -> void:
 	_lock_sprites.clear()
 	for t in room.objects:
 		var object := room.objects[t]
-		_add_prop(t, Art.npc(object.sprite) if object.kind == "npc" else Art.tile(object.sprite, room.tileset), 2.0)
+		if object.kind == "npc":
+			_add_prop(t, Art.npc(object.sprite), 2.0)
+		elif object_used.call(object):
+			_add_prop(t, Art.used(object.sprite, room.tileset), 0.0)
+		else:
+			_add_prop(t, Art.tile(object.sprite, room.tileset), 2.0)
+	for t in room.clerks:
+		_add_prop(t, Art.npc(room.clerks[t]), 2.0)
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"

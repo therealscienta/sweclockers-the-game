@@ -38,6 +38,9 @@ const CRATES: Dictionary[String, Array] = {
 	"ov_sign_door": [Palette.PAPER, Palette.ORANGE],
 	"interact_prompt": [Palette.GOLD, Palette.PAPER],
 }
+## Palette index -> the index it turns to on a used board (`used`): the dark accents go to steel and the light ones to mist, ink,
+## dusk, steel, mist and paper stay, so the board keeps its shape and reads as switched off in every area.
+const USED_GREY: Array[int] = [0, 1, 2, 3, 4, 2, 3, 2, 2, 2, 3, 2, 3, 2, 3, 2]
 const PEOPLE: Array[Color] = [Palette.RED, Palette.ORANGE, Palette.NAVY, Palette.FOREST, Palette.VIOLET, Palette.STEEL]
 
 static var _cache: Dictionary[String, Texture2D] = {}
@@ -47,6 +50,25 @@ static var _cache: Dictionary[String, Texture2D] = {}
 static func tile(id: String, area := "") -> Texture2D:
 	var strip := _from_tileset(id, area)
 	return strip if strip != null else _load("res://assets/tiles/tile_%s.png" % id, id)
+
+
+## A board that has paid out: the last frame of its strip with the accents turned grey, one frame that stands still. Whatever the
+## area drew the board in, it stays in the 16 colours (`USED_GREY`). `id` is the board's tile id, as `tile` takes it.
+static func used(id: String, area := "") -> Texture2D:
+	var key := "used:%s:%s" % [id, area]
+	if not _cache.has(key):
+		var strip := tile(id, area).get_image()
+		var look := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGBA8)
+		look.blit_rect(strip, Rect2i(strip.get_width() - TILE, 0, TILE, TILE), Vector2i.ZERO)
+		for y in TILE:
+			for x in TILE:
+				var at := look.get_pixel(x, y)
+				for i in Palette.ALL.size():
+					if at.is_equal_approx(Palette.ALL[i]):
+						look.set_pixel(x, y, Palette.ALL[USED_GREY[i]])
+						break
+		_cache[key] = ImageTexture.create_from_image(look)
+	return _cache[key]
 
 
 ## The area's whole overworld tileset (the props and decor of slots 41 to 63 are drawn from it), or null while it is not drawn.
