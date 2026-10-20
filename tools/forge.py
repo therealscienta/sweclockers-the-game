@@ -85,9 +85,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, bosses, font, foes, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
+    from forge_art import area_tiles, awards, bosses, font, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, moderator, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
+    for mod in (mascot, moderator, npcs, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -416,14 +416,21 @@ def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2, ob
     return img.resize((img.width * scale, img.height * scale), Image.NEAREST)
 
 
+def put_cell(img, frame, x, y):
+    """A frame with its top left at (x, y), which may be above or left of the image: the enemy's 64x64 cell starts at
+    y -3 in the battle screen (scripts/modes/battle.gd ENEMY_POS), its feet on row 60."""
+    cell = render_frame(frame)
+    img.alpha_composite(cell, (max(x, 0), max(y, 0)), (max(-x, 0), max(-y, 0)))
+
+
 def backdrop_block(a, found, scale=2):
     """A backdrop with the mascot portrait, a foe, and the battle UI footprints (preview only)."""
     font = load_font()
     img = render_frame(a.anims["bg"][0]).convert("RGBA")
     if "swec_battle" in found:
-        img.alpha_composite(render_frame(found["swec_battle"].anims["idle"][0]), (32, 64))
+        put_cell(img, found["swec_battle"].anims["idle"][0], 32, 37)
     if "fan_intal" in found:
-        img.alpha_composite(render_frame(found["fan_intal"].anims["idle"][0]), (224, 8))
+        put_cell(img, found["fan_intal"].anims["idle"][0], 216, -3)
     img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
     d = ImageDraw.Draw(img)
     for x0, y0, x1, y1 in UI_BOXES:
@@ -627,9 +634,9 @@ def battle_mock(found, scale=3):
         img.alpha_composite(render_frame(frame), (x, y))
     def box(kind, x, y, w, h):
         put(nine_slice(found[kind].anims["nine"][0], w, h), x, y)
-    put(found["fan_intal"].anims["idle"][0], 224, 8)
-    put(found["intent_marker"].anims["idle"][0], 236, 0)
-    put(found["swec_battle"].anims["idle"][0], 32, 64)
+    put_cell(img, found["fan_intal"].anims["idle"][0], 216, -3)
+    put(found["intent_marker"].anims["idle"][0], 258, 0)
+    put_cell(img, found["swec_battle"].anims["idle"][0], 32, 37)
     box("battle_plate", 8, 8, 144, 32)
     draw_text(img, (16, 12), "Intal-fanboy", paper, masks)
     draw_text(img, (16, 22), "HP", paper, masks)
@@ -649,8 +656,8 @@ def battle_mock(found, scale=3):
     for i, ln in enumerate(("Argumentera", "H\u00e5ll god ton", "K\u00e4llh\u00e4nvisning", "Prylar", "L\u00e4mna tr\u00e5den")):
         draw_text(img, (186, 121 + 10 * i), ln, paper, masks)
     put(found["cursor"].anims["idle"][0], 176, 121)
-    put(found["hit_spark"].anims["burst"][2], 232, 16)
-    put(found["like_plus"].anims["pop"][1], 56, 48)
+    put(found["hit_spark"].anims["burst"][2], 240, 20)
+    put(found["like_plus"].anims["pop"][1], 56, 40)
     img = img.resize((320 * scale, 180 * scale), Image.NEAREST)
     blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
     text(ImageDraw.Draw(blk), (4, 2), "battle screen: battle_plate and battle_menu nine-slices, hp_bar, focus_pips, intent_marker, hit_spark, like_plus on the forum backdrop (1x scaled 3x)", font)
@@ -1045,8 +1052,8 @@ def foes_mock(found, scale=2):
     text(ImageDraw.Draw(blk), (4, 2), "run 6 battle foes on the new backdrops with the mascot, 1x scaled 2x (the bottom 64 px belong to the UI)", font)
     for i, (bg, foe) in enumerate(pairs):
         img = render_frame(found[bg].anims["bg"][0]).convert("RGBA")
-        img.alpha_composite(render_frame(found["swec_battle"].anims["idle"][0]), (32, 64))
-        img.alpha_composite(render_frame(found[foe].anims["idle"][0]), (224, 8))
+        put_cell(img, found["swec_battle"].anims["idle"][0], 32, 37)
+        put_cell(img, found[foe].anims["idle"][0], 216, -3)
         img = img.resize((w, h), Image.NEAREST)
         blk.paste(img, ((i % 2) * (w + 8), 18 + (i // 2) * (h + 8)))
     return blk
