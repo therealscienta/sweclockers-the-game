@@ -1,6 +1,6 @@
 # Audio (P-07)
 
-Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, ffmpeg with libvorbis for the OGG step). Repeated runs give the same bytes. Change the patterns in `tools/chip.py` and re-render, never edit the files. `manifest.csv` has length, loop points and levels per file. Music is 44.1 kHz mono. The WAV masters stay out of git (`assets/audio/music/*.wav` is ignored), OGG q6 is what ships.
+Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, ffmpeg with libvorbis for the OGG step). Repeated runs give the same bytes. Change the patterns in `tools/chip.py` and re-render, never edit the files. `manifest.csv` has length, loop points and levels per file. Music is 44.1 kHz mono. With `--ogg` the WAV masters go to a temp folder, so only the OGG files land under `assets/` (without `--ogg` the music is written as WAV into `assets/audio/music/`, which git ignores). OGG q6 is what ships.
 
 ## Music (`assets/audio/music/*.ogg`)
 
@@ -15,6 +15,7 @@ Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, f
 | `boss_stage.ogg` | Boss stages | 140 | G minor | 24 | 41.1 s |
 | `final_boss.ogg` | Final boss | 160 | B minor | 24 | 36.0 s |
 | `victory.ogg` | Victory jingle, plays once | 140 | D major | 8 | 15.7 s |
+| `chase.ogg` | The Moderator chase in Övriga ämnen (`mod_chase_start` to `mod_chase_end`) | 168 | A minor | 24 | 34.3 s |
 
 ## For the audio manager (S10)
 
@@ -24,10 +25,12 @@ Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, f
 - Web build: audio starts only after the first key press, which the title screen takes.
 - Open the project in Godot once to generate the `.import` files for these audio files, then commit them like the other imports. `manifest.csv` has a stub `.import` (`importer="keep"`) so Godot does not read it as a translation.
 
-## SFX (`assets/audio/sfx/*.wav`, 21 files)
+## SFX (`assets/audio/sfx/*.wav`, 23 files)
 
-`like_earned`, `points_tick`, `hit`, `hurt`, `enemy_defeated`, `door`, `menu_move`, `menu_select`, `buy`, `sell`, `error`, `rank_up`, `dialogue_blip`, `fan_whirr`, `dialup_burst`, `overheat_hiss`, `jump`, `stomp`, `award_miss` (Missar målet), `award_avoid` (Undvik), `cheat_on`.
+`like_earned`, `points_tick`, `hit`, `hurt`, `enemy_defeated`, `door`, `menu_move`, `menu_select`, `buy`, `sell`, `error`, `rank_up`, `dialogue_blip`, `fan_whirr`, `dialup_burst`, `overheat_hiss`, `jump`, `stomp`, `award_miss` (Missar målet), `award_avoid` (Undvik), `cheat_on`, `ban_hammer`, `mod_alert`.
 
 - `fan_whirr` is a 1 s loop (smpl chunk). All others play once.
 - `dialogue_blip` is one fixed pitch. Vary `pitch_scale` (about 0.8 to 1.3) per speaker.
 - `cheat_on` is an original Em9 arpeggio. It is not the Konami melody.
+- `mod_alert` is the sting at the Moderator's red exclamation mark: a rising squeal, then a tritone (E and B flat) over a low A. `ban_hammer` is the gavel: a crack, a thud that falls onto A, and a softer second knock 0.19 s later. Both play once. `ban_hammer` peaks at -2 dBFS but sits at about -18 dBFS RMS, because a thud is short.
+- `chase` is a loop like the other tunes (set `stream.loop = true` in code). It starts at once with its riff, so give it a short fade-in (`fade` 0.2 in `data/audio_music.csv`). Its first bar is the stalking riff on A minor, bar 9 is where the siren climb starts, and it ends on E7 to fall back into the riff. It is 168 BPM against 100 for `ovriga`.
