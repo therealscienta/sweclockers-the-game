@@ -125,7 +125,7 @@ col_flakt,item,16x16,icon:1,all,P1,cracked fan missing one blade
 col_kylpasta,item,16x16,icon:1,all,P1,flat empty tube with cap off
 col_bannhammare,item,16x16,icon:1,all,P1,small gavel with red band
 junk_guldkabel,item,16x16,icon:1,all,P1,"gold-plated cable with price tag, sparkle"
-status_icons,ui,8x8,tilt:1;lagg:1;overclocked:1;reflect:1;blocked:1,all,P1,"Status icons: Tilt, Lagg, Överklockad, Reflekt, Spärrad"
+status_icons,ui,8x8,tilt:1;lagg:1;overclocked:1;reflect:1;blocked:1,all,P1,"Status icons: Tilt, Lagg, Överklockad, Studs (reflect), Spärrad"
 stars,ui,8x8,empty:1;full:1,all,P1,"Seller rating star, hollow and gold"
 market_panel,ui,24x24,nine:1,all,P1,Marketplace panel nine-slice for list and detail areas
 market_row,ui,24x16,row:1;row_sel:1,all,P1,"Listing row strip with icon slot, normal and selected"
