@@ -3,6 +3,7 @@ from forge_art.pix import Asset, Canvas
 
 INK, STEEL, MIST, SAND = "0", "2", "3", "6"
 ORANGE, SKY, BROWN, PAPER, RED, GOLD = "9", "e", "5", "4", "8", "a"
+FOREST, NAVY = "b", "d"
 
 
 def stammisen(sag=0):
@@ -154,8 +155,99 @@ def webhallon(sag=0):
     return c.rows()
 
 
+def eljatten(sag=0):
+    """The Eljätten clerk: a green vest two sizes too big, a grin that takes up half the face and a brochure held out for
+    you. Colours: 0 ink, 6 sand (skin), b forest (vest), 4 paper (teeth, brochure). `sag` drops the head and body 1 px
+    and lifts the brochure 1 px for the second idle frame."""
+    c = Canvas(16, 16)
+    c.rect(5, 13, 6, 14, INK)                          # trousers
+    c.rect(9, 13, 10, 14, INK)
+    c.rect(2, 9 + sag, 13, 13, FOREST)                 # the vest, wider than the shoulders under it
+    c.pts(".", (2, 9 + sag), (13, 9 + sag))
+    c.rect(7, 10 + sag, 8, 13, PAPER)                  # the shirt between the fronts
+    c.rect(3, 11 + sag, 4, 11 + sag, PAPER)            # the badge
+    c.rect(10, 8 - sag, 14, 14 - sag, PAPER)           # the brochure
+    c.rect(10, 8 - sag, 14, 8 - sag, FOREST)           # its green header
+    c.rect(11, 10 - sag, 12, 11 - sag, INK)            # a picture and a line of small print
+    c.rect(11, 13 - sag, 13, 13 - sag, INK)
+    c.pts(SAND, (9, 12 - sag), (9, 13 - sag))          # the hand that holds it out
+    c.ellipse(7.5, 5.2 + sag, 4.7, 4.3, SAND)          # head
+    c.rect(3, 1 + sag, 12, 2 + sag, INK)               # slicked hair
+    c.pts(".", (3, 1 + sag), (12, 1 + sag))
+    c.outline(INK)
+    c.pts(INK, (5, 4 + sag), (10, 4 + sag))            # eyes
+    c.rect(5, 6 + sag, 10, 6 + sag, PAPER)             # the grin: teeth between two ink corners and a lip
+    c.pts(INK, (4, 6 + sag), (11, 6 + sag))
+    c.rect(5, 7 + sag, 10, 7 + sag, INK)
+    return c.rows()
+
+
+def inkomplett(sag=0):
+    """The Inkomplett clerk: an orange shirt, a till carried in both arms (mist, with a dark display and a grid of keys) and
+    a loose cable that hangs from the pocket with its plug swinging. Colours: 0 ink, 6 sand (skin), 9 orange (shirt),
+    3 mist (till, cable). `sag` drops the head and body 1 px and swings the cable for the second idle frame."""
+    c = Canvas(16, 16)
+    c.rect(5, 13, 6, 14, INK)                          # trousers
+    c.rect(8, 13, 9, 14, INK)
+    c.rect(3, 9 + sag, 9, 13, ORANGE)                  # shirt
+    c.pts(".", (3, 9 + sag))
+    c.rect(4, 11 + sag, 5, 12 + sag, INK)              # the pocket the cable comes out of
+    c.pts(MIST, (4, 11 + sag), (3, 12 + sag)) if not sag else c.pts(MIST, (4, 11 + sag), (3, 12 + sag), (3, 13 + sag))
+    cable = [(3, 12), (3, 13), (2, 14)] if not sag else [(3, 13), (2, 14), (2, 15)]
+    c.pts(MIST, *cable)
+    c.pts(INK, (cable[-1][0] - 1, cable[-1][1]))       # the plug
+    c.rect(9, 9, 15, 14, MIST)                        # the till: a body, a display and a grid of keys
+    c.rect(10, 10, 14, 10, INK)                        # the display
+    c.pts(INK, (10, 12), (12, 12), (14, 12), (10, 13), (12, 13), (14, 13))   # a block of keys
+    c.pts(SAND, (8, 12))                               # the hand under it
+    c.ellipse(6.5, 5.3 + sag, 4.2, 4.1, SAND)          # head
+    c.rect(5, 1 + sag, 7, 1 + sag, INK)                # hair, combed over in a hurry
+    c.rect(3, 2 + sag, 9, 2 + sag, INK)
+    c.pts(SAND, (8, 2 + sag))
+    c.outline(INK)
+    c.pts(INK, (4, 4 + sag), (8, 4 + sag), (3, 3 + sag), (4, 3 + sag))   # eyes, one brow up
+    c.rect(5, 7 + sag, 7, 7 + sag, INK)                # a flat, worried mouth
+    return c.rows()
+
+
+def netoffnet(sag=0):
+    """The NetOffNet clerk: a navy polo, a steel headset with the microphone at the mouth, a tangle of steel cable on the
+    chest and half-shut eyes over steel shadows. Colours: 0 ink, 6 sand (skin), d navy (polo), 2 steel (headset, cable,
+    eye bags). `sag` drops the head and body 1 px and shuts the eyes for the second idle frame."""
+    c = Canvas(16, 16)
+    c.rect(5, 13, 6, 14, INK)                          # trousers
+    c.rect(9, 13, 10, 14, INK)
+    c.rect(3, 9 + sag, 12, 13, NAVY)                   # polo
+    c.pts(".", (3, 9 + sag), (12, 9 + sag))
+    c.ellipse(9.5, 11.5 + sag, 2.7, 2.2, STEEL)        # a coil of cable on the chest, with a loose end
+    c.ellipse(9.5, 11.5 + sag, 1.3, 0.9, NAVY)
+    c.pts(STEEL, (7, 12 + sag), (6, 13 + sag), (5, 13 + sag))
+    c.ellipse(7.5, 5.3 + sag, 4.4, 4.2, SAND)          # head
+    c.rect(4, 1 + sag, 11, 1 + sag, INK)               # short hair
+    c.pts(".", (4, 1 + sag), (11, 1 + sag))
+    c.rect(4, 0 + sag, 11, 0 + sag, STEEL)             # the headset band
+    c.rect(3, 1 + sag, 3, 2 + sag, STEEL)
+    c.rect(12, 1 + sag, 12, 2 + sag, STEEL)
+    c.rect(2, 3 + sag, 3, 6 + sag, STEEL)              # ear cups
+    c.rect(12, 3 + sag, 13, 6 + sag, STEEL)
+    c.pts(STEEL, (3, 7 + sag), (4, 8 + sag), (5, 8 + sag))   # the microphone boom, down to the mouth
+    c.outline(INK)
+    if sag:
+        c.rect(5, 5 + sag, 6, 5 + sag, INK)            # eyes shut
+        c.rect(9, 5 + sag, 10, 5 + sag, INK)
+    else:
+        c.pts(INK, (5, 5), (10, 5))                    # eyes open, just
+    c.rect(5, 6 + sag, 6, 6 + sag, STEEL)              # the shadows under them
+    c.rect(9, 6 + sag, 10, 6 + sag, STEEL)
+    c.rect(7, 7 + sag, 8, 7 + sag, INK)                # a small, flat mouth
+    return c.rows()
+
+
 ASSETS = [Asset("stammisen", {"idle": [stammisen(0), stammisen(1)]}),
           Asset("grindvakten", {"idle": [grindvakten(0), grindvakten(1)]}),
           Asset("overklockaren", {"idle": [overklockaren(0), overklockaren(1)]}),
           Asset("unet", {"idle": [unet(0), unet(1)]}),
-          Asset("webhallon", {"idle": [webhallon(0), webhallon(1)]})]
+          Asset("webhallon", {"idle": [webhallon(0), webhallon(1)]}),
+          Asset("eljatten", {"idle": [eljatten(0), eljatten(1)]}),
+          Asset("inkomplett", {"idle": [inkomplett(0), inkomplett(1)]}),
+          Asset("netoffnet", {"idle": [netoffnet(0), netoffnet(1)]})]

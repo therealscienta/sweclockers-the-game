@@ -69,9 +69,28 @@ def col_diskett() -> list[str]:
     return c.rows()
 
 
+def con_voltpryl() -> list[str]:
+    """Överklockaren's Voltpryl (row 146, added with the item): a mist battery pack with a gold label and a dark bolt on it,
+    two gold terminals with bare orange wires leaning out like ears, a gold spark between them, and a corner burnt away
+    and blackened. Colours: 0 ink, 3 mist, a gold, 9 orange."""
+    c = Canvas(16, 16)
+    c.rect(2, 7, 13, 14, "3")                            # the pack
+    c.rect(2, 9, 13, 11, "a")                            # its label
+    c.pts("0", (8, 9), (9, 9), (7, 10), (8, 10), (7, 11))   # the bolt on the label
+    c.rect(4, 5, 5, 6, "a")                              # the terminals
+    c.rect(10, 5, 11, 6, "a")
+    c.pts("9", (4, 4), (3, 3), (3, 2), (2, 1), (11, 4), (12, 3), (12, 2), (13, 1))   # the bare wires
+    c.pts("a", (8, 0), (7, 1), (8, 2), (7, 3), (8, 4))   # the spark between them
+    c.pts(".", (13, 14), (13, 13), (12, 14))             # the burnt corner...
+    c.pts("0", (11, 13), (12, 13), (11, 12), (12, 12), (10, 13), (13, 12), (13, 11))   # ...and the soot round it
+    c.outline("0")
+    return c.rows()
+
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
     Asset("col_forsta_gilla", {"icon": [col_forsta_gilla()]}),
     Asset("col_diskett", {"icon": [col_diskett()]}),
+    Asset("con_voltpryl", {"icon": [con_voltpryl()]}),
 ]

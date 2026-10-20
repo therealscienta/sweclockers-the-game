@@ -48,6 +48,8 @@ RUNS = {
         "st_beige", "st_gpu", "st_psu", "st_troll"],
     9: ["boss_troll", "st_steam_jet", "st_moving_platform", "st_undvik_coin", "st_floppy", "st_spam_wall", "st_ruler",
         "st_capacitor", "st_lane", "fire", "heat_shimmer", "life"],
+    10: ["boss_pips", "heat_meter", "eljatten", "inkomplett", "netoffnet", "ov_board_fynd", "ov_shop_deal_unet",
+         "ov_shop_deal_webhallon", "ov_shop_deal_eljatten", "ov_shop_deal_inkomplett", "ov_shop_deal_netoffnet", "con_voltpryl"],
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -375,7 +377,7 @@ def room_from_tileset(frames, layout, area, sprites, lock_door=True, scale=2, ob
                     put(base + k, x + dx, y + dy)
             elif ch == "K":
                 put(31, x, y)
-            elif ch == "A":
+            elif ch == "A" and not (objects and "A" in objects):
                 put(33, x, y)
             elif ch == "I":
                 put(29, x, y)
@@ -837,6 +839,56 @@ def stage_things_block(found, scale=3):
     return blk
 
 
+def stage_hud_block(found, scale=3):
+    """The two places the run-10 HUD parts sit in a boss stage, at 1x and scaled up: the ink band with the lives and the
+    boss's pips (6 left of 6, 3 left, 1 left) and the dark ground strip in the bottom right corner with GrillForce's heat
+    gauge (a cap and four cells, the fill clipped over them) cool, hot, full and throttled, as `StageHud` draws it. Preview only."""
+    font = load_font()
+    img = Image.new("RGBA", (320, 16 + 8 + 16), "#" + pix.PALETTE["0"])
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 16, 319, 23), fill=hexrgb("1"))
+    def part(name, anim):
+        return render_frame(found[name].anims[anim][0])
+    for i in range(4):
+        img.alpha_composite(part("life", "full" if i < 3 else "empty"), (128 + i * 8, 0))
+    for x0, left in ((0, 6), (64, 3), (128, 1)):
+        for i in range(6):
+            img.alpha_composite(part("boss_pips", "full" if i < left else "empty"), (x0 + i * 8, 8))
+    for i, (amount, kind) in enumerate(((0.3, "cool"), (0.6, "hot"), (1.0, "hot"), (0.45, "throttle"))):
+        x0, y0 = 4 + i * 78, 24
+        img.alpha_composite(part("heat_meter", "cap"), (x0, y0))
+        for k in range(4):
+            img.alpha_composite(part("heat_meter", "empty"), (x0 + 8 + k * 8, y0))
+        width, x = round(32 * amount), 0
+        while x < width:
+            cell = part("heat_meter", kind).crop((0, 0, min(8, width - x), 8))
+            img.alpha_composite(cell, (x0 + 8 + x, y0))
+            x += 8
+    img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "run 10 stage HUD parts: lives, boss pips (full, hollow), heat gauge cool, hot, full, throttled", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
+def fynd_room_block(found, font):
+    """F1, the safe thread of the Fyndtrådar, from the hub tileset baked for the F area: the Dagens fynd board where the
+    layout's A is, the five deal posts along the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its clerk
+    in front, and the Kaffemaskin. The clerks stand there for the preview only: the game puts none in F1."""
+    layout = (ROOT / "data" / "rooms" / "F1.txt").read_text(encoding="utf-8").strip("\n")
+    (frames,) = found["ov_hub"].anims.values()
+    posts = {4: "unet", 7: "webhallon", 10: "eljatten", 13: "inkomplett", 16: "netoffnet"}
+    objects = {"A": found["ov_board_fynd"].anims["idle"][0],
+               "S": lambda x, y: found["ov_shop_deal_" + posts[x]].anims["idle"][0]}
+    sprites = [(found[who].anims["idle"][0], (x, 2)) for x, who in posts.items()]
+    sprites.append((found["swec_ov"].anims["idle_d"][0], (9, 7)))
+    pic = room_from_tileset(frames, layout, "F", sprites, lock_door=False, objects=objects)
+    blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "F1 from the hub tileset (F): the Dagens fynd board, the five deal posts with their clerks, the Kaffemaskin, the mascot", font)
+    blk.paste(pic, (0, 18))
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -914,6 +966,10 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
     if {"st_steam_jet", "st_moving_platform", "st_undvik_coin", "st_floppy", "st_spam_wall", "st_ruler", "st_capacitor",
         "st_lane", "fire", "heat_shimmer", "life"} <= ids:
         blocks.append(stage_things_block(found))
+    if {"boss_pips", "heat_meter"} <= ids and "life" in found:
+        blocks.append(stage_hud_block(found))
+    if {"ov_board_fynd", "ov_shop_deal_unet", "eljatten", "inkomplett", "netoffnet"} <= ids and "ov_hub" in found:
+        blocks.append(fynd_room_block(found, font))
     for tsid, area, boss in (("st_beige", "D", "boss_beige"), ("st_gpu", "G", "boss_gpu"), ("st_psu", "K", "boss_psu"),
                              ("st_troll", "O", "boss_troll")):
         if tsid in ids and tsid in found and "swec_side" in found:
