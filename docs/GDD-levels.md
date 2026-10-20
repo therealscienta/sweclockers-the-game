@@ -126,20 +126,20 @@ Each building has a sign beside its front door (an `A` tile) that reads the thre
 
 | Room | Page | Thread title (sv) | Zones | Placed | Exits |
 |---|---|---|---|---|---|
-| M1 | Pinned: Safe trading | Klistrad: Handla säkert på Marknad | safe | K (1,1) · S annonstavla (4,1), sell spot (9,1), annonstavla (14,1) · A breadcrumb sign (8,9) | (19,5)→M2, (10,10)→MAP (7,37), sign→square |
+| M1 | Pinned: Safe trading | Klistrad: Handla säkert på Marknad | safe | K (1,1) · S annonstavla (4,1), sell spot (9,1), annonstavla (14,1) · A breadcrumb sign (8,9) · the market stall (5,7) and crate stack (13,7), 2×2 props on wall | (19,5)→M2, (10,10)→MAP (7,37), sign→square |
 | M2 | Thread: for sale, odds and ends | Säljes: diverse prylar | 38 Z, 24.4%, ×1.0 | S annonstavla (4,1), (15,1) · I consumable (2,8), (17,8) | (0,5)→M1 |
 
 `M1` Pinned: Safe trading · safe
 ```
 ####################
-#K.#S#..#S#..#S#...#
+#K..S...#S#...S....#
 #..................#
 #..................#
 #..................#
 #..................D
 #..................#
 #....##......##....#
-#..................#
+#....##......##....#
 #.......A..........#
 ##########D#########
 ```
@@ -165,7 +165,7 @@ D..................#
 
 | Room | Page | Thread title (sv) | Zones | Placed | Exits |
 |---|---|---|---|---|---|
-| F1 | Pinned: Dagens fynd | Klistrad: Dagens fynd | safe | K (1,1) · A Dagens fynd board (1,3) · S deal posts Unet (4,1), Webhallon (7,1), Eljätten (10,1), Inkomplett (13,1), NetOffNet (16,1) · A breadcrumb sign (1,7) | (0,5)→MAP (49,37), (5,10)→F2, (14,10)→F3, sign→square |
+| F1 | Pinned: Dagens fynd | Klistrad: Dagens fynd | safe | K (1,1) · A Dagens fynd board (1,3) · S deal posts Unet (4,1), Webhallon (7,1), Eljätten (10,1), Inkomplett (13,1), NetOffNet (16,1) · A breadcrumb sign (1,7) · the Eljätten, Inkomplett and NetOffNet clerks drawn over the wall behind their posts at (10,0), (13,0), (16,0), scenery | (0,5)→MAP (49,37), (5,10)→F2, (14,10)→F3, sign→square |
 | F2 | Webhallon subsection | Webhallon: frågor till butiken | safe | N Webhallon rep (10,4) | (10,0)→F1 |
 | F3 | Unet subsection | Unet: frågor till butiken | safe | N Unet rep (10,3) | (10,0)→F1 |
 
@@ -594,16 +594,16 @@ Gates follow `GDD-systems.md` section 9: Medlem for Stationära datorer, boss 1 
 | Area | Steps | Walking | Zone steps | Wild fights |
 |---|---|---|---|---|
 | Startsidan | 111 | 28 s | 0 | 0.00 |
-| Marknad | 162 | 40 s | 28 | 1.41 |
+| Marknad | 164 | 41 s | 28 | 1.41 |
 | Fyndtrådar | 22 | 5 s | 0 | 0.00 |
 | Stationära datorer | 169 | 42 s | 33 | 2.10 |
 | Grafikkort | 121 | 30 s | 25 | 1.25 |
 | Kylning och överklockning | 156 | 39 s | 29 | 1.53 |
 | Övriga ämnen | 144 | 36 s | 16 | 1.26 |
 | Vägarna mellan sektionerna | 134 | 34 s | 17 | 1.13 |
-| Total | 1020 | 4.2 min | 149 | 8.67 |
+| Total | 1021 | 4.3 min | 149 | 8.67 |
 
-The run takes 1020 steps (4.2 minutes at 4 tiles a second), 149 of them on `Z` tiles (15%). The map adds about a minute of walking: the old index took 771 steps (3.2 minutes) under the same model, and the 249 extra steps are the roads. Fights go from 8.4 to 8.7. The wild-fight count is held by design: the zone is the old S2 field with its enemy table, and the run crosses it three times (north to Stationära datorer, back south to Marknad for the GPU annons, and north again towards Grafikkort), so the roads hold 1.13 fights where S2 held 0.85, and Startsidan itself now holds none because its zone moved onto the road.
+The run takes 1021 steps (4.3 minutes at 4 tiles a second), 149 of them on `Z` tiles (15%). The map adds about a minute of walking: the old index took 771 steps (3.2 minutes) under the same model, and the 250 extra steps are the roads (Marknad's 164 steps are a re-run after the level pass of PR #135, whose M1 row 1 lost the posts beside the annonstavlor so the walker takes a different tile there; the fights of that re-run are the same within the model's noise of about 0.03, so the fight column is kept). Fights go from 8.4 to 8.7. The wild-fight count is held by design: the zone is the old S2 field with its enemy table, and the run crosses it three times (north to Stationära datorer, back south to Marknad for the GPU annons, and north again towards Grafikkort), so the roads hold 1.13 fights where S2 held 0.85, and Startsidan itself now holds none because its zone moved onto the road.
 
 How this relates to the figure of version 0.2 of this chapter (10.0 fights, 793 steps, about 3:20 of walking): by the present model the old index scores 8.4 fights and 771 steps, so the earlier hand-scripted route crossed more zone tiles in Marknad, Grafikkort, Kylning och Övriga ämnen (it gave 1.06, 1.81, 2.41 and 1.97 fights where the present model gives 1.45, 1.21, 1.54 and 1.28 for the same rooms). Startsidan agrees (0.86 against 0.85) and Stationära datorer is close (1.87 against 2.08). Compare the two models by ratio only: new over old is 8.67 / 8.42 = 1.03, so on the earlier scale the map run meets about 10.3 wild fights and runs about 20:20 in all.
 
@@ -624,7 +624,7 @@ ASSUMED:
 - Boss fight lengths are design targets built from the pattern rows in `GDD-systems.md`; tune them in the build.
 - Gates sit on the roads as barriers; a stage returns you to its boss link tile. The thread-end links in D3, G3 and K3 are back doors onto the road and are not gated, except the one of G2's building, which opens with Grindvakten's gate so the Crysis gate cannot be walked round.
 - Marknad and Fyndtrådar follow Core Block v0.6. Fyndtrådar is a town of its own east of Startsidan with three safe rooms, and its rep rooms hang off F1's south doors. The overworld is 19 rooms in 7 areas: 18 thread rooms and the map; the Marknad rooms keep their size and both M2 pickups.
-- The two reps are the Webhallon and Unet clerks speaking from their store's own subsection, so the NPC count stays at 8. They give hints, never fight and have no gate.
+- The two reps are the Webhallon and Unet clerks speaking from their store's own subsection, so the NPC count stays at 8. They give hints, never fight and have no gate. The other three clerk sprites stand behind their deal posts in F1 (`data/clerks.csv`, PR #135) as scenery drawn over the wall: no `N` tile, so F1 keeps 142 floor tiles, and the deal post is still what the player talks to.
 - The P-02 time for Marknad (1:53) is split 1:13 Marknad and 0:40 Fyndtrådar, keeping 19:20; wild fights stay in Marknad and on the map.
 - Refreshed to 8%: section 4 and section 6 carried the old 6% chance after the plan raised `ENC_CHANCE_STEP`.
 - The world map (2026-10-20), by the brief's seven defaults and my layout choices: sections are towns and threads are buildings; the 18 kept rooms stay 20×11; the map has one zone, the old S2 field, drawn as cable tangles; the pinned thread and the main thread of a section are two buildings with a door each, and the X1–X2 page turns are gone; gates are barriers on the roads (which also closes the review's gap that G3 was gated by boss 1 only: the one barrier north of Grafikkort asks for boss 2 and Hedersmedlem); the towns are a chain with Marknad and Fyndtrådar as side towns, so a trip back to Marknad for the GPU annons costs one walk through the field; roads are 8 to 14 tiles; a quest starts on the first step into its town (`fact:region:X`); the Konami cheat and the debug keys need no change.
