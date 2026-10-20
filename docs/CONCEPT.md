@@ -50,7 +50,7 @@ Swec-gubben, a bald hero with round glasses and a tie, must save the pixel-realm
 | npc_gatekeeper | Gatekeeper | Grindvakten | gate | stern | blocks until you own a Crysis-class card | helmet, tiny gate, huge monitor | Kan den köra Crysis? Nej? Vänd om. |
 | npc_overclocker | The Overclocker | Överklockaren | quest giver | manic, cheerful | sells volt gear that backfires | frosted goggles, thermos, singed eyebrows | Mer volt! Vad kan gå fel? |
 | troll_bait | Bait Troll | Betestrollet | troll | smug | springs from threads, ambushes | small green troll, fishing rod, speech-bubble lure | Bevisa att jag har fel då! |
-| troll_pedant | Pedant Troll | Pedanten | troll | prim | interrupts to correct you | tall troll, monocle, ruler | Det heter faktiskt gibibyte. |
+| troll_pedant | Pedant Troll | Besserwisser | troll | prim | interrupts to correct you | tall troll, monocle, ruler | Det heter faktiskt gibibyte. |
 | troll_whiner | Whiner Troll | Gnällspiken | troll | bitter | complains before it attacks | hunched troll under a rain cloud | Det här forumet har gått åt skogen. |
 | bot_spam | Spam Bot | Spambotten | bot | frantic | arrives in packs | boxy robot, envelope body, red banner | KLICKA HÄR!!! GRATIS GRAFIKKORT!!! |
 | bot_scalper | Scalper Bot | Skalpbotten | bot | cold, quick | snatches, then bolts | slim robot, price-tag head, sack of parts | Slutsålt överallt. Utom hos mig. |

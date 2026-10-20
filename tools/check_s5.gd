@@ -505,11 +505,11 @@ func _check_tricks() -> void:
 	_round(bs, "special")
 	_expect(bs.hp == hp_before, "a Special on the bait leaves the bait hanging")
 
-	# Pedanten blocks the action used last round; a blocked action is refused and takes no turn.
+	# Besserwisser blocks the action used last round; a blocked action is refused and takes no turn.
 	var p := _rules("troll_pedant")
 	_round(p, "attack")
 	var intent: Dictionary = p.begin_round()
-	_expect(p.blocked == "attack" and intent.key == "battle_trick_pedant_block", "Pedanten blocks the Attack used last round")
+	_expect(p.blocked == "attack" and intent.key == "battle_trick_pedant_block", "Besserwisser blocks the Attack used last round")
 	events = p.play_round("attack")
 	_expect(events.size() == 1 and events[0].fx == "refused" and p.round_no == 2, "the blocked action is refused and takes no turn")
 	_round(p, "defend")
@@ -937,8 +937,8 @@ func _check_input() -> void:
 	_expect(b._message.text != first_page or b.state != 3, "the second press moves on")
 	_expect(await _read_until(b, 1, 30.0), "pressing btn_a through the round's lines opens the menu again")
 	_expect(b.rules.round_no == 2 and b.rules.e_hp < b.rules.e_max_hp, "the Attack landed")
-	# Fleeing is a hold of btn_b for B_FLEE_HOLD_SEC; Pedanten blocks Argumentera now, so the row says so.
-	_expect(b.rules.blocked == "attack" and b._menu_rows[0].text == Loc.text("battle_status_blocked"), "Pedanten's block shows on the menu row (%s)" % b._menu_rows[0].text)
+	# Fleeing is a hold of btn_b for B_FLEE_HOLD_SEC; Besserwisser blocks Argumentera now, so the row says so.
+	_expect(b.rules.blocked == "attack" and b._menu_rows[0].text == Loc.text("battle_status_blocked"), "Besserwisser's block shows on the menu row (%s)" % b._menu_rows[0].text)
 	b.rules.forced["flee"] = true
 	Input.action_press(&"btn_b")
 	var start := _clock.seconds
@@ -1001,7 +1001,7 @@ func _check_status_icons(b: Node) -> void:
 	view.stacks = 0
 	view.blocked = "heal"
 	b._apply_view(view, false)
-	_expect(b._enemy_status_icon.texture == art.status_icon("blocked"), "Pedanten's block shows the blocked icon")
+	_expect(b._enemy_status_icon.texture == art.status_icon("blocked"), "Besserwisser's block shows the blocked icon")
 	view.blocked = ""
 	view.copies = 2
 	b._apply_view(view, false)
