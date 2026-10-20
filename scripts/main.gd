@@ -23,8 +23,6 @@ func _ready() -> void:
 	overworld.room_changed.connect(func(id: String) -> void: print("[S2] room ", id, " ", overworld.tile))
 	overworld.interacted.connect(func(id: String, kind: String) -> void: print("[S2] interact ", id, " ", kind))
 	overworld.pickup_collected.connect(func(id: String, item: String) -> void: print("[S2] pickup ", id, " ", item))
-	overworld.hazard_stepped.connect(func(pct: float) -> void: print("[S2] hazard ", pct))
-	overworld.door_blocked.connect(func(gate: String) -> void: print("[S2] door blocked ", gate))
 	overworld.encounter_requested.connect(func(encounter: Dictionary) -> void: print("[S2] encounter ", encounter))
 	# `?log_steps` in the page URL logs every step: the browser smoke test (tools/smoke_web.cjs) steers by it.
 	if OS.has_feature("web") and JavaScriptBridge.eval("location.search.includes('log_steps')"):

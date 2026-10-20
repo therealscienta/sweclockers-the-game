@@ -335,11 +335,30 @@ func _check_play() -> void:
 	_swap_table("stage", "stub_stage")
 	_ow.start("D3", Vector2i(16, 1), Vector2i.UP)
 	_ow._roller.grace = 0
+	var dialogue := root.get_node("Dialogue")
+	var asked := _plans.size()
 	await _step(&"btn_up")
+	_expect(await _until(func() -> bool: return dialogue.active and dialogue._box.state == 3, 6.0), "stepping onto D3's boss link asks first: the box with Ja and Nej")
+	_expect(_em.running and _plans.size() == asked and _ow.locked, "nothing has started while the question is open")
+	_expect(dialogue.current_speaker() == Loc.text("thread_b1_title") and dialogue._box.get_node("%Text").text == "%s\n%s" % [Loc.text("boss_b1_preview"), Loc.text("boss_enter_prompt")], "its tab is the thread title and it shows the preview and Öppna tråden? (%s)" % dialogue._box.get_node("%Text").text)
+	# Nej (btn_b) turns the link down: the player steps back into the room and is free to walk.
+	await _tap_key(KEY_X)
+	_expect(await _until(func() -> bool: return not _em.running and not dialogue.active, 3.0), "Nej ends the question")
+	await _until(func() -> bool: return not _ow.is_moving(), 2.0)
+	_expect(_plans.size() == asked and _ow.tile == Vector2i(16, 1) and _ow.facing == Vector2i.DOWN and not _ow.locked and _ow.room.id == "D3", "and the player steps back off the link, no stage started (%s %s)" % [str(_ow.tile), str(_ow.facing)])
+	_expect(_ow.visible and is_zero_approx(_fade.get_node("Rect").color.a), "with no fade")
+	# Ja goes on.
+	_ow.start("D3", Vector2i(16, 1), Vector2i.UP)
+	_ow._roller.grace = 0
+	await _step(&"btn_up")
+	_expect(await _until(func() -> bool: return dialogue.active and dialogue._box.state == 3, 6.0), "the second time it asks again")
+	await _tap_a()
+	_expect(await _until(func() -> bool: return _plans.size() == asked + 1, 6.0), "Ja starts the stage")
 	_expect(_em.running and _plans.back().get("kind") == "boss" and _plans.back().get("stage_id") == "B1", "stepping onto D3's boss link starts stage B1")
+	_expect(not _plans.back().has("confirm"), "the question is not part of the plan")
 	_expect(_plans.back().get("mode") == "stub_stage" and _plans.back().get("area") == "D", "the stage row names stub_stage")
 	await _until(func() -> bool: return _em._banner.visible, 2.0)
-	_expect(_em._banner.text == Loc.text("boss_intro_stage", {"n": "1"}), "the stage line reads the stage number (%s)" % _em._banner.text)
+	_expect(_em._banner.text == "%s\n%s" % [Loc.text("boss_intro_stage", {"n": "1"}), Loc.text("thread_b1_title")], "the stage line reads the stage number and the thread's title (%s)" % _em._banner.text)
 	_expect(await _until(func() -> bool: return _main.get_node("ModeHost").get_child_count() == 2, 3.0), "the stage scene is added")
 	_expect(_main.get_node("ModeHost").get_child(1).name == "StubStage", "stub_stage.tscn is the stage")
 	_gate_calls = 0
@@ -415,9 +434,14 @@ func _check_perks() -> void:
 ## Game seconds, counted from the process delta.
 ## One tap of Z, the key of btn_a: down for a frame, then released (a real key event, as the player sends it).
 func _tap_a() -> void:
+	await _tap_key(KEY_Z)
+
+
+## One tap of a key (X is btn_b).
+func _tap_key(code: Key) -> void:
 	for pressed in [true, false]:
 		var key := InputEventKey.new()
-		key.physical_keycode = KEY_Z
+		key.physical_keycode = code
 		key.pressed = pressed
 		Input.parse_input_event(key)
 		await process_frame

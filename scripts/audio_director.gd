@@ -38,7 +38,7 @@ func begin(world: Overworld) -> void:
 	world.door_blocked.connect(func(_gate: String) -> void: event(&"door_blocked"))
 	world.pickup_collected.connect(func(_id: String, _item: String) -> void: event(&"pickup"))
 	world.pickup_blocked.connect(func(_id: String, _item: String) -> void: event(&"pickup_blocked"))
-	world.hazard_stepped.connect(func(_pct: float) -> void: event(&"hazard"))
+	world.hazard_stepped.connect(func(_pct: float, _kind: String) -> void: event(&"hazard"))
 	EncounterManager.started.connect(_on_encounter_started)
 	EncounterManager.mode_entered.connect(_on_mode_entered)
 	EncounterManager.resolved.connect(_on_resolved)

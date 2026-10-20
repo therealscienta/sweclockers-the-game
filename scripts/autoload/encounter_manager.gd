@@ -134,6 +134,7 @@ func zone_ids() -> Array:
 func resolve(encounter: Dictionary) -> Dictionary:
 	var id := String(encounter.get("zone_id", encounter.get("stage_id", "")))
 	var plan := encounter.duplicate()
+	plan.erase("confirm")
 	var rows := rows_for(id)
 	if not rows.is_empty():
 		var row := _pick(rows)
@@ -153,11 +154,16 @@ func resolve(encounter: Dictionary) -> Dictionary:
 
 
 ## Runs one encounter. The overworld's request lands here; a debug shortcut (S12) can call it with its own dictionary.
+## A request with `confirm` (a boss link) asks the player first, and the overworld steps back off the link on Nej.
 func start(encounter: Dictionary) -> void:
 	if running:
 		push_warning("EncounterManager: an encounter is already running, the request is ignored.")
 		return
 	running = true
+	if encounter.get("confirm", false) and not await _confirm_boss(encounter):
+		running = false
+		_overworld.back_off()
+		return
 	var plan := resolve(encounter)
 	if plan.is_empty():
 		await _hand_back(encounter)
@@ -369,10 +375,11 @@ func _pick(rows: Array) -> Dictionary:
 	return rows.back()
 
 
-## The transition line: a wild encounter names the enemy, a boss link names the stage.
+## The transition line: a wild encounter names the enemy, a boss link names the stage and the thread it opens.
 func _line(plan: Dictionary) -> String:
 	if plan.get("kind") == "boss":
-		return Loc.text("boss_intro_stage", {"n": String(plan.get("stage_id", "")).trim_prefix("B")})
+		var n := String(plan.get("stage_id", "")).trim_prefix("B")
+		return "%s\n%s" % [Loc.text("boss_intro_stage", {"n": n}), Loc.text("thread_b%s_title" % n)]
 	var keys := Loc.series("battle_encounter")
 	return Loc.text(keys[rng.randi_range(0, keys.size() - 1)], {"enemy": Loc.text(enemy_name_key(String(plan.get("enemy_id", ""))))})
 
@@ -393,6 +400,22 @@ func _spawn(mode: String) -> Node:
 		node.free()
 		return null
 	return node
+
+
+## Asks at a boss link: the thread's title on the tab, its preview and "Öppna tråden?" with Ja and Nej (B is Nej). True on Ja.
+## The overworld is unlocked by the box closing, so a Ja locks it again for the fade.
+func _confirm_boss(encounter: Dictionary) -> bool:
+	var n := String(encounter.get("stage_id", "")).trim_prefix("B")
+	var opts := {"speaker": "thread_b%s_title" % n, "cancel": 1}
+	if is_instance_valid(_overworld):
+		opts["tile_row"] = _overworld.tile.y
+	var text := "%s\n%s" % [Loc.text("boss_b%s_preview" % n), Loc.text("boss_enter_prompt")]
+	var answer := await Dialogue.ask(text, ["ui_yes", "ui_no"], opts)
+	while Dialogue.active:
+		await get_tree().process_frame
+	if answer == 0 and is_instance_valid(_overworld):
+		_overworld.locked = true
+	return answer == 0
 
 
 ## Hides and stops the overworld while a mode runs. It stays in the tree, so the player comes back to the same tile.

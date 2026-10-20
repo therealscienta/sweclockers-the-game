@@ -44,7 +44,8 @@ func begin(world: Overworld, hud: Hud, fresh := false, start := true) -> void:
 	overworld = world
 	_hud = hud
 	world.gate_check = Profile.gate_check
-	world.hazard_stepped.connect(Profile.hazard)
+	world.hazard_stepped.connect(_on_hazard)
+	world.door_blocked.connect(_on_door_blocked)
 	world.interacted.connect(_on_interacted)
 	world.room_changed.connect(_on_room_changed)
 	# Connected to this node's own methods, so they go when the session does (the autoloads outlive it).
@@ -148,6 +149,30 @@ func _on_counter_changed(_value: int, _delta: int) -> void:
 func _on_room_changed(_room_id: String) -> void:
 	if not _loading:
 		Save.autosave()
+
+
+## A `~` step: Profile takes the HP, and the HUD says what hit and what it cost (nothing is said when no HP went).
+func _on_hazard(pct: float, kind: String) -> void:
+	var lost := Profile.hazard(pct)
+	if lost > 0 and _hud != null:
+		_hud.show_notice(Loc.text("ui_hazard_" + kind, {"hp": lost}))
+
+
+## A push against a padlocked link: a box titled "Ingen behörighet" that says what the link asks for, "Krävs: rangen Medlem."
+## and "Krävs: besegra Beigetornet." One need goes under the notice; two (the way to Kylning och överklockning) get a box of their own.
+func _on_door_blocked(gate: String) -> void:
+	var needs: Array[String] = []
+	for atom in Profile.gate_lacks(gate):
+		var need := Profile.gate_need(atom)
+		if not need.is_empty():
+			needs.append(need)
+	var body := Loc.text("thread_locked_body")
+	var boxes: Array = [body]
+	if needs.size() == 1:
+		boxes = [body + "\n" + needs[0]]
+	elif needs.size() > 1:
+		boxes.append("\n".join(needs))
+	await Dialogue.say(boxes, {"speaker": "thread_locked_title", "tile_row": maxi(overworld.tile.y, overworld.tile.y + overworld.facing.y)})
 
 
 func _on_interacted(_target_id: String, kind: String) -> void:

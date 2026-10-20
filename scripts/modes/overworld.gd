@@ -13,12 +13,14 @@ signal interacted(target_id: String, kind: String)
 signal pickup_collected(pickup_id: String, item_id: String)
 ## The player stepped on a pickup that `pickup_check` refused (the bag is full); it stays where it is.
 signal pickup_blocked(pickup_id: String, item_id: String)
-## Share of max HP for one step onto a `~` tile (OW_HAZARD_PCT). Whoever owns HP applies it.
-signal hazard_stepped(damage_pct: float)
+## Share of max HP for one step onto a `~` tile (OW_HAZARD_PCT), and what kind of tile it is (`vent` or `pool`, the room's
+## hazard sprite without its `ov_`). Whoever owns HP applies it and says what happened.
+signal hazard_stepped(damage_pct: float, kind: String)
 ## The player pushed against a door that `gate_check` refused, with the gate string from doors.csv.
 signal door_blocked(gate: String)
-## {kind: "wild", zone_id, room, area} from a hidden zone, or {kind: "boss", stage_id, room, area} from a boss link.
-## The overworld locks itself; the handler calls `encounter_finished()` when it hands control back.
+## {kind: "wild", zone_id, room, area} from a hidden zone, or {kind: "boss", stage_id, room, area, confirm: true} from a boss
+## link (`confirm` asks the player first; a handler that turns the link down calls `back_off()`). The overworld locks itself;
+## the handler calls `encounter_finished()` when it hands control back.
 signal encounter_requested(encounter: Dictionary)
 
 const TILE := RoomData.TILE
@@ -106,6 +108,31 @@ func player_center() -> Vector2:
 func encounter_finished() -> void:
 	locked = false
 	_roller.fight_finished()
+
+
+## The door on the tile the player faces, as its doors.csv row; empty when there is none, or the player is mid-step or fading
+## through a door. The HUD names it.
+func facing_door() -> Dictionary:
+	if room == null or _stepping or _busy:
+		return {}
+	return room.doors.get(tile + facing, {})
+
+
+## The object (an objects.csv row) on the tile the player faces; empty when there is none or the player is mid-step.
+func facing_object() -> Dictionary:
+	if room == null or _stepping or _busy:
+		return {}
+	return room.objects.get(tile + facing, {})
+
+
+## Steps off the boss link the player turned down: one tile into the room, facing in, and free to walk on.
+func back_off() -> void:
+	var way := RoomData.inward(tile)
+	facing = way
+	_step_to = tile + way
+	_step_t = 0.0
+	_stepping = true
+	locked = false
 
 
 ## Redraws the padlocks after a gate opened while the player stands in the room (a boss was cleared).
@@ -212,7 +239,7 @@ func _finish_step() -> void:
 	if glyph == "I" and room.pickups.has(tile):
 		_collect(tile)
 	elif glyph == "~":
-		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"))
+		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"), room.hazard_sprite.trim_prefix("ov_"))
 	if room.doors.has(tile):
 		_take_door(room.doors[tile])
 	elif _roller.step(glyph == "Z", Game.const_float("ENC_CHANCE_STEP") * room.zone_scale * chance_mult):
@@ -221,7 +248,7 @@ func _finish_step() -> void:
 
 func _take_door(door: Dictionary) -> void:
 	if door.kind == "boss":
-		_request({"kind": "boss", "stage_id": door.to})
+		_request({"kind": "boss", "stage_id": door.to, "confirm": true})
 		return
 	_busy = true
 	if fade:
