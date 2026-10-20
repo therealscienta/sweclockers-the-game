@@ -46,6 +46,8 @@ RUNS = {
         "ov_vent", "ov_pool", "overklockaren", "unet", "webhallon"],
     8: ["boss_beige", "boss_gpu", "boss_psu", "st_ground", "st_oneway", "st_spike", "st_checkpoint", "st_exit",
         "st_beige", "st_gpu", "st_psu", "st_troll"],
+    9: ["boss_troll", "st_steam_jet", "st_moving_platform", "st_undvik_coin", "st_floppy", "st_spam_wall", "st_ruler",
+        "st_capacitor", "st_lane", "fire", "heat_shimmer", "life"],
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -69,9 +71,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_tiles, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -770,6 +772,71 @@ def stage_level_block(found, tsid, area, boss_id, scale=3):
     return blk
 
 
+def stage_things_block(found, scale=3):
+    """The things of the boss stages from run 9 in a 20x9 tile window at 1x, scaled up, on the steel wall and the ground the way
+    the stage draws them: the steam jet shut, warning and blowing with a code plume like `StageArt.draw_steam`, a moving
+    platform of l, m, r, the lane burning, sparking and quiet, the floppy's four turns, the spam wall in two phases, the
+    capacitor on a plate (shaking, then popped), the Undvik coin next to the Likes coin, the ruler, a flame, the heat
+    shimmer and the stage HUD's lives. Preview only."""
+    font = load_font()
+    cols, rows, floor = 20, 9, 7
+    img = Image.new("RGBA", (cols * 16, rows * 16), "#" + pix.PALETTE["2"])
+    d = ImageDraw.Draw(img)
+    dusk, mist, paper = hexrgb("1"), hexrgb("3"), hexrgb("4")
+    for x in range(0, cols * 16, 64):
+        d.rectangle((x, 0, x, rows * 16), fill=dusk)
+        d.rectangle((x + 32, 40, x + 32, 88), fill=dusk)
+    d.rectangle((0, 28, cols * 16, 31), fill=hexrgb("9"))
+    d.rectangle((0, 32, cols * 16, 32), fill=dusk)
+    def put(frame, x, y):
+        img.alpha_composite(render_frame(frame), (round(x * 16), round(y * 16)))
+    ground = found["st_ground"].anims["auto"]
+    jets = {1: found["st_steam_jet"].anims["off"][0], 3: found["st_steam_jet"].anims["warn"][1], 5: found["st_steam_jet"].anims["on"][1]}
+    for x in range(cols):
+        put(jets.get(x, ground[14]), x, floor)
+        put(ground[15], x, floor + 1)
+    for k in range(12):                                                          # the plume over the blowing jet: 4 px segments
+        width = 8 + (k % 3) * 2
+        y = floor * 16 - 4 * (k + 1)
+        d.rectangle((5 * 16 + 8 - width // 2, y, 5 * 16 + 8 + width // 2 - 1, y + 3), fill=paper if k % 2 == 0 else mist)
+    plat = found["st_moving_platform"].anims
+    for x, part in ((1, "l"), (2, "m"), (3, "r")):
+        put(plat[part][0], x, 3)
+    lane = found["st_lane"].anims
+    for x, frame in ((7, lane["burn"][0]), (8, lane["burn"][1]), (9, lane["burn"][0]), (10, lane["spark"][0]), (11, lane["spark"][1]),
+                     (12, lane["idle"][0]), (13, lane["idle"][0])):
+        put(frame, x, floor - 1)
+    for i, frame in enumerate(found["st_floppy"].anims["roll"]):
+        put(frame, 2 * i, floor - 1)
+    one = found["st_oneway"].anims
+    for x, part in ((12, "l"), (13, "m"), (14, "r")):
+        put(one[part][0], x, 4)
+    put(found["st_capacitor"].anims["idle"][0], 12, 3)
+    put(found["st_capacitor"].anims["idle"][1], 13, 3)
+    put(found["st_capacitor"].anims["popped"][0], 14, 3)
+    for i in range(4):
+        put(found["st_undvik_coin"].anims["spin"][i], 7 + i, 2)
+        put(found["likes_coin"].anims["spin"][i], 12 + i, 1)
+    for i in range(2):
+        put(found["st_ruler"].anims["fly"][i], 1 + i, 1)
+    put(found["fire"].anims["flame"][0], 19, floor - 1)
+    for x in (15, 16, 17):
+        put(found["heat_shimmer"].anims["wave"][0], x, 4)
+    wall = found["st_spam_wall"].anims["scroll"]
+    put(wall[0], 17, floor - 2)
+    put(wall[1], 17, floor - 1)
+    put(wall[2], 18, floor - 2)
+    put(wall[3], 18, floor - 1)
+    d.rectangle((0, 0, cols * 16, 15), fill=hexrgb("0"))                         # the stage HUD band with the lives
+    for i in range(4):
+        img.alpha_composite(render_frame(found["life"].anims["full" if i < 3 else "empty"][0]), (128 + i * 8, 0))
+    img = img.resize((cols * 16 * scale, rows * 16 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "run 9 stage things at 1x, scaled up: steam jet off, warn, on, platform, lane, floppy, spam wall, capacitor, Undvik coin over the Likes coin, ruler, fire, shimmer, lives", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -844,6 +911,9 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_mock(found))
     if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
         blocks.append(foes_mock(found))
+    if {"st_steam_jet", "st_moving_platform", "st_undvik_coin", "st_floppy", "st_spam_wall", "st_ruler", "st_capacitor",
+        "st_lane", "fire", "heat_shimmer", "life"} <= ids:
+        blocks.append(stage_things_block(found))
     for tsid, area, boss in (("st_beige", "D", "boss_beige"), ("st_gpu", "G", "boss_gpu"), ("st_psu", "K", "boss_psu"),
                              ("st_troll", "O", "boss_troll")):
         if tsid in ids and tsid in found and "swec_side" in found:

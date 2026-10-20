@@ -183,6 +183,22 @@ def interact_prompt(frame: int) -> list[str]:
     return shifted.rows()
 
 
+def life_icon(full: bool) -> list[str]:
+    """The stage life: the mascot's bald head seen from the front, 8x8, with two round lenses (steel, so they show against
+    the face and against the ink HUD band) and the wide smile; a life that is gone is the same head in dusk, with steel
+    for its outline. Colours: 0 ink, 6 sand, 2 steel, 4 paper (full) or 1 dusk, 2 steel, 0 ink (empty)."""
+    c = Canvas(8, 8)
+    c.ellipse(4, 4, 3.1, 3.3, "6" if full else DUSK)
+    c.outline(INK if full else STEEL)
+    lens = STEEL if full else INK
+    c.rect(1, 3, 2, 4, lens)
+    c.rect(5, 3, 6, 4, lens)
+    if full:
+        c.pts(PAPER, (1, 3), (5, 3))                      # a glint on each lens
+    c.rect(3, 5, 4, 5, INK if full else STEEL)            # the smile
+    return c.rows()
+
+
 # The bracket pieces sit next to the HP label and the numbers, so each holds its one steel column and nothing else.
 assert all(r[:7] == "." * 7 for r in hp_cell("cap_l")) and all(r[1:] == "." * 7 for r in hp_cell("cap_r")), \
     "hp_bar brackets must not draw outside their column"
@@ -201,4 +217,5 @@ ASSETS = [
     Asset("battle_menu", {"nine": [frame(24, 24, inner="e").rows()]}),
     Asset("battle_plate", {"nine": [frame(24, 24, shadow=1).rows()]}),
     Asset("intent_marker", {"idle": [intent_marker(0), intent_marker(1)]}),
+    Asset("life", {"full": [life_icon(True)], "empty": [life_icon(False)]}),
 ]
