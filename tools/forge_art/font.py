@@ -3,8 +3,10 @@ glyphs, pure white on transparent so every use sets a palette colour as its font
 
 Metrics: body 5 px wide in columns 1 to 5 of the cell, monospace with an advance of 8. Baseline
 row 6, capitals rows 1 to 6, x-height rows 2 to 6, ascenders row 1, descenders to row 7, accents in
-rows 0 and 1. Accented capitals have 5-row bodies (rows 2 to 6) so the accent fits. Glyph order is
-the one the `.import` fixes in `character_ranges`; `check_order` re-reads it.
+rows 0 and 1. The small ä and ö keep a clear row 1 under their dots and have 5-row bodies. The capitals Ä and Ö
+are the plain capital (6-row body, rows 1 to 6) with the two dots in row 0 touching its top bar, so they stand as
+tall as every other capital and no capital equals its small letter. Å keeps the ring and a 5-row A (the ring needs
+three rows). Glyph order is the one the `.import` fixes in `character_ranges`; `check_order` re-reads it.
 
 Every glyph is five characters wide, `#` set and `.` clear, listed from its first row down.
 """
@@ -136,14 +138,15 @@ PUNCT = {  # (first row, rows); also the letters and glyphs that need an odd row
     "×": (3, (".#.#.", "..#..", ".#.#.")),
 }
 
-# The six Nordic letters are the Art Bible's own grids (checked against the page below).
+# The six Nordic letters (checked against the sample block in the Art Bible, section 6).
+DOTS = ".#.#."
 NORDIC = {  # rows 0 to 6
     "å": (".###.", ".#.#.", ".###.", "....#", ".####", "#...#", ".####"),
     "ä": (".#.#.", ".....", ".###.", "....#", ".####", "#...#", ".####"),
     "ö": (".#.#.", ".....", ".###.", "#...#", "#...#", "#...#", ".###."),
     "Å": (".###.", ".#.#.", ".###.", "#...#", "#####", "#...#", "#...#"),
-    "Ä": (".#.#.", ".....", ".###.", "#...#", "#####", "#...#", "#...#"),
-    "Ö": (".#.#.", ".....", ".###.", "#...#", "#...#", "#...#", ".###."),
+    "Ä": (DOTS,) + CAPS["A"],
+    "Ö": (DOTS,) + CAPS["O"],
 }
 
 
@@ -191,6 +194,19 @@ def check_bible() -> None:
         assert mine == page, f"{ch} differs from the Art Bible sample"
 
 
+def check_capitals() -> None:
+    """A capital must never draw as its small letter (the font drew Ö as ö until 20 Oct 2026): å ä ö Å Ä Ö are six
+    different cells, and Ä and Ö are as tall as the plain capitals, their dots sitting above row 1."""
+    g = glyphs()
+    for cap, small in (("Å", "å"), ("Ä", "ä"), ("Ö", "ö")):
+        assert g[cap] != g[small], f"{cap} draws as {small}"
+    for cap, plain in (("Ä", "A"), ("Ö", "O")):
+        assert g[cap][1:] == g[plain][1:], f"{cap} is not the plain {plain} under its dots"
+        assert g[cap][0] == _place(0, (DOTS,))[0], f"{cap} has no dots in row 0"
+    for ch in "ÅÄÖ":
+        assert any(c == "#" for c in g[ch][0]), f"{ch} has no accent in row 0"
+
+
 def sheet() -> list[list[str]]:
     g = glyphs()
     missing = [c for c in ORDER if c not in g]
@@ -200,4 +216,5 @@ def sheet() -> list[list[str]]:
 
 check_order()
 check_bible()
+check_capitals()
 ASSETS = [Asset("main", {"glyphs": sheet()})]
