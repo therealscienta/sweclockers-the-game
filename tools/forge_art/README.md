@@ -195,7 +195,7 @@ Still to draw for the stages (run 10): the HUD parts `boss_pips` and `heat_meter
 
 ## Run 9: Stortrollet, the things in the stages and the stage life
 
-The rest of the stage art but two HUD parts (rows 72 and 137 of `data/assets.csv`; the plan splits the last 30 files over runs 9 and 10). The stage loads every file by its asset-list name (`StageArt`, GDD-tech section 14 "Art"), so each shows up in the game with no code change, and `check_s7.gd -- art` holds the boss to its box.
+The rest of the stage art but two HUD parts (rows 72, 89 to 96, 132, 136 and 137 of `data/assets.csv`; the plan splits the last 30 files over runs 9 and 10). The stage loads every file by its asset-list name (`StageArt`, GDD-tech section 14 "Art"), so each shows up in the game with no code change, and `check_s7.gd -- art` holds the boss to its box.
 
 `boss_troll` is in `bosses.py`, **48x48, facing left**, eight colours for the whole asset with the ink: dusk, violet, lime, forest, gold, red and paper. A huge troll in a violet hoodie on a gaming chair, a cracked gold crown over the hood, an innocent little smile and pink cheeks; the chair's casters are the feet on the bottom row. The idle silhouette is 43x44 with the outline (box 36x44): the chair and the crown reach past the box, as the hit boxes note says.
 
