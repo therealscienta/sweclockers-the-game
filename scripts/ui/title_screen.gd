@@ -39,6 +39,7 @@ var box: PromptBox
 var _prompt: Label
 var _mascot: TextureRect
 var _atlas: AtlasTexture
+var _frame := 32  ## the side of a frame of the mascot's strip (64, or 32 for the old art)
 var _time := 0.0
 var _armed_frame := -1
 
@@ -51,11 +52,13 @@ func _build() -> void:
 	_build_logo()
 	_atlas = AtlasTexture.new()
 	_atlas.atlas = BattleArt.player("idle")
-	_atlas.region = Rect2(0, 0, 32, 32)
+	_frame = BattleArt.frame_size(_atlas.atlas)  # 64, or 32 for the old art, which is shown at 2x as before
+	var frame := _frame
+	_atlas.region = Rect2(0, 0, frame, frame)
 	_mascot = TextureRect.new()
 	_mascot.texture = _atlas
-	_mascot.size = Vector2(32, 32)
-	_mascot.scale = Vector2(MASCOT_SCALE, MASCOT_SCALE)
+	_mascot.size = Vector2(frame, frame)
+	_mascot.scale = Vector2(MASCOT_SCALE, MASCOT_SCALE) * (32.0 / frame)
 	_mascot.position = MASCOT_AT
 	_mascot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_mascot)
@@ -121,7 +124,7 @@ func _process(delta: float) -> void:
 	if not is_open:
 		return
 	_time += delta
-	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * 32, 0, 32, 32)
+	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * _frame, 0, _frame, _frame)
 	if state == State.PROMPT:
 		_prompt.visible = fmod(_time, BLINK_SEC * 2.0) < BLINK_SEC
 
