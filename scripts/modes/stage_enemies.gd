@@ -243,7 +243,7 @@ class Pedant extends Enemy:
 			StageArt.draw_alert(self, Vector2(0, -16), _anim)
 
 
-## The ruler a Pedanten throws: flies straight, hurts, cannot be stomped.
+## The ruler a Besserwisser throws: flies straight, hurts, cannot be stomped.
 class Ruler extends StageActor:
 	var velocity := Vector2.ZERO
 	var _life := 4.0

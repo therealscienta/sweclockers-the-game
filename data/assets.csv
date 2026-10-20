@@ -3,7 +3,7 @@ swec_ov,player,16x16,idle_d:1;idle_u:1;idle_r:1;walk_d:4;walk_u:4;walk_r:4,all,P
 swec_battle,player,64x64,idle:2;attack:1;hurt:1,all,P0,"Swec-gubben battle sprite, three-quarter view facing the enemy, round glasses, dusk suit jacket, white shirt, dark tie, steel trousers, dry calm stance"
 stammisen,npc,16x16,idle:2,S+D+O,P0,"The Regular: grey beard, faded forum tee, cold coffee mug, weary stance"
 troll_bait,enemy,64x64,idle:2;hurt:1,S+D+O,P0,"Betestrollet: small green troll, fishing rod, speech-bubble lure, smug grin"
-troll_pedant,enemy,64x64,idle:2;hurt:1,D+K+O,P0,"Pedanten: tall violet troll, monocle, ruler under arm, prim frown"
+troll_pedant,enemy,64x64,idle:2;hurt:1,D+K+O,P0,"Besserwisser: tall violet troll, monocle, ruler under arm, prim frown"
 bot_spam,enemy,64x64,idle:2;hurt:1,M+D+O,P0,"Spambotten: boxy robot, envelope body, red banner, frantic eyes"
 fan_intal,enemy,64x64,idle:2;hurt:1,S+D+K+O,P0,"Intal-fanboy: blue cap and scarf, square blue flag, marching stance"
 fan_amdo,enemy,64x64,idle:2;hurt:1,M+D+G+O,P0,"AMDÖ-fanboy: red cap and scarf, pennant flag with two dots, coupons"
@@ -63,7 +63,7 @@ troll_whiner,enemy,64x64,idle:2;hurt:1,G+O,P1,"Gnällspiken: hunched slate troll
 bot_scalper,enemy,64x64,idle:2;hurt:1,M+G+K,P1,"Skalpbotten: slim robot, gold price-tag head, sack of parts"
 fan_nvidja,enemy,64x64,idle:2;hurt:1,G+K+O,P1,"Nvidja-fanboy: green cap and scarf, swallowtail flag, smug chin up"
 troll_bait_st,enemy,16x16,walk:4;act:2;hurt:1,D+O,P1,Betestrollet stage sprite: act frames are pop-out and lunge
-troll_pedant_st,enemy,16x16,walk:4;act:2;hurt:1,K+O,P1,Pedanten stage sprite: act frames are ruler wind-up and throw
+troll_pedant_st,enemy,16x16,walk:4;act:2;hurt:1,K+O,P1,Besserwisser stage sprite: act frames are ruler wind-up and throw
 troll_whiner_st,enemy,16x16,walk:4;hurt:1,G+O,P1,"Gnällspiken stage sprite: crawling, rain cloud overhead"
 bot_spam_st,enemy,16x16,walk:4;hurt:1,D+K+O,P1,"Spambotten stage sprite: flying envelope, flaps; also the 16 px battle copy"
 bot_scalper_st,enemy,16x16,walk:4;act:2;hurt:1,G+K+O,P1,Skalpbotten stage sprite: act frames are crouch and dash
@@ -92,7 +92,7 @@ st_moving_platform,tile,16x16,l:1;m:1;r:1,K,P1,"Moving platform pieces with cog 
 st_undvik_coin,tile,16x16,spin:4,O,P1,"Red Undvik bait coin with thumbs-down, four-frame spin, hurts on contact"
 st_floppy,tile,16x16,roll:4,D,P1,"Rolling floppy disk hazard: blue shell, metal shutter, tumbling"
 st_spam_wall,tile,16x16,scroll:4,O,P1,"Spam wall segment: stacked envelopes with red banners, scrolling, tiles vertically"
-st_ruler,tile,16x16,fly:2,K+O,P1,Pedanten's thrown ruler: spinning yellow ruler with tick marks
+st_ruler,tile,16x16,fly:2,K+O,P1,Besserwisser's thrown ruler: spinning yellow ruler with tick marks
 st_capacitor,tile,16x16,idle:2;popped:1,K,P1,"Swollen capacitor on a platform: bulging top, shaking; popped frame leaks smoke"
 st_lane,tile,16x16,idle:1;spark:2;burn:2,K,P1,"Arena floor lane: dull plate, spark warning, then a burning orange strip"
 ov_marknad,tileset,256x64,tiles:64,M,P1,"Marknad: market threads with listing cards, crates, price-tag flags, scales"

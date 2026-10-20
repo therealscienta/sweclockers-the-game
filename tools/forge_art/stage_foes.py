@@ -62,7 +62,7 @@ BAIT_WALK = [   # a loping run: arms swing against the legs, the body dips on th
 
 # ---------------------------------------------------------------- troll_pedant_st
 def troll_pedant_st(legs=(), ruler="side", arm=None, bob=0, mood="prim"):
-    """Pedanten. Colours: 0 ink, f violet (skin), 1 dusk (suit), a gold (monocle, ruler). `ruler` is side (held down),
+    """Besserwisser. Colours: 0 ink, f violet (skin), 1 dusk (suit), a gold (monocle, ruler). `ruler` is side (held down),
     up (wound up over the head) or none (thrown)."""
     c = Canvas(16, 16)
     for r in legs:

@@ -52,7 +52,7 @@ battle_log_enemy_out,{enemy} har inget mer\natt tillägga.,Enemy HP reached 0.,7
 battle_trick_bait_intent,Betestrollet kastar ut betet!,"Betestrollet's '!' turn. A plain Attack is countered, Defend staggers it.",36
 battle_trick_bait_counter,Du bet på betet.\nDet kostade {hp} HP.,Betestrollet counters a plain Attack on '!' (x1.5). {hp} is the HP lost.,72
 battle_trick_bait_stagger,Du ignorerar betet. Trollet vacklar.,"Defend on '!': the troll is staggered, the next Attack deals x1.5.",36
-battle_trick_pedant_block,Pedanten spärrar din senaste\nhandling!,Pedanten blocks the action used last turn; the blocked menu entry also gets the Spärrad badge.,72
+battle_trick_pedant_block,Besserwisser spärrar din senaste\nhandling!,Besserwisser blocks the action used last turn; the blocked menu entry also gets the Spärrad badge.,72
 battle_trick_pedant_blocked,Den handlingen är spärrad.\nVälj något annat.,Shown when the player picks the blocked action.,72
 battle_trick_whiner_steal_one,Gnällspiken snor {n} upp-tumme.,Gnällspiken steals Likes on a hit. {n} is TRICK_WHINER_STEAL (1 as shipped).,36
 battle_trick_whiner_steal_other,Gnällspiken snor {n} upp-tummar.,Plural of the line above.,36
@@ -75,7 +75,7 @@ battle_status_tilt,Tilt,Status badge: hit chance down.,12
 battle_status_lagg,Lagg,Status badge: damage down.,12
 battle_status_klock,Överklockad,Status badge: Intal stacks.,12
 battle_status_reflect,Studs,Status badge: Nvidja reflect (the bounce of Exklusiv funktion).,12
-battle_status_blocked,Spärrad,Status badge: the action blocked by Pedanten.,12
+battle_status_blocked,Spärrad,Status badge: the action blocked by Besserwisser.,12
 battle_status_tilt_on,Tilt! Du träffar sämre\ni {n} omgångar.,Tilt applied. {n} is TILT_ROUNDS.,72
 battle_status_lagg_on,Lagg! Mindre skada\ni {n} omgångar.,Lagg applied. {n} is LAGG_ROUNDS.,72
 battle_status_tilt_off,Tilt gick över.,Tilt ended.,36

@@ -6,13 +6,13 @@ enemy_bait_bark_2,"Det är en fråga, inte ett bete.","Betestrollet: bark on its
 enemy_bait_low,Jag menade ju inte så!,Betestrollet: line when its HP drops under a quarter.,36
 enemy_bait_defeat,Du har tråkigt. Jag byter tråd.,Betestrollet: last line when its HP reaches 0.,36
 enemy_bait_win,Du gick på det. Som alla andra.,Betestrollet: line when it wins and the player's HP reaches 0.,36
-enemy_pedant_name,Pedanten,"Enemy name (prim pedant troll with a monocle and ruler). Also the {enemy} value in battle text, so it is used without an article.",16
-enemy_pedant_intro,Det heter faktiskt gibibyte.,"Pedanten: the line it opens with, after the encounter transition. Concept Pack sample line.",36
-enemy_pedant_bark_1,Det heter egentligen kibibyte.,"Pedanten: bark on its turn, variant 1 of 2.",36
-enemy_pedant_bark_2,Din kommatering är en katastrof.,"Pedanten: bark on its turn, variant 2 of 2.",36
-enemy_pedant_low,Jag har faktiskt rätt. Fortfarande.,Pedanten: line when its HP drops under a quarter.,36
-enemy_pedant_defeat,Jag ska bara rätta en sista sak...,Pedanten: last line when its HP reaches 0.,36
-enemy_pedant_win,"Rättat. Du förlorade, faktiskt.",Pedanten: line when it wins and the player's HP reaches 0.,36
+enemy_pedant_name,Besserwisser,"Enemy name (prim know-it-all troll with a monocle and ruler). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_pedant_intro,Det heter faktiskt gibibyte.,"Besserwisser: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_pedant_bark_1,Det heter egentligen kibibyte.,"Besserwisser: bark on its turn, variant 1 of 2.",36
+enemy_pedant_bark_2,Din kommatering är en katastrof.,"Besserwisser: bark on its turn, variant 2 of 2.",36
+enemy_pedant_low,Jag har faktiskt rätt. Fortfarande.,Besserwisser: line when its HP drops under a quarter.,36
+enemy_pedant_defeat,Jag ska bara rätta en sista sak...,Besserwisser: last line when its HP reaches 0.,36
+enemy_pedant_win,"Rättat. Du förlorade, faktiskt.",Besserwisser: line when it wins and the player's HP reaches 0.,36
 enemy_whiner_name,Gnällspiken,"Enemy name (bitter whiner troll under a rain cloud). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_whiner_intro,Det här forumet har gått åt skogen.,"Gnällspiken: the line it opens with, after the encounter transition. Concept Pack sample line.",36
 enemy_whiner_bark_1,Förr var allt bättre. Alltid.,"Gnällspiken: bark on its turn, variant 1 of 2.",36

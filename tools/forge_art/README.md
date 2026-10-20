@@ -325,7 +325,7 @@ The things in the world are in `stage_hazards.py`, 16x16 strips the stage loads 
 | `tile_st_undvik_coin.png` | 4 | The bait coin: the Likes coin turned over and painted red, a thumbs-down of the same shape and size, with the same four-frame turn. Shape and colour both tell it from a Like |
 | `tile_st_floppy.png` | 4 | The rolling floppy: a navy square with a mist shutter and a paper label that tumbles on its corners, turned 0, 22, 45 and 67 degrees with its lowest point on the floor |
 | `tile_st_spam_wall.png` | 4 | One segment of the wall: a boxed envelope with a mist flap and a red banner whose paper dashes march 2 px a frame. The outline is the same in every frame, so two segments stack in any phase |
-| `tile_st_ruler.png` | 2 | Pedanten's ruler, flying right: a gold rule with ink ticks, level and then turned a quarter |
+| `tile_st_ruler.png` | 2 | Besserwisser's ruler, flying right: a gold rule with ink ticks, level and then turned a quarter |
 | `tile_st_capacitor_{idle,popped}.png` | 2, 1 | A navy can with a swollen mist top that bulges more on the second frame and leaks an orange bead; popped it is open and scorched with smoke over it |
 | `tile_st_lane_{idle,spark,burn}.png` | 1, 2, 2 | One 16 px tile of the lane, standing on the floor line: a dull plate; the plate glowing with gold sparks; a strip of flames up to 10 px (the lane's box). Both burn frames end at the same height on both edges, because adjacent tiles show different frames |
 
