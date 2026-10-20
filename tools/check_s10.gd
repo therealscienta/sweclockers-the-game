@@ -170,7 +170,7 @@ func _check_data() -> void:
 		_expect(row.voices.to_int() >= 1 and row.cooldown_ms.to_int() >= 0, "%s: voices and cooldown are numbers" % row.id)
 		for other in String(row.cuts).split(" ", false):
 			_expect(sounds.has(other) or _row_ids(sfx_rows).has(other), "%s cuts %s, a sound of the table" % [row.id, other])
-	_expect(music_rows.size() == 12 and sfx_rows.size() == 24, "the tables name the 12 tracks and the 24 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
+	_expect(music_rows.size() == 12 and sfx_rows.size() == 25, "the tables name the 12 tracks and the 25 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
 	for dir_path in [MUSIC_DIR, SFX_DIR]:
 		for file in DirAccess.get_files_at(dir_path):
 			if file.ends_with(".ogg") or file.ends_with(".wav"):
@@ -213,7 +213,7 @@ func _check_data() -> void:
 
 	# The names a mode or a screen emits are files of the table, and every file has a use.
 	var emitted := {}
-	var emit := RegEx.create_from_string("sfx\\.emit\\(&\"([a-z_]+)\"\\)")
+	var emit := RegEx.create_from_string("(?:sfx\\.emit|_sound)\\(&\"([a-z_]+)\"\\)")  # a mode's signal, or the menus' own `_sound`
 	for path in _scripts():
 		for m in emit.search_all(FileAccess.get_file_as_string(path)):
 			emitted[m.get_string(1)] = path.get_file()
@@ -265,7 +265,7 @@ func _scripts() -> Array[String]:
 
 func _check_manager() -> void:
 	var a := _audio
-	_expect(a.tracks.size() == 12 and a.sounds.size() == 24, "Audio loaded the 12 tracks and the 24 sounds")
+	_expect(a.tracks.size() == 12 and a.sounds.size() == 25, "Audio loaded the 12 tracks and the 25 sounds")
 	_expect(a.current_music() == &"" and a.music_voices_playing() == 0, "nothing plays before a game starts")
 	# The streams are loaded ahead of their first start (in a browser they are handed over as samples too): one stream each, kept.
 	await _frames(14)
@@ -413,7 +413,7 @@ func _check_manager() -> void:
 	for id: StringName in a.sounds:
 		a.sfx(id)
 		busy += 1
-	_expect(busy == 24 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 24 sounds at once need no more than the pool (%d players)" % a._pool.size())
+	_expect(busy == 25 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 25 sounds at once need no more than the pool (%d players)" % a._pool.size())
 	var playing := 0
 	for player: AudioStreamPlayer in a._pool:
 		playing += int(player.playing)
@@ -880,6 +880,7 @@ func _check_title() -> void:
 	_menus.started.connect(func(kind: StringName) -> void: started.append(kind))
 	await _key(KEY_Z)
 	_expect(_heard("menu_select"), "Nytt spel makes menu_select")
+	_expect(await _until(func() -> bool: return _heard("new_game"), 2.0) and _heard_at("menu_select") < _heard_at("new_game"), "and then its own boot chime new_game (%s)" % str(_sounds))
 	_expect(await _until(func() -> bool: return started.size() == 1, 8.0), "a new game starts")
 	await _gsec(0.5)
 	_expect(_tracks == ["hub"] and a.current_music() == &"hub" and a.music_voices_playing() <= 2, "and the hub tune takes over from the title theme (%s)" % str(_tracks))
@@ -911,6 +912,14 @@ func _check_title() -> void:
 
 
 # ---- helpers ----
+
+## Where in `_sounds` the first sound `id` stands, -1 when it was not heard.
+func _heard_at(id: String) -> int:
+	for i in _sounds.size():
+		if _sounds[i][0] == id:
+			return i
+	return -1
+
 
 func _heard(id: String) -> bool:
 	for entry: Array in _sounds:

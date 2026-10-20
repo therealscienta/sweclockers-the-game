@@ -21,12 +21,18 @@ const CONTROL_KEYS: Array[String] = [
 const ROW_FULLSCREEN := 2
 const ROW_SHAKE := 3
 const ROW_COUNT := 6
+## The controls list has two pages, the keyboard's and the controller's (`Pad`); it opens on the controller's when a pad is
+## connected. Its rows are the switch (btn_left, btn_right or btn_a) and Tillbaka, which the cursor starts on.
+const ROW_PAGE := 0
+const ROW_BACK := 1
 
 var list: MenuList
 var controls_list: MenuList
 
 var _list_view: Control
 var _controls_view: Control
+var _control_labels: Array[Label] = []
+var _showing_pad := false
 var _shown_fullscreen := false
 
 
@@ -47,14 +53,17 @@ func _build() -> void:
 	_controls_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_controls_view)
 	_heading(_controls_view, "ui_settings_controls")
-	make_panel(_controls_view, CONTROLS_AT, Vector2(PromptBox.WIDTH, FRAME * 2 + CONTROL_KEYS.size() * CONTROL_PITCH + MenuList.ROW))
+	make_panel(_controls_view, CONTROLS_AT, Vector2(PromptBox.WIDTH, FRAME * 2 + CONTROL_KEYS.size() * CONTROL_PITCH + 2 * MenuList.ROW))
 	for i in CONTROL_KEYS.size():
-		make_label(_controls_view, Loc.text(CONTROL_KEYS[i]), CONTROLS_AT + Vector2(FRAME, FRAME + i * CONTROL_PITCH))
+		_control_labels.append(make_label(_controls_view, Loc.text(CONTROL_KEYS[i]), CONTROLS_AT + Vector2(FRAME, FRAME + i * CONTROL_PITCH)))
 	controls_list = MenuList.new()
 	controls_list.position = CONTROLS_AT + Vector2(FRAME, FRAME + CONTROL_KEYS.size() * CONTROL_PITCH)
 	_controls_view.add_child(controls_list)
-	controls_list.set_rows([{"label": Loc.text("ui_back")}] as Array[Dictionary], 120)
-	controls_list.activated.connect(func(_i: int) -> void: _show_list())
+	controls_list.set_rows(_control_rows(), PromptBox.WIDTH - FRAME * 2)
+	controls_list.activated.connect(_on_controls_activated)
+	controls_list.adjusted.connect(func(i: int, _step: int) -> void:
+		if i == ROW_PAGE:
+			_switch_page())
 	controls_list.cancelled.connect(_show_list)
 	_controls_view.visible = false
 
@@ -99,8 +108,42 @@ func _show_controls() -> void:
 	list.active = false
 	_list_view.visible = false
 	_controls_view.visible = true
-	controls_list.set_index(0)
+	_showing_pad = Pad.connected()
+	_fill_controls()
+	controls_list.set_index(ROW_BACK)
 	controls_list.active = true
+
+
+## The six lines of the page that shows (`_showing_pad`) and the switch's value.
+func _fill_controls() -> void:
+	var texts: Array[String] = []
+	if _showing_pad:
+		texts = Pad.lines(Pad.family())
+	else:
+		for key in CONTROL_KEYS:
+			texts.append(Loc.text(key))
+	for i in _control_labels.size():
+		_control_labels[i].text = texts[i]
+	controls_list.set_row(ROW_PAGE, _control_rows()[ROW_PAGE])
+
+
+func _control_rows() -> Array[Dictionary]:
+	return [
+		{"label": Loc.text("pad_show"), "value": Loc.text("pad_page_pad" if _showing_pad else "pad_page_keys")},
+		{"label": Loc.text("ui_back")},
+	]
+
+
+func _switch_page() -> void:
+	_showing_pad = not _showing_pad
+	_fill_controls()
+
+
+func _on_controls_activated(i: int) -> void:
+	if i == ROW_PAGE:
+		_switch_page()
+	else:
+		_show_list()
 
 
 func _on_adjusted(i: int, step: int) -> void:

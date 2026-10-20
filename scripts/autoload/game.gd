@@ -16,6 +16,14 @@ var version: String = ""
 var build_id: String = "dev"
 ## Web builds may only start audio after a key press or click. Audio code waits for `first_input`.
 var input_unlocked: bool = false
+## Web only: a button, key or click came while the page still has no gesture that the browser counts (a controller press never is
+## one, nor are Shift, Ctrl, Alt or Esc), so the sound stays off until one comes. The title says so.
+var lock_hint: bool = false
+## True in a browser. A check sets it, with `activated`, to try the browser's rules in a headless run.
+var browser: bool = OS.has_feature("web")
+## The browser's own answer to "has this page had a key press, click or touch that it counts?" (`navigator.userActivation`):
+## true, false, or null in a browser that cannot say (then a key or a click counts, as it always did, and a pad press does not).
+var activated: Callable = _browser_activated
 ## data/constants.csv as name -> raw value. Read through const_int and const_float.
 var constants: Dictionary[String, String] = {}
 
@@ -27,16 +35,26 @@ func _ready() -> void:
 	TranslationServer.set_locale(LOCALE)
 	_check_engine_pin()
 	constants = _load_constants(CONSTANTS_PATH)
+	get_window().window_input.connect(_on_window_input)
 	get_window().title = "%s %s" % [Loc.text("ui_title"), version_string()]  # the title screen's spelling; config/name stays, it names the user:// folder
 	print("[Game] %s Godot %s" % [version_string(), engine_string()])  # the first line of a bug report from the browser console
 
 
 func _input(event: InputEvent) -> void:
-	if not input_unlocked and _is_user_gesture(event):
-		input_unlocked = true
-		first_input.emit()
 	if event.is_action_pressed(&"btn_pause"):
 		set_paused(not get_tree().paused)
+
+
+## Every event of the window, before any node: a menu that takes btn_a as its own never hides the key that unlocks the audio.
+func _on_window_input(event: InputEvent) -> void:
+	if input_unlocked:
+		return
+	if _is_user_gesture(event):
+		input_unlocked = true
+		lock_hint = false
+		first_input.emit()
+	elif _is_press(event):
+		lock_hint = true  # only a browser gets here: anywhere else a press is a gesture
 
 
 func set_paused(value: bool) -> void:
@@ -94,10 +112,26 @@ func _load_build_id(path: String) -> String:
 	return "%s%s" % [info.get_value("build", "commit", "dev"), "+dirty" if info.get_value("build", "dirty", false) else ""]
 
 
+## A press that lets the page play sound: in a browser only one that the browser counts (`activated`), a touch as it always did.
 func _is_user_gesture(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		return event.pressed
+	if not _is_press(event):
+		return false
+	if not browser:
+		return true
+	var counted: Variant = activated.call()
+	return not event is InputEventJoypadButton if counted == null else bool(counted)
+
+
+func _is_press(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return event.pressed and not event.echo
-	return (event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch) and event.pressed
+	return (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed
+
+
+func _browser_activated() -> Variant:
+	return JavaScriptBridge.eval("navigator.userActivation ? navigator.userActivation.hasBeenActive : null")
 
 
 func _load_constants(path: String) -> Dictionary[String, String]:

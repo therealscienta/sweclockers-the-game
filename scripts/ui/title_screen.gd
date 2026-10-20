@@ -5,7 +5,8 @@ extends MenuScreen
 ## menu on the right (Fortsätt when a save exists, Nytt spel, Inställningar, Om spelet) and the version at the bottom. The
 ## first thing it shows is "Tryck på valfri tangent": the first key of a browser page is also what lets the page play
 ## sound and go fullscreen, so the menu waits for it. It shows rows and reports a pick (`chosen`); starting a game, the
-## settings and the About screen are `Menus`'s.
+## settings and the About screen are `Menus`'s. A press on a controller also leaves the prompt, but a browser does not count
+## it as a click or a key (nor Shift or Esc): while that is all the page has had (`Game.lock_hint`), the menu says how to get the sound.
 ##
 ## P-06's `spr_ui_title_logo_logo.png` (160x48) and `bg_title_screen.png` (320x180) are used when they exist. Until then
 ## the logo is the title in big letters and the backdrop a low skyline, both drawn here in palette colours.
@@ -37,6 +38,7 @@ var menu: MenuList
 var box: PromptBox
 
 var _prompt: Label
+var _sound_hint: Label
 var _mascot: TextureRect
 var _atlas: AtlasTexture
 var _frame := 32  ## the side of a frame of the mascot's strip (64, or 32 for the old art)
@@ -70,9 +72,15 @@ func _build() -> void:
 	_prompt = make_label(root, Loc.text("ui_title_press"), Vector2(0, PROMPT_Y))
 	_prompt.size = Vector2(Game.VIEW_SIZE.x, LINE)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sound_hint = make_label(root, Loc.text("pad_sound_hint"), Vector2(0, PROMPT_Y), Palette.MIST)
+	_sound_hint.size = Vector2(Game.VIEW_SIZE.x, LINE * 2)
+	_sound_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sound_hint.visible = false
 	make_label(root, Game.version_string(), VERSION_AT, Palette.MIST)
 	box = PromptBox.new()
 	root.add_child(box)
+	if not Game.input_unlocked:
+		Game.first_input.connect(Settings.apply_fullscreen, CONNECT_ONE_SHOT)  # a controller press cannot ask for it: the first key can
 
 
 ## Shows the title. `has_save` adds Fortsätt as the first row and puts the cursor on it.
@@ -127,17 +135,18 @@ func _process(delta: float) -> void:
 	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * _frame, 0, _frame, _frame)
 	if state == State.PROMPT:
 		_prompt.visible = fmod(_time, BLINK_SEC * 2.0) < BLINK_SEC
+	_sound_hint.visible = state == State.MENU and Game.lock_hint and not Game.input_unlocked
 
 
 func _input(event: InputEvent) -> void:
 	if not is_open or state != State.PROMPT or Engine.get_process_frames() <= _armed_frame:
 		return
 	if _is_gesture(event):
-		# Not marked handled: `Game` has to see the first key too, to unlock the page's audio.
 		prompt_seen = true
 		state = State.MENU
 		_apply_state()
-		Settings.apply_fullscreen()  # a browser only goes fullscreen right after a key press
+		if not Game.lock_hint:
+			Settings.apply_fullscreen()  # a browser only goes fullscreen right after a key press (`Game.first_input` asks again after a controller's)
 
 
 func _apply_state() -> void:
