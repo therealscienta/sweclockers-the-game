@@ -23,6 +23,11 @@ func cover() -> void:
 	_set_alpha(1.0)
 
 
+## True while the ink shows at all: whatever happens on the screen now is not seen (the juice pass holds its popups back).
+func covered() -> bool:
+	return _rect.color.a > 0.0
+
+
 func _fade_to(alpha: float, sec: float) -> void:
 	var tween := create_tween()
 	tween.tween_method(_set_alpha, _rect.color.a, alpha, sec)

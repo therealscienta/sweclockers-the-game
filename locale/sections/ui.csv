@@ -21,6 +21,7 @@ ui_settings_title,Inställningar,Settings screen title.,24
 ui_settings_music,Musik,Settings: music volume.,16
 ui_settings_sfx,Ljudeffekter,Settings: sound effects volume.,16
 ui_settings_fullscreen,Helskärm,Settings: fullscreen toggle (web and Windows).,16
+ui_settings_shake,Skärmskakning,Settings: screen shake toggle (the juice pass; off for players who dislike the screen moving).,16
 ui_settings_on,På,Toggle value.,8
 ui_settings_off,Av,Toggle value.,8
 ui_settings_controls,Kontroller,Settings: opens the controls list.,16

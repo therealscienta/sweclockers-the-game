@@ -810,7 +810,7 @@ func _check_layout(b: Node) -> void:
 	_expect(b.PLAYER_POS.y + (b.SPRITE - 51) >= b.ENEMY_PLATE.end.y, "a mascot 51 rows tall clears the enemy's plate with his head (%.0f vs %.0f)" % [b.PLAYER_POS.y + (b.SPRITE - 51), b.ENEMY_PLATE.end.y])
 	_expect(b._home(b.PLAYER_POS, 32).y + 32 == b.PLAYER_POS.y + b.SPRITE and b._home(b.PLAYER_POS, 32).x == b.PLAYER_POS.x + 16, "an old 32x32 strip keeps its feet and the middle of the cell")
 	var ovals := 0
-	for child in b.get_children():
+	for child in b._scene.get_children():  # the picture of the fight sits in the node the screen shake moves
 		if child is GroundShadow:
 			ovals += 1
 	_expect(ovals == 2, "an oval is drawn under each of the two sprites (%d)" % ovals)

@@ -84,6 +84,10 @@ var _tick := 0.0
 var _enemy_id := ""
 var _won := false
 
+## The picture of the fight (backdrop, shadows, both sprites, the enemy's copies, the marker and the effects): the screen shake
+## moves it and leaves the plates, the message box and the menu where they are, so the text stays readable.
+var _scene: Control
+var _shake := Shake.new()
 var _backdrop: TextureRect
 var _enemy: TextureRect
 var _enemy_idle: AtlasTexture
@@ -316,6 +320,9 @@ func _advance_text() -> void:
 
 func _process(delta: float) -> void:
 	_tick += delta
+	_shake.tick(delta)
+	if _scene != null:
+		_scene.position = Vector2(_shake.offset())
 	_animate_idle()
 	if _typing and not _waiting:
 		var total := _message.get_total_character_count()
@@ -553,7 +560,9 @@ func _apply_fx(event: Dictionary) -> void:
 			_hurt(_enemy, BattleArt.foe(_enemy_id, true), _enemy_idle)
 			_spark(_enemy_center())
 			_popup("-%d" % dmg, _enemy_center() + ENEMY_NUMBER, Palette.PAPER)
-			if bool(event.get("crit", false)):
+			var crit := bool(event.get("crit", false))
+			_jolt("B_CRIT" if crit or String(event.fx) == "player_special" else "B_HIT")
+			if crit:
 				_award_popup("toppklass", _enemy_center() + ENEMY_AWARD)
 		"player_miss":
 			_miss_popup(_enemy_center() + Vector2(-40, 0), false)
@@ -561,11 +570,13 @@ func _apply_fx(event: Dictionary) -> void:
 		"player_hit_back":
 			_hurt(_player, BattleArt.player("hurt"), _player_idle)
 			_popup("-%d" % dmg, _player_center() + PLAYER_NUMBER, Palette.RED)
+			_jolt("B_HURT")
 		"enemy_hit":
 			_lunge(_enemy, Vector2(-10, 4), null, null)
 			_hurt(_player, BattleArt.player("hurt"), _player_idle)
 			_spark(_player_center())
 			_popup("-%d" % dmg, _player_center() + PLAYER_NUMBER, Palette.RED)
+			_jolt("B_HEAVY" if float(dmg) >= Game.const_float("FX_B_HEAVY_PCT") * float(rules.max_hp) else "B_HURT")
 		"enemy_miss":
 			_lunge(_enemy, Vector2(-10, 4), null, null)
 			_miss_popup(_player_center() + Vector2(40, 0), true)
@@ -579,6 +590,7 @@ func _apply_fx(event: Dictionary) -> void:
 			_blink(_enemy)
 		"enemy_out":
 			_poof()
+			_jolt("B_OUT")
 		"enemy_flee":
 			var tween := create_tween()
 			tween.tween_property(_enemy, "position:x", _enemy_home.x + 110.0, 0.4)
@@ -589,6 +601,14 @@ func _apply_fx(event: Dictionary) -> void:
 			tween.tween_callback(_player.hide)
 		"player_out":
 			_player.texture = BattleArt.player("hurt")
+			_jolt("B_HEAVY")
+
+
+## A screen shake of the sizes in `FX_<name>_PX` and `FX_<name>_SEC` (data/constants.csv), unless the fight is run in `fast`.
+func _jolt(name: String) -> void:
+	if _fast:
+		return
+	_shake.kick(Game.const_int("FX_%s_PX" % name), Game.const_float("FX_%s_SEC" % name))
 
 
 func _enemy_center() -> Vector2:
@@ -626,6 +646,7 @@ func _hurt(sprite: TextureRect, pose: Texture2D, idle: AtlasTexture) -> void:
 		return
 	var home := _enemy_home if sprite == _enemy else _player_home
 	sprite.texture = pose
+	HitFlash.play(sprite, Game.const_float("FX_HIT_FLASH_SEC"))
 	var tween := create_tween()
 	for dx in [2, -2, 2, -1, 0]:
 		tween.tween_property(sprite, "position:x", home.x + dx, 0.05)
@@ -783,8 +804,13 @@ func _build() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var area := String(_ctx.get("area", "S"))
+	_shake = Shake.new(Game.const_float("FX_SHAKE_STEP_SEC"))
+	_scene = Control.new()
+	_scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_scene)
 	_backdrop = _texture_rect(BattleArt.backdrop(area), Vector2.ZERO)
-	add_child(_backdrop)
+	_scene.add_child(_backdrop)
 	_enemy_idle = _strip(BattleArt.foe(_enemy_id))
 	_enemy_size = BattleArt.frame_size(_enemy_idle)
 	_enemy_home = _home(ENEMY_POS, _enemy_size)
@@ -795,15 +821,15 @@ func _build() -> void:
 		var shadow := GroundShadow.new()
 		shadow.half = SHADOW_HALF
 		shadow.position = feet
-		add_child(shadow)
+		_scene.add_child(shadow)
 	_enemy = _texture_rect(_enemy_idle, _enemy_home)
-	add_child(_enemy)
+	_scene.add_child(_enemy)
 	_player = _texture_rect(_player_idle, _player_home)
-	add_child(_player)
+	_scene.add_child(_player)
 	for spot in COPY_SPOTS:
 		var copy := _texture_rect(BattleArt.spam_copy(), spot)
 		copy.visible = false
-		add_child(copy)
+		_scene.add_child(copy)
 		_copies.append(copy)
 	var marker_strip := BattleArt.marker()
 	_marker_atlas = AtlasTexture.new()
@@ -811,10 +837,10 @@ func _build() -> void:
 	_marker_atlas.region = Rect2(0, 0, 8, 8)
 	_marker = _texture_rect(_marker_atlas, ENEMY_POS + MARKER_AT)
 	_marker.visible = false
-	add_child(_marker)
+	_scene.add_child(_marker)
 	_fx = Control.new()
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_fx)
+	_scene.add_child(_fx)
 	_build_plates()
 	_build_message()
 	_build_menu()

@@ -55,6 +55,10 @@ var invincible: bool:
 	get:
 		return bool(_flags().get("invincible", false))
 
+## The screen shake of the juice pass (M6): the camera's offset in whole pixels. The HUD is its own layer and stays put.
+var shake := Shake.new()
+
+var _frozen := false  ## the stage stands still for a beat after an impact (hit-stop)
 var _view: StageView
 var _world_root: Node2D
 var _actors_root: Node2D
@@ -116,6 +120,13 @@ func begin(c: Dictionary) -> void:
 	print("[S7] begin ", data.id, " lives ", lives, " first_clear ", first_clear)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and shake != null:  # the frozen picture under the pause menu sits still
+		shake.reset()
+		if _camera != null:
+			_camera.offset = Vector2.ZERO
+
+
 func _flags() -> Dictionary:
 	return ctx.get("flags", Dialogue.flags)
 
@@ -135,6 +146,7 @@ func _build() -> void:
 	_camera = Camera2D.new()
 	add_child(_camera)
 	_camera.make_current()
+	shake = Shake.new(Game.const_float("FX_SHAKE_STEP_SEC"))
 	hud = StageHud.new()
 	add_child(hud)
 	hud.setup(self)
@@ -171,6 +183,9 @@ func _physics_process(dt: float) -> void:
 
 
 func _process(delta: float) -> void:
+	shake.tick(delta)
+	if _camera != null:
+		_camera.offset = Vector2(shake.offset())
 	if phase != Phase.ENDING:
 		return
 	_ending_left -= delta
@@ -210,6 +225,7 @@ func _touch_tiles(dt: float) -> void:
 		if coin_visible(tile) and not _coin_block.has(tile) and Rect2(tile * TILE + Vector2i(3, 3), Vector2(10, 10)).intersects(body):
 			_collected.append(tile)
 			sfx.emit(&"like_earned")
+			coin_fx(Vector2(tile * TILE) + Vector2(TILE, TILE) * 0.5)
 	for tile in data.spikes:
 		if Rect2(tile * TILE + Vector2i(2, 8), Vector2(12, 8)).intersects(body):
 			if hurt_player(Game.const_float("ST_SPIKE_PCT"), tile.x * TILE + 8.0, &"spike"):
@@ -365,6 +381,8 @@ func hurt_player(pct: float, from_x: float, source: Variant = null) -> bool:
 	player.invuln = Game.const_float("ST_INVULN_SEC")
 	player.knock_back(from_x)
 	sfx.emit(&"hurt")
+	jolt("ST_HURT")
+	hit_stop("FX_HITSTOP_HURT_SEC")
 	print("[S7] hit ", source if source is StringName else "actor", " hp ", hp, "/", max_hp, " hits ", hits)
 	return true
 
@@ -385,6 +403,7 @@ func _lose_life(reason: StringName) -> void:
 	_dying_left = Game.const_float("ST_DEATH_SEC")
 	player.visible = false
 	sfx.emit(&"error")
+	jolt("ST_LIFE")
 	var line := Loc.text("boss_life_lost", {"n": lives})
 	if _collected.size() > _banked.size():
 		line += "\n" + Loc.text("boss_coins_dropped")
@@ -532,6 +551,71 @@ func talk(keys: Array, speaker := "", vars := {}) -> void:
 
 func toast(key: String, vars: Dictionary = {}) -> void:
 	hud.bark(Loc.text(key, vars), Game.const_float("ST_TOAST_SEC"))
+
+
+# ---- juice (M6): shake, hit-stop and specks ----
+
+## A screen shake of the sizes in `<name>_PX` and `<name>_SEC` (data/constants.csv, `FX_` rows).
+func jolt(name: String) -> void:
+	shake.kick(Game.const_int("FX_%s_PX" % name), Game.const_float("FX_%s_SEC" % name))
+
+
+## The stage stands still for the seconds the constant `key` says (0 is off), a beat on an impact: the engine stops its physics
+## ticks and a real-time timer starts them again, so the simulation itself has no idea of it (a check that drives
+## `_physics_process` by hand, with the ticks switched off, never freezes). A beat that is running is left to run.
+func hit_stop(key: String) -> void:
+	var seconds := Game.const_float(key)
+	if seconds <= 0.0 or _frozen or not is_physics_processing() or not is_inside_tree():
+		return
+	_frozen = true
+	set_physics_process(false)
+	get_tree().create_timer(seconds, true, false, true).timeout.connect(_end_hit_stop, CONNECT_ONE_SHOT)
+
+
+func _end_hit_stop() -> void:
+	_frozen = false
+	set_physics_process(true)
+
+
+## Specks of a `PixelBurst` kind at `at` (stage pixels).
+func burst(kind: StringName, at: Vector2, count := -1) -> void:
+	if _actors_root != null:
+		PixelBurst.spawn(_actors_root, kind, at, count)
+
+
+## P-06's strip `file` (assets/fx, frames of `cell` px) with its middle on `at` (stage pixels); nothing while it is not drawn.
+func strip_fx(file: String, at: Vector2, cell := 16) -> void:
+	var fx := StripFx.make(file, at - Vector2(cell, cell) * 0.5, cell)
+	if fx != null and _actors_root != null:
+		_actors_root.add_child(fx)
+
+
+## A troll or a bot was stomped: `at` is the middle of its feet.
+func stomped(at: Vector2) -> void:
+	jolt("ST_STOMP")
+	hit_stop("FX_HITSTOP_STOMP_SEC")
+	burst(&"stomp", at + Vector2(0.0, -2.0))
+	strip_fx("spr_fx_hit_spark_burst", at + Vector2(0.0, -8.0))
+
+
+## A boss took a stomp: `at` is where the mascot's feet landed.
+func boss_hit(at: Vector2) -> void:
+	jolt("ST_BOSS_HIT")
+	hit_stop("FX_HITSTOP_BOSS_SEC")
+	burst(&"spark", at + Vector2(0.0, -2.0))
+	strip_fx("spr_fx_hit_spark_burst", at + Vector2(0.0, -6.0))
+
+
+## One of the blasts of a boss's defeat, centred on `at`.
+func blasted(at: Vector2) -> void:
+	jolt("ST_BLAST")
+	burst(&"blast", at, 8)
+
+
+## A Like coin was picked up, its middle at `at`.
+func coin_fx(at: Vector2) -> void:
+	burst(&"coin", at)
+	strip_fx("spr_fx_pickup_glint_glint", at)
 
 
 # ---- the Konami cheat (S12, docs/GDD-tech.md section 17) ----

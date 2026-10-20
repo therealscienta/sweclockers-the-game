@@ -310,6 +310,36 @@ BOSS_TROLL_COIN_GRAVITY,160,px/s2,Gravity of a thrown bait coin (S7)
 BOSS_TROLL_WALL_SPEED,60,px/s,Speed of the bot spam wall (S7)
 BOSS_TROLL_WALL_WARN_SEC,1.0,s,Warning before the spam wall enters (S7)
 BOSS_TROLL_WALL_BOTS,2,count,"Segments stacked in the spam wall (S7; 16 px each like the st_spam_wall tile, so the wall is 32 px and jumpable)"
+FX_SHAKE_STEP_SEC,0.033,s,"Juice (M6): how long each jolt of a screen shake lasts; the picture moves in whole pixels, one step of a fixed zig-zag per jolt, and the size falls to 0 over the shake's time"
+FX_B_HIT_PX,1,px,Juice: shake of the battle scene when the mascot lands a hit
+FX_B_HIT_SEC,0.15,s,Juice: how long that shake lasts
+FX_B_CRIT_PX,2,px,Juice: shake when the mascot's hit is a Toppklass or his Special
+FX_B_CRIT_SEC,0.22,s,Juice: how long that shake lasts
+FX_B_HURT_PX,2,px,Juice: shake when the enemy hits the mascot
+FX_B_HURT_SEC,0.22,s,Juice: how long that shake lasts
+FX_B_HEAVY_PX,3,px,"Juice: shake of a hit that takes FX_B_HEAVY_PCT of the mascot's max HP at least, and of his knock-out"
+FX_B_HEAVY_SEC,0.3,s,Juice: how long that shake lasts
+FX_B_HEAVY_PCT,0.25,ratio,Juice: the share of max HP from which a hit on the mascot is heavy
+FX_B_OUT_PX,2,px,Juice: shake when the enemy poofs out
+FX_B_OUT_SEC,0.3,s,Juice: how long that shake lasts
+FX_ST_STOMP_PX,1,px,Juice: shake of a boss stage when the mascot stomps a troll or a bot
+FX_ST_STOMP_SEC,0.1,s,Juice: how long that shake lasts
+FX_ST_HURT_PX,2,px,Juice: shake of a boss stage when the mascot is hit
+FX_ST_HURT_SEC,0.22,s,Juice: how long that shake lasts
+FX_ST_BOSS_HIT_PX,2,px,Juice: shake when a boss takes a stomp
+FX_ST_BOSS_HIT_SEC,0.3,s,Juice: how long that shake lasts
+FX_ST_BLAST_PX,3,px,Juice: shake at each of the three blasts of a boss's defeat
+FX_ST_BLAST_SEC,0.3,s,Juice: how long that shake lasts
+FX_ST_RAM_PX,3,px,Juice: shake when Beigetornet rams the wall
+FX_ST_RAM_SEC,0.3,s,Juice: how long that shake lasts
+FX_ST_LIFE_PX,3,px,Juice: shake when the mascot loses a life
+FX_ST_LIFE_SEC,0.35,s,Juice: how long that shake lasts
+FX_HITSTOP_STOMP_SEC,0.03,s,Juice: the stage stands still this long after a stomp (0 turns it off)
+FX_HITSTOP_BOSS_SEC,0.07,s,Juice: the stage stands still this long after a boss takes a hit (0 turns it off)
+FX_HITSTOP_HURT_SEC,0.05,s,Juice: the stage stands still this long when the mascot is hit (0 turns it off)
+FX_HIT_FLASH_SEC,0.07,s,Juice: a battle sprite that is hit is solid paper this long
+FX_LIKE_POP_SEC,0.8,s,"Juice: the +N Likes popup stays at least this long; a longer number stays as long as Game.read_sec(text), like any text that goes away by itself"
+FX_LIKE_SPECKS,8,count,Juice: how many specks a +Like pop throws
 NEWS_LIKES_BASE,16,likes,Times tone multiplier
 NEWS_POINTS_BASE,60,points,Times tone multiplier
 NEWS_MULT_BEST_SAKLIG,1.0,ratio,

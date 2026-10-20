@@ -37,6 +37,8 @@ const RANK_SEC := 2.5
 const STATUS_PAD := 6
 const ENTRY_SEC := 2.5
 const NOTICE_SEC := 2.5
+## When the Likes rise (juice, M6) the icon hops 1 px and the number turns gold for this long.
+const LIKE_HOP_SEC := 0.35
 const LIKE_ICON_PATH := "res://assets/ui/spr_ui_hud_like_icon.png"
 ## Placeholder for the 8x8 Likes icon until P-06 draws `hud_like` (palette hex digits: 0 ink, 9 orange, a gold).
 const LIKE_ICON_ROWS: Array[String] = [
@@ -52,6 +54,9 @@ var _band_pieces: Array[TextureRect] = []  # turned over when the band sits at t
 var _hp_bar: HpBar
 var _hp_numbers: Label
 var _likes: Label
+var _like_icon_node: TextureRect
+var _like_hop_left := 0.0
+var _like_hopping := false
 var _points: Label
 var _toast: Label
 var _rank_label: Label  # the rank, where the Points are while it is the rank's turn
@@ -80,7 +85,10 @@ var _notice_left := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build()
-	Profile.likes_changed.connect(func(_likes_now: int, _delta: int) -> void: _refresh())
+	Profile.likes_changed.connect(func(_likes_now: int, delta: int) -> void:
+		if delta > 0:
+			_like_hop_left = LIKE_HOP_SEC
+		_refresh())
 	Profile.points_changed.connect(func(_points_now: int, _delta: int) -> void:
 		_cycle = 0.0  # the Points the player just earned show first
 		_refresh())
@@ -137,6 +145,7 @@ func _process(delta: float) -> void:
 		return
 	_toast_left = maxf(_toast_left - delta, 0.0)
 	_toast.visible = _toast_left > 0.0
+	_update_like_hop(delta)
 	_cycle = fmod(_cycle + delta, POINTS_SEC + RANK_SEC)
 	var rank_turn := _cycle >= POINTS_SEC
 	_points.visible = not rank_turn
@@ -147,6 +156,20 @@ func _process(delta: float) -> void:
 		_banner.visible = _banner_left > 0.0
 	elif not _banners.is_empty():
 		_show_banner(_banners.pop_front())
+
+
+## The Likes icon rises one pixel and the number is gold while a gain is fresh; both settle back by themselves.
+func _update_like_hop(delta: float) -> void:
+	_like_hop_left = maxf(_like_hop_left - delta, 0.0)
+	var hopping := _like_hop_left > 0.0
+	if hopping == _like_hopping:
+		return
+	_like_hopping = hopping
+	_like_icon_node.position.y = 7.0 if hopping else 8.0
+	if hopping:
+		_likes.add_theme_color_override(&"font_color", Palette.GOLD)
+	else:
+		_likes.remove_theme_color_override(&"font_color")
 
 
 func _on_rank_up(rank: int, _old_rank: int) -> void:
@@ -303,11 +326,11 @@ func _build() -> void:
 	_content.add_child(_hp_bar)
 	_hp_numbers = _label("", Vector2(BAR_X + BAR_CELLS * HpBar.CELL + 6, -TEXT_RISE))
 	_content.add_child(_hp_numbers)
-	var icon := TextureRect.new()
-	icon.texture = _like_icon()
-	icon.position = Vector2(2, 8)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_content.add_child(icon)
+	_like_icon_node = TextureRect.new()
+	_like_icon_node.texture = _like_icon()
+	_like_icon_node.position = Vector2(2, 8)
+	_like_icon_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_content.add_child(_like_icon_node)
 	_likes = _label("", Vector2(12, 8 - TEXT_RISE))
 	_content.add_child(_likes)
 	_points = _label("", Vector2(48, 8 - TEXT_RISE))

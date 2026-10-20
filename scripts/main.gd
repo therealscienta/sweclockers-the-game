@@ -67,6 +67,10 @@ func _ready() -> void:
 	sounds.name = "AudioDirector"
 	add_child(sounds)
 	sounds.begin(overworld)
+	var like_fx := LikeFx.new()  # the +Likes popup and the rank-up burst (juice, M6)
+	like_fx.name = "LikeFx"
+	add_child(like_fx)
+	like_fx.begin(overworld, $Ui/Hud, _fade)
 	var quests := Quests.new()  # the quest log's rules and the toast that tells about them (S14)
 	quests.name = "Quests"
 	add_child(quests)
