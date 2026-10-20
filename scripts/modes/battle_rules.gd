@@ -49,8 +49,8 @@ var lagg := 0
 var rank := 0
 var invincible := false
 var likes := 0  ## what Gnällspiken and Skalpbotten can still take
-var last_action := ""  ## the last action that took the turn; Besserwisser blocks it
-var blocked := ""  ## the action Besserwisser has blocked this round
+var last_action := ""  ## the last action that took the turn; Besserwissern blocks it
+var blocked := ""  ## the action Besserwissern has blocked this round
 var camp := ""  ## the Chip slot's camp, "" for none
 # the enemy
 var enemy_id := ""
@@ -140,7 +140,7 @@ func intro_events() -> Array[Dictionary]:
 
 # ---- a round ----
 
-## Opens a round: works out the block Besserwisser puts on the action the player used last, and returns `intent()`.
+## Opens a round: works out the block Besserwissern puts on the action the player used last, and returns `intent()`.
 func begin_round() -> Dictionary:
 	_begun = true
 	blocked = last_action if enemy_id == "troll_pedant" and round_no >= 2 and ACTIONS.has(last_action) else ""
@@ -174,7 +174,7 @@ func intent() -> Dictionary:
 	return {"special": special, "key": key, "text": Loc.text(key, {"enemy": enemy_name})}
 
 
-## Why `action` cannot be taken now: "blocked" (Besserwisser), "focus" (Special without enough FOCUS), "items" (nothing to use),
+## Why `action` cannot be taken now: "blocked" (Besserwissern), "focus" (Special without enough FOCUS), "items" (nothing to use),
 ## "" when it can. A refused action does not take the turn.
 func check(action: String, item_index := -1) -> String:
 	if action == "flee":
@@ -484,7 +484,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				events.append(_ev("battle_trick_nvidja_up", {}, "enemy_special"))
 			else:
 				_hit(events)
-		_:  # Besserwisser and the AMDÖ-fanboy hit every turn
+		_:  # Besserwissern and the AMDÖ-fanboy hit every turn
 			_hit(events)
 	if hp <= 0 and outcome.is_empty():
 		events.append(_bark("win", "player_out"))

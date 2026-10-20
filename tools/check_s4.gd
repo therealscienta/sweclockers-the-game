@@ -17,7 +17,7 @@ class Clock extends Node:
 
 const GDD_LEVELS := "res://docs/GDD-levels.md"
 const ENEMY_IDS := {
-	"Betestrollet": "troll_bait", "Besserwisser": "troll_pedant", "Gnällspiken": "troll_whiner", "Spambotten": "bot_spam",
+	"Betestrollet": "troll_bait", "Besserwissern": "troll_pedant", "Gnällspiken": "troll_whiner", "Spambotten": "bot_spam",
 	"Skalpbotten": "bot_scalper", "Intal-fanboy": "fan_intal", "AMDÖ-fanboy": "fan_amdo", "Nvidja-fanboy": "fan_nvidja",
 }
 const AREA_COLUMNS: Array[String] = ["S", "M", "D", "G", "K", "O"]

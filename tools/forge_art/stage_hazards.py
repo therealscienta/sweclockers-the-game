@@ -1,5 +1,5 @@
 """Boss-stage things in the world (docs/ART-BIBLE.md sections 2 and 5, rows 89 to 96 of data/assets.csv): the steam jet's
-emitter, the moving platform, the Undvik bait coin, the rolling floppy, the spam wall, Besserwisser's ruler, the swollen
+emitter, the moving platform, the Undvik bait coin, the rolling floppy, the spam wall, Besserwissern's ruler, the swollen
 capacitor and the arena lane. Each is a strip of 16x16 frames that the stage loads as `tile_st_<id>[_<anim>].png`
 (docs/GDD-tech.md section 14, "Art"). Literal palette digits only, so they look the same in whatever area bakes them.
 Budget: five colours per frame, ink counted.
@@ -145,7 +145,7 @@ def spam_wall(frame: int) -> list[str]:
 
 # ------------------------------------------------------------------------------------------------ ruler
 def ruler(frame: int) -> list[str]:
-    """Besserwisser's thrown ruler, flying to the right: a gold rule with ink ticks along one edge, level on the first frame
+    """Besserwissern's thrown ruler, flying to the right: a gold rule with ink ticks along one edge, level on the first frame
     and turned a quarter on the second (the 2 frames at 12 a second read as a spin). Colours: 0 ink, a gold, 9 orange
     (the shade), 4 paper (the lit end)."""
     c = Canvas(16, 16)

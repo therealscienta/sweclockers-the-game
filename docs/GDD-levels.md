@@ -442,8 +442,8 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 |---|---|---|---|---|---|
 | B1 Beigetornet | Tutorial: pit, ledge, platform, stomp. New: spikes `^` (2) and, in the arena, rolling floppy disks. | 5: Betestrollet 3, Spambotten 2 | Rams the wall, dazed 3 s, stomp the top fan 3 times. Fight: 3 hits × 10 s (telegraph 2, ram 2, dazed 3, reset 3) + 11 s. | C ×1: (50,8) · B (66,8) · X (68,8) | 48 tiles ≈ 19 s + boss 41 s = 60 s |
 | B2 GrillForce Ugn 9000 | Hot case. New: steam jets `s` (5) and heat shimmer `~` (zones at x12–21, x48–56, arena x66–73). | 7: Skalpbotten 4, Gnällspiken 3 | Heat climbs to 100, then it throttles and one stomp resets it. Past heat 50 the arena jets and shimmer switch on. Fight: 3 hits × 13 s (rise 6, throttle 4, reset 3) + 8 s. | C ×2: (37,7), (60,8) · B (75,8) · X (77,8) | 58 tiles ≈ 23 s + boss 47 s = 70 s |
-| B3 Glödvolt 850 | Burnt PSU. New: fire strips `F` (6, all one tile wide) and moving platforms `m`. m1 slides right 4 tiles (x19–25), m2 lifts 3 tiles (rows 6–9), the arena platforms bob 1 tile in phase. | 9: Besserwisser 3, Spambotten 3, Skalpbotten 3 | Floor lanes spark then burn. Stomp 3 capacitors from the platforms, then the core. Fight: 4 stomps × 11 s (two lane cycles, one ride) + 9 s. | C ×2: (44,8), (70,8) · B (86,8) · X (88,8) | 68 tiles ≈ 27 s + boss 53 s = 80 s |
-| B4 Stortrollet | Final troll. New: Undvik bait coins `u` (6, one above each bridge) and bot spam walls. The 6 bridges over the pits are optional. | 10: Betestrollet 2, Spambotten 2, Gnällspiken 2, Besserwisser 2, Skalpbotten 2 | Throws bait coins, 40% red. Catch 3 gold to charge a stomp. A spam wall sweeps every 8 s. Fight: 3 charged stomps × 17 s (catch 3, stomp, dodge a wall) + 8 s. | C ×2: (40,8), (80,8) · B (95,6) · X (98,8) | 78 tiles ≈ 31 s + boss 59 s = 90 s |
+| B3 Glödvolt 850 | Burnt PSU. New: fire strips `F` (6, all one tile wide) and moving platforms `m`. m1 slides right 4 tiles (x19–25), m2 lifts 3 tiles (rows 6–9), the arena platforms bob 1 tile in phase. | 9: Besserwissern 3, Spambotten 3, Skalpbotten 3 | Floor lanes spark then burn. Stomp 3 capacitors from the platforms, then the core. Fight: 4 stomps × 11 s (two lane cycles, one ride) + 9 s. | C ×2: (44,8), (70,8) · B (86,8) · X (88,8) | 68 tiles ≈ 27 s + boss 53 s = 80 s |
+| B4 Stortrollet | Final troll. New: Undvik bait coins `u` (6, one above each bridge) and bot spam walls. The 6 bridges over the pits are optional. | 10: Betestrollet 2, Spambotten 2, Gnällspiken 2, Besserwissern 2, Skalpbotten 2 | Throws bait coins, 40% red. Catch 3 gold to charge a stomp. A spam wall sweeps every 8 s. Fight: 3 charged stomps × 17 s (catch 3, stomp, dodge a wall) + 8 s. | C ×2: (40,8), (80,8) · B (95,6) · X (98,8) | 78 tiles ≈ 31 s + boss 59 s = 90 s |
 
 `B1` Beigetornet · 70 × 11 · entered from D3
 ```
@@ -491,7 +491,7 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 ##################.mmm.....####################...mmm...##################################
 ##################.........####################.........##################################
 ```
-`b` left to right: Besserwisser, Spambotten, Skalpbotten, Skalpbotten, Spambotten, Besserwisser, Besserwisser, Skalpbotten, Spambotten.
+`b` left to right: Besserwissern, Spambotten, Skalpbotten, Skalpbotten, Spambotten, Besserwissern, Besserwissern, Skalpbotten, Spambotten.
 
 `B4` Stortrollet · 100 × 11 · entered from O3
 ```
@@ -507,7 +507,7 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 ##########...#########...#########...#########...#########...#########...###########################
 ##########...#########...#########...#########...#########...#########...###########################
 ```
-`b` left to right: Betestrollet, Spambotten, Gnällspiken, Besserwisser, Skalpbotten, Spambotten, Gnällspiken, Besserwisser, Skalpbotten, Betestrollet.
+`b` left to right: Betestrollet, Spambotten, Gnällspiken, Besserwissern, Skalpbotten, Spambotten, Gnällspiken, Besserwissern, Skalpbotten, Betestrollet.
 
 ## 4. Wild encounter table (C)
 
@@ -517,23 +517,23 @@ Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the z
 |---|---|---|---|---|
 | MAP | 35 | 8% | 1–2 | Betestrollet 6, Intal-fanboy 4 |
 | M2 | 38 | 8% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
-| D2w | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Besserwisser 2 |
-| D2e | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Besserwisser 2 |
-| D3 | 39 | 12% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Besserwisser 2, Betestrollet 1, Spambotten 1 |
+| D2w | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Besserwissern 2 |
+| D2e | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Besserwissern 2 |
+| D3 | 39 | 12% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Besserwissern 2, Betestrollet 1, Spambotten 1 |
 | G2w | 17 | 12% | 5 | Nvidja-fanboy 5, Skalpbotten 3, Gnällspiken 2 |
 | G2e | 18 | 12% | 5 | AMDÖ-fanboy 5, Gnällspiken 3, Skalpbotten 2 |
 | G3 | 39 | 12% | 6 | Nvidja-fanboy 3, AMDÖ-fanboy 3, Gnällspiken 2, Skalpbotten 2 |
-| K2 | 33 | 4.8% | 7 | Besserwisser 4, Skalpbotten 3, Intal-fanboy 3 |
-| K3 | 39 | 12% | 8 | Nvidja-fanboy 4, Besserwisser 3, Intal-fanboy 2, Skalpbotten 1 |
-| O2 | 43 | 12% | 9 | Betestrollet 3, Besserwisser 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
-| O3 | 39 | 12% | 10 | Betestrollet 2, Besserwisser 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
+| K2 | 33 | 4.8% | 7 | Besserwissern 4, Skalpbotten 3, Intal-fanboy 3 |
+| K3 | 39 | 12% | 8 | Nvidja-fanboy 4, Besserwissern 3, Intal-fanboy 2, Skalpbotten 1 |
+| O2 | 43 | 12% | 9 | Betestrollet 3, Besserwissern 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
+| O3 | 39 | 12% | 10 | Betestrollet 2, Besserwissern 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
 
 Reward at Bra produkt on a first win, Likes/Points, from `E_*_LIKES` and `E_*_POINTS` times `AREA_MULT_*`, rounded half up. Other tiers multiply by `RESULT_MULT_*`, repeats decay (`REPEAT_DECAY`), and a win drops a consumable at `DROP_CHANCE` (15%).
 
 | Enemy | S | M | D | G | K | Ö |
 |---|---|---|---|---|---|---|
 | Betestrollet | 8/14 | – | 8/14 | – | – | 14/25 |
-| Besserwisser | – | – | 10/18 | – | 15/27 | 18/32 |
+| Besserwissern | – | – | 10/18 | – | 15/27 | 18/32 |
 | Gnällspiken | – | – | – | 11/20 | – | 16/28 |
 | Spambotten | – | 7/12 | 7/12 | – | – | 12/21 |
 | Skalpbotten | – | 12/20 | – | 15/25 | 18/30 | – |
