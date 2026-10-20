@@ -5,12 +5,12 @@ extends CanvasLayer
 ## list with a cursor, and under it the card of the row the cursor is on. It shows rows and reports a pick; what a pick
 ## means (buy, sell, use) is `Trade`'s, and its questions and answers are `Dialogue` boxes at the bottom of the same view.
 ##
-## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade, item}`: a headline with
+## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade, item, avatar}`: a headline with
 ## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon and `item` the
 ## item whose icon stands in front of the headline, and `stars` (0 to 5) the seller's rating, drawn as star icons after the card's
-## left-column line `stars_line`. A screen opened with `market` set (Marknad, the deal threads, the sell spot) is framed in the
-## market panel, sand and brown, instead of the dialogue box's mist and steel. A row that
-## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
+## left-column line `stars_line`, and `avatar` (1 to 6) a member picture beside the grade badge. A screen opened with `market` set
+## (Marknad, the deal threads, the sell spot) is framed in the market panel, sand and brown, instead of the dialogue box's mist and
+## steel. A row that is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
 ## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
 ## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
 ## over the lower card it would hide the grade and the price.
@@ -41,6 +41,9 @@ const ITEM_ICON_SHIFT := 18
 const STARS := 5
 const STAR_GAP := 6
 const STAR_DROP := 2
+## A seller's avatar on an annons card: 16x16 beside the grade badge, `AVATAR_GAP` to its left.
+const AVATAR_FILE := "res://assets/ui/spr_ui_avatar_member_a%d.png"
+const AVATAR_GAP := 4
 const MARKET_PANEL := "res://assets/ui/spr_ui_market_panel_nine.png"
 const STAR_FILES: Array[String] = ["res://assets/ui/spr_ui_stars_empty.png", "res://assets/ui/spr_ui_stars_full.png"]
 ## The least space between a line of the card's left column and a line of its right column on the same row.
@@ -79,6 +82,7 @@ var _body: Label
 var _icon: TextureRect
 var _item_icon: TextureRect
 var _star_icons: Array[TextureRect] = []
+var _avatar_icon: TextureRect
 var _market := false
 
 
@@ -128,6 +132,12 @@ func _ready() -> void:
 	_icon.position = Vector2(LIST_WIDTH - FRAME - 16, FRAME - 4)
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.add_child(_icon)
+	_avatar_icon = TextureRect.new()
+	_avatar_icon.size = Vector2(16, 16)
+	_avatar_icon.position = Vector2(_icon.position.x - 16 - AVATAR_GAP, _icon.position.y)
+	_avatar_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_avatar_icon.visible = false
+	_card.add_child(_avatar_icon)
 	_item_icon = TextureRect.new()
 	_item_icon.size = Vector2(16, 16)
 	_item_icon.position = Vector2(FRAME, ITEM_ICON_Y)
@@ -160,6 +170,7 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 		Loc.plural("npc_marknad_card_ask", market.price_of(listing)),
 	]
 	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown, "item": listing.item_id,
+			"avatar": 0 if market.is_clerk(listing) else market.seller_avatar(listing),
 			"stars": -1 if market.is_clerk(listing) else market.seller_stars(listing), "stars_line": 1}
 
 
@@ -339,6 +350,10 @@ func _draw_card(card: Dictionary) -> void:
 	var columns := maxi(left.size(), right.size())
 	_body.position.y = FRAME + LINE + 2 + columns * LINE + 3 - TEXT_RISE
 	_draw_stars(card, left)
+	var avatar := int(card.get("avatar", 0))
+	_avatar_icon.visible = avatar > 0 and ResourceLoader.exists(AVATAR_FILE % avatar)
+	if _avatar_icon.visible:
+		_avatar_icon.texture = load(AVATAR_FILE % avatar)
 	var grade := String(card.get("grade", ""))
 	_icon.visible = GRADE_TIER.has(grade)
 	if _icon.visible:

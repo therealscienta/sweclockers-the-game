@@ -379,6 +379,110 @@ def button(state: str) -> list[str]:
     return c.rows()
 
 
+def market_row(selected: bool) -> list[str]:
+    """24x16 listing row of the Marknad list: an 18 px well for the item icon on the left (ink, in a steel or, selected, an
+    orange rim), then the body of the row, of which columns 18 to 23 are repeated to the width wanted, so the
+    strip stretches along the row and the well stays put. A normal row is the panel showing through with a steel line under
+    it; a selected row is a brown bar with a sand line above and below. The icon sits at x 1 of the well. Colours: 0 ink,
+    2 steel, 9 orange, 5 brown, 6 sand."""
+    w, h = 24, 16
+    c = Canvas(w, h)
+    c.rect(0, 0, 17, 15, "9" if selected else STEEL)
+    c.rect(1, 1, 16, 14, INK)
+    for x, y in ((0, 0), (17, 0), (0, 15), (17, 15)):
+        c.px(x, y, ".")                                  # rounded corners of the well
+    if selected:
+        c.rect(18, 1, w - 1, 14, "5")
+        c.rect(18, 0, w - 1, 0, "6")
+        c.rect(18, 15, w - 1, 15, "6")
+    else:
+        c.rect(18, 15, w - 1, 15, STEEL)
+    return c.rows()
+
+
+# Six generic member faces, 16x16, four colours each (ink and three): a square picture in an ink frame, the way a forum
+# shows an avatar. They carry no hint of what kind of seller a member is; `Market` hands one out by the seller's name.
+def _avatar_base(bg: str) -> Canvas:
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, INK)
+    c.rect(1, 1, 14, 14, bg)
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        c.px(x, y, ".")
+    return c
+
+
+def avatar_a1() -> list[str]:
+    """A smiling member with brown hair on sky. Colours: 0 ink, e sky, 6 sand, 5 brown."""
+    c = _avatar_base("e")
+    c.ellipse(8, 9, 5.2, 5.6, "6")
+    c.ellipse(8, 5.5, 5.4, 3.2, "5")
+    c.rect(4, 6, 11, 6, "6")
+    c.pts(INK, (6, 8), (10, 8), (6, 11), (7, 12), (8, 12), (9, 12), (10, 11))
+    return c.rows()
+
+
+def avatar_a2() -> list[str]:
+    """A cat's face on lime. Colours: 0 ink, c lime, 9 orange, 4 paper."""
+    c = _avatar_base("c")
+    c.poly([(3, 7), (3, 2.5), (7, 5)], "9")
+    c.poly([(13, 7), (13, 2.5), (9, 5)], "9")
+    c.ellipse(8, 9, 5.6, 5.0, "9")
+    c.ellipse(8, 11.2, 2.6, 2.0, "4")
+    c.pts(INK, (6, 8), (10, 8), (8, 10), (7, 12), (9, 12))
+    c.pts("4", (6, 7), (10, 7))
+    return c.rows()
+
+
+def avatar_a3() -> list[str]:
+    """A penguin on violet. Colours: 0 ink, f violet, 4 paper, 9 orange."""
+    c = _avatar_base("f")
+    c.ellipse(8, 8.5, 5.4, 6.0, INK)
+    c.ellipse(8, 10.2, 3.2, 3.9, "4")
+    c.pts("4", (6, 5), (10, 5))
+    c.pts(INK, (6, 6), (10, 6))
+    c.rect(7, 7, 9, 7, "9")
+    c.pts("9", (6, 14), (7, 14), (9, 14), (10, 14))
+    return c.rows()
+
+
+def avatar_a4() -> list[str]:
+    """A coffee mug with steam on gold. Colours: 0 ink, a gold, 4 paper, 5 brown."""
+    c = _avatar_base("a")
+    c.rect(3, 6, 10, 13, INK)
+    c.rect(4, 7, 9, 12, "4")
+    c.rect(4, 7, 9, 8, "5")
+    c.rect(11, 8, 13, 11, INK)
+    c.rect(11, 9, 12, 10, "a")
+    c.pts(INK, (5, 1), (6, 2), (5, 3), (6, 4), (9, 2), (8, 3), (9, 4), (8, 5))
+    return c.rows()
+
+
+def avatar_a5() -> list[str]:
+    """A toadstool on forest. Colours: 0 ink, b forest, 8 red, 4 paper."""
+    c = _avatar_base("b")
+    c.rect(6, 9, 10, 13, INK)
+    c.rect(7, 9, 9, 13, "4")
+    c.ellipse(8, 8, 6.4, 4.6, INK)
+    c.ellipse(8, 8, 5.4, 3.7, "8")
+    c.rect(3, 8, 12, 9, "8")
+    c.pts("4", (6, 6), (7, 6), (10, 7), (10, 8), (4, 8))
+    c.rect(4, 10, 11, 10, "b")
+    return c.rows()
+
+
+def avatar_a6() -> list[str]:
+    """A member in sunglasses on steel. Colours: 0 ink, 2 steel, 6 sand, 4 paper."""
+    c = _avatar_base("2")
+    c.ellipse(8, 8.5, 5.4, 6.0, "6")
+    c.rect(3, 6, 12, 8, INK)
+    c.rect(4, 6, 6, 7, INK)
+    c.pts("4", (4, 6), (10, 6))
+    c.rect(7, 11, 10, 11, "4")
+    c.rect(7, 12, 10, 12, INK)
+    c.pts(INK, (6, 11), (11, 11))
+    return c.rows()
+
+
 ASSETS = [
     Asset("dialogue_box", {"nine": [dialogue_box()]}),
     Asset("nameplate", {"tab": [nameplate()]}),
@@ -399,4 +503,7 @@ ASSETS = [
     Asset("stars", {"empty": [star(False)], "full": [star(True)]}),
     Asset("market_panel", {"nine": [frame(24, 24, inner="5", rim="6").rows()]}),
     Asset("button", {k: [button(k)] for k in ("up", "down", "disabled")}),
+    Asset("market_row", {"row": [market_row(False)], "row_sel": [market_row(True)]}),
+    Asset("avatar_member", {k: [f()] for k, f in (("a1", avatar_a1), ("a2", avatar_a2), ("a3", avatar_a3), ("a4", avatar_a4),
+                                                   ("a5", avatar_a5), ("a6", avatar_a6))}),
 ]
