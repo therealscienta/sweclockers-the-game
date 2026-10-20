@@ -85,7 +85,7 @@ A script read the final files and passed: 25 items in a 7/8/4/6 split, 40 listin
 - **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six droppable consumables (every consumable but the Voltpryl). Rarity is informational; weights are left to P-09.
 - **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and listing keys; annons in Marknad, inlägg in the threads.
 - **P-05:** the 25 `icon_description` rows are the icon list. Camp chips take the camp colours.
-- **Closed:** the Voltpryl, sold by Överklockaren at 20 Likes.
+- **Closed:** the Voltpryl, sold by Överklockaren at 20 Likes, and given by him once for nothing after the K2 help post is answered right (`got_volt_sample`, PR #109). The free sample is closed; the Voltpryl has no quest step.
 
 ASSUMED:
 - Two files beyond the spec, `sellers.csv` and `pickups.csv`, because the pool needs archetypes and the 22 pickups need coordinates.

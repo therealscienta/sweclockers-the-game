@@ -87,7 +87,7 @@ Built from the traits bald head with side tufts, round glasses, wide smile, suit
 
 **16x16 colours.** The budget is four: ink, sand (skin), paper (shirt V, tufts, lens centres), steel (suit). With four colours the jacket and trousers are one steel suit, and the tie is ink on a paper shirt V. History: the first draft had a dusk tie and trousers, which vanished on the dusk floors of Startsidan and Fyndtrådar, so P-06 run 2 shipped a steel tie and steel trousers on a white shirt (Dennis's pick). The jacket now takes steel, and the tie moves to ink, which reads on the paper V on any floor. The 64x64 battle sprite has its own colours (section 8).
 
-Anchor, `swec_ov` idle_d, with the jacket. This is the target for the forge redraw (art redo job 1); `tools/forge_art/mascot.py` holds the drawn frames, and until job 1 lands they still show the white shirt.
+Anchor, `swec_ov` idle_d, with the jacket. Art redo job 1 (P-06 run 14, PR #110) drew it in all 24 frames of `swec_ov` and `swec_side` in `tools/forge_art/mascot.py`. The front torso is rows 11 to 13 (collar, tie knot between paper edges, tie), and the passing frames have two rows. The side view has the shirt on the front column and the ink tie beside it. The head rows are unchanged.
 
 ```
 .....000000.....
@@ -199,19 +199,19 @@ Undvik  Likes
 
 ## 5. Master asset list
 
-`data/assets.csv`, columns `id,type,size,frames,area,priority,description`. Frames read `anim:count;anim:count`, descriptions are at most 15 words. It held 145 rows at P-05 (576 baked tileset cells and 510 drawn frames: 219 sprite, 121 tile, 53 UI, 112 glyphs, 5 backdrops); row 146 is the Voltpryl icon. Order is P0 first, mascot first, so P-06 takes rows in file order, 12 per run (P0 needs five runs). The art redo of 20 Oct redraws most rows; the counts above are from before it.
+`data/assets.csv`, columns `id,type,size,frames,area,priority,description`. Frames read `anim:count;anim:count`, descriptions are at most 15 words. It held 145 rows at P-05 (576 baked tileset cells and 510 drawn frames: 219 sprite, 121 tile, 53 UI, 112 glyphs, 5 backdrops); row 146 is the Voltpryl icon, and rows 147 to 149 are the map tileset `ov_map`, the crumb sign `ov_sign_crumb` and the Moderator `ov_moderator`. Order is P0 first, mascot first, so P-06 takes rows in file order, 12 per run (P0 needs five runs). The art redo of 20 Oct redraws most rows; the counts above are from before it.
 
 | Type | Rows | Notes |
 |---|---|---|
 | player | 3 | Swec-gubben in his suit jacket: overworld 16x16, side 16x16, battle 64x64 (section 8) |
-| npc | 8 | Stammisen, Grindvakten, Överklockaren, five clerks (Unet and Webhallon clerks double as store reps) |
+| npc | 9 | Stammisen, Grindvakten, Överklockaren, five clerks (Unet and Webhallon clerks double as store reps), the Moderator. The Moderator is ink with a steel rim (a dark figure needs a lit rim to read on dusk and ink), red eyes and a mist hammer head, 16x16 in four colours |
 | enemy | 13 | 8 battle sprites at 64x64 from Leonardo (section 8); 5 stage sprites at 16x16 for trolls and bots, none for fanboys |
 | boss | 4 | Beigetornet, GrillForce, Glödvolt, Stortrollet |
-| tile, tileset | 33, 10 | 6 overworld sets (Hub serves S and F), 4 stage sets. The map set `ts_ov_map.png` (section 9) is not a row yet |
-| backdrop | 5 | 4 battle, 1 title. Made with the Leonardo connector and shrunk (section 10) |
+| tile, tileset | 34, 11 | 6 overworld sets (Hub serves S and F), 4 stage sets and the map set `ts_ov_map.png` (section 9); the tiles include the crumb sign |
+| backdrop | 5 | 4 battle, 1 title. Painted with the Leonardo connector and shrunk (section 10, PR #112) |
 | award, like | 10, 1 | 5 badges at 16x16 and 32x32; coin |
 | item | 25 | Ids and icon text from `items.csv` |
-| ui, font | 22, 1 | Section 7 pieces, bitmap font. `title_logo` is sketched in Ideogram and redrawn (section 10) |
+| ui, font | 22, 1 | Section 7 pieces, bitmap font. `title_logo` is sketched in Ideogram and redrawn in `tools/forge_art/title_logo.py` (section 10) |
 | fx | 11 | Hit, popups, rank-up, cheat flash, poof, fire, shimmer, explosion |
 
 The rows `swec_battle` and the 8 enemy rows in `data/assets.csv` still say 32x32; they read 64x64 once the battle sprites land. Who makes what: tiles, UI, item icons and effects are drawn by the forge (`tools/forge.py`); the 64x64 battle sprites, the backdrops and the title come through Leonardo (section 10).
@@ -313,7 +313,7 @@ Box 304x48, nine-slice with an 8 px border, 36 columns and 3 lines at 10 px pitc
 
 Enemy plate top left, portrait top right with the red "!" intent marker above it. Spambotten copies use the 16x16 stage sprite. Player portrait lower left, plate right, then the message box and the menu. The menu is a list of five rows with a cursor (Argumentera, Håll god ton, Källhänvisning, Prylar, Lämna tråden), labels up to 14 characters, in a 154x64 box. The message box is 154x64 too, 17 columns by 4 lines: a longer event wraps between words and is paged. S5 chose this layout (19 Oct) because the P-08 labels do not fit the 2x2 grid of 7-character slots; the nine-slices stretch, so P-06's art is used as drawn.
 
-With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 cells. The plates and boxes stay; the positions in `scripts/modes/battle.gd` (`ENEMY_POS`, `PLAYER_POS`, the two centres at +32 instead of +16, `COPY_SPOTS`, popup and FX offsets) move in art redo job 3b. The player's head must clear the enemy plate `Rect2(4, 4, 144, 46)`: in the mock (`leonardo-test/battle-and-connector-test.png`) the feet at y 101 put the head just touching it, so the player drops a few pixels. This grid is updated when 3b lands.
+With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 cells; the plates and boxes stay. As built (art redo job 3b, PR #116, `scripts/modes/battle.gd`): cells are 64x64, bottom-aligned with the figure centred. The mascot's cell has its top left at (32, 37), so his feet are on row 100 and the oval under them clears the message box's name tab (it starts at y 102); his head may be at most 51 rows tall to clear the enemy plate `Rect2(4, 4, 144, 46)`, which ends at y 49. The enemy's cell has its top left at (216, -3), so its feet are on row 60 and its oval clears the mascot's plate (it starts at y 66); an enemy figure may be at most 60 rows tall. An old 32x32 strip is drawn on the same feet, centred.
 
 **Marketplace**
 
@@ -342,7 +342,7 @@ With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 c
 
 ```
 
-Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button.
+Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button. As drawn in P-06 run 12 (PR #119): `market_panel` is the dusk panel with a sand rim and a brown inner line, and frames Marknad, the sell spot and the deal threads; the seller stars are 8x8, gold or hollow (a mist outline on dusk), drawn after `Stjärnor:` on the annons card. The same run drew the five 8x8 battle status icons (Tilt, Lagg, Överklockad, Studs, Spärrad; up to five colours, ink outline) and the 24x16 button nine-slice with 8 px caps (`up` a lit mist rim, `down` a dusk face with an ink rim, `disabled` flat dusk with a steel outline). No screen loads the status icons or the buttons yet.
 
 **Title**
 
@@ -371,7 +371,7 @@ Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: 
 .v0.1...................................
 ```
 
-Logo 160x48 is the only baked text. The first state shows "Press any key", which also unlocks web audio; the menu replaces it.
+Logo 160x48 is the only baked text. It sits at (80, 14) in five colours (ink, gold, paper, orange, maroon): four-pixel strokes, a paper top-left and orange bottom-right bevel, a one-pixel maroon extrusion, chip pins and the tagline in a 6x7 face. The backdrop keeps the sky calm behind the logo and the menu, with a soft ink veil behind `MENU_AT`, and the bottom 30 px dark behind the prompt and the version string. Until the 64x64 sprites land, the mascot is the 32x32 portrait at 2x. The first state shows "Press any key", which also unlocks web audio; the menu replaces it.
 
 ## 8. Battle sprites (64x64)
 
@@ -393,6 +393,8 @@ Swec-gubben and the 8 enemy types are 64x64 in battle (Dennis, 20 Oct 2026). Leo
 - hurt: leans back, eyes become ink dashes, smile a flat line, tufts stand out.
 
 **Enemies.** idle (2, 2 fps) and hurt (1), as before. The hurt frame is a redraw of the idle pose, not a recolour.
+
+**The oval.** The battle backdrops have no plinths, so the battle draws an oval under each pair of feet in code (`GroundShadow`): ink, 49 px wide and 9 high, solid in the middle with a checkerboard rim, centred on the row below the feet. It is ink, not dusk, because dusk is the wall colour of two backdrops.
 
 **Where they come from.** Dennis generates them in the Leonardo web app, the cleanup script snaps them to the palette, and a hand pass fixes what it misses (section 10). The touched-up PNG is the committed source: `forge.py --check` checks its palette and size instead of drawing it.
 
@@ -416,7 +418,9 @@ The sheet is 16 slots wide and 10 rows (256x160). It shares the slot contract of
 
 **Building fronts.** One design per town, reused for every building of the town; the door sign tells them apart. Row 0 is roof, row 1 windows, row 2 wall. The door is the bottom row, second column, so that tile is a plain wall; back doors sit on a side tile of row 1, which stays free of windows. Each front's look and its roof and accent colours follow the area's accent row (section 1); the list is in `tile-list.md`.
 
-**Stand-in ids.** Until the sheet exists the engine paints stand-ins in the 16 colours (`Art`), and the map falls back to the Startsidan files. Each stand-in is replaced by a slot of the sheet (then the id goes into `Art.SLOTS`) or by `assets/tiles/tile_<id>.png`, frames of 16x16 side by side, with no code change.
+**As drawn** (P-06 run 15, PR #115, `tools/forge_art/tilesets_map.py`). Every cell holds five colours at most, which `forge.py` checks. The hedge is server racks with a dark quiet fill and a mist rim and cable-tray band on each side that faces a road; the floor, pickup base, help post and Startsidan props are copied from the hub set, and its unused door slots are blank. The fronts are a forum page, a bazaar stall, a shop with price tags, a beige case, a graphics card, a radiator and a cardboard tent; D's front keeps column 3 and G's and K's keep column 0 of row 1 free of windows for the back doors. The road stays steel, because Swec-gubben's steel jacket still reads on it by its outline and paper collar, and each barrier tile is a whole trestle.
+
+**Stand-in ids.** The engine's stand-ins in the 16 colours (`Art`) and the Startsidan files stay as fallbacks. The five map ids are in `Art.SLOTS`, and `ov_sign_crumb` is the file `tile_ov_sign_crumb.png`, frames of 16x16 side by side. The table lists what each stand-in looked like.
 
 | Id | Stand-in today | Frames |
 |---|---|---|
@@ -425,7 +429,7 @@ The sheet is 16 slots wide and 10 rows (256x160). It shares the slot contract of
 | `ov_barrier` | red and paper bar on two posts | 1 |
 | `ov_door_building` | brown door in an ink frame | 1 (2 would animate) |
 | `ov_sign_door` | paper and orange crate | 2 (bob) |
-| `ov_sign_crumb` | paper and gold crate; the final art is a gold `>` chevron on a post | 2 (bob) |
+| `ov_sign_crumb` | paper and gold crate; drawn as a gold chevron on a paper signboard | 2 (bob) |
 | building front | ink outline, mist wall, coloured roof, a row of windows | slots 64 and up |
 
 `ov_sign_crumb` is not on the map: it stands in the six pinned threads, which draw from their own area sheets, so it stays a file, `tile_ov_sign_crumb.png`. Grindvakten now stands on the road at MAP (51,21) and must read on road tiles as well as on the floor.
@@ -437,7 +441,7 @@ Leonardo.ai makes two kinds of input: battle sprites (web app) and backdrops and
 | Tool | Used for | Not used for |
 |---|---|---|
 | Leonardo web app (Dennis, 1024x1024, a pixel-art model or style preset, 4 to 8 images per subject) | The 64x64 battle sprites | Anything at 16x16 |
-| Leonardo connector, Lucid Origin (about $0.012 per image) | The 4 battle backdrops, `title_screen`, concepts (such as town looks for the map), contest images | Sprites: it mixes 8 and 16 px pixels and ignores pose instructions, and it has no negative prompt, style preset or reference image |
+| Leonardo connector, Lucid Origin ($0.0075 at 1024x576, $0.0164 at 1536x864) | The 4 battle backdrops, `title_screen`, concepts (such as town looks for the map), contest images | Sprites: it mixes 8 and 16 px pixels and ignores pose instructions, and it has no negative prompt, style preset or reference image |
 | Leonardo connector, Ideogram 3.0 | A lettering sketch for `title_logo`, which is then redrawn by hand or in the forge | A final logo |
 | `tools/forge.py` | Tiles, UI, item icons, effects, every 16x16 sprite | |
 
@@ -463,9 +467,9 @@ Shared style block, the prompt's last three sentences, reused word for word in e
 
 Enemy prompts describe the asset row's look, face left, and end with the style block. They are written in the art thread and logged in `docs/ASSETS.md` as they are used.
 
-**Backdrops and title.** Generated at 16:9 with the connector, then shrunk to 320x180 and snapped by the cleanup script. A 2x2 Bayer dither is allowed in backdrops, and the colour budget is eight. They sit at steel or lighter with at most one thin accent band (section 1), so the ink outline carries the sprites. The connector's result states each cost, and each cost is shown to Dennis.
+**Backdrops and title.** Generated at 16:9 with the connector, then shrunk to 320x180 and snapped by the cleanup script. A 2x2 Bayer dither is allowed in backdrops, and the colour budget is eight. They sit at steel or lighter with at most one thin accent band (section 1), so the ink outline carries the sprites; the title and Övriga ämnen are darker. The connector's result states each cost, and each cost is shown to Dennis. As made in job 5 (PR #112): generate at 1024x576 (Lucid Origin, style None; with no negative prompt, the prompt says what the picture holds and ends with the backdrop style block `Hard square pixels, flat colours, light checkerboard dither, no anti-aliasing. No text, no letters, no logos, no watermark.`, after a palette sentence that names the colours in words, because hex codes did nothing), then `tools/backdrop_prep.py` (crop away letterbox bars, lift the mid tones, and for the title extend the sky, add stars, darken the foreground and lay ink veils behind the text), then `tools/leonardo_clean.py backdrop` (area average to 320x180, palette snap, 2x2 Bayer dither), then a hand pass. The PNG is the source (`tools/forge_art/painted.py`). A backdrop has no baked plinth: the battle draws the oval (section 8). Only the top right and the left middle show in battle, so the busy parts sit under the plates and boxes and the sprite zones stay calm. Ideogram is for lettering sketches only.
 
-**Cleanup script** (art redo job 4, in `tools/forge_art/`, built from `leonardo-test/shrink.py`):
+**Cleanup script** (art redo job 4, `tools/leonardo_clean.py`, built from `leonardo-test/shrink.py`):
 
 1. Find the image's pixel grid (cell size and offset) from the colour edges.
 2. Take the median colour of each cell's centre.
@@ -473,6 +477,8 @@ Enemy prompts describe the asset row's look, face left, and end with the style b
 4. Make the background transparent (backdrops keep theirs).
 5. Hold the colour budget it is given (8 to 10 for a battle sprite, 8 for a backdrop).
 6. Add a 1 px ink outline outside the silhouette (sprites only).
+
+The frames of one sprite are fitted together at one shared scale (PR #107), so idle, attack and hurt keep one pixel density: `--max-height` sets a ceiling (51 rows for the mascot, 60 for an enemy, from the battle layout), `--height` scales the first frame and gives the others its factor, and `--heights` gives one height per frame for images that came out on different grids.
 
 Then a hand pass fixes what the script missed. The touched-up PNG is the committed source; `forge.py --check` checks that it uses only the palette, stays in its budget and has the right size, instead of comparing it to a render.
 
