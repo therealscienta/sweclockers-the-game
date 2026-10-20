@@ -10,10 +10,14 @@ extends CanvasLayer
 ## item whose icon stands in front of the headline, and `stars` (0 to 5) the seller's rating, drawn as star icons after the card's
 ## left-column line `stars_line`, and `avatar` (1 to 6) a member picture beside the grade badge. A screen opened with `market` set
 ## (Marknad, the deal threads, the sell spot) is framed in the market panel, sand and brown, instead of the dialogue box's mist and
-## steel. A row that is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
-## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
-## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
-## over the lower card it would hide the grade and the price.
+## steel. A screen opened with `strips` set (Marknad's boards and the retailers' deal threads) draws its rows on the Marknad's row strip
+## instead of text lines: a 16 px row with the item's icon in the well, the title and the price, and the row under the cursor on
+## the brown strip, which stands in for the cursor arrow. The shown award stays on the card: a 28 character title, a three digit
+## price and a 16 px badge together are wider than the panel. A row that is not selectable is a heading. Layer 10 like the HUD,
+## added after it, so it covers the HUD band; the group "modal_screen" tells the Konami buffer (S12) that a screen is open.
+## While `Dialogue` asks something over a row with a card, the list steps aside and the card moves up (`_detail`): the answer
+## menu sits above the box on the right, and over the lower card it would hide the grade and the price. `show_reveal` puts the
+## grade that a Marknad purchase delivered over the list as a 32 px badge until `hide_reveal`.
 
 ## The cursor row was confirmed (btn_a), or -1 for btn_b. Only while `wait_pick()` is running.
 signal picked(index: int)
@@ -48,11 +52,33 @@ const MARKET_PANEL := "res://assets/ui/spr_ui_market_panel_nine.png"
 const STAR_FILES: Array[String] = ["res://assets/ui/spr_ui_stars_empty.png", "res://assets/ui/spr_ui_stars_full.png"]
 ## The least space between a line of the card's left column and a line of its right column on the same row.
 const COLUMN_GAP := 8
+## The Marknad's row strip (24x16: an 18 px well, then a body whose columns 18 to 23 repeat to the width): four rows of it in
+## the list, `STRIP_PAD` from the panel's edge and `STRIP_X` in, with the arrows to the right of it.
+const STRIP_FILES: Array[String] = ["res://assets/ui/spr_ui_market_row_row.png", "res://assets/ui/spr_ui_market_row_row_sel.png"]
+const STRIP_H := 16
+const STRIP_X := 8
+const STRIP_W := 288
+const STRIP_PAD := 6
+const STRIP_WELL := 18
+const STRIP_PERIOD := 6
+## On a strip: the title from `STRIP_TEXT_X`, the caps `STRIP_TEXT_Y` below the top of the row, and the price ending at `STRIP_RIGHT`,
+## `STRIP_GAP` clear of the title.
+const STRIP_TEXT_X := 22
+const STRIP_TEXT_Y := 4
+const STRIP_RIGHT := 284
+const STRIP_GAP := 4
+## The reveal of a purchase: the grade that arrived as a 32 px badge in a small market panel (`REVEAL_MARGIN` inside its rim),
+## over the list in the middle of the view and clear of the dialogue box at the bottom.
+const REVEAL_AT := Vector2(136, 24)
+const REVEAL_BADGE := 32
+const REVEAL_MARGIN := 8
 const MAX_ROWS := 8
 const ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down"]
 const GRADE_TIER: Dictionary[String, String] = {
 	"toppklass": "toppklass", "utmarkt": "utmarkt", "bra_produkt": "bra", "missar_malet": "missar", "undvik": "undvik",
 }
+
+static var _strip_cache: Dictionary[String, Texture2D] = {}
 
 var rows: Array[Dictionary] = []
 var cursor := 0
@@ -84,6 +110,11 @@ var _item_icon: TextureRect
 var _star_icons: Array[TextureRect] = []
 var _avatar_icon: TextureRect
 var _market := false
+var _reveal: Panel
+var _reveal_badge: TextureRect
+var _strip_mode := false
+var _strips: Array[TextureRect] = []
+var _strip_icons: Array[TextureRect] = []
 
 
 func _ready() -> void:
@@ -105,11 +136,15 @@ func _ready() -> void:
 	_list = _panel(root)
 	_card = _panel(root)
 	for i in MAX_ROWS:
+		_strips.append(_strip_node(_list))
+	for i in MAX_ROWS:
 		_row_labels.append(_label("", Vector2(TEXT_X, FRAME + i * ROW), _list))
 		var right := _label("", Vector2(RIGHT_EDGE - 120, FRAME + i * ROW), _list)
 		right.size = Vector2(120, LINE)
 		right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_row_rights.append(right)
+	for i in MAX_ROWS:
+		_strip_icons.append(_strip_node(_list))
 	var atlas := AtlasTexture.new()
 	atlas.atlas = load("res://assets/ui/spr_ui_cursor_idle.png")
 	atlas.region = Rect2(0, 0, 8, 8)
@@ -150,6 +185,16 @@ func _ready() -> void:
 		star.visible = false
 		_card.add_child(star)
 		_star_icons.append(star)
+	_reveal = Panel.new()
+	_reveal.position = REVEAL_AT
+	_reveal.size = Vector2.ONE * (REVEAL_BADGE + REVEAL_MARGIN * 2)
+	_reveal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reveal.visible = false
+	root.add_child(_reveal)
+	_reveal_badge = TextureRect.new()
+	_reveal_badge.position = Vector2.ONE * REVEAL_MARGIN
+	_reveal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reveal.add_child(_reveal_badge)
 	Profile.likes_changed.connect(func(_now: int, _delta: int) -> void: _refresh_likes())
 
 
@@ -177,9 +222,10 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 # ---- opening and closing ----
 
 ## Shows the screen with `new_rows`, `rows_in_view` of them at a time (up to 8; the card takes the rest of the view).
-func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, start := 0, market := false) -> void:
+func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, start := 0, market := false, strips := false) -> void:
 	heading = new_heading
 	_market = market
+	_strip_mode = strips and strips_drawn()
 	_apply_frames()
 	rows = new_rows
 	visible_rows = clampi(rows_in_view, 1, MAX_ROWS)
@@ -197,8 +243,23 @@ func close() -> void:
 	is_open = false
 	_waiting = false
 	_detail = false
+	hide_reveal()
 	visible = false
 	remove_from_group(&"modal_screen")
+
+
+## Shows the grade of a purchase (an item grade such as `bra_produkt`) as a 32 px badge in a panel over the list, until `hide_reveal()`.
+## Nothing for a grade without a badge (a bot's empty parcel) or while the 32 px art is not in the repo.
+func show_reveal(grade: String) -> void:
+	var texture: Texture2D = BattleArt.award(GRADE_TIER[grade], true) if GRADE_TIER.has(grade) else null
+	_reveal.visible = texture != null
+	if texture != null:
+		_reveal_badge.texture = texture
+		_reveal.add_theme_stylebox_override(&"panel", _frame_style())
+
+
+func hide_reveal() -> void:
+	_reveal.visible = false
 
 
 ## Replaces the rows (after a purchase) and keeps the cursor on the same place, or the nearest row that is still there.
@@ -273,7 +334,7 @@ func _any_pressed() -> bool:
 ## The list and the card: the list on top and the card under it, or the card alone from the top while a question is open.
 func _arrange() -> void:
 	_list.position = Vector2(LIST_LEFT, LIST_TOP)
-	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
+	_list.size = Vector2(LIST_WIDTH, visible_rows * (STRIP_H if _strip_mode else ROW) + (STRIP_PAD if _strip_mode else FRAME) * 2)
 	_list.visible = not _detail
 	var top: float = float(LIST_TOP) if _detail else LIST_TOP + _list.size.y + CARD_GAP
 	_card.position = Vector2(LIST_LEFT, top)
@@ -295,7 +356,11 @@ func _redraw() -> void:
 		var show := i < visible_rows and index < rows.size()
 		_row_labels[i].visible = show
 		_row_rights[i].visible = show
-		if show:
+		_strips[i].visible = show and _strip_mode
+		_strip_icons[i].visible = false
+		if show and _strip_mode:
+			_draw_strip(i, rows[index], index == cursor)
+		elif show:
 			var row := rows[index]
 			var color := Palette.PAPER
 			if not row.get("selectable", true):
@@ -306,13 +371,75 @@ func _redraw() -> void:
 			_row_rights[i].text = String(row.get("right", ""))
 			_row_labels[i].add_theme_color_override(&"font_color", color)
 			_row_rights[i].add_theme_color_override(&"font_color", color)
-			_row_labels[i].position.x = TEXT_X if row.get("selectable", true) else CURSOR_X
-	_cursor_sprite.visible = not rows.is_empty() and cursor >= first and cursor < first + visible_rows
+			_row_labels[i].position = Vector2(TEXT_X if row.get("selectable", true) else CURSOR_X, FRAME + i * ROW - TEXT_RISE)
+			_row_labels[i].size = Vector2.ZERO
+			_row_labels[i].clip_text = false
+			_row_rights[i].position = Vector2(RIGHT_EDGE - 120, FRAME + i * ROW - TEXT_RISE)
+	_cursor_sprite.visible = not _strip_mode and not rows.is_empty() and cursor >= first and cursor < first + visible_rows
 	_cursor_sprite.position = Vector2(CURSOR_X, FRAME + (cursor - first) * ROW)
 	_more_up.visible = first > 0
 	_more_down.visible = first + visible_rows < rows.size()
-	_more_down.position.y = FRAME + (visible_rows - 1) * ROW - TEXT_RISE
+	if _strip_mode:
+		_more_up.position.y = STRIP_PAD + STRIP_TEXT_Y - TEXT_RISE
+		_more_down.position.y = STRIP_PAD + (visible_rows - 1) * STRIP_H + STRIP_TEXT_Y - TEXT_RISE
+	else:
+		_more_up.position.y = FRAME - TEXT_RISE
+		_more_down.position.y = FRAME + (visible_rows - 1) * ROW - TEXT_RISE
 	_draw_card(rows[cursor].get("card", {}) if not rows.is_empty() else {})
+
+
+## True when both strips of the Marknad's row are in the repo (a screen opened with `strips` falls back to text rows without them).
+static func strips_drawn() -> bool:
+	return ResourceLoader.exists(STRIP_FILES[0]) and ResourceLoader.exists(STRIP_FILES[1])
+
+
+## Row `i` of the view on its strip: the item's icon in the well, the title and the price. The strip under the
+## cursor is the brown one with the orange well, and its text is paper; the rest is mist, and a row the player cannot afford is steel.
+func _draw_strip(i: int, row: Dictionary, selected: bool) -> void:
+	var y := STRIP_PAD + i * STRIP_H
+	var card: Dictionary = row.get("card", {})
+	var strip := _strips[i]
+	strip.texture = _strip_texture(selected)
+	strip.position = Vector2(STRIP_X, y)
+	var color := Palette.PAPER if selected else Palette.MIST
+	if row.get("dim", false):
+		color = Palette.MIST if selected else Palette.STEEL
+	var item := String(card.get("item", ""))
+	_strip_icons[i].visible = item != ""
+	if item != "":
+		var atlas := AtlasTexture.new()  # a stand-in strip has two frames, the first one is shown
+		atlas.atlas = Art.item(item)
+		atlas.region = Rect2(0, 0, 16, 16)
+		_strip_icons[i].texture = atlas
+		_strip_icons[i].position = Vector2(STRIP_X + 1, y)
+	var price := _row_rights[i]
+	price.text = String(row.get("right", ""))
+	price.position = Vector2(STRIP_X + STRIP_RIGHT - price.size.x, y + STRIP_TEXT_Y - TEXT_RISE)
+	var title := _row_labels[i]
+	title.text = String(row.get("label", ""))
+	title.position = Vector2(STRIP_X + STRIP_TEXT_X, y + STRIP_TEXT_Y - TEXT_RISE)
+	title.size = Vector2(strip_title_room(price.text), LINE)
+	title.clip_text = true
+	for label in [title, price]:
+		label.add_theme_color_override(&"font_color", color)
+
+
+## The width a title has on a strip beside `price`: what the titles of the listings are checked against.
+func strip_title_room(price: String) -> float:
+	return STRIP_RIGHT - STRIP_TEXT_X - STRIP_GAP - text_width(price)
+
+
+## The strip of the Marknad's row, `STRIP_W` wide: its well, then the six columns of its body repeated to the end.
+static func _strip_texture(selected: bool) -> Texture2D:
+	var key := "sel" if selected else "row"
+	if not _strip_cache.has(key):
+		var source := (load(STRIP_FILES[1 if selected else 0]) as Texture2D).get_image()
+		var image := Image.create_empty(STRIP_W, STRIP_H, false, Image.FORMAT_RGBA8)
+		image.blit_rect(source, Rect2i(0, 0, STRIP_WELL, STRIP_H), Vector2i.ZERO)
+		for x in range(STRIP_WELL, STRIP_W):
+			image.blit_rect(source, Rect2i(STRIP_WELL + (x - STRIP_WELL) % STRIP_PERIOD, 0, 1, STRIP_H), Vector2i(x, 0))
+		_strip_cache[key] = ImageTexture.create_from_image(image)
+	return _strip_cache[key]
 
 
 func _draw_card(card: Dictionary) -> void:
@@ -428,7 +555,12 @@ func _panel(parent: Control) -> Panel:
 
 ## The list and the card take the market panel while a market screen is open (the dialogue box's frame until it is drawn).
 func _apply_frames() -> void:
-	var style: StyleBox = BattleArt.frame("box")
+	var style := _frame_style()
+	for panel in [_list, _card]:
+		panel.add_theme_stylebox_override(&"panel", style)
+
+
+func _frame_style() -> StyleBox:
 	if _market and ResourceLoader.exists(MARKET_PANEL):
 		var texture := StyleBoxTexture.new()
 		texture.texture = load(MARKET_PANEL)
@@ -436,9 +568,17 @@ func _apply_frames() -> void:
 		texture.texture_margin_top = 8
 		texture.texture_margin_right = 8
 		texture.texture_margin_bottom = 8
-		style = texture
-	for panel in [_list, _card]:
-		panel.add_theme_stylebox_override(&"panel", style)
+		return texture
+	return BattleArt.frame("box")
+
+
+## An image of a strip row (the strip, an item icon or an award), hidden until a row draws it.
+func _strip_node(parent: Control) -> TextureRect:
+	var node := TextureRect.new()
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.visible = false
+	parent.add_child(node)
+	return node
 
 
 func _label(text: String, at: Vector2, parent: Control) -> Label:

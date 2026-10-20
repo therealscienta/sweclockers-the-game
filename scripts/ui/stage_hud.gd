@@ -20,7 +20,11 @@ const HEAT_X := 276
 ## The gauge sits on the dark ground strip at the bottom right, clear of the line under the band and the prompt.
 const HEAT_Y := 163
 const ICON := 8
-const CARD := Rect2(40, 22, 240, 136)
+## 256 wide, so that the longest line of grade flavour (31 characters, 248 px) stays inside it.
+const CARD := Rect2(32, 22, 256, 136)
+## The clear card's grade badge (32x32) sits in its top right corner, clear of the header and the lines under it.
+const BADGE := 32
+const BADGE_MARGIN := 6
 
 var stage: Stage
 
@@ -227,6 +231,19 @@ func show_clear(plan: Dictionary) -> void:
 	else:
 		lines.append([Loc.text("boss_clear_replay"), Palette.MIST, 6])
 	_show_card(lines)
+	_show_badge(String(plan.tier))
+
+
+## The 32 px Award of the clear's grade in the card's top right corner (nothing while it is not drawn).
+func _show_badge(tier: String) -> void:
+	var texture := BattleArt.award(tier, true)
+	if texture == null:
+		return
+	var badge := TextureRect.new()
+	badge.texture = texture
+	badge.position = Vector2(CARD.size.x - BADGE - BADGE_MARGIN, BADGE_MARGIN)
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(badge)
 
 
 func show_fail() -> void:
