@@ -90,6 +90,8 @@ class Beige extends StageBoss:
 					stage.hud.bark(Loc.text("boss_beige_dazed"), 2.0)
 					stage.hud.prompt(Loc.text("boss_prompt_stomp_fan"))
 					stage.sfx.emit(&"hit")
+					stage.jolt("ST_RAM")
+					stage.burst(&"stomp", position + Vector2(-box.x * 0.5, -2.0), 10)
 			S.DAZED:
 				_t -= dt
 				if _t <= 0.0:

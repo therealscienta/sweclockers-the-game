@@ -47,7 +47,7 @@ const START_SFX := 8
 const TEXT_KEYS: Array[String] = [
 	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
 	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
-	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen",
+	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen", "ui_settings_shake",
 	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_jump",
 	"ui_controls_b", "ui_controls_flee", "ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
 	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
@@ -256,6 +256,12 @@ func _check_title() -> void:
 	await _key(KEY_Z)
 	_expect(not _settings.fullscreen and settings.list.rows[2].value == "Av", "and off again")
 	await _key(KEY_DOWN)
+	_expect(settings.list.rows[3].value == "På" and _shake_on(), "Skärmskakning (the juice pass) reads På")
+	await _key(KEY_Z)
+	_expect(settings.list.rows[3].value == "Av" and not _shake_on(), "Z on it turns the shake off")
+	await _key(KEY_Z)
+	_expect(settings.list.rows[3].value == "På" and _shake_on(), "and on again")
+	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(settings.controls_list.active and not settings.list.active and settings._controls_view.visible, "Kontroller opens the controls list")
 	_check_controls_text(settings)
@@ -298,6 +304,11 @@ func _check_title() -> void:
 	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "a new game starts in S1 (%s %s)" % [_ow.room.id, _ow.tile])
 	_expect(_profile.likes == _game.const_int("START_LIKES") and _save.has_save(), "with the starting Likes and a save on disk")
 	_parts += 1
+
+
+## The screen shake setting (`Shake.enabled`, loaded at run time like the other classes that name no autoload here).
+func _shake_on() -> bool:
+	return bool(load("res://scripts/fx/shake.gd").enabled)
 
 
 ## The Kontroller rows say which keys the game's A and B are and name the bag, the jump and the flee; each fits the panel.

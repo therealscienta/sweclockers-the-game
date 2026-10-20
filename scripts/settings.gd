@@ -6,6 +6,9 @@ extends RefCounted
 ## to the player and not to the game. Nothing here is a node. `Main` loads and applies them once; the settings screen
 ## changes them through the setters, which apply and store each change at once.
 ##
+## Screen shake (the juice pass, M6) is one more setting of the same file, `[display] shake`: on by default, and `Shake.enabled`
+## holds it for every mode.
+##
 ## Volume is a step from 0 to SET_VOLUME_STEPS and it is the audio manager's (S10, the autoload `Audio`): a step is
 ## `Audio.set_volume(bus, step / steps)`, `Audio` keeps the two volumes (`user://audio.cfg`) and puts them on the buses
 ## `Music` and `SFX`, and this file holds only fullscreen. `Audio` is reached by name at run time, so this file compiles in
@@ -47,10 +50,13 @@ static func load_settings() -> void:
 	music = steps()
 	sfx = steps()
 	fullscreen = false
+	Shake.enabled = true
 	var file := ConfigFile.new()
 	if file.load(config_path()) == OK:
 		var wanted: Variant = file.get_value(SECTION_DISPLAY, "fullscreen", false)
 		fullscreen = wanted is bool and wanted
+		var shaking: Variant = file.get_value(SECTION_DISPLAY, "shake", true)
+		Shake.enabled = shaking if shaking is bool else true
 	var manager := audio()
 	if manager != null:  # the volumes are its: it loaded them from its file
 		music = _to_step(manager.get_volume(MUSIC_BUS))
@@ -60,6 +66,7 @@ static func load_settings() -> void:
 static func save_settings() -> bool:
 	var file := ConfigFile.new()
 	file.set_value(SECTION_DISPLAY, "fullscreen", fullscreen)
+	file.set_value(SECTION_DISPLAY, "shake", Shake.enabled)
 	var err := file.save(config_path())
 	if err != OK:
 		push_warning("Cannot write %s (error %d)" % [config_path(), err])
@@ -92,6 +99,12 @@ static func set_sfx(step: int) -> void:
 static func set_fullscreen(on: bool) -> void:
 	fullscreen = on
 	apply_fullscreen()
+	save_settings()
+
+
+## Screen shake on or off, stored at once.
+static func set_shake(on: bool) -> void:
+	Shake.enabled = on
 	save_settings()
 
 

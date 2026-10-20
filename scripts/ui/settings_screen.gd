@@ -2,9 +2,9 @@
 class_name SettingsScreen
 extends MenuScreen
 ## The settings (S11, docs/GDD-tech.md section 20), from the title or the pause menu: music volume, sound-effect volume,
-## fullscreen, the controls list and Tillbaka. A slider moves in steps (btn_left and btn_right) and a change applies and is
-## stored at once (`Settings`). Fullscreen shows the window's real state, so a browser that left fullscreen on Esc says Av.
-## It covers the whole view, so it hides the title or the frozen game behind it.
+## fullscreen, screen shake, the controls list and Tillbaka. A slider moves in steps (btn_left and btn_right) and a change
+## applies and is stored at once (`Settings`). Fullscreen shows the window's real state, so a browser that left fullscreen on
+## Esc says Av. It covers the whole view, so it hides the title or the frozen game behind it.
 
 ## A slider moved: `bus` is `Settings.MUSIC_BUS` or `Settings.SFX_BUS`. S10 plays a short sound from this.
 signal volume_changed(bus: StringName, step: int)
@@ -19,6 +19,8 @@ const CONTROL_KEYS: Array[String] = [
 	"ui_controls_move", "ui_controls_a", "ui_controls_jump", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
 ]
 const ROW_FULLSCREEN := 2
+const ROW_SHAKE := 3
+const ROW_COUNT := 6
 
 var list: MenuList
 var controls_list: MenuList
@@ -34,7 +36,7 @@ func _build() -> void:
 	_list_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_list_view)
 	_heading(_list_view, "ui_settings_title")
-	make_panel(_list_view, PANEL_AT, Vector2(PANEL_WIDTH, FRAME * 2 + 5 * MenuList.ROW))
+	make_panel(_list_view, PANEL_AT, Vector2(PANEL_WIDTH, FRAME * 2 + ROW_COUNT * MenuList.ROW))
 	list = MenuList.new()
 	list.position = PANEL_AT + Vector2(FRAME, FRAME)
 	list.adjusted.connect(_on_adjusted)
@@ -72,13 +74,14 @@ func _process(_delta: float) -> void:
 		_refresh_row(ROW_FULLSCREEN)
 
 
-## The rows with the stored values: two sliders, the fullscreen toggle, the controls list and Tillbaka.
+## The rows with the stored values: two sliders, the fullscreen and screen shake toggles, the controls list and Tillbaka.
 func _rows() -> Array[Dictionary]:
 	_shown_fullscreen = Settings.is_fullscreen()
 	return [
 		{"label": Loc.text("ui_settings_music"), "bar": Settings.music, "id": &"music"},
 		{"label": Loc.text("ui_settings_sfx"), "bar": Settings.sfx, "id": &"sfx"},
 		{"label": Loc.text("ui_settings_fullscreen"), "value": Loc.text("ui_settings_on" if _shown_fullscreen else "ui_settings_off"), "id": &"fullscreen"},
+		{"label": Loc.text("ui_settings_shake"), "value": Loc.text("ui_settings_on" if Shake.enabled else "ui_settings_off"), "id": &"shake"},
 		{"label": Loc.text("ui_settings_controls"), "id": &"controls"},
 		{"label": Loc.text("ui_back"), "id": &"back"},
 	]
@@ -116,12 +119,16 @@ func _on_adjusted(i: int, step: int) -> void:
 				volume_changed.emit(Settings.SFX_BUS, Settings.sfx)
 		&"fullscreen":
 			_toggle_fullscreen()
+		&"shake":
+			_toggle_shake()
 
 
 func _on_activated(i: int) -> void:
 	match StringName(list.rows[i].get("id", &"")):
 		&"fullscreen":
 			_toggle_fullscreen()
+		&"shake":
+			_toggle_shake()
 		&"controls":
 			_show_controls()
 		&"back":
@@ -131,6 +138,11 @@ func _on_activated(i: int) -> void:
 func _toggle_fullscreen() -> void:
 	Settings.set_fullscreen(not Settings.is_fullscreen())
 	_refresh_row(ROW_FULLSCREEN)
+
+
+func _toggle_shake() -> void:
+	Settings.set_shake(not Shake.enabled)
+	_refresh_row(ROW_SHAKE)
 
 
 func _refresh_row(i: int) -> void:

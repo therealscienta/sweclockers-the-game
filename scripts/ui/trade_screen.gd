@@ -514,6 +514,11 @@ func text_width(text: String) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _left.get_theme_font_size(&"font_size")).x
 
 
+## Where the +Likes popup of the juice pass goes while this screen is open: under the Likes count at the top right.
+func like_spot() -> Vector2:
+	return Vector2(_likes.position.x + _likes.size.x - 24.0, _likes.position.y + 22.0)
+
+
 func _refresh_likes() -> void:
 	if _likes != null:
 		_likes.text = Loc.plural("ui_likes", Profile.likes)

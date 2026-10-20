@@ -39,6 +39,7 @@ func on_player_touch(player: StagePlayer) -> void:
 func stomp(player: StagePlayer) -> void:
 	player.stomp_bounce()
 	die(true)
+	stage.stomped(position)
 
 
 ## `by_player` is a stomp; a shot that left the stage just goes.

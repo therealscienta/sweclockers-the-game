@@ -24,6 +24,7 @@ var home := Vector2.ZERO
 var _t := 0.0
 var _anim := 0.0
 var _flash := 0.0
+var _blasts_fired := 0
 var _hazards: Array[StageActor] = []
 
 
@@ -69,6 +70,7 @@ func tick(dt: float) -> void:
 	_flash = maxf(_flash - dt, 0.0)
 	if finished:
 		_t -= dt
+		_fire_blasts()
 		if _t <= 0.0:
 			visible = false
 	elif started:
@@ -93,14 +95,25 @@ func _take_hit() -> void:
 	hits_taken += 1
 	_flash = Game.const_float("BOSS_HIT_FLASH_SEC")
 	stage.sfx.emit(&"enemy_defeated")
+	stage.boss_hit(stage.player.position)
 	if hits_taken >= hits_total:
 		_defeat()
 	else:
 		_on_hit()
 
 
+## The shake, the specks and the hit-stop of each blast of the defeat, when its explosion starts (`_paint_blasts` draws them).
+func _fire_blasts() -> void:
+	var elapsed := Game.const_float("BOSS_DEFEAT_SEC") - _t
+	while _blasts_fired < BLASTS.size() and elapsed >= BLASTS[_blasts_fired].z:
+		var spec := BLASTS[_blasts_fired]
+		stage.blasted(position + Vector2(spec.x, spec.y - box.y * 0.5))
+		_blasts_fired += 1
+
+
 func _defeat() -> void:
 	finished = true
+	_blasts_fired = 0
 	_t = Game.const_float("BOSS_DEFEAT_SEC")
 	_clear_hazards()
 	stage.hud.clear_prompt()
