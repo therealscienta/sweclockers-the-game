@@ -35,7 +35,7 @@ Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-
 
 ## 2. Likes, Points, ranks, health
 
-**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, and battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
+**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)), and the Moderator's ban (S16: `MOD_BAN_LIKES_PCT` (40%), capped at `MOD_BAN_LIKES_CAP` (120); never Points or rank). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
 
 **Points** only rise and come from the same sources as Likes.
 

@@ -132,7 +132,7 @@ Dome rows 0 to 3 with a 2 px paper gleam. Paper tufts at the sides. Glasses are 
 
 ## 4. Awards and Likes (16x16, no text)
 
-Each badge is a round plate: ink outline, paper rim, plate colour, one glyph, readable at 1x. The five `_big` versions at 32x32 are redrawn from these at P2.
+Each badge is a round plate: ink outline, paper rim, plate colour, one glyph, readable at 1x. The five `_big` versions at 32x32 are redrawn from these. As drawn in P-06 run 13 (PR #121; six colours at most): a round plate with an ink outline, a 2 px paper rim shaded in a crescent on its lower right, the plate lit on its upper left and shaded on its lower right; the thumbs come from one 22 px polygon scaled to fit and flipped for Undvik, and the arrow of Missar målet pokes out of the corner of the cell. No screen shows them yet.
 
 - Toppklass: orange plate, paper star.
 - Utmärkt: navy plate, two thumbs-up, paper in front and sky behind, with a plate-coloured halo.
@@ -342,7 +342,7 @@ With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 c
 
 ```
 
-Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button. As drawn in P-06 run 12 (PR #119): `market_panel` is the dusk panel with a sand rim and a brown inner line, and frames Marknad, the sell spot and the deal threads; the seller stars are 8x8, gold or hollow (a mist outline on dusk), drawn after `Stjärnor:` on the annons card. The same run drew the five 8x8 battle status icons (Tilt, Lagg, Överklockad, Studs, Spärrad; up to five colours, ink outline) and the 24x16 button nine-slice with 8 px caps (`up` a lit mist rim, `down` a dusk face with an ink rim, `disabled` flat dusk with a steel outline). No screen loads the status icons or the buttons yet.
+Six rows of 16 px show at a time (8 annonser per cycle, the list scrolls). Row: cursor, icon, title up to 30 characters, shown award, price. The panel shows the selected seller: avatar, name, stars, sales, description of 2 lines. Dagens fynd threads reuse the screen with the clerk as seller and no Haggle button. As drawn in P-06 run 12 (PR #119): `market_panel` is the dusk panel with a sand rim and a brown inner line, and frames Marknad, the sell spot and the deal threads; the seller stars are 8x8, gold or hollow (a mist outline on dusk), drawn after `Stjärnor:` on the annons card. The same run drew the five 8x8 battle status icons (Tilt, Lagg, Överklockad, Studs, Spärrad; up to five colours, ink outline) and the 24x16 button nine-slice with 8 px caps (`up` a lit mist rim, `down` a dusk face with an ink rim, `disabled` flat dusk with a steel outline). No screen loads the status icons or the buttons yet. P-06 run 13 (PR #121) drew `market_row` (24x16: an 18 px icon well and a body whose columns 18 to 23 repeat to the width; `row_sel` is a brown bar with sand edges and an orange well rim), which the as-built list of text rows does not use yet, and the six member avatars (16x16 in an ink frame, four colours), which as built sit beside the grade badge of an annons card, not before the seller's name.
 
 **Title**
 
