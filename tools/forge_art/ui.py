@@ -8,7 +8,7 @@ Frame look: a forum post card seen from inside. Lit mist rim on the top and left
 inner line on the others, a 2 px ink drop shadow to the right and below (the same shadow the wall
 tiles throw). Dusk fill is the paper text colour's ground (Art Bible section 1, contrast 11.6).
 """
-from forge_art.pix import Asset, Canvas
+from forge_art.pix import Asset, Canvas, grid
 
 INK, DUSK, STEEL, MIST, PAPER = "0", "1", "2", "3", "4"
 
@@ -204,6 +204,66 @@ assert all(r[:7] == "." * 7 for r in hp_cell("cap_l")) and all(r[1:] == "." * 7 
     "hp_bar brackets must not draw outside their column"
 
 
+def boss_pip(full: bool) -> list[str]:
+    """The boss's hit pip, 8x8 and 6 px across, on the ink HUD band. A pip that is left is a lit red bead with an orange
+    glint and a maroon underside; one that has been hit is an empty steel ring over a dusk tray, so the state shows in
+    the shape (solid or hollow), not only in the hue. Colours: 8 red, 9 orange, 7 maroon (full) or 2 steel, 1 dusk."""
+    c = Canvas(8, 8)
+    c.rect(2, 1, 5, 6, "8" if full else STEEL)
+    c.rect(1, 2, 6, 5, "8" if full else STEEL)
+    if full:
+        c.pts("9", (2, 2), (3, 2), (2, 3))             # the light comes from the top left
+        c.rect(2, 6, 5, 6, "7")
+        c.pts("7", (6, 4), (6, 5), (5, 5))
+    else:
+        c.rect(2, 2, 5, 5, DUSK)
+    return c.rows()
+
+
+FLAME8 = grid("""
+...8....
+..88..8.
+..888.88
+.8889888
+.8899998
+.89aa998
+.89aaa98
+..8998..
+""")
+
+
+def heat_cell(kind: str) -> list[str]:
+    """8x8 piece of GrillForce's heat gauge, drawn like the HP bar: a steel frame (rows 1 and 6) round a 4 px tray. The gauge
+    is a cap, then four `empty` cells with a fill cell clipped over them from the left. The cap is a small flame, so the gauge
+    says what it measures. The state shows in the pattern as well as the hue: `cool` is a smooth gold-over-orange bar, `hot`
+    a row of red flames with orange tips over a maroon base, `throttle` sky and navy in level stripes.
+    Colours: 2 steel, 1 dusk; cool a, 9; hot 8, 9, 7; throttle e, d; the cap 8, 9, a."""
+    c = Canvas(8, 8)
+    if kind == "cap":
+        c.stamp(FLAME8, 0, 0)
+        return c.rows()
+    c.rect(0, 1, 7, 1, STEEL)
+    c.rect(0, 6, 7, 6, STEEL)
+    if kind == "empty":
+        c.rect(0, 2, 7, 5, DUSK)
+    elif kind == "cool":
+        c.rect(0, 2, 7, 3, "a")
+        c.rect(0, 4, 7, 5, "9")
+    elif kind == "hot":
+        c.rect(0, 2, 7, 5, DUSK)
+        for x in range(8):
+            tip = x % 4 in (1, 2)                      # a flame is two columns wide, the gap between is dusk
+            if tip:
+                c.px(x, 2, "9")
+            c.px(x, 3, "9" if tip else "8")
+            c.px(x, 4, "8")
+            c.px(x, 5, "7")
+    elif kind == "throttle":
+        for y, col in ((2, "e"), (3, "d"), (4, "e"), (5, "d")):
+            c.rect(0, y, 7, y, col)
+    return c.rows()
+
+
 ASSETS = [
     Asset("dialogue_box", {"nine": [dialogue_box()]}),
     Asset("nameplate", {"tab": [nameplate()]}),
@@ -218,4 +278,6 @@ ASSETS = [
     Asset("battle_plate", {"nine": [frame(24, 24, shadow=1).rows()]}),
     Asset("intent_marker", {"idle": [intent_marker(0), intent_marker(1)]}),
     Asset("life", {"full": [life_icon(True)], "empty": [life_icon(False)]}),
+    Asset("boss_pips", {"full": [boss_pip(True)], "empty": [boss_pip(False)]}),
+    Asset("heat_meter", {k: [heat_cell(k)] for k in ("cap", "cool", "hot", "throttle", "empty")}),
 ]

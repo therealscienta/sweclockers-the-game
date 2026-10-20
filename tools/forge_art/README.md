@@ -17,6 +17,8 @@ python3 tools/forge.py --run 8         # three bosses (Beigetornet, GrillForce, 
                                        # exit, and the four 256x48 stage tilesets, wired by name by the S7 stage art (PR 81)
 python3 tools/forge.py --run 9         # Stortrollet (48x48), the eight things of the stages (steam jet, moving platform, Undvik coin, floppy, spam
                                        # wall, ruler, capacitor, lane), the fire and heat shimmer fx and the stage life icon
+python3 tools/forge.py --run 10        # the stage HUD parts (boss pips, heat gauge), the Eljätten, Inkomplett and NetOffNet clerks, the Dagens
+                                       # fynd board and the five deal posts, and the Voltpryl item icon (row 146)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -191,7 +193,7 @@ The steam, the smoke, the sparks and the stars around a boss are drawn without a
 
 The contact sheet adds each stage tileset on a steel wall and a stage window in the code's own look (steel wall with dusk ribs and the accent band): ground by mask, a pit, a raised block, a one-way plate, spikes, both checkpoints, the exit shut and open, the mascot and the boss.
 
-Still to draw for the stages (run 10): the HUD parts `boss_pips` and `heat_meter`.
+The last two HUD parts of the stages, `boss_pips` and `heat_meter`, are in run 10.
 
 ## Run 9: Stortrollet, the things in the stages and the stage life
 
@@ -223,25 +225,60 @@ The things in the world are in `stage_hazards.py`, 16x16 strips the stage loads 
 
 The contact sheet adds a window of the things at 1x (the steam jet in its three states with a plume like `StageArt.draw_steam`, a platform, the lane in its three states, the floppy's four turns, the spam wall, the capacitors on a plate, the Undvik coin over the Likes coin, the ruler, a flame, the shimmer and the lives) and the stage window of `st_troll` now has Stortrollet in it.
 
+## Run 10: the stage HUD parts, three clerks, the Fyndtrådar tiles and the Voltpryl
+
+The last stage files and the overworld leftovers (rows 56 to 58, 73, 76 to 80, 133, 134 and 146 of `data/assets.csv`). With it every file the stage loads is drawn. The 12 rows are batched by where they show: the two HUD parts, the three NPCs, the six Dagens fynd tiles and the one item.
+
+`ui.py` has the stage HUD parts, 8x8, five colours a part at most, steel outlines because both sit on dark ground (the ink band at the top, the dark ground strip at the bottom right):
+
+| File | Frames | Holds |
+|---|---|---|
+| `spr_ui_boss_pips_{full,empty}.png` | 1 each | The boss's hit pips: a pip left is a lit red bead with an orange glint and a maroon underside, a pip hit is a hollow steel ring over a dusk tray, so the state is in the shape and not in the hue alone |
+| `spr_ui_heat_meter_cap.png` | 1 | The gauge's cap, a small flame (red, orange, gold), so the gauge says what it measures |
+| `spr_ui_heat_meter_{empty,cool,hot,throttle}.png` | 1 each | The cells, drawn like the HP bar: a steel frame on rows 1 and 6 round a 4 px tray. `empty` is the dusk tray; the fills `cool` (gold over orange, smooth), `hot` (a row of red flames with orange tips over a maroon base) and `throttle` (sky and navy in level stripes) differ in pattern as well as hue. `StageHud` clips a fill cell from x 0 to any width, so the patterns repeat every 2 or 4 px |
+
+`npcs.py` has the three clerks the plan says double as post avatars (no room places them yet), 16x16, four colours for the whole sprite, a 2-frame idle that sags 1 px:
+
+| File | Holds |
+|---|---|
+| `spr_npc_eljatten_idle.png` | A green vest two sizes too big over a paper shirt and a grin that takes up half the face, holding out a brochure that lifts on the second frame. Ink, sand, forest, paper |
+| `spr_npc_inkomplett_idle.png` | An orange shirt, a mist till carried in both arms and a loose cable hanging from the pocket that swings on the second frame. Ink, sand, orange, mist |
+| `spr_npc_netoffnet_idle.png` | A navy polo, a steel headset with the microphone at the mouth, a coil of cable on the chest and half-shut eyes over shadows that shut on the second frame. Ink, sand, navy, steel |
+
+`area_tiles.py` has the Dagens fynd tiles of F1, looked up by name (`tile_<id>.png`, no slot letters), five colours a frame at most, placed by `data/objects.csv`:
+
+| File | Holds |
+|---|---|
+| `tile_ov_board_fynd.png` | The Dagens fynd board: a steel frame with a lit rim round a paper list of three deals, each a line of small print with a gold price tag; the tags take turns to glint. Not the Marknad board (brown cork with big ads) |
+| `tile_ov_shop_deal_unet.png` | A stack of two taped parcels with a label, the top one leaning, and a clipboard with a gold clip |
+| `tile_ov_shop_deal_webhallon.png` | A gold megaphone on a steel stand that jumps as it shouts, with a red price tag on each side that flash in turn (a lit tag is gold) |
+| `tile_ov_shop_deal_eljatten.png` | A green banner with a gold warranty seal and lines of print, its hem swaying, over a brochure rack with leaflets, one of them pulled up on the second frame |
+| `tile_ov_shop_deal_inkomplett.png` | A mist till with an orange display of ticking digits, a block of keys and an orange drawer, and a loose cable on the floor beside it |
+| `tile_ov_shop_deal_netoffnet.png` | A steel headset on a navy desk mat, a sky light blinking on one ear cup, and two loops of cable tangled on the mat |
+
+`items.py` has `con_voltpryl` (`spr_item_con_voltpryl_icon.png`, 16x16, ink, mist, gold, orange): a mist battery pack with a gold label and a dark bolt on it, two terminals with bare orange wires leaning out, a gold spark between them and a corner burnt away and blackened. Its row (146) comes from the Överklockaren Voltpryl pull request; nothing draws the icon yet, and the bag, the pickup float and the battle's item list load `spr_item_<id>_icon.png` by item id.
+
+The contact sheet adds the stage HUD parts on the ink band and on the dark ground strip (the gauge cool, hot, full and throttled), and F1 from the hub tileset baked for the F area, with the board, the five posts and their clerks in front of them (the clerks are there for the preview only).
+
 ## Files
 
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
 | `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
-| `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon` |
+| `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
-| `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool` |
+| `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool`, `ov_board_fynd` and the five `ov_shop_deal_*` posts |
 | `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32) and `boss_troll` (48x48), all facing left |
 | `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |
 | `stage_hazards.py` | `st_steam_jet`, `st_moving_platform`, `st_undvik_coin`, `st_floppy`, `st_spam_wall`, `st_ruler`, `st_capacitor`, `st_lane`: the things in the boss stages, as tile strips |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
-| `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
-| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life); `frame()` builds every nine-slice |
+| `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett`, `con_voltpryl` |
+| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life), `boss_pips` and `heat_meter` (the stage HUD); `frame()` builds every nine-slice |
 | `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup`, `fire`, `heat_shimmer` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
 | `backdrops.py` | `battle_forum`, `battle_stationara`, `battle_hardware`, `battle_ovriga` |
