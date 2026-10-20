@@ -9,7 +9,7 @@ extends SceneTree
 ## the Daily find, and the save. Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
 ## stays when the bag is full, the Marknad rules popup, an annonstavla (buy, haggle), the sell spot, the five deal threads,
 ## Grindvakten's gate, the bag screen (equip, use) and a battle's items. Part 6 is Överklockaren's Voltpryl: its row and card,
-## the offer after every talk, a sale, the Likes, a poor player, a full bag.
+## the offer after every talk, a sale, the Likes, a poor player, a full bag, and the free sample after the K2 help post.
 ## The checks use their own save file (user://check_s9.json) and never touch the player's.
 ## Prints "S9 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
 
@@ -1498,8 +1498,95 @@ func _check_volt() -> void:
 	boxes = await _talk_through([0, 0, 1])
 	_expect(bag.count("con_voltpryl") == 10 and bag.stacks.size() == 2 and p.likes == 60, "the ninth fills a stack and the tenth starts a second (%d, %d stacks, %d Likes)" % [bag.count("con_voltpryl"), bag.stacks.size(), p.likes])
 	_expect(not _ow.locked and not _trade._busy, "and the overworld is free when the talk is over")
+	await _check_volt_sample(over, ask)
 	_fresh_game()
 	await _frames(3)
+
+
+## The free sample (not a quest step): the talk after the K2 help post is answered right hands over one Voltpryl, once.
+## With a full bag he says so and the sample waits for the next talk with room.
+func _check_volt_sample(over: Vector2i, ask: String) -> void:
+	var p := _profile
+	var bag := _bag
+	_fresh_game()
+	await _frames(3)
+	var gifts: Array[String] = []
+	var sales: Array[int] = []
+	_trade.npc_gave.connect(func(npc: String, item: String) -> void: gifts.append("%s:%s" % [npc, item]))
+	_trade.npc_bought.connect(func(_npc: String, _item: String, price: int) -> void: sales.append(price))
+	for key in ["npc_kylning_over_sample_1", "npc_kylning_over_sample_2", "npc_kylning_over_sample_got", "npc_kylning_over_sample_full"]:
+		_expect(Loc.has(key), "the sample text %s exists" % key)
+	var sample_1 := Loc.text("npc_kylning_over_sample_1")
+	var sample_2 := Loc.text("npc_kylning_over_sample_2")
+	var got := Loc.text("npc_kylning_over_sample_got", {"item": _items.name_of("con_voltpryl")})
+	var full := Loc.text("npc_kylning_over_sample_full")
+	var thanks := Loc.text("npc_kylning_over_after_help")
+	_expect(got == "Du fick en Voltpryl.", "the receipt names the item (%s)" % got)
+	p.likes = 100
+	p.set_flag("met_overklockaren")
+	await _stand(over + Vector2i.DOWN, Vector2i.UP, "K1")
+	# The post is closed unsolved (or open): no sample, however often he is asked.
+	p.set_flag("help_k2_done")
+	var boxes: Array[Dictionary] = []
+	for i in 2:
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1])
+		_expect(not _said(boxes, sample_1) and not _said(boxes, thanks) and not p.has_flag("got_volt_sample") and bag.stacks.is_empty() and gifts.is_empty(), "talk %d before the post is solved: no sample (%s)" % [i + 1, _texts(boxes)])
+		await _frames(40)
+	# Solved: his thanks, the two sample boxes, the receipt, then the offer as always. Nej.
+	p.set_flag("help_k2_solved")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	_expect(boxes.size() == 5 and boxes[0].text == thanks and boxes[1].text == sample_1 and boxes[2].text == sample_2 and boxes[3].text == got and boxes[4].text == ask, "the thanks talk is his thanks, the sample, the receipt and the offer (%s)" % _texts(boxes))
+	_expect(boxes.size() == 5 and boxes[1].speaker == "Överklockaren" and boxes[2].speaker == "Överklockaren" and boxes[3].speaker == "" and boxes[4].speaker == "Överklockaren", "the sample is his and the receipt is not (%s)" % [str(boxes.map(func(b: Dictionary) -> String: return b.speaker))])
+	_expect(bag.count("con_voltpryl", "bra_produkt") == 1 and bag.stacks.size() == 1 and p.likes == 100, "one Voltpryl is in the bag and it cost nothing (%d, %d Likes)" % [bag.count("con_voltpryl"), p.likes])
+	_expect(p.has_flag("got_volt_sample") and p.has_flag("heard_after_help_k2") and gifts == ["overklockaren:con_voltpryl"] and sales.is_empty(), "it is remembered, announced as a gift and not as a sale (%s, %s)" % [str(gifts), str(sales)])
+	_expect(not _ow.locked and not _trade._busy, "and the overworld is free when the talk is over")
+	await _frames(40)
+	# Once: later talks only offer.
+	for i in 3:
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1])
+		_expect(not _said(boxes, sample_1) and not _said(boxes, got) and bag.count("con_voltpryl") == 1 and gifts.size() == 1, "later talk %d gives no second sample (%s)" % [i + 1, _texts(boxes)])
+		await _frames(40)
+	# A full bag at the thanks talk: he says so, nothing is given and the flag stays down.
+	bag.reset()
+	gifts.clear()
+	p.flags.erase("got_volt_sample")
+	p.flags.erase("heard_after_help_k2")
+	for grade in GRADES:
+		for id: String in _items.table():
+			if bag.stacks.size() < 12 and _items.type_of(id) == "collectible":
+				bag.add(id, grade, 1)
+	_expect(bag.stacks.size() == 12 and not bag.can_add("con_voltpryl", "bra_produkt"), "the bag is full for the sample test")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	_expect(boxes.size() == 3 and boxes[0].text == thanks and boxes[1].text == full and boxes[1].speaker == "Överklockaren" and boxes[2].text == ask, "with a full bag he thanks, says there is no room and offers (%s)" % _texts(boxes))
+	_expect(bag.count("con_voltpryl") == 0 and not p.has_flag("got_volt_sample") and gifts.is_empty() and p.has_flag("heard_after_help_k2"), "nothing was given, and he does not thank twice")
+	await _frames(40)
+	# Room again: the next talk hands it over after whatever he says first.
+	bag.reset()
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	var at := _index_of(boxes, sample_1)
+	_expect(at >= 0 and boxes.size() == at + 4 and boxes[at + 1].text == sample_2 and boxes[at + 2].text == got and boxes[at + 3].text == ask and not _said(boxes, thanks), "with room he gives it in the next talk (%s)" % _texts(boxes))
+	_expect(bag.count("con_voltpryl", "bra_produkt") == 1 and p.has_flag("got_volt_sample") and gifts == ["overklockaren:con_voltpryl"], "and it is given once (%s)" % str(gifts))
+	await _frames(40)
+	# The sample does not replace the shop: the next Voltpryl costs 20 as before.
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 1])
+	_expect(bag.count("con_voltpryl") == 2 and p.likes == 80 and sales == [20] and gifts.size() == 1, "after the sample he still sells at 20 (%d in the bag, %d Likes, %s)" % [bag.count("con_voltpryl"), p.likes, str(sales)])
+
+
+func _said(boxes: Array[Dictionary], text: String) -> bool:
+	return _index_of(boxes, text) >= 0
+
+
+func _index_of(boxes: Array[Dictionary], text: String) -> int:
+	for i in boxes.size():
+		if boxes[i].text == text:
+			return i
+	return -1
 
 
 func _texts(boxes: Array[Dictionary]) -> String:
