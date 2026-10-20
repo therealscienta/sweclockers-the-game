@@ -8,7 +8,6 @@ Needs Pillow only.
   python tools/forge.py --run 1         only rows 1-12 of data/assets.csv (12 rows per run)
   python tools/forge.py --only swec_ov  only the named asset ids
   python tools/forge.py --check         write nothing, fail if a PNG on disk differs from a fresh render
-  python tools/forge.py --legs          add the mascot trouser options to the contact sheet (always on for --run 2)
 
 Files (ART-BIBLE section 2): sprites `spr_<type>_<id>_<anim>.png`, one horizontal strip per animation.
 Tiles are drawn once in slot letters (F S W R A H) and baked per area; `tile_<id>[_<anim>].png` is the
@@ -55,6 +54,7 @@ RUNS = {
     # that was still undrawn but the two title pieces, which the backdrops job takes.
     11: ["con_pizza", "con_ignorelista", "con_omstart", "con_energi", "chip_dualcore", "chip_quadcore", "chip_karnkraft", "chip_intal",
          "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
+    14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -414,24 +414,23 @@ def backdrop_block(a, found, scale=2):
     return blk
 
 
-def legs_block(scale=6):
-    """The mascot's trouser options, run 2 style review: each style on a dusk, ink and brown floor."""
-    from forge_art import mascot
+def mascot_block(found, scale=4):
+    """The 16x16 mascot in his suit jacket on every floor he stands on: all 15 overworld frames, then the 9 of the profile."""
     font = load_font()
-    cols = []
-    for st in mascot.LEG_STYLES:
-        fr = mascot.overworld(st)
-        cols.append((st, [fr["idle_d"][0]] + fr["walk_d"] + [fr["idle_r"][0]] + fr["walk_r"][:2]))
-    floors = (("1", "Startsidan, Fyndtrådar"), ("5", "Marknad, Stationära"), ("0", "Grafikkort, Kylning, Övriga"))
+    ov, side = found["swec_ov"].anims, found["swec_side"].anims
+    sets = (ov["idle_d"] + ov["walk_d"] + ov["idle_u"] + ov["walk_u"] + ov["idle_r"] + ov["walk_r"],
+            side["idle"] + side["run"] + side["jump"] + side["fall"] + side["stomp"] + side["hurt"])
+    floors = (("1", "Startsidan, Fyndtrådar"), ("5", "Marknad, Stationära"), ("0", "Grafikkort, Kylning, Övriga"),
+              ("2", "steel: stage wall, road"))
     cell = 16 * scale + 4
-    label_w, head = 150, 18
-    blk = Image.new("RGBA", (label_w + len(cols[0][1]) * cell + 4, head + len(floors) * len(cols) * cell + 4), "#" + pix.PALETTE["0"])
+    label_w, head = 190, 18
+    blk = Image.new("RGBA", (label_w + len(sets[0]) * cell + 4, head + len(floors) * len(sets) * cell + 4), "#" + pix.PALETTE["0"])
     d = ImageDraw.Draw(blk)
-    text(d, (4, 2), f"mascot trousers: dusk (Art Bible) / steel (tie and trousers) / rim (lit paper edge); ships: {mascot.STYLE}; idle_d, walk_d, idle_r, walk_r", font)
+    text(d, (4, 2), "mascot in the suit jacket: swec_ov (idle_d, walk_d, idle_u, walk_u, idle_r, walk_r) and swec_side (idle, run, jump, fall, stomp, hurt)", font)
     y = head
     for fl, where in floors:
-        for st, frames in cols:
-            text(d, (4, y + 4), f"{st}  on {where}", font, pix.PALETTE["3"])
+        for name, frames in zip(("ov", "side"), sets):
+            text(d, (4, y + 4), f"{name} on {where}", font, pix.PALETTE["3"])
             for i, f in enumerate(frames):
                 t = Image.new("RGBA", (16, 16), "#" + pix.PALETTE[fl])
                 t.alpha_composite(render_frame(f))
@@ -969,7 +968,7 @@ def area_room_block(found, tsid, area, room, npc, font):
     return blk
 
 
-def contact_sheet(selected, rows_by_id, found, path, legs=False):
+def contact_sheet(selected, rows_by_id, found, path):
     ids = {a.id for a in selected}
     blocks = []
     for a in selected:
@@ -983,8 +982,8 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         else:
             blocks.append(asset_block(a, row))
     font = load_font()
-    if legs:
-        blocks.append(legs_block())
+    if {"swec_ov", "swec_side"} <= ids:
+        blocks.append(mascot_block(found))
     if {"main", "dialogue_box", "nameplate", "dialogue_arrow", "cursor"} <= ids:
         blocks.append(dialogue_mock(found))
     if {"hud_panel", "hp_bar", "hud_like"} <= ids:
@@ -1073,7 +1072,6 @@ def main():
     ap.add_argument("--run", type=int, help="only the rows of run N: rows (N-1)*12+1 .. N*12 of data/assets.csv for runs 1 to 5, the listed ids from run 6")
     ap.add_argument("--only", nargs="+", metavar="ID", help="only these asset ids")
     ap.add_argument("--check", action="store_true", help="write nothing; fail if files on disk differ")
-    ap.add_argument("--legs", action="store_true", help="add the mascot trouser options to the contact sheet (always on for run 2)")
     args = ap.parse_args()
 
     check_palette()
@@ -1123,7 +1121,7 @@ def main():
         print("assets match the grids")
         return
     sheet = REVIEW / (f"contact_run{args.run}.png" if args.run else "contact_sheet.png")
-    contact_sheet(selected, rows_by_id, found, sheet, legs=args.legs or args.run == 2)
+    contact_sheet(selected, rows_by_id, found, sheet)
     print(f"wrote {wrote} PNGs and {sheet.relative_to(ROOT)}")
 
 
