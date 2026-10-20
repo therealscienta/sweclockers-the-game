@@ -20,7 +20,8 @@ signal gate_opened
 const GRIND_ID := "grindvakten"
 const OVER_ID := "overklockaren"
 const VOLT_ITEM := "con_voltpryl"
-const ASIDE_TILES: Array[Vector2i] = [Vector2i(10, 4), Vector2i(10, 6), Vector2i(12, 4), Vector2i(12, 6)]
+## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
+const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
 const BOARDS: Dictionary[String, int] = {"annons_m1_1": 0, "annons_m1_2": 1, "annons_m2_1": 2, "annons_m2_2": 3}
 const FLAG_RULES := "seen_marknad_rules"
@@ -601,12 +602,13 @@ func _tile_row() -> int:
 
 # ---- Grindvakten's gate ----
 
-## Where Grindvakten stands: on his post in the wall of G1, or beside it once the gate is open.
+## Where Grindvakten stands: on his post in the street at the doorstep of G2, or a step beside it once the gate is open.
 func _place_object(object: Dictionary) -> Vector2i:
 	if object.id != GRIND_ID or not Profile.has_flag(Market.FLAG_CRYSIS_OPEN):
 		return object.home
-	for aside in ASIDE_TILES:
-		if _ow.room != null and _ow.room.glyph(aside) == "." and not _ow.room.doors.has(aside) and aside != _ow.tile:
+	for step in ASIDE_STEPS:
+		var aside: Vector2i = object.home + step
+		if _ow.room != null and _ow.room.glyph(aside) in [".", "R"] and not _ow.room.doors.has(aside) and aside != _ow.tile:
 			return aside
 	return object.home
 
