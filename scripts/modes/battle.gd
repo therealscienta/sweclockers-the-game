@@ -37,6 +37,7 @@ const PLAYER_POS := Vector2(32, 63)
 const COPY_SPOTS: Array[Vector2] = [Vector2(204, 26), Vector2(262, 30), Vector2(246, 2)]
 const TEXT_WIDTH := 136
 const PAGE_LINES := 4
+const PAGE_HEIGHT := PAGE_LINES * 10 + 3  ## a line is 10 px with its spacing; the last one needs 3 more for its descenders and shadow, or clip_text cuts them (g reads as q)
 const ROW := 9
 const CPS := 60.0  ## typing speed, faster than the dialogue's DIALOGUE_CPS because btn_a, not a timer, moves the text on
 const BLINK_SEC := 0.4  ## the arrow that says "press btn_a" (as in the dialogue box)
@@ -447,17 +448,19 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 		badges.append(Loc.text("battle_status_lagg"))
 	_player_status.text = " ".join(badges)
 	var status := ""
-	if int(view.copies) > 0:
-		status = Loc.text("battle_hud_copies", {"count": view.copies})
-	elif int(view.stacks) > 0:
-		status = "%s ×%d" % [Loc.text("battle_status_klock"), view.stacks]
-	elif int(view.reflect) > 0:
-		status = Loc.text("battle_status_reflect")
-	elif not String(view.blocked).is_empty():
-		status = Loc.text("battle_status_blocked")
+	var enemy_up := int(view.e_hp) > 0  # a beaten enemy keeps none of its tricks on the result screen
+	if enemy_up:
+		if int(view.copies) > 0:
+			status = Loc.text("battle_hud_copies", {"count": view.copies})
+		elif int(view.stacks) > 0:
+			status = "%s ×%d" % [Loc.text("battle_status_klock"), view.stacks]
+		elif int(view.reflect) > 0:
+			status = Loc.text("battle_status_reflect")
+		elif not String(view.blocked).is_empty():
+			status = Loc.text("battle_status_blocked")
 	_enemy_status.text = status
 	for i in _copies.size():
-		_copies[i].visible = i < int(view.copies)
+		_copies[i].visible = enemy_up and i < int(view.copies)
 
 
 func _tween_bar(bar: HpBar, target: float, animate: bool) -> void:
@@ -769,7 +772,7 @@ func _build_message() -> void:
 	_message_box = _panel(MESSAGE_BOX, "box")
 	_message = _label("", Vector2(8, 8), _message_box)
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_message.size = Vector2(TEXT_WIDTH, PAGE_LINES * 10)
+	_message.size = Vector2(TEXT_WIDTH, PAGE_HEIGHT)
 	_message.clip_text = true
 	_more = _label(char(0x2193), Vector2(MESSAGE_BOX.size.x - 14, MESSAGE_BOX.size.y - 14), _message_box)
 	_more.visible = false
