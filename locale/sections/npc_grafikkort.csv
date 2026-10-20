@@ -1,7 +1,7 @@
 key,sv,_context,_max_chars
-npc_grafikkort_grind_name,Grindvakten,"Name tag of Grindvakten, the gatekeeper in G1 (stern, curt, huge monitor).",24
-npc_grafikkort_grind_greet_1,Stopp. Det här är Grafikkort. Här\nfinns regler.,"Grindvakten, G1, first talk, box 1 of 2.",72
-npc_grafikkort_grind_greet_2,"Beigetornet föll, hör jag. Bra. Det\ntar dig inte förbi mig.","Grindvakten, G1, first talk, box 2 of 2. Boss 1 must be cleared before G1 opens.",72
+npc_grafikkort_grind_name,Grindvakten,"Name tag of Grindvakten, the gatekeeper at the door of G2 on the map (stern, curt, huge monitor).",24
+npc_grafikkort_grind_greet_1,Stopp. Det här är Grafikkort. Här\nfinns regler.,"Grindvakten, at the door of G2, first talk, box 1 of 2.",72
+npc_grafikkort_grind_greet_2,"Beigetornet föll, hör jag. Bra. Det\ntar dig inte förbi mig.","Grindvakten, at the door of G2, first talk, box 2 of 2. Boss 1 must be cleared before G2 opens.",72
 npc_grafikkort_grind_ask,Kan den köra Crysis?,"Grindvakten's gate question, shown as its own box. The text-only meme from the culture sheet. Yes/No come from the generic UI.",36
 npc_grafikkort_grind_refuse_1,Nej? Vänd om.,"Grindvakten when the player has no Toppklass GPU, variant 1 of 3. Closes the Concept Pack sample line.",36
 npc_grafikkort_grind_refuse_2,Jag ser inget Toppklass. Du passerar\ninte.,"Grindvakten refusal, variant 2 of 3.",72

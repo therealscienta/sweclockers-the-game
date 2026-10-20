@@ -421,7 +421,7 @@ func _check_pause_and_leave() -> void:
 
 	# Leave from a state that only the leave itself saves: a counter set with no signal, so nothing autosaves it.
 	_profile.add_points(30)
-	_ow.start("S2", Vector2i(12, 3), Vector2i.LEFT)
+	_ow.start("MAP", Vector2i(30, 39), Vector2i.LEFT)
 	await _frames(3)
 	_profile.likes += 3
 	var likes: int = _profile.likes
@@ -448,7 +448,7 @@ func _check_pause_and_leave() -> void:
 	_expect(_labels(title.menu) == ["Fortsätt", "Nytt spel", "Inställningar", "Om spelet"], "with a save there is a Fortsätt row (%s)" % str(_labels(title.menu)))
 	_expect(title.menu.index == 0, "the cursor starts on Fortsätt")
 	var data := _saved()
-	_expect(data.get("likes") == float(likes) and data.get("position", {}).get("room") == "S2", "the leave wrote the latest state (%s, %s)" % [str(data.get("likes")), str(data.get("position"))])
+	_expect(data.get("likes") == float(likes) and data.get("position", {}).get("room") == "MAP", "the leave wrote the latest state (%s, %s)" % [str(data.get("likes")), str(data.get("position"))])
 
 	# Nytt spel over a save asks first; Nej keeps it.
 	await _key(KEY_DOWN)
@@ -463,7 +463,7 @@ func _check_pause_and_leave() -> void:
 	await _key(KEY_Z)
 	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "Fortsätt starts a game")
 	_expect(_started == [&"continue"] and _profile.in_game and not title.is_open and not _ow.locked, "from the autosave, the title gone, the overworld free (%s)" % str(_started))
-	_expect(_ow.room.id == "S2" and _ow.tile == Vector2i(12, 3) and _ow.facing == Vector2i.LEFT, "the player is back on their tile (%s %s %s)" % [_ow.room.id, _ow.tile, _ow.facing])
+	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(30, 39) and _ow.facing == Vector2i.LEFT, "the player is back on their tile (%s %s %s)" % [_ow.room.id, _ow.tile, _ow.facing])
 	_expect(_profile.likes == likes and _profile.points == points, "with their Likes and Points (%d, %d)" % [_profile.likes, _profile.points])
 
 	# Back to the title and Nytt spel with Ja: the save is replaced.
@@ -499,8 +499,8 @@ func _check_pause_and_leave() -> void:
 	await _close_dialogue()
 	await _frames(2)
 	var likes0: int = _profile.likes
-	_ow.start("S2", Vector2i(3, 3), Vector2i.UP)
-	em.start({"kind": "wild", "zone_id": "S2", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
+	em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return em.running, 3.0), "an encounter starts in the third game")
 	_expect(await _until(func() -> bool: return not em.running, 8.0), "and ends")
 	await _frames(2)

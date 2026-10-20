@@ -1,7 +1,7 @@
 key,sv,_context,_max_chars
 npc_ovriga_stammisen_greet_1,Övriga ämnen. Här glider allt.\nÄven jag.,"Stammisen, O1, first talk, box 1 of 3.",72
 npc_ovriga_stammisen_greet_2,Rubriken säger att vi håller oss\ntill ämnet. Ingen vet vilket.,"Stammisen, O1, first talk, box 2 of 3. The pinned title is ironic.",72
-npc_ovriga_stammisen_greet_3,Låt dig inte lockas av sidospåren.\nÖsterut är enda vägen vidare.,"Stammisen, O1, first talk, box 3 of 3. The east page turn is the way on; the derail doors loop.",72
+npc_ovriga_stammisen_greet_3,"Låt dig inte lockas av sidospåren.\nHåll dig till tråden, sida för sida.","Stammisen, O1, first talk, box 3 of 3. The way on is the page turn east in the thread O2 (entered from the map); the derail doors loop back to O1.",72
 npc_ovriga_stammisen_idle_1,Jag kom hit för att ställa en fråga.\nDet var 2019.,"Stammisen O1 idle bark, variant 1 of 3.",72
 npc_ovriga_stammisen_idle_2,Har du läst tråden? Nej. Det har\ningen.,"Stammisen O1 idle bark, variant 2 of 3.",72
 npc_ovriga_stammisen_idle_3,Vi håller oss till ämnet. Vilket\när oklart.,"Stammisen O1 idle bark, variant 3 of 3.",72

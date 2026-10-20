@@ -4,7 +4,7 @@
 4-channel synth (2 pulse with selectable duty, 1 triangle, 1 noise) plus a pattern sequencer.
 Every melody is original text in this file. No samples, no external audio. Needs numpy only.
   python tools/chip.py                   writes assets/audio/music/*.wav, assets/audio/sfx/*.wav, assets/audio/manifest.csv
-  python tools/chip.py --ogg             also encodes music to OGG (needs ffmpeg with libvorbis)
+  python tools/chip.py --ogg             writes music as OGG instead of WAV (needs ffmpeg with libvorbis; the WAV masters go to a temp dir)
   python tools/chip.py --only title hit  render only the named tracks or SFX
 Music: 44.1 kHz, 16-bit, mono. Loops carry a WAV smpl chunk and end exactly on the bar line, with
 release tails folded back onto the start, so the seam is click-free (manifest: seam_ratio).
@@ -15,7 +15,7 @@ the section's chords (1 root, 3 third, 5 fifth, 7 seventh, 8/a/b/c the same an o
 `.` rest). Chords: C Am G7 Bdim Dsus, `,` splits a bar. Noise strings: k kick, s snare, h hat,
 o open hat, t/T toms, c crash, x register hit, m modem hash, `.` rest.
 """
-import argparse, csv, re, struct, subprocess, wave
+import argparse, csv, re, struct, subprocess, tempfile, wave
 from pathlib import Path
 import numpy as np
 
@@ -285,6 +285,15 @@ SFX = {
     "award_avoid": X([V(f=110, dur=.5, d=.125, nm=.15, dec=.6, am=(30, .5)), V(f=116, dur=.5, d=.125, dec=.6, v=.8)]),
     "cheat_on": X(arp(["E5", "G5", "B5", "D6", "F#6", "B5", "E6", "G6", "B6"], .045, last=.35, d=.25, dec=.12)
                   + [V("t", f=82.4, dur=.5, v=.7)]),
+    "ban_hammer": X([V("n", f=26000, f2=4000, dur=.09, dec=.03, v=.5), V("n", f=9000, f2=2500, dur=.07, sh=1, v=.35, dec=.03),
+                     V("t", f=220, f2=110, dur=.3, dec=.12, v=1.3), V(f=440, f2=165, dur=.14, d=.125, dec=.06, v=.7),
+                     V("n", f=18000, f2=3000, dur=.07, at=.19, dec=.03, v=.4), V("t", f=165, f2=82, dur=.22, at=.19, dec=.1, v=.55),
+                     V("t", f=55, dur=.4, at=.05, a=.03, dec=.25, v=.35)]),
+    "mod_alert": X([V(f=hz(midi("A5")), f2=hz(midi("A6")), dur=.09, d=.125, dec=.09),
+                    V(f=hz(midi("E6")), dur=.4, at=.09, d=.25, dec=.28, vib=(9, .3)),
+                    V(f=hz(midi("Bb6")), dur=.4, at=.09, d=.25, dec=.28, v=.8, vib=(9, .3)),
+                    V("t", f=hz(midi("A2")), dur=.4, at=.09, dec=.3, v=.5),
+                    V("n", f=36000, f2=12000, dur=.05, at=.09, dec=.02, v=.3)]),
 }
 
 
@@ -323,6 +332,12 @@ def render_sfx(spec):
 # --- music: ASSUMED key, form and instrument choices are marked in docs/ASSETS.md -------------------
 O = dict(p1=5, p2=4, tr=2)
 BASE = dict(oct=O, inst=dict(p1="lead", p2="arp", tr="bass"))
+CHASE_A = S("Am Bb Am Bb Dm Bb E7 E7",
+            "A5:2 .:1 A5:1 C6:2 A5:2 E5:2 .:2 E5:2 A5:2 | Bb5:2 .:1 Bb5:1 D6:2 Bb5:2 F5:2 .:2 F5:2 Bb5:2 |"
+            " A5:2 .:1 A5:1 C6:2 E6:2 C6:2 A5:2 G#5:2 A5:2 | Bb5:2 .:1 Bb5:1 D6:2 F6:2 D6:2 Bb5:2 A5:2 Bb5:2 |"
+            " D6:2 .:1 D6:1 F6:2 D6:2 A5:2 .:2 A5:2 D6:2 | Bb5:2 .:1 Bb5:1 D6:2 Bb5:2 F5:2 .:2 D5:2 F5:2 |"
+            " E5:1 G#5:1 B5:1 D6:1 E6:4 D6:2 B5:2 G#5:2 E5:2 | E6:2 D6:2 B5:2 G#5:2 E5:2 G#5:2 B5:2 D6:2",
+            ".5.5.5.5.5.5.5.5", "1.1.1.1.1.1.1.8.", "k.h.s.hhk.h.s.hh", over={7: dict(dr="k.s.k.s.ssssTTtt")})
 TRACKS = {
     "title": dict(BASE, bpm=120, key="C major", motif="PC BIOS POST beep, then a heroic pulse lead", order="I A B", sec=dict(
         I=S("C C C G",
@@ -423,6 +438,13 @@ TRACKS = {
             " G6:1 G6:1 B6:2 G6:1 G6:1 B6:2 E7:2 D7:2 B6:2 G6:2 | B6:1 B6:1 D7:2 B6:1 B6:1 D7:2 G7:2 F#7:2 D7:2 B6:2 | A6:4 C#7:4 E7:4 C#7:2 A6:2 |"
             " F#6:2 A#6:2 C#7:4 A#6:2 F#6:2 .:4",
             "185a185a185a185a", "1111111111111111", "khhhshhhkhkhshhh", over={0: dict(dr="chhhshhhkhkhshhh"), 7: dict(dr="sssssssstTtTkkkk")}))),
+    "chase": dict(BASE, bpm=168, key="A minor", motif="Moderator chase: stalking stab riff, then a siren climb, then the riff with a full arp",
+                  inst=dict(p1="stac", p2="arp", tr="bassst"), order="A B A2", sec=dict(
+        A=CHASE_A, B=S("Dm Bdim Am Bb Dm Bdim E7 E7",
+            "@lead25 D6:4 D6:2 F6:2 A6:4 F6:2 D6:2 | D6:4 D6:2 F6:2 G#6:4 F6:2 D6:2 | C6:4 C6:2 E6:2 A6:4 E6:2 C6:2 | D6:4 D6:2 F6:2 Bb6:4 F6:2 D6:2 |"
+            " A6:4 F6:2 D6:2 A5:4 D6:2 F6:2 | G#6:4 F6:2 D6:2 B5:4 D6:2 F6:2 | B5:2 D6:2 E6:2 G#6:2 B6:4 G#6:2 E6:2 | E6:1 F6:1 E6:1 D#6:1 E6:4 B5:2 G#5:2 E5:4",
+            "1358135813581358", "1.1.1.1.1.1.1.8.", "k.h.s.hhk.h.s.hx", over={0: dict(dr="chh.s.hhk.h.s.hx"), 7: dict(dr="k.s.k.s.ssssTTtt")}),
+        A2=dict(CHASE_A, p2="1358135813581358", dr="k.hks.hhk.hks.hh"))),
     "victory": dict(BASE, bpm=140, key="D major", motif="8-bar victory jingle (one shot)", order="A", loop=False, sec=dict(
         A=S("D G A D Bm G A D",
             "D5:2 F#5:2 A5:4 F#5:2 A5:2 D6:4 | B5:2 D6:2 G6:4 D6:2 B5:2 G5:4 | E5:2 A5:2 C#6:4 E6:4 D6:2 C#6:2 | D6:6 A5:2 F#5:4 A5:4 |"
@@ -466,6 +488,7 @@ def main():
     for d in ("music", "sfx"):
         (out / d).mkdir(parents=True, exist_ok=True)
     rows = []
+    masters = tempfile.TemporaryDirectory()
     for tname, spec in TRACKS.items():
         for vname in spec.get("var", {None: 0}):
             name = f"{tname}_{vname}" if vname else tname
@@ -473,11 +496,11 @@ def main():
                 continue
             y, bars = render_track(spec, vname)
             loop = spec.get("loop", True)
-            path = out / "music" / f"{name}.wav"
+            path = (Path(masters.name) if args.ogg else out / "music") / f"{name}.wav"
             write_wav(path, y, loop)
-            if args.ogg:
+            if args.ogg:                               # the WAV master lives in a temp dir, so Godot never imports it
                 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-ac", "1", "-c:a", "libvorbis",
-                                "-q:a", "6", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(path.with_suffix(".ogg"))], check=True)
+                                "-q:a", "6", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(out / "music" / f"{name}.ogg")], check=True)
             rows.append([f"music/{name}.{'ogg' if args.ogg else 'wav'}", "music", spec["bpm"], spec["key"], bars, round(len(y) / SR, 2), int(loop),
                          0, len(y) - 1 if loop else 0, db(np.abs(y).max()), db(np.sqrt((y ** 2).mean())), seam(y) if loop else "", spec["motif"]])
     for name, spec in SFX.items():
