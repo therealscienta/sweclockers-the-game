@@ -507,7 +507,8 @@ Then a hand pass fixes what the script missed. The touched-up PNG is the committ
 ASSUMED:
 
 - The asset list is `data/assets.csv`, not a CSV block, because 145 rows would break the word cap; the page keeps its spec.
-- Rows beyond the brief: title screen, 5 `_big` awards, 6 member avatars, UI pieces. The three clerks without an NPC tile (Eljätten, Inkomplett, NetOffNet) appear as post avatars.
+- Rows beyond the brief: title screen, 5 `_big` awards, 6 member avatars, UI pieces. The three clerks without an NPC tile (Eljätten, Inkomplett, NetOffNet) appear as post avatars, and since PR #135 stand behind their deal posts in F1 as scenery drawn over the wall (`data/clerks.csv`).
+- A board that has nothing more to give (a paid news board, a solved or closed help post, a spent Dagens fynd board) is not drawn again: `Art.used` takes the last frame of its strip and maps its colours to the palette's greys (`USED_GREY`: ink, dusk, steel, mist and paper stay, dark accents go to steel and light ones to mist), so it needs no PNG or `data/assets.csv` row and follows any redraw of the board (PR #135).
 - Overworld tilesets need 64 slots, not about 48, because shared tiles plus decor fill 50 to 59.
 - The HUD overlays the wall row, because rooms are 320x176 and leave 4 px. S2 is the exception.
 - Battle portrait is three-quarter, not a back view, to keep the traits visible.

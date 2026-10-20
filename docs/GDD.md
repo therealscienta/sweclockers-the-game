@@ -26,4 +26,4 @@ This page is the front of the design, not a copy of it. The design lives in seve
 
 ## Status
 
-The chapters match main at commit 3487b5e on 2026-10-20 (after PRs #129 to #133), with the Systems and Levels chapters brought up to the built Marknad (S9) and the Moderator's derail doors (S16) the same day.
+The chapters match main at commit 20a818e on 2026-10-20 (after PRs #134 and #135: the audio fixes in GDD-tech section 19, and the Marknad stall, the F1 clerks and the used boards in GDD-levels and GDD-tech sections 10 and 13), with the Systems and Levels chapters brought up to the built Marknad (S9) and the Moderator's derail doors (S16) the same day.
