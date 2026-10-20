@@ -258,6 +258,133 @@ def psu(mode="idle0"):
     return c.rows()
 
 
+# ------------------------------------------------------------------------------------------------ boss_troll
+def _limb(c, p0, p1, w, fill, edge=INK):
+    """A thick limb: an ink-edged stroke from p0 to p1, w px wide, round at both ends."""
+    steps = max(abs(p1[0] - p0[0]), abs(p1[1] - p0[1]), 1) * 2
+    for col, r in ((edge, w / 2 + 1), (fill, w / 2)):
+        for i in range(steps + 1):
+            t = i / steps
+            c.ellipse(p0[0] + (p1[0] - p0[0]) * t + 0.5, p0[1] + (p1[1] - p0[1]) * t + 0.5, r, r, col)
+
+
+def _arm(c, shoulder, elbow, hand, fist=2.6):
+    """A hoodie sleeve from the shoulder through the elbow, and a lime fist at the hand."""
+    _limb(c, shoulder, elbow, 6, VIOLET)
+    _limb(c, elbow, hand, 5, VIOLET)
+    c.ellipse(hand[0] + 0.5, hand[1] + 0.5, fist + 1, fist + 1, INK)
+    c.ellipse(hand[0] + 0.5, hand[1] + 0.5, fist, fist, LIME)
+
+
+def troll(mode="idle0"):
+    """Stortrollet. Colours: 0 ink, 1 dusk (the chair, the hood's inside, the hoodie's shade), f violet (the hoodie), c lime
+    and b forest (the skin and its shade), a gold (the crown), 8 red (the chair's wings, the cheeks), 4 paper (eyes, teeth).
+    A huge troll in a hoodie on a gaming chair, a cracked gold crown over the hood and an innocent smile; he sits on the
+    chair's five-star base, so the casters are the feet. Facing left. `idle` bobs 1 px and blinks, `throw` has three frames
+    (the toss, the arm out, the arm coming down; the coin leaves the hand at (8, 13) on the first), `taunt` is the roar with both
+    fists up and `hurt` the flinch with crossed-out eyes and the crown knocked up."""
+    bob = 1 if mode == "idle1" else 0
+    blink = mode == "idle1"
+    roar = mode == "taunt"
+    hurt = mode == "hurt"
+    throw = int(mode[5]) if mode.startswith("throw") else None
+    lean = {None: 0, 0: 1, 1: -1, 2: -1}[throw] if not hurt else 2
+    c = Canvas(48, 48)
+    # the chair: a tall back with red wings, two armrests on posts, a seat, a gas-lift and the five-star base
+    c.rect(8, 10, 39, 38, DUSK)
+    c.rect(11, 8, 15, 11, DUSK)
+    c.rect(32, 8, 36, 11, DUSK)
+    c.rect(5, 14, 9, 38, RED)
+    c.rect(38, 14, 42, 38, RED)
+    c.pts(".", (5, 14), (42, 14))
+    c.rect(4, 33, 14, 34, RED)
+    c.rect(33, 33, 43, 34, RED)
+    c.rect(8, 35, 9, 38, DUSK)
+    c.rect(38, 35, 39, 38, DUSK)
+    # the hoodie, shoulders to hips
+    c.poly([(10, 27), (15, 22), (32, 22), (37, 27), (38, 40), (9, 40)], VIOLET)
+    c.rect(34, 27, 37, 39, DUSK)
+    c.rect(10, 36, 37, 39, DUSK)
+    c.rect(16, 31, 31, 35, DUSK)                                  # the pocket
+    c.rect(16, 31, 31, 31, INK)
+    c.pts(INK, (16, 32), (31, 32))
+    c.rect(21, 24, 21, 28, PAPER)                                 # the drawstrings
+    c.rect(27, 24, 27, 28, PAPER)
+    # the seat, the gas-lift and the base
+    c.rect(8, 38, 39, 41, DUSK)
+    c.rect(8, 38, 39, 38, RED)
+    c.rect(22, 42, 26, 44, INK)
+    c.rect(23, 42, 24, 44, DUSK)
+    for (x0, y0, x1, y1) in ((24, 44, 6, 46), (24, 44, 41, 46), (24, 44, 12, 47), (24, 44, 35, 47)):
+        c.line(x0, y0, x1, y1, INK)
+    c.rect(4, 46, 8, 47, INK)
+    c.rect(39, 46, 43, 47, INK)
+    c.rect(10, 47, 13, 47, INK)
+    c.rect(34, 47, 37, 47, INK)
+    # the arms
+    if mode == "taunt":
+        _arm(c, (13, 26), (8, 20), (8, 12))
+        _arm(c, (34, 26), (39, 20), (39, 12))
+    elif throw == 0:
+        _arm(c, (13, 26), (10, 20), (8, 13))
+        _arm(c, (35, 28), (40, 32), (40, 35))
+    elif throw == 1:
+        _arm(c, (13, 26), (8, 23), (3, 20))
+        _arm(c, (35, 28), (40, 32), (40, 35))
+    elif throw == 2:
+        _arm(c, (13, 26), (9, 30), (7, 35))
+        _arm(c, (35, 28), (40, 32), (40, 35))
+    elif hurt:
+        _arm(c, (13, 26), (7, 22), (6, 15))
+        _arm(c, (35, 28), (41, 26), (43, 20))
+    else:
+        _arm(c, (13, 27), (8, 31), (8, 35))
+        _arm(c, (35, 28), (40, 32), (40, 35))
+    # the head: a hood with its dark inside, a lime face with a heavy jaw, pointed ears
+    hx, hy = 23 + lean, 15 + bob
+    c.ellipse(hx + 0.5, hy + 0.5, 11.3, 10.3, VIOLET)
+    c.ellipse(hx + 0.5, hy + 1.5, 9.5, 8.7, DUSK)
+    c.poly([(hx - 8, hy + 1), (hx - 13, hy - 2), (hx - 9, hy + 5)], LIME)
+    c.poly([(hx + 9, hy + 1), (hx + 14, hy - 2), (hx + 10, hy + 5)], FOREST)
+    c.ellipse(hx - 0.5, hy + 2, 8.4, 7.6, LIME,
+              lambda nx, ny: FOREST if (nx * 0.45 + ny * 0.9) > 0.86 else None)
+    # the face: wide round eyes looking left, a squat nose, an innocent little smile, pink cheeks
+    ey = hy
+    if hurt:
+        for ex in (hx - 5, hx + 3):
+            c.line(ex, ey - 1, ex + 3, ey + 2, INK)
+            c.line(ex + 3, ey - 1, ex, ey + 2, INK)
+    elif blink:
+        c.rect(hx - 6, ey + 1, hx - 3, ey + 1, INK)
+        c.rect(hx + 2, ey + 1, hx + 5, ey + 1, INK)
+    else:
+        for ex in (hx - 6, hx + 2):
+            c.rect(ex, ey - 1, ex + 3, ey + 2, PAPER)
+            c.rect(ex, ey, ex + 1, ey + 1, INK)                  # pupils at the left: he looks at the mascot
+    c.pts(FOREST, (hx - 2, ey + 4), (hx - 1, ey + 4), (hx - 1, ey + 3))
+    if roar:
+        c.rect(hx - 5, ey + 6, hx + 3, ey + 9, INK)
+        c.rect(hx - 4, ey + 6, hx + 2, ey + 6, PAPER)
+        c.rect(hx - 3, ey + 8, hx + 1, ey + 9, RED)
+    elif hurt:
+        c.rect(hx - 4, ey + 6, hx + 1, ey + 8, INK)
+        c.rect(hx - 3, ey + 6, hx, ey + 6, PAPER)
+    else:
+        c.pts(INK, (hx - 4, ey + 6), (hx - 3, ey + 7), (hx - 2, ey + 7), (hx - 1, ey + 7), (hx, ey + 7), (hx + 1, ey + 6))
+        c.pts(RED, (hx - 8, ey + 4), (hx - 7, ey + 4), (hx + 4, ey + 4), (hx + 5, ey + 4))
+    # the cracked gold crown over the hood
+    cy = hy - 9 - (2 if hurt else 0)
+    c.rect(hx - 7, cy + 4, hx + 6, cy + 6, GOLD)
+    for px in (hx - 7, hx - 1, hx + 5):
+        c.poly([(px, cy + 4), (px + 1.5, cy - 1), (px + 3, cy + 4)], GOLD)
+    c.poly([(hx - 5.5, cy + 4), (hx - 4, cy + 1.5), (hx - 2.5, cy + 4)], GOLD)
+    c.rect(hx - 7, cy + 6, hx + 6, cy + 6, INK)
+    c.pts(INK, (hx, cy + 1), (hx - 1, cy + 2), (hx, cy + 3), (hx - 1, cy + 4), (hx, cy + 5))   # the crack
+    c.pts(RED, (hx - 4, cy + 5), (hx + 3, cy + 5))
+    c.outline(INK)
+    return c.rows()
+
+
 ASSETS = [
     Asset("boss_beige", {"idle": [beige("idle0"), beige("idle1")], "telegraph": [beige("telegraph")],
                          "ram": [beige("ram0"), beige("ram1")], "dazed": [beige("dazed0"), beige("dazed1")],
@@ -266,4 +393,6 @@ ASSETS = [
                        "throttle": [gpu("throttle0"), gpu("throttle1")], "hurt": [gpu("hurt")]}),
     Asset("boss_psu", {"idle": [psu("idle0"), psu("idle1")], "lane": [psu("lane0"), psu("lane1")],
                        "vent": [psu("vent0"), psu("vent1")], "core": [psu("core")], "hurt": [psu("hurt")]}),
+    Asset("boss_troll", {"idle": [troll("idle0"), troll("idle1")], "throw": [troll(f"throw{i}") for i in range(3)],
+                         "taunt": [troll("taunt")], "hurt": [troll("hurt")]}),
 ]

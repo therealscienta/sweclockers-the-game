@@ -15,6 +15,8 @@ python3 tools/forge.py --run 7         # the four overworld tilesets of Marknad,
                                        # boards, the Kylning hazards and the three NPCs placed in rooms (Överklockaren, Unet, Webhallon)
 python3 tools/forge.py --run 8         # three bosses (Beigetornet, GrillForce, Glödvolt), the stage ground, one-way plates, spike, checkpoint and
                                        # exit, and the four 256x48 stage tilesets, wired by name by the S7 stage art (PR 81)
+python3 tools/forge.py --run 9         # Stortrollet (48x48), the eight things of the stages (steam jet, moving platform, Undvik coin, floppy, spam
+                                       # wall, ruler, capacitor, lane), the fire and heat shimmer fx and the stage life icon
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
 python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
@@ -170,7 +172,7 @@ Bosses, 32x32, six colours for the whole asset with the ink, **facing left** (th
 | `spr_boss_boss_gpu_{idle,hot,throttle,hurt}.png` | 2, 2, 2, 1 | ink, dusk, mist, orange, red, sky | GrillForce Ugn 9000, a flat triple-fan card on two stubby legs, the I/O plate toward the mascot. The fans are its eyes: heavy lidded and smug in `idle` (orange LED strip and slits), wide open under angry brows in `hot` (red, the second frame a fast blur), half shut and blue in `throttle`, crossed out in `hurt`. Steam is drawn without an outline |
 | `spr_boss_boss_psu_{idle,lane,vent,core,hurt}.png` | 2, 2, 2, 1, 1 | ink, dusk, steel, orange, gold, mist | Glödvolt 850, a scorched box with a fan-grille eye, a sooty vent for a mouth, three swollen gold capacitors on top and cable tentacles with gold plugs. `lane` lights the eye and the floor under it with the plugs on the ground and sparks, `vent` has the right capacitor popped and smoke over it, `core` opens the hatch (the glowing bar where the mouth was) |
 
-Stortrollet (48x48) is the next run.
+Stortrollet (48x48) is in run 9.
 
 Stage tiles, 16x16, drawn once in slot letters and written twice: as `tile_st_*.png` baked for Startsidan (the stage reads them second) and into the first 26 slots of the four stage tilesets `ts_st_beige.png` (D), `ts_st_gpu.png` (G), `ts_st_psu.png` (K) and `ts_st_troll.png` (O), 256x48, which it reads first:
 
@@ -189,7 +191,37 @@ The steam, the smoke, the sparks and the stars around a boss are drawn without a
 
 The contact sheet adds each stage tileset on a steel wall and a stage window in the code's own look (steel wall with dusk ribs and the accent band): ground by mask, a pit, a raised block, a one-way plate, spikes, both checkpoints, the exit shut and open, the mascot and the boss.
 
-Still to draw for the stages (run 9 and 10): `boss_troll`, `st_steam_jet`, `st_moving_platform`, `st_undvik_coin`, `st_floppy`, `st_spam_wall`, `st_ruler`, `st_capacitor`, `st_lane`, `fire`, `heat_shimmer` and the HUD parts `life`, `boss_pips` and `heat_meter`.
+Still to draw for the stages (run 10): the HUD parts `boss_pips` and `heat_meter`.
+
+## Run 9: Stortrollet, the things in the stages and the stage life
+
+The rest of the stage art but two HUD parts (rows 72 and 137 of `data/assets.csv`; the plan splits the last 30 files over runs 9 and 10). The stage loads every file by its asset-list name (`StageArt`, GDD-tech section 14 "Art"), so each shows up in the game with no code change, and `check_s7.gd -- art` holds the boss to its box.
+
+`boss_troll` is in `bosses.py`, **48x48, facing left**, eight colours for the whole asset with the ink: dusk, violet, lime, forest, gold, red and paper. A huge troll in a violet hoodie on a gaming chair, a cracked gold crown over the hood, an innocent little smile and pink cheeks; the chair's casters are the feet on the bottom row. The idle silhouette is 43x44 with the outline (box 36x44): the chair and the crown reach past the box, as the hit boxes note says.
+
+| File | Frames | Holds |
+|---|---|---|
+| `spr_boss_boss_troll_idle.png` | 2 | The second frame sinks 1 px and blinks |
+| `spr_boss_boss_troll_throw.png` | 3 | The three frames of the 0.3 s throw: the arm up at (8, 13), where the coin leaves the hand (`start = position + (-16, -34)` in `stage_bosses.gd`), the arm out left, the arm coming down |
+| `spr_boss_boss_troll_taunt.png` | 1 | The roar when the spam wall comes: both fists up, the mouth wide open |
+| `spr_boss_boss_troll_hurt.png` | 1 | The flinch: crossed-out eyes, the head knocked aside, the crown knocked up |
+
+The things in the world are in `stage_hazards.py`, 16x16 strips the stage loads as `tile_st_<id>[_<anim>].png`, literal palette digits (so every area bakes them alike), five colours a frame at most:
+
+| File | Frames | Holds |
+|---|---|---|
+| `tile_st_steam_jet_{off,warn,on}.png` | 1, 2, 4 | The emitter, a floor tile (lit rim, orange stripe, plate) with a louvred vent: steel bars when shut, glowing orange bars and puffs over the rim when warning, a vent full of steam with a stem through the rim when blowing. The plume above is still the code's |
+| `tile_st_moving_platform_{l,m,r}.png` | 1 each | A slab with a lit top and a sky stripe and a gold cog turning under it, one cog to a tile; the slab is the tile's top nine rows, the physics rect is the whole tile |
+| `tile_st_undvik_coin.png` | 4 | The bait coin: the Likes coin turned over and painted red, a thumbs-down of the same shape and size, with the same four-frame turn. Shape and colour both tell it from a Like |
+| `tile_st_floppy.png` | 4 | The rolling floppy: a navy square with a mist shutter and a paper label that tumbles on its corners, turned 0, 22, 45 and 67 degrees with its lowest point on the floor |
+| `tile_st_spam_wall.png` | 4 | One segment of the wall: a boxed envelope with a mist flap and a red banner whose paper dashes march 2 px a frame. The outline is the same in every frame, so two segments stack in any phase |
+| `tile_st_ruler.png` | 2 | Pedanten's ruler, flying right: a gold rule with ink ticks, level and then turned a quarter |
+| `tile_st_capacitor_{idle,popped}.png` | 2, 1 | A navy can with a swollen mist top that bulges more on the second frame and leaks an orange bead; popped it is open and scorched with smoke over it |
+| `tile_st_lane_{idle,spark,burn}.png` | 1, 2, 2 | One 16 px tile of the lane, standing on the floor line: a dull plate; the plate glowing with gold sparks; a strip of flames up to 10 px (the lane's box). Both burn frames end at the same height on both edges, because adjacent tiles show different frames |
+
+`fx.py` has the two effects the stage loads from `assets/fx/`: `spr_fx_fire_flame.png` (4 frames, three tongues of flame, red, orange and a gold core, with an ink outline) and `spr_fx_heat_shimmer_wave.png` (4 frames of dotted wavy lines, mist and orange in turn, the 2x2 dither the Art Bible allows heat shimmer; the wave is 16 px long so tiles join and the frames loop). `ui.py` has the stage life, `spr_ui_life_{full,empty}.png` (8x8): the mascot's head with steel lenses and a smile, and the same head in dusk with a steel outline when the life is gone.
+
+The contact sheet adds a window of the things at 1x (the steam jet in its three states with a plume like `StageArt.draw_steam`, a platform, the lane in its three states, the floppy's four turns, the spam wall, the capacitors on a plate, the Undvik coin over the Likes coin, the ruler, a flame, the shimmer and the lives) and the stage window of `st_troll` now has Stortrollet in it.
 
 ## Files
 
@@ -204,12 +236,13 @@ Still to draw for the stages (run 9 and 10): `boss_troll`, `st_steam_jet`, `st_m
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
 | `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool` |
-| `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32, facing left); `boss_troll` follows |
+| `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32) and `boss_troll` (48x48), all facing left |
 | `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |
+| `stage_hazards.py` | `st_steam_jet`, `st_moving_platform`, `st_undvik_coin`, `st_floppy`, `st_spam_wall`, `st_ruler`, `st_capacitor`, `st_lane`: the things in the boss stages, as tile strips |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
 | `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` |
-| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`; `frame()` builds every nine-slice |
-| `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup` |
+| `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life); `frame()` builds every nine-slice |
+| `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup`, `fire`, `heat_shimmer` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
 | `backdrops.py` | `battle_forum`, `battle_stationara`, `battle_hardware`, `battle_ovriga` |
 

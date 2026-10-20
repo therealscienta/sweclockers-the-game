@@ -255,6 +255,54 @@ def miss_popup() -> list[list[str]]:
     return out
 
 
+def _tongue(c: Canvas, cx: float, h: float, w: float, lean: float, col: str) -> None:
+    """One tongue of flame standing on the bottom edge of the cell: wide at the foot, a belly, a tip that leans."""
+    c.poly([(cx - w / 2, 16), (cx - w * 0.38 + lean * 0.3, 16 - h * 0.5), (cx + lean, 16 - h),
+            (cx + w * 0.38 + lean * 0.3, 16 - h * 0.5), (cx + w / 2, 16)], col)
+
+
+def fire() -> list[list[str]]:
+    """A hazard flame on the floor, four frames at 8 a second: three tongues that sway and take turns being tallest, red at
+    the edge, orange inside, a gold core, an ink outline so it reads on the steel wall and the dusk ground. It is the `F`
+    tile of the boss stages (docs/GDD-tech.md section 14). Colours: 0 ink, 8 red, 9 orange, a gold."""
+    # (centre, height, width, lean) for the left, middle and right tongue of each frame
+    steps = (
+        ((4.2, 8, 5.5, -1), (8.0, 12, 7.5, 0), (11.8, 7, 5.5, 1)),
+        ((4.2, 6, 5.5, 1), (8.4, 13, 7.5, 1), (11.8, 9, 5.5, 0)),
+        ((4.2, 9, 5.5, 0), (8.0, 11, 7.5, 0), (11.8, 6, 5.5, -1)),
+        ((4.2, 7, 5.5, -1), (7.6, 12, 7.5, -1), (11.8, 8, 5.5, 1)),
+    )
+    out = []
+    for tongues in steps:
+        c = Canvas(16, 16)
+        for cx, h, w, lean in tongues:
+            _tongue(c, cx, h, w, lean, "8")
+        for cx, h, w, lean in tongues:
+            _tongue(c, cx, h * 0.74, w * 0.62, lean * 0.7, "9")
+        for cx, h, w, lean in tongues:
+            _tongue(c, cx, h * 0.42, w * 0.34, lean * 0.4, "a")
+        c.outline(INK)
+        out.append(c.rows())
+    return out
+
+
+def heat_shimmer() -> list[list[str]]:
+    """Heat shimmer over a hot zone: four rows of dotted wavy lines, mist and orange in turn, that slide along one quarter of
+    their wave each frame. The wave is 16 px long, so tiles join and the four frames loop. Dotted lines are the 2x2 dither
+    the Art Bible allows for heat shimmer; no outline. Colours: 3 mist, 9 orange."""
+    out = []
+    for frame in range(4):
+        c = Canvas(16, 16)
+        for k, y0 in enumerate((1, 5, 9, 13)):
+            for x in range(16):
+                if (x + k) % 2:
+                    continue
+                dy = round(1.2 * math.sin((x + frame * 4 + k * 5) / 16 * 2 * math.pi))
+                c.px(x, y0 + dy, MIST if k % 2 == 0 else "9")
+        out.append(c.rows())
+    return out
+
+
 ASSETS = [
     Asset("hit_spark", {"burst": hit_spark()}),
     Asset("like_plus", {"pop": like_plus()}),
@@ -264,4 +312,6 @@ ASSETS = [
     Asset("rankup", {"burst": rankup()}),
     Asset("cheat_flash", {"burst": cheat_flash()}),
     Asset("miss_popup", {"miss": miss_popup()}),
+    Asset("fire", {"flame": fire()}),
+    Asset("heat_shimmer", {"wave": heat_shimmer()}),
 ]
