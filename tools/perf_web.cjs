@@ -8,12 +8,12 @@
 //   time is not in it). `longtask` is the browser's own list of main-thread blocks over 50 ms.
 //   Memory: `wasm` is the size of the engine's heap (it only grows), `jsHeap` the JavaScript heap, and on Linux `renderer` and `gpu` are the
 //   proportional memory (PSS) of those Chromium processes read from /proc, which is where the decoded tunes of the audio warm-up sit
-//   (a Web Audio buffer is not in the wasm heap). With `--isolated` the page is served cross-origin isolated and
-//   `performance.measureUserAgentSpecificMemory()` is read too (works everywhere, but does not count audio buffers as far as seen).
+//   (a Web Audio buffer is not in the wasm heap). Off Linux the PSS columns are left out and only the two heaps remain (headless
+//   Chromium does not offer `performance.measureUserAgentSpecificMemory()`, even on a cross-origin isolated page, so it is not used).
 // A cloud machine renders with software GL (SwiftShader), so every frame is far slower than on a GPU: read the numbers there as a worst
 // case and for comparing builds, and run it on the PC you care about (add `--headed` to see the page; the PSS columns need Linux).
 // Run: GODOT=/path/to/godot tools/build.sh web, then
-//   NODE_PATH=$(npm root -g) node tools/perf_web.cjs [--build build/web] [--out build/perf] [--label name] [--seconds 12] [--viewport 1280x720] [--isolated] [--headed] [--boot-only]
+//   NODE_PATH=$(npm root -g) node tools/perf_web.cjs [--build build/web] [--out build/perf] [--label name] [--seconds 12] [--viewport 1280x720] [--headed] [--boot-only]
 // `--boot-only` stops after the title (about 20 s): enough to compare the memory a build holds at rest. Writes <out>/perf-<label>.json and prints a
 // table. Needs the playwright package.
 const http = require("http");
@@ -28,7 +28,6 @@ const outDir = path.resolve(arg("out", path.join(__dirname, "..", "build", "perf
 const label = arg("label", "web");
 const seconds = parseFloat(arg("seconds", "12"));
 const [vw, vh] = arg("viewport", "1280x720").split("x").map(Number);
-const isolated = flag("isolated");
 const bootOnly = flag("boot-only");
 const types = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".pck": "application/octet-stream" };
 
@@ -36,7 +35,6 @@ const server = http.createServer((req, res) => {
 	const file = path.join(root, decodeURIComponent(req.url.split("?")[0]).replace(/^\/$/, "/index.html"));
 	if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404).end(); return; }
 	const headers = { "Content-Type": types[path.extname(file)] || "application/octet-stream" };
-	if (isolated) { headers["Cross-Origin-Opener-Policy"] = "same-origin"; headers["Cross-Origin-Embedder-Policy"] = "require-corp"; }
 	res.writeHead(200, headers);
 	fs.createReadStream(file).pipe(res);
 });
@@ -136,13 +134,10 @@ async function processMemory(browserSession) {
 		]);
 		const m = Object.fromEntries(metrics.metrics.map((x) => [x.name, x.value]));
 		const out = { wasmMB: round(pageSide.wasmMB), jsHeapMB: round(m.JSHeapUsedSize / 1048576), procMB: await processMemory(browserSession) };
-		if (isolated) {
-			try { out.uaMB = round((await page.evaluate(() => performance.measureUserAgentSpecificMemory())).bytes / 1048576); } catch (e) { out.uaMB = null; }
-		}
 		return out;
 	};
 
-	const memoryText = (m) => `wasm ${m.wasmMB} MB, js ${m.jsHeapMB} MB${m.procMB ? `, renderer ${m.procMB.renderer} MB, gpu ${m.procMB.gpu} MB` : ""}${m.uaMB != null ? `, ua ${m.uaMB} MB` : ""}`;
+	const memoryText = (m) => `wasm ${m.wasmMB} MB, js ${m.jsHeapMB} MB${m.procMB ? `, renderer ${m.procMB.renderer} MB, gpu ${m.procMB.gpu} MB` : ""}`;
 	const results = [];
 	// Runs `work`, then keeps the frames and long tasks that fell inside it, and the memory after it.
 	const phase = async (name, work) => {
@@ -157,7 +152,7 @@ async function processMemory(browserSession) {
 		return entry;
 	};
 
-	console.log(`perf_web: ${root} at ${vw}x${vh}${isolated ? ", isolated" : ""}, ${seconds} s a phase`);
+	console.log(`perf_web: ${root} at ${vw}x${vh}, ${seconds} s a phase`);
 	await page.goto("about:blank");
 	await sleep(1000);
 	const blank = await memory();
@@ -183,7 +178,7 @@ async function processMemory(browserSession) {
 	bootMemory.settled = await memory();
 	await phase("title, idle", () => sleep(seconds * 500));
 	if (bootOnly) {
-		const report = { label, build: root, viewport: [vw, vh], isolated, readyMs, warmedMs, warmLine, bootMemory, results };
+		const report = { label, build: root, viewport: [vw, vh], readyMs, warmedMs, warmLine, bootMemory, results };
 		fs.writeFileSync(path.join(outDir, `perf-${label}.json`), JSON.stringify(report, null, 1));
 		await browser.close();
 		server.close();
@@ -296,7 +291,7 @@ async function processMemory(browserSession) {
 		await waitFor(logs, "[S4] done", 8000);
 	});
 
-	const report = { label, build: root, viewport: [vw, vh], isolated, readyMs, warmedMs, warmLine, bootMemory, results, tunes, consoleErrors: errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e)) };
+	const report = { label, build: root, viewport: [vw, vh], readyMs, warmedMs, warmLine, bootMemory, results, tunes, consoleErrors: errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e)) };
 	fs.writeFileSync(path.join(outDir, `perf-${label}.json`), JSON.stringify(report, null, 1));
 	console.log(`console errors: ${report.consoleErrors.length}${report.consoleErrors.length ? ` (${report.consoleErrors[0]})` : ""}\nwrote ${path.join(outDir, `perf-${label}.json`)}`);
 	await browser.close();
