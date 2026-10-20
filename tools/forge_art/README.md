@@ -142,7 +142,7 @@ Run 7 is also picked by what the game shows as a placeholder. `ts_ov_marknad.png
 | Kylning (K) | 41-44 radiator, 45-48 coolant reservoir, 49 fan, 50 pump, 51 voltage warning sign, 52 tube coil | 53-56 coolant tube (east-west, north-south, north-east, south-west), 57 coolant puddle, 58 frost, 59 warning tape, 60 zip tie, 61 drips, 62 fitting, 63 temperature probe |
 | Övriga (O) | 41-44 two crossed-out doors, 45-48 bin of random things, 49 bait barrel, 50 signpost, 51 gaming chair, 52 rope coil | 53 typing bubble, 54 question bubble, 55 big question mark, 56 banana peel, 57 sock, 58 confetti, 59 floor crack, 60-61 cobweb (north-west, south-east corner), 62 rubber duck, 63 doodle |
 
-Only the four corner and straight pieces named above exist for traces and tubes, because a decor tile cannot be rotated. Props and decor are drawn with literal palette digits, since each of these sets bakes for one area. Like the hub's, none of them is placed in a room yet (open item in the plan).
+Only the four corner and straight pieces named above exist for traces and tubes, because a decor tile cannot be rotated. Props and decor are drawn with literal palette digits, since each of these sets bakes for one area. Props and decor are placed in the rooms by `data/props.csv` (a prop on a `#` tile of the room's grid, decor on a `.` or `Z` tile; `tools/check_props.gd` checks it). Neither Marknad room has a 2x2 `#` block, so the market stall and the crate stack (41 to 48) are not placed.
 
 Tiles looked up by name (`tile_<id>.png`, area-independent) in `assets/tiles/`:
 

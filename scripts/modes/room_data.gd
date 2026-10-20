@@ -3,13 +3,19 @@ class_name RoomData
 extends RefCounted
 ## One overworld room: the grid in data/rooms/<id>.txt plus its rows in rooms.csv, doors.csv, objects.csv and
 ## pickups.csv. Legend (docs/GDD-levels.md section 1): # wall, . floor, D door, B boss link, N NPC, A board or help
-## post, S shop point, K Kaffemaskin, I pickup, Z hidden encounter zone, ~ hazard, P new-game start.
+## post, S shop point, K Kaffemaskin, I pickup, Z hidden encounter zone, ~ hazard, P new-game start. The area props and
+## decor of the tileset (slots 41 to 63) are placed by data/props.csv, not by a glyph: a prop stands on a `#` tile and keeps
+## it solid, decor lies over a `.` or `Z` tile and is only drawn.
 
 const COLS := 20
 const ROWS := 11
 const TILE := 16
 const DATA := "res://data/"
 const NO_TILE := Vector2i(-1, -1)
+## First slot of each 2x2 block prop in the area tilesets (TL TR BL BR in four slots); 49 to 52 are single props, 53 to 63 decor.
+const BLOCK_SLOTS: Array[int] = [41, 45]
+const FIRST_SINGLE_SLOT := 49
+const FIRST_DECOR_SLOT := 53
 ## Area letter -> the key of the area's name in locale/sections/thread_titles.csv.
 const AREA_KEYS: Dictionary[String, String] = {
 	"S": "thread_area_startsidan", "M": "thread_area_marknad", "F": "thread_area_fyndtradar", "D": "thread_area_stationara",
@@ -30,6 +36,8 @@ var start := NO_TILE
 var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place}; kind is pager, link or boss; label is the key of its name, place the key of what fills its {place} or {area}
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
+var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
+var decor: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over a . or Z tile; the player walks over it
 
 
 static func load_all() -> Dictionary[String, RoomData]:
@@ -57,6 +65,8 @@ static func load_all() -> Dictionary[String, RoomData]:
 		rooms[row.room].objects[_tile(row)] = {"kind": row.kind, "id": row.id, "sprite": row.sprite, "home": _tile(row)}
 	for row in CsvTable.rows(DATA + "pickups.csv"):
 		rooms[row.room].pickups[_tile(row)] = {"id": row.id, "item_id": row.item_id, "class": row["class"]}
+	for row in CsvTable.rows(DATA + "props.csv"):
+		rooms[row.room]._place_prop(_tile(row), int(row.slot))
 	return rooms
 
 
@@ -119,6 +129,17 @@ func title_key() -> String:
 ## The key of the name of this room's area (`thread_area_grafikkort`).
 func area_key() -> String:
 	return AREA_KEYS[area]
+
+
+## One row of props.csv: a block anchored at its top left tile, a single prop, or a piece of decor.
+func _place_prop(at: Vector2i, slot: int) -> void:
+	if slot >= FIRST_DECOR_SLOT:
+		decor[at] = slot
+	elif slot in BLOCK_SLOTS:
+		for i in 4:
+			props[at + Vector2i(i % 2, floori(i / 2.0))] = slot + i
+	else:
+		props[at] = slot
 
 
 func glyph(tile: Vector2i) -> String:

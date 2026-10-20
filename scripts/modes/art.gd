@@ -44,6 +44,17 @@ static func tile(id: String, area := "") -> Texture2D:
 	return strip if strip != null else _load("res://assets/tiles/tile_%s.png" % id, id)
 
 
+## The area's whole overworld tileset (the props and decor of slots 41 to 63 are drawn from it), or null while it is not drawn.
+static func tileset(area: String) -> Texture2D:
+	var path := "res://assets/tiles/%s.png" % TILESETS.get(area, "")
+	return load(path) if TILESETS.has(area) and ResourceLoader.exists(path) else null
+
+
+## Where a slot sits in a tileset image: 16 slots to a row.
+static func slot_rect(slot: int) -> Rect2:
+	return Rect2(slot % 16 * TILE, floori(slot / 16.0) * TILE, TILE, TILE)
+
+
 static func npc(id: String) -> Texture2D:
 	return _load("res://assets/characters/spr_npc_%s_idle.png" % id, id)
 
