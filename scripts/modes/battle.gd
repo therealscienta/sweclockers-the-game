@@ -32,9 +32,25 @@ const ENEMY_PLATE := Rect2(4, 4, 144, 46)
 const PLAYER_PLATE := Rect2(168, 66, 144, 46)
 const MESSAGE_BOX := Rect2(4, 116, 154, 64)
 const MENU_BOX := Rect2(162, 116, 154, 64)
-const ENEMY_POS := Vector2(224, 10)
-const PLAYER_POS := Vector2(32, 63)
-const COPY_SPOTS: Array[Vector2] = [Vector2(204, 26), Vector2(262, 30), Vector2(246, 2)]
+## The battle sprites are 64x64 (Art Bible section 2). A cell's top left. The mascot's feet are on row 100, so the oval
+## under them clears the message box's name tab (it starts at y 102) and his head, at most 51 rows tall, clears the enemy's
+## plate (it ends at y 49). The enemy's feet are on row 60, so its oval clears the mascot's plate (it starts at y 66); its
+## cell starts 3 px above the screen, which a sprite of up to 60 rows never reaches. A strip of the old 32x32 size is drawn
+## on the same feet, centred.
+const SPRITE := 64
+const ENEMY_POS := Vector2(216, -3)
+const PLAYER_POS := Vector2(32, 37)
+## Spambotten's 16x16 copies, around the enemy.
+const COPY_SPOTS: Array[Vector2] = [Vector2(196, 6), Vector2(190, 36), Vector2(296, 26)]
+## The oval under each pair of feet (the backdrops have no plinths): half width and half height.
+const SHADOW_HALF := Vector2i(24, 4)
+## Where the numbers and badges of an event float, from the middle of a sprite's cell.
+const ENEMY_NUMBER := Vector2(26, -14)
+const ENEMY_AWARD := Vector2(-52, -26)
+const PLAYER_NUMBER := Vector2(26, -8)
+const PLAYER_AWARD := Vector2(28, -22)
+## The intent marker (8x8), from the enemy cell's top left: above the head, a little right of the middle.
+const MARKER_AT := Vector2(42, 3)
 const TEXT_WIDTH := 136
 const PAGE_LINES := 4
 const PAGE_HEIGHT := PAGE_LINES * 10 + 3  ## a line is 10 px with its spacing; the last one needs 3 more for its descenders and shadow, or clip_text cuts them (g reads as q)
@@ -64,8 +80,12 @@ var _won := false
 var _backdrop: TextureRect
 var _enemy: TextureRect
 var _enemy_idle: AtlasTexture
+var _enemy_size := SPRITE  ## the side of a frame of the enemy's strip (64, or 32 for an old strip)
+var _enemy_home := ENEMY_POS  ## where the enemy's sprite stands: its cell's top left, moved so a smaller strip keeps its feet
 var _player: TextureRect
 var _player_idle: AtlasTexture
+var _player_size := SPRITE
+var _player_home := PLAYER_POS
 var _marker: TextureRect
 var _marker_atlas: AtlasTexture
 var _copies: Array[TextureRect] = []
@@ -192,9 +212,9 @@ func cheat_applied(invincible: bool) -> void:
 	_apply_view(rules.view(), false)
 
 
-## The mascot's middle on screen (the 32x32 portrait), for the flash.
+## The mascot's middle on screen (his 64x64 cell), for the flash.
 func cheat_spot() -> Vector2:
-	return PLAYER_POS + Vector2(16, 16)
+	return _player_center()
 
 
 # ---- text ----
@@ -474,9 +494,9 @@ func _tween_bar(bar: HpBar, target: float, animate: bool) -> void:
 func _animate_idle() -> void:
 	var frame := int(_tick / 0.5) % 2
 	if _enemy_idle != null:
-		_enemy_idle.region = Rect2(frame * 32, 0, 32, 32)
+		_enemy_idle.region = Rect2(frame * _enemy_size, 0, _enemy_size, _enemy_size)
 	if _player_idle != null:
-		_player_idle.region = Rect2((int(_tick / 0.5 + 1.0) % 2) * 32, 0, 32, 32)
+		_player_idle.region = Rect2((int(_tick / 0.5 + 1.0) % 2) * _player_size, 0, _player_size, _player_size)
 	if _marker_atlas != null:
 		_marker_atlas.region = Rect2(int(_tick / 0.25) % 2 * 8, 0, 8, 8)
 	if _cursor_atlas != null:
@@ -494,58 +514,63 @@ func _apply_fx(event: Dictionary) -> void:
 			_lunge(_player, Vector2(10, -4), BattleArt.player("attack"), _player_idle)
 			_hurt(_enemy, BattleArt.foe(_enemy_id, true), _enemy_idle)
 			_spark(_enemy_center())
-			_popup("-%d" % dmg, _enemy_center() + Vector2(-8, -18), Palette.PAPER)
+			_popup("-%d" % dmg, _enemy_center() + ENEMY_NUMBER, Palette.PAPER)
 			if bool(event.get("crit", false)):
-				_award_popup("toppklass", _enemy_center() + Vector2(10, -26))
+				_award_popup("toppklass", _enemy_center() + ENEMY_AWARD)
 		"player_miss":
-			_miss_popup(_enemy_center() + Vector2(-34, 0), false)
-			_award_popup("missar", _enemy_center() + Vector2(-8, -22))
+			_miss_popup(_enemy_center() + Vector2(-40, 0), false)
+			_award_popup("missar", _enemy_center() + ENEMY_AWARD)
 		"player_hit_back":
 			_hurt(_player, BattleArt.player("hurt"), _player_idle)
-			_popup("-%d" % dmg, _player_center() + Vector2(-8, -18), Palette.RED)
+			_popup("-%d" % dmg, _player_center() + PLAYER_NUMBER, Palette.RED)
 		"enemy_hit":
 			_lunge(_enemy, Vector2(-10, 4), null, null)
 			_hurt(_player, BattleArt.player("hurt"), _player_idle)
 			_spark(_player_center())
-			_popup("-%d" % dmg, _player_center() + Vector2(-8, -18), Palette.RED)
+			_popup("-%d" % dmg, _player_center() + PLAYER_NUMBER, Palette.RED)
 		"enemy_miss":
 			_lunge(_enemy, Vector2(-10, 4), null, null)
-			_miss_popup(_player_center() + Vector2(34, 0), true)
-			_award_popup("missar", _player_center() + Vector2(-8, -22))
+			_miss_popup(_player_center() + Vector2(40, 0), true)
+			_award_popup("missar", _player_center() + PLAYER_AWARD)
 		"defend", "heal":
 			if int(event.get("heal", 0)) > 0:
-				_popup("+%d" % int(event.heal), _player_center() + Vector2(-8, -18), Palette.LIME)
+				_popup("+%d" % int(event.heal), _player_center() + PLAYER_NUMBER, Palette.LIME)
 		"enemy_heal":
-			_popup("+%d" % int(event.heal), _enemy_center() + Vector2(-8, -18), Palette.LIME)
+			_popup("+%d" % int(event.heal), _enemy_center() + ENEMY_NUMBER, Palette.LIME)
 		"enemy_special":
 			_blink(_enemy)
 		"enemy_out":
 			_poof()
 		"enemy_flee":
 			var tween := create_tween()
-			tween.tween_property(_enemy, "position:x", ENEMY_POS.x + 90.0, 0.4)
+			tween.tween_property(_enemy, "position:x", _enemy_home.x + 110.0, 0.4)
 			tween.tween_callback(_enemy.hide)
 		"flee_ok":
 			var tween := create_tween()
-			tween.tween_property(_player, "position:x", PLAYER_POS.x - 60.0, 0.35)
+			tween.tween_property(_player, "position:x", _player_home.x - 90.0, 0.35)
 			tween.tween_callback(_player.hide)
 		"player_out":
 			_player.texture = BattleArt.player("hurt")
 
 
 func _enemy_center() -> Vector2:
-	return ENEMY_POS + Vector2(16, 16)
+	return _enemy_home + Vector2(_enemy_size, _enemy_size) / 2.0
 
 
 func _player_center() -> Vector2:
-	return PLAYER_POS + Vector2(16, 16)
+	return _player_home + Vector2(_player_size, _player_size) / 2.0
+
+
+## Where a cell's sprite stands: a frame smaller than SPRITE keeps the feet and the middle of the cell.
+func _home(cell: Vector2, size: int) -> Vector2:
+	return cell + Vector2((SPRITE - size) / 2, SPRITE - size)
 
 
 ## The sprite steps `offset` and back (and shows `pose` while it is out).
 func _lunge(sprite: TextureRect, offset: Vector2, pose: Texture2D, idle: AtlasTexture) -> void:
 	if _fast:
 		return
-	var home := ENEMY_POS if sprite == _enemy else PLAYER_POS
+	var home := _enemy_home if sprite == _enemy else _player_home
 	if pose != null:
 		sprite.texture = pose
 	var tween := create_tween()
@@ -561,7 +586,7 @@ func _lunge(sprite: TextureRect, offset: Vector2, pose: Texture2D, idle: AtlasTe
 func _hurt(sprite: TextureRect, pose: Texture2D, idle: AtlasTexture) -> void:
 	if _fast:
 		return
-	var home := ENEMY_POS if sprite == _enemy else PLAYER_POS
+	var home := _enemy_home if sprite == _enemy else _player_home
 	sprite.texture = pose
 	var tween := create_tween()
 	for dx in [2, -2, 2, -1, 0]:
@@ -628,7 +653,7 @@ func _poof() -> void:
 		return
 	var strip := BattleArt.fx("poof")
 	var center := _enemy_center()
-	for spot in [Vector2(-12, -10), Vector2(12, -10), Vector2(-10, 10), Vector2(10, 10)]:
+	for spot in [Vector2(-18, -14), Vector2(18, -14), Vector2(-16, 14), Vector2(16, 14)]:
 		if strip != null:
 			_strip_fx(strip, 5, center + spot - Vector2(8, 8), 0.08)
 		else:
@@ -723,10 +748,19 @@ func _build() -> void:
 	_backdrop = _texture_rect(BattleArt.backdrop(area), Vector2.ZERO)
 	add_child(_backdrop)
 	_enemy_idle = _strip(BattleArt.foe(_enemy_id))
-	_enemy = _texture_rect(_enemy_idle, ENEMY_POS)
-	add_child(_enemy)
+	_enemy_size = BattleArt.frame_size(_enemy_idle)
+	_enemy_home = _home(ENEMY_POS, _enemy_size)
 	_player_idle = _strip(BattleArt.player("idle"))
-	_player = _texture_rect(_player_idle, PLAYER_POS)
+	_player_size = BattleArt.frame_size(_player_idle)
+	_player_home = _home(PLAYER_POS, _player_size)
+	for feet in [_enemy_home + Vector2(_enemy_size / 2.0, _enemy_size), _player_home + Vector2(_player_size / 2.0, _player_size)]:
+		var shadow := GroundShadow.new()
+		shadow.half = SHADOW_HALF
+		shadow.position = feet
+		add_child(shadow)
+	_enemy = _texture_rect(_enemy_idle, _enemy_home)
+	add_child(_enemy)
+	_player = _texture_rect(_player_idle, _player_home)
 	add_child(_player)
 	for spot in COPY_SPOTS:
 		var copy := _texture_rect(BattleArt.spam_copy(), spot)
@@ -737,7 +771,7 @@ func _build() -> void:
 	_marker_atlas = AtlasTexture.new()
 	_marker_atlas.atlas = marker_strip
 	_marker_atlas.region = Rect2(0, 0, 8, 8)
-	_marker = _texture_rect(_marker_atlas, ENEMY_POS + Vector2(12, -8))
+	_marker = _texture_rect(_marker_atlas, ENEMY_POS + MARKER_AT)
 	_marker.visible = false
 	add_child(_marker)
 	_fx = Control.new()
@@ -864,9 +898,10 @@ func _texture_rect(texture: Texture2D, at: Vector2) -> TextureRect:
 	return rect
 
 
-## A frame of a strip as an AtlasTexture whose `region` the idle animation moves (32x32 frames).
+## A frame of a strip as an AtlasTexture whose `region` the idle animation moves (square frames, see `BattleArt.frame_size`).
 func _strip(texture: Texture2D) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = texture
-	atlas.region = Rect2(0, 0, 32, 32)
+	var size := BattleArt.frame_size(texture)
+	atlas.region = Rect2(0, 0, size, size)
 	return atlas
