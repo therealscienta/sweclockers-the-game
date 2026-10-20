@@ -313,7 +313,7 @@ Box 304x48, nine-slice with an 8 px border, 36 columns and 3 lines at 10 px pitc
 
 Enemy plate top left, portrait top right with the red "!" intent marker above it. Spambotten copies use the 16x16 stage sprite. Player portrait lower left, plate right, then the message box and the menu. The menu is a list of five rows with a cursor (Argumentera, Håll god ton, Källhänvisning, Prylar, Lämna tråden), labels up to 14 characters, in a 154x64 box. The message box is 154x64 too, 17 columns by 4 lines: a longer event wraps between words and is paged. S5 chose this layout (19 Oct) because the P-08 labels do not fit the 2x2 grid of 7-character slots; the nine-slices stretch, so P-06's art is used as drawn.
 
-With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 cells. The plates and boxes stay; the positions in `scripts/modes/battle.gd` (`ENEMY_POS`, `PLAYER_POS`, the two centres at +32 instead of +16, `COPY_SPOTS`, popup and FX offsets) move in art redo job 3b. The player's head must clear the enemy plate `Rect2(4, 4, 144, 46)`: in the mock (`leonardo-test/battle-and-connector-test.png`) the feet at y 101 put the head just touching it, so the player drops a few pixels. This grid is updated when 3b lands.
+With 64x64 battle sprites (section 8) each `EEEE` and `PPPP` block becomes 8x8 cells; the plates and boxes stay. As built (art redo job 3b, PR #116, `scripts/modes/battle.gd`): cells are 64x64, bottom-aligned with the figure centred. The mascot's cell has its top left at (32, 37), so his feet are on row 100 and the oval under them clears the message box's name tab (it starts at y 102); his head may be at most 51 rows tall to clear the enemy plate `Rect2(4, 4, 144, 46)`, which ends at y 49. The enemy's cell has its top left at (216, -3), so its feet are on row 60 and its oval clears the mascot's plate (it starts at y 66); an enemy figure may be at most 60 rows tall. An old 32x32 strip is drawn on the same feet, centred.
 
 **Marketplace**
 
@@ -393,6 +393,8 @@ Swec-gubben and the 8 enemy types are 64x64 in battle (Dennis, 20 Oct 2026). Leo
 - hurt: leans back, eyes become ink dashes, smile a flat line, tufts stand out.
 
 **Enemies.** idle (2, 2 fps) and hurt (1), as before. The hurt frame is a redraw of the idle pose, not a recolour.
+
+**The oval.** The battle backdrops have no plinths, so the battle draws an oval under each pair of feet in code (`GroundShadow`): ink, 49 px wide and 9 high, solid in the middle with a checkerboard rim, centred on the row below the feet. It is ink, not dusk, because dusk is the wall colour of two backdrops.
 
 **Where they come from.** Dennis generates them in the Leonardo web app, the cleanup script snaps them to the palette, and a hand pass fixes what it misses (section 10). The touched-up PNG is the committed source: `forge.py --check` checks its palette and size instead of drawing it.
 
