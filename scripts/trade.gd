@@ -13,17 +13,24 @@ signal bought(listing_id: String, result: Dictionary)
 signal sold(result: Dictionary)
 ## Something was bought from a person and not from a listing: the Voltpryl of Överklockaren.
 signal npc_bought(npc_id: String, item_id: String, price: int)
+## Something was given by a person for nothing: the free Voltpryl of Överklockaren.
+signal npc_gave(npc_id: String, item_id: String)
 signal gate_opened
 
 const GRIND_ID := "grindvakten"
 const OVER_ID := "overklockaren"
 const VOLT_ITEM := "con_voltpryl"
-const ASIDE_TILES: Array[Vector2i] = [Vector2i(10, 4), Vector2i(10, 6), Vector2i(12, 4), Vector2i(12, 6)]
+## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
+const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
 const BOARDS: Dictionary[String, int] = {"annons_m1_1": 0, "annons_m1_2": 1, "annons_m2_1": 2, "annons_m2_2": 3}
 const FLAG_RULES := "seen_marknad_rules"
 const FLAG_WARRANTY := "heard_warranty"
 const FLAG_GRIND_HINT := "heard_grind_hint"
+## The K2 help post is answered right (`Community`: thread id + "_solved").
+const FLAG_HELP_K2_SOLVED := "help_k2_solved"
+## The free Voltpryl of Överklockaren is in the bag. Set once, so it is given once.
+const FLAG_VOLT_SAMPLE := "got_volt_sample"
 ## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
 const LEFT_GUARD_SEC := 0.35
 
@@ -569,7 +576,7 @@ func _item_card(stack: Dictionary) -> Dictionary:
 	body.append_array(Loc.text("item_%s_desc" % item_id).split("\n"))
 	if stack.get("covers") is Dictionary:
 		body.append_array(Loc.plural("trade_receipt_covers", int(stack.covers.paid), {"item": Items.name_of(String(stack.covers.item_id))}).split("\n"))
-	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade}
+	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade, "item": item_id}
 
 
 # ---- pickups ----
@@ -595,12 +602,13 @@ func _tile_row() -> int:
 
 # ---- Grindvakten's gate ----
 
-## Where Grindvakten stands: on his post in the wall of G1, or beside it once the gate is open.
+## Where Grindvakten stands: on his post in the street at the doorstep of G2, or a step beside it once the gate is open.
 func _place_object(object: Dictionary) -> Vector2i:
 	if object.id != GRIND_ID or not Profile.has_flag(Market.FLAG_CRYSIS_OPEN):
 		return object.home
-	for aside in ASIDE_TILES:
-		if _ow.room != null and _ow.room.glyph(aside) == "." and not _ow.room.doors.has(aside) and aside != _ow.tile:
+	for step in ASIDE_STEPS:
+		var aside: Vector2i = object.home + step
+		if _ow.room != null and _ow.room.glyph(aside) in [".", "R"] and not _ow.room.doors.has(aside) and aside != _ow.tile:
 			return aside
 	return object.home
 
@@ -638,8 +646,9 @@ func _grind_gate() -> void:
 	_leave()
 
 
-## The talk with Överklockaren, after `Dialogue` has played his table row: the offer of a Voltpryl at its fair value, asked
-## again after every sale ("Mer volt?") until the answer is no, the Likes run out or the bag is full. B is no.
+## The talk with Överklockaren, after `Dialogue` has played his table row: the free sample once the K2 help post is solved,
+## then the offer of a Voltpryl at its fair value, asked again after every sale ("Mer volt?") until the answer is no, the
+## Likes run out or the bag is full. B is no.
 func _volt_shop() -> void:
 	await get_tree().process_frame  # Dialogue's own handler starts the table row first
 	if Dialogue.active:
@@ -649,6 +658,8 @@ func _volt_shop() -> void:
 	var over := "npc_kylning_over_name"
 	var grade := Items.award_of(VOLT_ITEM)
 	var price := Items.fair(VOLT_ITEM, grade)
+	if Profile.has_flag(FLAG_HELP_K2_SOLVED) and not Profile.has_flag(FLAG_VOLT_SAMPLE):
+		await _volt_sample(over, grade)
 	var offer := "npc_kylning_over_shop_ask"
 	while await _ask(offer, ["ui_yes", "ui_no"], 1, over, {"price": price}) == 0:
 		if Profile.likes < price:
@@ -663,3 +674,17 @@ func _volt_shop() -> void:
 		await _bark("npc_kylning_over_shop_sold", over)
 		offer = "npc_kylning_over_shop_more"
 	_leave()
+
+
+## The first Voltpryl is a gift (a sample, not a quest step) in the talk after the K2 help post is answered right. It is in
+## the bag and `FLAG_VOLT_SAMPLE` is set before he speaks, so it is given once; with no room he says so and it waits for the
+## next talk. Dialogue has already played his after-help row, so this is the line that follows it.
+func _volt_sample(over: String, grade: String) -> void:
+	if not inventory.can_add(VOLT_ITEM, grade):
+		await _say(["npc_kylning_over_sample_full"], {}, over)
+		return
+	inventory.add(VOLT_ITEM, grade)
+	Profile.set_flag(FLAG_VOLT_SAMPLE)
+	await _say(["npc_kylning_over_sample_1", "npc_kylning_over_sample_2"], {}, over)
+	npc_gave.emit(OVER_ID, VOLT_ITEM)
+	await _say(["npc_kylning_over_sample_got"], {"item": Items.name_of(VOLT_ITEM)})

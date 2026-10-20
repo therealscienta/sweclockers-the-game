@@ -51,6 +51,7 @@ var scroll_end := 0.0
 var _sky: Skyline
 var _mascot: TextureRect
 var _atlas: AtlasTexture
+var _frame := 32  ## the side of a frame of the mascot's strip (64, or 32 for the old art)
 var _card: Control
 var _box_panel: Panel
 var _box_label: Label
@@ -126,11 +127,13 @@ func _build() -> void:
 	root.add_child(_sky)
 	_atlas = AtlasTexture.new()
 	_atlas.atlas = BattleArt.player("idle")
-	_atlas.region = Rect2(0, 0, 32, 32)
+	_frame = BattleArt.frame_size(_atlas.atlas)  # 64, or 32 for the old art, which is shown at 2x as before
+	var frame := _frame
+	_atlas.region = Rect2(0, 0, frame, frame)
 	_mascot = TextureRect.new()
 	_mascot.texture = _atlas
-	_mascot.size = Vector2(32, 32)
-	_mascot.scale = Vector2(2, 2)
+	_mascot.size = Vector2(frame, frame)
+	_mascot.scale = Vector2(2, 2) * (32.0 / frame)
 	_mascot.position = Vector2(roundf((Game.VIEW_SIZE.x - 64) / 2.0), FLOOR_Y - 62)
 	_mascot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_mascot)
@@ -366,7 +369,7 @@ func _process(delta: float) -> void:
 	if not is_open:
 		return
 	_time += delta
-	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * 32, 0, 32, 32)
+	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * _frame, 0, _frame, _frame)
 	if _typing:
 		_chars += Game.const_float("DIALOGUE_CPS") * delta
 		var count := mini(floori(_chars), _box_label.text.length())

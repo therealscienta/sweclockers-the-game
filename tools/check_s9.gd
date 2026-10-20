@@ -9,7 +9,7 @@ extends SceneTree
 ## the Daily find, and the save. Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
 ## stays when the bag is full, the Marknad rules popup, an annonstavla (buy, haggle), the sell spot, the five deal threads,
 ## Grindvakten's gate, the bag screen (equip, use) and a battle's items. Part 6 is Överklockaren's Voltpryl: its row and card,
-## the offer after every talk, a sale, the Likes, a poor player, a full bag.
+## the offer after every talk, a sale, the Likes, a poor player, a full bag, and the free sample after the K2 help post.
 ## The checks use their own save file (user://check_s9.json) and never touch the player's.
 ## Prints "S9 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
 
@@ -774,13 +774,13 @@ func _check_play() -> void:
 	_expect(p.in_game and bag.stacks.is_empty() and m.cycle == 0, "Main starts a game with an empty bag and no cycle")
 
 	# A pickup goes into the bag.
-	await _stand(Vector2i(17, 2), Vector2i.RIGHT, "S2")
-	await _walk(&"btn_right", Vector2i(18, 2))
+	await _stand(Vector2i(33, 42), Vector2i.RIGHT, "MAP")
+	await _walk(&"btn_right", Vector2i(34, 42))
 	var boxes := await _talk_through()
 	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("ui_pickup_item", {"item": "Kopp kaffe"}), "stepping on the coffee says what you took (%s)" % _texts(boxes))
 	_expect(bag.count("con_kaffe", "bra_produkt") == 1, "and the coffee is in the bag")
-	await _walk(&"btn_left", Vector2i(17, 2))
-	await _walk(&"btn_right", Vector2i(18, 2))
+	await _walk(&"btn_left", Vector2i(33, 42))
+	await _walk(&"btn_right", Vector2i(34, 42))
 	_expect(bag.count("con_kaffe") == 1 and not _dialogue.active, "walking over the empty tile takes nothing more")
 	# A collectible has its own line.
 	await _stand(Vector2i(17, 8), Vector2i.RIGHT, "S1")
@@ -1071,15 +1071,23 @@ func _check_gate() -> void:
 	p.flags.erase("crysis_open")
 	p.flags.erase("met_grindvakten")
 	_dialogue.flags.erase("met_grindvakten")
-	var grind: Vector2i = _tile_of("G1", "grindvakten")
-	_expect(grind == Vector2i(11, 5), "Grindvakten holds the gap of G1 at (11,5)")
-	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "G1")
+	var grind: Vector2i = _tile_of("MAP", "grindvakten")
+	var aside: Vector2i = grind + Vector2i.RIGHT
+	_expect(grind == Vector2i(51, 21), "Grindvakten holds the street at the doorstep of G2, at (51,21)")
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
 	# No card: the greeting, the question, and the refusal with the hint.
 	await _tap(&"btn_a")
 	var boxes := await _talk_through([1])  # Nej
 	_expect(boxes.size() == 4 and boxes[0].text == Loc.text("npc_grafikkort_grind_greet_1") and boxes[2].text == Loc.text("npc_grafikkort_grind_ask"), "the first talk is the greeting and the question (%s)" % _texts(boxes))
 	_expect(boxes[3].text == Loc.text("npc_grafikkort_grind_refuse_1") and not p.has_flag("crysis_open"), "Nej is refused at once")
 	await _frames(40)
+	# The building of G2 has a back door onto the road (the end of G3). It would walk round him, so it opens with his gate.
+	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	await _tap(&"btn_right")
+	var shut := await _talk_through()
+	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(49, 18) and shut.size() == 1 and shut[0].speaker == Loc.text("thread_locked_title"), "the back door of G2 is shut while the gate is (%s)" % _texts(shut))
+	await _frames(40)
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Ja, no card
 	_expect(boxes.size() >= 3 and boxes[0].text in _variants("trade_grind_wait") and boxes[1].text == Loc.text("npc_grafikkort_grind_ask"), "later talks are a bark and the question (%s)" % _texts(boxes))
@@ -1105,14 +1113,20 @@ func _check_gate() -> void:
 	boxes = await _talk_through([0])
 	_expect(boxes[boxes.size() - 2].text == Loc.text("npc_grafikkort_grind_pass_1") and boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_pass_2") and p.has_flag("crysis_open"), "the real card opens the gate (%s)" % _texts(boxes))
 	await _frames(10)
-	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(Vector2i(10, 4)) and _ow.room.objects[Vector2i(10, 4)].id == "grindvakten", "Grindvakten steps aside to (10,4)")
+	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(aside) and _ow.room.objects[aside].id == "grindvakten", "Grindvakten steps aside to (52,21)")
 	await _frames(40)
-	await _walk(&"btn_right", Vector2i(11, 5))
-	await _walk(&"btn_right", Vector2i(12, 5))
-	_expect(_ow.tile == Vector2i(12, 5), "and the player walks through the gap (%s)" % str(_ow.tile))
+	await _walk(&"btn_right", grind)  # the tile east of it is where he stands now, so a held key stops here
+	await _tap(&"btn_up")
+	await _until(func() -> bool: return not _ow.is_moving(), 1.0)
+	_expect(_ow.tile == grind + Vector2i.UP, "and the player walks up to the doorstep of G2 (%s)" % str(_ow.tile))
+	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	await _tap(&"btn_right")
+	_expect(await _until(func() -> bool: return _ow.room.id == "G3", 3.0) and _ow.tile == Vector2i(18, 5), "and the back door of G2 is open now: it leads to the end of G3 (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	await _frames(40)
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
 	# He keeps standing aside after a reload of the room, and talks in barks.
-	await _stand(Vector2i(10, 5), Vector2i.UP, "G1")
-	_expect(_ow.room.objects.has(Vector2i(10, 4)) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
+	await _stand(aside + Vector2i.DOWN, Vector2i.UP, "MAP")
+	_expect(_ow.room.objects.has(aside) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
 	# S8's rows: the dust hint at the G2 help post comes first, and the barks are what is left once that post is closed.
 	await _tap(&"btn_a")
 	boxes = await _talk_through()
@@ -1130,7 +1144,7 @@ func _check_gate() -> void:
 	# Setting the flag moves him in the room you stand in, and a load brings the gate and the bag back with him.
 	p.set_flag("crysis_open")
 	await _frames(3)
-	_expect(_ow.room.objects.has(Vector2i(10, 4)), "setting the flag moves him in the room you stand in")
+	_expect(_ow.room.objects.has(aside), "setting the flag moves him in the room you stand in")
 	bag.add("chip_amdo", "toppklass", 1)
 	bag.equip(0)
 	bag.add("con_kaffe", "utmarkt", 4)
@@ -1156,7 +1170,7 @@ func _check_gate() -> void:
 	_expect(_same_list(bag.stacks, stacks) and bag.has_item("key_garantibevis") and bag.equipment.chip.item_id == "chip_amdo", "the bag, the key items and the worn chip come back")
 	_expect(p.gear == gear and p.max_hp == max_hp and p.hp == max_hp, "and so do the gear bonus and the HP that the gear raised (%d of %d)" % [p.hp, p.max_hp])
 	_expect(_same_list(m.listings, listings) and m.cycle == 1, "the market comes back with the same annonser")
-	_expect(p.has_flag("crysis_open") and _ow.room.objects.has(Vector2i(10, 4)), "the gate is open and Grindvakten is aside")
+	_expect(p.has_flag("crysis_open") and _ow.room.objects.has(aside), "the gate is open and Grindvakten is aside")
 	_fresh_game()
 	await _frames(3)
 
@@ -1498,8 +1512,95 @@ func _check_volt() -> void:
 	boxes = await _talk_through([0, 0, 1])
 	_expect(bag.count("con_voltpryl") == 10 and bag.stacks.size() == 2 and p.likes == 60, "the ninth fills a stack and the tenth starts a second (%d, %d stacks, %d Likes)" % [bag.count("con_voltpryl"), bag.stacks.size(), p.likes])
 	_expect(not _ow.locked and not _trade._busy, "and the overworld is free when the talk is over")
+	await _check_volt_sample(over, ask)
 	_fresh_game()
 	await _frames(3)
+
+
+## The free sample (not a quest step): the talk after the K2 help post is answered right hands over one Voltpryl, once.
+## With a full bag he says so and the sample waits for the next talk with room.
+func _check_volt_sample(over: Vector2i, ask: String) -> void:
+	var p := _profile
+	var bag := _bag
+	_fresh_game()
+	await _frames(3)
+	var gifts: Array[String] = []
+	var sales: Array[int] = []
+	_trade.npc_gave.connect(func(npc: String, item: String) -> void: gifts.append("%s:%s" % [npc, item]))
+	_trade.npc_bought.connect(func(_npc: String, _item: String, price: int) -> void: sales.append(price))
+	for key in ["npc_kylning_over_sample_1", "npc_kylning_over_sample_2", "npc_kylning_over_sample_got", "npc_kylning_over_sample_full"]:
+		_expect(Loc.has(key), "the sample text %s exists" % key)
+	var sample_1 := Loc.text("npc_kylning_over_sample_1")
+	var sample_2 := Loc.text("npc_kylning_over_sample_2")
+	var got := Loc.text("npc_kylning_over_sample_got", {"item": _items.name_of("con_voltpryl")})
+	var full := Loc.text("npc_kylning_over_sample_full")
+	var thanks := Loc.text("npc_kylning_over_after_help")
+	_expect(got == "Du fick en Voltpryl.", "the receipt names the item (%s)" % got)
+	p.likes = 100
+	p.set_flag("met_overklockaren")
+	await _stand(over + Vector2i.DOWN, Vector2i.UP, "K1")
+	# The post is closed unsolved (or open): no sample, however often he is asked.
+	p.set_flag("help_k2_done")
+	var boxes: Array[Dictionary] = []
+	for i in 2:
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1])
+		_expect(not _said(boxes, sample_1) and not _said(boxes, thanks) and not p.has_flag("got_volt_sample") and bag.stacks.is_empty() and gifts.is_empty(), "talk %d before the post is solved: no sample (%s)" % [i + 1, _texts(boxes)])
+		await _frames(40)
+	# Solved: his thanks, the two sample boxes, the receipt, then the offer as always. Nej.
+	p.set_flag("help_k2_solved")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	_expect(boxes.size() == 5 and boxes[0].text == thanks and boxes[1].text == sample_1 and boxes[2].text == sample_2 and boxes[3].text == got and boxes[4].text == ask, "the thanks talk is his thanks, the sample, the receipt and the offer (%s)" % _texts(boxes))
+	_expect(boxes.size() == 5 and boxes[1].speaker == "Överklockaren" and boxes[2].speaker == "Överklockaren" and boxes[3].speaker == "" and boxes[4].speaker == "Överklockaren", "the sample is his and the receipt is not (%s)" % [str(boxes.map(func(b: Dictionary) -> String: return b.speaker))])
+	_expect(bag.count("con_voltpryl", "bra_produkt") == 1 and bag.stacks.size() == 1 and p.likes == 100, "one Voltpryl is in the bag and it cost nothing (%d, %d Likes)" % [bag.count("con_voltpryl"), p.likes])
+	_expect(p.has_flag("got_volt_sample") and p.has_flag("heard_after_help_k2") and gifts == ["overklockaren:con_voltpryl"] and sales.is_empty(), "it is remembered, announced as a gift and not as a sale (%s, %s)" % [str(gifts), str(sales)])
+	_expect(not _ow.locked and not _trade._busy, "and the overworld is free when the talk is over")
+	await _frames(40)
+	# Once: later talks only offer.
+	for i in 3:
+		await _tap(&"btn_a")
+		boxes = await _talk_through([1])
+		_expect(not _said(boxes, sample_1) and not _said(boxes, got) and bag.count("con_voltpryl") == 1 and gifts.size() == 1, "later talk %d gives no second sample (%s)" % [i + 1, _texts(boxes)])
+		await _frames(40)
+	# A full bag at the thanks talk: he says so, nothing is given and the flag stays down.
+	bag.reset()
+	gifts.clear()
+	p.flags.erase("got_volt_sample")
+	p.flags.erase("heard_after_help_k2")
+	for grade in GRADES:
+		for id: String in _items.table():
+			if bag.stacks.size() < 12 and _items.type_of(id) == "collectible":
+				bag.add(id, grade, 1)
+	_expect(bag.stacks.size() == 12 and not bag.can_add("con_voltpryl", "bra_produkt"), "the bag is full for the sample test")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	_expect(boxes.size() == 3 and boxes[0].text == thanks and boxes[1].text == full and boxes[1].speaker == "Överklockaren" and boxes[2].text == ask, "with a full bag he thanks, says there is no room and offers (%s)" % _texts(boxes))
+	_expect(bag.count("con_voltpryl") == 0 and not p.has_flag("got_volt_sample") and gifts.is_empty() and p.has_flag("heard_after_help_k2"), "nothing was given, and he does not thank twice")
+	await _frames(40)
+	# Room again: the next talk hands it over after whatever he says first.
+	bag.reset()
+	await _tap(&"btn_a")
+	boxes = await _talk_through([1])
+	var at := _index_of(boxes, sample_1)
+	_expect(at >= 0 and boxes.size() == at + 4 and boxes[at + 1].text == sample_2 and boxes[at + 2].text == got and boxes[at + 3].text == ask and not _said(boxes, thanks), "with room he gives it in the next talk (%s)" % _texts(boxes))
+	_expect(bag.count("con_voltpryl", "bra_produkt") == 1 and p.has_flag("got_volt_sample") and gifts == ["overklockaren:con_voltpryl"], "and it is given once (%s)" % str(gifts))
+	await _frames(40)
+	# The sample does not replace the shop: the next Voltpryl costs 20 as before.
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 1])
+	_expect(bag.count("con_voltpryl") == 2 and p.likes == 80 and sales == [20] and gifts.size() == 1, "after the sample he still sells at 20 (%d in the bag, %d Likes, %s)" % [bag.count("con_voltpryl"), p.likes, str(sales)])
+
+
+func _said(boxes: Array[Dictionary], text: String) -> bool:
+	return _index_of(boxes, text) >= 0
+
+
+func _index_of(boxes: Array[Dictionary], text: String) -> int:
+	for i in boxes.size():
+		if boxes[i].text == text:
+			return i
+	return -1
 
 
 func _texts(boxes: Array[Dictionary]) -> String:

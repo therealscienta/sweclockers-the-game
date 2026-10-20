@@ -20,3 +20,5 @@ stomp,0,40,1,,
 award_miss,0,60,1,,Missar målet
 award_avoid,0,100,1,like_earned points_tick,Undvik
 cheat_on,0,0,1,like_earned points_tick,Pitch down when the cheat turns off
+ban_hammer,0,0,1,mod_alert,The Moderator bans the player
+mod_alert,0,0,1,,The sting at the Moderator's red exclamation mark

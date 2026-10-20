@@ -366,7 +366,7 @@ func _check_battle() -> void:
 	p.set_flag("invincible", false)
 	p.set_hp(10)
 	var count := _events.size()
-	_em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true})
+	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true})
 	_expect(_em.running and _em.mode_node == null and not _cheat.available(), "not during the transition into the fight")
 	var battle: Node = await _mode_ready()
 	_expect(battle != null and battle.state == 1, "the battle opens its menu (state %s)" % str(battle.state if battle else "none"))
@@ -529,11 +529,11 @@ func _check_debug() -> void:
 		await _close_dialogue()  # Marknad's rules popup (S9) opens on the first visit to M1
 	_expect(rooms_seen == ids.size() and _ow.room.id == "S1", "F9 went round all %d rooms and came back to S1" % ids.size())
 	# fight: the zone's rows, one after the other
-	_ow.start("S2", Vector2i(5, 5))
+	_ow.start("MAP", Vector2i(29, 39))
 	await _frames(2)
-	var rows: Array = _em.rows_for("S2")
+	var rows: Array = _em.rows_for("MAP")
 	for i in 2:
-		_expect(dbg.run(&"fight") and _em.running, "F3 starts a fight %d in S2" % (i + 1))
+		_expect(dbg.run(&"fight") and _em.running, "F3 starts a fight %d on the map" % (i + 1))
 		var battle: Node = await _mode_ready()
 		_expect(battle != null and battle.has_method(&"choose") and String(battle._ctx.enemy_id) == String(rows[i].enemy_id) and int(battle._ctx.level) == int(rows[i].level), "the fight is the row %d of the zone: %s level %s" % [i, rows[i].enemy_id, rows[i].level])
 		await _end_mode({"outcome": "flee", "hp": int(battle._ctx.hp)})

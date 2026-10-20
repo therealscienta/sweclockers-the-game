@@ -52,7 +52,7 @@ const HELP_PAY: Array = [
 ]
 ## help id -> [asker's tone, the correct tone, the room, the faced tile's neighbour to stand on]. P-08 wrote the asker's mood
 ## in the question's _context and CORRECT in the right answer's.
-const HELP_ROOMS: Dictionary[String, String] = {"help_s2": "S2", "help_d2": "D2", "help_g2": "G2", "help_k2": "K2", "help_o2": "O2"}
+const HELP_ROOMS: Dictionary[String, String] = {"help_s2": "MAP", "help_d2": "D2", "help_g2": "G2", "help_k2": "K2", "help_o2": "O2"}
 ## "Each takes under 30 s" (docs/PLAN.md S8). The typing alone of the longest comment must stay well inside it.
 const MAX_SEC := 30.0
 
@@ -797,7 +797,7 @@ func _check_help(main: Node) -> void:
 	_expect(Loc.text("npc_hub_stammisen_hint_help") in talks, "before the help post is answered Stammisen says the sladd hint at least every second talk (%s)" % str(talks))
 
 	# S2: right at once in the asker's tone. A slow reader, every box in order.
-	await _stand_next_to("S2", "help_s2")
+	await _stand_next_to("MAP", "help_s2")
 	await _tap(&"btn_a")
 	var run := await _drive([{"row": 2, "think": 5.0}], true, true)
 	var boxes: Array = run.boxes
