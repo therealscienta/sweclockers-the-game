@@ -329,6 +329,12 @@ func seller_name(listing: Dictionary) -> String:
 	return String(_seller_rows.get(String(listing.seller), {}).get("name", listing.seller))
 
 
+## Which of the six member avatars (1 to 6) the seller wears: a column of data/sellers.csv, scattered so that it says nothing
+## about the archetype. 0 for a clerk, who has none.
+func seller_avatar(listing: Dictionary) -> int:
+	return int(_seller_rows.get(String(listing.seller), {}).get("avatar", 0))
+
+
 func seller_stars(listing: Dictionary) -> int:
 	return int(_seller(String(listing.seller)).get("stars", 0))
 

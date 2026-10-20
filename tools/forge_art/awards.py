@@ -3,10 +3,11 @@ outline, paper rim, plate colour, one glyph, no text. The grids are the Art Bibl
 copied byte for byte (the check at the bottom of the file re-reads the page and compares).
 The Likes coin spin is derived from the Likes grid: see `spin_frames`.
 """
+import math as _m
 import re
 from pathlib import Path
 
-from forge_art.pix import Asset, grid
+from forge_art.pix import Asset, Canvas, grid
 
 TOPPKLASS = grid("""
 .....000000.....
@@ -187,6 +188,129 @@ def _bible(name: str) -> list[str]:
     return rows
 
 
+# ----------------------------------------------------------------------- the 32x32 versions (P2, run 13)
+# Redrawn from the 16 px badges at twice the detail: an ink outline, a 2 px paper rim shaded on its lower right, a plate lit on its
+# upper left rim and shaded on its lower right, and the same glyph. Six colours each, ink counted.
+def _plate(plate: str, light: str, shade: str, rim_shade: str = "3", rim: str = "4") -> Canvas:
+    """The round plate: ink outline (radius 16), a paper rim 2 px wide shaded in a crescent on its lower right, and a plate of
+    radius 13.4 with a lit crescent on its upper left and a shaded one on its lower right."""
+    c = Canvas(32, 32)
+    c.ellipse(16, 16, 16, 16, "0")
+    c.ellipse(16, 16, 15, 15, rim, shade=lambda nx, ny: rim_shade if (nx + 0.07) ** 2 + (ny + 0.07) ** 2 > 0.97 else None)
+    c.ellipse(16, 16, 13.4, 13.4, plate,
+              shade=lambda nx, ny: shade if (nx + 0.1) ** 2 + (ny + 0.1) ** 2 > 1.0 else (light if (nx - 0.09) ** 2 + (ny - 0.09) ** 2 > 1.0 else None))
+    return c
+
+
+# The thumb glyph is drawn pointing up in a 22x22 box: the thumb standing up, four fingers folded to the right, a cuff on the left.
+_THUMB_POLY = [(8, 5.5), (8, 2.5), (9.5, 0.6), (12.5, 0.6), (13.8, 2.2), (13.8, 7.2), (19.2, 7.2), (21.4, 9.4), (21.4, 19.6),
+               (19.4, 21.6), (7.2, 21.6), (6.2, 20.6), (6.2, 9.4), (8, 7.5)]
+
+
+def _thumb(c: Canvas, x: int, y: int, light: str, shade: str, cuff: str, cuff_light: str, down: bool = False, scale: float = 1.0) -> None:
+    """Stamp the thumbs-up (or, `down`, its vertical flip) with its top left corner at (x, y), `scale` times its 22 px: `light`
+    fill, `shade` on the edges that face away from the light and on the lines between the fingers, a cuff in `cuff` with a
+    `cuff_light` top. Only pixels on the plate (radius 13.4 round the middle) are drawn, so the glyph never runs onto the rim."""
+    n = round(22 * scale)
+    g = Canvas(n, n)
+    flip = (lambda v: n - v) if down else (lambda v: v)
+    g.poly([(px * scale, flip(py * scale)) for px, py in _THUMB_POLY], light)
+    for ly in (11, 14, 17):                                       # the lines between the fingers
+        yy = round(ly * scale)
+        yy = n - 1 - yy if down else yy
+        g.rect(round(14 * scale), yy, round(20 * scale), yy, shade)
+    cx1, cy0, cy1 = max(round(4 * scale), 1), round(9 * scale), round(20 * scale)
+    if down:
+        cy0, cy1 = n - 1 - cy1, n - 1 - cy0
+    g.rect(0, cy0, cx1, cy1, cuff)
+    g.rect(0, cy1 if down else cy0, cx1, cy1 if down else cy0, cuff_light)
+    rows = g.rows()
+    for yy in range(n):                                           # shade: a lit pixel whose right or lower neighbour is empty
+        for xx in range(n):
+            if rows[yy][xx] == light and ((xx + 1 < n and rows[yy][xx + 1] == ".") or (yy + 1 < n and rows[yy + 1][xx] == ".")):
+                g.px(xx, yy, shade)
+    for yy, row in enumerate(g.rows()):
+        for xx, ch in enumerate(row):
+            if ch != "." and _m.hypot(x + xx + 0.5 - 16, y + yy + 0.5 - 16) <= 13.4:
+                c.px(x + xx, y + yy, ch)
+
+
+def _toppklass_big() -> list[str]:
+    c = _plate("9", "a", "7")
+    cx, cy, ro, ri = 16.0, 16.8, 10.6, 4.6
+    pts = []
+    for k in range(10):
+        a = _m.radians(-90 + k * 36)
+        r = ro if k % 2 == 0 else ri
+        pts.append((cx + r * _m.cos(a), cy + r * _m.sin(a)))
+    c.poly(pts, "4")
+    for k in range(5):                                            # the shaded facet of every ray: its right side, in gold
+        a0 = _m.radians(-90 + k * 72)
+        tip = (cx + ro * _m.cos(a0), cy + ro * _m.sin(a0))
+        right = pts[(2 * k + 1) % 10]
+        c.poly([tip, right, (cx, cy)], "a")
+    return c.rows()
+
+
+def _utmarkt_big() -> list[str]:
+    c = _plate("d", "e", "1")
+    back = Canvas(32, 32)                                         # the thumb behind: sky, up and left
+    _thumb(back, 5, 4, "e", "d", "e", "e", scale=0.82)
+    front = Canvas(32, 32)
+    _thumb(front, 9, 8, "4", "3", "3", "4", scale=0.82)
+    halo = Canvas(32, 32, front.rows())
+    halo.outline("d", diagonal=True)                              # the plate-coloured halo round the front thumb
+    for y, row in enumerate(back.rows()):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c.px(x, y, ch)
+    for y, row in enumerate(halo.rows()):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c.px(x, y, ch)
+    return c.rows()
+
+
+def _bra_produkt_big() -> list[str]:
+    c = _plate("1", "2", "0")
+    _thumb(c, 6, 6, "4", "3", "3", "4", scale=0.9)
+    return c.rows()
+
+
+def _ring(c: Canvas, cx: float, cy: float, r: float, col: str) -> None:
+    """A 1 px ring of radius `r` on pixel centres."""
+    for y in range(c.h):
+        for x in range(c.w):
+            if abs(_m.hypot(x + 0.5 - cx, y + 0.5 - cy) - r) <= 0.55:
+                c.px(x, y, col)
+
+
+def _missar_malet_big() -> list[str]:
+    c = _plate("4", "4", "3")
+    _ring(c, 15, 17, 10.2, "0")
+    _ring(c, 15, 17, 6.6, "0")
+    c.ellipse(15, 17, 3.2, 3.2, "9")
+    c.px(14, 16, "4")
+    arrow = Canvas(32, 32)                                        # the arrow lands up and right of the bullseye, its tail out of the plate
+    arrow.line(28, 4, 19, 13, "8")
+    arrow.line(27, 4, 18, 13, "8")
+    arrow.line(29, 4, 20, 13, "7")
+    arrow.poly([(31.5, 0.5), (24, 0.5), (27, 4.5), (28.5, 7.5), (31.5, 7.5)], "8")
+    arrow.line(31, 2, 28, 5, "7")
+    arrow.line(28, 0, 25, 3, "7")
+    for y, row in enumerate(arrow.rows()):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c.px(x, y, ch)
+    return c.rows()
+
+
+def _undvik_big() -> list[str]:
+    c = _plate("8", "9", "7")
+    _thumb(c, 6, 6, "4", "3", "3", "4", down=True, scale=0.9)
+    return c.rows()
+
+
 ASSETS = [
     Asset("toppklass", {"icon": [TOPPKLASS]}),
     Asset("utmarkt", {"icon": [UTMARKT]}),
@@ -194,7 +318,12 @@ ASSETS = [
     Asset("missar_malet", {"icon": [MISSAR_MALET]}),
     Asset("undvik", {"icon": [UNDVIK]}),
     Asset("likes_coin", {"icon": [LIKES], "spin": spin_frames()}),
+    Asset("toppklass_big", {"icon": [_toppklass_big()]}),
+    Asset("utmarkt_big", {"icon": [_utmarkt_big()]}),
+    Asset("bra_produkt_big", {"icon": [_bra_produkt_big()]}),
+    Asset("missar_malet_big", {"icon": [_missar_malet_big()]}),
+    Asset("undvik_big", {"icon": [_undvik_big()]}),
 ]
 
-for _a, _name in zip(ASSETS, ("Toppklass", "Utmärkt", "Bra_produkt", "Missar_målet", "Undvik", "Likes")):
+for _a, _name in zip(ASSETS[:6], ("Toppklass", "Utmärkt", "Bra_produkt", "Missar_målet", "Undvik", "Likes")):
     assert _a.anims["icon"][0] == _bible(_name), f"{_a.id} differs from docs/ART-BIBLE.md"
