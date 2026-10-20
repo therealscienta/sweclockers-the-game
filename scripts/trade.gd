@@ -575,7 +575,7 @@ func _item_card(stack: Dictionary) -> Dictionary:
 	body.append_array(Loc.text("item_%s_desc" % item_id).split("\n"))
 	if stack.get("covers") is Dictionary:
 		body.append_array(Loc.plural("trade_receipt_covers", int(stack.covers.paid), {"item": Items.name_of(String(stack.covers.item_id))}).split("\n"))
-	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade}
+	return {"head": Items.name_of(item_id), "head_right": Loc.text("item_type_" + Items.type_of(item_id)), "left": left, "right": right, "body": body, "grade": grade, "item": item_id}
 
 
 # ---- pickups ----
