@@ -142,18 +142,27 @@ func add(item_id: String, grade: String, qty := 1, extra: Dictionary = {}) -> in
 
 
 ## Takes `qty` of an item with `grade` (any grade when empty) out of the bag or the key list; returns how many it took.
-## Emptied stacks go.
+## Emptied stacks go. The bag drains from its last stack, the part-full one, so no slot is wasted; the key list from its first
+## entry, so the oldest of several Returkvitton is the one that goes.
 func remove(item_id: String, grade := "", qty := 1) -> int:
 	var list := _list_for(item_id)
 	var left := qty
-	for i in range(list.size() - 1, -1, -1):
+	var order := range(list.size())
+	if not Items.is_key(item_id):
+		order.reverse()
+	var emptied: Array[int] = []
+	for i: int in order:
 		var stack := list[i]
 		if left > 0 and stack.item_id == item_id and (grade == "" or stack.grade == grade):
 			var take := mini(left, int(stack.qty))
 			stack["qty"] = int(stack.qty) - take
 			left -= take
 			if int(stack.qty) <= 0:
-				list.remove_at(i)
+				emptied.append(i)
+	emptied.sort()
+	emptied.reverse()
+	for i in emptied:
+		list.remove_at(i)
 	if left < qty:
 		changed.emit()
 	return qty - left
