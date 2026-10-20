@@ -15,7 +15,13 @@ from PIL import Image
 
 from forge_art import pix
 
-IDS: tuple[str, ...] = ()
+IDS: tuple[str, ...] = (
+    "battle_forum",
+    "battle_stationara",
+    "battle_hardware",
+    "battle_ovriga",
+    "title_screen",
+)
 
 _BY_RGB = {tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)): d for d, h in pix.PALETTE.items()}
 

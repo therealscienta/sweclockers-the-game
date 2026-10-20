@@ -76,9 +76,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, title_logo, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -92,7 +92,8 @@ def load_assets():
         w, h = (int(v) for v in rows[i]["size"].split("x"))
         anims, single = {}, len(parse_frames(rows[i]["frames"])) == 1
         for anim, n in parse_frames(rows[i]["frames"]).items():
-            anims[anim], problems = painted.read_strip(OUT / GROUPS[rows[i]["type"]] / out_name(rows[i], anim, single), w, h, n)
+            path = OUT / "backdrops" / f"bg_{i}.png" if rows[i]["type"] == "backdrop" else OUT / GROUPS[rows[i]["type"]] / out_name(rows[i], anim, single)
+            anims[anim], problems = painted.read_strip(path, w, h, n)
             PAINTED_PROBLEMS.setdefault(i, []).extend(problems)
         found[i] = pix.Asset(i, anims)
     return found

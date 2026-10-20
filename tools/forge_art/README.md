@@ -89,7 +89,18 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 ## Backdrops
 
-`bg_<id>.png`, 320x180, in `assets/backdrops/`. Built for the battle layout in Art Bible section 7: the enemy stands top right on its plinth and the player lower left, the bottom 64 px sit under the message box and menu. `battle_forum.png` serves Startsidan and Marknad, `battle_stationara.png` serves Stationära datorer. The contact sheet shows each one with the portraits and the UI footprints (preview only).
+`bg_<id>.png`, 320x180, in `assets/backdrops/`: the four battle backdrops and `bg_title_screen.png`. They are **painted** (`painted.IDS`): Lucid Origin pictures from the Leonardo connector, shrunk and snapped to at most 8 colours with a 2x2 Bayer dither, and the committed PNG is the source. They carry no plinth: battle code draws the shadow under each combatant. `battle_forum.png` serves Startsidan, Marknad and Fyndtrådar, `battle_stationara.png` serves Stationära datorer, `battle_hardware.png` Grafikkort and Kylning, `battle_ovriga.png` Övriga ämnen (`BattleArt.BACKDROPS`). In battle only the top right and the left middle show (the plates and boxes cover the rest), so keep those calm.
+
+```
+python3 tools/backdrop_prep.py raw.jpg prep.png --lift 0.6          # crop the letterbox, lift the levels, grow sky, darken text zones
+python3 tools/leonardo_clean.py backdrop prep.png --palette ink,dusk,steel,mist,paper,sky,navy --dither --out assets/backdrops/bg_battle_forum.png
+```
+
+`backdrop_prep.py` exists because the connector's pictures come darker than a backdrop may be (Art Bible: steel or lighter) and sometimes with black bars. `--crop x0,y0,x1,y1` takes a 16:9 window of the source, `--lift` is a gamma (below 1 brightens), `--sky-top PX --stars N` stacks flat sky above a crop that came with bars, and `--ground PX --fade PX` and `--veil x0,y0,x1,y1,alpha,feather` lay soft ink behind text (a smooth ramp in the prep that the shrink turns into Bayer). The title uses both, so the menu, the prompt and the version string read. The exact commands for each backdrop, with their prompts, are in `docs/ASSETS.md`.
+
+## Title logo
+
+`title_logo.py` draws `title_logo` (160x48, the only baked text) from rectangles per letter, in 5 colours: a four-pixel stroke, a paper bevel on the top and left edges, an orange one on the bottom and right, a one-pixel maroon extrusion, chip pins under each letter and chip traces beside the tagline, then the ink outline. It is a redraw of an Ideogram lettering sketch and is not traced from any wordmark. Change the `LETTERS` and `TAG` rectangles and re-run `python3 tools/forge.py --only title_logo`.
 
 ## Font
 
@@ -306,7 +317,8 @@ The contact sheet adds the stage HUD parts on the ink band and on the dark groun
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life), `boss_pips` and `heat_meter` (the stage HUD); `frame()` builds every nine-slice |
 | `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup`, `fire`, `heat_shimmer` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
-| `backdrops.py` | `battle_forum`, `battle_stationara`, `battle_hardware`, `battle_ovriga` |
+| `title_logo.py` | `title_logo`: the blocky SWECLOCKERS lettering with the tagline, chip pins and traces |
+| `painted.py`, `leonardo.py` | The painted ids (the four battle backdrops and the title screen so far) and the Leonardo cleanup library |
 
 Each module ends with an `ASSETS` list that `forge.py` imports.
 
