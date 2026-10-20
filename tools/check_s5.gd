@@ -814,6 +814,16 @@ func _check_layout(b: Node) -> void:
 		if child is GroundShadow:
 			ovals += 1
 	_expect(ovals == 2, "an oval is drawn under each of the two sprites (%d)" % ovals)
+	# The oval is one cached texture (about 250 one-pixel rects cost the web build 18 ms a frame); its pixels are those of the old rect loop.
+	var half: Vector2i = b.SHADOW_HALF
+	var oval: Image = GroundShadow.oval(half).get_image()
+	var inked := 0
+	for y in oval.get_height():
+		for x in oval.get_width():
+			inked += 1 if oval.get_pixel(x, y).a > 0.0 else 0
+	_expect(oval.get_size() == half * 2 + Vector2i.ONE and inked == 255, "the oval texture is %s with 255 inked pixels (%s, %d)" % [half * 2 + Vector2i.ONE, oval.get_size(), inked])
+	_expect(oval.get_pixel(half.x, half.y).a > 0.0 and oval.get_pixel(0, 0).a == 0.0 and oval.get_pixel(half.x - 24, half.y).a > 0.0, "the oval is solid in the middle and clear in the corner")
+	_expect(GroundShadow.oval(half) == GroundShadow.oval(half), "the oval texture is cached per size")
 	_expect(b._enemy_center() == b._enemy_home + Vector2(b._enemy_size, b._enemy_size) / 2.0 and b.cheat_spot() == b._player_center(), "the effects aim at the middle of the cells")
 	_done("layout")
 
