@@ -51,6 +51,13 @@ const PLAYER_NUMBER := Vector2(26, -8)
 const PLAYER_AWARD := Vector2(28, -22)
 ## The intent marker (8x8), from the enemy cell's top left: above the head, a little right of the middle.
 const MARKER_AT := Vector2(42, 3)
+## The plates' status rows: the enemy's third line, and the mascot's first line after his name. A status icon is 8x8 and
+## sits one pixel above its line's baseline, like the FOCUS pips.
+const ENEMY_STATUS_AT := Vector2(8, 28)
+const PLAYER_STATUS_AT := Vector2(104, 8)
+const STATUS_ICON := 8
+const STATUS_ICON_LIFT := 1
+const PLAYER_STATUSES: Array[String] = ["tilt", "lagg"]
 const TEXT_WIDTH := 136
 const PAGE_LINES := 4
 const PAGE_HEIGHT := PAGE_LINES * 10 + 3  ## a line is 10 px with its spacing; the last one needs 3 more for its descenders and shadow, or clip_text cuts them (g reads as q)
@@ -93,7 +100,9 @@ var _enemy_name: Label
 var _enemy_level: Label
 var _enemy_bar: HpBar
 var _enemy_status: Label
+var _enemy_status_icon: TextureRect
 var _player_status: Label
+var _player_status_icons: Array[TextureRect] = []
 var _player_bar: HpBar
 var _player_numbers: Label
 var _pips: Array[TextureRect] = []
@@ -461,26 +470,55 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 	_player_numbers.text = "%d/%d" % [view.hp, view.max_hp]
 	for i in PIPS:
 		_pips[i].texture = BattleArt.pip(i < int(view.focus))
-	var badges: Array[String] = []
-	if int(view.tilt) > 0:
-		badges.append(Loc.text("battle_status_tilt"))
-	if int(view.lagg) > 0:
-		badges.append(Loc.text("battle_status_lagg"))
-	_player_status.text = " ".join(badges)
+	var player_up: Array[String] = []
+	for id in PLAYER_STATUSES:
+		if int(view[id]) > 0:
+			player_up.append(id)
+	_show_player_statuses(player_up)
 	var status := ""
+	var status_icon := ""
 	var enemy_up := int(view.e_hp) > 0  # a beaten enemy keeps none of its tricks on the result screen
 	if enemy_up:
 		if int(view.copies) > 0:
 			status = Loc.text("battle_hud_copies", {"count": view.copies})
 		elif int(view.stacks) > 0:
 			status = "%s ×%d" % [Loc.text("battle_status_klock"), view.stacks]
+			status_icon = "overclocked"
 		elif int(view.reflect) > 0:
 			status = Loc.text("battle_status_reflect")
+			status_icon = "reflect"
 		elif not String(view.blocked).is_empty():
 			status = Loc.text("battle_status_blocked")
+			status_icon = "blocked"
 	_enemy_status.text = status
+	# The icon leads the line: the text moves right to make room. Without the icon drawn the text keeps its place.
+	var icon := BattleArt.status_icon(status_icon) if not status_icon.is_empty() else null
+	_enemy_status_icon.texture = icon
+	_enemy_status_icon.visible = icon != null
+	_enemy_status.position.x = ENEMY_STATUS_AT.x + (STATUS_ICON + 2 if icon != null else 0)
 	for i in _copies.size():
 		_copies[i].visible = enemy_up and i < int(view.copies)
+
+
+## The mascot's statuses (`tilt`, `lagg`) as a row of icons after his name: two words do not fit there, two icons do. When
+## any of them is not drawn yet the row is the words, as before.
+func _show_player_statuses(ids: Array[String]) -> void:
+	var icons: Array[Texture2D] = []
+	for id in ids:
+		var icon := BattleArt.status_icon(id)
+		if icon == null:
+			break
+		icons.append(icon)
+	var as_icons := icons.size() == ids.size()
+	for i in _player_status_icons.size():
+		_player_status_icons[i].visible = as_icons and i < icons.size()
+		if _player_status_icons[i].visible:
+			_player_status_icons[i].texture = icons[i]
+	var words: Array[String] = []
+	if not as_icons:
+		for id in ids:
+			words.append(Loc.text("battle_status_%s" % id))
+	_player_status.text = " ".join(words)
 
 
 func _tween_bar(bar: HpBar, target: float, animate: bool) -> void:
@@ -788,10 +826,13 @@ func _build_plates() -> void:
 	_enemy_name = _label(Loc.text(EncounterManager.enemy_name_key(_enemy_id)), Vector2(8, 8), plate)
 	_enemy_level = _label(Loc.text("battle_hud_level", {"level": int(_ctx.get("level", 1))}), Vector2(8, 18), plate)
 	_enemy_bar = _bar(Vector2(76, 19), plate)
-	_enemy_status = _label("", Vector2(8, 28), plate)
+	_enemy_status = _label("", ENEMY_STATUS_AT, plate)
+	_enemy_status_icon = _status_icon(ENEMY_STATUS_AT, plate)
 	var mine := _panel(PLAYER_PLATE, "plate")
 	_label(Loc.text("ui_player_name"), Vector2(8, 8), mine)
-	_player_status = _label("", Vector2(104, 8), mine)
+	_player_status = _label("", PLAYER_STATUS_AT, mine)
+	for i in PLAYER_STATUSES.size():
+		_player_status_icons.append(_status_icon(PLAYER_STATUS_AT + Vector2(i * (STATUS_ICON + 1), 0), mine))
 	_label(Loc.text("ui_hud_hp"), Vector2(8, 18), mine)
 	_player_bar = _bar(Vector2(31, 19), mine)
 	_player_numbers = _label("", Vector2(90, 18), mine)
@@ -879,6 +920,18 @@ func _label(text: String, at: Vector2, parent: Control) -> Label:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
 	return label
+
+
+## A hidden 8x8 slot on a plate for a status icon, on the line whose text starts at `at`.
+func _status_icon(at: Vector2, parent: Control) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.position = at - Vector2(0, STATUS_ICON_LIFT)
+	icon.size = Vector2(STATUS_ICON, STATUS_ICON)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP
+	icon.visible = false
+	parent.add_child(icon)
+	return icon
 
 
 func _bar(at: Vector2, parent: Control) -> HpBar:

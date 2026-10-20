@@ -21,7 +21,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges", "layout"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges", "status_icons", "layout"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -970,6 +970,7 @@ func _check_badges() -> void:
 	b.rules.reflect = 2
 	b._apply_view(b.rules.view(), false)
 	_expect(b._enemy_status.text == Loc.text("battle_status_reflect"), "a reflecting Nvidja-fanboy shows its badge (%s)" % b._enemy_status.text)
+	_check_status_icons(b)
 	b.rules.e_hp = 1
 	b.choose("attack")
 	_expect(await _read_until(b, 4, 30.0), "the last blow opens the result screen")
@@ -979,6 +980,56 @@ func _check_badges() -> void:
 	_expect(await _until(func() -> bool: return _resolved.size() > _before, 5.0), "A closes the result screen and the win resolves")
 	await _until(func() -> bool: return not _em.running, 5.0)
 	_done("badges")
+
+
+## The status icons on the plates (8x8, P-06 run 12): the enemy's line gets its icon before the text, the mascot's Tilt and
+## Lagg are two icons in a row, and a status without an icon drawn falls back to words.
+func _check_status_icons(b: Node) -> void:
+	var art: GDScript = load("res://scripts/modes/battle_art.gd")  # a class that reads the disk: load it at run time
+	for id in ["tilt", "lagg", "overclocked", "reflect", "blocked"]:
+		var icon: Texture2D = art.status_icon(id)
+		_expect(icon != null and icon.get_size() == Vector2(8, 8), "the status icon '%s' is drawn, 8x8" % id)
+	_expect(art.status_icon("nothing") == null, "an id without an icon gives null")
+	var home_x: float = b.ENEMY_STATUS_AT.x
+	_expect(b._enemy_status_icon.visible and b._enemy_status_icon.texture == art.status_icon("reflect"), "Studs shows the reflect icon")
+	_expect(b._enemy_status.position.x == home_x + 10.0 and b._enemy_status_icon.position.x == home_x, "the text moves right of the icon (%.0f, %.0f)" % [b._enemy_status.position.x, b._enemy_status_icon.position.x])
+	var view: Dictionary = b.rules.view()
+	view.reflect = 0
+	view.stacks = 2
+	b._apply_view(view, false)
+	_expect(b._enemy_status_icon.texture == art.status_icon("overclocked") and b._enemy_status.text.begins_with(Loc.text("battle_status_klock")), "Intal's stacks show the overclocked icon with their count (%s)" % b._enemy_status.text)
+	view.stacks = 0
+	view.blocked = "heal"
+	b._apply_view(view, false)
+	_expect(b._enemy_status_icon.texture == art.status_icon("blocked"), "Pedanten's block shows the blocked icon")
+	view.blocked = ""
+	view.copies = 2
+	b._apply_view(view, false)
+	_expect(not b._enemy_status_icon.visible and b._enemy_status.position.x == home_x and not b._enemy_status.text.is_empty(), "Spambotten's copies are text alone, on the line's own start")
+	view.copies = 0
+	b._apply_view(view, false)
+	_expect(not b._enemy_status_icon.visible and b._enemy_status.text.is_empty(), "no trick up, no icon and no text")
+	var shown := func() -> int:
+		var n := 0
+		for icon in b._player_status_icons:
+			n += 1 if icon.visible else 0
+		return n
+	view.tilt = 2
+	view.lagg = 3
+	b._apply_view(view, false)
+	_expect(shown.call() == 2 and b._player_status.text.is_empty(), "Tilt and Lagg show as two icons and no words (%d, '%s')" % [shown.call(), b._player_status.text])
+	_expect(b._player_status_icons[0].texture == art.status_icon("tilt") and b._player_status_icons[1].texture == art.status_icon("lagg"), "the icons are Tilt's, then Lagg's")
+	_expect(b._player_status_icons[1].position.x + 8.0 <= b.PLAYER_PLATE.size.x - 8.0, "both icons fit inside the mascot's plate")
+	view.tilt = 0
+	b._apply_view(view, false)
+	_expect(shown.call() == 1 and b._player_status_icons[0].texture == art.status_icon("lagg"), "Lagg alone is the first icon of the row")
+	view.lagg = 0
+	b._apply_view(view, false)
+	_expect(shown.call() == 0 and b._player_status.text.is_empty(), "no status, no icon")
+	var ids: Array[String] = ["tilt", "klock"]  # `klock` has a word and no icon
+	b._show_player_statuses(ids)
+	_expect(shown.call() == 0 and b._player_status.text == "%s %s" % [Loc.text("battle_status_tilt"), Loc.text("battle_status_klock")], "one status without an icon makes the whole row words (%s)" % b._player_status.text)
+	_done("status_icons")
 
 
 ## A boss row runs the stage mode: the battle mode is for wild rows only.

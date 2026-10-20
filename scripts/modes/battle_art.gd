@@ -77,6 +77,13 @@ static func pip(full: bool) -> Texture2D:
 	return _cache[key]
 
 
+## A status icon (8x8) by id: `tilt`, `lagg`, `overclocked`, `reflect` or `blocked`. Null when it is not drawn yet, and the
+## plate then shows the status as text alone.
+static func status_icon(id: String) -> Texture2D:
+	var path := "res://assets/ui/spr_ui_status_icons_%s.png" % id
+	return _load(path) if ResourceLoader.exists(path) else null
+
+
 ## The red "!" over an enemy that is about to use a special move: two 8x8 frames.
 static func marker() -> Texture2D:
 	var path := "res://assets/ui/spr_ui_intent_marker_idle.png"
