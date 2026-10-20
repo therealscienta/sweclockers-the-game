@@ -81,7 +81,7 @@ ov_shop_deal_inkomplett,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: cash 
 ov_shop_deal_netoffnet,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: headset and tangled cable"
 ov_boss_link,tile,16x16,idle:4,D+G+K+O,P1,"Boss link: red hyperlink portal on a thread's last page, pulsing"
 ov_vent,tile,16x16,idle:3,K,P1,"Hazard vent: slatted floor grille, orange glow, steam puff cycle"
-ov_pool,tile,16x16,idle:3,K,P1,"Hazard pool: spilled coolant with sparks, ripples, orange warning edge"
+ov_pool,tile,16x16,idle:3,K,P1,"Hazard pool: coolant cell with ripple, sparks and a dashed orange warning edge"
 st_ground,tile,16x16,auto:16,D+G+K+O,P1,"Stage ground autotile: lit top edge, plated fill, ink underside"
 st_oneway,tile,16x16,l:1;m:1;r:1,D+G+K+O,P1,"One-way platform: thin riveted plate, left, middle and right pieces"
 st_spike,tile,16x16,idle:1,D+G+K+O,P1,Floor spike strip: steel teeth with red tips on an ink base

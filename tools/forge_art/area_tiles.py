@@ -118,31 +118,31 @@ def vent(frame: int) -> list[str]:
 
 
 def pool(frame: int) -> list[str]:
-    """Hazard pool: a spill of coolant with a dashed orange and ink warning edge, a ripple that widens over three frames
-    and a spark that jumps. Colours: 0 ink, 9 orange, d navy, e sky, 4 paper."""
-    body = Canvas(16, 16)
-    body.ellipse(7, 8, 5.4, 4.8, "e")                   # three blobs make an uneven spill
-    body.ellipse(10.5, 9, 4.4, 4.2, "e")
-    body.ellipse(6, 5.5, 3.6, 2.8, "e")
-    c = Canvas(16, 16, body.rows())
-    for y in range(16):                                 # shade the lower right of every blob navy
-        for x in range(16):
-            if c.get(x, y) == "e" and (c.get(x + 1, y + 1) == "." or c.get(x, y + 1) == "." and (x + y) % 2 == 0):
-                c.px(x, y, "d")
-    edge = Canvas(16, 16, body.rows())
-    edge.outline("0", diagonal=True)
-    for y in range(16):                                 # the dashed hazard edge: orange and ink in turn
-        for x in range(16):
-            if edge.get(x, y) == "0":
-                c.px(x, y, "9" if (x + y) % 2 == 0 else "0")
-    rx = (2.0, 3.6, 5.0)[frame]
-    for y in range(16):                                 # the ripple: a thin paper ring that widens and is cut by the shore
-        for x in range(16):
-            nx, ny = (x + 0.5 - 7.5) / rx, (y + 0.5 - 8.5) / (rx * 0.62)
-            if 0.74 <= (nx * nx + ny * ny) ** 0.5 <= 1.0 and c.get(x, y) in ("e", "d"):
-                c.px(x, y, "4")
-    c.pts("4", [(4, 5), (12, 6), (7, 11)][frame])       # the spark
-    c.pts("9", [(5, 5), (11, 6), (8, 11)][frame])
+    """Hazard pool: a sheet of coolant that fills the whole cell, so the cells of a room's `~` block read as one pool, under a dashed
+    orange and ink warning edge on every side (a cell is a hazard tile, whatever its neighbours are). A drip makes a ripple: a small
+    ring, then a wider ring, then a navy ring that has faded, and a spark jumps from corner to corner. The ring is lit paper on its
+    upper left and navy on its lower right. Colours: 0 ink, 9 orange, d navy, e sky, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, "e")
+    for i in range(1, 15):                              # the coolant sits below the rim: a navy bevel on the lower right
+        c.px(i, 14, "d")
+        c.px(14, i, "d")
+    rx, lit = ((3.2, "4"), (4.8, "4"), (6.2, "d"))[frame]
+    if frame == 0:
+        c.rect(7, 7, 8, 8, "4")                         # the drip
+    for y in range(2, 14):                              # the ripple: a 1 px ring, lit from the top left
+        for x in range(2, 14):
+            nx, ny = (x + 0.5 - 7.5) / rx, (y + 0.5 - 7.5) / (rx * 0.62)
+            if abs((nx * nx + ny * ny) ** 0.5 - 1.0) * rx <= 0.5:
+                c.px(x, y, lit if (nx * -0.6 + ny * -0.8) > -0.05 else "d")
+    sx, sy = [(3, 3), (11, 4), (4, 10)][frame]          # the spark: an orange cross with a paper heart
+    c.pts("9", (sx - 1, sy), (sx + 1, sy), (sx, sy - 1), (sx, sy + 1))
+    c.px(sx, sy, "4")
+    for i in range(16):                                 # the dashed hazard edge: orange and ink in turn, orange corners
+        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
+            c.px(x, y, "9" if i % 2 == 0 else "0")
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        c.px(x, y, "9")
     return c.rows()
 
 
