@@ -30,6 +30,8 @@ func _news_comment() -> void:
 	await Dialogue.say(Loc.series("npc_hub_news_s1_body"))
 	var tone := await Dialogue.ask_tone()
 	print("[S3] tone ", tone)
+	if tone == &"":
+		return
 	await Dialogue.say(["npc_hub_news_s1_reply_%s" % tone], {"speaker": "ui_player_name"})
 	await Dialogue.say(["npc_hub_news_s1_react_%s" % tone])
 

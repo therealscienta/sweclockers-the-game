@@ -8,7 +8,8 @@ extends CanvasLayer
 
 const LAYER := 13
 const BOX_Y := 24
-const PAD := Vector2(8, 4)
+## The frame is the dialogue box's nine-slice (`BattleArt.frame("box")`), whose border is 8 px, so the text sits that far in.
+const PAD := Vector2(8, 8)
 const LINE := 10
 ## The theme font draws its caps this far below the top of a Label (the HUD and the menus compensate the same way).
 const TEXT_RISE := 3
@@ -31,14 +32,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.DUSK
-	style.set_border_width_all(1)
-	style.border_color = Palette.MIST
-	style.anti_aliasing = false
 	_box = Panel.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_theme_stylebox_override(&"panel", style)
+	_box.add_theme_stylebox_override(&"panel", BattleArt.frame("box"))
 	_box.visible = false
 	add_child(_box)
 	for i in 2:

@@ -104,13 +104,17 @@ func ask(prompt: String, options: Array, opts: Dictionary = {}) -> int:
 	return index
 
 
-## The mascot is silent, so every talk offers a tone. Returns &"saklig", &"syrlig" or &"snall".
+## The mascot is silent, so every talk offers a tone. Returns &"saklig", &"syrlig" or &"snall", or &"" when the player
+## backed out (the row "Tillbaka" or btn_b) or the call was refused because another text was showing.
 func ask_tone(opts: Dictionary = {}) -> StringName:
 	var o := opts.duplicate()
 	if not o.has("speaker"):
 		o["speaker"] = "ui_player_name"
-	var index := await ask("ui_tone_prompt", TONE_KEYS, o)
-	return TONES[index] if index >= 0 else &""
+	o["cancel"] = TONES.size()
+	var keys := TONE_KEYS.duplicate()
+	keys.append("ui_back")
+	var index := await ask("ui_tone_prompt", keys, o)
+	return TONES[index] if index >= 0 and index < TONES.size() else &""
 
 
 ## All boxes of `prefix` in order: the key itself, or prefix_1, prefix_2, ... Ignored while another text is showing.

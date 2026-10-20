@@ -147,7 +147,7 @@ func _comment(board_id: String, opts: Dictionary) -> void:
 	print("[S8] article ", board_id)
 	var tone := await Dialogue.ask_tone(opts)
 	if tone == &"":
-		return  # refused: another text was showing, nothing was asked and nothing is paid
+		return  # the player backed out (or another text was showing): nothing is paid and the board stays open
 	# Paid before the comment is shown, so a tab closed in the middle of the reaction keeps what was earned.
 	var worth_of := worth(board_id, tone)
 	Profile.set_flag(board_id + DONE_SUFFIX)

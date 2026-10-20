@@ -233,13 +233,14 @@ func _haggle(listing: Dictionary) -> void:
 		"fixed", "used":
 			await _say(["npc_marknad_haggle_fixed"])
 			return
-	var pick := await _ask("npc_marknad_haggle_pick", ["npc_marknad_haggle_5", "npc_marknad_haggle_10", "npc_marknad_haggle_15", "ui_back"], 3)
-	if pick < 0 or pick > 2:
-		return
-	var percent: int = [5, 10, 15][pick]
-	var tone := await Dialogue.ask_tone({"top": false})
-	if tone == &"":
-		return
+	var percent := 0
+	var tone: StringName = &""
+	while tone == &"":  # backing out of the tone prompt goes back to the percentages
+		var pick := await _ask("npc_marknad_haggle_pick", ["npc_marknad_haggle_5", "npc_marknad_haggle_10", "npc_marknad_haggle_15", "ui_back"], 3)
+		if pick < 0 or pick > 2:
+			return
+		percent = [5, 10, 15][pick]
+		tone = await Dialogue.ask_tone({"top": false})
 	var offer := market.price_with_haggle(listing, percent)
 	await _say(["npc_marknad_haggle_say_%s" % tone], {"price": offer}, "ui_player_name")
 	var result := market.haggle(String(listing.id), percent, tone)

@@ -335,9 +335,7 @@ func _player_defend(events: Array[Dictionary]) -> void:
 	hp += heal
 	var gained := mini(Game.const_int("B_FOCUS_GAIN_DEFEND"), Game.const_int("B_FOCUS_MAX") - focus)
 	focus += gained
-	var keys: Array[String] = ["battle_log_defend"]
-	if heal == 0 and Loc.has("battle_log_defend_full"):  # P-08's line for a Defend at full HP, when it is written
-		keys[0] = "battle_log_defend_full"
+	var keys: Array[String] = ["battle_log_defend_full" if heal == 0 else "battle_log_defend"]  # at full HP "+0 HP" would be a lie
 	if stacks > 0:
 		stacks = 0
 		keys.append("battle_trick_intal_reset")
