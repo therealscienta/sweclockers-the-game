@@ -8,12 +8,17 @@ cooldown, pity). The expectation is exact (a distribution over the counters), no
 
 Run from the repo root:  python3 tools/route_model.py            (report)
                          python3 tools/route_model.py --steps    (the steps of each leg of one walk, for tuning a layout)
+                         python3 tools/route_model.py --json     (the route as a timeline for tools/balance_sim.gd: the actions in
+                                                                  order and the expected wild fights between them, by zone id)
+                         python3 tools/route_model.py --check    (exit 1 when tools/fixtures/route_typical.json, the --json output that
+                                                                  the simulator reads, is out of date with the data)
 Assumptions: the player walks shortest paths that avoid `~`, collects every pickup within DETOUR steps of the path, talks and
 reads at once (the time of those actions is in GDD-systems, not here), and meets every gate when it is already open. A step on
 the map is booked to the town (data/map_regions.csv) it is in, and to "Roads" when it is in none.
 """
 import csv
 import heapq
+import json
 import random
 import os
 import sys
@@ -154,10 +159,17 @@ class Route:
         self.room, self.tile = room, tile
         self.events.append(("enter", room))
 
-    def _walk(self, tiles, label=""):
-        for t in tiles:
+    def act(self, kind, arg=""):
+        """Marks something the player does at this point of the walk (read by --json only; the fight maths ignores it)."""
+        self.events.append(("act", kind, arg))
+
+    def _walk(self, tiles, label="", picked=()):
+        at = {n: item for n, item in picked}
+        for i, t in enumerate(tiles):
             self.events.append(("step", self.room, t, W.glyph(self.room, t) == "Z"))
             self.tile = t
+            if i + 1 in at:  # the pickup's tile is the last one of its stretch
+                self.events.append(("act", "pickup", at[i + 1]))
         self.legs.append((self.room, label, len(tiles)))
 
     def _pickups_along(self, tiles, goal):
@@ -183,12 +195,16 @@ class Route:
             if hits:
                 cur = self.tile
                 allt = []
+                picked = []
                 for _i, p in hits:
                     allt += path(room, cur, p, self.opened)
                     cur = p
                     self.collected.add(W.rooms[room]["pickups"][p]["id"])
+                    picked.append((len(allt), W.rooms[room]["pickups"][p]["item_id"]))
                 allt += path(room, cur, tile, self.opened)
                 tiles = allt
+                self._walk(tiles, label, picked)
+                return
         self._walk(tiles, label)
 
     def near(self, obj_tile, label="", open_it=False):
@@ -218,14 +234,24 @@ class Route:
         self.events.append(("stage",))
 
 
-def expected_fights(events):
-    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd."""
+def zone_id(room, tile):
+    """The encounters.csv id of the zone under a tile (room_data.gd zone_id): the room, plus w or e in a room split in two."""
+    split = W.rooms[room]["split"]
+    return room if split == 0 else room + ("w" if tile[0] <= split else "e")
+
+
+def expected_fights(events, on_fight=None, on_act=None):
+    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(room, zone, expected)` is
+    called for every step that can roll one and `on_act(kind, arg)` for every marked action, in walking order."""
     dist = {(0, 0, 0): 1.0}  # (grace, cooldown, zone_steps)
     fights = defaultdict(float)
     zone_steps_by_area = defaultdict(int)
     steps_by_area = defaultdict(int)
     for ev in events:
-        if ev[0] == "enter":
+        if ev[0] == "act":
+            if on_act:
+                on_act(ev[1], ev[2])
+        elif ev[0] == "enter":
             dist = remap(dist, lambda g, cd, zs: (GRACE, cd, zs))
         elif ev[0] == "stage":
             dist = remap(dist, lambda g, cd, zs: (g, COOLDOWN, 0))
@@ -252,6 +278,8 @@ def expected_fights(events):
                     continue
                 pf = 1.0 if zs2 >= PITY else chance
                 fights[area] += p * pf
+                if on_fight:
+                    on_fight(room, zone_id(room, t), p * pf)
                 new[(g2, COOLDOWN, 0)] += p * pf
                 new[(g2, cd2, zs2)] += p * (1 - pf)
             dist = new
@@ -276,10 +304,13 @@ def typical_run():
     # Startsidan: Stammisen, the news comment, the help post on the square
     R.near(obj("S1", "stammisen_s1"), "Stammisen")
     R.near(obj("S1", "news_s1"), "news")
+    R.act("news", "news_s1")
     R.door(door_to("S1", "MAP"), "out")
     R.near(obj("MAP", "help_s2"), "help post")
+    R.act("help", "help_s2")
     # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups)
     R.door(door_to("MAP", "M1"), "to M1")
+    R.act("enter_area", "M")
     R.near(obj("M1", "annons_m1_1"), "board 1")
     R.near(obj("M1", "sell_m1"), "sell spot")
     R.near(obj("M1", "annons_m1_2"), "board 2")
@@ -290,52 +321,73 @@ def typical_run():
     R.door(door_to("M1", "MAP"), "out")
     # Fyndtrådar: the board and one deal post
     R.door(door_to("MAP", "F1"), "to F1")
+    R.act("enter_area", "F")
     R.near(obj("F1", "fynd_f1"), "Dagens fynd")
+    R.act("fynd", "fynd_f1")
     R.near(obj("F1", "deal_unet"), "deal post")
+    R.act("shop", "unet")
     R.door(door_to("F1", "MAP"), "out")
     # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 (boss link), back door
     R.door(door_to("MAP", "D1"), "to D1")
+    R.act("enter_area", "D")
     R.near(obj("D1", "stammisen_d1"), "Stammisen")
     R.near(obj("D1", "news_d1"), "news")
+    R.act("news", "news_d1")
     R.door(door_to("D1", "MAP", "link"), "out")
     R.door(door_to("MAP", "D2", "link"), "to D2")
     R.near(obj("D2", "help_d2"), "help post")
+    R.act("help", "help_d2")
     R.door(door_to("D2", "D3"), "to D3")
     R.stage([t for t, d in G["D3"]["doors"].items() if d["kind"] == "boss"][0], "boss 1")
+    R.act("stage", "B1")
     # Marknad again for the Toppklass GPU (walking back; the breadcrumb is not used)
     R.door(door_to("D3", "MAP"), "back door")
     R.door(door_to("MAP", "M1"), "to M1 for the GPU")
     R.near(obj("M1", "annons_m1_1"), "GPU annons")
+    R.act("gpu", "annons_m1_1")
     R.door(door_to("M1", "MAP"), "out")
     # Grafikkort: G1 (news), Grindvakten, G2 (help post), G3 (boss link), back door
     R.door(door_to("MAP", "G1"), "to G1")
+    R.act("enter_area", "G")
     R.near(obj("G1", "news_g1"), "news")
+    R.act("news", "news_g1")
     R.door(door_to("G1", "MAP"), "out")
     R.near(obj("MAP", "grindvakten"), "Grindvakten", open_it=True)
     R.door(door_to("MAP", "G2", "link"), "to G2")
     R.near(obj("G2", "help_g2"), "help post")
+    R.act("help", "help_g2")
     R.door(door_to("G2", "G3"), "to G3")
     R.stage([t for t, d in G["G3"]["doors"].items() if d["kind"] == "boss"][0], "boss 2")
+    R.act("stage", "B2")
     R.door(door_to("G3", "MAP"), "back door")
     # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 (boss link)
     R.door(door_to("MAP", "K1"), "to K1")
+    R.act("enter_area", "K")
     R.near(obj("K1", "news_k1"), "news")
+    R.act("news", "news_k1")
     R.near(obj("K1", "overklockaren"), "Överklockaren")
+    R.act("shop", "overklockaren")
     R.door(door_to("K1", "MAP"), "out")
     R.door(door_to("MAP", "K2", "link"), "to K2")
     R.near(obj("K2", "help_k2"), "help post")
+    R.act("help", "help_k2")
     R.door(door_to("K2", "K3"), "to K3")
     R.stage([t for t, d in G["K3"]["doors"].items() if d["kind"] == "boss"][0], "boss 3")
+    R.act("stage", "B3")
     R.door(door_to("K3", "MAP"), "back door")
     # Övriga ämnen: O1 (Stammisen, news), O2 (help post), O3 (boss link)
     R.door(door_to("MAP", "O1"), "to O1")
+    R.act("enter_area", "O")
     R.near(obj("O1", "stammisen_o1"), "Stammisen")
     R.near(obj("O1", "news_o1"), "news")
+    R.act("news", "news_o1")
     R.door(door_to("O1", "MAP"), "out")
     R.door(door_to("MAP", "O2", "link"), "to O2")
     R.near(obj("O2", "help_o2"), "help post")
+    R.act("help", "help_o2")
     R.door(door_to("O2", "O3"), "to O3")
     R.stage([t for t, d in G["O3"]["doors"].items() if d["kind"] == "boss"][0], "boss 4")
+    R.act("stage", "B4")
     return R
 
 
@@ -365,8 +417,86 @@ def report(build, runs=RUNS):
     return t
 
 
+def timeline(build, seed=1000):
+    """One walk of the route as the list tools/balance_sim.gd plays: {"act": kind, "arg": ...} items in walking order, and between
+    them {"fights": {zone id: expected wild fights}} for the steps that came before the next action. The zone ids are
+    encounters.csv's; `area` is the rooms.csv area the rewards use (the map is S whatever town it stands in)."""
+    RNG.seed(seed)
+    R = build()
+    out = []
+    pending = defaultdict(float)
+    area_of_zone = {}
+
+    def flush():
+        if any(v > 1e-9 for v in pending.values()):
+            out.append({"fights": {z: round(v, 4) for z, v in pending.items() if v > 1e-9}})
+        pending.clear()
+
+    def on_fight(room, zone, amount):
+        pending[zone] += amount
+        area_of_zone[zone] = W.rooms[room]["area"]
+
+    def on_act(kind, arg):
+        flush()
+        out.append({"act": kind, "arg": arg})
+
+    expected_fights(R.events, on_fight, on_act)
+    flush()
+    return {"timeline": out, "zone_area": area_of_zone}
+
+
+def timeline_average(build, runs=RUNS):
+    """The timelines of `runs` walks with their fight expectations averaged leg by leg (the legs of every walk are the same
+    actions in the same order; only the stretches between them differ a little with the path picked among equals)."""
+    first = timeline(build, 1000)
+    acts = [i for i in first["timeline"] if "act" in i]
+    tot = [defaultdict(float) for _ in range(len(acts) + 1)]
+    for k in range(runs):
+        t = timeline(build, 1000 + k)["timeline"]
+        seg = 0
+        for item in t:
+            if "act" in item:
+                seg += 1
+            else:
+                for z, v in item["fights"].items():
+                    tot[seg][z] += v / runs
+    out = []
+    seg = 0
+    for item in first["timeline"]:
+        if "act" in item:
+            out.append(item)
+            seg += 1
+        # fights are written once per segment, before its closing action (and a last one at the end)
+    merged = []
+    seg = 0
+    for item in first["timeline"]:
+        if "act" in item:
+            if tot[seg]:
+                merged.append({"fights": {z: round(v, 4) for z, v in tot[seg].items() if v > 1e-9}})
+            merged.append(item)
+            seg += 1
+    if tot[seg]:
+        merged.append({"fights": {z: round(v, 4) for z, v in tot[seg].items() if v > 1e-9}})
+    return {"timeline": merged, "zone_area": first["zone_area"]}
+
+
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "route_typical.json")
+
+
+def fixture_text():
+    return json.dumps(timeline_average(typical_run), ensure_ascii=False, indent=1) + "\n"
+
+
 if __name__ == "__main__":
-    if "--steps" in sys.argv:
+    if "--json" in sys.argv:
+        sys.stdout.write(fixture_text())
+    elif "--check" in sys.argv:
+        with open(FIXTURE, encoding="utf-8") as f:
+            stale = f.read() != fixture_text()
+        if stale:
+            print("tools/fixtures/route_typical.json is stale: python3 tools/route_model.py --json > tools/fixtures/route_typical.json")
+        sys.exit(1 if stale else 0)
+    elif "--steps" in sys.argv:
         RNG.seed(1000)
         for room, label, n in typical_run().legs:
             print(f"{room:4} {label:24} {n:4}")
