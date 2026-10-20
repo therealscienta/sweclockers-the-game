@@ -30,7 +30,9 @@ func _initialize() -> void:
 	_marks.append("tilesets")
 	_view()
 	_marks.append("view")
-	if _marks != PackedStringArray(["table", "rooms", "tilesets", "view"]):
+	_clerks()
+	_marks.append("clerks")
+	if _marks != PackedStringArray(["table", "rooms", "tilesets", "view", "clerks"]):
 		_failures.append("a part ended early (marks: %s)" % ", ".join(_marks))
 	if _failures.is_empty():
 		print("PROPS CHECK PASS")
@@ -168,12 +170,37 @@ func _tilesets(rows: Array[Dictionary]) -> void:
 ## The room view reads the table: a wall next to a prop is open on that side, and a block's four tiles carry four slots.
 func _view() -> void:
 	var m1 := _rooms["M1"]
-	_expect(m1.props.get(Vector2i(3, 1), 0) == 51, "M1 (3, 1) is the price-tag flag")
+	_expect(m1.props.get(Vector2i(8, 1), 0) == 49, "M1 (8, 1) is the brass scale")
+	_expect([m1.props.get(Vector2i(5, 7), 0), m1.props.get(Vector2i(6, 7), 0), m1.props.get(Vector2i(5, 8), 0), m1.props.get(Vector2i(6, 8), 0)] == [41, 42, 43, 44], "M1's market stall reads slots 41 to 44")
+	_expect([m1.props.get(Vector2i(13, 7), 0), m1.props.get(Vector2i(14, 7), 0), m1.props.get(Vector2i(13, 8), 0), m1.props.get(Vector2i(14, 8), 0)] == [45, 46, 47, 48], "M1's crate stack reads slots 45 to 48")
 	var s1 := _rooms["S1"]
 	_expect([s1.props[Vector2i(4, 3)], s1.props[Vector2i(5, 3)], s1.props[Vector2i(4, 4)], s1.props[Vector2i(5, 4)]] == [41, 42, 43, 44], "S1's first block reads TL TR BL BR as slots 41 to 44")
 	var view := RoomView.new()
 	view.set_room(m1)
-	# (3, 0) is outer wall with a prop below it: open to the south, solid to the other three sides.
-	_expect(view._wall_mask(Vector2i(3, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(3, 0)))
+	# (8, 0) is outer wall with a prop below it: open to the south, solid to the other three sides.
+	_expect(view._wall_mask(Vector2i(8, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(8, 0)))
 	_expect(view._wall_mask(Vector2i(0, 0)) == 15, "a plain corner keeps its mask (%d)" % view._wall_mask(Vector2i(0, 0)))
 	view.free()
+
+
+## The people behind the counters (data/clerks.csv): a sprite that is drawn, on a `#` tile that nothing else uses, next to a shop point.
+## The tile stays solid wall for the player and floor for the eye, so no grid, floor count or path changes.
+func _clerks() -> void:
+	var rows := CsvTable.rows("res://data/clerks.csv")
+	_expect(not rows.is_empty(), "clerks.csv has rows")
+	var claimed: Dictionary[String, bool] = {}
+	for row in rows:
+		var where := "%s (%s, %s) %s" % [row.room, row.col, row.row, row.sprite]
+		var room: RoomData = _rooms.get(row.room)
+		_expect(room != null, "%s: the room is in rooms.csv" % where)
+		if room == null:
+			continue
+		var at := Vector2i(int(row.col), int(row.row))
+		_expect(room.clerks.get(at, "") == row.sprite, "%s: RoomData reads the row" % where)
+		_expect(row.what != "", "%s: says what it is" % where)
+		_expect(ResourceLoader.exists("res://assets/characters/spr_npc_%s_idle.png" % row.sprite), "%s: the sprite is drawn" % where)
+		_expect(room.glyph(at) == "#", "%s: a clerk stands on a # tile (%s)" % [where, room.glyph(at)])
+		_expect(not room.props.has(at) and not room.decor.has(at), "%s: the tile carries no prop or decor" % where)
+		_expect(not claimed.has("%s:%s" % [row.room, at]), "%s: tile used twice" % where)
+		claimed["%s:%s" % [row.room, at]] = true
+		_expect(SIDES.any(func(side: Vector2i) -> bool: return room.objects.get(at + side, {}).get("kind", "") in ["annons", "sell", "deal"]), "%s: a clerk stands next to a shop point" % where)

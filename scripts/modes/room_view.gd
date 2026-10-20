@@ -3,7 +3,8 @@ class_name RoomView
 extends Node2D
 ## Draws a room's walls and floor from its area's tileset. Walls pick their autotile by neighbour mask (N 1, E 2, S 4, W 8; doors and the
 ## outside of the room count as solid), floors pick one of four speck variants by position. A `#` tile with a prop (props.csv)
-## is drawn as floor with the prop over it and counts as open to the walls around it; decor is drawn over a floor tile. A road
+## is drawn as floor with the prop over it and counts as open to the walls around it, and so does the tile a clerk stands on
+## (clerks.csv, a person behind a counter: the sprite is the overworld's); decor is drawn over a floor tile. A road
 ## tile (`R`) is drawn as the road (so is a start tile `P` that touches one), and a zone tile (`Z`) as the room's zone sprite when it has one
 ## (the map's cable tangles).
 ## Doors, objects and pickups are sprites in the Props node, not drawn here. A room bigger than the screen is drawn only
@@ -117,9 +118,9 @@ func _touches_road(tile: Vector2i) -> bool:
 	return false
 
 
-## A `#` tile drawn as a wall: not one that stands as a prop.
+## A `#` tile drawn as a wall: not one that stands as a prop, and not one a clerk stands on (that is floor under the sprite).
 func _is_wall(tile: Vector2i) -> bool:
-	return room.glyph(tile) == "#" and not (_sheet != null and room.props.has(tile))
+	return room.glyph(tile) == "#" and not (_sheet != null and room.props.has(tile)) and not room.clerks.has(tile)
 
 
 func _wall_mask(tile: Vector2i) -> int:
