@@ -11,9 +11,13 @@ extends Node
 
 signal bought(listing_id: String, result: Dictionary)
 signal sold(result: Dictionary)
+## Something was bought from a person and not from a listing: the Voltpryl of Överklockaren.
+signal npc_bought(npc_id: String, item_id: String, price: int)
 signal gate_opened
 
 const GRIND_ID := "grindvakten"
+const OVER_ID := "overklockaren"
+const VOLT_ITEM := "con_voltpryl"
 const ASIDE_TILES: Array[Vector2i] = [Vector2i(10, 4), Vector2i(10, 6), Vector2i(12, 4), Vector2i(12, 6)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
 const BOARDS: Dictionary[String, int] = {"annons_m1_1": 0, "annons_m1_2": 1, "annons_m2_1": 2, "annons_m2_2": 3}
@@ -96,6 +100,8 @@ func _on_interacted(target_id: String, kind: String) -> void:
 		"npc":
 			if target_id == GRIND_ID:
 				await _grind_gate()
+			elif target_id == OVER_ID:
+				await _volt_shop()
 
 
 func _on_room_changed(room_id: String) -> void:
@@ -628,4 +634,31 @@ func _grind_gate() -> void:
 			await _say(["npc_grafikkort_grind_fail_undvik"], {}, grind)
 		else:
 			await _say(["npc_grafikkort_grind_fail_grade"], {}, grind)
+	_leave()
+
+
+## The talk with Överklockaren, after `Dialogue` has played his table row: the offer of a Voltpryl at its fair value, asked
+## again after every sale ("Mer volt?") until the answer is no, the Likes run out or the bag is full. B is no.
+func _volt_shop() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not _enter():
+		return
+	var over := "npc_kylning_over_name"
+	var grade := Items.award_of(VOLT_ITEM)
+	var price := Items.fair(VOLT_ITEM, grade)
+	var offer := "npc_kylning_over_shop_ask"
+	while await _ask(offer, ["ui_yes", "ui_no"], 1, over, {"price": price}) == 0:
+		if Profile.likes < price:
+			await _say(["npc_kylning_over_shop_poor"], {}, over)
+			break
+		if not inventory.can_add(VOLT_ITEM, grade):
+			await _say(["npc_kylning_over_shop_full"], {}, over)
+			break
+		Profile.spend_likes(price)
+		inventory.add(VOLT_ITEM, grade)
+		npc_bought.emit(OVER_ID, VOLT_ITEM, price)
+		await _bark("npc_kylning_over_shop_sold", over)
+		offer = "npc_kylning_over_shop_more"
 	_leave()

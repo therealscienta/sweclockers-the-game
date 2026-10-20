@@ -161,6 +161,9 @@ GRADE_POWER_MISSAR,0.6,ratio,
 GRADE_POWER_UNDVIK,0.2,ratio,"Undvik gear is junk, not cursed"
 HEAL_SMALL,15,hp,"Small heal at Bra produkt, fair value 12"
 HEAL_BIG,30,hp,"Big heal at Bra produkt, fair value 24"
+VOLT_POWER,3.0,ratio,"Voltpryl (con_voltpryl, sold by Överklockaren): damage multiplier of its hit, like B_SPECIAL_POWER. It cannot miss, takes no FOCUS and takes the turn"
+VOLT_BACKFIRE_CHANCE,0.3,ratio,"Voltpryl: chance that it backfires instead of hitting (it is still used up)"
+VOLT_BACKFIRE_PCT,0.2,ratio,"Voltpryl: share of max HP the player takes when it backfires. A backfire never knocks the player out (it leaves at least 1 HP)"
 PRICE_CONSUMABLE_MIN,6,likes,Fair value at Bra produkt
 PRICE_CONSUMABLE_MAX,30,likes,
 PRICE_GEAR_MIN,40,likes,Fair value at Bra produkt

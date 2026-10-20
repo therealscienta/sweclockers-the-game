@@ -8,7 +8,8 @@ extends SceneTree
 ## pair), buying a legit, a scam and a bot annons (the scam penalises), the Garantibevis, haggling, selling, the Returkvitto,
 ## the Daily find, and the save. Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
 ## stays when the bag is full, the Marknad rules popup, an annonstavla (buy, haggle), the sell spot, the five deal threads,
-## Grindvakten's gate, the bag screen (equip, use) and a battle's items.
+## Grindvakten's gate, the bag screen (equip, use) and a battle's items. Part 6 is Överklockaren's Voltpryl: its row and card,
+## the offer after every talk, a sale, the Likes, a poor player, a full bag.
 ## The checks use their own save file (user://check_s9.json) and never touch the player's.
 ## Prints "S9 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
 
@@ -76,6 +77,7 @@ func _initialize() -> void:
 	_expect(_played, "the overworld part ran to the end")
 	await _check_card_layout()
 	await _check_review_d()
+	await _check_volt()
 	_main.queue_free()
 	await _frames(2)
 	_cleanup()
@@ -117,7 +119,7 @@ func _check_data() -> void:
 		if row.type == "gear":
 			_expect(fx.get("slot", "") in SLOTS and (fx.has("atk") or fx.has("def") or fx.has("hp")), "%s: gear names a slot and a stat" % id)
 		if row.type == "consumable":
-			_expect(fx.has("heal") or fx.has("repel") or fx.has("cure") or fx.has("focus") or fx.has("clear_copies"), "%s: a consumable has an effect (%s)" % [id, row.effect])
+			_expect(fx.has("heal") or fx.has("repel") or fx.has("cure") or fx.has("focus") or fx.has("clear_copies") or fx.has("volt"), "%s: a consumable has an effect (%s)" % [id, row.effect])
 	for grade in GRADES:
 		_expect(_items.power(grade) > 0.0 and _items.price_mult(grade) > 0.0 and Loc.has(_items.NAME_KEYS[grade]), "grade %s has a power, a price and a name" % grade)
 
@@ -1418,6 +1420,86 @@ func _check_review_d() -> void:
 	_expect(boxes.size() == 3 and boxes[2].text == Loc.text("npc_fynd_unet_soldout") and boxes[2].speaker == "Unet-expediten" and last.state != "open", "the last unit of a post at Unet sells out, and the clerk counts it (%s)" % _texts(boxes))
 	await _frames(40)
 	_fresh_game()
+
+
+## Part 6: Överklockaren's Voltpryl (docs/GDD-items.md, the volt gear of the Concept Pack). The row and the card say what the
+## battle does, no drop and no retailer or annons carries it, and he sells it: the offer comes after the talk, a Ja pays the
+## fair value and asks again, a Nej or a poor player or a full bag ends it, and selling one back loses Likes.
+func _check_volt() -> void:
+	var p := _profile
+	var m := _market
+	var bag := _bag
+	_fresh_game()
+	var row: Dictionary = _items.get_item("con_voltpryl")
+	_expect(row.get("type") == "consumable" and row.get("award") == "bra_produkt" and int(row.get("fair_value_likes", "0")) == 20, "con_voltpryl is a Bra produkt consumable of 20 upp-tummar (%s)" % str(row))
+	_expect(String(row.get("source", "")) == "npc:overklockaren" and not String(row.get("source", "")).split(";").has("drop"), "and only Överklockaren has it, no drop (%s)" % row.get("source", ""))
+	var lines: Array = _items.effect_lines("con_voltpryl", "bra_produkt")
+	_expect(lines == ["Slår 3 gånger så hårt som Attack", "Smäller 30 %: -20 % av max HP"], "the card says 3 times an Attack and the odds (%s)" % str(lines))
+	_expect(_items.effects("con_voltpryl").has("volt") and _items.effects("con_voltpryl").has("backfire"), "and the effect names the hit and the backfire")
+	for listing in CsvTable.rows("res://data/listings.csv"):
+		_expect(listing.item_id != "con_voltpryl", "%s does not sell the Voltpryl" % listing.id)
+	for pickup in CsvTable.rows("res://data/pickups.csv"):
+		_expect(pickup.item_id != "con_voltpryl", "pickup %s does not hold the Voltpryl" % pickup.id)
+	_expect(m.sell_value("con_voltpryl", "bra_produkt") < _items.fair("con_voltpryl", "bra_produkt"), "a member offers less than the shop asks (%d against %d)" % [m.sell_value("con_voltpryl", "bra_produkt"), _items.fair("con_voltpryl", "bra_produkt")])
+	bag.add("con_voltpryl", "bra_produkt", 1)
+	_expect(bag.use(0).get("reason") == "cant_use" and bag.count("con_voltpryl") == 1, "outside a battle it cannot be used and is kept")
+	bag.reset()
+
+	var sales: Array[int] = []
+	_trade.npc_bought.connect(func(npc: String, item: String, price: int) -> void: sales.append(price if npc == "overklockaren" and item == "con_voltpryl" else -1))
+	_profile.flags.erase("met_overklockaren")
+	_dialogue.flags.erase("met_overklockaren")
+	p.likes = 100
+	var over: Vector2i = _tile_of("K1", "overklockaren")
+	var ask := Loc.text("npc_kylning_over_shop_ask", {"price": 20})
+	var more := Loc.text("npc_kylning_over_shop_more", {"price": 20})
+	await _stand(over + Vector2i.DOWN, Vector2i.UP, "K1")
+	# The first talk: five boxes of greeting, then the offer. Nej.
+	await _tap(&"btn_a")
+	var boxes := await _talk_through([1])
+	_expect(boxes.size() == 6 and boxes[0].text == Loc.text("npc_kylning_over_greet_1") and boxes[4].text == Loc.text("npc_kylning_over_greet_5") and boxes[5].text == ask, "the first talk is five boxes of greeting and the offer (%s)" % _texts(boxes))
+	_expect(boxes[5].speaker == "Överklockaren" and bag.stacks.is_empty() and p.likes == 100 and sales.is_empty(), "the offer is his, and Nej buys nothing")
+	await _frames(40)
+	# A later talk: his line, the offer, Ja, his thanks, the offer again, Nej.
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 1])
+	var at := boxes.size() - 1
+	_expect(at >= 3 and boxes[at].text == more and boxes[at - 1].text in _variants("npc_kylning_over_shop_sold") and boxes[at - 2].text == ask, "a later talk offers one, thanks for it and offers one more (%s)" % _texts(boxes))
+	_expect(bag.count("con_voltpryl", "bra_produkt") == 1 and bag.stacks.size() == 1 and p.likes == 80 and sales == [20], "Ja pays 20 and puts one Voltpryl in the bag (%d Likes, %s)" % [p.likes, str(sales)])
+	await _frames(40)
+	# Ja twice: two in one stack.
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 0, 1])
+	_expect(bag.count("con_voltpryl") == 3 and bag.stacks.size() == 1 and p.likes == 40 and sales == [20, 20, 20], "he asks again after a sale, so two Ja buy two (%d in the bag, %d Likes)" % [bag.count("con_voltpryl"), p.likes])
+	await _frames(40)
+	# Too few upp-tummar: his line, and nothing is taken.
+	p.likes = 19
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_kylning_over_shop_poor") and p.likes == 19 and bag.count("con_voltpryl") == 3, "19 upp-tummar buy nothing and he says why (%s)" % _texts(boxes))
+	await _frames(40)
+	# A full bag: his line, and nothing is taken.
+	bag.reset()
+	p.likes = 100
+	for grade in GRADES:
+		for id: String in _items.table():
+			if bag.stacks.size() < 12 and _items.type_of(id) == "collectible":
+				bag.add(id, grade, 1)
+	_expect(bag.stacks.size() == 12 and not bag.can_add("con_voltpryl", "bra_produkt"), "the bag is full for the next test")
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0])
+	_expect(boxes[boxes.size() - 1].text == Loc.text("npc_kylning_over_shop_full") and p.likes == 100 and sales.size() == 3, "a full bag takes none and he says so (%s)" % _texts(boxes))
+	await _frames(40)
+	# Eight in the bag: the ninth fills the stack, the tenth starts another, and the talk leaves the overworld free again.
+	bag.reset()
+	bag.add("con_voltpryl", "bra_produkt", 8)
+	p.likes = 100
+	await _tap(&"btn_a")
+	boxes = await _talk_through([0, 0, 1])
+	_expect(bag.count("con_voltpryl") == 10 and bag.stacks.size() == 2 and p.likes == 60, "the ninth fills a stack and the tenth starts a second (%d, %d stacks, %d Likes)" % [bag.count("con_voltpryl"), bag.stacks.size(), p.likes])
+	_expect(not _ow.locked and not _trade._busy, "and the overworld is free when the talk is over")
+	_fresh_game()
+	await _frames(3)
 
 
 func _texts(boxes: Array[Dictionary]) -> String:

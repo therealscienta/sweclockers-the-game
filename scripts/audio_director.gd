@@ -51,6 +51,7 @@ func begin(world: Overworld) -> void:
 		trade.screen.sfx.connect(Audio.sfx)
 		trade.bought.connect(_on_bought)
 		trade.sold.connect(func(_result: Dictionary) -> void: event(&"sell"))
+		trade.npc_bought.connect(func(_npc: String, _item: String, _price: int) -> void: event(&"buy"))
 		trade.gate_opened.connect(func() -> void: event(&"gate_open"))
 	var cheat := get_node_or_null(^"../Cheat") as Cheat
 	if cheat != null:

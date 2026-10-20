@@ -23,7 +23,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["hp_bar", "basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -220,6 +220,7 @@ func _check_hp_bar() -> void:
 func _check_rules() -> void:
 	_check_basics()
 	_check_actions()
+	_check_volt()
 	_check_tricks()
 	_check_end()
 
@@ -352,6 +353,127 @@ func _check_actions() -> void:
 	out = lost.result()
 	_expect(out.outcome == "lose" and out.hp == 0 and out.tier == "", "a defeat reports 0 HP and no tier")
 	_done("actions")
+
+
+## The Voltpryl (con_voltpryl, Överklockaren's): VOLT_POWER times an Attack that cannot miss, a backfire that costs max HP
+## and never the last HP, and the rules around it (Lagg, camp, AMDÖ, the drop, the result).
+func _check_volt() -> void:
+	var power: float = _game.const_float("VOLT_POWER")
+	var cost: int = roundi(30 * _game.const_float("VOLT_BACKFIRE_PCT"))
+	# A hit: x3 an Attack on the enemy, no miss and no crit, the turn is taken, the item is used up.
+	var v := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	_expect(v.usable_items().size() == 1 and v.usable_items()[0].item_id == "con_voltpryl", "the Voltpryl is offered in a battle")
+	v.forced["hit"] = false  # no accuracy roll may matter to it (the enemy misses too, so the fight is quiet)
+	v.forced["volt"] = false
+	var events := _round(v, "item", 0)
+	var want := _dmg(8, power, 2)
+	_expect(_fxs(events).slice(0, 2) == ["item", "player_hit"], "the item is used and then it hits (%s)" % str(_fxs(events)))
+	_expect(v.e_hp == 26 - want and _event_with(events, "item_con_voltpryl_hit").get("dmg", -1) == want, "it deals %d, VOLT_POWER times an Attack's, with every accuracy roll forced to miss (%d left)" % [want, v.e_hp])
+	_expect(not _event_with(events, "item_con_voltpryl_hit").get("crit", true) and v.round_no == 2, "it cannot crit and it takes the round")
+	_expect(_event_with(events, "item_con_voltpryl_hit").get("text", "").contains(str(want)) and _event_with(events, "item_con_voltpryl_hit").get("text", "").contains("i skada"), "the line says the damage (%s)" % _event_with(events, "item_con_voltpryl_hit").get("text", ""))
+	_expect(int(v.inventory[0].qty) == 0 and v.result().items_lost == [_stack("con_voltpryl")], "it is used up and the result reports it lost")
+	_expect(_has_key(events, "battle_log_item_use") and not _has_key(events, "battle_log_item_heal"), "its use line comes first and it heals nothing")
+	# The enemy still acts after it.
+	var acts := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	acts.forced["volt"] = false
+	events = _round(acts, "item", 0)
+	_expect(_fxs(events).has("enemy_hit") and acts.hp < 30, "the enemy still answers (hp %d)" % acts.hp)
+
+	# A backfire: no hit, VOLT_BACKFIRE_PCT of max HP gone, the item used up, the fight goes on.
+	var b := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	b.forced["volt"] = true
+	b.forced["hit"] = false  # the enemy misses, so only the backfire can take HP
+	events = _round(b, "item", 0)
+	_expect(b.e_hp == 26 and b.hp == 30 - cost and _fxs(events).slice(0, 2) == ["item", "player_hit_back"], "a backfire hits nobody and costs %d HP (hp %d, %s)" % [cost, b.hp, str(_fxs(events))])
+	var boom := _event_with(events, "item_con_voltpryl_boom")
+	_expect(boom.get("dmg", -1) == cost and boom.get("text", "").contains("-%d HP" % cost) and boom.get("text", "").contains("ljusshow"), "its line says the HP lost (%s)" % boom.get("text", ""))
+	_expect(int(b.inventory[0].qty) == 0 and b.result().items_lost == [_stack("con_voltpryl")], "a backfire uses the Voltpryl up too")
+	# It never knocks the player out: at 4 HP it leaves 1, at 1 HP it costs nothing and says so.
+	var low := _rules("fan_intal", 1, {"hp": 4, "inventory": [_stack("con_voltpryl")]})
+	low.forced["volt"] = true
+	low.forced["hit"] = false
+	events = _round(low, "item", 0)
+	_expect(low.hp == 1 and _event_with(events, "item_con_voltpryl_boom").get("dmg", -1) == 3 and low.outcome == "", "at 4 HP a backfire leaves 1 HP, not 0 (hp %d)" % low.hp)
+	var last := _rules("fan_intal", 1, {"hp": 1, "inventory": [_stack("con_voltpryl")]})
+	last.forced["volt"] = true
+	last.forced["hit"] = false
+	events = _round(last, "item", 0)
+	_expect(last.hp == 1 and _has_key(events, "item_con_voltpryl_boom_safe") and not _has_key(events, "item_con_voltpryl_boom") and last.outcome == "", "at 1 HP it costs nothing and says so (%s)" % _event_with(events, "item_con_voltpryl_boom_safe").get("text", ""))
+	var immune := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")], "flags": {"invincible": true}})
+	immune.forced["volt"] = true
+	events = _round(immune, "item", 0)
+	_expect(immune.hp == 30 and _has_key(events, "item_con_voltpryl_boom_safe"), "the Konami invincibility takes no backfire either")
+
+	# Lagg takes a quarter of the hit, the camp match-up counts, Tilt does not matter.
+	var lagged := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	lagged.forced["volt"] = false
+	lagged.lagg = 2
+	_round(lagged, "item", 0)
+	_expect(lagged.e_hp == 26 - _dmg(8, power * 0.75, 2), "Lagg cuts the hit by LAGG_DAMAGE_PENALTY (%d left)" % lagged.e_hp)
+	var tilted := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	tilted.forced["volt"] = false
+	tilted.tilt = 2
+	_round(tilted, "item", 0)
+	_expect(tilted.e_hp == 26 - _dmg(8, power, 2), "Tilt does not touch it, there is no aim (%d left)" % tilted.e_hp)
+	var camp := _rules("fan_amdo", 1, {"inventory": [_stack("con_voltpryl")], "equipment": {"chip": "chip_intal"}})
+	camp.forced["volt"] = false
+	_round(camp, "item", 0)
+	_expect(camp.e_hp == 30 - _dmg(8, power * _game.const_float("TRI_ADV"), 3), "an Intal chip against AMDÖ adds TRI_ADV to the hit (%d left)" % camp.e_hp)
+
+	# AMDÖ's Värde för pengarna comes first, so a Voltpryl that kills is not healed back.
+	var am := _rules("fan_amdo", 1, {"inventory": [_stack("con_voltpryl")]})
+	am.forced["volt"] = false
+	am.e_hp = 5
+	events = _round(am, "item", 0)
+	var order: Array = []
+	for e: Dictionary in events:
+		order.append(String(e.key))
+	_expect(order.slice(0, 4) == ["battle_log_item_use", "battle_trick_amdo_heal", "item_con_voltpryl_hit", "battle_log_enemy_out"] and am.outcome == "win" and am.e_hp == 0, "AMDÖ heals first and the hit still finishes it (%s)" % str(order))
+	# A kill is an ordinary win: the tier, the result and no enemy turn after it.
+	var kill := _rules("troll_bait", 1, {"inventory": [_stack("con_voltpryl")]})
+	kill.forced["volt"] = false
+	kill.e_hp = 5
+	events = _round(kill, "item", 0)
+	_expect(kill.outcome == "win" and not _fxs(events).has("enemy_hit") and kill.result().items_lost == [_stack("con_voltpryl")], "a Voltpryl that kills wins the fight before the enemy answers")
+	# It is not an Attack or a Special: Betestrollet's counter and Nvidja's Studs leave it alone.
+	var bait := _rules("troll_bait", 1, {"inventory": [_stack("con_voltpryl")]})
+	bait.forced["volt"] = false
+	bait.e_actions = 2  # the next action is the "!"
+	events = _round(bait, "item", 0)
+	_expect(not _has_key(events, "battle_trick_bait_counter"), "Betestrollet's counter is for a plain Attack, not for a Voltpryl")
+	var nv := _rules("fan_nvidja", 1, {"inventory": [_stack("con_voltpryl")]})
+	nv.forced["volt"] = false
+	nv.reflect = 2
+	events = _round(nv, "item", 0)
+	_expect(_has_key(events, "item_con_voltpryl_hit") and nv.e_hp < nv.e_max_hp, "Nvidja's Studs bounces a Special, not a Voltpryl")
+
+	# The dice: 30% backfire over a thousand uses, and no drop is ever a Voltpryl.
+	var blown := 0
+	var uses := 1000
+	for n in uses:
+		var d := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+		d.forced = {"hit": false, "crit": false, "var": 1.0}
+		d.rng.seed = n * 31 + 7
+		_round(d, "item", 0)
+		blown += 1 if d.hp < 30 else 0
+	_expect(absf(float(blown) / float(uses) - _game.const_float("VOLT_BACKFIRE_CHANCE")) < 0.05, "it backfires about VOLT_BACKFIRE_CHANCE of the time (%d of %d)" % [blown, uses])
+	var dropped := {}
+	for n in 400:
+		var w := _rules("troll_bait")
+		w.forced["drop"] = true
+		w.e_hp = 1
+		w.rng.seed = n
+		_round(w, "attack")
+		dropped[String(w.drop.get("item_id", ""))] = true
+	_expect(not dropped.has("con_voltpryl") and dropped.size() >= 5, "a won battle never drops it, only what a retailer or a pickup has (%s)" % str(dropped.keys()))
+	# Skalpbotten can take it, like any consumable.
+	var thief := _rules("bot_scalper", 1, {"inventory": [_stack("con_voltpryl")]})
+	_round(thief, "attack")
+	_round(thief, "attack")
+	_expect(thief.stolen_item.get("item_id", "") == "con_voltpryl" or thief.outcome == "win", "Skalpbotten may snatch it like any other consumable")
+	_expect(Loc.has("item_con_voltpryl_hit") and Loc.has("item_con_voltpryl_boom") and Loc.has("item_con_voltpryl_boom_safe") and Loc.has("item_con_voltpryl_name") and Loc.has("item_con_voltpryl_desc"), "the item's name, card text and battle lines exist")
+	_expect(Loc.text("item_con_voltpryl_desc").length() <= 56, "its help fits the four lines of the battle's item box (%d characters)" % Loc.text("item_con_voltpryl_desc").length())
+	_done("volt")
 
 
 func _check_tricks() -> void:
