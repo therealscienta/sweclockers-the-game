@@ -52,6 +52,7 @@ Extract the zip, then:
 - The title bar reads `SweClockers: The Game v0.3.0 (<commit>)` (`ui_title` and the version; the save folder below keeps `config/name`). The first screen is the title ("Tryck på valfri tangent", then Nytt spel, Inställningar and Om spelet); Nytt spel opens Startsidan with the HUD.
 - Walk, talk (Z), open a door, win or lose one fight, quit and start again: the title offers Fortsätt, and it puts the mascot back on the tile they left. The save is `%APPDATA%\Godot\app_userdata\SweClockers the Game\save.json`.
 - Inställningar has a Helskärm toggle (the only way into fullscreen; not run on Windows yet), and the volume sliders move the Music and SFX buses once S10 creates them. Maximizing the window scales in whole steps. The settings are in `settings.cfg` next to `save.json`.
+- Open that folder and compare it with the store page (`docs/STORE-PAGE-SV.md`, "Windows säger att appen är okänd", step 3), which says the game writes only there: `save.json`, `settings.cfg`, `audio.cfg` (the two volumes), rotating `logs\godot*.log` files and a shader cache of about 1 MB. It is not a "small file": Godot adds the logs and the cache by itself, and the page lists them. Fix the page text, not the code, if the folder holds something else or the cache is much bigger, and note the folder's size.
 - Note the graphics card and Windows version of the PC you tried it on.
 
 ## Exe icon and file properties

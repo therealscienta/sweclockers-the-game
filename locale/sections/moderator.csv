@@ -14,6 +14,6 @@ mod_escape_reward,Första flykten ger +{points} poäng.,Second box after the fir
 mod_catch,Man diskuterar inte\nmed en moderator.,"The line on the covered screen when the Moderator catches the player, before the ban notice (like the 'A wild X appears' line). Centred banner, two lines.",72
 ban_title,Avstängd,"Heading of the ban notice, a red bar at the top of the forum-style notice that shows after a catch.",24
 ban_reason,Orsak: off topic efter varning.,"Ban notice, the reason line. The player took a derail link again after the Moderator's warning.",36
-ban_until,Avstängningen gäller tills du\nnått närmaste Kaffemaskin.,"Ban notice: how long the ban lasts. The player wakes at the last Kaffemaskin used, with full HP, as after any defeat.",72
+ban_until,Avstängningen gäller tills du nått\nden Kaffemaskin du senast använde.,"Ban notice: how long the ban lasts. The player wakes at the last Kaffemaskin used, with full HP, as after any defeat.",72
 ban_cost,Indragna upp-tummar: {likes},"Ban notice, the cost line in gold. {likes} is the number of Likes the ban took (40 percent of the Likes held, at most 120). Built as a label and a number, so one and zero need no plural form.",36
 mod_invincible,Moderatorn letar efter din bannknapp\nmen hittar ingen. Ärendet läggs ned.,"Moderator's box when he catches the player who has the Konami invincibility (or the F8 debug key) on: he finds no ban button, the case is closed, nothing is lost. The player stays warned.",72

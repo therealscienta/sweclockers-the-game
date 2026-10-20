@@ -22,7 +22,7 @@ npc_kylning_over_shop_sold_1,Varsågod! Glasögon ingår inte.\nMina ögonbryn �
 npc_kylning_over_shop_sold_2,Mer volt är inte alltid bättre. Men\nalltid roligare! Varsågod!,"Överklockaren, K1, after a sale, variant 2 of 3.",72
 npc_kylning_over_shop_sold_3,Spara kvittot! Det brukar vara det\nenda som överlever.,"Överklockaren, K1, after a sale, variant 3 of 3.",72
 npc_kylning_over_shop_poor,"Inga upp-tummar, inga volt. Så är\nfysiken.","Överklockaren, K1, the player cannot pay for a Voltpryl.",72
-npc_kylning_over_shop_full,Väskan är full! Plats för mer volt\nfinns inte. Sälj något.,"Överklockaren, K1, the bag has no room for a Voltpryl (12 stacks of 9).",72
+npc_kylning_over_shop_full,Väskan är full! Ingen plats för mer\nvolt. Sälj något.,"Överklockaren, K1, the bag has no room for a Voltpryl (12 stacks of 9).",72
 npc_kylning_over_after_help,Klassisk plastfilm! Den har fällt\nbättre överklockare än mig.,"Överklockaren, after the K2 help post is answered correctly.",72
 npc_kylning_news_k1_body_1,"En fläkt går i pension efter 11 år.\nDen har snurrat dygnet runt, utan\nen enda paus.","K1 news article, box 1 of 2. Best tone: Snäll (a farewell).",108
 npc_kylning_news_k1_body_2,Ägaren tackar den med en kopp kaffe.\nSkriv ett avskedsord nedan.,"K1 news article, box 2 of 2.",72
@@ -34,13 +34,12 @@ npc_kylning_news_k1_react_saklig,"Korrekt matte. Några gillar, men det\nblir ty
 npc_kylning_news_k1_react_syrlig,Tråden tystnar. Någon skriver: För\ntidigt.,Community reaction to the Syrlig comment on K1 (penalty).,72
 npc_kylning_help_k2_q_1,"Jag har bytt till en stor kylare,\nmen CPU:n ligger ändå på 90 grader.","K2 help post, the asker's question, box 1 of 2. Asker mood: embarrassed, prefers Snäll.",72
 npc_kylning_help_k2_q_2,Pastan är på. Skruvarna är dragna.\nVad har jag missat? Jag skäms.,"K2 help post, the asker's question, box 2 of 2.",72
-npc_kylning_help_k2_a_snall,Det händer de bästa. Sitter\nplastfilmen kvar under kylaren?,"K2 help answer, tone Snäll. CORRECT (protective film). Matches the asker, so the tone bonus applies.",72
+npc_kylning_help_k2_a_snall,"Det händer de bästa! Mer pasta\nbrukar hjälpa. Smörj på ordentligt.","K2 help answer, tone Snäll. WRONG (too much paste insulates; the asker says the paste is on). Matches the asker's mood, so it is the tempting one; no tone bonus because it is not the right answer.",72
 npc_kylning_help_k2_a_saklig,Byt till vattenkylning. Luft räcker\naldrig.,"K2 help answer, tone Saklig. WRONG (overkill).",72
-npc_kylning_help_k2_a_syrlig,Överklocka mer. Då känns 90 grader\nsvalt.,"K2 help answer, tone Syrlig. WRONG (the Överklockaren's own logic).",72
+npc_kylning_help_k2_a_syrlig,Klassikern. Plastfilmen under\nkylaren sitter väl kvar? Kolla.,"K2 help answer, tone Syrlig. CORRECT (protective film). Not the asker's tone (Snäll), so the tone bonus does not apply.",72
 npc_kylning_help_k2_right,Plastfilmen satt kvar! Nu ligger den\npå 55 grader. Tack!,K2 asker reply to the correct answer.,72
 npc_kylning_help_k2_wrong_1,Samma temperatur. Tack ändå. Något\nannat?,K2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_kylning_help_k2_wrong_2,Okej. Jag väntar på vintern.,K2 asker reply to a wrong second answer; no reward.,72
-npc_kylning_help_k2_tone_bonus,Tack för att du inte skrattade. Jag\nskäms lite.,K2 asker extra line when the answer's tone fits the asker (tone bonus).,72
 npc_kylning_over_sample_1,"Jag gillar folk som kan plastfilm.\nDu får ett prov på min Voltpryl!","Överklockaren, K1, the free Voltpryl (a sample, not a quest step), box 1 of 2. Given in his after-help talk once the K2 help post is answered right, or at the next talk with room in the bag.",72
 npc_kylning_over_sample_2,"Den första är gratis. Resten kostar.\nTesta den och ge mig data!","Överklockaren, K1, the free Voltpryl, box 2 of 2. The usual offer (npc_kylning_over_shop_ask) follows after the receipt line. 'Data' echoes the eyebrows brag.",72
 npc_kylning_over_sample_got,Du fick en {item}.,"Narrator box, no speaker, like ui_pickup_item: the free sample is in the bag. {item} is the item name (Voltpryl).",36

@@ -1,6 +1,6 @@
 id,asker_tone,correct_tone,subject,text,notes
 help_s2,snall,snall,thread_s2_help_subject,npc_hub_help_s2,"Startsidan: the new PC that will not start (the power cable)"
 help_d2,saklig,saklig,thread_d2_help_subject,npc_stationara_help_d2,"Stationära datorer: the black screen (the monitor cable goes into the graphics card)"
-help_g2,syrlig,syrlig,thread_g2_help_subject,npc_grafikkort_help_g2,"Grafikkort: the card at 94 degrees (dust and a fan curve)"
-help_k2,snall,snall,thread_k2_help_subject,npc_kylning_help_k2,"Kylning och överklockning: the new cooler that does not cool (the protective film)"
+help_g2,syrlig,saklig,thread_g2_help_subject,npc_grafikkort_help_g2,"Grafikkort: the card at 94 degrees (dust and a fan curve). The asker is Syrlig, the right answer is Saklig: no tone bonus"
+help_k2,snall,syrlig,thread_k2_help_subject,npc_kylning_help_k2,"Kylning och överklockning: the new cooler that does not cool (the protective film). The asker is Snäll, the right answer is Syrlig: no tone bonus"
 help_o2,syrlig,syrlig,thread_o2_help_subject,npc_ovriga_help_o2,"Övriga ämnen: 40 floppy disks (answer the question that was asked)"
