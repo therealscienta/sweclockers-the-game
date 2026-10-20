@@ -62,6 +62,8 @@ How tool, model and prompt are logged (from 20 Oct 2026, the art redo):
 | `tools/forge_review/contact_run8.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 | `tools/forge_review/contact_run9.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 | `tools/forge_review/contact_run10.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
+| `assets/tiles/ts_ov_map.png` (256x160, the world map's tileset) and `assets/tiles/tile_ov_sign_crumb.png` (2 frames) | `tools/forge_art/tilesets_map.py`: the hedge wall autotile, seven 4x3 building fronts, road, cable tangle, barrier, building door and door signs drawn from shapes, the floor, pickup base, help post, props and decor copied from the hub set (`tilesets.py`); baked by `tools/forge.py`. Written by Claude (claude-sonnet-5-5, project thread) from `docs/GDD-levels.md` section 7 and `tile-list.md` of the map layout thread | Python and Pillow, Godot only for `.png.import` | Own work, original. The fronts are generic shapes (a forum page, a market stall, a shop with price tags, a beige case, a graphics card, a radiator, a cardboard tent) with no real logos or brand marks | Draft. P-06 run 15 |
+| `tools/forge_review/contact_run15.png` | Contact sheet written by `tools/forge.py`, with a 1x preview of the whole map from `data/rooms/MAP.txt` (`tools/forge_art/map_preview.py`) | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 
 ## Leonardo assets
 
