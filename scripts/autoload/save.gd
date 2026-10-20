@@ -105,7 +105,7 @@ func load_game() -> bool:
 		return _reject(Problem.CORRUPT)
 	var data: Dictionary = json.data
 	if int(data["version"]) > Game.const_int("SAVE_VERSION"):
-		error = Problem.NEWER  # a newer build wrote it: keep the file, start fresh in memory
+		error = Problem.NEWER  # a newer build wrote it: load nothing; the caller starts a new game, which replaces the file (Session.new_game deletes it)
 		return false
 	data = _migrate(data)
 	# The sections come first: the bag sets the gear bonus, and Profile clamps the saved HP to a maximum that includes it.

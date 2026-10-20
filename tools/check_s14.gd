@@ -358,13 +358,20 @@ func _check_log_screen() -> void:
 	await _frames(2)
 	_expect(not paused and not screen.is_open and not pause.is_open, "Esc closes the log and the pause menu together")
 
-	# During a dialogue the pause menu has no way to the log (it cannot leave either).
+	# During a dialogue the pause menu cannot leave (a dialogue is a coroutine), but the log leaves nothing, so it is there.
 	_dialogue.say(["ui_coffee_use"])
 	await _frames(3)
+	_expect(_dialogue.active, "a dialogue is running")
 	await _key(KEY_ESCAPE)
-	_expect(_labels(pause.menu) == ["Fortsätt", "Inställningar"], "no Uppdrag row during a dialogue (%s)" % str(_labels(pause.menu)))
+	_expect(_labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar"], "Uppdrag is there during a dialogue, the way to the title is not (%s)" % str(_labels(pause.menu)))
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(screen.is_open and screen.list.active and not pause.menu.active, "Uppdrag opens the log over a dialogue")
+	await _key(KEY_X)
+	_expect(not screen.is_open and pause.menu.active and pause.is_open and _dialogue.active, "B goes back to the pause menu and the dialogue is still there")
 	await _key(KEY_ESCAPE)
 	await _frames(2)
+	_expect(not paused and not pause.is_open and _dialogue.active, "Esc resumes into the same dialogue")
 	await _close_dialogue()
 	_parts += 1
 

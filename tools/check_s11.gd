@@ -48,8 +48,8 @@ const TEXT_KEYS: Array[String] = [
 	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
 	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
 	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen",
-	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_b",
-	"ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
+	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_jump",
+	"ui_controls_b", "ui_controls_flee", "ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
 	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
 ]
 const PARTS := 5
@@ -127,6 +127,14 @@ func _check_data() -> void:
 	_expect(_game.const_int("SET_VOLUME_STEPS") >= 2, "SET_VOLUME_STEPS is at least 2")
 	_expect(_game.constants.has("CONTEST_CODE"), "CONTEST_CODE is a row of constants.csv (the About screen shows it)")
 	_expect(_game.const_text("CONTEST_CODE") == _game.const_text("CONTEST_CODE").strip_edges(), "CONTEST_CODE has no stray spaces")
+	# The window title carries the title screen's spelling, not config/name's (which names the user:// folder).
+	_expect(root.title.begins_with(Loc.text("ui_title")) and root.title.contains(_game.version_string()), "the window title is the game title and the version (%s)" % root.title)
+	# Enter confirms in most games, so it does not pause: the pause keys are Esc and P (and Start on a pad).
+	var pause_keys: Array[int] = []
+	for event in InputMap.action_get_events(&"btn_pause"):
+		if event is InputEventKey:
+			pause_keys.append((event as InputEventKey).physical_keycode)
+	_expect(pause_keys == [KEY_ESCAPE, KEY_P], "btn_pause is Esc and P, not Enter (%s)" % str(pause_keys))
 	_parts += 1
 
 
@@ -250,6 +258,7 @@ func _check_title() -> void:
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(settings.controls_list.active and not settings.list.active and settings._controls_view.visible, "Kontroller opens the controls list")
+	_check_controls_text(settings)
 	await _key(KEY_X)
 	_expect(settings.is_open and settings.list.active and not settings._controls_view.visible, "X closes the controls list, not the settings")
 	await _key(KEY_X)
@@ -291,6 +300,36 @@ func _check_title() -> void:
 	_parts += 1
 
 
+## The Kontroller rows say which keys the game's A and B are and name the bag, the jump and the flee; each fits the panel.
+func _check_controls_text(settings: Node) -> void:
+	var keys: Array = settings.CONTROL_KEYS
+	_expect(keys.size() == 6, "the controls list has six rows (%d)" % keys.size())
+	var all := ""
+	var widest := 0.0
+	var panel: Control = null
+	for child in settings._controls_view.get_children():
+		if child is Panel:
+			panel = child
+	_expect(panel != null, "the controls list has a panel")
+	var probe := Label.new()
+	settings.root.add_child(probe)
+	for key: String in keys:
+		var text := Loc.text(key)
+		all += text + "\n"
+		_expect(_has_label(settings._controls_view, text), "%s is on the screen (%s)" % [key, text])
+		probe.text = text
+		widest = maxf(widest, probe.get_combined_minimum_size().x)
+	probe.free()
+	_expect(widest > 100.0 and widest <= panel.size.x - 16.0, "the longest row fits the panel (%d of %d px)" % [widest, panel.size.x - 16.0])
+	_expect(Loc.text("ui_controls_a").contains("(A)") and Loc.text("ui_controls_a").contains("Z"), "the A row says Z is A")
+	_expect(Loc.text("ui_controls_b").contains("(B)") and Loc.text("ui_controls_b").contains("X"), "the B row says X is B")
+	_expect(Loc.text("ui_controls_b").to_lower().contains("väskan"), "the B row names the bag")
+	_expect(Loc.text("ui_controls_flee").contains("(B)") and Loc.text("ui_controls_flee").to_lower().contains("fly"), "the flee row says hold B")
+	_expect(Loc.text("ui_controls_jump").contains("hoppar"), "the jump row is there")
+	_expect(not all.contains("Enter"), "no row names Enter")
+	_expect(panel.position.y + panel.size.y <= 180.0, "the panel fits the screen (bottom at %d)" % (panel.position.y + panel.size.y))
+
+
 # ---- part 4: the pause menu, Till titelskärmen, Continue, a new game over a save ----
 
 func _check_pause_and_leave() -> void:
@@ -299,6 +338,14 @@ func _check_pause_and_leave() -> void:
 	await _frames(5)
 	_audio.sounds.clear()
 	_expect(not pause.visible and pause.layer == 30, "the closed pause menu is hidden and sits above the HUD (visible %s, layer %d)" % [str(pause.visible), pause.layer])
+	for enter: Key in [KEY_ENTER, KEY_KP_ENTER]:
+		await _key(enter)
+		_expect(not paused and not pause.is_open, "%s does not pause: it confirms in most games" % OS.get_keycode_string(enter))
+	await _key(KEY_P)
+	_expect(paused and pause.is_open, "P pauses")
+	await _key(KEY_P)
+	await _frames(2)
+	_expect(not paused and not pause.is_open, "and resumes")
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
 	_expect(_labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar", "Till titelskärmen"], "Fortsätt, Uppdrag, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
@@ -336,7 +383,7 @@ func _check_pause_and_leave() -> void:
 	await _frames(3)
 	_expect(_dialogue.active, "a dialogue is running")
 	await _key(KEY_ESCAPE)
-	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Inställningar"], "no Till titelskärmen during a dialogue (%s)" % str(_labels(pause.menu)))
+	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar"], "no Till titelskärmen during a dialogue, but Uppdrag stays (%s)" % str(_labels(pause.menu)))
 	await _key(KEY_ESCAPE)
 	await _frames(2)
 	await _close_dialogue()

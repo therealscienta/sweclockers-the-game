@@ -14,7 +14,10 @@ const PANEL_WIDTH := 224
 const TITLE_Y := 18
 const CONTROLS_AT := Vector2(8, 38)
 const CONTROL_PITCH := 14
-const CONTROL_KEYS: Array[String] = ["ui_controls_move", "ui_controls_a", "ui_controls_b", "ui_controls_pause"]
+## The game text says A and B; these rows say which keys they are, and what else the keys do (the bag, the jump, the flee).
+const CONTROL_KEYS: Array[String] = [
+	"ui_controls_move", "ui_controls_a", "ui_controls_jump", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
+]
 const ROW_FULLSCREEN := 2
 
 var list: MenuList
