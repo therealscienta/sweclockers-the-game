@@ -7,12 +7,12 @@ battle_menu_attack,Argumentera,Menu: Attack. Max 14 characters.,14
 battle_menu_defend,Håll god ton,Menu: Defend. Max 14 characters.,14
 battle_menu_special,Källhänvisning,Menu: Special (costs FOCUS). Max 14 characters.,14
 battle_menu_item,Prylar,Menu: Item. Max 14 characters.,14
-battle_menu_flee,Lämna tråden,Menu: Flee (hold B). Max 14 characters.,14
+battle_menu_flee,Lämna tråden,"Menu: Flee (hold X, the button the game text calls B). Max 14 characters.",14
 battle_desc_attack,Argumentera sakligt.,Menu help for Attack.,36
 battle_desc_defend,Halv skada. Du läker lite\noch får +{n} Fokus.,Menu help for Defend. {n} is B_FOCUS_GAIN_DEFEND.,72
 battle_desc_special,Dubbel skada. Rensar alla\nspamkopior. Kostar {n} Fokus.,Menu help for Special. {n} is B_SPECIAL_COST.,72
 battle_desc_item,Använd en pryl. Tar hela turen.,Menu help for Item.,36
-battle_desc_flee,Håll B för att lämna tråden.,Menu help for Flee; the game also shows a fill bar while B is held.,36
+battle_desc_flee,Håll X (B) för att lämna tråden.,"Menu help for Flee. X is the key, (B) the button name the game text uses (see ui_controls_b); the game also shows a fill bar while it is held.",36
 battle_item_header,Välj en pryl,Item list header.,20
 battle_item_back,Tillbaka,Item list: back entry.,14
 battle_hud_focus,Fokus,"HUD label for FOCUS, next to the pips.",8
@@ -31,9 +31,13 @@ battle_log_defend,"Du håller god ton.\n+{hp} HP, +{n} Fokus.","Defend result. {
 battle_log_special,Källhänvisning! Länken fungerar.\n{n} i skada.,Special hit. {n} is the damage.,72
 battle_log_special_clear,Alla spamkopior rensas bort.,Special removed the Spambotten copies.,36
 battle_log_special_miss,Länken var död. Missar målet!,Special miss.,36
-battle_log_focus_low,För lite Fokus. Special kostar {n}.,Special chosen without enough FOCUS. {n} is B_SPECIAL_COST.,36
+battle_log_focus_low,För lite Fokus.\nKällhänvisning kostar {n}.,Special (the Källhänvisning menu row) chosen without enough FOCUS. {n} is B_SPECIAL_COST.,72
 battle_log_item_use,Du använder {item}.,Item used. Followed by the item's own effect line.,36
 battle_log_item_heal,Du återfår {hp} HP.,Healing item result.,36
+battle_log_item_cure_tilt,Tilt är borta.,Item result: only Tilt was on and the cure took it away.,24
+battle_log_item_cure_lagg,Lagg är borta.,Item result: only Lagg was on and the cure took it away.,24
+battle_log_item_cure_both,Tilt och Lagg är borta.,Item result: Tilt and Lagg were both on and the cure took them away.,24
+battle_log_item_focus,Du återfår {n} Fokus.,Item result: FOCUS gained from an item. {n} is the FOCUS actually gained (0 gives no line).,36
 battle_log_item_none,Du har inga prylar att använda.,Item menu chosen with no consumables.,36
 battle_log_flee_ok,Du lämnar tråden i tysthet.,Flee succeeded.,36
 battle_log_flee_fail,Tråden släpper inte taget!,Flee failed; it costs the turn.,36
@@ -64,12 +68,12 @@ battle_trick_scalper_recover_likes,Du tar tillbaka dina upp-tummar.,Win against 
 battle_trick_intal_stack,{enemy} höjer klockfrekvensen!,Intal-fanboy gains a Klockfrekvens stack (+15 % damage each).,36
 battle_trick_intal_reset,Du sänker tempot. Klockan\nåterställs.,Defend resets the Intal stacks.,72
 battle_trick_amdo_heal,Värde för pengarna! {enemy}\nläker {hp} HP.,AMDÖ-fanboy heals after you use an item. {hp} is the HP healed.,72
-battle_trick_nvidja_up,Exklusiv funktion! Special studsar.,Nvidja-fanboy '!' turn: the next Special is reflected for two rounds.,36
-battle_trick_nvidja_reflect,Specialen studsar tillbaka!\n-{hp} HP.,A Special hit Reflekt. {hp} is the HP lost.,72
+battle_trick_nvidja_up,Exklusiv funktion!\nKällhänvisning studsar.,Nvidja-fanboy '!' turn: the next Special (Källhänvisning) is reflected for two rounds.,72
+battle_trick_nvidja_reflect,Källhänvisningen studsar tillbaka!\n-{hp} HP.,A Special (Källhänvisning) hit the reflect. {hp} is the HP lost.,72
 battle_status_tilt,Tilt,Status badge: hit chance down.,12
 battle_status_lagg,Lagg,Status badge: damage down.,12
 battle_status_klock,Överklockad,Status badge: Intal stacks.,12
-battle_status_reflect,Reflekt,Status badge: Nvidja reflect.,12
+battle_status_reflect,Studs,Status badge: Nvidja reflect (the bounce of Exklusiv funktion).,12
 battle_status_blocked,Spärrad,Status badge: the action blocked by Pedanten.,12
 battle_status_tilt_on,Tilt! Du träffar sämre\ni {n} omgångar.,Tilt applied. {n} is TILT_ROUNDS.,72
 battle_status_lagg_on,Lagg! Mindre skada\ni {n} omgångar.,Lagg applied. {n} is LAGG_ROUNDS.,72

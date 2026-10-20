@@ -447,17 +447,19 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 		badges.append(Loc.text("battle_status_lagg"))
 	_player_status.text = " ".join(badges)
 	var status := ""
-	if int(view.copies) > 0:
-		status = Loc.text("battle_hud_copies", {"count": view.copies})
-	elif int(view.stacks) > 0:
-		status = "%s ×%d" % [Loc.text("battle_status_klock"), view.stacks]
-	elif int(view.reflect) > 0:
-		status = Loc.text("battle_status_reflect")
-	elif not String(view.blocked).is_empty():
-		status = Loc.text("battle_status_blocked")
+	var enemy_up := int(view.e_hp) > 0  # a beaten enemy keeps none of its tricks on the result screen
+	if enemy_up:
+		if int(view.copies) > 0:
+			status = Loc.text("battle_hud_copies", {"count": view.copies})
+		elif int(view.stacks) > 0:
+			status = "%s ×%d" % [Loc.text("battle_status_klock"), view.stacks]
+		elif int(view.reflect) > 0:
+			status = Loc.text("battle_status_reflect")
+		elif not String(view.blocked).is_empty():
+			status = Loc.text("battle_status_blocked")
 	_enemy_status.text = status
 	for i in _copies.size():
-		_copies[i].visible = i < int(view.copies)
+		_copies[i].visible = enemy_up and i < int(view.copies)
 
 
 func _tween_bar(bar: HpBar, target: float, animate: bool) -> void:

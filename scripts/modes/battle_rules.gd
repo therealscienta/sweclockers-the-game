@@ -10,7 +10,7 @@ extends RefCounted
 ## SPD first (a tie goes to the player). `play_round` returns the events in the order they happened, each
 ## `{key, text, fx, view}` plus extras (`dmg`, `crit`, `speaker`): `text` is the finished Swedish line, `fx` names the
 ## animation, `view` is the state shown after that event, so a scene can replay a round event by event while the rules
-## are already at its end. Timed statuses (Tilt, Lagg, Reflekt) count the player's actions: one applied by the enemy
+## are already at its end. Timed statuses (Tilt, Lagg, Studs) count the player's actions: one applied by the enemy
 ## covers the next TILT_ROUNDS or LAGG_ROUNDS actions of the player, however the speeds fall.
 
 const ACTIONS: Array[String] = ["attack", "defend", "special", "item"]
@@ -382,10 +382,22 @@ func _player_item(item_index: int, events: Array[Dictionary]) -> void:
 			keys.append("battle_log_item_heal")
 		vars["hp"] = healed
 	if effects.has("cure"):
+		var had_tilt := tilt > 0
+		var had_lagg := lagg > 0
 		tilt = 0
 		lagg = 0
+		if had_tilt and had_lagg:
+			keys.append("battle_log_item_cure_both")
+		elif had_tilt:
+			keys.append("battle_log_item_cure_tilt")
+		elif had_lagg:
+			keys.append("battle_log_item_cure_lagg")
 	if effects.has("focus"):
+		var focus_before := focus
 		focus = mini(focus + roundi(_const_or_number(String(effects.focus)) * power), Game.const_int("B_FOCUS_MAX"))
+		vars["n"] = focus - focus_before
+		if focus > focus_before:
+			keys.append("battle_log_item_focus")
 	if effects.has("clear_copies") and copies > 0:
 		copies = 0
 		keys.append("battle_log_special_clear")

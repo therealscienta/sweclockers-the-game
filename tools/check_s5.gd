@@ -23,7 +23,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["hp_bar", "basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -107,6 +107,13 @@ func _has_key(events: Array, key: String) -> bool:
 	return false
 
 
+func _event_with(events: Array, key: String) -> Dictionary:
+	for e: Dictionary in events:
+		if (e.keys as Array).has(key):
+			return e
+	return {}
+
+
 func _round(r: Object, action: String, item_index := -1) -> Array:
 	r.begin_round()
 	return r.play_round(action, item_index)
@@ -155,6 +162,12 @@ func _check_text() -> void:
 			_expect(Loc.has(key) or Loc.has(key + "_one") or not Loc.series(key).is_empty(), "%s names the string %s" % [path.get_file(), key])
 	for base in ["battle_log_attack", "battle_log_miss", "battle_log_enemy_hit", "battle_log_enemy_miss"]:
 		_expect(not Loc.series(base).is_empty(), "the variants of %s exist" % base)
+	# The move is Källhänvisning in every line (the menu row says so); no battle line calls it Special.
+	for row in CsvTable.rows("res://locale/sections/battle.csv"):
+		_expect(not String(row.sv).containsn("special"), "%s does not call the move Special (%s)" % [row.key, row.sv])
+	_expect(Loc.text("battle_log_focus_low", {"n": 3}).contains(Loc.text("battle_menu_special")), "the refusal names the move by its menu row")
+	_expect(Loc.text("battle_desc_flee").contains("X (B)"), "the flee help names the key with the button name the game text uses (%s)" % Loc.text("battle_desc_flee"))
+	_expect(Loc.text("battle_status_reflect") == "Studs", "the Nvidja badge is a Swedish word (%s)" % Loc.text("battle_status_reflect"))
 
 
 # ---- part 1b: the HP bar art ----
@@ -289,12 +302,34 @@ func _check_actions() -> void:
 	var cure := _rules("troll_bait", 1, {"inventory": [_stack("con_omstart")]})
 	cure.tilt = 2
 	cure.lagg = 2
-	_round(cure, "item", 0)
+	events = _round(cure, "item", 0)
 	_expect(cure.tilt == 0 and cure.lagg == 0, "the Omstartsknapp cures Tilt and Lagg")
+	# The log says what an item did: which statuses the cure took, how much FOCUS the drink gave, nothing for no change.
+	_expect(_event_with(events, "battle_log_item_cure_both").get("text", "").contains(Loc.text("battle_log_item_cure_both")), "the cure names Tilt and Lagg when both were on")
+	var cure_tilt := _rules("troll_bait", 1, {"inventory": [_stack("con_omstart")]})
+	cure_tilt.tilt = 2
+	events = _round(cure_tilt, "item", 0)
+	_expect(_has_key(events, "battle_log_item_cure_tilt") and not _has_key(events, "battle_log_item_cure_both") and not _has_key(events, "battle_log_item_cure_lagg"), "the cure names only Tilt when only Tilt was on")
+	var cure_lagg := _rules("troll_bait", 1, {"inventory": [_stack("con_omstart")]})
+	cure_lagg.lagg = 2
+	events = _round(cure_lagg, "item", 0)
+	_expect(_has_key(events, "battle_log_item_cure_lagg") and not _has_key(events, "battle_log_item_cure_both") and not _has_key(events, "battle_log_item_cure_tilt"), "the cure names only Lagg when only Lagg was on")
+	var cure_none := _rules("troll_bait", 1, {"inventory": [_stack("con_omstart")]})
+	events = _round(cure_none, "item", 0)
+	_expect(not _has_key(events, "battle_log_item_cure_both") and not _has_key(events, "battle_log_item_cure_tilt") and not _has_key(events, "battle_log_item_cure_lagg"), "the cure claims nothing when no status was on")
 	var energy := _rules("troll_bait", 1, {"inventory": [_stack("con_energi")]})
 	energy.focus = 0
-	_round(energy, "item", 0)
+	events = _round(energy, "item", 0)
 	_expect(energy.focus == 3 + 1, "the Energidryck gives 3 FOCUS (and the round's +1)")
+	_expect(_event_with(events, "battle_log_item_focus").get("text", "").contains(Loc.text("battle_log_item_focus", {"n": 3})), "the Energidryck line says it gave 3 FOCUS")
+	var energy_part := _rules("troll_bait", 1, {"inventory": [_stack("con_energi")]})
+	energy_part.focus = _game.const_int("B_FOCUS_MAX") - 1
+	events = _round(energy_part, "item", 0)
+	_expect(_event_with(events, "battle_log_item_focus").get("text", "").contains(Loc.text("battle_log_item_focus", {"n": 1})), "the Energidryck line counts only the FOCUS that fitted")
+	var energy_full := _rules("troll_bait", 1, {"inventory": [_stack("con_energi")]})
+	energy_full.focus = _game.const_int("B_FOCUS_MAX")
+	events = _round(energy_full, "item", 0)
+	_expect(not _has_key(events, "battle_log_item_focus"), "the Energidryck claims no FOCUS at full FOCUS")
 	# Flee: a failed attempt costs the turn, a successful one ends the battle with no reward.
 	var f := _rules("troll_bait")
 	events = _round(f, "flee")
@@ -703,6 +738,7 @@ func _check_scene() -> void:
 		_done("items")
 
 	await _check_input()
+	await _check_badges()
 	await _check_boss_untouched()
 
 
@@ -769,6 +805,33 @@ func _check_input() -> void:
 	await _until(func() -> bool: return not _em.running, 5.0)
 	_expect(_resolved.size() > _before and _resolved[_before][1].outcome == "flee", "the hold ends in a flee")
 	_done("input")
+
+
+## The enemy's status badge: it shows what the enemy has up, and a beaten enemy keeps none of it on the result screen.
+func _check_badges() -> void:
+	_before = _resolved.size()
+	_em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": "fan_nvidja", "level": 1, "seed": 4, "fast": false, "inventory": []})
+	var host := _main.get_node("ModeHost")
+	await _until(func() -> bool: return host.get_child_count() == 2, 4.0)
+	var b: Node = host.get_child(1) if host.get_child_count() == 2 else null
+	_expect(b != null, "the Nvidja battle comes up")
+	if b == null:
+		return
+	_expect(await _read_until(b, 1, 30.0), "the opening line closes and the menu opens")
+	b.rules.forced["hit"] = true
+	b.rules.forced["crit"] = false
+	b.rules.reflect = 2
+	b._apply_view(b.rules.view(), false)
+	_expect(b._enemy_status.text == Loc.text("battle_status_reflect"), "a reflecting Nvidja-fanboy shows its badge (%s)" % b._enemy_status.text)
+	b.rules.e_hp = 1
+	b.choose("attack")
+	_expect(await _read_until(b, 4, 30.0), "the last blow opens the result screen")
+	_expect(b.rules.outcome == "win" and b.rules.reflect > 0, "the fight is won with the reflect still up (%s, %d)" % [b.rules.outcome, b.rules.reflect])
+	_expect(b._enemy_status.text.is_empty(), "the beaten enemy shows no badge on the result screen (%s)" % b._enemy_status.text)
+	await _tap(&"btn_a")
+	_expect(await _until(func() -> bool: return _resolved.size() > _before, 5.0), "A closes the result screen and the win resolves")
+	await _until(func() -> bool: return not _em.running, 5.0)
+	_done("badges")
 
 
 ## A boss row runs the stage mode: the battle mode is for wild rows only.
