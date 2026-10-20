@@ -36,7 +36,7 @@ const FX_KEYS: Array[String] = [
 ]
 const AUDIO_CONSTANTS: Array[String] = [
 	"AUDIO_MUSIC_FADE_SEC", "AUDIO_ENCOUNTER_FADE_SEC", "AUDIO_SYNC_FADE_SEC", "AUDIO_JINGLE_DUCK_SEC", "AUDIO_PAUSE_DUCK_DB",
-	"AUDIO_MUSIC_GAIN_DB", "AUDIO_SFX_GAIN_DB", "AUDIO_SFX_POOL", "AUDIO_BLIP_PITCH_MIN", "AUDIO_BLIP_PITCH_MAX", "AUDIO_CHEAT_OFF_PITCH",
+	"AUDIO_MUSIC_GAIN_DB", "AUDIO_SFX_GAIN_DB", "AUDIO_SFX_POOL", "AUDIO_BLIP_PITCH_MIN", "AUDIO_BLIP_PITCH_MAX", "AUDIO_CHEAT_OFF_PITCH", "AUDIO_WARM_PER_FRAME",
 ]
 ## Each part adds its name when it reaches its last line: a script error inside a part would otherwise end it early and
 ## still print PASS.
@@ -155,6 +155,13 @@ func _check_data() -> void:
 		if manifest.has(file):
 			_expect((manifest[file].loop == "1") == (row.loop == "1"), "%s: loop is %s in the table and %s in the manifest" % [row.id, row.loop, manifest[file].loop])
 			_expect(float(manifest[file].peak_db) + row.gain_db.to_float() <= -0.5, "%s: its gain of %s dB leaves the peak (%s dBFS) under -0.5" % [row.id, row.gain_db, manifest[file].peak_db])
+	for row in music_rows:
+		# A jingle hands over to the tune that waits for it (Audio.play_music with after_jingle) inside its file; a loop never does.
+		if row.loop == "1":
+			_expect(row.handoff.is_empty(), "%s loops, so it has no handoff" % row.id)
+		elif manifest.has("music/%s.ogg" % row.id):
+			var length := float(manifest["music/%s.ogg" % row.id].seconds)
+			_expect(not row.handoff.is_empty() and row.handoff.to_float() > 0.0 and row.handoff.to_float() < length, "%s: its handoff (%s s) is inside the file (%s s)" % [row.id, row.handoff, length])
 	for row in sfx_rows:
 		sounds[row.id] = row
 		var file := "sfx/%s.wav" % row.id
@@ -163,7 +170,7 @@ func _check_data() -> void:
 		_expect(row.voices.to_int() >= 1 and row.cooldown_ms.to_int() >= 0, "%s: voices and cooldown are numbers" % row.id)
 		for other in String(row.cuts).split(" ", false):
 			_expect(sounds.has(other) or _row_ids(sfx_rows).has(other), "%s cuts %s, a sound of the table" % [row.id, other])
-	_expect(music_rows.size() == 12 and sfx_rows.size() == 23, "the tables name the 12 tracks and the 23 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
+	_expect(music_rows.size() == 12 and sfx_rows.size() == 24, "the tables name the 12 tracks and the 24 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
 	for dir_path in [MUSIC_DIR, SFX_DIR]:
 		for file in DirAccess.get_files_at(dir_path):
 			if file.ends_with(".ogg") or file.ends_with(".wav"):
@@ -258,8 +265,12 @@ func _scripts() -> Array[String]:
 
 func _check_manager() -> void:
 	var a := _audio
-	_expect(a.tracks.size() == 12 and a.sounds.size() == 23, "Audio loaded the 12 tracks and the 23 sounds")
+	_expect(a.tracks.size() == 12 and a.sounds.size() == 24, "Audio loaded the 12 tracks and the 24 sounds")
 	_expect(a.current_music() == &"" and a.music_voices_playing() == 0, "nothing plays before a game starts")
+	# The streams are loaded ahead of their first start (in a browser they are handed over as samples too): one stream each, kept.
+	await _frames(14)
+	_expect(a.warm_usec_of.size() == 12 and a._warm_queue.is_empty(), "the 12 tracks are warmed within a dozen frames (%d)" % a.warm_usec_of.size())
+	_expect(a._streams.size() == 12 and a._music_stream(&"hub") == a._music_stream(&"hub"), "and each stream is kept, so a start finds the one that was registered")
 	# Every track starts, with the loop flag its row says; the jingle plays once.
 	for id: StringName in a.tracks:
 		a.play_music(id, 0.0)
@@ -315,6 +326,53 @@ func _check_manager() -> void:
 	await _gsec(0.3)
 	_expect(a.music_voices_playing() == 0 and a.current_music() == &"", "stop_music fades to silence")
 
+	# A tune asked for after a jingle waits for it: the jingle plays on, the tune comes in at its handoff and only then.
+	var handoff := float(a.tracks[&"victory"].handoff)
+	_expect(handoff > 10.0 and handoff < 15.7, "the victory jingle hands over at %.1f s of its 15.7" % handoff)
+	a.play_music(&"hub", 0.0, true)
+	_expect(a.current_music() == &"hub" and a.handoff_left() == 0.0, "after_jingle with no jingle playing starts the tune at once")
+	a.play_music(&"victory")
+	var first_left: float = a.handoff_left()
+	_expect(first_left > handoff - 0.5 and first_left <= handoff, "a jingle that has just started has its whole handoff left (%.2f s)" % first_left)
+	a.play_music(&"hub", -1.0, true)
+	await _wall(0.5)  # the stream counts real seconds
+	_expect(a.current_music() == &"victory" and a.music_voices_playing() == 1 and a._waiting, "the tune waits: the jingle still sounds, alone")
+	_expect(a.handoff_left() < first_left, "and its wait runs down (%.2f s left)" % a.handoff_left())
+	a._current.player.seek(handoff - 0.4)
+	await _wall(0.1)
+	_expect(a.current_music() == &"victory" and a._waiting, "0.3 s before the handoff it still waits")
+	await _wall(0.6)
+	_expect(a.current_music() == &"hub" and not a._waiting, "at the handoff the tune takes over")
+	await _gsec(0.4)
+	_expect(a.music_voices_playing() == 1, "and the jingle has faded out under it")
+	# Another request ends the wait: an encounter's tune comes at once and the waiting one never starts.
+	a.play_music(&"victory")
+	a.play_music(&"hub", -1.0, true)
+	a.play_music(&"battle", 0.0)
+	_expect(a.current_music() == &"battle" and not a._waiting, "a request of another kind takes the wait off")
+	await _gsec(0.3)
+	a.play_music(&"victory")
+	a.play_music(&"hub", -1.0, true)
+	a.stop_music(0.0)
+	_expect(not a._waiting and a._wanted == &"", "stop_music takes the wait off too")
+	await _wall(0.2)
+	_expect(a.current_music() == &"", "and nothing starts afterwards")
+	# A jingle that has played out on its own does not make a tune wait.
+	a.play_music(&"victory", 0.0)
+	a._current.player.seek(15.6)
+	await _wall(0.3)
+	_expect(a.current_music() == &"" and a.handoff_left() == 0.0, "a jingle that has ended is no jingle (%s)" % a.current_music())
+	a.play_music(&"hub", -1.0, true)
+	_expect(a.current_music() == &"hub", "so a tune asked for after it starts at once")
+	a.stop_music(0.0)
+	# The web lock keeps the tune that was asked for after a jingle, as it keeps any other.
+	a.unlocked = false
+	a.play_music(&"hub", -1.0, true)
+	_expect(a._wanted == &"hub" and not a._waiting, "locked: the tune is kept and does not wait")
+	a._on_first_input()
+	_expect(a.current_music() == &"hub", "and the first key starts it")
+	a.stop_music(0.0)
+
 	# The web lock: nothing plays before the first key, the wanted track starts on it.
 	a.unlocked = false
 	a.play_music(&"hub")
@@ -355,7 +413,7 @@ func _check_manager() -> void:
 	for id: StringName in a.sounds:
 		a.sfx(id)
 		busy += 1
-	_expect(busy == 23 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 23 sounds at once need no more than the pool (%d players)" % a._pool.size())
+	_expect(busy == 24 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 24 sounds at once need no more than the pool (%d players)" % a._pool.size())
 	var playing := 0
 	for player: AudioStreamPlayer in a._pool:
 		playing += int(player.playing)
@@ -546,8 +604,12 @@ func _check_battle() -> void:
 	_expect(not _em.running, "the fight ends (dialogue %s '%s', state %s, outcome %s)" % [_dialogue.active, String(_dialogue._box.get_node("%Text").text), battle.state if is_instance_valid(battle) else "gone", battle.rules.outcome if is_instance_valid(battle) else ""])
 	await _gsec(0.4)
 	_expect(cursor_before == 0, "the cursor was back on the first row")
+	# The result screen was skipped at once, but the jingle is not cut: the area's tune waits for it and comes in at its handoff.
+	_expect(_tracks == ["battle", "victory"] and a.current_music() == &"victory" and a._waiting and a._wanted == &"hardware_stationara", "the jingle plays on after the fight, the area tune waits (%s)" % str(_tracks))
+	a._current.player.seek(float(a.tracks[&"victory"].handoff) - 0.3)
+	await _wall(0.6)
 	_expect(_tracks == ["battle", "victory", "hardware_stationara"], "the tunes went battle, victory, then the area again (%s)" % str(_tracks))
-	_expect(a.current_music() == &"hardware_stationara" or a.current_music() == &"" and _tracks.back() == "hardware_stationara", "and the area tune plays now (%s)" % a.current_music())
+	_expect(a.current_music() == &"hardware_stationara", "and the area tune plays now (%s)" % a.current_music())
 	_expect(_heard("hit") and _heard("enemy_defeated"), "the events of the fight made sound (%s)" % str(_sounds.map(func(s: Array) -> String: return s[0])))
 	_expect(_director.unmapped.is_empty(), "no battle event was without a route (%s)" % str(_director.unmapped))
 
@@ -625,7 +687,10 @@ func _check_stage() -> void:
 		await process_frame
 		guard += 1
 	await _gsec(0.4)
-	_expect(not _em.running and _tracks.back() == "hub" and a.current_music() == &"hub", "after the stage the hub tune is back (%s)" % str(_tracks))
+	_expect(not _em.running and _tracks.back() == "victory" and a.current_music() == &"victory" and a._wanted == &"hub", "after the stage the clear card's jingle plays on, the hub tune waits (%s)" % str(_tracks))
+	a._current.player.seek(float(a.tracks[&"victory"].handoff) - 0.3)
+	await _wall(0.6)
+	_expect(_tracks.back() == "hub" and a.current_music() == &"hub", "and the hub tune comes in at its handoff (%s)" % str(_tracks))
 	# The last stage has the last tune.
 	_tracks.clear()
 	_em.start({"kind": "boss", "stage_id": "B4"})
@@ -738,6 +803,23 @@ func _check_hooks() -> void:
 	var off: Array = _sounds.filter(func(s: Array) -> bool: return s[0] == "cheat_on")
 	_expect(off.size() == 1 and is_equal_approx(off[0][1], _game.const_float("AUDIO_CHEAT_OFF_PITCH")), "and turning off makes it lower (%s)" % str(off))
 	await _wall(0.2)
+	# The Moderator: the sting when he appears, the chime when the player gets away (not the Like sound it stood in with), the hammer when not.
+	for pair in [["building", "mod_escape"], ["road", "mod_escape"], ["caught", "ban_hammer"]]:
+		_sounds.clear()
+		_director._on_chase_ended(pair[0])
+		_expect(_heard(pair[1]) and not _heard("like_earned"), "a chase that ends '%s' makes %s (%s)" % [pair[0], pair[1], str(_sounds.map(func(s: Array) -> String: return s[0]))])
+		await _wall(0.2)
+	_sounds.clear()
+	_director._on_chase_ended("cancelled")
+	_expect(_sounds.is_empty(), "and a chase that is only cancelled makes no sound")
+	_director.refresh()
+	await _gsec(0.3)
+	_expect(a.current_music() == _director.area_track(_ow.room.area), "the map's tune is back after the chases (%s)" % a.current_music())
+	_sounds.clear()
+	_director._on_chase_started()
+	_expect(_heard("mod_alert") and a.current_music() == &"chase", "he appears with his sting and the chase tune")
+	_director.refresh()
+	await _gsec(0.3)
 	# An event or a battle fx with no route is a warning and a list, not a crash.
 	_expect(not _director.play_route("event", "no_such_event"), "an event without a route plays nothing")
 	_director._on_battle_event({"fx": "no_such_fx"})

@@ -294,6 +294,11 @@ SFX = {
                     V(f=hz(midi("Bb6")), dur=.4, at=.09, d=.25, dec=.28, v=.8, vib=(9, .3)),
                     V("t", f=hz(midi("A2")), dur=.4, at=.09, dec=.3, v=.5),
                     V("n", f=36000, f2=12000, dur=.05, at=.09, dec=.02, v=.3)]),
+    # The way out of mod_alert: a rising A major run, then E and A (a fifth) where the alert held E and B flat (a tritone).
+    "mod_escape": X(arp(["A4", "C#5", "E5", "A5", "C#6"], .05, last=.25, d=.25, dec=.1)
+                    + [V(f=hz(midi("E6")), dur=.5, at=.25, d=.5, dec=.3, vib=(7, .25)),
+                       V(f=hz(midi("A6")), dur=.5, at=.25, d=.25, dec=.3, v=.7, vib=(7, .25)),
+                       V("t", f=hz(midi("A2")), dur=.5, at=.25, dec=.35, v=.5)]),
 }
 
 
