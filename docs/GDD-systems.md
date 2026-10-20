@@ -1,6 +1,6 @@
 # GDD systems chapter (P-02)
 
-Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.8. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job. Revised 2026-10-17 for the Marknad and Dagens fynd split (Core Block v0.6): sections 6 and 7 and the market constants.
+Draft for M2 · 2026-10-17 · Inputs: `docs/CONCEPT.md` (approved M1), `docs/CULTURE.md` v0.2, `docs/PLAN.md` v0.8. Every number lives in `data/constants.csv`, the only source. `CODE_NAMES` are its rows; the bracketed value is a copy. Working names are English; Swedish text is P-08's job. Revised 2026-10-17 for the Marknad and Dagens fynd split (Core Block v0.6): sections 6 and 7 and the market constants. Revised 2026-10-20 to the built game (S9): sections 7 and 10.
 
 ## 1. Core loop and timing
 
@@ -160,18 +160,18 @@ A news board pays once, whatever the tone, so the wrong tone's penalty is final 
 | Retailer | Quirk (staples at 1.0 x fair, plus `DEAL_POSTS_PER_THREAD` (2) other posts per cycle) |
 |---|---|
 | Unet | Legit posts only at 1.0 x fair; never a bot post |
-| Webhallon | One legit post per cycle is a flash deal at `FLASH_DEAL_MULT` (x0.75) |
-| Eljätten | Sells the Garantibevis (`WARRANTY_FAIR_VALUE` (12)): one use on a Marknad purchase you pick; if it arrives Undvik or never arrives, refunds `WARRANTY_REFUND` (80%) of the price |
-| Inkomplett | Gear arrives without cable, power `CABLE_PENALTY` (x0.8) until you buy a Kabel (fair `CABLE_FAIR_VALUE` (6)) |
+| Webhallon | One legit post per cycle is a flash deal at `FLASH_DEAL_MULT` (x0.75) of its ask. It is drawn among all the thread's legit posts, staples included, so a staple can cost less than its fair value for one cycle |
+| Eljätten | Sells the Garantibevis (`WARRANTY_FAIR_VALUE` (12)), a key item. While one is held, every Marknad purchase asks whether to use it; a yes uses it up whatever arrives, and if the item arrives Undvik or never arrives it refunds `WARRANTY_REFUND` (80%) of the price |
+| Inkomplett | Every gear piece bought here, bargains included, arrives without its cable and runs at `CABLE_PENALTY` (x0.8) until a Strömkabel is held (fair `CABLE_FAIR_VALUE` (6)); the cashier offers one after the purchase |
 | NetOffNet | A purchase brings a Returkvitto: one return per cycle at `RETURN_RATE` (80%) of the price |
 
 **Store reps:** Unet and Webhallon each have a small subsection with a friendly rep NPC (hints on Awards, tells and the Kabel; no shop, no fights), as their real counterparts have official accounts. The other three retailers appear through deal posts only.
 
 **Cycle** (one counter): starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad or Fyndtrådar. Marknad shows `MARKET_LISTINGS_PER_CYCLE` (8) annonser, at most 2 per item; cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam; every cycle has a legit consumable; after boss 1 it adds the legit Toppklass GPU and the Undvik decoy for the Crysis gate, both annonser because only members scam. Each retailer thread shows its staples and the other posts; a cycle always includes one bargain and one bot post for the daily action.
 
-**Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try; failing withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
+**Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try, spent once a tone is chosen. A haggle that succeeds keeps the annons at the new price, and the player can still walk away from it; a refused one withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
 
-**Sell** (in Marknad): any non-key item at `SELL_RATE` (50%) of its fair value at the true grade. The Voltpryl, which Överklockaren sells at its fair value of 20, sells back at 10.
+**Sell** (at the sell spot in Marknad): the list shows the bag per stack, and a sale takes one unit at a time at `SELL_RATE` (50%) of its fair value at the true grade (a scam's Undvik sells as Undvik), plus `PERK_HEDERSMEDLEM_SELL_BONUS` from Hedersmedlem. Key items are shown dimmed and cannot be sold. The Voltpryl, which Överklockaren sells at its fair value of 20, sells back at 10.
 
 ## 8. Konami cheat
 
@@ -202,15 +202,17 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 |---|---|
 | version, playtime_sec | `SAVE_VERSION` (1); seconds of play |
 | likes, points, hp | ints; rank is derived from Points |
-| inventory | `{item_id, grade, qty}`, at most `INV_SLOTS` (12) stacks of `STACK_MAX` (9); key items excluded |
-| equipment | `{chip, cooler, psu}` item ids |
-| position | room id, tile, last Kaffemaskin room |
-| flags | bosses cleared, doors opened, key items, `cheat_konami`, `invincible` |
-| payouts | `{daily, daily_cycle}`: the Dagens fynd Gillas that paid and the cycle of the last Gilla. A finished news board is the flag `<board id>_done` and a help post `<id>_solved` and `<id>_tried_<tone>` in `flags` (S8) |
-| stage_clears | per stage: first-clear flag, best time, best tier |
-| repeat | win counter per `area:enemy` |
-| encounter | steps and zone steps since the last fight |
-| market | cycle number, play seconds at the last cycle, annonser and deal posts, seller stars and sales, held Garantibevis and Returkvitto, and `held`, the Dagens fynd bargain held for you |
+| flags | bosses cleared (`boss_<n>`), gates (`crysis_open`), community payouts (`<board id>_done`, `<id>_solved`, `<id>_tried_<tone>`), the Moderator (`mod_warned`, `mod_escaped`), `cheat_konami`, `invincible` |
+| rest | the last Kaffemaskin: room, tile and facing |
+| position | room id, tile, facing and the ids of the pickups collected |
+| inventory | `{stacks, keys}`: at most `INV_SLOTS` (12) stacks `{item_id, grade, qty}` of up to `STACK_MAX` (9), with `nocable` on Inkomplett gear; `keys` is the key items outside the stacks (the Monsterkort, Strömkabel, Garantibevis, and the Returkvitto with `covers`, the purchase it takes back) |
+| equipment | `{chip, cooler, psu}`, each `{item_id, grade}` plus `nocable` when it came from Inkomplett |
+| market | the cycle and the play seconds and bosses it started at, the cycle of the last return, the cycle's annonser and deal posts, the Dagens fynd ids (`daily`), the sellers' stars and sales, the bot accounts and `held`, the Dagens fynd bargain held for you |
+| payouts | `{daily, daily_cycle}`: the Dagens fynd Gillas that paid and the cycle of the last Gilla (S8) |
+| encounters | the win counter per `area:enemy` (`repeat`) and the Repel steps left |
+| quests | the quest log: steps started, done and ticked, the facts and the wins |
+
+`inventory`, `equipment` and `market` are S9's sections. A hand-edited save is read defensively: unknown items, bad grades, empty or oversize stacks and a thirteenth stack are dropped. A stage clear is the flag `boss_<n>`; a chase with the Moderator is never saved.
 
 ## 11. Constants and repeat-action audit
 
