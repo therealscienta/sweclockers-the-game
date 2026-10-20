@@ -61,20 +61,22 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	};
 	// A box: the first press of A types it out at once, the next one closes it.
 	const closeBox = async () => { await press("z", 350); await press("z", 350); };
-	// Walks `tiles` (the tile the player stands on first) with held keys: the next key goes down a moment before each arrival, because a
-	// key still held when the step ends takes one more step the same way. A tile is known to be reached by its `[S2] step` line.
+	// Walks `tiles` (the tile the player stands on first) with held keys, as a player does: the key of the step after next goes down
+	// part-way through the step the player is on, because a key still held when a step ends takes one more step the same way. A tile is
+	// reached when its `[S2] step` line is logged.
 	const runPath = async (tiles) => {
 		const keys = { "0,-1": "ArrowUp", "0,1": "ArrowDown", "-1,0": "ArrowLeft", "1,0": "ArrowRight" };
 		const keyOf = (i) => keys[`${tiles[i + 1][0] - tiles[i][0]},${tiles[i + 1][1] - tiles[i][1]}`];
+		const arrived = (i) => waitFor(logs, `[S2] step (${tiles[i][0]}, ${tiles[i][1]})`, 2000);
 		let held = keyOf(0);
 		await page.keyboard.down(held);
-		for (let i = 1; i < tiles.length; i++) {
-			const seen = await waitFor(logs, `[S2] step (${tiles[i][0]}, ${tiles[i][1]})`, 2000);
-			if (!seen) break;
-			if (i === tiles.length - 1) break;
+		for (let i = 1; i < tiles.length - 1; i++) {
+			if (i > 1 && !(await arrived(i - 1))) break;
+			await sleep(130); // part-way through the step to tiles[i]
 			const next = keyOf(i);
 			if (next !== held) { await page.keyboard.up(held); await page.keyboard.down(next); held = next; }
 		}
+		await arrived(tiles.length - 1);
 		await page.keyboard.up(held);
 	};
 
