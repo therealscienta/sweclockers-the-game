@@ -1,6 +1,4 @@
 id,kind,enemy_id,weight,level,mode
-S2,wild,troll_bait,6,1,battle
-S2,wild,fan_intal,4,1,battle
 MAP,wild,troll_bait,6,1,battle
 MAP,wild,fan_intal,4,1,battle
 M2,wild,bot_spam,4,2,battle

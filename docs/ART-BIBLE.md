@@ -478,7 +478,7 @@ Then a hand pass fixes what the script missed. The touched-up PNG is the committ
 
 **Downloads.** A cloud session reaches `cdn.leonardo.ai` only if Dennis has added the domain to the project's cloud environment (allowed domains). Try one download first; if it is blocked, Dennis downloads the image and uploads it.
 
-**Rights and logging.** Dennis has still to confirm that his Leonardo plan gives him rights to the output; the contest makes him guarantee his rights and license the entry to SweClockers and ASUS (open item). Every Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend goes beside `docs/TOKENS.md`.
+**Rights and logging.** Dennis confirmed on 20 Oct that his paid Leonardo plan gives him ownership of the output (Leonardo's terms, updated 19 Jan 2026, clause 8.3; the API FAQ says the same for API generations), which the contest needs, since he guarantees his rights and licenses the entry to SweClockers and ASUS. That holds on three conditions: generate privately (private mode in the web app, `public: false` through the API), since public outputs are licensed to every Leonardo user; never use free-plan outputs, which belong to Leonardo; and never prompt for the likeness of a real person (ToS 5.2(h)(iii)). Every Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend goes beside `docs/TOKENS.md`.
 
 ## 11. Rules
 
@@ -489,6 +489,7 @@ Then a hand pass fixes what the script missed. The touched-up PNG is the committ
 5. Do draw from the traits and your own shapes. Don't trace, import or recolour any SweClockers original, use real logos, real staff or real members, or put text in sprites except `title_logo`.
 6. Do give Leonardo only text prompts and our own redraws. Don't upload the original SweClockers mascot, Likes icon or Awards to it, and don't commit its output before the cleanup script and a hand pass.
 7. Do log the tool, model and prompt of every asset in `docs/ASSETS.md`, and the Leonardo spend beside `docs/TOKENS.md`.
+8. Do generate Leonardo images privately on the paid plan (private mode in the web app, `public: false` through the API). Don't use free-plan or public outputs, and don't prompt for the likeness of a real person.
 
 ASSUMED:
 

@@ -5,6 +5,8 @@ gold. Dark colours only as accents. One 1 px ink outline outside the silhouette,
 top left, at most three tones per material. File names follow `spr_item_<item_id>_icon.png`,
 the item ids of data/items.csv (S2 loads them under that name).
 """
+import math
+
 from forge_art.pix import Asset, Canvas
 
 
@@ -87,10 +89,225 @@ def con_voltpryl() -> list[str]:
     return c.rows()
 
 
+# ---------------------------------------------------------------- run 11: the consumables and the gear
+
+def con_pizza() -> list[str]:
+    """LAN-pizza: a white cardboard box seen from above with a gold pie in it, red pepperoni, and one wedge gone (the box
+    shows). Colours: 0 ink, 4 paper, a gold, 8 red."""
+    c = Canvas(16, 16)
+    c.rect(1, 1, 14, 14, "4")                            # the box
+    c.ellipse(7.5, 7.5, 5.8, 5.8, "a")                   # the pie
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 7.5, y + 0.5 - 7.5
+            if c.get(x, y) == "a" and dx > 0.3 and dy > 0.3 and 0.27 < dy / dx < 3.7:
+                c.px(x, y, "4")                          # the missing slice, a 60 degree wedge
+    c.pts("8", (4, 5), (5, 5), (8, 3), (9, 3), (4, 9), (5, 9), (8, 10), (9, 10), (10, 6), (11, 6))
+    c.outline("0")
+    return c.rows()
+
+
+def con_ignorelista() -> list[str]:
+    """Ignoreringslista: a paper scroll with a mist roll at each end, four blocked names on it and a red cross over them.
+    Colours: 0 ink, 4 paper, 3 mist, 8 red."""
+    c = Canvas(16, 16)
+    c.rect(2, 3, 13, 12, "4")                            # the sheet
+    c.rect(1, 1, 14, 2, "3")                             # top roll, lit on its top row
+    c.rect(1, 1, 14, 1, "4")
+    c.rect(1, 13, 14, 14, "3")                           # bottom roll
+    c.rect(1, 13, 14, 13, "4")
+    for y, x1 in ((4, 10), (6, 8), (8, 11), (10, 7)):    # the names
+        c.rect(3, y, x1, y, "3")
+    for dx in (0, 1):                                    # the cross, two pixels thick
+        c.line(3 + dx, 4, 10 + dx, 11, "8")
+        c.line(11 - dx, 4, 4 - dx, 11, "8")
+    c.outline("0")
+    return c.rows()
+
+
+def con_omstart() -> list[str]:
+    """Omstartsknapp: a round red button in a mist bezel with a paper reload arrow on it: an open circle that runs clockwise
+    and ends in a head pointing right along the top. Colours: 0 ink, 3 mist, 8 red, 4 paper."""
+    c = Canvas(16, 16)
+    c.ellipse(7.5, 7.5, 7.0, 7.0, "3")                   # bezel
+    c.ellipse(7.5, 7.5, 5.4, 5.4, "8")                   # the button
+    c.pts("4", (6, 4), (7, 4), (8, 2), (8, 3), (8, 4), (8, 5), (8, 6), (9, 3), (9, 4), (9, 5), (10, 4),   # top and the head
+          (5, 5), (4, 6), (4, 7), (4, 8), (4, 9), (5, 10),                  # left
+          (6, 11), (7, 11), (8, 11), (9, 11), (10, 10),                     # bottom
+          (11, 7), (11, 8), (11, 9))                                        # right, where the arrow starts
+    c.outline("0")
+    return c.rows()
+
+
+def con_energi() -> list[str]:
+    """Energidryck: a tall sky can with mist rims and a big gold lightning bolt. Colours: 0 ink, e sky, 3 mist, a gold."""
+    c = Canvas(16, 16)
+    c.rect(3, 1, 12, 14, "e")                            # the can
+    c.rect(3, 1, 12, 2, "3")                             # top rim
+    c.rect(3, 13, 12, 14, "3")                           # bottom rim
+    c.rect(3, 3, 4, 12, "3")                             # lit left edge
+    for y, x0, x1 in ((4, 8, 10), (5, 7, 9), (6, 6, 8), (7, 5, 10), (8, 8, 9), (9, 7, 8), (10, 6, 7)):   # the bolt
+        c.rect(x0, y, x1, y, "a")
+    c.outline("0")
+    return c.rows()
+
+
+def _chip_body(c: Canvas, x0: int, y0: int, x1: int, y1: int, pins: str = "a", lit: str = "4") -> None:
+    """A mist square with a lit top and left edge (`lit`, none when it is mist) and pins on every side."""
+    c.rect(x0, y0, x1, y1, "3")
+    c.rect(x0, y0, x1, y0, lit)
+    c.rect(x0, y0, x0, y1, lit)
+    for i in range(x0 + 1, x1, 2):
+        c.px(i, y0 - 1, pins)
+        c.px(i, y1 + 1, pins)
+    for j in range(y0 + 1, y1, 2):
+        c.px(x0 - 1, j, pins)
+        c.px(x1 + 1, j, pins)
+
+
+def chip_dualcore() -> list[str]:
+    """Överklockad dualcore: a chip with two gold cores and its top-right corner burnt away, soot round the hole.
+    Colours: 0 ink, 3 mist, 4 paper, a gold."""
+    c = Canvas(16, 16)
+    _chip_body(c, 3, 3, 12, 12)
+    c.rect(5, 6, 6, 10, "a")                             # the two cores
+    c.rect(9, 6, 10, 10, "a")
+    c.pts(".", (12, 3), (11, 3), (12, 4), (13, 3), (12, 2), (13, 4))   # the burnt corner...
+    c.pts("0", (10, 3), (11, 4), (12, 5), (10, 4), (11, 5))            # ...and the soot
+    c.outline("0")
+    return c.rows()
+
+
+def chip_quadcore() -> list[str]:
+    """Hyfsad quadcore: a clean chip with four tidy gold dots. Colours: 0 ink, 3 mist, 4 paper, a gold."""
+    c = Canvas(16, 16)
+    _chip_body(c, 3, 3, 12, 12)
+    for x, y in ((5, 5), (9, 5), (5, 9), (9, 9)):
+        c.rect(x, y, x + 1, y + 1, "a")
+    c.outline("0")
+    return c.rows()
+
+
+def chip_karnkraft() -> list[str]:
+    """Kärnkraft 8: a big chip with eight glowing cores in a ring (3 by 3 without the middle), gold with a paper spark.
+    Colours: 0 ink, 3 mist, 4 paper, a gold."""
+    c = Canvas(16, 16)
+    _chip_body(c, 2, 2, 13, 13)
+    for row in (4, 7, 10):
+        for col in (4, 7, 10):
+            if (row, col) != (7, 7):
+                c.rect(col, row, col + 1, row + 1, "a")
+                c.px(col, row, "4")
+    c.outline("0")
+    return c.rows()
+
+
+def chip_intal() -> list[str]:
+    """Intal Kärna 9: a chip under a navy heat spreader with a sky lit edge, and a square navy flag on a pole planted on its
+    top right (the Intal shape). Colours: 0 ink, 3 mist, d navy, e sky (the lit edge of the cap, the pins, the flag's glint)."""
+    c = Canvas(16, 16)
+    _chip_body(c, 2, 5, 11, 13, pins="e", lit="3")
+    c.rect(4, 7, 9, 11, "d")                             # the cap
+    c.rect(4, 7, 9, 7, "e")
+    c.rect(4, 7, 4, 11, "e")
+    c.rect(10, 0, 10, 5, "3")                            # the pole
+    c.rect(11, 0, 14, 3, "d")                            # the flag
+    c.rect(11, 0, 12, 0, "e")
+    c.outline("0")
+    return c.rows()
+
+
+def chip_amdo() -> list[str]:
+    """AMDÖ Trådrivaren: a chip under a red heat spreader, a paper coupon torn off at its corner with a dashed red edge and
+    two red dots. Colours: 0 ink, 3 mist, 8 red, 4 paper."""
+    c = Canvas(16, 16)
+    _chip_body(c, 2, 2, 11, 11, pins="8")
+    c.rect(4, 4, 9, 8, "8")                              # the cap
+    c.rect(4, 4, 9, 4, "4")
+    c.rect(4, 4, 4, 8, "4")
+    c.rect(8, 9, 14, 14, "4")                            # the coupon
+    for x in (8, 10, 12, 14):
+        c.px(x, 9, "8")
+        c.px(x, 14, "8")
+    for y in (11, 13):
+        c.px(8, y, "8")
+        c.px(14, y, "8")
+    c.pts("8", (10, 11), (12, 11))
+    c.outline("0")
+    return c.rows()
+
+
+def chip_nvidja() -> list[str]:
+    """GrillForce Spis 60: a graphics card that is a stove: a forest hob with two burners that are fans (an orange ring and
+    cross), a lime front with knobs and an oven door with a handle. Colours: 0 ink, c lime, b forest, 9 orange."""
+    c = Canvas(16, 16)
+    c.rect(1, 1, 14, 14, "c")
+    c.rect(1, 1, 14, 7, "b")                             # the hob
+    for x0 in (2, 9):
+        c.pts("9", (x0 + 1, 2), (x0 + 2, 2), (x0 + 3, 2), (x0, 3), (x0 + 4, 3), (x0, 4), (x0 + 2, 4), (x0 + 4, 4),
+              (x0, 5), (x0 + 4, 5), (x0 + 1, 6), (x0 + 2, 6), (x0 + 3, 6), (x0 + 2, 3), (x0 + 2, 5))
+        c.pts("9", (x0 + 1, 4), (x0 + 3, 4))
+    for x in (3, 6, 9, 12):                              # knobs
+        c.px(x, 9, "b")
+    c.rect(2, 11, 13, 14, "b")                           # the oven door...
+    c.rect(4, 12, 11, 12, "c")                           # ...with its handle
+    c.outline("0")
+    return c.rows()
+
+
+def cool_orkan() -> list[str]:
+    """Luftkylare Orkan: a tower cooler seen from the front: a mist fin stack with steel gaps and a big fan on it, a paper
+    disc with four swirling steel blades round a mist hub. Colours: 0 ink, 3 mist, 2 steel, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(1, 1, 14, 14, "3")
+    for y in range(2, 14, 2):
+        c.rect(1, y, 14, y, "2")                         # the fins
+    c.ellipse(7.5, 7.5, 6.2, 6.2, "4")                   # the fan
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 7.5, y + 0.5 - 7.5
+            r = (dx * dx + dy * dy) ** 0.5
+            if c.get(x, y) == "4" and r > 1.8:
+                ang = math.degrees(math.atan2(dy, dx)) % 360
+                if (ang + r * 16) % 90 < 38:
+                    c.px(x, y, "2")                      # a blade
+    c.rect(7, 7, 8, 8, "3")                              # hub
+    c.outline("0")
+    return c.rows()
+
+
+def psu_stabil() -> list[str]:
+    """Nätagg Stabil 750: a mist box with three steel vent slits and a gold label, and a steel cable bundle leaving it
+    for a gold plug. Colours: 0 ink, 3 mist, 2 steel, a gold."""
+    c = Canvas(16, 16)
+    c.rect(1, 3, 10, 13, "3")
+    for y in (5, 7, 9):                                  # vent slits
+        c.rect(3, y, 8, y, "2")
+    c.rect(3, 11, 8, 12, "a")                            # label
+    c.rect(11, 8, 12, 9, "2")                            # the bundle: out of the box, up, to the plug
+    c.rect(12, 6, 13, 9, "2")
+    c.rect(11, 6, 12, 6, "2")
+    c.rect(13, 3, 14, 5, "a")
+    c.outline("0")
+    return c.rows()
+
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
     Asset("col_forsta_gilla", {"icon": [col_forsta_gilla()]}),
     Asset("col_diskett", {"icon": [col_diskett()]}),
     Asset("con_voltpryl", {"icon": [con_voltpryl()]}),
+    Asset("con_pizza", {"icon": [con_pizza()]}),
+    Asset("con_ignorelista", {"icon": [con_ignorelista()]}),
+    Asset("con_omstart", {"icon": [con_omstart()]}),
+    Asset("con_energi", {"icon": [con_energi()]}),
+    Asset("chip_dualcore", {"icon": [chip_dualcore()]}),
+    Asset("chip_quadcore", {"icon": [chip_quadcore()]}),
+    Asset("chip_karnkraft", {"icon": [chip_karnkraft()]}),
+    Asset("chip_intal", {"icon": [chip_intal()]}),
+    Asset("chip_amdo", {"icon": [chip_amdo()]}),
+    Asset("chip_nvidja", {"icon": [chip_nvidja()]}),
+    Asset("cool_orkan", {"icon": [cool_orkan()]}),
+    Asset("psu_stabil", {"icon": [psu_stabil()]}),
 ]
