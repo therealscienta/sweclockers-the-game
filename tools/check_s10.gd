@@ -644,7 +644,7 @@ func _check_hooks() -> void:
 	await _gsec(0.3)
 	# The signals the director listens to are connected.
 	for pair in [[_ow.door_blocked, "door_blocked"], [_ow.pickup_collected, "pickup_collected"], [_ow.pickup_blocked, "pickup_blocked"], [_ow.hazard_stepped, "hazard_stepped"],
-			[_trade.bought, "Trade.bought"], [_trade.sold, "Trade.sold"], [_trade.gate_opened, "Trade.gate_opened"], [_trade.screen.sfx, "TradeScreen.sfx"],
+			[_trade.bought, "Trade.bought"], [_trade.sold, "Trade.sold"], [_trade.gate_opened, "Trade.gate_opened"], [_trade.npc_gave, "Trade.npc_gave"], [_trade.screen.sfx, "TradeScreen.sfx"],
 			[_cheat.activated, "Cheat.activated"], [_hud.banner_shown, "Hud.banner_shown"], [_dialogue.blip, "Dialogue.blip"], [_dialogue.sfx, "Dialogue.sfx"],
 			[_profile.likes_changed, "Profile.likes_changed"], [_profile.points_changed, "Profile.points_changed"]]:
 		var linked := false
@@ -708,6 +708,11 @@ func _check_hooks() -> void:
 	_sounds.clear()
 	_trade.sold.emit({"item_id": "x", "grade": "bra_produkt", "price": 4})
 	_expect(_heard("sell"), "a sale makes sell")
+	await _wall(0.15)
+	_sounds.clear()
+	_trade.npc_gave.emit("overklockaren", "con_voltpryl")
+	_expect(_heard("like_earned") and not _heard("buy"), "the free Voltpryl sounds like a pickup and not like a purchase")
+	await _wall(0.15)
 	_sounds.clear()
 	_trade.gate_opened.emit()
 	_expect(_heard("door"), "the Crysis gate opening makes the door sound")

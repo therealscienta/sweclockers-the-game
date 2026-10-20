@@ -34,7 +34,7 @@ ui_about_title,Om spelet,About screen title.,24
 ui_about_fan,Ett fanprojekt för SweClockers\ncommunity.,About: what this is.,72
 ui_about_contest,Ett bidrag till SweClockers\ntävling.,About: the contest entry.,72
 ui_about_parody,Alla företag och märken i spelet\när parodier.,About: disclaimer. No real person is meant.,72
-ui_about_credits,"Av Dennis, med hjälp av Claude.",About: credit line. [CHECK] with Dennis: name and AI credit are his call.,36
+ui_about_credits,"Av Dennis, med hjälp av Claude.",About: credit line. Dennis keeps the name and the AI credit as written.,36
 ui_about_engine,Byggt i Godot.,About: engine credit.,36
 ui_about_code_label,Tävlingskod,About: label of the contest code slot (top 3 get a personal code).,24
 ui_about_code_none,(ingen kod ännu),About: shown while the code constant is empty.,24
