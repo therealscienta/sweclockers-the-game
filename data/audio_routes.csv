@@ -10,10 +10,11 @@ mode,battle,battle,
 mode,stub_battle,battle,
 mode,stage,boss_stage,"Used when stages.csv names no music"
 mode,stub_stage,boss_stage,
-mode,ban,,"The ban notice has no music of its own: the chase tune (mode chase, when P-07 renders it) or the map tune goes on until the player wakes"
+mode,ban,,"The ban notice is silent: the music stops at the hammer (event mod_ban) and the area's comes back when the player wakes"
+mode,chase,chase,"The Moderator chase (S16): replaces the area tune while he is on the screen"
 start,wild,error,The sound at the flash of a wild encounter
 start,boss,dialup_burst,The sound at the flash of a boss link
-start,mod,,"Silent on purpose: the hammer (event mod_catch) is the sound"
+start,mod,,"Silent on purpose: the hammer (event mod_ban) is the sound"
 fx,player_hit,hit,Battle events (event.fx)
 fx,player_crit,hit like_earned,A Toppklass hit
 fx,player_special,hit,
@@ -44,10 +45,10 @@ event,door_blocked,error,
 event,pickup,like_earned,
 event,pickup_blocked,error,
 event,hazard,hurt,
+event,mod_chase_end,like_earned,"An escape (building or road) from the Moderator; stand-in chime. A catch is the hammer, mod_ban"
 event,likes,like_earned,Likes gained
 event,points,points_tick,Points gained
 event,cheat_on,cheat_on,
 event,cheat_off,cheat_on,Pitched down
-event,mod_chase_start,error,"The Moderator appears. Stand-in until P-07 renders mod_alert"
-event,mod_chase_end,like_earned,"An escape (building or road). Stand-in chime; a catch and a cancelled chase are silent"
-event,mod_catch,hurt,"The ban hammer comes down. Stand-in until P-07 renders ban_hammer"
+event,mod_chase_start,mod_alert,"The sting at the red exclamation mark when the Moderator appears. The tune `chase` has no route yet: S16 decides how a chase starts and ends it"
+event,mod_ban,ban_hammer,The hammer when the Moderator catches the player

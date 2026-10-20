@@ -267,9 +267,9 @@ func _check_data() -> void:
 	var routes := {}
 	for row in CsvTable.rows("res://data/audio_routes.csv"):
 		routes["%s/%s" % [row.kind, row.key]] = String(row.target)
-	for key in ["event/mod_chase_start", "event/mod_chase_end", "event/mod_catch", "start/mod", "mode/ban"]:
+	for key in ["event/mod_chase_start", "event/mod_chase_end", "event/mod_ban", "start/mod", "mode/ban", "mode/chase"]:
 		_expect(routes.has(key), "audio_routes.csv has the row %s" % key)
-	_expect(routes.get("start/mod", "x") == "" and routes.get("mode/ban", "x") == "", "the ban's start flash and notice are silent on purpose: the hammer (mod_catch) is the sound")
+	_expect(routes.get("start/mod", "x") == "" and routes.get("mode/ban", "x") == "", "the ban's start flash and notice are silent on purpose: the hammer (mod_ban) is the sound")
 	# the plaza loop of the fair part stands on floor of the town
 	for t in _loop():
 		_expect(_player_open(t) and _map.region_at(t) == "O", "the plaza loop tile %s is floor in Övriga's town" % t)
@@ -488,7 +488,8 @@ func _check_flow() -> void:
 	_ended.clear()
 	await _wait_for(func() -> bool: return not _ended.is_empty(), 10.0)
 	_expect(_ended == ["caught"] and _ow.chase != null and _ow.chase.is_swinging() and _ow.locked, "a player who stands still is caught: the hammer comes up and the overworld locks (%s)" % str(_ended))
-	_expect(_heard("mod_catch"), "and the hammer comes down with a sound (%s)" % str(_sounds))
+	_expect(_heard("mod_ban"), "and the hammer comes down with a sound (%s)" % str(_sounds))
+	_expect(_audio.current_music() == &"", "and the music stops at the hammer (%s)" % _audio.current_music())
 	await _wait_for(func() -> bool: return _ban_up(), 10.0)
 	_expect(_ban_up() and _started == 1, "the ban notice comes up as an encounter through the manager (%d started)" % _started)
 	if _ban_up():
@@ -538,11 +539,10 @@ func _check_flow() -> void:
 	await _run([Vector2i(10, 0)])
 	await _wait_for(func() -> bool: return _dialogue.active)
 	_expect(_ow.room.id == "O1" and _box_text() == Loc.text("mod_moved"), "with the warning kept, the next derail link moves the post at once (%s)" % _box_text().replace("\n", " / "))
-	_director.routes["mode"]["chase"] = "battle"  # a stand-in row until P-07 renders the chase tune
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
 	_expect(_ow.room.id == "MAP" and _ow.tile == _front("O1").landing and _ow.sign_key("sign_o1") == "thread_o1_title_locked", "out of O1 they stand in front of its door, now locked")
-	_expect(_audio.current_music() == &"battle", "the chase tune replaces the map's while he is on the screen (%s)" % _audio.current_music())
+	_expect(_audio.current_music() == &"chase", "the chase tune replaces the map's while he is on the screen (%s)" % _audio.current_music())
 	_ended.clear()
 	points = p.points
 	var to_road := _paths(_ow.tile, _field(_road_goals("O")))
@@ -551,7 +551,6 @@ func _check_flow() -> void:
 	_expect(_ended == ["road"] and _ow.room.id == "MAP" and not _ow.chasing and _ow.chase == null, "walking out of the town ends the chase (%s)" % str(_ended))
 	_expect(_box_text() == Loc.text("mod_escape_road"), "and says he only moderates Övriga ämnen (%s)" % _box_text().replace("\n", " / "))
 	_expect(_audio.current_music() == _director.area_track(_ow.room.area), "and the map's tune comes back (%s)" % _audio.current_music())
-	_director.routes["mode"].erase("chase")
 	await _close_dialogue()
 	_expect(p.points == points, "the second escape pays nothing (%d -> %d)" % [points, p.points])
 	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the building is open again")

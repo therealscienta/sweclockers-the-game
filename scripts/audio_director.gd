@@ -105,20 +105,23 @@ func _on_room_changed(_room_id: String) -> void:
 	refresh()
 
 
-## S16: the Moderator appears. His sting plays, and the chase tune (the row `mode,chase`, when there is one) takes over from the map's.
+## S16: the Moderator appears. His sting plays, and the chase tune (the row `mode,chase`) takes over from the map's with the fade of its
+## own row, a fast one, because he moves 0.6 s later.
 func _on_chase_started() -> void:
 	event(&"mod_chase_start")
 	var track := StringName(routes["mode"].get("chase", ""))
 	if track != &"":
-		Audio.play_music(track, Game.const_float("AUDIO_ENCOUNTER_FADE_SEC"))
+		Audio.play_music(track)
 
 
-## A catch is the hammer, and the chase tune goes on under the ban notice until the player wakes. An escape plays its chime, and every
-## other end (the player put in another room, the Moderator sent away by the invincibility) gives the map's tune back.
+## A catch is the hammer and then silence: the ban notice has no music, and the area's tune comes back when the player wakes (the
+## `resolved` path). An escape plays its chime and gives the map's tune back, and so does every other end (the player put in another
+## room, the Moderator sent away by the invincibility).
 func _on_chase_ended(how: String) -> void:
 	match how:
 		"caught":
-			event(&"mod_catch")
+			event(&"mod_ban")
+			Audio.stop_music(Game.const_float("AUDIO_ENCOUNTER_FADE_SEC"))
 		"building", "road":
 			event(&"mod_chase_end")
 			refresh()
