@@ -41,3 +41,7 @@ npc_kylning_help_k2_right,Plastfilmen satt kvar! Nu ligger den\npå 55 grader. T
 npc_kylning_help_k2_wrong_1,Samma temperatur. Tack ändå. Något\nannat?,K2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_kylning_help_k2_wrong_2,Okej. Jag väntar på vintern.,K2 asker reply to a wrong second answer; no reward.,72
 npc_kylning_help_k2_tone_bonus,Tack för att du inte skrattade. Jag\nskäms lite.,K2 asker extra line when the answer's tone fits the asker (tone bonus).,72
+npc_kylning_over_sample_1,"Jag gillar folk som kan plastfilm.\nDu får ett prov på min Voltpryl!","Överklockaren, K1, the free Voltpryl (a sample, not a quest step), box 1 of 2. Given in his after-help talk once the K2 help post is answered right, or at the next talk with room in the bag.",72
+npc_kylning_over_sample_2,"Den första är gratis. Resten kostar.\nTesta den och ge mig data!","Överklockaren, K1, the free Voltpryl, box 2 of 2. The usual offer (npc_kylning_over_shop_ask) follows after the receipt line. 'Data' echoes the eyebrows brag.",72
+npc_kylning_over_sample_got,Du fick en {item}.,"Narrator box, no speaker, like ui_pickup_item: the free sample is in the bag. {item} is the item name (Voltpryl).",36
+npc_kylning_over_sample_full,"Fullt i väskan! Provet väntar tills\ndu har gjort plats.","Överklockaren, K1, the bag has no room (12 stacks of 9) for the free Voltpryl. Nothing is given; the sample waits for the next talk with room.",72
