@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Route model for the typical first run (docs/GDD-levels.md section 6).
+
+Walks a scripted route through the real data (rooms, doors, objects, pickups, map regions), step by step, and works out the
+walking time and the expected number of wild fights with the same counters as scripts/modes/encounter_roller.gd (grace,
+cooldown, pity). The expectation is exact (a distribution over the counters), not a simulation. Where two shortest paths tie
+(the open ground of a town or a thread), each walk picks one at random, and the report is the mean of RUNS walks.
+
+Run from the repo root:  python3 tools/route_model.py            (report)
+                         python3 tools/route_model.py --steps    (the steps of each leg of one walk, for tuning a layout)
+Assumptions: the player walks shortest paths that avoid `~`, collects every pickup within DETOUR steps of the path, talks and
+reads at once (the time of those actions is in GDD-systems, not here), and meets every gate when it is already open. A step on
+the map is booked to the town (data/map_regions.csv) it is in, and to "Roads" when it is in none.
+"""
+import csv
+import heapq
+import random
+import os
+import sys
+from collections import defaultdict
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DETOUR = 13
+HAZARD_COST = 25
+STEP_SEC = 16 / 64  # OW_SPEED
+STAND = ".ZIPR"
+BLOCKED_OBJECTS = "NASK"
+RUNS = 200
+AREAS = "SMFDGKOR"  # R: the roads of the map, in no town
+NAMES = {"S": "Startsidan", "M": "Marknad", "F": "Fyndtrådar", "D": "Stationära datorer", "G": "Grafikkort", "K": "Kylning och överklockning", "O": "Övriga ämnen", "R": "Vägarna mellan sektionerna"}
+
+
+def rows(path):
+    with open(os.path.join(ROOT, path), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+CONST = {r["name"]: r["value"] for r in rows("data/constants.csv")}
+
+
+def const(name):
+    return float(CONST[name])
+
+
+GRACE, COOLDOWN, PITY, CHANCE = int(const("ENC_ROOM_GRACE_STEPS")), int(const("ENC_COOLDOWN_STEPS")), int(const("ENC_PITY_STEPS")), const("ENC_CHANCE_STEP")
+
+
+class World:
+    def __init__(self):
+        self.rooms = {}
+        for r in rows("data/rooms.csv"):
+            grid = [g for g in open(os.path.join(ROOT, f"data/rooms/{r['id']}.txt")).read().split("\n") if g]
+            self.rooms[r["id"]] = {"area": r["area"], "scale": float(r["zone_scale"]), "split": int(r["split_x"]), "grid": grid,
+                                   "doors": {}, "objects": {}, "pickups": {}}
+        for d in rows("data/doors.csv"):
+            self.rooms[d["room"]]["doors"][(int(d["col"]), int(d["row"]))] = d
+        for o in rows("data/objects.csv"):
+            self.rooms[o["room"]]["objects"][(int(o["col"]), int(o["row"]))] = o
+        for p in rows("data/pickups.csv"):
+            self.rooms[p["room"]]["pickups"][(int(p["col"]), int(p["row"]))] = p
+        self.regions = rows("data/map_regions.csv")
+
+    def area_of(self, room, t):
+        """The area a step is booked to: the room's area, or on a map the town under the tile (the last row that holds it wins)."""
+        found = None
+        for g in self.regions:
+            if g["room"] == room and int(g["col"]) <= t[0] < int(g["col"]) + int(g["w"]) and int(g["row"]) <= t[1] < int(g["row"]) + int(g["h"]):
+                found = g["area"]
+        if found:
+            return found
+        return "R" if any(g["room"] == room for g in self.regions) else self.rooms[room]["area"]
+
+    def glyph(self, room, t):
+        g = self.rooms[room]["grid"]
+        if t[1] < 0 or t[0] < 0 or t[1] >= len(g) or t[0] >= len(g[0]):
+            return "#"
+        return g[t[1]][t[0]]
+
+    def arrival(self, door):
+        t = (int(door["to_col"]), int(door["to_row"]))
+        way = door.get("way", "")
+        if way:
+            v = {"n": (0, -1), "s": (0, 1), "e": (1, 0), "w": (-1, 0), "here": (0, 0)}[way]
+        elif t[0] == 0:
+            v = (1, 0)
+        elif t[0] == 19:
+            v = (-1, 0)
+        else:
+            v = (0, 1) if t[1] == 0 else (0, -1)
+        return door["to"], (t[0] + v[0], t[1] + v[1])
+
+
+W = World()
+
+
+def dijkstra(room, start, opened=()):
+    """Cost from start to every tile; doors and boss links are end points, barriers are floor."""
+    dist = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        c, t = heapq.heappop(heap)
+        if c > dist[t]:
+            continue
+        if t != start and (W.glyph(room, t) in "DB") and W.rooms[room]["doors"].get(t, {}).get("kind") != "barrier":
+            continue
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (t[0] + d[0], t[1] + d[1])
+            gl = W.glyph(room, n)
+            obj = W.rooms[room]["objects"].get(n)
+            if obj and n not in opened and gl in BLOCKED_OBJECTS:
+                continue
+            if gl not in STAND + "D~B" + (BLOCKED_OBJECTS if n in opened else ""):
+                continue
+            nc = c + (HAZARD_COST if gl == "~" else 1)
+            if nc < dist.get(n, 1e9):
+                dist[n] = nc
+                heapq.heappush(heap, (nc, n))
+    return dist
+
+
+def path(room, a, b, opened=()):
+    """Shortest path a -> b (tiles after a)."""
+    dist = dijkstra(room, a, opened)
+    if b not in dist:
+        raise ValueError(f"{room}: no way from {a} to {b}")
+    out = [b]
+    t = b
+    while t != a:
+        preds = []
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (t[0] + d[0], t[1] + d[1])
+            if n in dist and dist[n] + (HAZARD_COST if W.glyph(room, t) == "~" else 1) == dist[t] and (n == a or W.glyph(room, n) not in "DB" or W.rooms[room]["doors"].get(n, {}).get("kind") == "barrier"):
+                preds.append(n)
+        if not preds:
+            raise ValueError("path trace failed")
+        t = RNG.choice(preds)
+        out.append(t)
+    return list(reversed(out))[1:]
+
+
+RNG = random.Random(1)
+
+
+class Route:
+    def __init__(self):
+        self.events = []  # ("enter",) ("step", room, tile, zone) ("stage",)
+        self.room = None
+        self.tile = None
+        self.collected = set()
+        self.opened = set()
+        self.legs = []  # (label, steps)
+
+    def start(self, room, tile=None):
+        self.room, self.tile = room, tile
+        self.events.append(("enter", room))
+
+    def _walk(self, tiles, label=""):
+        for t in tiles:
+            self.events.append(("step", self.room, t, W.glyph(self.room, t) == "Z"))
+            self.tile = t
+        self.legs.append((self.room, label, len(tiles)))
+
+    def _pickups_along(self, tiles, goal):
+        """Pickups within DETOUR steps of the path: visit them in path order."""
+        room = self.room
+        picks = [p for p in W.rooms[room]["pickups"] if W.rooms[room]["pickups"][p]["id"] not in self.collected]
+        if not picks:
+            return None
+        base = [self.tile] + tiles
+        hits = []
+        for p in picks:
+            dist = dijkstra(room, p, self.opened)
+            best = min(range(len(base)), key=lambda i: dist.get(base[i], 1e9))
+            if dist.get(base[best], 1e9) <= DETOUR:
+                hits.append((best, p))
+        return sorted(hits)
+
+    def go(self, tile, label="", pickups=True):
+        room = self.room
+        tiles = path(room, self.tile, tile, self.opened)
+        if pickups:
+            hits = self._pickups_along(tiles, tile)
+            if hits:
+                cur = self.tile
+                allt = []
+                for _i, p in hits:
+                    allt += path(room, cur, p, self.opened)
+                    cur = p
+                    self.collected.add(W.rooms[room]["pickups"][p]["id"])
+                allt += path(room, cur, tile, self.opened)
+                tiles = allt
+        self._walk(tiles, label)
+
+    def near(self, obj_tile, label="", open_it=False):
+        """Walk to the closest open tile beside an object."""
+        room = self.room
+        dist = dijkstra(room, self.tile, self.opened)
+        cands = [(dist[n], n) for n in ((obj_tile[0] + dx, obj_tile[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                 if n in dist and W.glyph(room, n) in STAND]
+        if not cands:
+            raise ValueError(f"{room}: nobody can stand beside {obj_tile}")
+        self.go(min(cands)[1], label)
+        if open_it:
+            self.opened.add(obj_tile)
+
+    def door(self, tile, label=""):
+        d = W.rooms[self.room]["doors"][tile]
+        self.go(tile, label)
+        if d["kind"] == "boss":
+            self.events.append(("stage",))
+            return
+        self.room, arr = W.arrival(d)
+        self.tile = arr
+        self.events.append(("enter", self.room))
+
+    def stage(self, tile, label=""):
+        self.go(tile, label)
+        self.events.append(("stage",))
+
+
+def expected_fights(events):
+    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd."""
+    dist = {(0, 0, 0): 1.0}  # (grace, cooldown, zone_steps)
+    fights = defaultdict(float)
+    zone_steps_by_area = defaultdict(int)
+    steps_by_area = defaultdict(int)
+    for ev in events:
+        if ev[0] == "enter":
+            dist = remap(dist, lambda g, cd, zs: (GRACE, cd, zs))
+        elif ev[0] == "stage":
+            dist = remap(dist, lambda g, cd, zs: (g, COOLDOWN, 0))
+        else:
+            _, room, t, zone = ev
+            r = W.rooms[room]
+            area = W.area_of(room, t)
+            steps_by_area[area] += 1
+            if zone:
+                zone_steps_by_area[area] += 1
+            chance = CHANCE * r["scale"]
+            new = defaultdict(float)
+            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss"):
+                continue  # a door step takes a door: the roller is not stepped
+            for (g, cd, zs), p in dist.items():
+                quiet = g > 0 or cd > 0
+                g2, cd2 = max(g - 1, 0), max(cd - 1, 0)
+                if not zone:
+                    new[(g2, cd2, zs)] += p
+                    continue
+                zs2 = zs + 1
+                if quiet:
+                    new[(g2, cd2, zs2)] += p
+                    continue
+                pf = 1.0 if zs2 >= PITY else chance
+                fights[area] += p * pf
+                new[(g2, COOLDOWN, 0)] += p * pf
+                new[(g2, cd2, zs2)] += p * (1 - pf)
+            dist = new
+    return fights, steps_by_area, zone_steps_by_area
+
+
+def remap(dist, fn):
+    out = defaultdict(float)
+    for (g, cd, zs), p in dist.items():
+        out[fn(g, cd, zs)] += p
+    return out
+
+
+# ------------------------------------------------------------------ the typical first run
+def typical_run():
+    R = Route()
+    G = W.rooms
+    obj = lambda room, oid: [t for t, o in G[room]["objects"].items() if o["id"] == oid][0]
+    door_to = lambda room, to, kind=None: [t for t, d in G[room]["doors"].items() if d["to"] == to and (kind is None or d["kind"] == kind)][0]
+    start = [(x, y) for y, line in enumerate(G["S1"]["grid"]) for x, c in enumerate(line) if c == "P"][0]
+    R.start("S1", start)
+    # Startsidan: Stammisen, the news comment, the help post on the square
+    R.near(obj("S1", "stammisen_s1"), "Stammisen")
+    R.near(obj("S1", "news_s1"), "news")
+    R.door(door_to("S1", "MAP"), "out")
+    R.near(obj("MAP", "help_s2"), "help post")
+    # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups)
+    R.door(door_to("MAP", "M1"), "to M1")
+    R.near(obj("M1", "annons_m1_1"), "board 1")
+    R.near(obj("M1", "sell_m1"), "sell spot")
+    R.near(obj("M1", "annons_m1_2"), "board 2")
+    R.door(door_to("M1", "M2"), "to M2")
+    R.near(obj("M2", "annons_m2_1"), "board 3")
+    R.near(obj("M2", "annons_m2_2"), "board 4")
+    R.door(door_to("M2", "M1"), "back to M1")
+    R.door(door_to("M1", "MAP"), "out")
+    # Fyndtrådar: the board and one deal post
+    R.door(door_to("MAP", "F1"), "to F1")
+    R.near(obj("F1", "fynd_f1"), "Dagens fynd")
+    R.near(obj("F1", "deal_unet"), "deal post")
+    R.door(door_to("F1", "MAP"), "out")
+    # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 (boss link), back door
+    R.door(door_to("MAP", "D1"), "to D1")
+    R.near(obj("D1", "stammisen_d1"), "Stammisen")
+    R.near(obj("D1", "news_d1"), "news")
+    R.door(door_to("D1", "MAP", "link"), "out")
+    R.door(door_to("MAP", "D2", "link"), "to D2")
+    R.near(obj("D2", "help_d2"), "help post")
+    R.door(door_to("D2", "D3"), "to D3")
+    R.stage([t for t, d in G["D3"]["doors"].items() if d["kind"] == "boss"][0], "boss 1")
+    # Marknad again for the Toppklass GPU (walking back; the breadcrumb is not used)
+    R.door(door_to("D3", "MAP"), "back door")
+    R.door(door_to("MAP", "M1"), "to M1 for the GPU")
+    R.near(obj("M1", "annons_m1_1"), "GPU annons")
+    R.door(door_to("M1", "MAP"), "out")
+    # Grafikkort: G1 (news), Grindvakten, G2 (help post), G3 (boss link), back door
+    R.door(door_to("MAP", "G1"), "to G1")
+    R.near(obj("G1", "news_g1"), "news")
+    R.door(door_to("G1", "MAP"), "out")
+    R.near(obj("MAP", "grindvakten"), "Grindvakten", open_it=True)
+    R.door(door_to("MAP", "G2", "link"), "to G2")
+    R.near(obj("G2", "help_g2"), "help post")
+    R.door(door_to("G2", "G3"), "to G3")
+    R.stage([t for t, d in G["G3"]["doors"].items() if d["kind"] == "boss"][0], "boss 2")
+    R.door(door_to("G3", "MAP"), "back door")
+    # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 (boss link)
+    R.door(door_to("MAP", "K1"), "to K1")
+    R.near(obj("K1", "news_k1"), "news")
+    R.near(obj("K1", "overklockaren"), "Överklockaren")
+    R.door(door_to("K1", "MAP"), "out")
+    R.door(door_to("MAP", "K2", "link"), "to K2")
+    R.near(obj("K2", "help_k2"), "help post")
+    R.door(door_to("K2", "K3"), "to K3")
+    R.stage([t for t, d in G["K3"]["doors"].items() if d["kind"] == "boss"][0], "boss 3")
+    R.door(door_to("K3", "MAP"), "back door")
+    # Övriga ämnen: O1 (Stammisen, news), O2 (help post), O3 (boss link)
+    R.door(door_to("MAP", "O1"), "to O1")
+    R.near(obj("O1", "stammisen_o1"), "Stammisen")
+    R.near(obj("O1", "news_o1"), "news")
+    R.door(door_to("O1", "MAP"), "out")
+    R.door(door_to("MAP", "O2", "link"), "to O2")
+    R.near(obj("O2", "help_o2"), "help post")
+    R.door(door_to("O2", "O3"), "to O3")
+    R.stage([t for t, d in G["O3"]["doors"].items() if d["kind"] == "boss"][0], "boss 4")
+    return R
+
+
+def average(build, runs=RUNS):
+    """Mean over `runs` walks, each with its own random pick among equally short paths."""
+    tot = defaultdict(float)
+    keys = ("steps", "zone", "fights")
+    for k in range(runs):
+        RNG.seed(1000 + k)
+        R = build()
+        fights, steps, zsteps = expected_fights(R.events)
+        for a in AREAS:
+            tot[("steps", a)] += steps[a] / runs
+            tot[("zone", a)] += zsteps[a] / runs
+            tot[("fights", a)] += fights[a] / runs
+    return tot
+
+
+def report(build, runs=RUNS):
+    t = average(build, runs)
+    print("| Area | Steps | Walking | Zone steps | Wild fights |")
+    print("|---|---|---|---|---|")
+    for a in AREAS:
+        print(f"| {NAMES[a]} | {t[('steps', a)]:.0f} | {t[('steps', a)] * STEP_SEC:.0f} s | {t[('zone', a)]:.0f} | {t[('fights', a)]:.2f} |")
+    steps = sum(t[("steps", a)] for a in AREAS)
+    print(f"| Total | {steps:.0f} | {steps * STEP_SEC / 60:.1f} min | {sum(t[('zone', a)] for a in AREAS):.0f} | {sum(t[('fights', a)] for a in AREAS):.2f} |")
+    return t
+
+
+if __name__ == "__main__":
+    if "--steps" in sys.argv:
+        RNG.seed(1000)
+        for room, label, n in typical_run().legs:
+            print(f"{room:4} {label:24} {n:4}")
+    else:
+        report(typical_run)

@@ -10,3 +10,4 @@ battle,1,,0,,
 boss_stage,1,,0,,
 final_boss,1,,0,,
 victory,0,,0,,One shot: a jingle
+chase,1,,1,0.2,The Moderator chase (events mod_chase_start and mod_chase_end); starts fast because he appears 0.6 s before he moves. Rendered 1 dB under the others (manifest rms_db)

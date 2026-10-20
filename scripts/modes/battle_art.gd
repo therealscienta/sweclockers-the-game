@@ -28,7 +28,13 @@ static func backdrop(area: String) -> Texture2D:
 	return _load(path)
 
 
-## A foe's idle strip (two 32x32 frames) or its hurt frame (32x32). Always returns something.
+## The side of one frame of a strip of square frames: its height (64 for a battle sprite, 32 for the old 32x32 art).
+static func frame_size(texture: Texture2D) -> int:
+	return texture.get_height()
+
+
+## A foe's idle strip (two 64x64 frames) or its hurt frame (64x64). Always returns something (a code-drawn 32x32 stand-in
+## when the PNG is missing).
 static func foe(enemy_id: String, hurt := false) -> Texture2D:
 	var path := "res://assets/foes/spr_enemy_%s_%s.png" % [enemy_id, "hurt" if hurt else "idle"]
 	if ResourceLoader.exists(path):
@@ -39,7 +45,7 @@ static func foe(enemy_id: String, hurt := false) -> Texture2D:
 	return _cache[key]
 
 
-## The mascot's `idle` (two frames), `attack` or `hurt` (one frame), each 32x32.
+## The mascot's `idle` (two frames), `attack` or `hurt` (one frame), each 64x64.
 static func player(anim: String) -> Texture2D:
 	return _load("res://assets/characters/spr_player_swec_battle_%s.png" % anim)
 

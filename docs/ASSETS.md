@@ -2,6 +2,12 @@
 
 Contest rule: disclose every tool, model, library and asset, and guarantee rights. List anything that pre-dates 16 Oct.
 
+How tool, model and prompt are logged (from 20 Oct 2026, the art redo):
+
+- Forge assets (the table below): "Source" names the script and the model that wrote it, "Tool or model" the software that rendered it. There is no image prompt: the grids and shape code in `tools/forge_art/` are the source, and `python3 tools/forge.py --check` proves the PNG matches them.
+- Leonardo assets (the second table, "Leonardo assets"): one row per asset with the tool, the model, the prompt, the cleanup step and the rights, as described in that section.
+- Every row names its asset by path, so a redrawn asset replaces its row's status rather than adding a new row.
+
 | Asset | Source | Tool or model | License or rights | Status |
 |---|---|---|---|---|
 | swec-gubben.png (mascot reference) | SweClockers mark, supplied by Dennis | none | SweClockers' mark. Decision 2026-10-17: redraw only, SweClockers not asked | Reference only, kept outside the repo. Not shipped. Redraw as own pixel art. |
@@ -58,3 +64,32 @@ Contest rule: disclose every tool, model, library and asset, and guarantee right
 | `tools/forge_review/contact_run10.png` | Contact sheet written by `tools/forge.py` | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
 | `assets/tiles/ts_ov_map.png` (256x160, the world map's tileset) and `assets/tiles/tile_ov_sign_crumb.png` (2 frames) | `tools/forge_art/tilesets_map.py`: the hedge wall autotile, seven 4x3 building fronts, road, cable tangle, barrier, building door and door signs drawn from shapes, the floor, pickup base, help post, props and decor copied from the hub set (`tilesets.py`); baked by `tools/forge.py`. Written by Claude (claude-sonnet-5-5, project thread) from `docs/GDD-levels.md` section 7 and `tile-list.md` of the map layout thread | Python and Pillow, Godot only for `.png.import` | Own work, original. The fronts are generic shapes (a forum page, a market stall, a shop with price tags, a beige case, a graphics card, a radiator, a cardboard tent) with no real logos or brand marks | Draft. P-06 run 15 |
 | `tools/forge_review/contact_run15.png` | Contact sheet written by `tools/forge.py`, with a 1x preview of the whole map from `data/rooms/MAP.txt` (`tools/forge_art/map_preview.py`) | Python and Pillow | Own work. Review aid, never loaded by the game | Review only |
+
+## Leonardo assets
+
+Since 20 Oct 2026 some art starts in Leonardo.ai (`docs/ART-BIBLE.md` section 10). Each Leonardo asset gets one row in the table below, filled in when it is made:
+
+- **Tool:** the Leonardo web app (Dennis generates and uploads, 1024x1024) or the Leonardo connector (generated from a Claude session).
+- **Model:** as Leonardo names it: for the connector, Lucid Origin or Ideogram 3.0; for the web app, the pixel-art model or style preset Dennis used.
+- **Prompt:** the prompt and negative prompt as sent, or a reference to where they are written down word for word (the battle prompt and the shared style block are in `docs/ART-BIBLE.md` section 10). Note how many images were made and which one was picked.
+- **Cleanup:** the cleanup script in `tools/forge_art/` (grid found, cell median, palette snap, transparent background, colour budget, 1 px ink outline) and what the hand pass changed. The touched-up PNG is the committed source; `forge.py --check` checks its palette and size.
+- **Rights:** owned by Dennis (confirmed 20 Oct: Leonardo's terms, clause 8.3, give paid-plan users ownership of private generations). Only images generated privately on the paid plan are used; free-plan and public outputs are not, and no prompt asks for a real person's likeness. Note in the row that the image was private.
+- **Spend:** each image's cost goes beside `docs/TOKENS.md`, not here.
+
+Inputs: only text prompts and our own redraws. The original SweClockers mascot, Likes icon and Awards are never uploaded to Leonardo, not even as a reference.
+
+| Asset | Tool | Model | Prompt | Cleanup | License or rights | Status |
+|---|---|---|---|---|---|---|
+| Leonardo test images in `/mnt/project-files/leonardo-test/` (`L1_*`, `L2_*`, `L3_*`, `swec-16x24-test.png`, `connector-lucid-origin-test.png`, `battle-and-connector-test.png`) | L1, L2: Leonardo web app (Dennis). L3: Leonardo connector | L1, L2: not recorded. L3: Lucid Origin | Not recorded | `leonardo-test/shrink.py` (grid rebuild, palette snap, shrink to 16x24) | Private mode not recorded; test only | Test only, not in the repo, not shipped. Showed that 64x64 is the web app's natural size and that the connector is unfit for sprites |
+| `swec_battle` (64x64: idle 2, attack 1, hurt 1) | Leonardo web app | Pixel-art model or style preset, to record | The battle prompt and negative prompt in `docs/ART-BIBLE.md` section 10 | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `troll_bait` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `troll_pedant` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `bot_spam` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `fan_intal` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block, palette line with the camp colour | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `fan_amdo` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block, palette line with the camp colour | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `troll_whiner` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `bot_scalper` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `fan_nvidja` (64x64: idle 2, hurt 1) | Leonardo web app | To record | Not yet written; ends with the shared style block, palette line with the camp colour | Cleanup script, 8 to 10 colours, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `assets/backdrops/bg_battle_forum.png`, `bg_battle_stationara.png`, `bg_battle_hardware.png`, `bg_battle_ovriga.png` (320x180, replacing the forge drafts above) | Leonardo connector | Lucid Origin | Not yet written | Generated at 16:9, shrunk to 320x180 by the cleanup script, 8 colours, 2x2 Bayer dither allowed, then a hand pass | Dennis's (paid plan, private) | Planned, not yet made |
+| `title_screen` (320x180) | Leonardo connector | Lucid Origin | Not yet written | As the battle backdrops | Dennis's (paid plan, private) | Planned, not yet made |
+| `title_logo` (160x48) | Leonardo connector for a lettering sketch, then redrawn by hand or in the forge | Ideogram 3.0 (sketch only) | Not yet written | No cleanup of the sketch: the logo is redrawn. Must never imitate SweClockers' real logo | Dennis's (paid plan, private) for the sketch; the redraw is own work | Planned, not yet made |

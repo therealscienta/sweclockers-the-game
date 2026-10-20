@@ -6,13 +6,13 @@ npc_hub_stammisen_intro_3,Börja lugnt. Läs nyheterna där borta\noch skriv nå
 npc_hub_stammisen_intro_4,"Läs rubriken först. Den avslöjar\nhur du ska svara: saklig, snäll\neller syrlig.","Stammisen, S1, first talk, box 4 of 5. Introduces the three tones (Saklig, Snäll, Syrlig).",108
 npc_hub_stammisen_intro_5,Och gå försiktigt. Vissa sidor är\nfulla av bete. Det syns inte förrän\ndu har bitit.,"Stammisen, S1, first talk, box 5 of 5. Foreshadows hidden wild encounters in zones.",108
 npc_hub_stammisen_after_news_1,Där ser man. Nyheterna lever igen.\nEn enda upp-tumme räcker långt.,"Stammisen, S1, after the first news comment has paid out, box 1 of 2.",72
-npc_hub_stammisen_after_news_2,Fortsätt så. Forumöversikten ligger\nösterut. Där finns allt annat.,"Stammisen, S1, after the first news comment, box 2 of 2. Points at the exit to S2.",72
+npc_hub_stammisen_after_news_2,Fortsätt så. Resten av Sajten ligger\nutanför dörren. Gå ut och titta.,"Stammisen, S1, after the first news comment, box 2 of 2. Points at the door: the rest of Sajten is the map outside.",72
 npc_hub_stammisen_idle_1,Läs tråden innan du svarar.,"Stammisen idle bark, variant 1 of 3. Sample line from the Concept Pack.",36
 npc_hub_stammisen_idle_2,Kaffet är kallt. Det är min åsikt\nom det mesta också.,"Stammisen idle bark, variant 2 of 3.",72
 npc_hub_stammisen_idle_3,Det där har diskuterats förut.\nAllt har diskuterats förut.,"Stammisen idle bark, variant 3 of 3.",72
 npc_hub_stammisen_hint_tone,"Läs rubriken. Tack vill ha snällt,\ntest vill ha fakta och hajp vill ha\nett höjt ögonbryn.","Hint: how to pick a tone for a news comment. Tack = Snäll, test = Saklig, hype = Syrlig.",108
-npc_hub_stammisen_hint_help,Hjälper du någon? Fråga först om\nsladden sitter i. Alltid.,Hint: forum help posts. Points at the S2 help post (power cable is the correct answer there).,72
-npc_hub_stammisen_hint_zones,Svarsfältet längst ner ser tomt ut.\nDet är det inte. Ha med kaffe.,Hint: the hidden encounter lane in S2. Kaffe = Kaffemaskinen and healing items.,72
+npc_hub_stammisen_hint_help,Hjälper du någon? Fråga först om\nsladden sitter i. Alltid.,Hint: forum help posts. Points at the help post on Startsidan's square (power cable is the correct answer there).,72
+npc_hub_stammisen_hint_zones,Kabelhärvorna norrut är inte pynt.\nDär bor trollen. Ha med kaffe.,Hint: the visible encounter field (kabelhärvor) on the road north of Startsidan's square. Kaffe = Kaffemaskinen and healing items.,72
 npc_hub_stammisen_hint_coffee,Kaffemaskinen i varje klistrad tråd\när gratis. Den läker det mesta.,"Hint: the Kaffemaskin rest point (full heal, cures statuses, unlimited).",72
 npc_hub_stammisen_hint_marknad_1,"På Marknad: är priset för bra för\natt vara sant, så är det inte sant.",Hint: Marknad scams. Price far below the shown grade.,72
 npc_hub_stammisen_hint_marknad_2,"Kolla betyget, priset och säljaren.\nMissar du ett av dem får du betala.","Hint: Marknad tells (grade, price, seller). The joke is the double meaning of 'får betala'.",72
@@ -20,7 +20,7 @@ npc_hub_stammisen_hint_fynd,Dagens fynd: butikernas inlägg är\nalltid äkta. M
 npc_hub_stammisen_hint_gate,Stationära datorer släpper bara in\nMedlemmar. Samla poäng först.,Hint: the rank gate for Stationära datorer (Medlem).,72
 npc_hub_stammisen_hint_awards,Betygen gäller allt. Toppklass är\nbäst och Undvik är precis vad det\nlåter som.,Hint: the Product Awards as quality grades.,108
 npc_hub_stammisen_hint_konami,"Det finns en gammal hemlighet:\nupp, upp, ner, ner, vänster, höger,\nvänster, höger, B, A. Säg inget.",Hint: the Konami cheat spelled out in words. Never hums the melody.,108
-npc_hub_stammisen_after_help,Rätt svar. Kolla det enkla först.\nDet räcker oftare än man tror.,"Stammisen, after the S2 help post has been answered correctly.",72
+npc_hub_stammisen_after_help,Rätt svar. Kolla det enkla först.\nDet räcker oftare än man tror.,"Stammisen, after the Startsidan help post (help_s2) has been answered correctly.",72
 npc_hub_news_s1_body_1,"Idag fyller Sajten år. Tack till er\nsom har skrivit, svarat och gillat.\nDet är ni som är forumet.","S1 news article, box 1 of 2. Best tone: Snäll (birthday thank-you).",108
 npc_hub_news_s1_body_2,Tårtan är uppäten och fläkten i\nservern surrar nöjt. Skriv en rad\ntill Sajten nedan.,"S1 news article, box 2 of 2.",108
 npc_hub_news_s1_reply_saklig,"Grattis, Sajten. Bra uptime.","S1 news comment the player posts, tone Saklig. Not the best tone: x0.7.",36
@@ -29,12 +29,12 @@ npc_hub_news_s1_reply_syrlig,Grattis. Äntligen en tråd utan bete.,"S1 news com
 npc_hub_news_s1_react_saklig,"Korrekt, men lite stelt. Ett par\nmedlemmar gillar.",Community reaction to the Saklig comment on S1.,72
 npc_hub_news_s1_react_snall,Fina ord! Flera medlemmar gillar\ndin kommentar.,Community reaction to the Snäll comment on S1 (best).,72
 npc_hub_news_s1_react_syrlig,Någon svarar: Onödigt. Ingen gillar\ninlägget.,Community reaction to the Syrlig comment on S1 (penalty).,72
-npc_hub_help_s2_q_1,"Jag trycker på knappen men inget\nhänder. Inga lampor, ingen fläkt!","S2 help post, the asker's question, box 1 of 2. Asker mood: frantic newbie, prefers Snäll.",72
-npc_hub_help_s2_q_2,Datorn är ny. Fick hem den igår.\nVad gör jag nu??,"S2 help post, the asker's question, box 2 of 2.",72
-npc_hub_help_s2_a_snall,"Lugn, det är oftast enkelt. Sitter\nnätsladden i på båda ändarna?","S2 help answer, tone Snäll. CORRECT (power cable). Matches the asker, so the tone bonus applies.",72
-npc_hub_help_s2_a_saklig,Nätagget är dött. Köp en ny dator.,"S2 help answer, tone Saklig. WRONG (overreaction).",72
-npc_hub_help_s2_a_syrlig,Blås i kontakten. Det funkade på\nkassetterna.,"S2 help answer, tone Syrlig. WRONG (joke answer).",72
-npc_hub_help_s2_right,"Sladden satt löst! Tack, du räddade\nmin kväll!",S2 asker reply to the correct answer.,72
-npc_hub_help_s2_wrong_1,"Nej, det hjälpte inte. Har du någon\nannan lösning?",S2 asker reply to a wrong first answer; the player gets one more try at half reward.,72
-npc_hub_help_s2_wrong_2,Fortfarande inget. Jag frågar nån\nannanstans.,S2 asker reply to a wrong second answer; no reward.,72
-npc_hub_help_s2_tone_bonus,Tack för att du var snäll. Jag var\nnära att gråta.,S2 asker extra line when the answer's tone fits the asker (tone bonus).,72
+npc_hub_help_s2_q_1,"Jag trycker på knappen men inget\nhänder. Inga lampor, ingen fläkt!","Startsidan help post (help_s2), the asker's question, box 1 of 2. Asker mood: frantic newbie, prefers Snäll.",72
+npc_hub_help_s2_q_2,Datorn är ny. Fick hem den igår.\nVad gör jag nu??,"Startsidan help post (help_s2), the asker's question, box 2 of 2.",72
+npc_hub_help_s2_a_snall,"Lugn, det är oftast enkelt. Sitter\nnätsladden i på båda ändarna?","Startsidan help answer, tone Snäll. CORRECT (power cable). Matches the asker, so the tone bonus applies.",72
+npc_hub_help_s2_a_saklig,Nätagget är dött. Köp en ny dator.,"Startsidan help answer, tone Saklig. WRONG (overreaction).",72
+npc_hub_help_s2_a_syrlig,Blås i kontakten. Det funkade på\nkassetterna.,"Startsidan help answer, tone Syrlig. WRONG (joke answer).",72
+npc_hub_help_s2_right,"Sladden satt löst! Tack, du räddade\nmin kväll!",Startsidan asker reply to the correct answer.,72
+npc_hub_help_s2_wrong_1,"Nej, det hjälpte inte. Har du någon\nannan lösning?",Startsidan asker reply to a wrong first answer; the player gets one more try at half reward.,72
+npc_hub_help_s2_wrong_2,Fortfarande inget. Jag frågar nån\nannanstans.,Startsidan asker reply to a wrong second answer; no reward.,72
+npc_hub_help_s2_tone_bonus,Tack för att du var snäll. Jag var\nnära att gråta.,Startsidan asker extra line when the answer's tone fits the asker (tone bonus).,72

@@ -51,6 +51,10 @@ RUNS = {
         "st_capacitor", "st_lane", "fire", "heat_shimmer", "life"],
     10: ["boss_pips", "heat_meter", "eljatten", "inkomplett", "netoffnet", "ov_board_fynd", "ov_shop_deal_unet",
          "ov_shop_deal_webhallon", "ov_shop_deal_eljatten", "ov_shop_deal_inkomplett", "ov_shop_deal_netoffnet", "con_voltpryl"],
+    # Runs 11 to 13 are the items, UI and effects redraw of 20 Oct (docs/ART-BIBLE.md sections 4 and 7): every row of data/assets.csv
+    # that was still undrawn but the two title pieces, which the backdrops job takes.
+    11: ["con_pizza", "con_ignorelista", "con_omstart", "con_energi", "chip_dualcore", "chip_quadcore", "chip_karnkraft", "chip_intal",
+         "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
 }
 BUDGET = {16: 4, 32: 6, 48: 8}   # colours per sprite, ink counted, transparent not
 TILE_BUDGET = 5                  # colours per tile cell
@@ -903,6 +907,35 @@ def fynd_room_block(found, font):
     return blk
 
 
+def items_block(found, items, font, scale=5):
+    """The item icons of a run as pickups: on the dusk floor of Startsidan, the brown floor of Marknad and the ink floor of
+    Grafikkort, over the pickup shadow, 2 px up like the game draws them (preview only)."""
+    floors = (("S", "Startsidan"), ("M", "Marknad"), ("G", "Grafikkort"))
+    cell, per_row = 16 * scale, 8
+    rows = -(-len(items) // per_row)
+    head, label = 18, 12
+    blk = Image.new("RGBA", (per_row * (cell + 4) * len(floors) // 2 + 4, 18 + rows * len(floors) * (cell + label)), "#" + pix.PALETTE["0"])
+    # one strip per floor, the items side by side
+    blk = Image.new("RGBA", (per_row * (cell + 4) + 4, head + rows * len(floors) * (cell + label + 4)), "#" + pix.PALETTE["0"])
+    d = ImageDraw.Draw(blk)
+    text(d, (4, 2), "item icons as pickups (5x): the room floors of Startsidan, Marknad and Grafikkort, over the pickup shadow", font)
+    y = head
+    for r in range(rows):
+        for area, name in floors:
+            for k, a in enumerate(items[r * per_row:(r + 1) * per_row]):
+                x = 4 + k * (cell + 4)
+                tile = render_frame(found["ov_floor"].anims["v"][0], area).convert("RGBA")
+                tile.alpha_composite(render_frame(found["ov_pickup_base"].anims["bob"][0], area))
+                icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+                icon.alpha_composite(render_frame(a.anims["icon"][0]), (0, -2))
+                tile.alpha_composite(icon)
+                blk.paste(tile.resize((cell, cell), Image.NEAREST), (x, y + label))
+                if area == "S":
+                    text(d, (x, y), a.id, font, pix.PALETTE["3"])
+            y += cell + label + 4
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -977,6 +1010,9 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_mock(found))
     if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
         blocks.append(foes_mock(found))
+    drawn_items = [a for a in selected if rows_by_id[a.id]["type"] == "item"]
+    if drawn_items and {"ov_floor", "ov_pickup_base"} <= set(found):
+        blocks.append(items_block(found, drawn_items, font))
     if {"st_steam_jet", "st_moving_platform", "st_undvik_coin", "st_floppy", "st_spam_wall", "st_ruler", "st_capacitor",
         "st_lane", "fire", "heat_shimmer", "life"} <= ids:
         blocks.append(stage_things_block(found))

@@ -153,19 +153,18 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await press("x", 400);
 	expect(await waitFor2(idle), "X closes the Unet list");
 
-	// 6. Grindvakten: boss 1 is down, the real Monsterkort opens the gate and the player walks through the gap.
+	// 6. Grindvakten: boss 1 is down, the real Monsterkort opens the gate, he steps aside and the player walks up to the door of G2.
 	await hook("clearBoss", 1);
 	await hook("give", "key_monsterkort", "toppklass", 1);
-	await hook("teleport", "G1", 10, 5, 1, 0);
+	await hook("teleport", "MAP", 51, 22, 0, -1);
 	await sleep(300);
 	await press("z", 200);
 	expect(await readUntil((l) => l.includes("gate=true") && idle(l)) || await waitFor(logs, "[S9] gate opened", 1000), "the Toppklass card opens the gate");
 	await sleep(500);
 	await shot("s9-10-gate-open.png");
 	logs.length = 0;
-	for (let i = 0; i < 3; i++) { await page.keyboard.down("ArrowRight"); await sleep(260); await page.keyboard.up("ArrowRight"); await sleep(120); }
-	const steps = logs.filter((l) => /^\[S2\] step \((\d+), 5\)/.test(l)).map((l) => parseInt(l.match(/step \((\d+)/)[1], 10));
-	expect(steps.length > 0 && Math.max(...steps) >= 12, `the player walks through the gap (steps ${steps.join(",")})`);
+	for (let i = 0; i < 3; i++) { await page.keyboard.down("ArrowUp"); await sleep(260); await page.keyboard.up("ArrowUp"); await sleep(120); }
+	expect(await waitFor(logs, "[S2] room G2 (1, 5)", 4000), "the player walks past him, up the doorstep and into G2");
 
 	// 7. The bag screen: B opens it, A on the chip puts it on, A on the worn chip takes it off again, A on it once more.
 	await hook("clearBag");

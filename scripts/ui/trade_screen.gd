@@ -5,8 +5,9 @@ extends CanvasLayer
 ## list with a cursor, and under it the card of the row the cursor is on. It shows rows and reports a pick; what a pick
 ## means (buy, sell, use) is `Trade`'s, and its questions and answers are `Dialogue` boxes at the bottom of the same view.
 ##
-## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade}`: a headline with
-## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon. A row that
+## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade, item}`: a headline with
+## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon and `item` the
+## item whose icon stands in front of the headline. A row that
 ## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
 ## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
 ## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
@@ -30,6 +31,10 @@ const TEXT_X := 18
 const RIGHT_EDGE := 296
 const ARROW_X := 298
 const CARD_GAP := 2
+## An item icon on a card: 16x16 at the card's left edge, up so that its foot clears the first line of the card's left column,
+## and the headline moves right by `ITEM_ICON_SHIFT` to make room.
+const ITEM_ICON_Y := 2
+const ITEM_ICON_SHIFT := 18
 ## The least space between a line of the card's left column and a line of its right column on the same row.
 const COLUMN_GAP := 8
 const MAX_ROWS := 8
@@ -64,6 +69,7 @@ var _left: Label
 var _right: Label
 var _body: Label
 var _icon: TextureRect
+var _item_icon: TextureRect
 
 
 func _ready() -> void:
@@ -112,6 +118,11 @@ func _ready() -> void:
 	_icon.position = Vector2(LIST_WIDTH - FRAME - 16, FRAME - 4)
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.add_child(_icon)
+	_item_icon = TextureRect.new()
+	_item_icon.size = Vector2(16, 16)
+	_item_icon.position = Vector2(FRAME, ITEM_ICON_Y)
+	_item_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(_item_icon)
 	Profile.likes_changed.connect(func(_now: int, _delta: int) -> void: _refresh_likes())
 
 
@@ -131,7 +142,7 @@ static func listing_card(market: Market, listing: Dictionary) -> Dictionary:
 		Loc.text("npc_marknad_card_grade", {"grade": Items.grade_name(String(listing.shown))}),
 		Loc.plural("npc_marknad_card_ask", market.price_of(listing)),
 	]
-	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown}
+	return {"head": market.title_of(listing), "left": left, "right": right, "body": market.desc_of(listing).split("\n"), "grade": listing.shown, "item": listing.item_id}
 
 
 # ---- opening and closing ----
@@ -275,6 +286,14 @@ func _redraw() -> void:
 
 func _draw_card(card: Dictionary) -> void:
 	_head.text = String(card.get("head", ""))
+	var item := String(card.get("item", ""))
+	_item_icon.visible = item != ""
+	if _item_icon.visible:
+		var atlas := AtlasTexture.new()  # the strip is 16 px wide once drawn; a stand-in has two frames, the first one is shown
+		atlas.atlas = Art.item(item)
+		atlas.region = Rect2(0, 0, 16, 16)
+		_item_icon.texture = atlas
+	_head.position.x = FRAME + (ITEM_ICON_SHIFT if _item_icon.visible else 0)
 	_head_right.text = String(card.get("head_right", ""))
 	var left: Array = card.get("left", [])
 	var right: Array = card.get("right", [])

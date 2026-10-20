@@ -163,7 +163,7 @@ func _check_data() -> void:
 		_expect(row.voices.to_int() >= 1 and row.cooldown_ms.to_int() >= 0, "%s: voices and cooldown are numbers" % row.id)
 		for other in String(row.cuts).split(" ", false):
 			_expect(sounds.has(other) or _row_ids(sfx_rows).has(other), "%s cuts %s, a sound of the table" % [row.id, other])
-	_expect(music_rows.size() == 11 and sfx_rows.size() == 21, "the tables name the 11 tracks and the 21 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
+	_expect(music_rows.size() == 12 and sfx_rows.size() == 23, "the tables name the 12 tracks and the 23 sounds of P-07 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
 	for dir_path in [MUSIC_DIR, SFX_DIR]:
 		for file in DirAccess.get_files_at(dir_path):
 			if file.ends_with(".ogg") or file.ends_with(".wav"):
@@ -258,7 +258,7 @@ func _scripts() -> Array[String]:
 
 func _check_manager() -> void:
 	var a := _audio
-	_expect(a.tracks.size() == 11 and a.sounds.size() == 21, "Audio loaded the 11 tracks and the 21 sounds")
+	_expect(a.tracks.size() == 12 and a.sounds.size() == 23, "Audio loaded the 12 tracks and the 23 sounds")
 	_expect(a.current_music() == &"" and a.music_voices_playing() == 0, "nothing plays before a game starts")
 	# Every track starts, with the loop flag its row says; the jingle plays once.
 	for id: StringName in a.tracks:
@@ -355,7 +355,7 @@ func _check_manager() -> void:
 	for id: StringName in a.sounds:
 		a.sfx(id)
 		busy += 1
-	_expect(busy == 21 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 21 sounds at once need no more than the pool (%d players)" % a._pool.size())
+	_expect(busy == 23 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 23 sounds at once need no more than the pool (%d players)" % a._pool.size())
 	var playing := 0
 	for player: AudioStreamPlayer in a._pool:
 		playing += int(player.playing)
@@ -463,9 +463,9 @@ func _check_game() -> void:
 	_expect(a.current_music() == &"hub", "S1 plays the hub tune (%s)" % a.current_music())
 	var pos := float(a.music_position())
 	await _wall(0.2)
-	_ow.start("S2", Vector2i(3, 9), Vector2i.UP)
+	_ow.start("MAP", Vector2i(26, 38), Vector2i.DOWN)
 	await _frames(2)
-	_expect(a.current_music() == &"hub" and a.music_voices_playing() == 1 and float(a.music_position()) > pos, "S2 is still the hub: the tune goes on")
+	_expect(a.current_music() == &"hub" and a.music_voices_playing() == 1 and float(a.music_position()) > pos, "the map is still the hub: the tune goes on")
 	var wanted := {"M1": "marknad", "D1": "hardware_stationara", "G1": "hardware_grafikkort", "K1": "hardware_kylning", "O1": "ovriga", "F1": "hub", "M2": "marknad", "D2": "hardware_stationara", "K3": "hardware_kylning"}
 	var order: Array[String] = ["M1", "D1", "G1", "K1", "O1", "F1", "M2", "D2", "K3"]
 	for room_id in order:
@@ -481,9 +481,9 @@ func _check_game() -> void:
 	_ow.start("G1")
 	_expect(d_pos > 1.0 and absf(float(a.music_position()) - d_pos) < 0.3, "D1 to G1 keeps the position of the tune (%.2f s, then %.2f s)" % [d_pos, float(a.music_position())])
 	await _gsec(0.3)
-	# Real doors: the pager S1 to S2 (same area, the tune goes on) and the link S2 to M1 (another area, another tune).
-	for leg in [["S1", "S2", &"hub"], ["S2", "M1", &"marknad"]]:
-		_ow.start(leg[0], Vector2i(8, 9), Vector2i.UP)
+	# Real doors: the pager S1 to the map (same area, the tune goes on) and the link of the map to M1 (another area, another tune).
+	for leg in [["S1", "MAP", &"hub", Vector2i(8, 9)], ["MAP", "M1", &"marknad", Vector2i(7, 38)]]:
+		_ow.start(leg[0], leg[3], Vector2i.UP)
 		await _gsec(0.4)
 		var door := {}
 		for tile: Vector2i in _ow.room.doors:
@@ -644,7 +644,7 @@ func _check_hooks() -> void:
 	await _gsec(0.3)
 	# The signals the director listens to are connected.
 	for pair in [[_ow.door_blocked, "door_blocked"], [_ow.pickup_collected, "pickup_collected"], [_ow.pickup_blocked, "pickup_blocked"], [_ow.hazard_stepped, "hazard_stepped"],
-			[_trade.bought, "Trade.bought"], [_trade.sold, "Trade.sold"], [_trade.gate_opened, "Trade.gate_opened"], [_trade.screen.sfx, "TradeScreen.sfx"],
+			[_trade.bought, "Trade.bought"], [_trade.sold, "Trade.sold"], [_trade.gate_opened, "Trade.gate_opened"], [_trade.npc_gave, "Trade.npc_gave"], [_trade.screen.sfx, "TradeScreen.sfx"],
 			[_cheat.activated, "Cheat.activated"], [_hud.banner_shown, "Hud.banner_shown"], [_dialogue.blip, "Dialogue.blip"], [_dialogue.sfx, "Dialogue.sfx"],
 			[_profile.likes_changed, "Profile.likes_changed"], [_profile.points_changed, "Profile.points_changed"]]:
 		var linked := false
@@ -708,6 +708,11 @@ func _check_hooks() -> void:
 	_sounds.clear()
 	_trade.sold.emit({"item_id": "x", "grade": "bra_produkt", "price": 4})
 	_expect(_heard("sell"), "a sale makes sell")
+	await _wall(0.15)
+	_sounds.clear()
+	_trade.npc_gave.emit("overklockaren", "con_voltpryl")
+	_expect(_heard("like_earned") and not _heard("buy"), "the free Voltpryl sounds like a pickup and not like a purchase")
+	await _wall(0.15)
 	_sounds.clear()
 	_trade.gate_opened.emit()
 	_expect(_heard("door"), "the Crysis gate opening makes the door sound")

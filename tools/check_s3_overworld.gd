@@ -48,7 +48,7 @@ func _initialize() -> void:
 	await _step(&"btn_down")
 	_expect(_ow.tile == Vector2i(9, 6), "walking works again after the dialogue (%s)" % str(_ow.tile))
 
-	_ow.start("G1", Vector2i(11, 6), Vector2i.UP)
+	_ow.start("MAP", Vector2i(51, 22), Vector2i.UP)  # Grindvakten holds the street at the doorstep of G2
 	await _press(&"btn_a")
 	_expect(d.active and box.get_node("%Name").text == "Grindvakten", "the Grindvakten of objects.csv talks")
 	await _close(d)
