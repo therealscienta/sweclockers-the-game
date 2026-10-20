@@ -754,6 +754,9 @@ func _check_input() -> void:
 	_expect(b != null, "the typed battle comes up")
 	if b == null:
 		return
+	# clip_text cuts whatever is below the label: the last of four lines needs 2 px more than four line pitches for its descenders and shadow, or g reads as q.
+	var pitch: float = b._message.get_line_height() + b._message.get_theme_constant("line_spacing")
+	_expect(b._message.size.y >= b.PAGE_LINES * pitch + 2.0, "the message label is tall enough for the descenders of a fourth line (%.0f px for %d lines of %.0f)" % [b._message.size.y, b.PAGE_LINES, pitch])
 	# Nothing goes by on a timer: the opening line types out and stays until btn_a closes it.
 	_expect(await _until(func() -> bool: return b._waiting, 5.0), "the opening line types out and waits for btn_a")
 	var opening: String = b._message.text
