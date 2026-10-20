@@ -32,9 +32,8 @@ func _initialize() -> void:
 	var em := root.get_node("EncounterManager")
 	for id in ids:
 		em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 3, "enemy_id": id, "seed": 5, "area": "S"})
-		var host := main.get_node("ModeHost")
-		await _wait(func() -> bool: return host.get_child_count() == 2, 8.0)
-		var battle: Node = host.get_child(1)
+		await _wait(func() -> bool: return em.mode_node != null, 30.0)
+		var battle: Node = em.mode_node
 		await _wait(func() -> bool: return false, 1.5)
 		await _shot("%s_intro" % id)
 		battle._marker.visible = true

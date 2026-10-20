@@ -21,6 +21,15 @@ IDS: tuple[str, ...] = (
     "battle_hardware",
     "battle_ovriga",
     "title_screen",
+    "swec_battle",
+    "troll_bait",
+    "troll_pedant",
+    "bot_spam",
+    "fan_intal",
+    "fan_amdo",
+    "troll_whiner",
+    "bot_scalper",
+    "fan_nvidja",
 )
 
 _BY_RGB = {tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)): d for d, h in pix.PALETTE.items()}
