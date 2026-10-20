@@ -40,6 +40,7 @@ RUN_SIZE = 12
 # Runs 1 to 5 took 12 rows each in file order (the 52 first-priority rows). From run 6 the rows are picked by what the
 # merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
 RUNS = {
+    15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
     7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
@@ -73,9 +74,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, ui
+    from forge_art import area_tiles, awards, backdrops, bosses, font, foes, fx, items, mascot, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, ui
     found = {}
-    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, backdrops):
+    for mod in (mascot, npcs, foes, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, backdrops):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -871,6 +872,19 @@ def stage_hud_block(found, scale=3):
     return blk
 
 
+def map_block(found, font):
+    """The whole world map drawn from the map tileset with the layout in data/ (a preview, not a design)."""
+    from forge_art import map_preview
+    (frames,) = found["ov_map"].anims.values()
+    sprites = [(found["swec_ov"].anims["idle_d"][0], (28, 39)), (found["swec_ov"].anims["walk_r"][0], (40, 39)),
+               (found["grindvakten"].anims["idle"][0], (51, 21))]
+    pic = map_preview.render(frames, lambda f: render_frame(f, "S"), ROOT, sprites)
+    blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "MAP from data/rooms/MAP.txt, props.csv, doors.csv and objects.csv at 1x: hedge, roads, seven fronts, the tangle field, barriers, door signs", font)
+    blk.paste(pic, (0, 18))
+    return blk
+
+
 def fynd_room_block(found, font):
     """F1, the safe thread of the Fyndtrådar, from the hub tileset baked for the F area: the Dagens fynd board where the
     layout's A is, the five deal posts along the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its clerk
@@ -968,6 +982,8 @@ def contact_sheet(selected, rows_by_id, found, path, legs=False):
         blocks.append(stage_things_block(found))
     if {"boss_pips", "heat_meter"} <= ids and "life" in found:
         blocks.append(stage_hud_block(found))
+    if "ov_map" in ids and {"swec_ov", "grindvakten"} <= set(found):
+        blocks.append(map_block(found, font))
     if {"ov_board_fynd", "ov_shop_deal_unet", "eljatten", "inkomplett", "netoffnet"} <= ids and "ov_hub" in found:
         blocks.append(fynd_room_block(found, font))
     for tsid, area, boss in (("st_beige", "D", "boss_beige"), ("st_gpu", "G", "boss_gpu"), ("st_psu", "K", "boss_psu"),
