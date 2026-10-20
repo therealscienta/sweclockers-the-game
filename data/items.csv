@@ -13,7 +13,7 @@ chip_intal,Intal Core 9,Intal Kärna 9,gear,slot:chip;atk:4;camp:intal,80,bra_pr
 chip_amdo,AMDÖ Thread Shredder,AMDÖ Trådrivaren,gear,slot:chip;atk:4;camp:amdo,65,bra_produkt,uncommon,deal;marknad,red-capped chip with coupon corner
 chip_nvidja,GrillForce Stove 60,GrillForce Spis 60,gear,slot:chip;atk:5;camp:nvidja,110,bra_produkt,rare,deal;marknad,green graphics card shaped like a stove
 cool_orkan,Hurricane Air Cooler,Luftkylare Orkan,gear,slot:cooler;def:2,60,bra_produkt,uncommon,staple:eljatten;marknad,tower cooler with large spinning fan
-psu_stabil,Stable PSU 750,Nätagg Stabil 750,gear,slot:psu;hp:12,75,bra_produkt,uncommon,staple:unet;marknad,grey power supply box with cable bundle
+psu_stabil,Stable PSU 750,Nätagg Stabil 750,gear,slot:psu;hp:14,75,bra_produkt,uncommon,staple:unet;marknad,grey power supply box with cable bundle
 key_monsterkort,Monster Card,Monsterkortet,key,gate:crysis,55,toppklass,unique,marknad,"huge triple-fan graphics card, gold trim"
 key_kabel,Power Cable,Strömkabel,key,fix:cable,6,bra_produkt,common,staple:inkomplett,coiled black cable with plug
 key_garantibevis,Warranty Certificate,Garantibevis,key,claim:warranty,12,bra_produkt,uncommon,staple:eljatten,folded certificate with red stamp

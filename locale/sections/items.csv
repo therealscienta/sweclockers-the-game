@@ -61,7 +61,7 @@ item_effect_repel,Färre diskussioner i {n} steg,Effect line: Repel (encounter c
 item_effect_cure,Botar Tilt och Lagg,Effect line: cures the Tilt and Lagg statuses.,36
 item_effect_focus,+{n} Fokus i strid,Effect line: restores battle Focus. {n} is the amount.,36
 item_effect_clear_copies,Tar bort alla spamkopior,Effect line: clears all Spambotten copies in a battle.,36
-item_effect_volt,Slår {n} gånger så hårt som Attack,Effect line: the Voltpryl hit. {n} is VOLT_POWER (3).,36
+item_effect_volt,Slår {n} gånger så hårt som Attack,Effect line: the Voltpryl hit. {n} is VOLT_POWER (4).,36
 item_effect_backfire,Smäller {percent} %: -{n} % av max HP,"Effect line: the Voltpryl backfire. {percent} is VOLT_BACKFIRE_CHANCE as a percent, {n} VOLT_BACKFIRE_PCT as a percent of max HP.",36
 item_effect_atk,Attack +{n},Effect line: gear attack bonus at the item's grade.,24
 item_effect_def,Försvar +{n},Effect line: gear defence bonus at the item's grade.,24

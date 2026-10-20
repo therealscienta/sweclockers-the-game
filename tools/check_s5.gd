@@ -376,21 +376,24 @@ func _check_actions() -> void:
 func _check_volt() -> void:
 	var power: float = _game.const_float("VOLT_POWER")
 	var cost: int = roundi(30 * _game.const_float("VOLT_BACKFIRE_PCT"))
-	# A hit: x3 an Attack on the enemy, no miss and no crit, the turn is taken, the item is used up.
+	# A hit: VOLT_POWER times an Attack on the enemy, no miss and no crit, the turn is taken, the item is used up. The enemy
+	# gets 99 HP wherever the hit must leave it standing: a Voltpryl one-shots a level 1 fanboy.
 	var v := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	v.e_hp = 99
 	_expect(v.usable_items().size() == 1 and v.usable_items()[0].item_id == "con_voltpryl", "the Voltpryl is offered in a battle")
 	v.forced["hit"] = false  # no accuracy roll may matter to it (the enemy misses too, so the fight is quiet)
 	v.forced["volt"] = false
 	var events := _round(v, "item", 0)
 	var want := _dmg(8, power, 2)
 	_expect(_fxs(events).slice(0, 2) == ["item", "player_hit"], "the item is used and then it hits (%s)" % str(_fxs(events)))
-	_expect(v.e_hp == 26 - want and _event_with(events, "item_con_voltpryl_hit").get("dmg", -1) == want, "it deals %d, VOLT_POWER times an Attack's, with every accuracy roll forced to miss (%d left)" % [want, v.e_hp])
+	_expect(v.e_hp == 99 - want and _event_with(events, "item_con_voltpryl_hit").get("dmg", -1) == want, "it deals %d, VOLT_POWER times an Attack's, with every accuracy roll forced to miss (%d left)" % [want, v.e_hp])
 	_expect(not _event_with(events, "item_con_voltpryl_hit").get("crit", true) and v.round_no == 2, "it cannot crit and it takes the round")
 	_expect(_event_with(events, "item_con_voltpryl_hit").get("text", "").contains(str(want)) and _event_with(events, "item_con_voltpryl_hit").get("text", "").contains("i skada"), "the line says the damage (%s)" % _event_with(events, "item_con_voltpryl_hit").get("text", ""))
 	_expect(int(v.inventory[0].qty) == 0 and v.result().items_lost == [_stack("con_voltpryl")], "it is used up and the result reports it lost")
 	_expect(_has_key(events, "battle_log_item_use") and not _has_key(events, "battle_log_item_heal"), "its use line comes first and it heals nothing")
 	# The enemy still acts after it.
 	var acts := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	acts.e_hp = 99
 	acts.forced["volt"] = false
 	events = _round(acts, "item", 0)
 	_expect(_fxs(events).has("enemy_hit") and acts.hp < 30, "the enemy still answers (hp %d)" % acts.hp)
@@ -422,19 +425,23 @@ func _check_volt() -> void:
 
 	# Lagg takes a quarter of the hit, the camp match-up counts, Tilt does not matter.
 	var lagged := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	lagged.e_hp = 99
 	lagged.forced["volt"] = false
 	lagged.lagg = 2
 	_round(lagged, "item", 0)
-	_expect(lagged.e_hp == 26 - _dmg(8, power * 0.75, 2), "Lagg cuts the hit by LAGG_DAMAGE_PENALTY (%d left)" % lagged.e_hp)
+	_expect(lagged.e_hp == 99 - _dmg(8, power * 0.75, 2), "Lagg cuts the hit by LAGG_DAMAGE_PENALTY (%d left)" % lagged.e_hp)
 	var tilted := _rules("fan_intal", 1, {"inventory": [_stack("con_voltpryl")]})
+	tilted.e_hp = 99
 	tilted.forced["volt"] = false
 	tilted.tilt = 2
 	_round(tilted, "item", 0)
-	_expect(tilted.e_hp == 26 - _dmg(8, power, 2), "Tilt does not touch it, there is no aim (%d left)" % tilted.e_hp)
+	_expect(tilted.e_hp == 99 - _dmg(8, power, 2), "Tilt does not touch it, there is no aim (%d left)" % tilted.e_hp)
 	var camp := _rules("fan_amdo", 1, {"inventory": [_stack("con_voltpryl")], "equipment": {"chip": "chip_intal"}})
+	camp.e_max_hp = 99  # AMDÖ's heal caps at its max HP
+	camp.e_hp = 99
 	camp.forced["volt"] = false
 	_round(camp, "item", 0)
-	_expect(camp.e_hp == 30 - _dmg(8, power * _game.const_float("TRI_ADV"), 3), "an Intal chip against AMDÖ adds TRI_ADV to the hit (%d left)" % camp.e_hp)
+	_expect(camp.e_hp == 99 - _dmg(8, power * _game.const_float("TRI_ADV"), 3), "an Intal chip against AMDÖ adds TRI_ADV to the hit (%d left)" % camp.e_hp)
 
 	# AMDÖ's Värde för pengarna comes first, so a Voltpryl that kills is not healed back.
 	var am := _rules("fan_amdo", 1, {"inventory": [_stack("con_voltpryl")]})
@@ -463,7 +470,7 @@ func _check_volt() -> void:
 	events = _round(nv, "item", 0)
 	_expect(_has_key(events, "item_con_voltpryl_hit") and nv.e_hp < nv.e_max_hp, "Nvidja's Studs bounces a Special, not a Voltpryl")
 
-	# The dice: 30% backfire over a thousand uses, and no drop is ever a Voltpryl.
+	# The dice: VOLT_BACKFIRE_CHANCE of a thousand uses backfires, and no drop is ever a Voltpryl.
 	var blown := 0
 	var uses := 1000
 	for n in uses:
@@ -484,8 +491,9 @@ func _check_volt() -> void:
 	_expect(not dropped.has("con_voltpryl") and dropped.size() >= 5, "a won battle never drops it, only what a retailer or a pickup has (%s)" % str(dropped.keys()))
 	# Skalpbotten can take it, like any consumable.
 	var thief := _rules("bot_scalper", 1, {"inventory": [_stack("con_voltpryl")]})
-	_round(thief, "attack")
-	_round(thief, "attack")
+	thief.e_hp = 99
+	for r in _game.const_int("TRICK_SCALPER_STEAL_ROUND"):
+		_round(thief, "attack")
 	_expect(thief.stolen_item.get("item_id", "") == "con_voltpryl" or thief.outcome == "win", "Skalpbotten may snatch it like any other consumable")
 	_expect(Loc.has("item_con_voltpryl_hit") and Loc.has("item_con_voltpryl_boom") and Loc.has("item_con_voltpryl_boom_safe") and Loc.has("item_con_voltpryl_name") and Loc.has("item_con_voltpryl_desc"), "the item's name, card text and battle lines exist")
 	_expect(Loc.text("item_con_voltpryl_desc").length() <= 56, "its help fits the four lines of the battle's item box (%d characters)" % Loc.text("item_con_voltpryl_desc").length())
@@ -582,24 +590,27 @@ func _check_tricks() -> void:
 	events = _round(hits, "defend")
 	_expect(events[0].fx == "enemy_hit" and events[0].dmg == _dmg(4, 0.5, 2) + 2 * _dmg(3, 0.5, 2), "Spambotten hits with itself and each copy in one line (%s)" % str(events[0].dmg))
 
-	# Skalpbotten: lines up in round 1, snatches an item (or Likes) in round 2 and leaves; a win gives it back.
+	# Skalpbotten: lines up until round TRICK_SCALPER_STEAL_ROUND, snatches an item (or Likes) then and leaves; a win gives it back.
+	var steal: int = _game.const_int("TRICK_SCALPER_STEAL_ROUND")
 	var sc := _rules("bot_scalper", 1, {"inventory": [_stack("con_pizza")]})
-	_expect(sc.intent().key == "battle_trick_scalper_aim" and not sc.intent().special, "round 1: Skalpbotten lines up")
 	sc.e_hp = 99
-	_round(sc, "defend")
-	_expect(sc.intent().special, "round 2 shows the \"!\"")
+	for r in steal - 1:
+		_expect(sc.intent().key == "battle_trick_scalper_aim" and not sc.intent().special, "round %d: Skalpbotten lines up" % (r + 1))
+		_round(sc, "defend")
+	_expect(sc.intent().special, "round %d shows the \"!\"" % steal)
 	events = _round(sc, "defend")
-	_expect(not sc.stolen_item.is_empty() and sc.outcome == "timeout" and sc.escaped, "round 2: it takes the pizza and leaves")
+	_expect(not sc.stolen_item.is_empty() and sc.outcome == "timeout" and sc.escaped, "round %d: it takes the pizza and leaves" % steal)
 	var gone: Dictionary = sc.result()
 	_expect(gone.outcome == "timeout" and gone.items_lost == [_stack("con_pizza")] and gone.tier == "", "the result reports the stolen pizza as lost")
 	var sl := _rules("bot_scalper", 1, {"likes": 100})
 	sl.e_hp = 99
-	_round(sl, "defend")
-	_round(sl, "defend")
+	for r in steal:
+		_round(sl, "defend")
 	_expect(sl.stolen_likes == 8 and sl.result().likes_delta == -8, "with no consumable it takes 8%% of the Likes (%d)" % sl.stolen_likes)
 	var sw := _rules("bot_scalper", 1, {"inventory": [_stack("con_pizza")]})
 	sw.e_hp = 99
-	_round(sw, "defend")
+	for r in steal - 1:
+		_round(sw, "defend")
 	sw.e_hp = 1
 	events = _round(sw, "attack")
 	_expect(sw.outcome == "win" and sw.result().items_lost.is_empty(), "beating it before it leaves keeps the item")

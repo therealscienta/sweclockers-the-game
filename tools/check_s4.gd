@@ -21,6 +21,9 @@ const ENEMY_IDS := {
 	"Skalpbotten": "bot_scalper", "Intal-fanboy": "fan_intal", "AMDÖ-fanboy": "fan_amdo", "Nvidja-fanboy": "fan_nvidja",
 }
 const AREA_COLUMNS: Array[String] = ["S", "M", "D", "G", "K", "O"]
+## Levels the M6 balance pass moved off the GDD's table (docs/GDD-levels.md section 4 says 1 for MAP). The table's owner takes the
+## change over (the hand-over file of the balance pass); an entry goes when the table says the same.
+const BALANCE_LEVELS := {"MAP": 2}
 const STATS: Array[String] = ["HP", "ATK", "DEF", "SPD", "LIKES", "POINTS"]
 
 var _failures: PackedStringArray = []
@@ -152,7 +155,7 @@ func _check_against_gdd() -> void:
 			for pick in cells[4].split(","):
 				var parts := pick.strip_edges().rsplit(" ", true, 1)
 				want[ENEMY_IDS[parts[0]]] = int(parts[1])
-			var level := cells[3].split("–")[0].to_int()  # a range such as 1–2 starts at the low end (page 1)
+			var level := int(BALANCE_LEVELS.get(cells[0], cells[3].split("–")[0].to_int()))  # a range such as 1–2 starts at the low end (page 1)
 			var have := {}
 			for row: Dictionary in _em.rows_for(cells[0]):
 				have[row.enemy_id] = row.weight
@@ -263,7 +266,7 @@ func _check_play() -> void:
 	_expect(_ow.locked and _em.running and _plans.size() == 1, "the request locks the overworld and starts an encounter")
 	var plan: Dictionary = _plans.back() if not _plans.is_empty() else {}
 	_expect(plan.get("kind") == "wild" and plan.get("zone_id") == "MAP" and plan.get("mode") == "stub_battle", "the plan comes from the map zone row (%s)" % str(plan))
-	_expect(plan.get("enemy_id") in ["troll_bait", "fan_intal"] and plan.get("level") == 1, "enemy and level come from the table")
+	_expect(plan.get("enemy_id") in ["troll_bait", "fan_intal"] and plan.get("level") == int(BALANCE_LEVELS["MAP"]), "enemy and level come from the table")
 	await _wait(0.45)
 	var lines: Array[String] = []
 	for key in Loc.series("battle_encounter"):

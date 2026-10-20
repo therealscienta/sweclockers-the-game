@@ -61,8 +61,8 @@ battle_trick_whiner_steal_other,Gnällspiken snor {n} upp-tummar.,Plural of the 
 battle_trick_whiner_gnall,Gnällspiken gnäller. Du får Tilt!,"Gnällspiken's Gnäll turn: Tilt, no damage.",36
 battle_trick_spam_clone,Spambotten klonar sig!,Spambotten adds a copy.,36
 battle_trick_spam_lagg,Maxat med kopior! Tråden laggar.,Three copies apply Lagg.,36
-battle_trick_scalper_aim,Skalpbotten siktar på din väska.,Skalpbotten round 1 (lines up).,36
-battle_trick_scalper_steal_item,Skalpbotten snor\n{item}!,"Skalpbotten round 2, steals an item.",72
+battle_trick_scalper_aim,Skalpbotten siktar på din väska.,Skalpbotten before the steal round (TRICK_SCALPER_STEAL_ROUND): lines up.,36
+battle_trick_scalper_steal_item,Skalpbotten snor\n{item}!,"Skalpbotten in round TRICK_SCALPER_STEAL_ROUND, steals an item.",72
 battle_trick_scalper_steal_likes_one,Skalpbotten snor {n} upp-tumme!,Skalpbotten steals Likes when you hold no item. {n} is the amount.,36
 battle_trick_scalper_steal_likes_other,Skalpbotten snor {n} upp-tummar!,Plural of the line above.,36
 battle_trick_scalper_flee,Skalpbotten sticker med bytet!,Skalpbotten flees after the steal.,36

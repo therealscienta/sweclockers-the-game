@@ -18,7 +18,7 @@ npc_grafikkort_grind_hint_marknad,Marknad säljer Monsterkort. Äkta och\nfalska
 npc_grafikkort_grind_hint_dust,"Heta kort vill ha luft, inte tro.\nDammsug fläktarna.",Grindvakten hint toward the G2 help post: dust and airflow.,72
 npc_grafikkort_grind_hint_nvidja,Nvidja-fansen studsar tillbaka din\nkällhänvisning. Spara den tills\ndet gäller.,Grindvakten hint: the Nvidja fan reflects a Källhänvisning (the battle menu row) while Exklusiv funktion is up.,108
 npc_grafikkort_grind_hint_whiner,Gnällspiken snor upp-tummar.\nFörsvara dig eller var snabb.,Grindvakten hint: the Whiner steals a Like per undefended hit.,72
-npc_grafikkort_grind_hint_scalper,Skalpbotten tar en sak och springer.\nSlå först.,Grindvakten hint: the Scalper snatches an item on round 2.,72
+npc_grafikkort_grind_hint_scalper,Skalpbotten tar en sak och springer.\nSlå först.,Grindvakten hint: the Scalper snatches an item on round TRICK_SCALPER_STEAL_ROUND (3).,72
 npc_grafikkort_grind_hint_boss,Längst bort står en ugn som nekar\ntill att vara en ugn.,"Grindvakten hint: boss 2, GrillForce Ugn 9000, is in denial.",72
 npc_grafikkort_grind_hint_gate,Kylning kräver Hedersmedlem. Och att\nugnen är slagen.,Grindvakten hint: the gate to Kylning och överklockning (boss 2 cleared and Hedersmedlem).,72
 npc_grafikkort_grind_after_help,Dammet är borta. Ordning vinner.,"Grindvakten, after the G2 help post is answered correctly.",36

@@ -1500,7 +1500,8 @@ func _check_volt() -> void:
 	_expect(row.get("type") == "consumable" and row.get("award") == "bra_produkt" and int(row.get("fair_value_likes", "0")) == 20, "con_voltpryl is a Bra produkt consumable of 20 upp-tummar (%s)" % str(row))
 	_expect(String(row.get("source", "")) == "npc:overklockaren" and not String(row.get("source", "")).split(";").has("drop"), "and only Överklockaren has it, no drop (%s)" % row.get("source", ""))
 	var lines: Array = _items.effect_lines("con_voltpryl", "bra_produkt")
-	_expect(lines == ["Slår 3 gånger så hårt som Attack", "Smäller 30 %: -20 % av max HP"], "the card says 3 times an Attack and the odds (%s)" % str(lines))
+	var want_lines := ["Slår %d gånger så hårt som Attack" % roundi(_game.const_float("VOLT_POWER")), "Smäller %d %%: -%d %% av max HP" % [roundi(_game.const_float("VOLT_BACKFIRE_CHANCE") * 100.0), roundi(_game.const_float("VOLT_BACKFIRE_PCT") * 100.0)]]
+	_expect(lines == want_lines, "the card says how many times an Attack and the odds (%s)" % str(lines))
 	_expect(_items.effects("con_voltpryl").has("volt") and _items.effects("con_voltpryl").has("backfire"), "and the effect names the hit and the backfire")
 	for listing in CsvTable.rows("res://data/listings.csv"):
 		_expect(listing.item_id != "con_voltpryl", "%s does not sell the Voltpryl" % listing.id)
