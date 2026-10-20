@@ -231,12 +231,12 @@ Tileset slots, 16 per row. Overworld 256x64, 64 slots; stage 256x48, 48 slots.
 
 `font_main.png`, 128x64: 16x8 cells of 8x8, 112 glyphs. ASCII 32 to 126, å ä ö Å Ä Ö é É, arrows ↑ ↓ ← →, and … » « – ×. Monospace. Pure white on transparent: every use sets a palette colour as the font colour, so text lands exactly on the palette. On backdrops add a 1 px ink drop shadow.
 
-Metrics: body 5 px wide in columns 1 to 5. Baseline row 6, capitals rows 1 to 6, x-height rows 2 to 6, descenders row 7. Accents live in rows 0 and 1. Accented capitals are drawn with 5-row bodies (rows 2 to 6) so the accent fits, and the ring of å and Å closes on the top bar. Line pitch is 10 px, which keeps accents from touching the descenders above. The dialogue box fits 36 columns, 288 px of its 304 px, and 3 lines.
+Metrics: body 5 px wide in columns 1 to 5. Baseline row 6, capitals rows 1 to 6, x-height rows 2 to 6, descenders row 7. Accents live in rows 0 and 1. The small ä and ö keep an empty row 1 under their dots (5-row bodies, rows 2 to 6). The capitals Ä and Ö are the plain A and O (6-row bodies, rows 1 to 6) with the dots in row 0 touching the top bar, so they are as tall as every other capital and Ö no longer draws as ö. Å has a 5-row A (rows 2 to 6) under its ring, because the ring needs three rows, and the ring of å and Å closes on the top bar. Line pitch is 10 px, which keeps accents from touching the descenders above. The dialogue box fits 36 columns, 288 px of its 304 px, and 3 lines.
 
 ```
 ..###... ..#.#... ..#.#... ..###... ..#.#... ..#.#...
-..#.#... ........ ........ ..#.#... ........ ........
-..###... ..###... ..###... ..###... ..###... ..###...
+..#.#... ........ ........ ..#.#... ..###... ..###...
+..###... ..###... ..###... ..###... .#...#.. .#...#..
 .....#.. .....#.. .#...#.. .#...#.. .#...#.. .#...#..
 ..####.. ..####.. .#...#.. .#####.. .#####.. .#...#..
 .#...#.. .#...#.. .#...#.. .#...#.. .#...#.. .#...#..
@@ -244,7 +244,7 @@ Metrics: body 5 px wide in columns 1 to 5. Baseline row 6, capitals rows 1 to 6,
 ........ ........ ........ ........ ........ ........
 ```
 
-å, ä, ö, Å, Ä, Ö. Checked at 6x and at 1x: ring and dots tell å from ä, and A from Ä from Å.
+å, ä, ö, Å, Ä, Ö. Checked at 6x and at 1x: ring and dots tell å from ä, and A from Ä from Å; a capital is never the same cell as its small letter (`forge_art/font.py` `check_capitals` fails the render if it is, which is what happened to Ö until 20 Oct 2026).
 
 ## 7. UI layouts
 
