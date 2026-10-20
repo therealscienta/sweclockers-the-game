@@ -5,6 +5,11 @@ extends Control
 ## three choices. It is drawn with P-06's run 3 parts (the nine-slice box, the nameplate tab, the blinking arrow and the
 ## cursor; `scenes/ui/dialogue_box.tscn` wires them). Presentation and input only; the Dialogue autoload decides what to
 ## show and in which order.
+##
+## The choices are a column of text in a panel, or, when the question asks for `buttons` (the Marknad's Köp, Pruta and Tillbaka),
+## a row of P-06's buttons above the box on the right: raised for an answer, pressed with gold text for the one under the cursor,
+## flat for a `dim` one (it still answers, so the player is told why it is not offered). The arrows left and right move the
+## cursor along the row, and up and down still do.
 
 ## The player closed the current text box (it was fully shown and btn_a was pressed).
 signal advanced
@@ -36,6 +41,17 @@ const CURSOR_X := 8
 const CURSOR_TOP := 6
 const CURSOR_CELL := 8
 const BLINK_SEC := 0.4
+## The answers as buttons: 24x16 nine-slices with 8 px caps, `BUTTON_PAD` of room each side of the text, at least `BUTTON_MIN` wide,
+## `BUTTON_GAP` apart. The text's Label top sits `BUTTON_TEXT_Y` down; the caps are drawn 3 px lower, in the middle of the face.
+const BUTTON_FILES: Dictionary[String, String] = {
+	"up": "res://assets/ui/spr_ui_button_up.png", "down": "res://assets/ui/spr_ui_button_down.png", "disabled": "res://assets/ui/spr_ui_button_disabled.png",
+}
+const BUTTON_H := 16
+const BUTTON_CAP := 8
+const BUTTON_PAD := 10
+const BUTTON_MIN := 40
+const BUTTON_GAP := 4
+const BUTTON_TEXT_Y := 1
 const GUARDED_ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down", &"btn_left", &"btn_right"]
 
 @export var tab_style_up: StyleBox
@@ -56,6 +72,10 @@ var _options: Array[String] = []
 var _cursor: int = 0
 var _cancel_index: int = -1
 var _top: bool = false
+var _button_mode := false
+var _dim: Array[int] = []
+var _button_row: Control
+var _button_styles: Dictionary[String, StyleBoxTexture] = {}
 
 @onready var _box: Panel = %Box
 @onready var _text: Label = %Text
@@ -74,12 +94,17 @@ var cursor_index: int:
 
 func _ready() -> void:
 	_flip_tab_down()
+	_button_row = Control.new()
+	_button_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_button_row.visible = false
+	add_child(_button_row)
 	hide()
 
 
 ## Shows one text box and types it out. With `options` the choices open once the text is complete and `chosen`
-## fires instead of `advanced`; `cancel_index` is picked by btn_b (-1: the choice cannot be cancelled).
-func show_line(text: String, speaker: String, top: bool, options: Array[String] = [], cancel_index: int = -1) -> void:
+## fires instead of `advanced`; `cancel_index` is picked by btn_b (-1: the choice cannot be cancelled). `buttons` draws the
+## choices as a row of buttons, and `dim` lists the ones drawn flat (the button art must be in the repo, or it is the column).
+func show_line(text: String, speaker: String, top: bool, options: Array[String] = [], cancel_index: int = -1, buttons := false, dim: Array[int] = []) -> void:
 	if state == State.HIDDEN:
 		_opened_frame = Engine.get_process_frames()
 	_warn_if_oversize(text)
@@ -89,7 +114,10 @@ func show_line(text: String, speaker: String, top: bool, options: Array[String] 
 	_options = options
 	_cancel_index = cancel_index
 	_cursor = 0
+	_button_mode = buttons and not options.is_empty() and _button_art_drawn()
+	_dim = dim
 	_choices.hide()
+	_button_row.hide()
 	_more.hide()
 	_total = _text.get_total_character_count()
 	_revealed = 0.0
@@ -101,6 +129,7 @@ func show_line(text: String, speaker: String, top: bool, options: Array[String] 
 
 func close() -> void:
 	state = State.HIDDEN
+	_button_row.hide()
 	hide()
 
 
@@ -140,9 +169,9 @@ func _input(event: InputEvent) -> void:
 				_consume_press(&"btn_a")
 				advanced.emit()
 		State.CHOOSING:
-			if event.is_action_pressed(&"btn_down"):
+			if event.is_action_pressed(&"btn_down") or (_button_mode and event.is_action_pressed(&"btn_right")):
 				_move_cursor(1)
-			elif event.is_action_pressed(&"btn_up"):
+			elif event.is_action_pressed(&"btn_up") or (_button_mode and event.is_action_pressed(&"btn_left")):
 				_move_cursor(-1)
 			elif event.is_action_pressed(&"btn_a"):
 				_consume_press(&"btn_a")
@@ -181,8 +210,13 @@ func _move_cursor(step: int) -> void:
 
 func _show_choices() -> void:
 	_refresh_choices()
-	_choices.show()
-	_layout_choices()
+	if _button_mode:
+		_build_buttons()
+		_button_row.show()
+		_style_buttons()
+	else:
+		_choices.show()
+		_layout_choices()
 
 
 ## One label for the options (a column of room in front of each for the cursor) and the cursor sprite on the picked row.
@@ -192,6 +226,8 @@ func _refresh_choices() -> void:
 		rows.append(" " + option)
 	_choice_text.text = "\n".join(rows)
 	_cursor_sprite.position = Vector2(CURSOR_X, CURSOR_TOP + _cursor * CHOICE_PITCH)
+	if _button_mode and _button_row.visible:
+		_style_buttons()
 
 
 ## Releases the action the box used, so code that polls Input.is_action_pressed (a held key that walks) does not take the
@@ -223,6 +259,65 @@ func _layout_choices() -> void:
 	_choices.size = Vector2(_choice_text.get_minimum_size().x + 16, _options.size() * CHOICE_PITCH + 10)
 	var y := _box.position.y + BOX_SIZE.y + CHOICE_GAP if _top else _box.position.y - _choices.size.y - CHOICE_GAP
 	_choices.position = Vector2(_box.position.x + BOX_SIZE.x - _choices.size.x, y)
+
+
+func _button_art_drawn() -> bool:
+	for file in BUTTON_FILES.values():
+		if not ResourceLoader.exists(file):
+			return false
+	return true
+
+
+## One button per option in a row, as wide as its text wants, ending at the box's right edge and above it (below a box at the top).
+func _build_buttons() -> void:
+	for child in _button_row.get_children():
+		_button_row.remove_child(child)
+		child.queue_free()
+	var font := _choice_text.get_theme_font(&"font")
+	var font_size := _choice_text.get_theme_font_size(&"font_size")
+	var x := 0.0
+	for option in _options:
+		var width := maxf(BUTTON_MIN, font.get_string_size(option, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + BUTTON_PAD * 2)
+		var button := Panel.new()
+		button.position = Vector2(x, 0)
+		button.size = Vector2(width, BUTTON_H)
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var label := Label.new()
+		label.text = option
+		label.position = Vector2(0, BUTTON_TEXT_Y)
+		label.size = Vector2(width, CHOICE_PITCH)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(label)
+		_button_row.add_child(button)
+		x += width + BUTTON_GAP
+	var y := _box.position.y + BOX_SIZE.y + CHOICE_GAP if _top else _box.position.y - BUTTON_H - CHOICE_GAP
+	_button_row.position = Vector2(_box.position.x + BOX_SIZE.x - (x - BUTTON_GAP), y)
+
+
+## The button under the cursor is the pressed one with gold text, a dim one is flat and steel (mist while the cursor is on it).
+func _style_buttons() -> void:
+	for i in _button_row.get_child_count():
+		var button := _button_row.get_child(i) as Panel
+		var dimmed := _dim.has(i)
+		var look := "down" if i == _cursor else "disabled" if dimmed else "up"
+		button.add_theme_stylebox_override(&"panel", _button_style(look))
+		var color := Palette.PAPER
+		if dimmed:
+			color = Palette.MIST if i == _cursor else Palette.STEEL
+		elif i == _cursor:
+			color = Palette.GOLD
+		(button.get_child(0) as Label).add_theme_color_override(&"font_color", color)
+
+
+func _button_style(look: String) -> StyleBoxTexture:
+	if not _button_styles.has(look):
+		var style := StyleBoxTexture.new()
+		style.texture = load(BUTTON_FILES[look])
+		style.texture_margin_left = BUTTON_CAP
+		style.texture_margin_right = BUTTON_CAP
+		_button_styles[look] = style
+	return _button_styles[look]
 
 
 ## The tab of a box at the top hangs under it, so it is the drawn nameplate turned over (the art has no flipped copy).

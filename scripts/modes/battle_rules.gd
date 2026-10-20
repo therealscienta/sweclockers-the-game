@@ -335,11 +335,19 @@ func _player_defend(events: Array[Dictionary]) -> void:
 	hp += heal
 	var gained := mini(Game.const_int("B_FOCUS_GAIN_DEFEND"), Game.const_int("B_FOCUS_MAX") - focus)
 	focus += gained
-	var keys: Array[String] = ["battle_log_defend_full" if heal == 0 else "battle_log_defend"]  # at full HP "+0 HP" would be a lie
+	# The line tells only what fitted: at full HP "+0 HP" would be a lie, and so would "+2 Fokus" at a full bar.
+	var key := "battle_log_defend"
+	if heal == 0 and gained == 0:
+		key = "battle_log_defend_both_full"
+	elif heal == 0:
+		key = "battle_log_defend_full"
+	elif gained == 0:
+		key = "battle_log_defend_focus_full"
+	var keys: Array[String] = [key]
 	if stacks > 0:
 		stacks = 0
 		keys.append("battle_trick_intal_reset")
-	events.append(_ev(keys, {"hp": heal, "n": Game.const_int("B_FOCUS_GAIN_DEFEND")}, "defend", {"heal": heal}))
+	events.append(_ev(keys, {"hp": heal, "n": gained}, "defend", {"heal": heal}))
 
 
 func _player_special(events: Array[Dictionary], tilt_on: bool, lagg_on: bool, reflect_on: bool) -> void:

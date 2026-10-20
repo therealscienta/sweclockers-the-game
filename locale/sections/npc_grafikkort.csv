@@ -32,10 +32,9 @@ npc_grafikkort_news_g1_react_saklig,"Förnuftigt. Några gillar, ingen\nskrattar
 npc_grafikkort_news_g1_react_snall,Någon svarar: Du är för snäll för\nden här tråden.,Community reaction to the Snäll comment on G1.,72
 npc_grafikkort_help_g2_q_1,Mitt kort når 94 grader i spel. Det\när väl normalt? Det är premium.,"G2 help post, the asker's question, box 1 of 2. Asker mood: defensive premium buyer, prefers Syrlig.",72
 npc_grafikkort_help_g2_q_2,Kompisarna tjatar om damm. Men det\när bara varmt. Eller hur?,"G2 help post, the asker's question, box 2 of 2. The mention of dust is the in-room hint.",72
-npc_grafikkort_help_g2_a_syrlig,Premium ska inte koka. Dammsug\nfläktarna och sätt en fläktkurva.,"G2 help answer, tone Syrlig. CORRECT (dust and fan curve). Matches the asker, so the tone bonus applies.",72
-npc_grafikkort_help_g2_a_saklig,Köp ett kraftigare kort. Det löser\nvärmeproblem.,"G2 help answer, tone Saklig. WRONG (a stronger card runs hotter).",72
+npc_grafikkort_help_g2_a_syrlig,Premium ska inte koka. Sänk bara\nskärmens ljusstyrka. Det hjälper.,"G2 help answer, tone Syrlig. WRONG (screen brightness does nothing for the card). Matches the asker's mood, so it is the tempting one; no tone bonus because it is not the right answer.",72
+npc_grafikkort_help_g2_a_saklig,Rensa fläktarna från damm och sätt\nen fläktkurva. Då sjunker värmen.,"G2 help answer, tone Saklig. CORRECT (dust and fan curve). Not the asker's tone (Syrlig), so the tone bonus does not apply.",72
 npc_grafikkort_help_g2_a_snall,"Det är nog normalt! Spela på, kortet\nklarar det.","G2 help answer, tone Snäll. WRONG (dangerous reassurance).",72
 npc_grafikkort_help_g2_right,Dammet låg som en filt! Nu ligger\ndet på 70 grader. Tack!,G2 asker reply to the correct answer.,72
 npc_grafikkort_help_g2_wrong_1,Ingen skillnad. Kortet kokar ändå.\nNågot mer?,G2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_grafikkort_help_g2_wrong_2,Jag ställer en ugnsfläkt bredvid.\nHejdå.,G2 asker reply to a wrong second answer; no reward.,72
-npc_grafikkort_help_g2_tone_bonus,"Du sa det jag behövde höra, även om\ndet sved. Tack.",G2 asker extra line when the answer's tone fits the asker (tone bonus).,72

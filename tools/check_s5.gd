@@ -281,6 +281,21 @@ func _check_actions() -> void:
 	_expect(full_defend.heal == 0, "Defend at full HP heals nothing")
 	_expect(full_defend.key == "battle_log_defend_full" and not full_defend.text.contains("+0"), "and its line does not say +0 HP (%s)" % full_defend.text.replace("\n", " / "))
 	_expect(events[0].key == "battle_log_defend" and events[0].text.contains("+3 HP"), "a Defend that heals says how much (%s)" % events[0].text.replace("\n", " / "))
+	_expect(full_defend.text.contains("+2 Fokus"), "a Defend at full HP says the FOCUS it gained (%s)" % full_defend.text.replace("\n", " / "))
+	# The line tells what fitted, not the constant: a full FOCUS bar gains nothing, and a bar one short of full gains 1.
+	var focus_max: int = _game.const_int("B_FOCUS_MAX")
+	var focus_full := _rules("troll_bait", 1, {"hp": 20})
+	focus_full.focus = focus_max
+	var focus_full_event: Dictionary = _round(focus_full, "defend")[0]
+	_expect(focus_full.focus == focus_max and focus_full_event.key == "battle_log_defend_focus_full" and focus_full_event.text.contains("+3 HP") and not focus_full_event.text.contains("+2") and focus_full_event.text.contains("Fokus var redan fullt"), "a Defend at full FOCUS heals and does not say +2 Fokus (%s)" % focus_full_event.text.replace("\n", " / "))
+	var both_full := _rules("troll_bait")
+	both_full.focus = focus_max
+	var both_full_event: Dictionary = _round(both_full, "defend")[0]
+	_expect(both_full_event.key == "battle_log_defend_both_full" and both_full_event.heal == 0 and both_full.focus == focus_max and not both_full_event.text.contains("+"), "a Defend with both bars full says so and promises nothing (%s)" % both_full_event.text.replace("\n", " / "))
+	var one_short := _rules("troll_bait", 1, {"hp": 20})
+	one_short.focus = focus_max - 1
+	var one_short_event: Dictionary = _round(one_short, "defend")[0]
+	_expect(one_short.focus == focus_max and one_short_event.key == "battle_log_defend" and one_short_event.text.contains("+1 Fokus"), "a Defend one FOCUS short of the cap says +1 Fokus (%s)" % one_short_event.text.replace("\n", " / "))
 	# Special: costs 3 FOCUS, x2, refused without the FOCUS and the refusal costs nothing.
 	var s := _rules("troll_bait")
 	s.focus = 2

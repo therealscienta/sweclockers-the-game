@@ -37,65 +37,82 @@ def stammisen(sag=0):
     return c.rows()
 
 
+def _layers(c, *layers):
+    """Composite outlined layers over `c` in order, so a later layer is inked against an earlier one."""
+    for layer in layers:
+        layer.outline(INK)
+        for y in range(c.h):
+            for x in range(c.w):
+                if layer.get(x, y) != ".":
+                    c.px(x, y, layer.get(x, y))
+
+
 def grindvakten(sag=0):
-    """Grindvakten, the gate guard of Grafikkort: a stern steel helmet with an orange crest, arms crossed, a huge
-    monitor leaning against his side and a tiny gate in front of his boots.
-    Colours: 0 ink, 2 steel (helmet, uniform), 6 sand (face, hands), 9 orange (crest, screen glow, gate).
-    `sag` drops the shoulders 1 px and flickers the screen for the second idle frame."""
+    """Grindvakten, the gate guard of Grafikkort: a stern mist helmet with an orange crest, arms crossed, a huge monitor
+    leaning against his side and a tiny gate across his boots. His uniform is mist, not steel, so he is lighter than the
+    steel road of the map and the dark floor of the thread, and the ink between the monitor, the guard and the gate keeps
+    the three apart. Colours: 0 ink, 3 mist (helmet, uniform, monitor foot, gate posts), 6 sand (face, hands), 9 orange
+    (crest, screen glow, gate bar). `sag` drops the guard's shoulders 1 px and runs a scan line through the screen."""
     c = Canvas(16, 16)
-    # the monitor, tall next to the guard: a steel bezel round an orange screen
-    c.rect(0, 7, 4, 13, STEEL)
-    c.rect(1, 8, 3, 11, ORANGE)
-    # the guard: legs, uniform, face, helmet
-    c.rect(6, 11, 7, 13, STEEL)
-    c.rect(9, 11, 10, 13, STEEL)
-    c.rect(5, 7 + sag, 11, 10, STEEL)
-    c.rect(6, 4 + sag, 10, 6 + sag, SAND)
-    c.rect(5, 0 + sag, 11, 2 + sag, STEEL)
-    c.pts(".", (5, 0 + sag), (11, 0 + sag))
-    c.rect(8, 0 + sag, 8, 2 + sag, ORANGE)
-    c.rect(4, 3 + sag, 12, 3 + sag, STEEL)                    # the helmet brim
-    c.pts(SAND, (4, 9 + sag), (12, 9 + sag))                  # hands tucked under the elbows
-    # the tiny gate: two posts and an orange bar
-    c.rect(12, 11, 15, 12, ORANGE)
-    c.rect(12, 13, 12, 13, STEEL)
-    c.rect(15, 13, 15, 13, STEEL)
-    c.outline(INK)
-    c.pts(INK, (7, 5 + sag), (9, 5 + sag), (6, 4 + sag), (10, 4 + sag))     # stern eyes under slanted brows
-    c.rect(7, 6 + sag, 9, 6 + sag, INK)                       # a flat mouth
-    c.rect(5, 9 + sag, 11, 9 + sag, INK)                      # the crossed arms, a band across the chest
-    c.pts(ORANGE if sag else STEEL, (2, 9), (2, 10))          # the screen flickers
+    mon = Canvas(16, 16)
+    mon.rect(1, 4, 4, 9, ORANGE)                                # the screen, its ink bezel comes from the outline
+    mon.rect(2, 10, 3, 11, MIST)                                # neck
+    mon.rect(1, 12, 4, 12, MIST)                                # foot
+    g = Canvas(16, 16)
+    g.rect(6, 8 + sag, 12, 12, MIST)                            # uniform
+    g.pts(".", (6, 8 + sag), (12, 8 + sag))
+    g.rect(7, 5 + sag, 11, 7 + sag, SAND)                       # face
+    g.rect(6, 1 + sag, 12, 3 + sag, MIST)                       # helmet dome
+    g.pts(".", (6, 1 + sag), (12, 1 + sag))
+    g.rect(9, 0 + sag, 9, 3 + sag, ORANGE)                      # crest
+    g.rect(5, 4 + sag, 13, 4 + sag, MIST)                       # the helmet brim
+    g.pts(SAND, (5, 10 + sag), (13, 10 + sag))                  # hands tucked under the elbows
+    gate = Canvas(16, 16)
+    gate.rect(7, 11, 7, 14, MIST)                               # the tiny gate: two posts and an orange bar
+    gate.rect(14, 11, 14, 14, MIST)
+    gate.rect(8, 12, 13, 13, ORANGE)
+    _layers(c, mon, g, gate)
+    c.pts(INK, (8, 6 + sag), (10, 6 + sag), (7, 5 + sag), (11, 5 + sag))   # stern eyes under slanted brows
+    c.rect(8, 7 + sag, 10, 7 + sag, INK)                        # a flat mouth
+    c.rect(6, 9 + sag, 12, 9 + sag, INK)                        # the crossed arms, a band across the chest
+    if sag:
+        c.rect(1, 6, 4, 6, INK)                                 # the screen flickers
     return c.rows()
 
 
 def overklockaren(sag=0):
-    """Överklockaren, the K1 volt dealer: wild singed ginger hair, frosted goggles, a manic grin and a thermos, in an
-    orange coverall. Colours: 0 ink, 6 sand (face, hands), e sky (goggle glass, thermos), 9 orange (coverall).
-    `sag` drops the head and body 1 px for the second idle frame."""
+    """Överklockaren, the K1 volt dealer: wild singed ginger hair, frosted goggles, a manic grin and a thermos held out at
+    his side, in an orange coverall. Colours: 0 ink, 6 sand (face, hands), e sky (goggle glass, thermos), 9 orange (hair,
+    coverall, thermos band). Orange and sand are the palette's closest warm pair, so an ink brow line splits the hair from the
+    face. `sag` drops the head and body 1 px for the second idle frame."""
     c = Canvas(16, 16)
-    c.rect(5, 13, 6, 14, ORANGE)                       # legs
-    c.rect(9, 13, 10, 14, ORANGE)
-    c.rect(3, 10 + sag, 12, 13, ORANGE)                # coverall
-    c.pts(".", (3, 10 + sag), (12, 10 + sag))
-    c.rect(7, 11 + sag, 8, 13, INK)                    # zip
-    c.pts(SAND, (3, 12))                               # hand
-    c.rect(12, 9 + sag, 14, 13 + sag, SKY)             # thermos
-    c.rect(12, 8 + sag, 14, 8 + sag, INK)              # cap
-    c.pts(SAND, (11, 12 + sag))                        # hand round the thermos
-    c.ellipse(8, 5.4 + sag, 4.7, 4.4, SAND)            # head
-    c.rect(3, 1 + sag, 12, 3 + sag, ORANGE)            # the singed ginger frizz, ragged where it meets the face
-    c.pts(".", (3, 1 + sag), (12, 1 + sag))
-    c.pts(ORANGE, (4, 0 + sag), (7, 0 + sag), (10, 0 + sag), (12, 0 + sag))
-    c.pts(SAND, (7, 3 + sag), (8, 3 + sag))
+    c.rect(4, 13, 5, 14, ORANGE)                       # legs
+    c.rect(8, 13, 9, 14, ORANGE)
+    c.rect(2, 10 + sag, 11, 12, ORANGE)                # coverall
+    c.pts(".", (2, 10 + sag), (11, 10 + sag))
+    c.pts(INK, (6, 11 + sag), (6, 12 + sag))           # zip
+    c.pts(ORANGE, (1, 10 + sag))                       # the hanging arm
+    c.pts(SAND, (1, 11 + sag))
+    c.ellipse(7, 5.8 + sag, 4.7, 4.3, SAND)            # head
+    c.rect(2, 2 + sag, 11, 3 + sag, ORANGE)            # the singed ginger frizz, wider than the head and ragged
+    c.pts(".", (2, 2 + sag), (11, 2 + sag))
+    c.pts(ORANGE, (1, 3 + sag), (12, 3 + sag), (1, 4 + sag), (12, 4 + sag))
+    c.pts(ORANGE, (3, 1 + sag), (6, 1 + sag), (9, 1 + sag), (11, 1 + sag), (12, 1 + sag), (2, 0 + sag), (8, 0 + sag))
+    c.pts(SAND, (6, 3 + sag), (7, 3 + sag))
     c.outline(INK)
-    c.rect(4, 3 + sag, 6, 3 + sag, INK)                # singed eyebrows, one half gone
-    c.rect(9, 3 + sag, 10, 3 + sag, INK)
-    c.rect(4, 4 + sag, 6, 6 + sag, SKY)                # goggles: glass only, a bridge and a strap in ink
-    c.rect(9, 4 + sag, 11, 6 + sag, SKY)
-    c.rect(7, 5 + sag, 8, 5 + sag, INK)
-    c.pts(INK, (3, 5 + sag), (12, 5 + sag))
-    c.pts(SAND, (4, 4 + sag), (9, 4 + sag))            # the glint is bare skin showing through the frost
-    c.pts(INK, (5, 7 + sag), (10, 7 + sag), (6, 8 + sag), (7, 8 + sag), (8, 8 + sag), (9, 8 + sag))   # the grin
+    c.rect(3, 4 + sag, 5, 6 + sag, SKY)                # goggles: glass, a bridge and a strap in ink
+    c.rect(8, 4 + sag, 10, 6 + sag, SKY)
+    c.pts(INK, (6, 5 + sag), (7, 5 + sag), (2, 5 + sag), (11, 5 + sag))
+    c.pts(SAND, (3, 4 + sag), (8, 4 + sag))            # the glint is bare skin showing through the frost
+    c.rect(3, 3 + sag, 5, 3 + sag, INK)                # singed eyebrows, one half gone
+    c.rect(8, 3 + sag, 9, 3 + sag, INK)
+    c.pts(INK, (4, 8 + sag), (10, 8 + sag), (5, 9 + sag), (6, 9 + sag), (7, 9 + sag), (8, 9 + sag), (9, 9 + sag))   # the grin
+    t = 8 + sag                                        # the thermos, with its own ink: a cap, a sky body and an orange band
+    c.rect(11, t, 15, t + 6, INK)
+    c.rect(12, t + 1, 14, t + 5, SKY)
+    c.rect(12, t + 3, 14, t + 3, ORANGE)
+    c.rect(12, t - 2, 14, t - 2, INK)
+    c.pts(SAND, (11, t + 5))                           # the hand round it
     return c.rows()
 
 

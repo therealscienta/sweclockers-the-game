@@ -1311,6 +1311,12 @@ func _rules_rewards() -> void:
 	var result: Dictionary = s._result
 	_expect(result.outcome == "clear" and result.tier == "toppklass" and result.likes_delta == 23 and result.points_delta == 270 + 10, "a clear reports its outcome, tier and what it paid (%s)" % str(result))
 	_expect(s.hud._card.visible and s.phase == PH_ENDING, "and shows the clear card")
+	for hits in [0, 1, 2, 4]:  # every grade's card: its 32 px badge, and no line wider than the card (the longest flavour line once ran over its rim)
+		s.hits = hits
+		s.hud.show_clear(s.rewards())
+		await process_frame  # the card before it frees its labels at the end of the frame
+		var snap := _snapshot(s)
+		_expect(snap.badge != null and snap.widest <= snap.card_size.x, "%s: the clear card has its badge and its lines fit (%d px in %d)" % [s.grade_for(hits), int(snap.widest), int(snap.card_size.x)])
 	await _end(s)
 	_parts_done["rules_rewards"] = true
 
@@ -1801,7 +1807,16 @@ func _snapshot(stage: Node) -> Dictionary:
 		if child is Label:
 			texts.append((child as Label).text)
 	var boss: Node = stage.boss
+	var badge: Variant = null
+	var widest := 0.0
+	for child in stage.hud._card.get_children():
+		if child is TextureRect:
+			badge = {"texture": (child as TextureRect).texture, "rect": Rect2((child as TextureRect).position, (child as TextureRect).size)}
+		elif child is Label:
+			var label := child as Label
+			widest = maxf(widest, label.get_theme_font(&"font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size(&"font_size")).x)
 	return {
+		"badge": badge, "card_size": stage.hud._card.size, "widest": widest,
 		"coins": stage.coin_count(), "time": stage.run_time, "hits": stage.hits, "lives": stage.lives, "reached": stage._reached.duplicate(),
 		"boss_hits": boss.hits_taken if boss != null else -1, "boss_total": boss.hits_total if boss != null else -1,
 		"card": texts, "card_visible": stage.hud._card.visible, "result": stage._result.duplicate(),
@@ -1906,6 +1921,10 @@ func _check_flow() -> void:
 	var card: String = " ".join(end.card)
 	var words := [Loc.text("boss_clear_header"), Loc.text("boss_clear_grade", {"grade": Loc.text("ui_award_toppklass")}), Loc.text("boss_clear_flavor_toppklass"), Loc.plural("boss_clear_likes", plan.get("likes", 0)), Loc.text("boss_clear_points", {"points": plan.get("points", 0)})]
 	_expect(words.all(func(w: String) -> bool: return card.contains(w)), "the clear card said the header, the grade, the flavour and what was paid (%s)" % card)
+	var art: GDScript = load("res://scripts/modes/battle_art.gd")
+	_expect(end.badge != null and end.badge.texture == art.award("toppklass", true) and end.badge.rect.size == Vector2(32, 32), "the clear card carries the 32 px Toppklass badge")
+	_expect(end.badge != null and Rect2(Vector2.ZERO, end.card_size).encloses(end.badge.rect) and end.badge.rect.end.x > end.card_size.x - 16.0 and end.badge.rect.position.y < 16.0, "in its top right corner (%s in %s)" % [str(end.badge.rect if end.badge != null else null), str(end.card_size)])
+	_expect(end.widest <= end.card_size.x, "and no line of the card is wider than the card (%d px in %d)" % [int(end.widest), int(end.card_size.x)])
 
 	# A replay is a clear that pays nothing.
 	var likes1: int = _profile.likes

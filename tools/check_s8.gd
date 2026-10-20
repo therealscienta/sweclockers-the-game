@@ -42,12 +42,13 @@ const DAILY_POINTS := 60
 const DAILY_FAIL := 6
 const DAILY_MAX := 6
 ## Forum help: 18 Likes and 70 Points x the area (1.0, 1.0, 1.25, 1.5, 1.75), x0.5 at the second try, x1.2 when the tone is the
-## asker's. [thread, first try Likes, Points, second try Likes, Points], each with the asker's tone, rounded half up.
+## asker's. [thread, first try Likes, Points, second try Likes, Points], each with the right answer's tone, rounded half up. In
+## G2 and K2 the right answer is not in the asker's tone, so those two pay without the x1.2.
 const HELP_PAY: Array = [
 	["help_s2", 22, 84, 11, 42],
 	["help_d2", 22, 84, 11, 42],
-	["help_g2", 27, 105, 14, 53],
-	["help_k2", 32, 126, 16, 63],
+	["help_g2", 23, 88, 11, 44],
+	["help_k2", 27, 105, 14, 53],
 	["help_o2", 38, 147, 19, 74],
 ]
 ## help id -> [asker's tone, the correct tone, the room, the faced tile's neighbour to stand on]. P-08 wrote the asker's mood
@@ -307,6 +308,7 @@ func _check_help_data() -> void:
 	var cps: float = _game.const_float("DIALOGUE_CPS")
 	var moods := {}
 	var corrects := {}
+	var matching := 0
 	for thread in _threads:
 		var id: String = thread.id
 		var asker: String = thread.asker_tone
@@ -325,17 +327,24 @@ func _check_help_data() -> void:
 			_expect(Loc.has(answer), "%s: an answer in %s exists" % [id, tone])
 			_expect(_contexts.get(answer, "").contains("CORRECT") == (tone == correct), "%s: the %s answer's _context agrees that %s is the right tone" % [id, tone, correct])
 			longest = maxi(longest, _chars(Loc.text(answer)))
-		_expect(_contexts.get("%s_a_%s" % [text, asker], "").contains("tone bonus applies"), "%s: the asker's own tone is the one with the tone bonus" % id)
-		for suffix in ["_right", "_wrong_1", "_wrong_2", "_tone_bonus"]:
+		# The x1.2 is paid on a right answer in the asker's tone, so only a thread whose right answer is in that tone has the
+		# asker's extra line (_tone_bonus); in the others the line would never be shown and is not written.
+		var matches: bool = asker == correct
+		_expect(_contexts.get("%s_a_%s" % [text, asker], "").contains("tone bonus applies") == matches, "%s: the asker's own tone is marked with the tone bonus exactly when it is the right one" % id)
+		for suffix in ["_right", "_wrong_1", "_wrong_2"]:
 			_expect(Loc.has(text + suffix), "%s: %s exists" % [id, text + suffix])
+		_expect(Loc.has(text + "_tone_bonus") == matches, "%s: the tone line exists exactly when the right answer is in the asker's tone" % id)
+		if matches:
+			matching += 1
 		# The typewriter alone on the slowest path: both boxes of the question, a wrong answer and its reply, the right answer,
 		# the reply, the tone line and the payout.
 		var typed := 0
 		for key in question:
 			typed += _chars(Loc.text(key))
-		typed += 2 * longest + _chars(Loc.text(text + "_wrong_1")) + _chars(Loc.text(text + "_right")) + _chars(Loc.text(text + "_tone_bonus")) + _chars(Loc.text("community_paid_other", {"n": 99, "points": 99999}))
+		typed += 2 * longest + _chars(Loc.text(text + "_wrong_1")) + _chars(Loc.text(text + "_right")) + (_chars(Loc.text(text + "_tone_bonus")) if matches else 0) + _chars(Loc.text("community_paid_other", {"n": 99, "points": 99999}))
 		_expect(typed / cps < MAX_SEC * 0.6, "%s: the typing of the slowest help takes %.1f s, well under %d s" % [id, typed / cps, int(MAX_SEC)])
 	_expect(moods.size() == 3 and corrects.size() == 3, "each tone is the asker's mood somewhere and the right answer somewhere (%s, %s)" % [str(moods.keys()), str(corrects.keys())])
+	_expect(matching >= 1 and matching < _threads.size(), "the asker's mood does not always give the right tone, so the x1.2 tells some threads from others (%d of %d match)" % [matching, _threads.size()])
 	for key in ["community_help_solved", "community_help_closed"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 
@@ -776,10 +785,10 @@ func _check_help(main: Node) -> void:
 	# The pay by area, without playing.
 	for entry in HELP_PAY:
 		var thread := _thread(entry[0])
-		var tone := StringName(String(thread.asker_tone))
+		var tone := StringName(String(thread.correct_tone))
 		var first: Dictionary = c.help_worth(entry[0], tone, false)
 		var second: Dictionary = c.help_worth(entry[0], tone, true)
-		_expect(first.likes == entry[1] and first.points == entry[2], "%s: the right answer in the asker's tone pays %d Likes and %d Points (%d, %d)" % [entry[0], entry[1], entry[2], first.likes, first.points])
+		_expect(first.likes == entry[1] and first.points == entry[2], "%s: the right answer (%s) pays %d Likes and %d Points (%d, %d)" % [entry[0], tone, entry[1], entry[2], first.likes, first.points])
 		_expect(second.likes == entry[3] and second.points == entry[4], "%s: the second try pays %d Likes and %d Points (%d, %d)" % [entry[0], entry[3], entry[4], second.likes, second.points])
 	var other: Dictionary = c.help_worth("help_s2", &"saklig", false)
 	_expect(other.likes == 18 and other.points == 70, "a tone that is not the asker's pays no x1.2 (%d, %d)" % [other.likes, other.points])
@@ -852,7 +861,7 @@ func _check_help(main: Node) -> void:
 	var before_points: int = p.points
 	await _stand_next_to("G2", "help_g2")
 	await _tap(&"btn_a")
-	run = await _drive([{"row": 0, "think": 0.0}, {"row": 1, "think": 0.0}])
+	run = await _drive([{"row": 1, "think": 0.0}, {"row": 1, "think": 0.0}])  # Syrlig, then Snäll: Saklig is the right one here
 	boxes = run.boxes
 	_expect(boxes.size() == 6 and boxes[3].text == Loc.text("npc_grafikkort_help_g2_wrong_1") and boxes[5].text == Loc.text("npc_grafikkort_help_g2_wrong_2"), "G2: two wrong answers, 'wrong_1' and then 'wrong_2' (%d boxes)" % boxes.size())
 	_expect(p.likes == before_likes and p.points == before_points and c.help_state("help_g2") == "closed" and not p.has_flag("help_g2_solved"), "G2: nothing paid, and the post is closed unsolved")
@@ -876,9 +885,9 @@ func _check_help(main: Node) -> void:
 	_expect(_save.load_game() and c.help_tried("help_k2") == [&"saklig"], "K2: and the save brings the wrong answer back")
 	await _stand_next_to("K2", "help_k2")
 	await _tap(&"btn_a")
-	run = await _drive([{"row": 1, "think": 0.0}])
+	run = await _drive([{"row": 0, "think": 0.0}])  # Syrlig is the right one in K2
 	_expect(run.screens.size() == 1 and run.screens[0].labels == ["Syrlig", "Snäll"], "K2: coming back, the list lacks the wrong Saklig (%s)" % str(run.screens.map(func(s: Dictionary) -> Array: return s.labels)))
-	_expect(run.boxes.back().text == "+16 upp-tummar\n+63 poäng" and events == [["help_k2", "snall", 16, 63]], "K2: the second try in Kylning pays +16 upp-tummar / +63 poäng (%s)" % run.boxes.back().text.replace("\n", " / "))
+	_expect(run.boxes.back().text == "+14 upp-tummar\n+53 poäng" and events == [["help_k2", "syrlig", 14, 53]], "K2: the second try in Kylning pays +14 upp-tummar / +53 poäng, no x1.2 for a tone that is not the asker's (%s)" % run.boxes.back().text.replace("\n", " / "))
 
 	# O2: right at once with the Syrlig answer: x1.75 x1.2.
 	events.clear()

@@ -76,6 +76,7 @@ func _initialize() -> void:
 	await _check_play()
 	_expect(_played, "the overworld part ran to the end")
 	await _check_card_layout()
+	_check_strip_layout()
 	await _check_review_d()
 	await _check_volt()
 	_main.queue_free()
@@ -848,9 +849,15 @@ func _check_play() -> void:
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Köp
 	_expect(boxes.size() >= 2 and boxes[0].options.contains("Köp") and boxes[0].options.contains("Pruta") and boxes[0].options.contains("Tillbaka"), "A on an annons offers Köp, Pruta and Tillbaka (%s)" % _texts(boxes))
+	_expect(boxes[0].buttons and boxes[0].button_texts == ["Köp", "Pruta", "Tillbaka"], "the three answers are buttons, in a row (%s)" % str(boxes[0].button_texts))
+	_expect(boxes[0].button_dim == [1], "and Pruta is the flat one while the player is a Nybörjare (%s)" % str(boxes[0].button_dim))
+	var row: Rect2 = boxes[0].button_rect
+	_expect(row.position.x >= 0.0 and row.end.x <= 312.0 and row.end.y <= boxes[0].box_top and row.position.y >= 0.0, "the row of buttons is on the screen and clear of the dialogue box (%s over a box at %d)" % [str(row), int(boxes[0].box_top)])
 	_expect(boxes[0].list_shown == false and boxes[0].card_top == 14.0, "while the menu is open the card moves up under the title and the list steps aside, so the menu cannot cover the price (%s, %s)" % [str(boxes[0].list_shown), str(boxes[0].card_top)])
 	_expect(boxes[1].list_shown == true and boxes[1].card_top > 14.0, "and once the question is answered the list is back over the card (%s, %s)" % [str(boxes[1].list_shown), str(boxes[1].card_top)])
 	_expect(p.likes == likes_before - price, "buying costs the price (%d to %d, price %d)" % [likes_before, p.likes, price])
+	_expect(boxes[1].reveal == (first.flag != "bot"), "the grade that arrived is shown as a badge while the purchase is told, but not for a bot's empty parcel (%s)" % str(boxes[1].reveal))
+	_expect(not screen._reveal.visible and not boxes[1].buttons, "and the badge and the buttons are gone once it is told")
 	_expect(first.state == "gone", "and the annons is gone")
 	match first.flag:
 		"bot":
@@ -1326,6 +1333,51 @@ func _check_card_layout() -> void:
 	screen._draw_card({})
 
 
+## Part 4b: the list of Marknad's boards and the retailers' threads on the row strip. Every title of every cycle fits beside its price
+## (a clipped title would hide the joke), the four rows and the card under them fit the view, and a screen without strips (the bag,
+## the sell spot, the Dagens fynd board) still has its text rows where they were.
+func _check_strip_layout() -> void:
+	_fresh_game()
+	var screen: Node = _trade.screen
+	var worst_gap := 1000.0
+	var worst_title := ""
+	var seen := 0
+	for seed_value in range(1, 41):
+		_market.rng.seed = seed_value
+		_market.start_cycle()
+		var posts: Array = _market.listings.duplicate()
+		for retailer in RETAILERS:
+			posts.append_array(_market.thread_listings(retailer))
+		for listing: Dictionary in posts:
+			var room: float = screen.strip_title_room(str(_market.price_of(listing)))
+			var gap: float = room - screen.text_width(_market.title_of(listing))
+			seen += 1
+			if gap < worst_gap:
+				worst_gap = gap
+				worst_title = "%s at %d" % [_market.title_of(listing), _market.price_of(listing)]
+	_expect(seen > 600 and worst_gap >= 0.0, "every title on a strip fits beside its price, in 40 cycles (%d listings, the tightest '%s' with %d px to spare)" % [seen, worst_title, int(worst_gap)])
+	var entries: Array[Dictionary] = _market.listings.slice(0, 5)
+	screen.open("Marknad", _trade._listing_rows(entries), 4, 0, true, true)
+	_expect(screen._strip_mode and screen._list.size.y == 4 * screen.STRIP_H + screen.STRIP_PAD * 2, "a strip list is four rows of 16 px in its panel (%d px)" % int(screen._list.size.y))
+	var min_card: float = _game.VIEW_SIZE.y - 4 - (screen.LIST_TOP + 7 * screen.ROW + screen.FRAME * 2 + screen.CARD_GAP)
+	_expect(screen._card.size.y >= min_card, "and the card under it is as tall as the one under the bag's seven text rows (%d, least %d)" % [int(screen._card.size.y), int(min_card)])
+	var drawn := 0
+	for i in 4:
+		if screen._strips[i].visible and screen._row_labels[i].text == _market.title_of(entries[i]) and screen._row_rights[i].text == str(_market.price_of(entries[i])) and screen._strip_icons[i].visible:
+			drawn += 1
+	_expect(drawn == 4 and not screen._strips[4].visible and not screen._cursor_sprite.visible, "each of the four rows shows its strip, item icon, title and price, and the cursor arrow is not drawn (%d)" % drawn)
+	_expect(screen._strips[0].texture != screen._strips[1].texture and screen._strips[1].texture == screen._strips[2].texture, "the row under the cursor is on the brown strip, the others on the plain one")
+	_expect(screen._more_down.visible and not screen._more_up.visible, "a fifth annons shows the arrow down")
+	screen.close()
+	var rows: Array[Dictionary] = []
+	for stack in [{"label": "Hyfsad quadcore", "right": "Bud: 30", "card": {}}, {"label": "Kopp kaffe", "right": "Bud: 3", "card": {}}]:
+		rows.append(stack)
+	screen.open("Marknad", rows, 6, 0, true)
+	_expect(not screen._strip_mode and not screen._strips[0].visible and screen._list.size.y == 6 * screen.ROW + screen.FRAME * 2, "a market list opened without strips stays text rows (%d px)" % int(screen._list.size.y))
+	_expect(screen._row_labels[0].position == Vector2(screen.TEXT_X, screen.FRAME - screen.TEXT_RISE) and not screen._row_labels[0].clip_text and screen._cursor_sprite.visible, "with its text and cursor where they were")
+	screen.close()
+
+
 func _check_battle_items() -> void:
 	var bag := _bag
 	_fresh_game()
@@ -1692,6 +1744,13 @@ func _snapshot(box: DialogueBox) -> Dictionary:
 		"speaker": box.get_node("%Name").text if box.get_node("%Tab").visible else "",
 		"text": box.get_node("%Text").text,
 		"options": box.get_node("%ChoiceText").text if box.state == DialogueBox.State.CHOOSING else "",
+		# The answers drawn as buttons (the Marknad's questions): their texts, the flat ones, where the row is, and the box it must stay clear of.
+		"buttons": box._button_mode and box._button_row.visible,
+		"button_texts": box._button_row.get_children().map(func(b: Node) -> String: return (b.get_child(0) as Label).text),
+		"button_dim": box._dim.duplicate(),
+		"button_rect": Rect2(box._button_row.position, Vector2(box._button_row.get_children().back().position.x + box._button_row.get_children().back().size.x, 16)) if box._button_row.get_child_count() > 0 else Rect2(),
+		"box_top": box.get_node("%Box").position.y,
+		"reveal": screen._reveal.visible if screen != null else null,
 		# Where the trade screen's list and card are while this box is up (null before the screen exists).
 		"list_shown": screen._list.visible if screen != null else null,
 		"card_top": screen._card.position.y if screen != null else null,
