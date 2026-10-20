@@ -3,16 +3,26 @@ npc_kylning_over_name,Överklockaren,"Name tag of Överklockaren, the overclocke
 npc_kylning_over_greet_1,VÄLKOMMEN! Mer volt! Vad kan gå fel?,"Överklockaren, K1, first talk, box 1 of 3. Sample line from the Concept Pack.",36
 npc_kylning_over_greet_2,Jag gör det för vetenskapen! Och för\nsiffrorna! Mest siffrorna!,"Överklockaren, K1, first talk, box 2 of 3.",72
 npc_kylning_over_greet_3,Titta på mina ögonbryn. Det är data.,"Överklockaren, K1, first talk, box 3 of 3.",36
+npc_kylning_over_greet_4,Jag säljer voltprylar! Egen design.\nTestade den på mig själv. Ofta.,"Överklockaren, K1, first talk, box 4 of 5. He introduces the Voltpryl (con_voltpryl) he sells.",72
+npc_kylning_over_greet_5,Det smäller tre gånger av tio. Du\nklarar dig. Datorn? Tveksamt.,"Överklockaren, K1, first talk, box 5 of 5. The odds (VOLT_BACKFIRE_CHANCE is 0.3) and the joke: the player survives a backfire, the computer does not.",72
 npc_kylning_over_idle_1,Mer volt!,"Överklockaren idle bark, variant 1 of 3.",36
 npc_kylning_over_idle_2,Kylning är bara en åsikt!,"Överklockaren idle bark, variant 2 of 3.",36
 npc_kylning_over_idle_3,Gamla kylaren? Den smälte. Fin\nsmältpunkt!,"Överklockaren idle bark, variant 3 of 3.",72
-npc_kylning_over_bragg_1,Igår testade jag en voltpryl. Den\nblev en ljusshow.,"Överklockaren brags about gear that backfired, variant 1 of 2. Dialogue only: the 'volt gear that backfires' gag has no item yet (open item in the plan).",72
+npc_kylning_over_bragg_1,Igår testade jag en voltpryl. Den\nblev en ljusshow.,"Överklockaren brags about gear that backfired, variant 1 of 2. A callback to the Voltpryl he sells (con_voltpryl); its backfire line in the battle is item_con_voltpryl_boom.",72
 npc_kylning_over_bragg_2,Termosen är fortfarande varm. Datorn\när... borta. Men termosen!,"Överklockaren brags about gear that backfired, variant 2 of 2.",72
 npc_kylning_over_hint_film,Plast som skyddar vid frakt ska av\ninnan du kör. Fråga min pannlugg.,Överklockaren hint toward the K2 help post: the protective film on a cooler base.,72
 npc_kylning_over_hint_vents,"Ventilerna i baffeln är genvägar. De\nbränner. Men hallå, det går fortare!",Överklockaren hint: the one-tile vents in K2 cost HP; the lanes cost encounters.,72
 npc_kylning_over_hint_boss,Glödvolt 850 gnistrar i golvet. Stå\ninte där golvet gnistrar!,"Överklockaren hint: boss 3, floor lanes spark and then burn.",72
 npc_kylning_over_hint_smell,Och doften? Den är normal. Säger han\nsjälv.,"Överklockaren hint: Glödvolt 850's smell. Smell only, never fire.",72
 npc_kylning_over_hint_gate,Efter Glödvolt väntar Övriga ämnen.\nDär hjälper inga volt.,Överklockaren hint: boss 3 cleared opens Övriga ämnen.,72
+npc_kylning_over_hint_volt,Toppklass kräver snabb seger. Min\nVoltpryl är snabb. Och osäker.,"Överklockaren hint: a Toppklass result needs a short fight (at most B_TIER_TOPPKLASS_ROUNDS rounds), which is what the Voltpryl is for, backfire risk included.",72
+npc_kylning_over_shop_ask,Mer volt? En Voltpryl kostar {price}\nupp-tummar. Vill du ha en?,"Överklockaren, K1, the offer after every talk (Ja/Nej, B is Nej). {price} is the fair value of con_voltpryl in Likes (20).",72
+npc_kylning_over_shop_more,Mer volt! En till för {price}\nupp-tummar?,"Överklockaren, K1, the offer again right after a sale. {price} as above.",72
+npc_kylning_over_shop_sold_1,Varsågod! Glasögon ingår inte.\nMina ögonbryn är beviset.,"Överklockaren, K1, after a sale, variant 1 of 3 (picked at random, never the one before).",72
+npc_kylning_over_shop_sold_2,Mer volt är inte alltid bättre. Men\nalltid roligare! Varsågod!,"Överklockaren, K1, after a sale, variant 2 of 3.",72
+npc_kylning_over_shop_sold_3,Spara kvittot! Det brukar vara det\nenda som överlever.,"Överklockaren, K1, after a sale, variant 3 of 3.",72
+npc_kylning_over_shop_poor,"Inga upp-tummar, inga volt. Så är\nfysiken.","Överklockaren, K1, the player cannot pay for a Voltpryl.",72
+npc_kylning_over_shop_full,Väskan är full! Plats för mer volt\nfinns inte. Sälj något.,"Överklockaren, K1, the bag has no room for a Voltpryl (12 stacks of 9).",72
 npc_kylning_over_after_help,Klassisk plastfilm! Den har fällt\nbättre överklockare än mig.,"Överklockaren, after the K2 help post is answered correctly.",72
 npc_kylning_news_k1_body_1,"En fläkt går i pension efter 11 år.\nDen har snurrat dygnet runt, utan\nen enda paus.","K1 news article, box 1 of 2. Best tone: Snäll (a farewell).",108
 npc_kylning_news_k1_body_2,Ägaren tackar den med en kopp kaffe.\nSkriv ett avskedsord nedan.,"K1 news article, box 2 of 2.",72

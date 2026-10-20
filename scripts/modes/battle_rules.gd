@@ -33,7 +33,7 @@ const BARK_CHANCE := 0.25
 const LOW_HP_SHARE := 0.25
 
 ## The test hook: forces dice. `hit` (bool: every accuracy roll), `crit` (bool), `var` (float: the damage variance), `flee`
-## (bool), `drop` (bool). Empty in the game.
+## (bool), `drop` (bool), `volt` (bool: the Voltpryl backfires). Empty in the game.
 var forced: Dictionary = {}
 ## The dice. Flavour (which variant of a line, a bark) has its own, so a seed gives the same fight with or without text.
 var rng := RandomNumberGenerator.new()
@@ -407,6 +407,27 @@ func _player_item(item_index: int, events: Array[Dictionary]) -> void:
 		e_hp += back
 		if back > 0:
 			events.append(_ev("battle_trick_amdo_heal", {"hp": back}, "enemy_heal", {"heal": back}))
+	if effects.has("volt"):  # after the heal, so a Voltpryl that kills is not undone by it
+		_volt(effects, events)
+
+
+## The Voltpryl (con_voltpryl, sold by Överklockaren): it hits for VOLT_POWER times an Attack, cannot miss and is not an
+## Attack or a Special (Betestrollet's counter and Nvidja's Studs leave it alone). With VOLT_BACKFIRE_CHANCE it backfires
+## instead: no hit, and the player takes VOLT_BACKFIRE_PCT of max HP, never more than leaves 1 HP. Lagg and the camp
+## match-up count like they do for every other hit; Tilt does not, there is no aim.
+func _volt(effects: Dictionary, events: Array[Dictionary]) -> void:
+	var blows := bool(forced.volt) if forced.has("volt") else rng.randf() < _const_or_number(String(effects.get("backfire", "0")))
+	if blows:
+		var dmg := mini(maxi(roundi(max_hp * Game.const_float("VOLT_BACKFIRE_PCT")), 1), maxi(hp - 1, 0))
+		var taken := _hurt_player(dmg)
+		events.append(_ev("item_con_voltpryl_boom" if taken > 0 else "item_con_voltpryl_boom_safe", {"hp": taken}, "player_hit_back", {"dmg": taken}))
+		return
+	var mult := _const_or_number(String(effects.volt)) * _variance() * _faction()
+	if lagg > 0:
+		mult *= 1.0 - Game.const_float("LAGG_DAMAGE_PENALTY")
+	var hit := _damage(float(atk), mult, e_def)
+	e_hp = maxi(e_hp - hit, 0)
+	events.append(_ev("item_con_voltpryl_hit", {"n": hit}, "player_hit", {"dmg": hit, "crit": false}))
 
 
 func _player_flee(events: Array[Dictionary]) -> void:

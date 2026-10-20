@@ -5,6 +5,7 @@ item_con_ignorelista_name,Ignoreringslista,"Item name for con_ignorelista (from 
 item_con_omstart_name,Omstartsknapp,"Item name for con_omstart (from data/items.csv name_sv, kept as written).",24
 item_con_energi_name,Energidryck,"Item name for con_energi (from data/items.csv name_sv, kept as written).",24
 item_con_spamfilter_name,Spamfilter,"Item name for con_spamfilter (from data/items.csv name_sv, kept as written).",24
+item_con_voltpryl_name,Voltpryl,"Item name for con_voltpryl (from data/items.csv name_sv, kept as written). The volt gadget Överklockaren sells in K1.",24
 item_chip_dualcore_name,Överklockad dualcore,"Item name for chip_dualcore (from data/items.csv name_sv, kept as written).",24
 item_chip_quadcore_name,Hyfsad quadcore,"Item name for chip_quadcore (from data/items.csv name_sv, kept as written).",24
 item_chip_karnkraft_name,Kärnkraft 8,"Item name for chip_karnkraft (from data/items.csv name_sv, kept as written).",24
@@ -29,6 +30,7 @@ item_con_ignorelista_desc,Namn du slipper se. Betet håller sig\nborta en stund.
 item_con_omstart_desc,Lösningen på det mesta. Enligt\nNetOffNet.,"Inventory description for con_omstart, two lines max.",72
 item_con_energi_desc,Ger fokus. Och lite hjärtklappning.,"Inventory description for con_energi, two lines max.",72
 item_con_spamfilter_desc,Skickar KLICKA HÄR rakt i tratten.,"Inventory description for con_spamfilter, two lines max.",72
+item_con_voltpryl_desc,"Slår hårt, men smäller ibland.\nVad kan gå fel?","Inventory description for con_voltpryl, two lines max. It is also the only text of the item in the battle Item list, so it says what it does.",72
 item_chip_dualcore_desc,"Två kärnor, ett brännmärke och stor\ntro på framtiden.","Inventory description for chip_dualcore, two lines max. Missar målet grade.",72
 item_chip_quadcore_desc,Fyra kärnor och inga överraskningar.\nPrecis som tanken var.,"Inventory description for chip_quadcore, two lines max.",72
 item_chip_karnkraft_desc,Åtta kärnor och en elräkning som\nsyns från rymden.,"Inventory description for chip_karnkraft, two lines max.",72
@@ -59,6 +61,8 @@ item_effect_repel,Färre diskussioner i {n} steg,Effect line: Repel (encounter c
 item_effect_cure,Botar Tilt och Lagg,Effect line: cures the Tilt and Lagg statuses.,36
 item_effect_focus,+{n} Fokus i strid,Effect line: restores battle Focus. {n} is the amount.,36
 item_effect_clear_copies,Tar bort alla spamkopior,Effect line: clears all Spambotten copies in a battle.,36
+item_effect_volt,Slår {n} gånger så hårt som Attack,Effect line: the Voltpryl hit. {n} is VOLT_POWER (3).,36
+item_effect_backfire,Smäller {percent} %: -{n} % av max HP,"Effect line: the Voltpryl backfire. {percent} is VOLT_BACKFIRE_CHANCE as a percent, {n} VOLT_BACKFIRE_PCT as a percent of max HP.",36
 item_effect_atk,Attack +{n},Effect line: gear attack bonus at the item's grade.,24
 item_effect_def,Försvar +{n},Effect line: gear defence bonus at the item's grade.,24
 item_effect_hp,Max HP +{n},Effect line: gear max HP bonus at the item's grade.,24
@@ -71,3 +75,6 @@ item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömk
 item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
 item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36
 item_effect_none,"Ingen effekt, bara stolthet",Effect line for collectibles.,36
+item_con_voltpryl_hit,Mer volt! Inlägget går i taket.\n{n} i skada.,"Battle: the Voltpryl hit, after ""Du använder Voltpryl."" {n} is the damage. It cannot miss and cannot crit.",72
+item_con_voltpryl_boom,Det smäller! Allt blir en ljusshow.\n-{hp} HP.,"Battle: the Voltpryl backfires (VOLT_BACKFIRE_CHANCE). {hp} is the HP lost. Callback to the Överklockaren brag ""Den blev en ljusshow.""",72
+item_con_voltpryl_boom_safe,Det smäller! Men du klarar dig\nutan en skråma.,"Battle: the Voltpryl backfires and costs no HP (the Konami invincibility, or 1 HP left).",72

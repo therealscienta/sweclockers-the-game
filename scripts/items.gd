@@ -99,6 +99,11 @@ static func fair(item_id: String, grade: String) -> int:
 	return roundi(float(get_item(item_id).get("fair_value_likes", "0")) * price_mult(grade))
 
 
+## A multiplier as the card writes it: "3" for 3.0, "2,5" for 2.5 (Swedish decimal comma).
+static func _times(value: float) -> String:
+	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else ("%.1f" % value).replace(".", ",")
+
+
 ## Item effect lines for the bag card (heal, repel, camp and the gear bonuses at the stack's grade).
 static func effect_lines(item_id: String, grade: String) -> Array[String]:
 	var lines: Array[String] = []
@@ -113,6 +118,10 @@ static func effect_lines(item_id: String, grade: String) -> Array[String]:
 		lines.append(Loc.text("item_effect_focus", {"n": roundi(effect_value(fx.focus) * power(grade))}))
 	if fx.has("clear_copies"):
 		lines.append(Loc.text("item_effect_clear_copies"))
+	if fx.has("volt"):
+		lines.append(Loc.text("item_effect_volt", {"n": _times(effect_value(fx.volt))}))
+	if fx.has("backfire"):
+		lines.append(Loc.text("item_effect_backfire", {"percent": roundi(effect_value(fx.backfire) * 100.0), "n": roundi(Game.const_float("VOLT_BACKFIRE_PCT") * 100.0)}))
 	for stat in ["atk", "def", "hp"]:
 		if fx.has(stat):
 			lines.append(Loc.text("item_effect_" + stat, {"n": roundi(effect_value(fx[stat]) * power(grade))}))

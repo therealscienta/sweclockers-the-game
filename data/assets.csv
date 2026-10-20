@@ -144,3 +144,4 @@ missar_malet_big,award,32x32,icon:1,all,P2,"32 px badge, no text: paper plate, t
 undvik_big,award,32x32,icon:1,all,P2,"32 px badge, no text: red plate, paper thumbs-down"
 avatar_member,ui,16x16,a1:1;a2:1;a3:1;a4:1;a5:1;a6:1,all,P2,"Six generic member avatars assigned by seller id, never reveal the archetype"
 explosion,fx,32x32,boom:6,all,P2,"Boss explosion: orange and paper blast, six frames"
+con_voltpryl,item,16x16,icon:1,all,P1,"battery pack with bare wires, a spark and a scorch mark"
