@@ -223,6 +223,9 @@ func _listing_entries(listing: Dictionary) -> Array[Dictionary]:
 
 
 func _haggle(listing: Dictionary) -> void:
+	if not _is_open(listing):
+		await _say(["npc_marknad_gone"])
+		return
 	match market.haggle_state(listing):
 		"locked":
 			await _say(["npc_marknad_haggle_locked"])
@@ -247,13 +250,18 @@ func _haggle(listing: Dictionary) -> void:
 		await _bark_as("npc_marknad_haggle_fail", seller)
 
 
+## False when the annons was sold or withdrawn while the player was looking at it.
+func _is_open(listing: Dictionary) -> bool:
+	return market.find(String(listing.id)).get("state", "gone") == "open"
+
+
 func _bark_as(prefix: String, speaker: String) -> void:
 	await Dialogue.bark(prefix, {"top": false, "speaker": speaker})
 
 
 ## One purchase, from either kind of venue: checks, the Garantibevis question, the deal, and what the seller says.
 func _buy(listing: Dictionary) -> void:
-	if market.find(String(listing.id)).get("state", "gone") != "open":
+	if not _is_open(listing):
 		await _say(["npc_marknad_gone"])
 		return
 	var price := market.price_of(listing)

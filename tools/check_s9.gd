@@ -1343,6 +1343,24 @@ func _check_review_d() -> void:
 	_expect(Loc.text("npc_marknad_rules_3").contains("Få affärer men fem stjärnor?"), "Regel 2 keeps the contrast of few sales and five stars")
 	_expect(Loc.series("npc_fynd_eljatten_idle").size() == 4 and not Loc.has("npc_fynd_unet_stock") and not Loc.has("npc_fynd_eljatten_vitvaror"), "the appliance gag is Eljätten's fourth bark, and Unet has no stock line to play")
 
+	# Inventory.remove: the bag drains its part-full stack first, the key list its oldest entry (a receipt is its own entry).
+	bag.add("con_kaffe", "bra_produkt", 10)
+	_expect(bag.stacks.size() == 2 and bag.remove("con_kaffe", "", 1) == 1 and bag.stacks.size() == 1 and bag.stacks[0].qty == 9, "the bag drains the part-full stack first, so no slot is wasted (%s)" % str(bag.stacks))
+	var award: String = _items.award_of("key_returkvitto")
+	bag.add("key_returkvitto", award, 1, {"covers": {"item_id": "con_kaffe", "grade": "bra_produkt", "paid": 12}})
+	bag.add("key_returkvitto", award, 1, {"covers": {"item_id": "con_pizza", "grade": "bra_produkt", "paid": 24}})
+	_expect(bag.remove("key_returkvitto", "", 1) == 1 and bag.keys.size() == 1 and bag.keys[0].covers.item_id == "con_pizza", "the key list gives up its oldest receipt first (%s)" % str(bag.keys))
+	_fresh_game()
+
+	# Trade._haggle on an annons that is gone (rank Medlem, so the rank is not what stops it).
+	_profile.points = _profile.threshold(_game.const_int("HAGGLE_MIN_RANK"))
+	var withdrawn := _craft("d_withdrawn", "con_kaffe", "marknad", "s01", "legit", 20, {"state": "gone"})
+	m.listings.append(withdrawn)
+	_trade._haggle(withdrawn)
+	var gone_boxes := await _talk_through()
+	_expect(gone_boxes.size() == 1 and gone_boxes[0].text == Loc.text("npc_marknad_gone"), "haggling on an annons that is gone says so, not a refusal (%s)" % _texts(gone_boxes))
+	_fresh_game()
+
 	# M7 in the flow: an Undvik tub of paste fetches 1 upp-tumme, and the offer and the receipt of the sale say so.
 	_expect(m.sell_value("col_kylpasta", "undvik") == 1, "a Tom tub kylpasta of grade Undvik fetches 1 upp-tumme (%d)" % m.sell_value("col_kylpasta", "undvik"))
 	bag.add("col_kylpasta", "undvik", 1)
