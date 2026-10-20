@@ -11,12 +11,19 @@ extends Node
 ##
 ## A web build may only start audio after a key press (Game.first_input): until then a music request is kept (and starts
 ## on the key) and a sound is dropped.
+##
+## A web build plays a track as a sample, which means the browser gets the whole decoded track on a start, and that costs
+## a hitch of 50 to 400 ms on a slow machine (measured in Chromium under software rendering, tools/smoke_s10_web.cjs).
+## So the streams are loaded and registered as samples ahead of time, from the first frame on (`_warm_next`); after that a start
+## costs a few tens of milliseconds on the same machine.
 
 ## The current track changed (the id of the new one, or &"" when the music stopped).
 signal music_changed(id: StringName)
 signal volume_changed(bus: StringName, value: float)
 ## A sound was handed to a player (not one that the cooldown dropped).
 signal sfx_played(id: StringName, pitch: float)
+## Every track is loaded and, on the web, registered as a sample (the checks and the smoke wait for it).
+signal warmed
 
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
@@ -32,6 +39,8 @@ const MUSIC_VOICES := 3
 const SAVE_DELAY_SEC := 0.6
 ## A slider below this is silence (the bus is muted).
 const MUTE_BELOW := 0.001
+## A playback position that is more than this behind the clock is a late report, and the clock is used (`_position_of`).
+const POSITION_LAG_SEC := 0.3
 
 class Voice:
 	extends RefCounted
@@ -40,6 +49,9 @@ class Voice:
 	## The track's own level (gain_db of the table), the volume the player fades to.
 	var gain := 1.0
 	var tween: Tween
+	## When the player was started (`Time.get_ticks_msec`) and from where in the stream: the clock `_position_of` falls back on.
+	var started_msec := 0
+	var started_from := 0.0
 
 ## data/audio_music.csv: id -> {id, path, loop, sync, gain (linear)}.
 var tracks: Dictionary[StringName, Dictionary] = {}
@@ -51,10 +63,20 @@ var unlocked := true
 var persist := true
 var settings_path := HEADLESS_SETTINGS_PATH if DisplayServer.get_name() == "headless" else SETTINGS_PATH
 
+## Tracks that are loaded and registered, with how long each took (microseconds); `warm_usec` is the sum.
+var warm_usec_of: Dictionary[StringName, int] = {}
+var warm_usec := 0
+
 var _voices: Array[Voice] = []
 var _current: Voice
 var _wanted: StringName = &""
 var _wanted_fade := -1.0
+## True while `_wanted` waits for the jingle that sounds (`play_music(..., true)`); `_process` starts it at the handoff.
+var _waiting := false
+## Every stream, kept: a stream that nothing refers to is freed, and its registered sample with it.
+var _streams: Dictionary[StringName, AudioStream] = {}
+## Track ids still to warm: the ones a player meets first come first.
+var _warm_queue: Array[StringName] = []
 var _paused := false
 var _pool: Array[AudioStreamPlayer] = []
 var _pool_ids: Array[StringName] = []
@@ -68,6 +90,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # the music goes on under the pause
 	_load_music_table()
 	_load_sfx_table()
+	_warm_queue.assign(tracks.keys())  # the table's order: the title and the hub first
 	for i in MUSIC_VOICES:
 		var voice := Voice.new()
 		voice.player = _make_player(BUS_MUSIC)
@@ -98,7 +121,9 @@ func _ready() -> void:
 ## the track's own `fade` of the table, else AUDIO_MUSIC_FADE_SEC (AUDIO_JINGLE_DUCK_SEC for a jingle, AUDIO_SYNC_FADE_SEC
 ## between two tracks of a sync group).
 ## Asking for the track that already loops does nothing; &"" is `stop_music`.
-func play_music(id: StringName, fade := -1.0) -> void:
+## With `after_jingle` a jingle that sounds is played to the end of its music first: the track waits for the jingle's `handoff`
+## and starts then, with the fade it was asked for. Any later call of `play_music` or `stop_music` takes the wait off.
+func play_music(id: StringName, fade := -1.0, after_jingle := false) -> void:
 	if id == &"":
 		stop_music(fade)
 		return
@@ -107,7 +132,11 @@ func play_music(id: StringName, fade := -1.0) -> void:
 		return
 	_wanted = id
 	_wanted_fade = fade
+	_waiting = false
 	if not unlocked:
+		return
+	if after_jingle and handoff_left() > 0.0:
+		_waiting = true
 		return
 	var track := tracks[id]
 	var old := _current
@@ -119,7 +148,7 @@ func play_music(id: StringName, fade := -1.0) -> void:
 	var seconds := fade
 	var from := 0.0
 	if old != null and old.player.playing and track.sync != &"" and tracks[old.id].sync == track.sync:
-		from = fposmod(old.player.get_playback_position(), stream.get_length())
+		from = _position_of(old)
 		if fade < 0.0:
 			seconds = Game.const_float("AUDIO_SYNC_FADE_SEC")
 	if seconds < 0.0:
@@ -132,6 +161,8 @@ func play_music(id: StringName, fade := -1.0) -> void:
 	voice.player.stream = stream
 	voice.player.volume_linear = 0.0
 	voice.player.play(from)
+	voice.started_msec = Time.get_ticks_msec()
+	voice.started_from = from
 	_fade(voice, voice.gain, seconds, false)
 	if old != null:
 		_fade(old, 0.0, seconds, true)
@@ -143,6 +174,7 @@ func play_music(id: StringName, fade := -1.0) -> void:
 func stop_music(fade := -1.0) -> void:
 	_wanted = &""
 	_wanted_fade = -1.0
+	_waiting = false
 	if _current == null:
 		return
 	_fade(_current, 0.0, fade if fade >= 0.0 else Game.const_float("AUDIO_MUSIC_FADE_SEC"), true)
@@ -155,13 +187,22 @@ func current_music() -> StringName:
 	return _current.id if _current != null and _current.player.playing else &""
 
 
-## Seconds into the current track (0 when there is none), counted from the loop's start: the web's sample playback keeps
-## counting past the end of a loop, so a position over the length is folded back.
+## Seconds until the jingle that sounds hands over to a track that waits for it (`play_music` with `after_jingle`): its `handoff`
+## in the table, else its end, minus where it is now. 0 when no jingle sounds or it is past that point.
+func handoff_left() -> float:
+	if _current == null or not _current.player.playing or bool(tracks[_current.id].loop):
+		return 0.0
+	var at := float(tracks[_current.id].handoff)
+	if at < 0.0:
+		at = _current.player.stream.get_length()
+	return maxf(at - _position_of(_current), 0.0)
+
+
+## Seconds into the current track (0 when there is none), counted from the loop's start.
 func music_position() -> float:
 	if _current == null or not _current.player.playing:
 		return 0.0
-	var position := _current.player.get_playback_position()
-	return fposmod(position, _current.player.stream.get_length()) if bool(tracks[_current.id].loop) else position
+	return _position_of(_current)
 
 
 ## How many music players sound, fading ones included (the checks look at it).
@@ -283,6 +324,10 @@ func _on_pause_changed(is_paused: bool) -> void:
 func _process(_delta: float) -> void:
 	if get_tree().paused != _paused:
 		_on_pause_changed(get_tree().paused)
+	if _waiting and handoff_left() <= 0.0:
+		play_music(_wanted, _wanted_fade)
+	for i in mini(Game.const_int("AUDIO_WARM_PER_FRAME"), _warm_queue.size()):
+		_warm_next()
 
 
 func _make_player(bus: StringName) -> AudioStreamPlayer:
@@ -292,7 +337,27 @@ func _make_player(bus: StringName) -> AudioStreamPlayer:
 	return player
 
 
+## Where `voice` is in its stream, in seconds from the start of the loop for a loop. The web's sample playback keeps counting past
+## the end of a loop, so the position is folded back; and it is reported late: Chromium showed 0 for the first second and then a
+## position a second behind the sound, which the audio itself did not have (the tap of tools/smoke_s10_web.cjs hears the jingle's
+## music end 13.6 s after its start, as the file says). The audio plays at its own speed, so the time since the start says where it is
+## too, and it is used when the report is more than POSITION_LAG_SEC behind it. A report that is in step is kept, because the
+## audio device's clock does not drift from it.
+func _position_of(voice: Voice) -> float:
+	var length := voice.player.stream.get_length()
+	var reported := voice.player.get_playback_position()
+	var by_clock := voice.started_from + float(Time.get_ticks_msec() - voice.started_msec) / 1000.0
+	var behind := by_clock - reported
+	if bool(tracks[voice.id].loop):
+		behind = fposmod(behind + length * 0.5, length) - length * 0.5  # the distance round the loop, -L/2 to L/2
+		reported = fposmod(reported, length)
+		by_clock = fposmod(by_clock, length)
+	return minf(by_clock if behind > POSITION_LAG_SEC else reported, length)
+
+
 func _music_stream(id: StringName) -> AudioStream:
+	if _streams.has(id):
+		return _streams[id]
 	var path := String(tracks[id].path)
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -300,7 +365,27 @@ func _music_stream(id: StringName) -> AudioStream:
 		return null
 	if "loop" in stream:  # AudioStreamOggVorbis: the import leaves it off, the table decides
 		stream.set("loop", bool(tracks[id].loop))
+	_streams[id] = stream
 	return stream
+
+
+## Loads the next track of the queue and, on the web, hands it to the browser as a sample now and not on its first start.
+## AUDIO_WARM_PER_FRAME of them a frame (0 turns the warm-up off): each is a hitch of its own, and the title screen, which waits
+## for a key, is where nobody sees them.
+func _warm_next() -> void:
+	var id: StringName = _warm_queue.pop_front()
+	var started := Time.get_ticks_usec()
+	var stream := _music_stream(id)
+	if stream != null and OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
+		AudioServer.register_stream_as_sample(stream)
+	warm_usec_of[id] = Time.get_ticks_usec() - started
+	warm_usec += warm_usec_of[id]
+	if _warm_queue.is_empty():
+		var registered := 0
+		for kept: AudioStream in _streams.values():
+			registered += int(AudioServer.is_stream_registered_as_sample(kept))
+		print("[S10] warmed %d tracks (%d registered as samples) in %.0f ms" % [warm_usec_of.size(), registered, warm_usec / 1000.0])
+		warmed.emit()
 
 
 ## A music player that is not sounding; with all three busy, the quietest one that is not the current track is cut.
@@ -372,6 +457,7 @@ func _load_music_table() -> void:
 		tracks[id] = {
 			"id": id, "path": "%s%s.ogg" % [MUSIC_DIR, row.id], "loop": row.loop == "1", "sync": StringName(row.sync),
 			"gain": db_to_linear(row.gain_db.to_float()), "fade": row.fade.to_float() if not row.fade.is_empty() else -1.0,
+			"handoff": row.handoff.to_float() if not row.handoff.is_empty() else -1.0,
 		}
 
 

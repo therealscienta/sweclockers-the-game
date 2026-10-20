@@ -143,7 +143,7 @@ func numbers() -> Dictionary:
 
 ## The Sajten theme under the epilogue and the credits (the hub's loop, until S10 has a track of its own for the ending).
 func _music() -> void:
-	Audio.play_music(MUSIC)
+	Audio.play_music(MUSIC, -1.0, true)  # the clear card's jingle plays out under the epilogue first
 
 
 ## Back in the overworld: the area's music again, as the audio director picks it for a room.

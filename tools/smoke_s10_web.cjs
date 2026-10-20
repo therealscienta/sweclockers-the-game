@@ -5,7 +5,8 @@
 // Nytt spel crossfades to the hub tune, a tune moves on in real time, a
 // door to another area crossfades to the next tune without a gap, two hardware tunes swap at the same position, a sound is
 // heard on its own when the music is muted, the volume of each bus silences its sound, a pause makes the music quieter, a battle
-// and a boss stage bring their own tunes and sounds and the area tune comes back after them.
+// and a boss stage bring their own tunes and sounds, the victory jingle plays to the end of its music and then the area tune
+// comes in without a gap, and no tune hitches on its start (every track is registered as a sample at boot, a start is timed).
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s10_web.cjs   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -100,8 +101,9 @@ const tapScript = () => {
 	const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	const logs = [];
+	const stamps = [];
 	const errors = [];
-	page.on("console", (m) => { logs.push(m.text()); if (m.type() === "error") errors.push(m.text()); });
+	page.on("console", (m) => { logs.push(m.text()); stamps.push(Date.now()); if (m.type() === "error") errors.push(m.text()); });
 	page.on("pageerror", (e) => errors.push(String(e)));
 	await page.addInitScript(tapScript);
 	await page.goto(url);
@@ -130,6 +132,8 @@ const tapScript = () => {
 		}
 		return false;
 	};
+	// When the n-th log line that starts with `text` arrived (ms since the epoch), or 0.
+	const when = (text, n = 1) => { let seen = 0; for (let i = 0; i < logs.length; i++) if (logs[i].startsWith(text) && ++seen === n) return stamps[i]; return 0; };
 	const musicLog = () => logs.filter((l) => l.startsWith("[S10] music ")).map((l) => l.slice("[S10] music ".length));
 	const sfxLog = () => logs.filter((l) => l.startsWith("[S10] sfx ")).map((l) => l.slice("[S10] sfx ".length).split(" ")[0]);
 	const fmt = (s) => `peak ${s.peak.toFixed(3)}, mean ${s.mean.toFixed(4)}, min ${s.min.toFixed(4)}, max ${s.max.toFixed(4)}`;
@@ -155,6 +159,11 @@ const tapScript = () => {
 	s = await state();
 	expect(s.unlocked === 1 && s.music === "title" && s.voices === 1, `the title theme plays (${JSON.stringify(s)})`);
 	expect(theme.peak > 0.03 && theme.mean > 0.03, `and the browser mixes its tune (${fmt(theme)}, context ${await page.evaluate(() => window.__tap.state())})`);
+	// The streams were handed to the browser as samples at boot, so no tune decodes on its first start.
+	expect(await waitFor(logs, "[S10] warmed", 20000), "every track is warmed at boot");
+	const warmed = logs.filter((l) => l.startsWith("[S10] warmed")).pop();
+	console.log(`     ${warmed}`);
+	expect(/warmed 12 tracks \(12 registered as samples\)/.test(warmed), `and the browser has all 12 as samples (${warmed})`);
 	const sfxStart = sfxLog().length;
 	await page.keyboard.press("ArrowDown");
 	await sleep(300);
@@ -170,6 +179,10 @@ const tapScript = () => {
 	expect(s.music === "hub" && s.voices === 1, `the hub tune takes over from the title theme (${JSON.stringify(s)})`);
 	expect(musicLog().slice(0, 2).join(",") === "title,hub", `the tunes went title, hub (${musicLog().join(",")})`);
 	expect(hub.peak > 0.03 && hub.mean > 0.005, `and it is mixed (${fmt(hub)})`);
+	// The position the game reports is where the sound is. Chromium's own report for a sample ran a second behind it, which put a swap
+	// between two hardware tunes a second back and the jingle's handoff a second late.
+	const sinceHub = (Date.now() - when("[S10] music hub")) / 1000;
+	expect(Math.abs(s.pos - sinceHub) < 0.6, `and the position it reports is where the sound is (${s.pos.toFixed(2)} s, ${sinceHub.toFixed(2)} s since it started)`);
 	const pos1 = s.pos;
 	await sleep(1000);
 	const pos2 = (await state()).pos;
@@ -226,6 +239,11 @@ const tapScript = () => {
 	const sound = await page.evaluate(() => window.__tap.stats());
 	expect(sound.peak > 0.02, `a sound is heard on its own (${fmt(sound)})`);
 	await sleep(700);
+	await page.evaluate(() => window.__tap.reset());
+	await hook("sfx", "mod_escape");
+	await sleep(900);
+	const chime = await page.evaluate(() => window.__tap.stats());
+	expect(chime.peak > 0.02, `the Moderator escape chime is heard (${fmt(chime)})`);
 	await hook("volume", "SFX", 0);
 	await sleep(300);
 	await page.evaluate(() => window.__tap.reset());
@@ -269,7 +287,21 @@ const tapScript = () => {
 	await page.keyboard.press("ArrowUp");
 	await sleep(200);
 	expect(await mash(page, logs, "[S4] done", 120000), "the fight is played to its end");
+	// The result screen was skipped with Z at once, and the jingle is not cut: it plays on over the map, and the hub tune comes in when
+	// the music of the jingle has ended (HANDOFF, 13.5 s of its 15.7), with sound the whole way.
+	await page.evaluate(() => window.__tap.reset());
+	await sleep(2500);
+	s = await state();
+	expect(s.music === "victory" && s.voices === 1, `after the fight the jingle still plays alone (${JSON.stringify(s)})`);
+	expect(musicLog().slice(mark).join(",") === "battle,victory", `and the area tune has not been asked for yet (${musicLog().slice(mark).join(",")})`);
+	let handed = false;
+	for (let i = 0; i < 60 && !handed; i++) { await sleep(500); handed = musicLog().slice(mark).includes("hub"); }
 	await sleep(1500);
+	const joined = await page.evaluate(() => window.__tap.stats());
+	const playedFor = (when("[S10] music hub", count(logs, "[S10] music hub")) - when("[S10] music victory", count(logs, "[S10] music victory"))) / 1000;
+	console.log(`     the jingle played ${playedFor.toFixed(1)} s before the hub tune came in; ${fmt(joined)}`);
+	expect(handed && playedFor > 12.5 && playedFor < 14.5, `the hub tune comes in at the jingle's handoff, 13.5 s (${playedFor.toFixed(1)} s)`);
+	expect(joined.min > 0.0015, `and the sound has no gap from the fight to the tune (${fmt(joined)})`);
 	const tunes = musicLog().slice(mark);
 	console.log(`     tunes: ${tunes.join(" > ")}; sounds: ${sfxLog().slice(sfxMark).join(",")}`);
 	expect(tunes[0] === "battle" && tunes.includes("victory") && tunes[tunes.length - 1] === "hub", "the tunes went battle, victory, hub");
@@ -296,6 +328,20 @@ const tapScript = () => {
 	await sleep(300);
 	console.log(`     stage tunes: ${musicLog().slice(mark2).join(" > ")}; sounds: ${sfxLog().slice(sfxMark2).join(",")}`);
 	expect(sfxLog().slice(sfxMark2).includes("jump"), "a jump makes the jump sound");
+
+	// 9. No tune hitches on its start: every track was registered at boot, so a start only plays it. The call into the game returns when
+	// the start has happened, so its time is the hitch. Without the warm-up the first start of a tune took 50 to 230 ms here (up to 390 on
+	// a busy machine), median 107, and a repeat start still about 100 ms (Chromium, software rendering); with it 11 to 33 ms, median 21.
+	await sleep(500);
+	const starts = [];
+	for (const id of ["marknad", "ovriga", "boss_stage", "final_boss", "chase", "battle", "victory", "hub"]) {
+		const took = await page.evaluate((id) => { const t0 = performance.now(); window.sweclockersTest.music(id); return performance.now() - t0; }, id);
+		starts.push([id, took]);
+		await sleep(400);
+	}
+	console.log(`     tune starts (ms): ${starts.map(([id, ms]) => `${id} ${ms.toFixed(0)}`).join(", ")}`);
+	const slowest = starts.reduce((a, b) => (b[1] > a[1] ? b : a));
+	expect(slowest[1] < 250, `no tune takes long to start (slowest ${slowest[0]}, ${slowest[1].toFixed(0)} ms)`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

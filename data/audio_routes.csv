@@ -45,7 +45,7 @@ event,door_blocked,error,
 event,pickup,like_earned,
 event,pickup_blocked,error,
 event,hazard,hurt,
-event,mod_chase_end,like_earned,"An escape (building or road) from the Moderator; stand-in chime. A catch is the hammer, mod_ban"
+event,mod_chase_end,mod_escape,"An escape (building or road) from the Moderator. A catch is the hammer, mod_ban"
 event,likes,like_earned,Likes gained
 event,points,points_tick,Points gained
 event,cheat_on,cheat_on,

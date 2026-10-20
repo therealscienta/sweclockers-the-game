@@ -193,6 +193,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			Audio.get_volume(Audio.BUS_MUSIC), Audio.get_volume(Audio.BUS_SFX), music_db, AudioServer.get_bus_volume_db(AudioServer.get_bus_index(Audio.BUS_SFX)),
 			music_db - level_db]))
 	var play_sfx := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.sfx(StringName(String(args[0]))))
+	# A tune at once (no fade), so the smoke can time how long its first start takes.
+	var play_music := JavaScriptBridge.create_callback(func(args: Array) -> void: Audio.play_music(StringName(String(args[0])), 0.0))
 	# A slider step of the settings screen, through Settings as the screen does it (it hands the volume to Audio).
 	var set_volume := JavaScriptBridge.create_callback(func(args: Array) -> void:
 		if String(args[0]) == "SFX":
@@ -214,7 +216,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 		print("[S14] quests ", ",".join(parts), " wins=", quests_node.wins))
 	# S16 (tools/smoke_s16_web.cjs): the profile on one log line, for a check of Likes and Points that no save has logged yet.
 	var state := JavaScriptBridge.create_callback(func(_args: Array) -> void: log_state.call())
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, set_volume, ending_play, quest_state, state])
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -230,6 +232,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.stageState = stage_state
 	api.audioState = audio_state
 	api.sfx = play_sfx
+	api.music = play_music
 	api.volume = set_volume
 	api.endingPlay = ending_play
 	api.questState = quest_state

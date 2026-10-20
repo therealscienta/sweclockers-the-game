@@ -8,6 +8,9 @@ extends Node
 ## at the flash of an encounter), `fx` (the sound of a battle event), `event` (the sound of everything else). A target is
 ## one id or several, separated by spaces. The music of a boss stage is the `music` column of data/stages.csv.
 ##
+## The area's tune is always asked for after a jingle (`Audio.play_music(..., true)`): a victory jingle plays to the end of its music
+## even when the player skips the result screen at once, and the tune comes in when it hands over (`handoff` in data/audio_music.csv).
+##
 ## A mode scene may have these signals, all optional, and is wired to them when the EncounterManager enters it:
 ##   event_played(event)  the battle: `event.fx` picks a row of kind `fx`
 ##   sfx(sound)           the boss stage: the name of a sound file
@@ -84,6 +87,11 @@ func area_track(area: String) -> StringName:
 	return StringName(routes["area"].get(area, ""))
 
 
+## The area's tune, once a jingle that sounds has played out.
+func _play_area() -> void:
+	Audio.play_music(area_track(_ow.room.area), -1.0, true)
+
+
 ## The music of an encounter: the `music` of its stage, else the row of its mode. &"" for a mode with none.
 func encounter_track(plan: Dictionary) -> StringName:
 	var stage := String(plan.get("stage_id", ""))
@@ -96,7 +104,7 @@ func encounter_track(plan: Dictionary) -> StringName:
 func refresh() -> void:
 	if _ow == null or _ow.room == null or not Profile.in_game or EncounterManager.running:
 		return
-	Audio.play_music(area_track(_ow.room.area))
+	_play_area()
 
 
 func _on_room_changed(_room_id: String) -> void:
@@ -144,7 +152,7 @@ func _on_resolved(_plan: Dictionary, _result: Dictionary, _rewards: Dictionary) 
 
 func _back_to_area() -> void:
 	if _ow != null and _ow.room != null and Profile.in_game:
-		Audio.play_music(area_track(_ow.room.area))
+		_play_area()
 
 
 func _on_mode_entered(mode: Node) -> void:
