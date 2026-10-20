@@ -183,6 +183,16 @@ func _ask(prompt: String, options: Array, cancel := -1, speaker := "", vars: Dic
 	return await Dialogue.ask(prompt, options, opts)
 
 
+## What to do with an annons or a deal post (Köp, Pruta, Tillbaka), the answers as buttons. Pruta is drawn flat while the listing
+## cannot be haggled (a locked rank, a fixed price, the try spent); it still answers, with the reason.
+func _ask_actions(listing: Dictionary, options: Array, cancel: int) -> int:
+	var dim: Array[int] = []
+	var haggle := options.find("npc_marknad_act_haggle")
+	if haggle >= 0 and market.haggle_state(listing) != "ok":
+		dim.append(haggle)
+	return await Dialogue.ask(market.title_of(listing), options, {"top": false, "cancel": cancel, "buttons": true, "dim": dim})
+
+
 func _bark(prefix: String, speaker := "") -> void:
 	var opts := {"top": false}
 	if speaker != "":
@@ -204,7 +214,7 @@ func visit_board(board: int) -> void:
 		await _say(["npc_marknad_empty"])
 		_leave()
 		return
-	screen.open(Loc.plural("npc_marknad_board_count", entries.size()), _listing_rows(entries), 4, 0, true)
+	screen.open(Loc.plural("npc_marknad_board_count", entries.size()), _listing_rows(entries), 4, 0, true, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0 or pick >= entries.size():
@@ -220,7 +230,7 @@ func visit_board(board: int) -> void:
 ## The Köp / Pruta / Tillbaka menu under an annons, until the player buys, leaves or the annons is gone.
 func _annons_menu(listing: Dictionary) -> void:
 	while market.find(listing.id).state == "open":
-		var pick := await _ask(market.title_of(listing), ["npc_marknad_act_buy", "npc_marknad_act_haggle", "ui_back"], 2)
+		var pick := await _ask_actions(listing, ["npc_marknad_act_buy", "npc_marknad_act_haggle", "ui_back"], 2)
 		if pick == 0:
 			await _buy(listing)
 			return
@@ -296,6 +306,7 @@ func _buy(listing: Dictionary) -> void:
 	bought.emit(String(listing.id), result)
 	var item_name := Items.name_of(String(result.item_id))
 	if listing.venue == Market.VENUE_MARKNAD:
+		screen.show_reveal(String(result.grade))  # the grade that arrived, over the list while it is told (nothing for a bot's empty parcel)
 		match result.outcome:
 			"delivered":
 				await _say(["npc_marknad_buy_ok"], {"item": item_name})
@@ -307,6 +318,7 @@ func _buy(listing: Dictionary) -> void:
 				await _say(["npc_marknad_buy_bot"])
 		if int(result.refund) > 0:
 			await _say([Loc.plural("npc_marknad_warranty_refund", int(result.refund))])
+		screen.hide_reveal()
 	else:
 		await _after_retail_purchase(listing, result, item_name)
 
@@ -423,13 +435,13 @@ func visit_deal(retailer: String) -> void:
 		_leave()
 		return
 	var entries := market.thread_listings(retailer)
-	screen.open(Loc.text(clerk), _listing_rows(entries), 4, 0, true)
+	screen.open(Loc.text(clerk), _listing_rows(entries), 4, 0, true, true)
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0 or pick >= entries.size():
 			break
 		var listing := entries[pick]
-		var choice := await _ask(market.title_of(listing), ["npc_marknad_act_buy", "ui_back"], 1)
+		var choice := await _ask_actions(listing, ["npc_marknad_act_buy", "ui_back"], 1)
 		if choice == 0:
 			await _buy(listing)
 		entries = market.thread_listings(retailer)

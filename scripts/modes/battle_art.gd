@@ -50,9 +50,14 @@ static func player(anim: String) -> Texture2D:
 	return _load("res://assets/characters/spr_player_swec_battle_%s.png" % anim)
 
 
-## The Award icon of a result tier (`toppklass`, `utmarkt`, `bra`, `missar`, `undvik`), 16x16.
-static func award(tier: String) -> Texture2D:
-	return _load("res://assets/items/spr_award_%s_icon.png" % AWARD_FILES.get(tier, "bra_produkt"))
+## The Award icon of a result tier (`toppklass`, `utmarkt`, `bra`, `missar`, `undvik`), 16x16, or with `big` the 32x32 badge of
+## the stage's clear card and the Marknad's purchase reveal (null while that one is not drawn).
+static func award(tier: String, big := false) -> Texture2D:
+	var file: String = AWARD_FILES.get(tier, "bra_produkt")
+	if not big:
+		return _load("res://assets/items/spr_award_%s_icon.png" % file)
+	var path := "res://assets/items/spr_award_%s_big_icon.png" % file
+	return _load(path) if ResourceLoader.exists(path) else null
 
 
 ## The effect strip `id` (`hit_spark` 4 frames, `poof` 5, `like_plus` 4, all 16x16; `miss_popup` 6 frames, 32x32), or null

@@ -965,7 +965,7 @@ def items_block(found, items, font, scale=5):
 def market_mock(found, scale=3):
     """The run 12 UI parts in the market screen at 1x, scaled 3x: the Marknad panel for the list and the card, an item icon and
     the seller's stars on the card, the three button states, and a battle plate with the five status icons beside it
-    (preview only; the game draws the card and the plate itself, the buttons and the status icons are not wired)."""
+    (preview only; the game draws the card and the plate itself; it shows the buttons as the answers of the Marknad's questions and the status icons on the battle plates)."""
     font = load_font()
     masks = glyph_masks(found)
     paper, mist, steel = ("#" + pix.PALETTE[k] for k in "432")
@@ -1009,8 +1009,8 @@ def market_mock(found, scale=3):
 
 
 def rows_mock(found, scale=3):
-    """The run 13 UI parts at 1x, scaled 3x (preview only; the game does not draw the rows, so this is how the strip is meant to
-    be used): the Marknad panel with four listing rows (the well of `market_row` and its body repeated to the width, the item icon
+    """The run 13 UI parts at 1x, scaled 3x (preview only; the game draws the rows without the shown award, which does not fit beside a long
+    title and a three digit price, so this is how the strip is meant to be used): the Marknad panel with four listing rows (the well of `market_row` and its body repeated to the width, the item icon
     in the well, the title, the shown award and the price), the selected one on `row_sel`, then the six member avatars and the
     five 32 px awards."""
     font = load_font()

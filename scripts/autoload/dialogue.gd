@@ -88,7 +88,8 @@ func say(keys: Array, opts: Dictionary = {}) -> void:
 
 
 ## Shows `prompt` and, once it is typed, the options next to it. Returns the chosen index, or -1 when the call
-## was refused. opts.cancel is the index btn_b picks (default: none).
+## was refused. opts.cancel is the index btn_b picks (default: none). opts.buttons draws the options as a row of buttons
+## (the Marknad's Köp, Pruta and Tillbaka) and opts.dim, an Array of indexes, draws some of them flat: they still answer.
 func ask(prompt: String, options: Array, opts: Dictionary = {}) -> int:
 	if not _begin():
 		return -1
@@ -96,8 +97,11 @@ func ask(prompt: String, options: Array, opts: Dictionary = {}) -> int:
 	var labels: Array[String] = []
 	for option in options:
 		labels.append(Loc.text(str(option), vars))
+	var dim: Array[int] = []
+	for index: int in opts.get("dim", []):
+		dim.append(index)
 	asking = true
-	_box.show_line(Loc.text(prompt, vars), _speaker(opts), _on_top(opts), labels, int(opts.get("cancel", -1)))
+	_box.show_line(Loc.text(prompt, vars), _speaker(opts), _on_top(opts), labels, int(opts.get("cancel", -1)), bool(opts.get("buttons", false)), dim)
 	var index: int = await _box.chosen
 	asking = false
 	_end()
