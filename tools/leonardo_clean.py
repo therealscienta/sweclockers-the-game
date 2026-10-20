@@ -9,7 +9,7 @@
 `sprite` takes one image per frame, in order, and writes them as one horizontal strip (the forge's animation format). It
 finds each image's pixel grid, takes each cell's median colour, snaps to the 16 colours, drops the background (the border
 colour, or --bg), holds --colours (ink counted), fits the sprite to the canvas (shrunk if too big, bottom centre) and
-makes the outer ring of the silhouette ink. --height gives every frame of a character the same height.
+makes the outer ring of the silhouette ink. The frames share one scale: --height, --heights or --max-height set it.
 `backdrop` is for full-frame images with no usable grid: area-average, snap to the --colours it uses most, optional 2x2
 Bayer dither. `dump` prints a PNG as the forge's text grid (for the hand pass). Needs numpy and Pillow.
 """
@@ -43,11 +43,12 @@ def report(name, info):
 
 
 def cmd_sprite(a):
-    frames, previews = [], []
     forced = tuple(float(v) for v in a.grid.split(",")) if a.grid else None
-    for p in a.images:
-        frame, info = lc.sprite(p, a.size, a.colours, a.palette, a.keep, a.height, a.pad, a.anchor, not a.no_outline,
-                                a.bg, a.tol, a.min_blob, a.cells, forced)
+    heights = [int(v) for v in a.heights.split(",")] if a.heights else None
+    done = lc.sprites(a.images, a.size, a.colours, a.palette, a.keep, a.height, heights, a.max_height, a.pad, a.anchor,
+                      not a.no_outline, a.bg, a.tol, a.min_blob, a.cells, forced)
+    frames, previews = [], []
+    for p, (frame, info) in zip(a.images, done):
         report(Path(p).name, info)
         frames.append(frame)
         previews.append((p, info["native_cells"], frame))
@@ -95,7 +96,9 @@ def main():
     s.add_argument("--colours", type=int, help="colour budget, ink counted (Art Bible: 8 to 10 for 64x64)")
     s.add_argument("--palette", help="allowed colours, e.g. ink,dusk,steel,paper,sand,brown,maroon (default all 16)")
     s.add_argument("--keep", help="colours the budget never drops (default ink)")
-    s.add_argument("--height", type=int, help="scale every frame to this many px tall (one height per character)")
+    s.add_argument("--height", type=int, help="scale the first frame to this many px tall; the others get the same factor")
+    s.add_argument("--heights", help="a height in px for each frame, e.g. 51,49,50 (images that came out at different grids)")
+    s.add_argument("--max-height", type=int, help="shrink (never grow) every frame, by one factor, until none is taller than this")
     s.add_argument("--pad", type=int, default=0, help="empty px kept round the sprite")
     s.add_argument("--anchor", choices=("bottom", "center"), default="bottom")
     s.add_argument("--bg", default="auto", help="'auto' (border median), 'alpha' or a colour such as #ff00ff")
