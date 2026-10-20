@@ -115,6 +115,29 @@ The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new 
 
 `spr_item_<item_id>_icon.png`, 16x16, four colours, ids as in `data/items.csv` (`con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` so far). The Likes thumbs-up is `spr_like_likes_coin_icon.png` and the four-frame stage coin `spr_like_likes_coin_spin.png` (full, three-quarter, edge, three-quarter mirrored), both in `assets/items/` with the awards.
 
+## Run 11: the consumable and gear icons
+
+The first of three runs that draw what `data/assets.csv` still had undrawn on 20 Oct (the items, the UI and the effects; runs 12 and 13 follow). `RUNS[11]` lists the twelve ids. Each icon is 16x16 with four colours, ink counted, a 1 px ink outline and light from the top left.
+
+| File (`spr_item_<id>_icon.png`) | Holds |
+|---|---|
+| `con_pizza` | LAN-pizza: a white box seen from above, a gold pie with red pepperoni and a 60 degree wedge gone |
+| `con_ignorelista` | Ignoreringslista: a paper scroll with mist rolls, four blocked names and a red cross over them |
+| `con_omstart` | Omstartsknapp: a round red button in a mist bezel with a paper reload arrow |
+| `con_energi` | Energidryck: a tall sky can with mist rims and a gold lightning bolt |
+| `chip_dualcore` | A mist chip with gold pins and two gold cores, its top right corner burnt away and sooted |
+| `chip_quadcore` | The same chip, clean, with four gold dots |
+| `chip_karnkraft` | A big chip with eight cores (3 by 3 without the middle), gold with a paper spark |
+| `chip_intal` | A chip under a navy heat spreader with sky pins, and a square navy flag on a pole (the Intal shape) |
+| `chip_amdo` | A chip under a red heat spreader with red pins, and a dashed paper coupon torn off at its corner |
+| `chip_nvidja` | GrillForce Spis: a graphics card that is a stove, a forest hob with two fan-burners over a lime front, knobs and an oven door |
+| `cool_orkan` | A tower cooler seen from the front: a mist fin stack and a big paper fan disc with four swirling steel blades |
+| `psu_stabil` | A mist box with three steel vent slits and a gold label, a steel cable bundle leaving it for a gold plug |
+
+The chips share `_chip_body` (a mist square, a lit top and left edge, a row of pins on every side), so the six read as one family and only the cap, the cores and the flag tell them apart. Where the colour budget has no room for a lit edge (the Intal chip, which needs navy and sky) the edge is left mist.
+
+The game shows an item icon in two places: floated over a pickup in a room (`Art.item`, the pickups of `data/pickups.csv`) and, since this run, in front of the headline of a card in the bag, the market and the deal threads (`TradeScreen`, the card's `item` key). The contact sheet adds a block with every icon of the run as a pickup on the Startsidan, Marknad and Grafikkort floors.
+
 ## Mascot trousers
 
 The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
@@ -277,7 +300,7 @@ The contact sheet adds the stage HUD parts on the ink band and on the dark groun
 | `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |
 | `stage_hazards.py` | `st_steam_jet`, `st_moving_platform`, `st_undvik_coin`, `st_floppy`, `st_spam_wall`, `st_ruler`, `st_capacitor`, `st_lane`: the things in the boss stages, as tile strips |
 | `awards.py` | `toppklass`, `utmarkt`, `bra_produkt`, `missar_malet`, `undvik` and `likes_coin` (its spin frames are cut from the Likes grid): the Art Bible's own grids, checked against the page on import |
-| `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett`, `con_voltpryl` |
+| `items.py` | `con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett`, `con_voltpryl` and (run 11) `con_pizza`, `con_ignorelista`, `con_omstart`, `con_energi`, `chip_dualcore`, `chip_quadcore`, `chip_karnkraft`, `chip_intal`, `chip_amdo`, `chip_nvidja`, `cool_orkan`, `psu_stabil` |
 | `ui.py` | `dialogue_box`, `nameplate`, `dialogue_arrow`, `cursor`, `interact_prompt`, `hud_panel`, `hud_like`, `hp_bar`, `focus_pips`, `battle_menu`, `battle_plate`, `intent_marker`, `life` (the stage life), `boss_pips` and `heat_meter` (the stage HUD); `frame()` builds every nine-slice |
 | `fx.py` | `hit_spark`, `like_plus`, `pickup_glint`, `poof`, `door`, `rankup`, `cheat_flash`, `miss_popup`, `fire`, `heat_shimmer` |
 | `font.py` | `main`: the 112 glyph cells and the two checks on their order and the Nordic letters |
