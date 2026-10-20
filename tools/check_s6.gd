@@ -192,6 +192,20 @@ func _check_rules() -> void:
 	_expect(p.gate_check("flag:crysis_gpu"), "a set flag opens its gate")
 	_expect(not p.gate_check("nonsense") and not p.gate_check("rank:NO_SUCH_CONSTANT") and not p.gate_check("moon:1"), "an atom nobody knows stays shut")
 	p.boss_cleared.disconnect(p.boss_cleared.get_connections()[0].callable)
+	# what a gate lacks, in words (the locked-link notice)
+	p.new_game()
+	_expect(p.gate_lacks("") == [] and p.gate_lacks("boss:2+rank:GATE_RANK_KYLNING") == ["boss:2", "rank:GATE_RANK_KYLNING"], "a new game lacks both atoms of the way to Kylning, and an open link lacks nothing")
+	p.clear_boss(2)
+	_expect(p.gate_lacks("boss:2+rank:GATE_RANK_KYLNING") == ["rank:GATE_RANK_KYLNING"], "boss 2 down: only the rank is lacking")
+	_expect(p.gate_need("boss:1") == "Krävs: besegra Beigetornet." and p.gate_need("boss:2") == "Krävs: besegra GrillForce Ugn 9000." and p.gate_need("boss:4") == "Krävs: besegra Stortrollet.", "a boss gate names the boss that has to fall")
+	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Hedersmedlem." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
+	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
+	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2) == "Fler fyndannonser på Marknad." and p.perk_text(3) == "Du får 5 % mer när du säljer." and p.perk_text(5) == "Ett extra liv i banorna.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %")
+	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
+	p.points = 790
+	_expect(p.next_rank_text() == "Nästa rang om 10 poäng", "the next rank counts down (%s)" % p.next_rank_text())
+	p.points = 2200
+	_expect(p.next_rank_text() == "", "Legend has no next rank")
 	_restore(p, got)
 
 
@@ -372,6 +386,13 @@ func _check_session() -> void:
 	_expect(hud._likes.text == "20" and hud._points.text == "0 poäng" and hud._hp_numbers.text == "30/30", "the HUD shows 20 Likes, 0 poäng and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
 	_expect(hud._hp_bar.fill_width() == 48 and hud._hp_bar.value > 0.5, "a full HP bar fills its 48 px, in the lime state")
 	_expect(hud._band_pieces.size() == 20 and hud._band_pieces.all(func(piece: TextureRect) -> bool: return not piece.flip_v and piece.texture != null), "the band is P-06's 20 pieces (cap, 18 middles, cap), the rim at the bottom")
+	_expect(hud._points.visible and not hud._rank_label.visible and hud._rank_label.text == "Nybörjare", "the Points show first, and the rank (%s) takes their slot later" % hud._rank_label.text)
+	_expect(hud._entry_lines == PackedStringArray(["Startsidan", "Klistrad: Välkommen till Sajten"]) and hud._status.visible, "entering S1 puts Startsidan and its pinned thread on the status bar")
+	_expect(hud._status.position.y == 162.0 and hud._status.size.y == 16.0 and hud._band.position.y == 2.0, "the bar sits on the bottom wall row while the band is on the top one")
+	await _wait(hud.POINTS_SEC + 0.3)
+	_expect(hud._rank_label.visible and not hud._points.visible, "after %d s the rank takes the Points' place" % int(hud.POINTS_SEC))
+	await _wait(hud.RANK_SEC)
+	_expect(hud._points.visible and not hud._rank_label.visible, "and gives it back")
 
 	# Counters change from events and are on disk a frame later.
 	p.add_likes(5)
@@ -395,6 +416,7 @@ func _check_session() -> void:
 	await _frames(2)
 	_expect(_ow.room.id == "S2" and hud._band.position == Vector2(0, 162), "S2 puts the HUD band at the bottom left")
 	_expect(hud._band_pieces.all(func(piece: TextureRect) -> bool: return piece.flip_v), "and turns its pieces over, so the rim faces the floor")
+	_expect(hud._status_on_top and hud._entry_lines == PackedStringArray(["Startsidan", "Forumöversikt"]), "and the status bar on the top wall row, naming Forumöversikt")
 	_expect(_saved().get("position", {}).get("room") == "S2", "a room change is autosaved")
 
 	# Gates: a boss opens boss:1, a rank opens Stationära datorer, and the padlocks follow at once.
@@ -402,8 +424,28 @@ func _check_session() -> void:
 	var boss_door := Vector2i(10, 0)
 	var rank_door := _door_with("S2", "rank:GATE_RANK_STATIONARA")
 	_expect(_ow._lock_sprites[boss_door].visible, "the boss gate shows a padlock")
+	_expect(hud._faced_name().get("text") == "Grafikkort", "facing the link, the bar names it (%s)" % str(hud._faced_name()))
 	await _tap(&"btn_up")
 	_expect(_ow.room.id == "S2", "a closed boss gate holds the player back")
+	await _frames(2)
+	_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet", "a closed link opens a box titled Ingen behörighet")
+	_expect(_dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.\nKrävs: besegra Beigetornet.", "that says what it needs: boss 1 (%s)" % _dialogue._box.get_node("%Text").text)
+	await _close_dialogue()
+	_ow.start("S2", Vector2i(6, 1), Vector2i.UP)
+	await _tap(&"btn_up")
+	await _frames(2)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text.ends_with("\nKrävs: rangen Medlem."), "the link to Stationära datorer asks for the rank Medlem (%s)" % _dialogue._box.get_node("%Text").text)
+	await _close_dialogue()
+	_ow.start("S2", Vector2i(14, 1), Vector2i.UP)
+	await _tap(&"btn_up")
+	await _frames(2)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.", "the way to Kylning och överklockning asks for two things: the notice comes first")
+	await _wait(2.5)
+	await _press_a()
+	await _wait(0.4)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
+	await _close_dialogue()
+	_ow.start("S2", Vector2i(10, 1), Vector2i.UP)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 removes the padlock without a room change")
 	_expect(_ow._lock_sprites[rank_door].visible, "the rank gate still shows a padlock at Nybörjare")
@@ -413,7 +455,10 @@ func _check_session() -> void:
 	_expect(hud._banners.size() == banner_before + 1, "a rank-up queues the banner")
 	await _frames(2)
 	_expect(hud._banner.visible and hud._banner_title.text == "Ny rang!" and hud._banner_body.text == "Du är nu Medlem.\nHP fylldes på.", "the rank-up banner reads Ny rang! / Du är nu Medlem.")
-	_expect(hud._banner_left >= _game.read_sec(hud._banner_title.text + " " + hud._banner_body.text) - 0.1, "the banner stays up as long as it takes to read it (%.2f s)" % hud._banner_left)
+	_expect(hud._banner_perk.text == "Du kan pruta på Marknad." and hud._banner_next.text == "Nästa rang om %d poäng" % (300 - p.points), "and says what Medlem gives and what Veteran takes (%s, %s)" % [hud._banner_perk.text, hud._banner_next.text])
+	var banner_text: String = " ".join([hud._banner_title.text, hud._banner_body.text, hud._banner_perk.text, hud._banner_next.text])
+	_expect(hud._banner_left >= _game.read_sec(banner_text) - 0.1, "the banner stays up as long as it takes to read it all (%.2f s)" % hud._banner_left)
+	_expect(hud._banner.size.y == 66.0 and hud._banner.position.x >= 0.0 and hud._banner.position.x + hud._banner.size.x <= 320.0, "and fits the screen (%s)" % str(hud._banner.size))
 	_expect(is_equal_approx(_ow.chance_mult, 1.0), "Medlem keeps the encounter chance")
 	p.points = 1400
 	p.standing_changed.emit()
@@ -445,6 +490,19 @@ func _check_session() -> void:
 	var hp_before: int = p.hp
 	await _tap(&"btn_right")
 	_expect(p.hp == hp_before - roundi(p.max_hp * 0.1), "a vent step costs 10%% of max HP (%d to %d)" % [hp_before, p.hp])
+	var lost: int = hp_before - p.hp
+	_expect(hud._notice_lines == PackedStringArray(["En ventil fräser till!", "-%d HP." % lost]) and hud._notice_left >= _game.read_sec("En ventil fräser till!\n-%d HP." % lost) - 0.1, "and the bar says so, for as long as it takes to read (%s)" % str(hud._notice_lines))
+	await _frames(2)
+	_expect(hud._status.visible and hud._status_shown.begins_with("En ventil fräser till!"), "the notice is on the status bar")
+	hud._notice_left = 0.0
+	p.heal_full()
+	_ow.hazard_stepped.emit(0.1, "pool")
+	_expect(hud._notice_lines[0] == "Du klev i en pöl kylvätska." and hud._notice_lines[1] == "-%d HP." % lost, "a pool of coolant has its own words (%s)" % str(hud._notice_lines))
+	hud._notice_left = 0.0
+	p.hp = 1
+	_ow.hazard_stepped.emit(0.1, "vent")
+	_expect(hud._notice_left == 0.0 and p.hp == 1, "a step that costs nothing says nothing")
+	p.heal_full()
 
 	# The Kaffemaskin: full HP, a rest point, a line of text and a save.
 	p.hp = 3
@@ -537,7 +595,7 @@ func _check_session() -> void:
 	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 
 
-const BANNER_WAIT := 3.6  ## the longest rank-up banner (Hedersmedlem) reads for 3.4 s
+const BANNER_WAIT := 7.0  ## the longest rank-up banner (Hedersmedlem, with its perk and the next rank) reads for 6.6 s
 
 
 # ---- encounters (S4): what the EncounterManager hands back reaches Profile, the HUD and the file ----
@@ -681,6 +739,16 @@ func _close_dialogue() -> void:
 		else:
 			await process_frame
 	await process_frame
+
+
+## One press of btn_a as an input event, which is what the dialogue box listens to.
+func _press_a() -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"btn_a"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await process_frame
 
 
 func _frames(n: int) -> void:

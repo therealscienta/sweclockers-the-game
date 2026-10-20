@@ -1876,7 +1876,8 @@ func _check_flow() -> void:
 	var points0: int = _profile.points
 	var rank0: int = _profile.rank
 	await _flow_step(ow, &"btn_up")
-	_expect(await _until(func() -> bool: return plans.size() == 1 and _stage_in(ow) != null, 6.0), "stepping onto the boss link starts an encounter that puts a stage next to the overworld")
+	_expect(await _tap_until(func() -> bool: return plans.size() == 1, 8.0), "the boss link asks first, and A on Ja starts the encounter")  # the preview types out, then Ja is the first answer
+	_expect(await _until(func() -> bool: return _stage_in(ow) != null, 6.0), "it puts a stage next to the overworld")
 	var stage: Node = _stage_in(ow)
 	_expect(plans[0].kind == "boss" and plans[0].stage_id == "B1" and plans[0].mode == "stage", "it is the boss stage B1 in the stage mode (%s)" % str(plans[0]))
 	_expect(stage != null and stage.max_hp == _profile.max_hp and stage.ctx.hp == 17, "the stage was handed the forum HP of 17")

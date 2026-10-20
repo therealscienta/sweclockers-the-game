@@ -23,6 +23,7 @@ const RANK_POINTS: Array[String] = [
 	"", "RANK_POINTS_MEDLEM", "RANK_POINTS_VETERAN", "RANK_POINTS_HEDERSMEDLEM", "RANK_POINTS_ENTUSIAST", "RANK_POINTS_LEGEND",
 ]
 const FLAG_INVINCIBLE := "invincible"
+const STAGES_PATH := "res://data/stages.csv"
 
 var likes := 0
 var points := 0
@@ -37,6 +38,8 @@ var rest: Dictionary = {}
 var gear: Dictionary = {"hp": 0, "atk": 0, "def": 0}
 ## True while a game runs (Session sets it): playtime counts and Save autosaves.
 var in_game := false
+
+var _boss_names: Dictionary[String, String] = {}  ## stage id (`B1`) -> the key of its boss's name, from data/stages.csv
 
 var rank: int:
 	get:
@@ -85,6 +88,19 @@ func rank_name(rank_index := -1) -> String:
 ## Points still missing for the next rank, or -1 at Legend.
 func points_to_next() -> int:
 	return -1 if rank >= RANK_COUNT - 1 else threshold(rank + 1) - points
+
+
+## "Nästa rang om 40 poäng", or "" at Legend.
+func next_rank_text() -> String:
+	var missing := points_to_next()
+	return "" if missing < 0 else Loc.text("ui_rank_next", {"points": missing})
+
+
+## What a rank gives, as a line for the rank-up banner: "Du kan pruta på Marknad." for Medlem. Nybörjare gives nothing, so "".
+func perk_text(rank_index: int) -> String:
+	if rank_index < 1 or rank_index >= RANK_COUNT:
+		return ""
+	return Loc.text("ui_perk_%d" % (rank_index + 1), {"percent": roundi(Game.const_float("PERK_HEDERSMEDLEM_SELL_BONUS") * 100.0)})
 
 
 ## Lives in a boss stage attempt: ST_LIVES, plus PERK_LEGEND_LIVES at Legend.
@@ -217,12 +233,51 @@ func gate_check(atom: String) -> bool:
 			"flag":
 				return has_flag(parts[1])
 			"rank":
-				if parts[1].is_valid_int():
-					return rank >= int(parts[1])
-				if Game.constants.has(parts[1]):
-					return rank >= Game.const_int(parts[1])
+				var needed := _gate_rank(parts[1])
+				if needed >= 0:
+					return rank >= needed
 	push_error("Unknown gate atom '%s'" % atom)
 	return false
+
+
+## The atoms of a door's `gate` that are not met yet, in the gate's order. An empty gate lacks nothing.
+func gate_lacks(gate: String) -> Array[String]:
+	var lacks: Array[String] = []
+	for atom in gate.split("+", false):
+		if not gate_check(atom):
+			lacks.append(atom)
+	return lacks
+
+
+## What one atom asks for, as the line of the locked-link notice: "Krävs: rangen Medlem." or "Krävs: besegra Beigetornet.".
+## An atom with no words (a story flag) answers "".
+func gate_need(atom: String) -> String:
+	var parts := atom.split(":", true, 1)
+	if parts.size() != 2:
+		return ""
+	match parts[0]:
+		"boss":
+			var key := _boss_name_key(int(parts[1]))
+			return Loc.text("thread_locked_need_boss", {"boss": Loc.text(key)}) if not key.is_empty() else ""
+		"rank":
+			var needed := _gate_rank(parts[1])
+			return Loc.text("thread_locked_need_rank", {"rank": rank_name(needed)}) if needed >= 0 else ""
+	return ""
+
+
+## The rank index a `rank:` atom names: a constant of data/constants.csv or a plain index; -1 for anything else.
+func _gate_rank(value: String) -> int:
+	if value.is_valid_int():
+		return int(value)
+	return Game.const_int(value) if Game.constants.has(value) else -1
+
+
+## `B1` is Beigetornet: the key of the boss's name plate (`boss_name_beige`), read once from data/stages.csv.
+func _boss_name_key(boss: int) -> String:
+	if _boss_names.is_empty():
+		for row in CsvTable.rows(STAGES_PATH):
+			_boss_names[String(row.id)] = "boss_name_" + String(row.boss)
+	return _boss_names.get("B%d" % boss, "")
 
 
 # ---- new game and the save ----

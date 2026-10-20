@@ -718,7 +718,7 @@ func _check_hooks() -> void:
 	_expect(_heard("error"), "a locked door makes error")
 	await _wall(0.1)
 	_sounds.clear()
-	_ow.hazard_stepped.emit(0.1)
+	_ow.hazard_stepped.emit(0.1, "vent")
 	_expect(_heard("hurt"), "a hazard step makes hurt")
 	_expect(_director.event(&"pickup") and _director.event(&"pickup_blocked"), "pickup and pickup_blocked are events with sounds")
 	await _wall(0.2)

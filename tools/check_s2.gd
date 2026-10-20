@@ -31,6 +31,7 @@ func _initialize() -> void:
 	root.add_child(_clock)
 	await process_frame  # autoload _ready() has run after the first frame
 	_game = root.get_node("Game")
+	TranslationServer.set_locale("sv")
 	_rooms = RoomData.load_all()
 	_check_data()
 	_check_roller()
@@ -72,6 +73,11 @@ func _check_data() -> void:
 			door_rows += 1
 			var door := room.doors[t]
 			_expect(room.glyph(t) == ("B" if door.kind == "boss" else "D"), "%s %s: door row sits on a %s tile" % [id, t, door.kind])
+			_expect(Loc.has(door.label) and (door.place == "" or Loc.has(door.place)), "%s %s: the label (%s) and the place (%s) are text keys" % [id, t, door.label, door.place])
+			var label := RoomData.door_label(door)
+			_expect(not label.is_empty() and label.length() <= 36 and not label.contains("{"), "%s %s: the label reads in one line of 36 or less (%s)" % [id, t, label])
+			if door.kind == "boss":
+				_expect(door.label == "thread_b%s_title" % String(door.to).trim_prefix("B"), "%s %s: a boss link is named after its thread" % [id, t])
 			_expect(t.x in [0, 19] or t.y in [0, 10], "%s %s: door is in the room edge" % [id, t])
 			if door.kind == "boss":
 				continue
@@ -114,6 +120,27 @@ func _check_data() -> void:
 		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
 		_expect(not first.is_empty(), "area %s has a safe room with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")
 	_expect(_rooms["K2"].tiles_of("~").size() == 3 and _rooms["K3"].tiles_of("~").size() == 8, "K2 has 3 vents and K3 has 8 pool tiles")
+	# thread titles: every room names its thread and its section, and the four threads of two pages say so
+	var paged: Array[String] = []
+	for id in _rooms:
+		var room := _rooms[id]
+		_expect(Loc.has(room.title_key()) and Loc.has(room.area_key()), "%s: its thread title (%s) and its area name (%s) are text keys" % [id, room.title_key(), room.area_key()])
+		if room.pages > 0:
+			paged.append(id)
+			_expect(room.pages == 2 and room.page in [1, 2] and room.page == (1 if id.ends_with("2") else 2), "%s is page %d of %d" % [id, room.page, room.pages])
+		if room.hazard_sprite != "":
+			_expect(Loc.has("ui_hazard_" + room.hazard_sprite.trim_prefix("ov_")), "%s: its hazard (%s) has a line of text" % [id, room.hazard_sprite])
+	paged.sort()
+	_expect(paged == ["D2", "D3", "G2", "G3", "K2", "K3", "O2", "O3"], "the pages are D2 and D3, G2 and G3, K2 and K3, O2 and O3 (%s)" % str(paged))
+	_expect(Loc.text(_rooms["D2"].title_key()) == Loc.text(_rooms["D3"].title_key()), "both pages of a thread carry its title")
+	var derails: Dictionary[String, bool] = {}
+	for door in _rooms["O1"].doors.values() + _rooms["O2"].doors.values():
+		if String(door.label).begins_with("thread_link_derail"):
+			derails[door.label] = true
+	_expect(derails.size() == 3, "the four crossed doors of Övriga ämnen use the three derail labels (%s)" % str(derails.keys()))
+	_expect(RoomData.door_label(_rooms["D3"].doors[Vector2i(19, 5)]) == "Vidare: Grafikkort" and RoomData.door_label(_rooms["G1"].doors[Vector2i(0, 5)]) == "Tillbaka: Stationära datorer", "a thread's last page points on to the next section, and the next section back")
+	_expect(RoomData.door_label(_rooms["F2"].doors[Vector2i(10, 0)]) == "Tillbaka: Klistrad: Dagens fynd" and RoomData.door_label(_rooms["D2"].doors[Vector2i(19, 5)]) == "Nästa sida >" and RoomData.door_label(_rooms["D3"].doors[Vector2i(0, 5)]) == "< Föregående sida", "breadcrumbs and page turns")
+	_expect(RoomData.object_label_key({}) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(9, 4)]) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(2, 1)]) == "thread_obj_coffee" and RoomData.object_label_key(_rooms["F1"].objects[Vector2i(4, 1)]) == "thread_f1_post_unet", "boards, the Kaffemaskin and deal posts have a name; an NPC does not")
 
 
 ## Section 5 of GDD-levels: | S1 | safe | 142 | 0 | 0.0% | K |
@@ -210,6 +237,7 @@ func _check_play() -> void:
 	await _tap(&"btn_up")
 	_expect(_ow.tile == Vector2i(9, 5), "Stammisen blocks the tile he stands on")
 	_expect(_ow.get_node("World/Prompt").visible, "the A prompt shows over an object the player faces")
+	_expect(_ow.facing_object().get("id") == "stammisen_s1" and _ow.facing_door().is_empty(), "facing_object names Stammisen")
 	await _tap(&"btn_a")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "interacted" and e[1] == "stammisen_s1" and e[2] == "npc"), "A next to Stammisen emits interacted(stammisen_s1, npc)")
 	await _close_dialogue()  # the Dialogue autoload (S3) answers an npc target and locks the overworld until it is closed
@@ -231,6 +259,7 @@ func _check_play() -> void:
 	# gates
 	_ow.gate_check = func(atom: String) -> bool: return atom != "boss:1"
 	_ow.start("S2", Vector2i(10, 1), Vector2i.UP)
+	_expect(_ow.facing_door().get("to") == "G1" and _ow.facing_door().get("label") == "thread_area_grafikkort" and _ow.facing_object().is_empty(), "the player faces the link to G1 and no object")
 	_expect(_ow._lock_sprites[Vector2i(10, 0)].visible and not _ow._lock_sprites[Vector2i(6, 0)].visible, "a padlock shows on the closed gate only")
 	await _tap(&"btn_up")
 	_expect(_ow.room.id == "S2" and _ow.tile == Vector2i(10, 1), "a closed gate holds the player back")
@@ -244,7 +273,16 @@ func _check_play() -> void:
 	# hazards
 	_ow.start("K2", Vector2i(4, 5), Vector2i.RIGHT)
 	await _tap(&"btn_right")
-	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and is_equal_approx(e[1], 0.1)), "a vent tile emits hazard_stepped(OW_HAZARD_PCT)")
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and is_equal_approx(e[1], 0.1) and e[2] == "vent"), "a vent tile emits hazard_stepped(OW_HAZARD_PCT, vent)")
+	var pool: Vector2i = _rooms["K3"].tiles_of("~")[0]
+	var way := {Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right", Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down"}
+	for d: Vector2i in way:
+		if _events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and e[2] == "pool"):
+			break
+		if STAND.contains(_rooms["K3"].glyph(pool - d)):
+			_ow.start("K3", pool - d, d)
+			await _tap(way[d])
+	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and e[2] == "pool"), "a coolant pool emits hazard_stepped(OW_HAZARD_PCT, pool)")
 
 	# wild encounters: grace, the roll, the lock, the cooldown
 	_events.clear()
@@ -279,8 +317,11 @@ func _check_play() -> void:
 	_ow.start("D3", Vector2i(16, 1), Vector2i.UP)
 	await _tap(&"btn_up")
 	var boss: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").back()
-	_expect(boss[1].kind == "boss" and boss[1].stage_id == "B1" and _ow.locked, "the D3 boss link requests stage B1 and locks the overworld")
-	_ow.encounter_finished()
+	_expect(boss[1].kind == "boss" and boss[1].stage_id == "B1" and boss[1].get("confirm") == true and _ow.locked, "the D3 boss link requests stage B1, asks to be confirmed and locks the overworld")
+	_ow.back_off()
+	_expect(_ow.facing == Vector2i.DOWN and not _ow.locked and _ow.is_moving(), "back_off turns the player into the room and unlocks")
+	await _settle()
+	_expect(_ow.tile == Vector2i(16, 1) and not _ow.is_moving(), "and steps off the boss link")
 
 	# save state
 	_ow.start("D2", Vector2i(3, 3), Vector2i.LEFT)

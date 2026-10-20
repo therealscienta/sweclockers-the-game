@@ -6,7 +6,7 @@ boss_name_troll,Stortrollet,Boss 4 name plate.,24
 boss_enter_prompt,Öppna tråden?,"Confirm shown at a boss link tile (B), above the preview.",24
 boss_b1_preview,Självtestet har pågått sedan\n1997. Nu är det klart.,"Link preview under thread_b1_title (Beigetornet, from D3).",72
 boss_b2_preview,94 grader i viloläge. Fläktarna\nskyller på tråden.,"Link preview under thread_b2_title (GrillForce Ugn 9000, from G3).",72
-boss_b3_preview,"Det luktar konstigt från nätaget.\n14 sidor, noll lösningar.","Link preview under thread_b3_title (Glödvolt 850, from K3). Smell only.",72
+boss_b3_preview,"Det luktar konstigt från nätagget.\n14 sidor, noll lösningar.","Link preview under thread_b3_title (Glödvolt 850, from K3). Smell only.",72
 boss_b4_preview,En enkel fråga. 400 svar senare\när ingen klokare.,"Link preview under thread_b4_title (Stortrollet, from O3).",72
 boss_intro_stage,Bana {n},Stage title card line above the thread title. {n} is 1 to 4.,12
 boss_start_go,Kör!,Stage start call.,12

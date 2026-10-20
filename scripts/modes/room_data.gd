@@ -10,6 +10,11 @@ const ROWS := 11
 const TILE := 16
 const DATA := "res://data/"
 const NO_TILE := Vector2i(-1, -1)
+## Area letter -> the key of the area's name in locale/sections/thread_titles.csv.
+const AREA_KEYS: Dictionary[String, String] = {
+	"S": "thread_area_startsidan", "M": "thread_area_marknad", "F": "thread_area_fyndtradar", "D": "thread_area_stationara",
+	"G": "thread_area_grafikkort", "K": "thread_area_kylning", "O": "thread_area_ovriga",
+}
 
 var id := ""
 var area := ""  ## S, M, F, D, G, K or O
@@ -17,9 +22,12 @@ var safe := false
 var zone_scale := 0.0  ## multiplies ENC_CHANCE_STEP on this room's Z tiles
 var split_x := 0  ## 0 = one zone; otherwise Z tiles at x <= split_x are zone "<id>w" and the rest "<id>e"
 var hazard_sprite := ""
+## The page of a thread that runs over several rooms (D2 and D3 are pages 1 and 2 of 2); 0 for a thread of one room.
+var page := 0
+var pages := 0
 var grid: PackedStringArray = []
 var start := NO_TILE
-var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate}; kind is pager, link or boss
+var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place}; kind is pager, link or boss; label is the key of its name, place the key of what fills its {place} or {area}
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 
@@ -34,6 +42,8 @@ static func load_all() -> Dictionary[String, RoomData]:
 		room.zone_scale = float(row.zone_scale)
 		room.split_x = int(row.split_x)
 		room.hazard_sprite = row.hazard
+		room.page = int(row.page)
+		room.pages = int(row.pages)
 		room.grid = FileAccess.get_file_as_string("%srooms/%s.txt" % [DATA, room.id]).split("\n", false)
 		var starts := room.tiles_of("P")
 		room.start = starts[0] if not starts.is_empty() else NO_TILE
@@ -41,6 +51,7 @@ static func load_all() -> Dictionary[String, RoomData]:
 	for row in CsvTable.rows(DATA + "doors.csv"):
 		rooms[row.room].doors[_tile(row)] = {
 			"kind": row.kind, "to": row.to, "to_tile": Vector2i(int(row.to_col), int(row.to_row)), "gate": row.gate,
+			"label": row.label, "place": row.place,
 		}
 	for row in CsvTable.rows(DATA + "objects.csv"):
 		rooms[row.room].objects[_tile(row)] = {"kind": row.kind, "id": row.id, "sprite": row.sprite, "home": _tile(row)}
@@ -67,8 +78,47 @@ static func door_art(door_tile: Vector2i, kind: String) -> String:
 	return "ov_door_link_" + ("n" if door_tile.y == 0 else "s")
 
 
+## The name a door shows when the player faces it: "Nästa sida >", "Vidare: Grafikkort", the boss thread's title.
+static func door_label(door: Dictionary) -> String:
+	var place := Loc.text(String(door.place)) if not String(door.place).is_empty() else ""
+	return Loc.text(String(door.label), {"place": place, "area": place})
+
+
+## The key of the name an object shows when the player faces it ("" for an NPC, who has a name tab when he talks): the
+## Kaffemaskin, a board, a help post, an annonstavla, the spot where an annons is put up, and a deal post of Dagens fynd.
+static func object_label_key(object: Dictionary) -> String:
+	if object.is_empty():
+		return ""
+	match String(object.kind):
+		"kaffe":
+			return "thread_obj_coffee"
+		"news":
+			return "thread_obj_news"
+		"help":
+			return "thread_obj_help"
+		"fynd":
+			return "thread_obj_daily"
+		"annons":
+			return "thread_obj_ads"
+		"sell":
+			return "thread_obj_sell"
+		"deal":
+			return "thread_f1_post_" + String(object.id).trim_prefix("deal_")
+	return ""
+
+
 static func _tile(row: Dictionary) -> Vector2i:
 	return Vector2i(int(row.col), int(row.row))
+
+
+## The key of this room's thread title (`thread_g2_title`).
+func title_key() -> String:
+	return "thread_%s_title" % id.to_lower()
+
+
+## The key of the name of this room's area (`thread_area_grafikkort`).
+func area_key() -> String:
+	return AREA_KEYS[area]
 
 
 func glyph(tile: Vector2i) -> String:
