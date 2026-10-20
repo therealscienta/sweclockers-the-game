@@ -152,7 +152,7 @@ func is_open(at: Vector2i) -> bool:
 	return STAND.contains(room.glyph(at)) and room.region_at(at) == area and not room.objects.has(at) and not room.doors.has(at)
 
 
-## The hammer comes up for the catch; he stands still from now on.
+## The hammer comes down for the catch; he stands still from now on.
 func swing() -> void:
 	_swinging = true
 	alert = false

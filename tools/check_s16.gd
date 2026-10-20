@@ -249,7 +249,7 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "the text %s exists" % key)
 	_expect(Loc.text("mod_name") == "Moderatorn", "the speaker is Moderatorn")
 	_expect(Loc.text("npc_ovriga_stammisen_hint_derail").contains("Moderatorn"), "Stammisen's derail hint names the Moderator")
-	# the stand-in sprite: four walks of two frames and a swing of one, 16x16
+	# the sprite: four walks of two frames and a swing of one, 16x16
 	for anim in ["walk_d", "walk_u", "walk_l", "walk_r", "swing"]:
 		var frames := 1 if anim == "swing" else 2
 		var texture := Art.moderator(anim)
@@ -487,7 +487,7 @@ func _check_flow() -> void:
 	_started = 0
 	_ended.clear()
 	await _wait_for(func() -> bool: return not _ended.is_empty(), 10.0)
-	_expect(_ended == ["caught"] and _ow.chase != null and _ow.chase.is_swinging() and _ow.locked, "a player who stands still is caught: the hammer comes up and the overworld locks (%s)" % str(_ended))
+	_expect(_ended == ["caught"] and _ow.chase != null and _ow.chase.is_swinging() and _ow.locked, "a player who stands still is caught: the hammer swings and the overworld locks (%s)" % str(_ended))
 	_expect(_heard("mod_ban"), "and the hammer comes down with a sound (%s)" % str(_sounds))
 	_expect(_audio.current_music() == &"", "and the music stops at the hammer (%s)" % _audio.current_music())
 	await _wait_for(func() -> bool: return _ban_up(), 10.0)
