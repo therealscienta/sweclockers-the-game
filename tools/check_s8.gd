@@ -166,9 +166,8 @@ func _check_data() -> void:
 	d.flags["heard_after_news_s1"] = true
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_konami" and _row("stammisen_s1").sets == "heard_konami_hint", "right after the news (the help post still open) he spells out the Konami code, once")
 	d.flags["heard_konami_hint"] = true
-	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_help", "then he hints at the help post (the sladd) on every talk")
-	d.flags["help_s2_done"] = true
-	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_idle", "and when the post is closed he only barks")
+	_expect(_row("stammisen_s1").kind == "rotate", "then he rotates through his hints and idle lines (M5)")
+	_expect(_row("stammisen_s1").text.begins_with("npc_hub_stammisen_hint_help|!help_s2_done "), "and the sladd hint for the help post comes first")
 	d.flags.clear()
 	d.flags["met_stammisen_s1"] = true
 	d.flags["help_s2_done"] = true
@@ -179,8 +178,9 @@ func _check_data() -> void:
 	_check_daily_data()
 
 
-## Each NPC who hints at a help post says the hint until the post is closed, thanks once when it was answered right, and
-## is back to barks after that. A post that was closed unsolved gets no thanks.
+## Each NPC who hints at a help post says the hint on every second talk until the post is closed (in between he says his
+## other hints and idle lines, M5), thanks once when it was answered right, and rotates without the hint after that. A post
+## that was closed unsolved gets no thanks.
 func _check_help_rows() -> void:
 	var cases := [
 		["stammisen_s1", "met_stammisen_s1", ["news_s1_done", "heard_after_news_s1", "heard_konami_hint"], "help_s2", "npc_hub_stammisen_hint_help", "npc_hub_stammisen_after_help", "npc_hub_stammisen_idle"],
@@ -199,17 +199,79 @@ func _check_help_rows() -> void:
 			d.flags[flag] = true
 		for key in [c[4], c[5]]:
 			_expect(Loc.has(key), "%s: text key %s exists" % [npc, key])
-		_expect(_row(npc).text == c[4], "%s: until %s is closed the hint is said (%s)" % [npc, help, _row(npc).text])
+		_expect(_row(npc).kind == "rotate", "%s: later talks are a rotation (%s)" % [npc, _row(npc).kind])
+		var open_talks := _talks(npc, 8)
+		_expect(open_talks[0] == [c[4]] and open_talks[2] == [c[4]] and open_talks[4] == [c[4]] and open_talks[6] == [c[4]], "%s: until %s is closed the hint is every second talk (%s)" % [npc, help, str(open_talks)])
+		_expect(open_talks[1] != [c[4]] and open_talks[3] != [c[4]] and open_talks[5] != [c[4]] and open_talks[7] != [c[4]], "%s: and the talks between say something else" % npc)
+		d.flags.erase("rot_" + npc)
 		d.flags[help + "_done"] = true
-		_expect(_row(npc).text == c[6], "%s: a post closed unsolved gets no thanks, only barks" % npc)
+		_expect(_row(npc).kind == "rotate" and _row(npc).sets == "", "%s: a post closed unsolved gets no thanks" % npc)
+		var closed_talks := _talks(npc, 24)
+		_expect(not closed_talks.has([c[4]]) and closed_talks.has([c[6] + "_1"]) and closed_talks.has([c[6] + "_2"]) and closed_talks.has([c[6] + "_3"]), "%s: once it is closed the hint is gone and the idle lines are in (%d talks)" % [npc, closed_talks.size()])
+		d.flags.erase("rot_" + npc)
 		d.flags[help + "_solved"] = true
 		_expect(_row(npc).text == c[5] and _row(npc).sets == "heard_after_" + help, "%s: answered right, he thanks once and remembers it" % npc)
 		d.flags["heard_after_" + help] = true
-		_expect(_row(npc).text == c[6], "%s: and then barks" % npc)
+		_expect(_row(npc).kind == "rotate", "%s: and then rotates again" % npc)
 	# The Grindvakten says nothing about dust while the gate is shut: he wants the Monsterkort first.
 	d.flags.clear()
 	d.flags["met_grindvakten"] = true
 	_expect(_row("grindvakten").text == "trade_grind_wait", "with the gate shut Grindvakten only waits (no help hint)")
+	d.flags.clear()
+	_check_hint_rotations()
+
+
+## `count` talks of the rotation row of `id` (whatever its `when`), each as the list of text keys it would say. The position flag moves as in play.
+func _talks(id: String, count: int) -> Array:
+	var talks: Array = []
+	var text := ""
+	for row: Dictionary in _dialogue._rows.get(id, []):
+		if row["kind"] == "rotate":
+			text = String(row["text"])
+	_expect(not text.is_empty(), "%s has a rotation row" % id)
+	for i in count:
+		talks.append(_dialogue._next_rotation(id, text))
+	return talks
+
+
+## Every hint that is written for an NPC is in his rotation, in the state where it still helps: the ones about a boss
+## stop when that boss is down, the rest never. Checked with every help post open and closed, in both boss states.
+func _check_hint_rotations() -> void:
+	var d := _dialogue
+	var hints := {
+		"stammisen_s1": ["zones", "coffee", "marknad_1", "marknad_2", "fynd", "gate", "awards"],
+		"stammisen_d1": ["intal", "amdo", "pedant", "boss", "gate"],
+		"grindvakten": ["nvidja", "whiner", "scalper", "boss", "gate"],
+		"overklockaren": ["vents", "boss", "smell", "gate"],
+		"stammisen_o1": ["derail", "boss", "enemies"],
+		"rep_webhallon": ["awards", "tells", "bots", "flash"],
+		"rep_unet": ["cable", "warranty", "return", "nobots", "marknad"],
+	}
+	var prefix := {
+		"stammisen_s1": "npc_hub_stammisen_hint_", "stammisen_d1": "npc_stationara_stammisen_hint_", "grindvakten": "npc_grafikkort_grind_hint_",
+		"overklockaren": "npc_kylning_over_hint_", "stammisen_o1": "npc_ovriga_stammisen_hint_", "rep_webhallon": "npc_fynd_rep_webhallon_hint_", "rep_unet": "npc_fynd_rep_unet_hint_",
+	}
+	var boss_of := {"stammisen_d1": 1, "grindvakten": 2, "overklockaren": 3, "stammisen_o1": 4}
+	var boss_only := {"stammisen_d1": ["boss", "gate"], "grindvakten": ["boss"], "overklockaren": ["boss", "smell", "gate"], "stammisen_o1": ["boss"]}
+	for npc: String in hints:
+		for boss_down in [false, true]:
+			d.flags.clear()
+			if npc == "grindvakten":
+				d.flags["crysis_open"] = true
+			if boss_down and boss_of.has(npc):
+				d.flags["boss_%d" % boss_of[npc]] = true
+			var said := {}
+			for talk in _talks(npc, 60):
+				for key in talk:
+					said[key] = true
+			var done_boss: Array = boss_only.get(npc, []) if boss_down else []
+			for hint: String in hints[npc]:
+				var key: String = prefix[npc] + hint
+				_expect(said.has(key) != done_boss.has(hint), "%s: hint %s %s (boss down: %s)" % [npc, hint, "plays" if not done_boss.has(hint) else "is dropped", boss_down])
+	d.flags.clear()
+	# The position survives a save: the flag is an int, and a JSON round trip turns it into a float.
+	d.flags["rot_stammisen_s1"] = 3.0
+	_expect(_talks("stammisen_s1", 1)[0].size() == 1 and int(d.flags["rot_stammisen_s1"]) == 4, "a position that came back from the save as 3.0 plays entry 4 next")
 	d.flags.clear()
 
 
@@ -360,7 +422,9 @@ func _check_play() -> void:
 	var konami := await _talk()
 	_expect(konami.size() == 1 and konami[0].text == Loc.text("npc_hub_stammisen_hint_konami") and p.has_flag("heard_konami_hint"), "the next talk spells out the Konami code, once, with the help post still open")
 	var hint := await _talk()
-	_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_help"), "then he hints at the help post, the sladd, instead of a bark (%d boxes)" % hint.size())
+	_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_help"), "then he hints at the help post, the sladd, as the first entry of his rotation (%d boxes)" % hint.size())
+	var other_hint := await _talk()
+	_expect(other_hint.size() == 1 and other_hint[0].text == Loc.text("npc_hub_stammisen_idle_1") and p.flags.get("rot_stammisen_s1") == 2, "and the talk after it is the next entry, an idle line, with the position kept in a flag")
 
 	# The other four boards, each with another tone. Syrlig on a serious article costs Likes.
 	await _comment("D1", "syrlig", -4, 0)  # best Saklig
@@ -703,8 +767,11 @@ func _check_help(main: Node) -> void:
 	for flag in ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint"]:
 		p.set_flag(flag)
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
-	var hint := await _talk()
-	_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_help"), "before the help post is answered Stammisen says the sladd hint")
+	var talks: Array[String] = []
+	for i in 2:
+		var said := await _talk()
+		talks.append(said[0].text if said.size() == 1 else "")
+	_expect(Loc.text("npc_hub_stammisen_hint_help") in talks, "before the help post is answered Stammisen says the sladd hint at least every second talk (%s)" % str(talks))
 
 	# S2: right at once in the asker's tone. A slow reader, every box in order.
 	await _stand_next_to("S2", "help_s2")
@@ -739,11 +806,8 @@ func _check_help(main: Node) -> void:
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
 	var thanks := await _talk()
 	_expect(thanks.size() == 1 and thanks[0].text == Loc.text("npc_hub_stammisen_after_help") and p.has_flag("heard_after_help_s2"), "Stammisen thanks them for the right answer, once")
-	var idle: Array[String] = []
-	for key in Loc.series("npc_hub_stammisen_idle"):
-		idle.append(Loc.text(key))
-	var bark := await _talk()
-	_expect(bark.size() == 1 and bark[0].text in idle, "and then he barks")
+	var rotation := await _talk()
+	_expect(rotation.size() == 1 and rotation[0].text != Loc.text("npc_hub_stammisen_hint_help"), "and then he is back to his rotation, without the sladd hint")
 
 	# D2: wrong first (Snäll), right at the second try (Saklig): half pay, the tone line still comes.
 	events.clear()

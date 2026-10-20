@@ -9,7 +9,7 @@ npc_hub_stammisen_after_news_1,Där ser man. Nyheterna lever igen.\nEn enda upp-
 npc_hub_stammisen_after_news_2,Fortsätt så. Forumöversikten ligger\nösterut. Där finns allt annat.,"Stammisen, S1, after the first news comment, box 2 of 2. Points at the exit to S2.",72
 npc_hub_stammisen_idle_1,Läs tråden innan du svarar.,"Stammisen idle bark, variant 1 of 3. Sample line from the Concept Pack.",36
 npc_hub_stammisen_idle_2,Kaffet är kallt. Det är min åsikt\nom det mesta också.,"Stammisen idle bark, variant 2 of 3.",72
-npc_hub_stammisen_idle_3,Det där har diskuterats förut.\nDet diskuteras alltid förut.,"Stammisen idle bark, variant 3 of 3.",72
+npc_hub_stammisen_idle_3,Det där har diskuterats förut.\nAllt har diskuterats förut.,"Stammisen idle bark, variant 3 of 3.",72
 npc_hub_stammisen_hint_tone,"Läs rubriken. Tack vill ha snällt,\ntest vill ha fakta och hajp vill ha\nett höjt ögonbryn.","Hint: how to pick a tone for a news comment. Tack = Snäll, test = Saklig, hype = Syrlig.",108
 npc_hub_stammisen_hint_help,Hjälper du någon? Fråga först om\nsladden sitter i. Alltid.,Hint: forum help posts. Points at the S2 help post (power cable is the correct answer there).,72
 npc_hub_stammisen_hint_zones,Svarsfältet längst ner ser tomt ut.\nDet är det inte. Ha med kaffe.,Hint: the hidden encounter lane in S2. Kaffe = Kaffemaskinen and healing items.,72

@@ -66,6 +66,7 @@ FORBIDDEN = [
     (r"\bkomplett\b", "real retailer Komplett (use Inkomplett)"),
     (r"\bnetonnet\b", "real retailer NetOnNet (use NetOffNet)"),
     (r"\bswish\b", "real payment brand Swish"),
+    (r"\bwindows\b", "real product Windows (say datorn, not the operating system)"),
     (r"\brum\w*", "'rum' for a map screen (use tråd, sida)"),
 ]
 

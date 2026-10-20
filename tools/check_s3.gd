@@ -118,17 +118,23 @@ func _check_table() -> void:
 	var header := rows.pop_front() as PackedStringArray
 	_expect(header == PackedStringArray(["id", "when", "kind", "speaker", "text", "sets", "notes"]), "dialogues.csv header")
 	var ids := {}
+	var listed: Array[String] = []  # the text column of every row, rotation lists included
 	for row in rows:
 		var entry := {}
 		for i in header.size():
 			entry[header[i]] = row[i]
 		var where := "%s (%s)" % [entry["id"], entry["text"]]
-		_expect(entry["kind"] in ["boxes", "bark"], "dialogues.csv kind is boxes or bark: %s" % where)
+		_expect(entry["kind"] in ["boxes", "bark", "rotate"], "dialogues.csv kind is boxes, bark or rotate: %s" % where)
 		_expect(Loc.has(entry["speaker"]), "dialogues.csv speaker is a text key: %s" % where)
-		var series := Loc.series(entry["text"])
-		_expect(not series.is_empty(), "dialogues.csv text resolves: %s" % where)
-		if entry["kind"] == "bark":
-			_expect(series.size() >= 2, "dialogues.csv bark has variants: %s" % where)
+		if entry["kind"] == "rotate":
+			_check_rotation(entry, where)
+			listed.append(entry["text"])
+		else:
+			var series := Loc.series(entry["text"])
+			_expect(not series.is_empty(), "dialogues.csv text resolves: %s" % where)
+			if entry["kind"] == "bark":
+				_expect(series.size() >= 2, "dialogues.csv bark has variants: %s" % where)
+			listed.append(entry["text"])
 		if entry["when"].is_empty():
 			ids[entry["id"]] = true
 		elif not ids.has(entry["id"]):
@@ -136,6 +142,66 @@ func _check_table() -> void:
 	for id: String in ids:
 		_expect(ids[id], "dialogues.csv: %s ends in a row without `when`, so something always plays" % id)
 	_expect(_dialogue._rows.size() == ids.size(), "Dialogue loaded %d ids from dialogues.csv" % ids.size())
+	_check_hints_reachable(listed)
+
+
+## A `rotate` row (see the header of the Dialogue autoload): at least two entries, every key resolves, the flags of a
+## condition are plain names, and one entry has no condition, so a talk always has something to play.
+func _check_rotation(entry: Dictionary, where: String) -> void:
+	var entries := String(entry["text"]).split(" ", false)
+	_expect(entries.size() >= 2, "dialogues.csv rotation has entries: %s" % where)
+	var open_entry := false
+	var bad_keys: Array[String] = []
+	var bad_flags: Array[String] = []
+	for item in entries:
+		var parts := item.split("|", true, 1)
+		for key in parts[0].split(",", false):
+			if Loc.series(key).is_empty():
+				bad_keys.append(key)
+		if parts.size() == 1:
+			open_entry = true
+		else:
+			for flag in parts[1].split("+", false):
+				if not flag.trim_prefix("!").is_valid_identifier():
+					bad_flags.append(flag)
+	_expect(bad_keys.is_empty(), "dialogues.csv rotation keys resolve: %s (%s)" % [where.get_slice(" (", 0), ", ".join(bad_keys)])
+	_expect(bad_flags.is_empty(), "dialogues.csv rotation conditions are flag names: %s (%s)" % [where.get_slice(" (", 0), ", ".join(bad_flags)])
+	_expect(open_entry, "dialogues.csv rotation has an entry without a condition: %s" % where.get_slice(" (", 0))
+
+
+## Every written NPC hint (`npc_*_hint_*`) is played by something: a row of the table, or a text key that a script names.
+## A hint nobody reads is a line the player never sees (v0.3.0 review, M5).
+func _check_hints_reachable(listed: Array[String]) -> void:
+	var used := {}
+	for text in listed:
+		for item in text.split(" ", false):
+			for key in item.get_slice("|", 0).split(",", false):
+				used[key] = true
+	var source := ""
+	var dirs: Array[String] = ["res://scripts"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir + "/" + sub)
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".gd"):
+				source += FileAccess.get_file_as_string(dir + "/" + file)
+	var dead: Array[String] = []
+	var hints := 0
+	for file in DirAccess.get_files_at("res://locale/sections"):
+		if not file.ends_with(".csv"):
+			continue
+		for row in CsvTable.rows("res://locale/sections/" + file):
+			var key: String = row.key
+			if not key.begins_with("npc_") or not "_hint_" in key:
+				continue
+			hints += 1
+			# a series key (`..._hint_x_1`) counts through its prefix
+			var stem := key.trim_suffix("_" + key.get_slice("_", key.get_slice_count("_") - 1)) if key.get_slice("_", key.get_slice_count("_") - 1).is_valid_int() else key
+			if not used.has(key) and not used.has(stem) and not source.contains("\"%s\"" % key) and not source.contains("\"%s\"" % stem):
+				dead.append(key)
+	_expect(hints >= 40, "the hint check read the NPC hints of every section (%d)" % hints)
+	_expect(dead.is_empty(), "every NPC hint line is played by a dialogue row or a script (never played: %s)" % ", ".join(dead))
 
 
 func _check_flows() -> void:
@@ -160,6 +226,12 @@ func _check_flows() -> void:
 	_expect(d.active and _box.visible, "start_for opens the box")
 	_expect(_box.state == TYPING, "text is typed out first")
 	_expect(_box.get_node("%Tab").visible and _box.get_node("%Name").text == "Stammisen", "speaker tab shows the name")
+	# The label has room for three lines with the descenders (two rows below the baseline) and the shadow of the last one,
+	# or `clip_text` cuts "g" to "q" and "," to "." (v0.3.0 review, H1), and it stays inside the box.
+	var label: Label = _box.get_node("%Text")
+	var need := 3 * label.get_line_height() + 2 * label.get_theme_constant("line_spacing") + 3
+	_expect(label.size.y >= need, "the dialogue label (%d px) is tall enough for three lines with descenders (%d px)" % [label.size.y, need])
+	_expect(label.position.y + label.size.y <= _box.get_node("%Box").size.y - 2, "and it ends above the box's bottom border")
 	var intro := Loc.series("npc_hub_stammisen_intro")
 	for i in intro.size():
 		_expect(_box.get_node("%Text").text == Loc.text(intro[i]), "box %d shows %s" % [i + 1, intro[i]])
@@ -172,28 +244,31 @@ func _check_flows() -> void:
 	_expect(finished_count[0] == 1, "finished fired once")
 	_expect(_poller.seen == 0, "polling code never sees a press the dialogue took, also not the one that closed the last box (%d seen)" % _poller.seen)
 
-	# Later talks are barks, and the same variant never comes twice in a row. (S8's rows for this id play the tone hint until
-	# the news is commented, the thank-you once after it, the Konami hint once, and the sladd hint until the S2 help post is
-	# closed; with those out of the way the barks are what is left. check_s8 covers those rows.)
+	# Later talks are a rotation: one entry of the row's list per talk (M5), the same text never twice in a row, and the
+	# position is kept in a flag that the save carries. (S8's rows for this id play the tone hint until the news is
+	# commented, the thank-you once after it and the Konami hint once; with those out of the way the rotation is what is
+	# left. check_s8 covers those rows.)
 	d.flags["news_s1_done"] = true
 	d.flags["heard_after_news_s1"] = true
 	d.flags["help_s2_done"] = true
 	d.flags["heard_konami_hint"] = true
-	var idle: Array[String] = []
-	for key in Loc.series("npc_hub_stammisen_idle"):
-		idle.append(Loc.text(key))
+	var entries: Array[String] = []  # what the row can say with the S2 help post closed
+	for item in String(d._find_row("stammisen_s1")["text"]).split(" ", false):
+		if not item.contains("|"):
+			entries.append(Loc.text(item))
 	var last := ""
 	var distinct := {}
-	for i in 8:
+	for i in entries.size() * 2:
 		d.start_for(&"stammisen_s1")
 		await process_frame
 		var shown: String = _box.get_node("%Text").text
-		_expect(shown in idle, "later talk %d is an idle variant" % [i + 1])
+		_expect(shown == entries[i % entries.size()], "later talk %d is entry %d of the rotation, round and round" % [i + 1, i % entries.size() + 1])
 		_expect(shown != last, "later talk %d differs from the one before" % [i + 1])
 		last = shown
 		distinct[shown] = true
 		await _dismiss()
-	_expect(distinct.size() >= 2, "barks vary")
+	_expect(distinct.size() == entries.size(), "the rotation plays all %d of its entries (%d)" % [entries.size(), distinct.size()])
+	_expect(int(d.flags["rot_stammisen_s1"]) == 0, "the position is a flag, back at the start after two rounds")
 
 	# Typewriter: partway through after a moment, whole after btn_a, and blips on the way.
 	blips[0] = 0

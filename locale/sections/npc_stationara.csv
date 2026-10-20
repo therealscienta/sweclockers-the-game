@@ -23,7 +23,7 @@ npc_stationara_news_d1_react_syrlig,Både Intal- och AMDÖ-fansen svarar.\nBåda
 npc_stationara_help_d2_q_1,Jag har byggt min första dator. Allt\nlyser och fläktarna snurrar...,"D2 help post, the asker's question, box 1 of 2. Asker mood: methodical builder, prefers Saklig.",72
 npc_stationara_help_d2_q_2,...men skärmen är svart. Jag har\nsatt HDMI-kabeln i moderkortet.\nDet borde väl gå?,"D2 help post, the asker's question, box 2 of 2. The detail that gives the answer away to an attentive player.",108
 npc_stationara_help_d2_a_saklig,Flytta skärmkabeln från moderkortet\ntill grafikkortet. Där finns bilden.,"D2 help answer, tone Saklig. CORRECT (monitor into the graphics card). Matches the asker, so the tone bonus applies.",72
-npc_stationara_help_d2_a_snall,Ingen fara! Installera om Windows.\nDet löser det mesta.,"D2 help answer, tone Snäll. WRONG (wasted evening).",72
+npc_stationara_help_d2_a_snall,Ingen fara! Installera om datorn.\nDet löser det mesta.,"D2 help answer, tone Snäll. WRONG (wasted evening).",72
 npc_stationara_help_d2_a_syrlig,Det är AMDÖ:s fel. Eller Intals.\nVälj en sida och skyll på den.,"D2 help answer, tone Syrlig. WRONG (fanboy blame, the room's own sport).",72
 npc_stationara_help_d2_right,Bilden kom! Jag hade kopplat fel\nhela kvällen. Tack!,D2 asker reply to the correct answer.,72
 npc_stationara_help_d2_wrong_1,"Nej, fortfarande svart. Något annat\nförslag?",D2 asker reply to a wrong first answer; one more try at half reward.,72
