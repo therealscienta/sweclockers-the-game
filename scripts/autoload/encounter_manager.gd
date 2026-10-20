@@ -16,7 +16,8 @@ extends Node
 ## Rewards (docs/GDD-systems.md section 3 step 5): a `win` pays the enemy's E_*_LIKES and E_*_POINTS times the result
 ## tier, the repeat decay and the area multiplier, rounded half up, plus whatever `likes_delta` and `points_delta` the
 ## mode reports (steals and returns). Every other outcome pays the mode's deltas as they are, and a `lose` also costs
-## DEFEAT_LIKES_PCT of the Likes held, at most DEFEAT_LIKES_CAP.
+## DEFEAT_LIKES_PCT of the Likes held, at most DEFEAT_LIKES_CAP. The Moderator's ban (S16, kind `mod`, mode `ban`) is a `lose` that costs
+## MOD_BAN_LIKES_PCT, at most MOD_BAN_LIKES_CAP, and the ctx the mode gets carries that number as `ban_likes`.
 
 ## An encounter was accepted; `plan` is the encounter with the mode, enemy_id and level filled in.
 signal started(plan: Dictionary)
@@ -217,6 +218,8 @@ func make_ctx(plan: Dictionary) -> Dictionary:
 	var ctx := _state()
 	ctx.merge(plan, true)
 	ctx["repeat_mult"] = repeat_mult(plan)
+	if plan.get("kind") == "mod":
+		ctx["ban_likes"] = ban_cost(int(ctx.likes))
 	return ctx
 
 
@@ -253,13 +256,23 @@ func rewards_for(plan: Dictionary, ctx: Dictionary, result: Dictionary) -> Dicti
 		likes += round_half_up(Game.const_float("E_%s_LIKES" % upper) * likes_mult)
 		points += round_half_up(Game.const_float("E_%s_POINTS" % upper) * points_mult)
 	if result.outcome == "lose":
-		likes -= mini(floori(float(ctx.likes) * Game.const_float("DEFEAT_LIKES_PCT")), Game.const_int("DEFEAT_LIKES_CAP"))
+		likes -= ban_cost(int(ctx.likes)) if plan.get("kind") == "mod" else defeat_cost(int(ctx.likes))
 	return {
 		"outcome": result.outcome, "tier": result.tier, "likes": maxi(likes, -int(ctx.likes)), "points": points,
 		"hp": result.hp, "items_gained": result.items_gained, "items_lost": result.items_lost,
 		"respawn": result.outcome == "lose",
 		"tier_mult": tier_mult, "repeat_mult": repeat, "area_mult": area_mult,
 	}
+
+
+## What a battle defeat costs of `likes_held` Likes: DEFEAT_LIKES_PCT of them, at most DEFEAT_LIKES_CAP.
+func defeat_cost(likes_held: int) -> int:
+	return mini(floori(float(likes_held) * Game.const_float("DEFEAT_LIKES_PCT")), Game.const_int("DEFEAT_LIKES_CAP"))
+
+
+## What the Moderator's ban costs of `likes_held` Likes: MOD_BAN_LIKES_PCT of them, at most MOD_BAN_LIKES_CAP. Never the rank.
+func ban_cost(likes_held: int) -> int:
+	return mini(floori(float(likes_held) * Game.const_float("MOD_BAN_LIKES_PCT")), Game.const_int("MOD_BAN_LIKES_CAP"))
 
 
 func repeat_key(plan: Dictionary) -> String:
@@ -375,8 +388,11 @@ func _pick(rows: Array) -> Dictionary:
 	return rows.back()
 
 
-## The transition line: a wild encounter names the enemy, a boss link names the stage and the thread it opens.
+## The transition line: a wild encounter names the enemy, a boss link names the stage and the thread it opens, and the Moderator's catch
+## is his own line.
 func _line(plan: Dictionary) -> String:
+	if plan.get("kind") == "mod":
+		return Loc.text("mod_catch")
 	if plan.get("kind") == "boss":
 		var n := String(plan.get("stage_id", "")).trim_prefix("B")
 		return "%s\n%s" % [Loc.text("boss_intro_stage", {"n": n}), Loc.text("thread_b%s_title" % n)]

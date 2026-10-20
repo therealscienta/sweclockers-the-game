@@ -405,3 +405,14 @@ CREDITS_FAST_MULT,4,ratio,"Ending (S14): holding btn_a multiplies the credits sp
 CREDITS_END_HOLD_SEC,2,s,"Ending (S14): the last credits line rests on the screen for this long before the statistics"
 READ_BASE_SEC,0.6,s,"Text that goes away by itself (a toast, a banner, a line on the ink) stays up at least READ_BASE_SEC plus READ_SEC_PER_CHAR for each character of it: Game.read_sec(text). Text the player must read waits for btn_a instead"
 READ_SEC_PER_CHAR,0.06,s,"About 16 characters a second; see READ_BASE_SEC"
+MOD_SPAWN_STEPS,8,tiles,"Moderator (S16): path distance from the tile where the player lands to the tile where he appears; data/mod_spawns.csv holds the tiles, check_s16 holds them to this give or take 1"
+MOD_WAIT_SEC,0.6,s,"Moderator: his pause before the first step, the player's moment to read the screen"
+MOD_STEP_SEC,0.30,s,Moderator: time per tile when the chase starts (the player's is TILE / OW_SPEED = 0.25)
+MOD_SPEEDUP_SEC,3,s,"Moderator: how often he gets faster, counted in chase time (a text box or a menu stops it)"
+MOD_SPEEDUP_STEP,0.01,s,"Moderator: how much shorter his time per tile gets at every speed-up; he passes the player's pace at the 6th, about 18 s in"
+MOD_STEP_MIN_SEC,0.22,s,"Moderator: his top speed, in seconds per tile"
+MOD_BAN_LIKES_PCT,0.40,ratio,Moderator: share of the Likes held that a ban costs (a battle defeat costs DEFEAT_LIKES_PCT)
+MOD_BAN_LIKES_CAP,120,likes,Moderator: the most Likes a ban costs (a battle defeat: DEFEAT_LIKES_CAP)
+MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; later escapes pay nothing, so it cannot be farmed"
+MOD_ESCAPE_MARGIN,2,tiles,"Moderator: how far ahead a straight run to the nearest way out must stay of him, held by tools/check_s16.gd"
+MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"

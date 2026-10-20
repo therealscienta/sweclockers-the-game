@@ -5,7 +5,7 @@ npc_ovriga_stammisen_greet_3,"Låt dig inte lockas av sidospåren.\nHåll dig ti
 npc_ovriga_stammisen_idle_1,Jag kom hit för att ställa en fråga.\nDet var 2019.,"Stammisen O1 idle bark, variant 1 of 3.",72
 npc_ovriga_stammisen_idle_2,Har du läst tråden? Nej. Det har\ningen.,"Stammisen O1 idle bark, variant 2 of 3.",72
 npc_ovriga_stammisen_idle_3,Vi håller oss till ämnet. Vilket\när oklart.,"Stammisen O1 idle bark, variant 3 of 3.",72
-npc_ovriga_stammisen_hint_derail,"Länkar som börjar med Apropå,\nSidospår eller Se även går bara\ni cirklar. Låt bli dem.",Stammisen O1 hint: the derail doors loop between O1 and O2. Matches the thread_link_derail labels.,108
+npc_ovriga_stammisen_hint_derail,"Apropå, Sidospår och Se även går\nbara i cirklar. Moderatorn har koll:\nen varning först, sen kommer jakten.","Stammisen O1 hint: the derail doors loop between O1 and O2 (matches the thread_link_derail labels) and the Moderator is watching: the first derail link gets a warning, the next starts his chase (S16).",108
 npc_ovriga_stammisen_hint_help,"Svara på frågan som ställdes, inte\npå den du hade velat få.","Stammisen O1 hint toward the O2 help post: answer the question, do not derail.",72
 npc_ovriga_stammisen_hint_boss,Stortrollet kastar bete. Guldmynt är\nbra. Röda mynt är bete. Ta inte dem.,Stammisen O1 hint: boss 4 throws gold coins (charge a stomp) and red Undvik coins (hurt).,72
 npc_ovriga_stammisen_hint_enemies,"Här finns alla sorter. Använd det du\nhar lärt dig, inget annat funkar.","Stammisen O1 hint: Ö has every troll, bot and fan camp.",72

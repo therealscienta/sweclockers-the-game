@@ -10,8 +10,11 @@ mode,battle,battle,
 mode,stub_battle,battle,
 mode,stage,boss_stage,"Used when stages.csv names no music"
 mode,stub_stage,boss_stage,
+mode,ban,,"The ban notice is silent: the music stops at the hammer (event mod_ban) and the area's comes back when the player wakes"
+mode,chase,chase,"The Moderator chase (S16): replaces the area tune while he is on the screen"
 start,wild,error,The sound at the flash of a wild encounter
 start,boss,dialup_burst,The sound at the flash of a boss link
+start,mod,,"Silent on purpose: the hammer (event mod_ban) is the sound"
 fx,player_hit,hit,Battle events (event.fx)
 fx,player_crit,hit like_earned,A Toppklass hit
 fx,player_special,hit,
@@ -42,6 +45,7 @@ event,door_blocked,error,
 event,pickup,like_earned,
 event,pickup_blocked,error,
 event,hazard,hurt,
+event,mod_chase_end,like_earned,"An escape (building or road) from the Moderator; stand-in chime. A catch is the hammer, mod_ban"
 event,likes,like_earned,Likes gained
 event,points,points_tick,Points gained
 event,cheat_on,cheat_on,

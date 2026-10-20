@@ -87,12 +87,15 @@ func _check_data() -> void:
 	for id in stages:
 		_expect(not _em.rows_for(id).is_empty(), "stage %s has an encounter row" % id)
 	for id: String in ids:
-		_expect(zones.has(id) or stages.has(id), "encounters.csv row id %s is a zone or stage of the rooms" % id)
+		_expect(zones.has(id) or stages.has(id) or id == "MOD", "encounters.csv row id %s is a zone or stage of the rooms (or the Moderator's ban, MOD)" % id)
 	var seen_modes: Dictionary[String, bool] = {}
 	for id: String in ids:
 		for row: Dictionary in _em.rows_for(id):
 			_expect(row.weight >= 1, "%s: weight is at least 1" % id)
 			seen_modes[row.mode] = true
+			if id == "MOD":  # the Moderator's ban (S16, check_s16): a `mod` row that runs the ban notice, with no enemy to fight
+				_expect(row.kind == "mod" and row.mode == "ban", "MOD: the ban row is a mod row that runs the ban mode")
+				continue
 			if stages.has(id):
 				_expect(row.kind == "boss" and row.enemy_id == "" and row.level == 0, "%s: a stage row is a boss row without enemy or level" % id)
 				_expect(Loc.has("thread_b%s_title" % id.trim_prefix("B")), "%s: the stage has a thread title to show" % id)

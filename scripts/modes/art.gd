@@ -78,6 +78,12 @@ static func prompt() -> Texture2D:
 	return _load("res://assets/ui/spr_ui_interact_prompt_bob.png", "interact_prompt")
 
 
+## The Moderator's strip for `anim`: walk_d, walk_u, walk_l, walk_r (two frames each) or swing (one), `ov_moderator` of
+## data/assets.csv, drawn by P-06 (tools/forge_art/moderator.py).
+static func moderator(anim: String) -> Texture2D:
+	return _load("res://assets/characters/spr_npc_ov_moderator_%s.png" % anim, "ov_moderator_" + anim)
+
+
 static func _from_tileset(id: String, area: String) -> Texture2D:
 	var path := "res://assets/tiles/%s.png" % TILESETS.get(area, "")
 	if not SLOTS.has(id) or not TILESETS.has(area) or not ResourceLoader.exists(path):
