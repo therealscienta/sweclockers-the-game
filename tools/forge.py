@@ -55,6 +55,8 @@ RUNS = {
     # that was still undrawn but the two title pieces, which the backdrops job takes.
     11: ["con_pizza", "con_ignorelista", "con_omstart", "con_energi", "chip_dualcore", "chip_quadcore", "chip_karnkraft", "chip_intal",
          "chip_amdo", "chip_nvidja", "cool_orkan", "psu_stabil"],
+    12: ["key_monsterkort", "key_kabel", "key_garantibevis", "key_returkvitto", "col_flakt", "col_kylpasta", "col_bannhammare",
+         "junk_guldkabel", "status_icons", "stars", "market_panel", "button"],
     14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
 BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
@@ -952,6 +954,52 @@ def items_block(found, items, font, scale=5):
     return blk
 
 
+def market_mock(found, scale=3):
+    """The run 12 UI parts in the market screen at 1x, scaled 3x: the Marknad panel for the list and the card, an item icon and
+    the seller's stars on the card, the three button states, and a battle plate with the five status icons beside it
+    (preview only; the game draws the card and the plate itself, the buttons and the status icons are not wired)."""
+    font = load_font()
+    masks = glyph_masks(found)
+    paper, mist, steel = ("#" + pix.PALETTE[k] for k in "432")
+    img = Image.new("RGBA", (320, 180), "#" + pix.PALETTE["0"])
+    def put(frame, x, y):
+        img.alpha_composite(render_frame(frame), (x, y))
+    def box(kind, x, y, w, h):
+        put(nine_slice(found[kind].anims["nine"][0], w, h), x, y)
+    box("market_panel", 4, 14, 312, 50)
+    draw_text(img, (8, 2), "Marknad", paper, masks)
+    for i, (label, price) in enumerate((("LAN-pizza, o\u00f6ppnad", "27"), ("Kylpasta, tom tub", "6"), ("Monsterkortet", "55"))):
+        draw_text(img, (22 if i == 0 else 22, 22 + 10 * i), label, paper if i == 0 else mist, masks)
+        draw_text(img, (284, 22 + 10 * i), price, paper if i == 0 else mist, masks)
+    put(found["cursor"].anims["idle"][0], 12, 22)
+    box("market_panel", 4, 66, 312, 64)
+    put(found["con_pizza"].anims["icon"][0], 12, 70)
+    draw_text(img, (32, 74), "LAN-pizza, o\u00f6ppnad", paper, masks)
+    draw_text(img, (12, 90), "S\u00e4ljare: Fl\u00e4ktfia", paper, masks)
+    draw_text(img, (12, 100), "St\u00e4rnor:", paper, masks)
+    for i in range(5):
+        put(found["stars"].anims["full" if i < 3 else "empty"][0], 84 + 9 * i, 100)
+    draw_text(img, (12, 110), "34 aff\u00e4rer", paper, masks)
+    def button(state, label, x, y, w, color):
+        frame = found["button"].anims[state][0]
+        cols = [x_ if x_ < 8 else 24 - (w - x_) if x_ >= w - 8 else 8 + (x_ - 8) % 8 for x_ in range(w)]
+        put(["".join(r[c] for c in cols) for r in frame], x, y)
+        draw_text(img, (x + (w - 8 * len(label)) // 2, y + 4 + (1 if state == "down" else 0)), label, color, masks)
+    button("up", "K\u00f6p", 4, 134, 56, paper)
+    button("down", "Pruta", 64, 134, 56, paper)
+    button("up", "Tillbaka", 124, 134, 72, paper)
+    button("disabled", "K\u00f6p", 200, 134, 56, steel)
+    box("battle_plate", 168, 150, 148, 28)
+    draw_text(img, (176, 154), "Swec-gubben", paper, masks)
+    for i, k in enumerate(("tilt", "lagg", "overclocked", "reflect", "blocked")):
+        put(found["status_icons"].anims[k][0], 176 + 10 * i, 164)
+    img = img.resize((320 * scale, 180 * scale), Image.NEAREST)
+    blk = Image.new("RGBA", (img.width, img.height + 18), "#" + pix.PALETTE["0"])
+    text(ImageDraw.Draw(blk), (4, 2), "market panel, stars, item icon, buttons (up, down, up, disabled) and the five status icons on a battle plate (1x scaled 3x)", font)
+    blk.paste(img, (0, 18))
+    return blk
+
+
 def foes_mock(found, scale=2):
     """The three run 6 battle foes on their battle backdrops with the mascot, at 1x scaled 2x (preview only): Gnällspiken
     and Skalpbotten in the hardware rig, the Nvidja-fanboy and Gnällspiken in the off-topic lair."""
@@ -1026,6 +1074,8 @@ def contact_sheet(selected, rows_by_id, found, path):
         blocks.append(stage_mock(found))
     if {"troll_whiner", "bot_scalper", "fan_nvidja", "battle_hardware", "battle_ovriga"} <= ids:
         blocks.append(foes_mock(found))
+    if {"status_icons", "stars", "market_panel", "button"} <= ids and {"con_pizza", "battle_plate", "cursor"} <= set(found):
+        blocks.append(market_mock(found))
     drawn_items = [a for a in selected if rows_by_id[a.id]["type"] == "item"]
     if drawn_items and {"ov_floor", "ov_pickup_base"} <= set(found):
         blocks.append(items_block(found, drawn_items, font))

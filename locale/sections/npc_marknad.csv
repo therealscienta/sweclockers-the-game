@@ -9,7 +9,7 @@ npc_marknad_board_intro_2,Någon har klistrat upp en lapp:\nkolla säljaren för
 npc_marknad_board_count_one,{n} annons,"Header of an annonstavla screen, singular.",24
 npc_marknad_board_count_other,{n} annonser,"Header of an annonstavla screen, plural.",24
 npc_marknad_card_seller,Säljare: {seller},"Annons card line: seller name (a member handle from sellers.csv, or a clerk in Fyndtrådar).",36
-npc_marknad_card_stars,Stjärnor: {stars}/5,Annons card line: seller stars.,24
+npc_marknad_card_stars,Stjärnor:,"Annons card line: the label of the seller's rating. The stars themselves are icons the card draws after it.",12
 npc_marknad_card_sales_one,{n} affär,"Annons card line: number of completed sales, singular.",24
 npc_marknad_card_sales_other,{n} affärer,"Annons card line: number of completed sales, plural.",24
 npc_marknad_card_grade,Betyg: {grade},"Annons card line: the shown Award grade (Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik).",36
