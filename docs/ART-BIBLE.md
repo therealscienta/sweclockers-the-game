@@ -25,7 +25,7 @@ Changed 2026-10-20 (art redo, Dennis's decisions of 20 Oct): the screen, the pal
 | c | lime | #a0e860 | Nvidja camp, success |
 | d | navy | #274bb0 | Intal camp, Utmärkt, link blue |
 | e | sky | #5cb7ee | Intal light, coolant, info |
-| f | violet | #8a4fc0 | Besserwisser, troll lair |
+| f | violet | #8a4fc0 | Besserwissern, troll lair |
 
 Ramps (shade, base, light): neutral ink, dusk, steel, mist, paper. Skin brown, sand, paper. Red maroon, red, orange. Gold orange, gold, paper. Green forest, lime, paper. Blue dusk, navy, sky. Violet dusk, violet, mist.
 

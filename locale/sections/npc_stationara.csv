@@ -8,7 +8,7 @@ npc_stationara_stammisen_idle_3,Ingen har någonsin vunnit en tråd\nom processo
 npc_stationara_stammisen_hint_screen,Svart skärm på ny dator? Kolla\nvar skärmkabeln sitter.,Stammisen D1 hint toward the D2 help post: the monitor cable goes into the graphics card.,72
 npc_stationara_stammisen_hint_intal,"Intal-fansen blir snabbare ju längre\nde pratar. Avbryt dem, försvara dig.",Stammisen D1 hint: Intal fan Klockfrekvens stacks reset when you Defend.,72
 npc_stationara_stammisen_hint_amdo,AMDÖ-fansen läker när du äter eller\ndricker mitt i en diskussion.,Stammisen D1 hint: the AMDÖ fan heals whenever you use an item.,72
-npc_stationara_stammisen_hint_pedant,Besserwisser stoppar det du gjorde\nsist. Variera dig.,Stammisen D1 hint: Besserwisser blocks the action used last turn.,72
+npc_stationara_stammisen_hint_pedant,Besserwissern stoppar det du gjorde\nsist. Variera dig.,Stammisen D1 hint: Besserwissern blocks the action used last turn.,72
 npc_stationara_stammisen_hint_boss,Längst bort bor Beigetornet. Datorn\nsom aldrig fick pensionera sig.,Stammisen D1 hint: boss 1 waits at the boss link in D3.,72
 npc_stationara_stammisen_hint_gate,"Slå Beigetornet, så öppnas\nGrafikkort.",Stammisen D1 hint: boss 1 cleared opens the Grafikkort links.,72
 npc_stationara_stammisen_after_help,"Rätt kabel, rätt port. Så löser man\nmånga problem.","Stammisen D1, after the D2 help post is answered correctly.",72

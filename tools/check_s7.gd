@@ -42,7 +42,7 @@ const STAGES: Array[String] = ["B1", "B2", "B3", "B4"]
 const BOSSES: Dictionary[String, String] = {"B1": "beige", "B2": "gpu", "B3": "psu", "B4": "troll"}
 ## The Swedish names of the GDD's enemy mix -> the ids of data/stages.csv.
 const ENEMY_WORDS: Dictionary[String, String] = {
-	"Betestrollet": "bait", "Spambotten": "spam", "Gnällspiken": "whiner", "Besserwisser": "pedant", "Skalpbotten": "scalper",
+	"Betestrollet": "bait", "Spambotten": "spam", "Gnällspiken": "whiner", "Besserwissern": "pedant", "Skalpbotten": "scalper",
 }
 const TIERS: Array[String] = ["toppklass", "utmarkt", "bra", "missar"]
 ## "Every stage passes a jump simulation at full capability and at 93% jump speed and 90% run speed" (GDD-levels section 5).
@@ -1023,13 +1023,13 @@ func _rules_enemies() -> void:
 	_expect(bait.dead and s.hp == 30, "a Betestrollet that is out dies to a stomp")
 	await _end(s)
 
-	# Besserwisser: tells for 0.5 s, then throws a ruler that flies 100 px/s and hurts by 20%.
+	# Besserwissern: tells for 0.5 s, then throws a ruler that flies 100 px/s and hurts by 20%.
 	s = _begin("B1")
 	_clear_actors(s)
 	var pedant := _spawn(s, "pedant", Vector2i(13, 8), "t_ped")
 	_move(s, Vector2i(6, 8))
 	var told := _wait_for(s, func() -> bool: return int(pedant._state) == 1, 3.0)
-	_expect(told >= 0.0, "a Besserwisser tells before it throws (after %.2f s)" % told)
+	_expect(told >= 0.0, "a Besserwissern tells before it throws (after %.2f s)" % told)
 	var rulers_at := _wait_for(s, func() -> bool: return _count(s, "ruler") > 0, 1.0)
 	_expect(_near(rulers_at, _game.const_float("SE_PEDANT_TELL_SEC"), 0.05), "the ruler flies %.1f s after the tell (%.2f s)" % [_game.const_float("SE_PEDANT_TELL_SEC"), rulers_at])
 	var ruler: Node = _first(s, "ruler")
@@ -2214,12 +2214,12 @@ func _art_enemies(assets: Dictionary[String, Dictionary]) -> void:
 	var pedant: Node = made.pedant
 	pedant._state = 0
 	pedant._throw_pose = 0.0
-	_expect(pedant._act_frame() == -1, "Besserwisser walking shows the walk strip")
+	_expect(pedant._act_frame() == -1, "Besserwissern walking shows the walk strip")
 	pedant._state = 1
-	_expect(pedant._act_frame() == 0, "Besserwisser winding up shows act frame 0")
+	_expect(pedant._act_frame() == 0, "Besserwissern winding up shows act frame 0")
 	pedant._state = 0
 	pedant._throw_pose = 0.1
-	_expect(pedant._act_frame() == 1, "Besserwisser just after the throw shows act frame 1")
+	_expect(pedant._act_frame() == 1, "Besserwissern just after the throw shows act frame 1")
 	var scalper: Node = made.scalper
 	var want_scalper := [-1, 0, 1, -1, -1]  # idle, tell, dash, rest, flee
 	for state in want_scalper.size():
