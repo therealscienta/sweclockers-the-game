@@ -21,7 +21,6 @@ python3 tools/forge.py --run 10        # the stage HUD parts (boss pips, heat ga
                                        # fynd board and the five deal posts, and the Voltpryl item icon (row 146)
 python3 tools/forge.py --only swec_ov  # named asset ids only
 python3 tools/forge.py --check         # write nothing, fail if a PNG on disk differs from a fresh render
-python3 tools/forge.py --legs          # add the mascot trouser options to the contact sheet (always on for --run 2)
 ```
 
 `--check` compares decoded pixels, not PNG bytes, because zlib output differs between versions.
@@ -115,9 +114,18 @@ The menu's cursor row is the run 3 cursor (`spr_ui_cursor_idle.png`), not a new 
 
 `spr_item_<item_id>_icon.png`, 16x16, four colours, ids as in `data/items.csv` (`con_kaffe`, `con_spamfilter`, `col_forsta_gilla`, `col_diskett` so far). The Likes thumbs-up is `spr_like_likes_coin_icon.png` and the four-frame stage coin `spr_like_likes_coin_spin.png` (full, three-quarter, edge, three-quarter mirrored), both in `assets/items/` with the awards.
 
-## Mascot trousers
+## Mascot jacket (run 14)
 
-The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld mascot ships with steel ones (Dennis picked this at the run 2 style review). The portrait keeps dusk, which reads on the steel-or-lighter backdrops. `mascot.py` still builds all three options (`dusk`, `steel`, `rim`), `STYLE` picks the one that ships, and `python3 tools/forge.py --legs` puts them side by side on the contact sheet.
+Swec-gubben wears a suit jacket in every frame of `swec_ov` (15) and `swec_side` (9), still four colours: ink, sand, paper and steel. Jacket and trousers are one steel suit (the run 2 pick of steel over dusk, which vanished on dusk floors). The shirt shows as a paper V under the chin and the tie is ink, which replaces the steel tie of run 2: a steel tie on a steel jacket would disappear, ink reads on the jacket and on the paper.
+
+| View | Torso |
+|---|---|
+| Front (`idle_d`, `walk_d`) | Three rows under the unchanged head: a paper collar between steel lapels, two paper edges round the ink tie knot, the tie hanging to the hem. The passing frames lose the last row, as before, so the tie bobs |
+| Back (`idle_u`, `walk_u`) | Steel jacket with a 2 px paper collar at the nape |
+| Profile (`idle_r`, `walk_r`) | Steel jacket, the shirt as a paper edge at the front and the ink tie below it |
+| Stage profile (`swec_side`) | A steel body with the paper shirt on the front column and the ink tie beside it; in the run frames the tie lifts and streams back as ink pixels over the jacket |
+
+The head rows never change, so the face does not jitter. The battle portrait `swec_battle` is untouched (the 64x64 battle sprites replace it). `python3 tools/forge.py --run 14` writes the 12 PNGs and a contact sheet with the mascot on the dusk, brown, ink and steel floors; it replaces the old `--legs` sheet, which compared three trouser options that no longer exist.
 
 ## Run 6: the profile mascot, the stage enemies and the last battle foes
 
@@ -125,7 +133,7 @@ The Art Bible's dusk tie and trousers vanish on dusk floors, so the overworld ma
 
 | File | Size | Holds |
 |---|---|---|
-| `spr_player_swec_side_{idle,run,jump,fall,stomp,hurt}.png` | 16x16 (`run` 4 frames) | The mascot in profile, facing right (the stage flips for west). Bald head with a round lens and a nose, tie that flaps in the run frames, steel trousers like the overworld. `jump` has the legs tucked, `fall` splayed with a glint on the lens, `stomp` has the feet together and a speed line, `hurt` leans back with the glasses pushed up the dome and an open mouth. Four colours |
+| `spr_player_swec_side_{idle,run,jump,fall,stomp,hurt}.png` | 16x16 (`run` 4 frames) | The mascot in profile, facing right (the stage flips for west). Bald head with a round lens and a nose, tie that flaps in the run frames, and (from run 14) a steel jacket and trousers like the overworld. `jump` has the legs tucked, `fall` splayed with a glint on the lens, `stomp` has the feet together and a speed line, `hurt` leans back with the glasses pushed up the dome and an open mouth. Four colours |
 | `spr_npc_grindvakten_idle.png` | 16x16, 2 frames | Grindvakten: steel helmet with an orange crest, stern face, arms crossed, the huge monitor against his side and the tiny gate by his boots. Frame 2 sags 1 px and the screen flickers |
 | `spr_enemy_{troll_whiner,bot_scalper,fan_nvidja}_{idle,hurt}.png` | 32x32, `idle` 2 frames | Gnällspiken (pale hunched troll under a rain cloud), Skalpbotten (slim robot with a gold price-tag head and a sack of parts) and the Nvidja fanboy (green cap and scarf, a swallowtail flag, chin up). Six colours each. These replace `BattleArt.FOE_COLORS` |
 | `spr_enemy_<id>_st_{walk,act,hurt}.png` | 16x16, `walk` 4 frames, `act` 2 | The stage enemies (`troll_bait`, `troll_pedant`, `troll_whiner`, `bot_spam`, `bot_scalper`). Whiner and Spam have no `act`. They face right. None uses steel, because the stage walls and floors are steel; Spam is mist, paper and red, Skalp brown, gold and mist, Pedant dusk, violet and gold, Bait forest, lime and paper, Whiner dusk with sky and mist |
@@ -265,7 +273,7 @@ The contact sheet adds the stage HUD parts on the ink band and on the dark groun
 | File | Holds |
 |---|---|
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
-| `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages), and the trouser options |
+| `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages); the suit jacket of run 14 is in the overworld and profile frames |
 | `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
