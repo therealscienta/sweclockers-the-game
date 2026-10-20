@@ -4,7 +4,8 @@ extends Control
 ## The overworld HUD (Art Bible section 7): a 160x16 band over a wall row with the HP bar and numbers, then the Likes icon,
 ## Likes and Points. It sits top left, or bottom left in a room whose top row has doors in the band's span (S2). It hides
 ## while a dialogue is open, and the rank-up banner waits for that too. Presentation only: it reads `Profile` and listens
-## to its signals. A mode with its own screen (battle, stage) sets `enabled` to false.
+## to its signals. A mode with its own screen (battle, stage) sets `enabled` to false. It is drawn with P-06's run 4 parts:
+## the band's three pieces, the battle's `HpBar` and the Likes icon, and the banner uses the dialogue box's nine-slice.
 
 ## The rank-up banner appeared (the rank it names); the audio manager plays the jingle from here (S10).
 signal banner_shown(rank: int)
@@ -17,8 +18,10 @@ const ROOM_HEIGHT := 176
 ## on the web build), so the labels sit this much higher to put the caps on the band's two 8 px rows.
 const TEXT_RISE := 3
 const BAR_X := 20
-const BAR_WIDTH := 48
-const BAR_HEIGHT := 4
+const BAR_CELLS := 6
+## The band is `cap_l`, `BAND_MIDDLES` of `mid` and `cap_r`, 8 px each (160 px).
+const BAND_PIECE_PATH := "res://assets/ui/spr_ui_hud_panel_%s.png"
+const BAND_MIDDLES := 18
 const BANNER_SIZE := Vector2i(192, 48)
 const BANNER_SEC := 2.5
 const TOAST_SEC := 1.0
@@ -33,8 +36,8 @@ var enabled := true
 
 var _band: Control
 var _content: Control  # the texts and bars; one pixel lower when the rim is on the band's top edge
-var _band_style: StyleBoxFlat
-var _hp_bar: ColorRect
+var _band_pieces: Array[TextureRect] = []  # turned over when the band sits at the bottom, so its rim faces the floor
+var _hp_bar: HpBar
 var _hp_numbers: Label
 var _likes: Label
 var _points: Label
@@ -68,7 +71,8 @@ func attach(overworld: Overworld) -> void:
 
 
 ## Top left unless a tile of the band's span in the top row is not wall; then bottom left. The rim only borders the side
-## that faces the floor, so the two 8 px text rows keep the whole height.
+## that faces the floor (the pieces are drawn with it at the bottom and turned over for the bottom of the room), so the two
+## 8 px text rows keep the whole height.
 func place_for(room: RoomData) -> void:
 	var cols := BAND_SIZE.x / RoomData.TILE
 	var top_clear := true
@@ -76,8 +80,8 @@ func place_for(room: RoomData) -> void:
 		top_clear = top_clear and room.glyph(Vector2i(col, 0)) == "#"
 	var y := ROOM_TOP if top_clear else ROOM_TOP + ROOM_HEIGHT - BAND_SIZE.y
 	_band.position = Vector2(0, y)
-	_band_style.border_width_bottom = 1 if top_clear else 0
-	_band_style.border_width_top = 0 if top_clear else 1
+	for piece in _band_pieces:
+		piece.flip_v = not top_clear
 	_content.position.y = 0.0 if top_clear else 1.0
 	_toast.position = Vector2(2, BAND_SIZE.y + 1 if top_clear else -9)
 
@@ -108,10 +112,7 @@ func _refresh() -> void:
 	if _likes == null:
 		return
 	var max_hp := Profile.max_hp
-	var ratio := clampf(float(Profile.hp) / float(max_hp), 0.0, 1.0)
-	var width := roundi(BAR_WIDTH * ratio)
-	_hp_bar.size.x = float(maxi(width, 1) if Profile.hp > 0 else 0)
-	_hp_bar.color = Palette.LIME if ratio > 0.5 else (Palette.GOLD if ratio > 0.25 else Palette.RED)
+	_hp_bar.value = clampf(float(Profile.hp) / float(max_hp), 0.0, 1.0)
 	_hp_numbers.text = Loc.text("ui_hud_invincible") if Profile.has_flag(Profile.FLAG_INVINCIBLE) else "%d/%d" % [Profile.hp, max_hp]
 	_likes.text = str(Profile.likes)
 	_points.text = Loc.text("ui_points", {"points": Profile.points})
@@ -122,26 +123,16 @@ func _build() -> void:
 	_band.size = Vector2(BAND_SIZE)
 	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_band)
-	_band_style = StyleBoxFlat.new()
-	_band_style.bg_color = Palette.INK
-	_band_style.border_color = Palette.MIST
-	_band_style.border_width_right = 1
-	_band_style.border_width_bottom = 1
-	_band_style.anti_aliasing = false
-	var panel := Panel.new()
-	panel.size = Vector2(BAND_SIZE)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", _band_style)
-	_band.add_child(panel)
+	_build_band()
 	_content = Control.new()
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_band.add_child(_content)
 	_content.add_child(_label("ui_hud_hp", Vector2(2, -TEXT_RISE)))
-	_content.add_child(_rect(Rect2(BAR_X, 2, BAR_WIDTH + 2, BAR_HEIGHT + 2), Palette.STEEL))
-	_content.add_child(_rect(Rect2(BAR_X + 1, 3, BAR_WIDTH, BAR_HEIGHT), Palette.DUSK))
-	_hp_bar = _rect(Rect2(BAR_X + 1, 3, BAR_WIDTH, BAR_HEIGHT), Palette.LIME)
+	_hp_bar = HpBar.new()  # the battle's bar: its frame is 50 x 6, drawn from the bar's own left edge
+	_hp_bar.cells = BAR_CELLS
+	_hp_bar.position = Vector2(BAR_X, 2)
 	_content.add_child(_hp_bar)
-	_hp_numbers = _label("", Vector2(BAR_X + BAR_WIDTH + 6, -TEXT_RISE))
+	_hp_numbers = _label("", Vector2(BAR_X + BAR_CELLS * HpBar.CELL + 6, -TEXT_RISE))
 	_content.add_child(_hp_numbers)
 	var icon := TextureRect.new()
 	icon.texture = _like_icon()
@@ -156,7 +147,7 @@ func _build() -> void:
 	_toast.visible = false
 	_band.add_child(_toast)
 
-	_banner = _panel(Rect2((320 - BANNER_SIZE.x) / 2.0, 56, BANNER_SIZE.x, BANNER_SIZE.y), Palette.DUSK, Palette.MIST)
+	_banner = _panel(Rect2((320 - BANNER_SIZE.x) / 2.0, 56, BANNER_SIZE.x, BANNER_SIZE.y))
 	_banner.visible = false
 	add_child(_banner)
 	_banner_title = _label("", Vector2(0, 8 - TEXT_RISE))
@@ -170,6 +161,22 @@ func _build() -> void:
 	_banner.add_child(_banner_body)
 
 
+## The band's cap, middles and cap as textures (the rim is in them), in a row along the band's top.
+func _build_band() -> void:
+	var names: Array[String] = ["cap_l"]
+	for i in BAND_MIDDLES:
+		names.append("mid")
+	names.append("cap_r")
+	for i in names.size():
+		var piece := TextureRect.new()
+		piece.texture = load(BAND_PIECE_PATH % names[i])
+		piece.position = Vector2(i * piece.texture.get_width(), 0)
+		piece.size = piece.texture.get_size()
+		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_band.add_child(piece)
+		_band_pieces.append(piece)
+
+
 func _label(key: String, at: Vector2) -> Label:
 	var label := Label.new()
 	label.text = Loc.text(key) if not key.is_empty() else ""
@@ -178,27 +185,13 @@ func _label(key: String, at: Vector2) -> Label:
 	return label
 
 
-func _rect(area: Rect2, color: Color) -> ColorRect:
-	var rect := ColorRect.new()
-	rect.position = area.position
-	rect.size = area.size
-	rect.color = color
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
-
-
-## A flat panel: fill colour with a 1 px rim, as the dialogue box does it (StyleBoxFlat, no smoothing).
-func _panel(area: Rect2, fill: Color, rim: Color) -> Panel:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.set_border_width_all(1)
-	style.border_color = rim
-	style.anti_aliasing = false
+## A panel in the dialogue box's frame (the nine-slice with an 8 px border and an ink shadow).
+func _panel(area: Rect2) -> Panel:
 	var panel := Panel.new()
 	panel.position = area.position
 	panel.size = area.size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", BattleArt.frame("box"))
 	return panel
 
 

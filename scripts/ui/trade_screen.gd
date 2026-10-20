@@ -8,7 +8,9 @@ extends CanvasLayer
 ## A row is `{label, right, card, selectable, dim}`. `card` is `{head, head_right, left, right, body, grade}`: a headline with
 ## text on its right, two columns of lines, and the body text, all already Swedish; `grade` names an Award icon. A row that
 ## is not selectable is a heading. Layer 10 like the HUD, added after it, so it covers the HUD band; the group
-## "modal_screen" tells the Konami buffer (S12) that a screen is open.
+## "modal_screen" tells the Konami buffer (S12) that a screen is open. While `Dialogue` asks something over a row with a
+## card, the list steps aside and the card moves up (`_detail`): the answer menu sits above the box on the right, and
+## over the lower card it would hide the grade and the price.
 
 ## The cursor row was confirmed (btn_a), or -1 for btn_b. Only while `wait_pick()` is running.
 signal picked(index: int)
@@ -28,6 +30,8 @@ const TEXT_X := 18
 const RIGHT_EDGE := 296
 const ARROW_X := 298
 const CARD_GAP := 2
+## The least space between a line of the card's left column and a line of its right column on the same row.
+const COLUMN_GAP := 8
 const MAX_ROWS := 8
 const ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down"]
 const GRADE_TIER: Dictionary[String, String] = {
@@ -41,6 +45,7 @@ var heading := ""
 var is_open := false
 var visible_rows := 4
 
+var _detail := false  ## a question is open over a row with a card: the card alone, under the title
 var _waiting := false
 var _armed := false
 var _arm_frame := 0
@@ -138,10 +143,8 @@ func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, s
 	visible_rows = clampi(rows_in_view, 1, MAX_ROWS)
 	first = 0
 	cursor = _nearest_selectable(clampi(start, 0, maxi(rows.size() - 1, 0)), 1)
-	_list.position = Vector2(LIST_LEFT, LIST_TOP)
-	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
-	_card.position = Vector2(LIST_LEFT, LIST_TOP + _list.size.y + CARD_GAP)
-	_card.size = Vector2(LIST_WIDTH, Game.VIEW_SIZE.y - 4 - _card.position.y)
+	_detail = false
+	_arrange()
 	is_open = true
 	visible = true
 	add_to_group(&"modal_screen")
@@ -151,6 +154,7 @@ func open(new_heading: String, new_rows: Array[Dictionary], rows_in_view := 4, s
 func close() -> void:
 	is_open = false
 	_waiting = false
+	_detail = false
 	visible = false
 	remove_from_group(&"modal_screen")
 
@@ -195,6 +199,7 @@ func card_text() -> String:
 
 
 func _process(_delta: float) -> void:
+	_follow_question()
 	if not is_open or not _waiting or Dialogue.active:
 		return
 	if not _armed:
@@ -222,6 +227,23 @@ func _any_pressed() -> bool:
 
 
 # ---- drawing ----
+
+## The list and the card: the list on top and the card under it, or the card alone from the top while a question is open.
+func _arrange() -> void:
+	_list.position = Vector2(LIST_LEFT, LIST_TOP)
+	_list.size = Vector2(LIST_WIDTH, visible_rows * ROW + FRAME * 2)
+	_list.visible = not _detail
+	var top: float = float(LIST_TOP) if _detail else LIST_TOP + _list.size.y + CARD_GAP
+	_card.position = Vector2(LIST_LEFT, top)
+	_card.size = Vector2(LIST_WIDTH, Game.VIEW_SIZE.y - 4 - top)
+
+
+func _follow_question() -> void:
+	var want: bool = is_open and Dialogue.asking and not rows.is_empty() and not (rows[cursor].get("card", {}) as Dictionary).is_empty()
+	if want != _detail:
+		_detail = want
+		_arrange()
+
 
 func _redraw() -> void:
 	_title.text = heading
@@ -254,15 +276,42 @@ func _redraw() -> void:
 func _draw_card(card: Dictionary) -> void:
 	_head.text = String(card.get("head", ""))
 	_head_right.text = String(card.get("head_right", ""))
-	_left.text = "\n".join(card.get("left", []))
-	_right.text = "\n".join(card.get("right", []))
+	var left: Array = card.get("left", [])
+	var right: Array = card.get("right", [])
+	if _columns_collide(left, right):
+		# A long line on the left (an effect such as "Ingen effekt, bara stolthet") would be drawn over the value beside it:
+		# the right column goes below it, on one line.
+		var tail := PackedStringArray()
+		for line in right:
+			if String(line) != "":
+				tail.append(String(line))
+		left = left.duplicate()
+		left.append("   ".join(tail))
+		right = []
+	_left.text = "\n".join(left)
+	_right.text = "\n".join(right)
 	_body.text = "\n".join(card.get("body", []))
-	var columns := maxi((card.get("left", []) as Array).size(), (card.get("right", []) as Array).size())
+	var columns := maxi(left.size(), right.size())
 	_body.position.y = FRAME + LINE + 2 + columns * LINE + 3 - TEXT_RISE
 	var grade := String(card.get("grade", ""))
 	_icon.visible = GRADE_TIER.has(grade)
 	if _icon.visible:
 		_icon.texture = BattleArt.award(GRADE_TIER[grade])
+
+
+## True when a line of the left column of a card would run into a line of its right column on the same row.
+func _columns_collide(left: Array, right: Array) -> bool:
+	var room := LIST_WIDTH / 2.0 - FRAME - COLUMN_GAP
+	for i in mini(left.size(), right.size()):
+		if String(right[i]) != "" and text_width(String(left[i])) > room:
+			return true
+	return false
+
+
+## The width in pixels of `text` in the card's font.
+func text_width(text: String) -> float:
+	var font := _left.get_theme_font(&"font")
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _left.get_theme_font_size(&"font_size")).x
 
 
 func _refresh_likes() -> void:

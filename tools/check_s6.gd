@@ -370,7 +370,8 @@ func _check_session() -> void:
 	_expect(s.has_save(), "the new game is saved at once")
 	_expect(hud.visible and hud._band.position == Vector2(0, 2), "the HUD band sits at the top left in S1")
 	_expect(hud._likes.text == "20" and hud._points.text == "0 poäng" and hud._hp_numbers.text == "30/30", "the HUD shows 20 Likes, 0 poäng and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
-	_expect(hud._hp_bar.size.x == 48.0 and hud._hp_bar.color == Palette.LIME, "a full HP bar is 48 px and lime")
+	_expect(hud._hp_bar.fill_width() == 48 and hud._hp_bar.value > 0.5, "a full HP bar fills its 48 px, in the lime state")
+	_expect(hud._band_pieces.size() == 20 and hud._band_pieces.all(func(piece: TextureRect) -> bool: return not piece.flip_v and piece.texture != null), "the band is P-06's 20 pieces (cap, 18 middles, cap), the rim at the bottom")
 
 	# Counters change from events and are on disk a frame later.
 	p.add_likes(5)
@@ -381,10 +382,10 @@ func _check_session() -> void:
 	_expect(data.get("likes") == 25.0 and data.get("points") == 30.0, "a Likes or Points change is autosaved")
 	p.hp = 10
 	p.hp_changed.emit(10, p.max_hp)
-	_expect(hud._hp_numbers.text == "10/30" and hud._hp_bar.size.x == 16.0 and hud._hp_bar.color == Palette.GOLD, "10/30 HP: a 16 px gold bar (%d, %s)" % [int(hud._hp_bar.size.x), hud._hp_numbers.text])
+	_expect(hud._hp_numbers.text == "10/30" and hud._hp_bar.fill_width() == 16 and hud._hp_bar.value <= 0.5 and hud._hp_bar.value > 0.25, "10/30 HP: a 16 px bar in the gold state (%d, %s)" % [hud._hp_bar.fill_width(), hud._hp_numbers.text])
 	p.hp = 5
 	p.hp_changed.emit(5, p.max_hp)
-	_expect(hud._hp_bar.color == Palette.RED and hud._hp_bar.size.x == 8.0, "5/30 HP: a red bar")
+	_expect(hud._hp_bar.value <= 0.25 and hud._hp_bar.fill_width() == 8, "5/30 HP: an 8 px bar in the red state")
 	p.heal_full()
 
 	# A door changes the room: autosave and the band moves where S2 has doors in the top row.
@@ -393,6 +394,7 @@ func _check_session() -> void:
 	await _wait(0.9)
 	await _frames(2)
 	_expect(_ow.room.id == "S2" and hud._band.position == Vector2(0, 162), "S2 puts the HUD band at the bottom left")
+	_expect(hud._band_pieces.all(func(piece: TextureRect) -> bool: return piece.flip_v), "and turns its pieces over, so the rim faces the floor")
 	_expect(_saved().get("position", {}).get("room") == "S2", "a room change is autosaved")
 
 	# Gates: a boss opens boss:1, a rank opens Stationära datorer, and the padlocks follow at once.

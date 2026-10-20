@@ -54,9 +54,18 @@ Extract the zip, then:
 - Inställningar has a Helskärm toggle (the only way into fullscreen; not run on Windows yet), and the volume sliders move the Music and SFX buses once S10 creates them. Maximizing the window scales in whole steps. The settings are in `settings.cfg` next to `save.json`.
 - Note the graphics card and Windows version of the PC you tried it on.
 
+## Exe icon and file properties
+
+The Windows preset sets `application/modify_resources=true` and `application/icon="res://icon.svg"` (the pixel-art clock), so the exe shows it in Explorer and the taskbar, and its Properties say product name, description and version (`config/version`). Godot does this with `rcedit`, which only runs on Windows or under Wine, so the machine that exports needs it once:
+
+- **Windows:** download `rcedit-x64.exe` from https://github.com/electron/rcedit/releases (v2.0.0, MIT), then Editor, Editor Settings, Export, Windows, Rcedit.
+- **Linux or macOS:** the same file plus Wine (`apt install wine64`). Set Rcedit to the exe and Wine to `/usr/lib/wine/wine64`. A headless machine without the editor adds two lines under `[resource]` in `~/.config/godot/editor_settings-4.7.tres`: `export/windows/rcedit = "/path/to/rcedit-x64.exe"` and `export/windows/wine = "/usr/lib/wine/wine64"`. Make the Wine prefix once (`wineboot --init` under `xvfb-run`) before the first export.
+
+Checked on 19 Oct with rcedit 2.0.0 (sha256 `3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a`) under Wine 9.0: six icon sizes (16 to 256 px) and the version resource are in the exe, and it still boots under `tools/smoke_windows_wine.sh`. How the icon looks in a real Explorer window is not checked.
+
 ## Known limits
 
-- The exe keeps Godot's stock icon and file properties: setting them needs `rcedit`, which runs on Windows or Wine only. To do it, set `application/modify_resources=true` and the icon in the Windows preset on a Windows machine.
+- The exe's icon and file properties need `rcedit` set up on the machine that exports (next section). Without it the export still works and the exe keeps Godot's stock icon; `tools/pack_release.py` prints a notice and `BUILD.txt` says which it is.
 - The exe is unsigned. The page explains the warning; the web build is the front door.
 - A browser visitor with a save starts over with Nytt spel on the title (it asks first). `?new_game` and `?continue` in the page's URL skip the title; the play tests use them.
 - The web build is about 45 MB unpacked (15 MB as a zip, mostly the engine's `index.wasm`), so a first load on a slow connection takes a while and shows Godot's loading bar. Browsers cache it after that.

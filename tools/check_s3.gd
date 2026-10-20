@@ -173,11 +173,12 @@ func _check_flows() -> void:
 	_expect(_poller.seen == 0, "polling code never sees a press the dialogue took, also not the one that closed the last box (%d seen)" % _poller.seen)
 
 	# Later talks are barks, and the same variant never comes twice in a row. (S8's rows for this id play the tone hint until
-	# the news is commented, the thank-you once after it, and the sladd hint until the S2 help post is closed; with those out
-	# of the way the barks are what is left. check_s8 covers those rows.)
+	# the news is commented, the thank-you once after it, the Konami hint once, and the sladd hint until the S2 help post is
+	# closed; with those out of the way the barks are what is left. check_s8 covers those rows.)
 	d.flags["news_s1_done"] = true
 	d.flags["heard_after_news_s1"] = true
 	d.flags["help_s2_done"] = true
+	d.flags["heard_konami_hint"] = true
 	var idle: Array[String] = []
 	for key in Loc.series("npc_hub_stammisen_idle"):
 		idle.append(Loc.text(key))
@@ -211,12 +212,14 @@ func _check_flows() -> void:
 	_expect(not _box.get_node("%Choices").visible, "choices wait for the prompt to finish typing")
 	await _press(&"btn_a")
 	var choice_text: Label = _box.get_node("%ChoiceText")
-	_expect(_box.get_node("%Choices").visible and choice_text.text == "> Saklig\n  Syrlig\n  Snäll", "three tones listed, first selected")
+	var cursor: Control = _box.get_node("%Cursor")
+	_expect(_box.get_node("%Choices").visible and choice_text.text == " Saklig\n Syrlig\n Snäll", "three tones listed (the cursor is a sprite in the column in front)")
+	_expect(_box.cursor_index == 0 and cursor.position.y == 6.0, "the first is selected, the cursor sprite on its row")
 	await _press(&"btn_down")
-	_expect(choice_text.text.contains("> Syrlig"), "btn_down moves the cursor")
+	_expect(_box.cursor_index == 1 and cursor.position.y == 16.0, "btn_down moves the cursor")
 	await _press(&"btn_up")
 	await _press(&"btn_up")
-	_expect(choice_text.text.contains("> Snäll"), "btn_up wraps from the first to the last")
+	_expect(_box.cursor_index == 2 and cursor.position.y == 26.0, "btn_up wraps from the first to the last")
 	await _press(&"btn_b")
 	_expect(picked[0] == null, "btn_b does nothing when the choice cannot be cancelled")
 	await _press(&"btn_a")

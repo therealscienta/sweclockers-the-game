@@ -2,7 +2,9 @@
 class_name DialogueBox
 extends Control
 ## The dialogue box (Art Bible section 7): a 304x48 box with 36 columns and 3 lines, a speaker tab and up to
-## three choices. Presentation and input only; the Dialogue autoload decides what to show and in which order.
+## three choices. It is drawn with P-06's run 3 parts (the nine-slice box, the nameplate tab, the blinking arrow and the
+## cursor; `scenes/ui/dialogue_box.tscn` wires them). Presentation and input only; the Dialogue autoload decides what to
+## show and in which order.
 
 ## The player closed the current text box (it was fully shown and btn_a was pressed).
 signal advanced
@@ -19,8 +21,20 @@ const BOX_BOTTOM := Vector2(8, 130)
 const BOX_TOP := Vector2(8, 2)
 const BOX_SIZE := Vector2(304, 48)
 const TAB_HEIGHT := 16
-const TAB_OVERLAP := 2
+## The tab has no bottom edge: its last rows cover the box's top edge (P-06's note, `tools/forge_art/README.md`: 3). The
+## turned-over tab under a box at the top covers one row more, the box's inner line, which its top edge has none of.
+const TAB_OVERLAP := 3
+const TAB_OVERLAP_BELOW := 4
+## The name's Label top inside the tab: the caps sit 3 px lower, in the middle of the rows the tab leaves open.
+const NAME_Y_ABOVE := 1.0
+const NAME_Y_BELOW := 2.0
 const CHOICE_GAP := 2
+const CHOICE_PITCH := 10
+## Inside the choice panel (the scene places the text at CHOICE_TEXT_TOP, a Label top, and the cursor at CURSOR_TOP, level
+## with the first row's caps 3 px lower): the cursor's left edge, and the width of its two frames.
+const CURSOR_X := 8
+const CURSOR_TOP := 6
+const CURSOR_CELL := 8
 const BLINK_SEC := 0.4
 const GUARDED_ACTIONS: Array[StringName] = [&"btn_a", &"btn_b", &"btn_up", &"btn_down", &"btn_left", &"btn_right"]
 
@@ -45,15 +59,21 @@ var _top: bool = false
 
 @onready var _box: Panel = %Box
 @onready var _text: Label = %Text
-@onready var _more: Label = %More
+@onready var _more: TextureRect = %More
 @onready var _tab: Panel = %Tab
 @onready var _name: Label = %Name
 @onready var _choices: Panel = %Choices
 @onready var _choice_text: Label = %ChoiceText
+@onready var _cursor_sprite: TextureRect = %Cursor
+
+## The choice under the cursor while the choices are open (0 when they are not).
+var cursor_index: int:
+	get:
+		return _cursor
 
 
 func _ready() -> void:
-	_more.text = char(0x2193)
+	_flip_tab_down()
 	hide()
 
 
@@ -87,6 +107,9 @@ func close() -> void:
 func _process(delta: float) -> void:
 	_blink += delta
 	_more.visible = state == State.WAIT and fmod(_blink, BLINK_SEC * 2.0) < BLINK_SEC
+	if state == State.CHOOSING:
+		# The cursor's two frames sit 1 px apart: the triangle nudges toward the option.
+		(_cursor_sprite.texture as AtlasTexture).region.position.x = int(_blink / BLINK_SEC) % 2 * CURSOR_CELL
 	if state != State.TYPING:
 		return
 	var before := int(_revealed)
@@ -162,11 +185,13 @@ func _show_choices() -> void:
 	_layout_choices()
 
 
+## One label for the options (a column of room in front of each for the cursor) and the cursor sprite on the picked row.
 func _refresh_choices() -> void:
 	var rows: Array[String] = []
-	for i in _options.size():
-		rows.append(("> " if i == _cursor else "  ") + _options[i])
+	for option in _options:
+		rows.append(" " + option)
 	_choice_text.text = "\n".join(rows)
+	_cursor_sprite.position = Vector2(CURSOR_X, CURSOR_TOP + _cursor * CHOICE_PITCH)
 
 
 ## Releases the action the box used, so code that polls Input.is_action_pressed (a held key that walks) does not take the
@@ -185,17 +210,31 @@ func _layout(top: bool, speaker: String) -> void:
 		_name.text = speaker
 		_tab.size = Vector2(_name.get_minimum_size().x + 16, TAB_HEIGHT)
 		if top:
-			_tab.position = Vector2(_box.position.x, _box.position.y + BOX_SIZE.y - TAB_OVERLAP)
+			_tab.position = Vector2(_box.position.x, _box.position.y + BOX_SIZE.y - TAB_OVERLAP_BELOW)
 			_tab.add_theme_stylebox_override(&"panel", tab_style_down)
+			_name.position.y = NAME_Y_BELOW
 		else:
 			_tab.position = Vector2(_box.position.x, _box.position.y - TAB_HEIGHT + TAB_OVERLAP)
 			_tab.add_theme_stylebox_override(&"panel", tab_style_up)
+			_name.position.y = NAME_Y_ABOVE
 
 
 func _layout_choices() -> void:
-	_choices.size = Vector2(_choice_text.get_minimum_size().x + 16, _options.size() * 10 + 10)
+	_choices.size = Vector2(_choice_text.get_minimum_size().x + 16, _options.size() * CHOICE_PITCH + 10)
 	var y := _box.position.y + BOX_SIZE.y + CHOICE_GAP if _top else _box.position.y - _choices.size.y - CHOICE_GAP
 	_choices.position = Vector2(_box.position.x + BOX_SIZE.x - _choices.size.x, y)
+
+
+## The tab of a box at the top hangs under it, so it is the drawn nameplate turned over (the art has no flipped copy).
+func _flip_tab_down() -> void:
+	var style := tab_style_down as StyleBoxTexture
+	if style == null or style.texture == null:
+		return
+	var image := style.texture.get_image()
+	if image == null:
+		return
+	image.flip_y()
+	style.texture = ImageTexture.create_from_image(image)
 
 
 ## Debug builds only: the text checker keeps rows inside 36 x 3, but a long placeholder value can still overflow.

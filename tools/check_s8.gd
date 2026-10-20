@@ -164,7 +164,15 @@ func _check_data() -> void:
 	d.flags["news_s1_done"] = true
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_after_news" and _row("stammisen_s1").sets == "heard_after_news_s1", "after the news he says the thank-you, once")
 	d.flags["heard_after_news_s1"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_konami" and _row("stammisen_s1").sets == "heard_konami_hint", "right after the news (the help post still open) he spells out the Konami code, once")
+	d.flags["heard_konami_hint"] = true
 	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_help", "then he hints at the help post (the sladd) on every talk")
+	d.flags["help_s2_done"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_idle", "and when the post is closed he only barks")
+	d.flags.clear()
+	d.flags["met_stammisen_s1"] = true
+	d.flags["help_s2_done"] = true
+	_expect(_row("stammisen_s1").text == "npc_hub_stammisen_hint_tone", "the Konami code is not spelled out before the news is commented")
 	d.flags.clear()
 	_check_help_rows()
 	_check_help_data()
@@ -175,7 +183,7 @@ func _check_data() -> void:
 ## is back to barks after that. A post that was closed unsolved gets no thanks.
 func _check_help_rows() -> void:
 	var cases := [
-		["stammisen_s1", "met_stammisen_s1", ["news_s1_done", "heard_after_news_s1"], "help_s2", "npc_hub_stammisen_hint_help", "npc_hub_stammisen_after_help", "npc_hub_stammisen_idle"],
+		["stammisen_s1", "met_stammisen_s1", ["news_s1_done", "heard_after_news_s1", "heard_konami_hint"], "help_s2", "npc_hub_stammisen_hint_help", "npc_hub_stammisen_after_help", "npc_hub_stammisen_idle"],
 		["stammisen_d1", "met_stammisen_d1", [], "help_d2", "npc_stationara_stammisen_hint_screen", "npc_stationara_stammisen_after_help", "npc_stationara_stammisen_idle"],
 		["stammisen_o1", "met_stammisen_o1", [], "help_o2", "npc_ovriga_stammisen_hint_help", "npc_ovriga_stammisen_after_help", "npc_ovriga_stammisen_idle"],
 		["overklockaren", "met_overklockaren", [], "help_k2", "npc_kylning_over_hint_film", "npc_kylning_over_after_help", "npc_kylning_over_idle"],
@@ -349,6 +357,8 @@ func _check_play() -> void:
 	var thanks := await _talk()
 	_expect(thanks.size() == 2 and thanks[0].text == Loc.text("npc_hub_stammisen_after_news_1") and thanks[1].text == Loc.text("npc_hub_stammisen_after_news_2"), "after the news Stammisen thanks the player in 2 boxes (%d)" % thanks.size())
 	_expect(p.has_flag("heard_after_news_s1"), "and remembers that he has")
+	var konami := await _talk()
+	_expect(konami.size() == 1 and konami[0].text == Loc.text("npc_hub_stammisen_hint_konami") and p.has_flag("heard_konami_hint"), "the next talk spells out the Konami code, once, with the help post still open")
 	var hint := await _talk()
 	_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_help"), "then he hints at the help post, the sladd, instead of a bark (%d boxes)" % hint.size())
 
@@ -690,7 +700,7 @@ func _check_help(main: Node) -> void:
 		_expect(c.help_state(entry[0]) == "open" and c.help_tried(entry[0]).is_empty(), "%s starts open with no wrong answer" % entry[0])
 
 	# Stammisen hints at the sladd until the post is closed (news done, so the hint is the help one).
-	for flag in ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1"]:
+	for flag in ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint"]:
 		p.set_flag(flag)
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
 	var hint := await _talk()

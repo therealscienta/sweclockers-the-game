@@ -298,6 +298,7 @@ func _check_pause_and_leave() -> void:
 	var title: Node = _menus.title
 	await _frames(5)
 	_audio.sounds.clear()
+	_expect(not pause.visible and pause.layer == 30, "the closed pause menu is hidden and sits above the HUD (visible %s, layer %d)" % [str(pause.visible), pause.layer])
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
 	_expect(_labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar", "Till titelskärmen"], "Fortsätt, Uppdrag, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
