@@ -1081,6 +1081,13 @@ func _check_gate() -> void:
 	_expect(boxes.size() == 4 and boxes[0].text == Loc.text("npc_grafikkort_grind_greet_1") and boxes[2].text == Loc.text("npc_grafikkort_grind_ask"), "the first talk is the greeting and the question (%s)" % _texts(boxes))
 	_expect(boxes[3].text == Loc.text("npc_grafikkort_grind_refuse_1") and not p.has_flag("crysis_open"), "Nej is refused at once")
 	await _frames(40)
+	# The building of G2 has a back door onto the road (the end of G3). It would walk round him, so it opens with his gate.
+	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	await _tap(&"btn_right")
+	var shut := await _talk_through()
+	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(49, 18) and shut.size() == 1 and shut[0].speaker == Loc.text("thread_locked_title"), "the back door of G2 is shut while the gate is (%s)" % _texts(shut))
+	await _frames(40)
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Ja, no card
 	_expect(boxes.size() >= 3 and boxes[0].text in _variants("trade_grind_wait") and boxes[1].text == Loc.text("npc_grafikkort_grind_ask"), "later talks are a bark and the question (%s)" % _texts(boxes))
@@ -1108,9 +1115,15 @@ func _check_gate() -> void:
 	await _frames(10)
 	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(aside) and _ow.room.objects[aside].id == "grindvakten", "Grindvakten steps aside to (52,21)")
 	await _frames(40)
-	await _walk(&"btn_right", grind)
-	await _walk(&"btn_up", grind + Vector2i.UP)
+	await _walk(&"btn_right", grind)  # the tile east of it is where he stands now, so a held key stops here
+	await _tap(&"btn_up")
+	await _until(func() -> bool: return not _ow.is_moving(), 1.0)
 	_expect(_ow.tile == grind + Vector2i.UP, "and the player walks up to the doorstep of G2 (%s)" % str(_ow.tile))
+	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	await _tap(&"btn_right")
+	_expect(await _until(func() -> bool: return _ow.room.id == "G3", 3.0) and _ow.tile == Vector2i(18, 5), "and the back door of G2 is open now: it leads to the end of G3 (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	await _frames(40)
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
 	# He keeps standing aside after a reload of the room, and talks in barks.
 	await _stand(aside + Vector2i.DOWN, Vector2i.UP, "MAP")
 	_expect(_ow.room.objects.has(aside) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
@@ -1131,7 +1144,7 @@ func _check_gate() -> void:
 	# Setting the flag moves him in the room you stand in, and a load brings the gate and the bag back with him.
 	p.set_flag("crysis_open")
 	await _frames(3)
-	_expect(_ow.room.objects.has(Vector2i(10, 4)), "setting the flag moves him in the room you stand in")
+	_expect(_ow.room.objects.has(aside), "setting the flag moves him in the room you stand in")
 	bag.add("chip_amdo", "toppklass", 1)
 	bag.equip(0)
 	bag.add("con_kaffe", "utmarkt", 4)

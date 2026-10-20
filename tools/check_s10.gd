@@ -463,9 +463,9 @@ func _check_game() -> void:
 	_expect(a.current_music() == &"hub", "S1 plays the hub tune (%s)" % a.current_music())
 	var pos := float(a.music_position())
 	await _wall(0.2)
-	_ow.start("S2", Vector2i(3, 9), Vector2i.UP)
+	_ow.start("MAP", Vector2i(26, 38), Vector2i.DOWN)
 	await _frames(2)
-	_expect(a.current_music() == &"hub" and a.music_voices_playing() == 1 and float(a.music_position()) > pos, "S2 is still the hub: the tune goes on")
+	_expect(a.current_music() == &"hub" and a.music_voices_playing() == 1 and float(a.music_position()) > pos, "the map is still the hub: the tune goes on")
 	var wanted := {"M1": "marknad", "D1": "hardware_stationara", "G1": "hardware_grafikkort", "K1": "hardware_kylning", "O1": "ovriga", "F1": "hub", "M2": "marknad", "D2": "hardware_stationara", "K3": "hardware_kylning"}
 	var order: Array[String] = ["M1", "D1", "G1", "K1", "O1", "F1", "M2", "D2", "K3"]
 	for room_id in order:
@@ -481,9 +481,9 @@ func _check_game() -> void:
 	_ow.start("G1")
 	_expect(d_pos > 1.0 and absf(float(a.music_position()) - d_pos) < 0.3, "D1 to G1 keeps the position of the tune (%.2f s, then %.2f s)" % [d_pos, float(a.music_position())])
 	await _gsec(0.3)
-	# Real doors: the pager S1 to S2 (same area, the tune goes on) and the link S2 to M1 (another area, another tune).
-	for leg in [["S1", "S2", &"hub"], ["S2", "M1", &"marknad"]]:
-		_ow.start(leg[0], Vector2i(8, 9), Vector2i.UP)
+	# Real doors: the pager S1 to the map (same area, the tune goes on) and the link of the map to M1 (another area, another tune).
+	for leg in [["S1", "MAP", &"hub", Vector2i(8, 9)], ["MAP", "M1", &"marknad", Vector2i(7, 38)]]:
+		_ow.start(leg[0], leg[3], Vector2i.UP)
 		await _gsec(0.4)
 		var door := {}
 		for tile: Vector2i in _ow.room.doors:

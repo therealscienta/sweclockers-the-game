@@ -128,13 +128,13 @@ func _check_data() -> void:
 	var boss := 0
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		if row.kind == "wild":
-			wild += 0 if row.id == "MAP" else 1  # the map's rows are not among the threads' 47
+			wild += 0 if row.id == "MAP" else 1  # the map's rows are not among the threads' 45
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1
 			_expect(row.mode == "stage", "boss row %s runs the stage mode, not the battle (%s)" % [row.id, row.mode])
 		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id), "%s names a known enemy (%s)" % [row.id, row.enemy_id])
-	_expect(wild == 47 and boss == 4, "the table has 47 wild and 4 boss rows (%d, %d)" % [wild, boss])
+	_expect(wild == 45 and boss == 4, "the table has 45 wild thread rows and 4 boss rows (%d, %d)" % [wild, boss])
 	_expect(ResourceLoader.exists("res://scenes/modes/battle.tscn"), "scenes/modes/battle.tscn exists")
 	for enemy in ENEMIES:
 		for stat in ["HP", "ATK", "DEF", "SPD", "LIKES", "POINTS"]:
@@ -773,7 +773,7 @@ func _until(done: Callable, timeout: float) -> bool:
 
 ## Starts a debug encounter on the battle mode and returns the Battle node (null when it never came up).
 func _start(plan: Dictionary) -> Node:
-	var full := {"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 1, "fast": true}
+	var full := {"kind": "wild", "zone_id": "MAP", "mode": "battle", "level": 1, "fast": true}
 	full.merge(plan, true)
 	_em.start(full)
 	var host := _main.get_node("ModeHost")
@@ -868,7 +868,7 @@ func _check_scene() -> void:
 ## The keys: btn_down moves the cursor, btn_a on Argumentera attacks, holding btn_b flees, the item list opens and backs out.
 func _check_input() -> void:
 	_before = _resolved.size()
-	var plan := {"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": "troll_pedant", "level": 1, "seed": 9, "fast": false,
+	var plan := {"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "troll_pedant", "level": 1, "seed": 9, "fast": false,
 		"inventory": [_stack("con_kaffe")]}
 	_em.start(plan)
 	var host := _main.get_node("ModeHost")
@@ -936,7 +936,7 @@ func _check_input() -> void:
 ## The enemy's status badge: it shows what the enemy has up, and a beaten enemy keeps none of it on the result screen.
 func _check_badges() -> void:
 	_before = _resolved.size()
-	_em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "enemy_id": "fan_nvidja", "level": 1, "seed": 4, "fast": false, "inventory": []})
+	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "fan_nvidja", "level": 1, "seed": 4, "fast": false, "inventory": []})
 	var host := _main.get_node("ModeHost")
 	await _until(func() -> bool: return host.get_child_count() == 2, 4.0)
 	var b: Node = host.get_child(1) if host.get_child_count() == 2 else null
@@ -962,4 +962,4 @@ func _check_badges() -> void:
 
 ## A boss row runs the stage mode: the battle mode is for wild rows only.
 func _check_boss_untouched() -> void:
-	_expect(_em.rows_for("B1")[0].mode == "stage" and not _em.rows_for("S2").is_empty() and _em.rows_for("S2")[0].mode == "battle", "boss rows keep stage, wild rows run battle")
+	_expect(_em.rows_for("B1")[0].mode == "stage" and not _em.rows_for("MAP").is_empty() and _em.rows_for("MAP")[0].mode == "battle", "boss rows keep stage, wild rows run battle")

@@ -46,7 +46,7 @@ MAP,9,3,link,O2,0,5,,thread_o2_title,,
 D3,19,5,pager,MAP,32,18,,thread_link_next_section,thread_area_grafikkort,e
 MAP,32,18,link,D3,19,5,,thread_d3_title,,
 G3,19,5,pager,MAP,50,18,,thread_link_next_section,thread_area_kylning,w
-MAP,50,18,link,G3,19,5,,thread_g3_title,,
+MAP,50,18,link,G3,19,5,flag:crysis_open,thread_g3_title,,
 K3,19,5,pager,MAP,29,2,,thread_link_next_section,thread_area_ovriga,w
 MAP,29,2,link,K3,19,5,,thread_k3_title,,
 M1,8,9,crumb,MAP,29,40,,thread_link_crumb,,here
