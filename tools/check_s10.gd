@@ -364,6 +364,10 @@ func _check_manager() -> void:
 	_expect(a.current_music() == &"" and a.handoff_left() == 0.0, "a jingle that has ended is no jingle (%s)" % a.current_music())
 	a.play_music(&"hub", -1.0, true)
 	_expect(a.current_music() == &"hub", "so a tune asked for after it starts at once")
+	# The ended jingle's voice is the first one that is not sounding, so the tune may play on that very voice: the fade-out of the
+	# old track must not take the new one down with it (a hidden browser tab hands over late enough to hit this).
+	await _gsec(1.2)
+	_expect(a.current_music() == &"hub" and a.music_voices_playing() == 1, "and it is still playing when the fade has run (%s, %d voices)" % [a.current_music(), a.music_voices_playing()])
 	a.stop_music(0.0)
 	# The web lock keeps the tune that was asked for after a jingle, as it keeps any other.
 	a.unlocked = false
