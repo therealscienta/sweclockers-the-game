@@ -5,7 +5,8 @@ extends Node
 ## listens to the overworld, the EncounterManager, `Profile`, `Dialogue` and the nodes `Main` adds beside it (`Trade`,
 ## `Cheat`, the HUD), and asks the `Audio` autoload to play. Every choice is a row of data/audio_routes.csv
 ## (`kind,key,target`): `area` (the music of an area letter of rooms.csv), `mode` (the music of a mode), `start` (the sound
-## at the flash of an encounter), `fx` (the sound of a battle event), `event` (the sound of everything else). A target is
+## at the flash of an encounter), `fx` (the sound of a battle event), `event` (the sound of everything else), `page` (the
+## music of a boss battle's page, key `boss_id:page`; a page with no row keeps the tune before it). A target is
 ## one id or several, separated by spaces. The music of a boss stage is the `music` column of data/stages.csv.
 ##
 ## The area's tune is always asked for after a jingle (`Audio.play_music(..., true)`): a victory jingle plays to the end of its music
@@ -25,6 +26,8 @@ var routes: Dictionary[String, Dictionary] = {}
 var unmapped: Array[String] = []
 
 var _ow: Overworld
+var _boss := ""  ## the enemy of the battle that runs, for its page tunes
+var _boss_page := 0  ## the boss page the music is on, 0 when no boss battle runs
 var _stage_music: Dictionary[String, String] = {}
 
 
@@ -100,6 +103,11 @@ func encounter_track(plan: Dictionary) -> StringName:
 	return StringName(routes["mode"].get(String(plan.get("mode", "")), ""))
 
 
+## The music of a boss battle's page; &"" for a page with no row.
+func page_track(enemy_id: String, page: int) -> StringName:
+	return StringName(routes["page"].get("%s:%d" % [enemy_id, page], ""))
+
+
 ## The music of the room the player stands in, when a game runs and no encounter does.
 func refresh() -> void:
 	if _ow == null or _ow.room == null or not Profile.in_game or EncounterManager.running:
@@ -140,6 +148,10 @@ func _on_chase_ended(how: String) -> void:
 func _on_encounter_started(plan: Dictionary) -> void:
 	play_route("start", String(plan.get("kind", "wild")))
 	var track := encounter_track(plan)
+	_boss = String(plan.get("enemy_id", "")) if String(plan.get("mode", "")) == "battle" else ""  # the pages are a battle's; a stage has one tune
+	_boss_page = 0
+	if page_track(_boss, 1) != &"":
+		track = page_track(_boss, 1)
 	if track != &"":
 		Audio.play_music(track, Game.const_float("AUDIO_ENCOUNTER_FADE_SEC"))
 
@@ -173,6 +185,7 @@ func _on_mode_jingle(id: StringName) -> void:
 
 
 func _on_battle_event(battle_event: Dictionary) -> void:
+	_on_boss_page(battle_event)
 	var key := String(battle_event.get("fx", "none"))
 	if key == "player_hit" and bool(battle_event.get("crit", false)):
 		key = "player_crit"
@@ -182,6 +195,17 @@ func _on_battle_event(battle_event: Dictionary) -> void:
 		push_warning("AudioDirector: no fx route '%s' for a battle event" % key)
 		return
 	play_route("fx", key)
+
+
+## A boss's page changed in this event: the tune of the new page, when the table has one.
+func _on_boss_page(battle_event: Dictionary) -> void:
+	var boss: Dictionary = battle_event.get("view", {}).get("boss", {})
+	if boss.is_empty() or int(boss.page) == _boss_page:
+		return
+	_boss_page = int(boss.page)
+	var track := page_track(_boss, _boss_page)
+	if track != &"" and _boss_page > 1:
+		Audio.play_music(track, Game.const_float("AUDIO_ENCOUNTER_FADE_SEC"))
 
 
 func _on_likes_changed(_likes: int, delta: int) -> void:
@@ -210,7 +234,7 @@ func _on_cheat(_first: bool, invincible: bool) -> void:
 
 
 func _load_routes() -> void:
-	routes = {"area": {}, "mode": {}, "start": {}, "fx": {}, "event": {}}
+	routes = {"area": {}, "mode": {}, "start": {}, "fx": {}, "event": {}, "page": {}}
 	for row in CsvTable.rows(ROUTES_PATH):
 		if not routes.has(row.kind):
 			push_error("AudioDirector: unknown route kind '%s' in %s" % [row.kind, ROUTES_PATH])

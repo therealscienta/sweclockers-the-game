@@ -14,7 +14,10 @@ script = ExtResource("2_view")
 
 [node name="Props" type="Node2D" parent="World"]
 
-[node name="Player" type="Sprite2D" parent="World"]
+[node name="Actors" type="Node2D" parent="World"]
+y_sort_enabled = true
+
+[node name="Player" type="Sprite2D" parent="World/Actors"]
 centered = false
 
 [node name="Prompt" type="Sprite2D" parent="World"]

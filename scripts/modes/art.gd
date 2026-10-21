@@ -82,6 +82,22 @@ static func slot_rect(slot: int) -> Rect2:
 	return Rect2(slot % 16 * TILE, floori(slot / 16.0) * TILE, TILE, TILE)
 
 
+## Puts a character strip on a sprite so that its feet are on the bottom edge of the tile the sprite's node stands on (docs/GDD-tech.md
+## section 26). The frames are `TILE` wide and as tall as the texture, 16 or 24 px, so the node stays at the tile's top left and a
+## taller frame reaches up into the tile north of it. Every character sprite of the overworld is placed by this, and the node's y is
+## the sort key of its feet.
+static func stand(sprite: Sprite2D, texture: Texture2D) -> void:
+	sprite.texture = texture
+	sprite.hframes = texture.get_width() / TILE
+	sprite.centered = false
+	sprite.offset = Vector2(0, -rise(texture))
+
+
+## How many pixels a character frame reaches above its tile: 0 for a 16 px frame, 8 for a 24 px one (none for no texture).
+static func rise(texture: Texture2D) -> int:
+	return maxi(texture.get_height() - TILE, 0) if texture != null else 0
+
+
 static func npc(id: String) -> Texture2D:
 	return _load("res://assets/characters/spr_npc_%s_idle.png" % id, id)
 

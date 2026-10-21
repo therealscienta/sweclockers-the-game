@@ -37,6 +37,11 @@ const RANK_SEC := 2.5
 const STATUS_PAD := 6
 const ENTRY_SEC := 2.5
 const NOTICE_SEC := 2.5
+## A 24 px character's head reaches into the tile above (V1, GDD-tech section 26), so on the top row of a room it is under the band, or
+## under the status plate when that is on top. The plate is drawn at this alpha, and takes FADE_SEC to get there and back, while the
+## player's frame overlaps it; a 16 px frame only touches the plate's edge and changes nothing.
+const HEAD_ALPHA := 0.3
+const HEAD_FADE_SEC := 0.12
 ## When the Likes rise (juice, M6) the icon hops 1 px and the number turns gold for this long.
 const LIKE_HOP_SEC := 0.35
 const LIKE_ICON_PATH := "res://assets/ui/spr_ui_hud_like_icon.png"
@@ -151,11 +156,22 @@ func _process(delta: float) -> void:
 	_points.visible = not rank_turn
 	_rank_label.visible = rank_turn
 	_update_status(delta)
+	_fade_for_head(delta)
 	if _banner_left > 0.0:
 		_banner_left -= delta
 		_banner.visible = _banner_left > 0.0
 	elif not _banners.is_empty():
 		_show_banner(_banners.pop_front())
+
+
+## Lets the band and the status plate fade while the player's frame is over them (a 24 px head on the top row), and come back after.
+func _fade_for_head(delta: float) -> void:
+	var player := Rect2()
+	if _overworld != null and is_instance_valid(_overworld) and _overworld.room != null:
+		player = _overworld.player_rect()
+	for plate: Control in [_band, _status]:
+		var covered := plate.visible and plate.get_global_rect().intersects(player)
+		plate.modulate.a = move_toward(plate.modulate.a, HEAD_ALPHA if covered else 1.0, delta * (1.0 - HEAD_ALPHA) / HEAD_FADE_SEC)
 
 
 ## The Likes icon rises one pixel and the number is gold while a gain is fresh; both settle back by themselves.

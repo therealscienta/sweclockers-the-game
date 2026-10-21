@@ -104,7 +104,9 @@ func _check_data() -> void:
 				_expect(row.kind == "mod" and row.mode == "ban", "MOD: the ban row is a mod row that runs the ban mode")
 				continue
 			if stages.has(id):
-				_expect(row.kind == "boss" and row.enemy_id == "" and row.level == 0, "%s: a stage row is a boss row without enemy or level" % id)
+				# V12: a boss that has its battle (tools/check_boss.gd) names its boss_ enemy and runs the battle mode; the others are stage rows.
+				var battle_boss := String(row.enemy_id).begins_with("boss_")
+				_expect(row.kind == "boss" and (row.enemy_id == "" and row.level == 0 and row.mode == "stage" or battle_boss and row.level >= 1 and row.mode == "battle"), "%s: a boss row is a stage row without enemy or level, or a boss battle with both (%s)" % [id, str(row)])
 				_expect(Loc.has("thread_b%s_title" % id.trim_prefix("B")), "%s: the stage has a thread title to show" % id)
 				continue
 			_expect(row.kind == "wild" and row.level >= 1, "%s: a zone row is a wild row with a level" % id)
@@ -412,6 +414,8 @@ func _check_play() -> void:
 ## Writes the shipped table with one mode string replaced to user:// and loads it, as editing the data would.
 func _swap_table(from_mode: String, to_mode: String) -> void:
 	var text := FileAccess.get_file_as_string(_em.TABLE_PATH).replace(",%s\n" % from_mode, ",%s\n" % to_mode)
+	if from_mode == "stage":  # a boss row that runs its battle (V12) is swapped with the stage rows
+		text = text.replace("B1,boss,boss_beige,1,1,battle\n", "B1,boss,boss_beige,1,1,%s\n" % to_mode)
 	var file := FileAccess.open("user://s4_swap.csv", FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
