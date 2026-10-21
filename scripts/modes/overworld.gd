@@ -27,7 +27,7 @@ signal pickup_blocked(pickup_id: String, item_id: String)
 signal hazard_stepped(damage_pct: float, kind: String)
 ## The player pushed against a door that `gate_check` refused, with the gate string from doors.csv.
 signal door_blocked(gate: String)
-## {kind: "wild", zone_id, room, area} from a hidden zone, or {kind: "boss", stage_id, room, area, confirm: true} from a boss
+## {kind: "wild", zone_id, room, area} from a zone (`RoomData.zone_at`), or {kind: "boss", stage_id, room, area, confirm: true} from a boss
 ## link (`confirm` asks the player first; a handler that turns the link down calls `back_off()`). The overworld locks itself;
 ## the handler calls `encounter_finished()` when it hands control back.
 signal encounter_requested(encounter: Dictionary)
@@ -50,6 +50,8 @@ const TILE := RoomData.TILE
 const WALK_FPS := 8.0
 ## The `door_blocked` gate of a building the Moderator has locked.
 const GATE_MODERATOR := "moderator"
+## The `door_blocked` gate of the front of a locked house (houses.csv class L): a gate that never opens.
+const GATE_LOCKED := RoomData.GATE_LOCKED
 const DIRS: Dictionary[StringName, Vector2i] = {
 	&"btn_up": Vector2i.UP, &"btn_down": Vector2i.DOWN, &"btn_left": Vector2i.LEFT, &"btn_right": Vector2i.RIGHT,
 }
@@ -358,8 +360,10 @@ func _finish_step() -> void:
 			derail_moved.emit(door)
 		else:
 			_take_door(door)
-	elif _roller.step(glyph == "Z" and not chasing, Game.const_float("ENC_CHANCE_STEP") * room.zone_scale * chance_mult):
-		_request({"kind": "wild", "zone_id": room.zone_id(tile)})
+	else:
+		var zone := {} if chasing else room.zone_at(tile)  # the Moderator's chase never rolls a fight, even in a zone that covers the town
+		if _roller.step(not zone.is_empty(), Game.const_float("ENC_CHANCE_STEP") * float(zone.get("scale", 0.0)) * chance_mult):
+			_request({"kind": "wild", "zone_id": zone.id, "area": zone.area})
 
 
 func _take_door(door: Dictionary) -> void:
@@ -387,7 +391,7 @@ func _take_door(door: Dictionary) -> void:
 
 func _request(encounter: Dictionary) -> void:
 	encounter["room"] = room.id
-	encounter["area"] = room.area
+	encounter["area"] = encounter.get("area", room.area)
 	locked = true
 	encounter_requested.emit(encounter)
 
@@ -402,7 +406,7 @@ func _derail_live(door: Dictionary) -> bool:
 ## is not one.
 func _front_exit(from: RoomData) -> Dictionary:
 	for door: Dictionary in from.doors.values():
-		if door.kind in ["link", "pager"] and _rooms.has(door.to) and _rooms[door.to].scrolls():
+		if door.kind in ["link", "pager", "house"] and _rooms.has(door.to) and _rooms[door.to].scrolls():
 			return door
 	return {}
 
@@ -532,7 +536,7 @@ func _collect(at: Vector2i) -> void:
 
 func _gate_open(gate: String) -> bool:
 	for atom in gate.split("+", false):
-		if not gate_check.call(atom):
+		if atom == GATE_LOCKED or not gate_check.call(atom):
 			return false
 	return true
 
@@ -557,7 +561,7 @@ func _build_props() -> void:
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
-		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows))
+		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t))
 		if art != "":
 			var sprite := _add_prop(t, Art.tile(art, room.tileset), 0.0 if barrier else 2.0)
 			if barrier:  # the barrier is its own padlock: it is there while the gate is shut

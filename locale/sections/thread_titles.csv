@@ -72,6 +72,7 @@ thread_locked_title,Ingen behörighet,Heading of the notice shown when a locked 
 thread_locked_body,Du har inte behörighet att läsa\nden här sektionen ännu.,Notice body for a locked section link or locked thread-end link. The reason lines below follow.,72
 thread_locked_need_rank,Krävs: rangen {rank}.,"Reason line under the locked notice: rank gate (Medlem for Stationära datorer, Hedersmedlem for Kylning och överklockning). {rank} is a rank name.",36
 thread_locked_need_boss,Krävs: besegra {boss}.,"Reason line under the locked notice: boss gate. An imperative, so it needs no gender agreement with the boss name. {boss} is a boss name.",36
+thread_locked_house,Den här tråden är under uppbyggnad.\nTitta förbi igen senare!,"Notice body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of a locked house (houses.csv class L): a front with a boarded door and a board that says Under uppbyggnad. No reason lines follow.",72
 thread_link_derail_1,Apropå: vad äter ni till LAN?,"Door label for a derail link in O1 and O2 (crossed doors that loop between the two). Three variants, spread over the four derail doors.",36
 thread_link_derail_2,"Sidospår: kaffe, sida 47","Derail door label, variant 2 of 3.",36
 thread_link_derail_3,Se även: min nya vattenkokare,"Derail door label, variant 3 of 3.",36

@@ -172,8 +172,30 @@ def check_file(path, seen_keys):
     return len(body), over, errors, body
 
 
+def check_addresses(houses_path, texts):
+    """The titles of the houses of data/houses.csv (`thread_<id>_title`, the address of the house, docs/GDD-tech.md section 25) exist, fit
+    one line and are pairwise different, compared case-insensitively. Locked houses count: they are threads too."""
+    errors, seen = [], {}
+    with houses_path.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            key = f"thread_{row['id'].lower()}_title"
+            where = f"{houses_path.name}: {row['id']}"
+            sv = texts.get(key)
+            if sv is None or not sv.strip():
+                errors.append(f"{where}: no title (the key {key})")
+                continue
+            if "\\n" in sv or width(sv)[0] > LINE_MAX:
+                errors.append(f"{where}: the title '{sv}' does not fit one line of {LINE_MAX} characters")
+            folded = sv.lower()
+            if folded in seen:
+                errors.append(f"{where}: the title '{sv}' is also the address of {seen[folded]}")
+            seen[folded] = row["id"]
+    return errors
+
+
 def main(argv):
     assemble = "--assemble" in argv
+    options = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     files = [Path(a) for a in argv if not a.startswith("--")]
     if not files:
         files = sorted(SECTION_DIR.glob("*.csv"))
@@ -186,6 +208,16 @@ def main(argv):
         print(f"{path.name}: CHECK: {count}, rows over max_chars: {', '.join(over) if over else 'none'}")
         all_errors += errors + [f"{path.name}: over max_chars: {o}" for o in over]
         assembled += body
+    # Addresses: only when the game has houses (data/houses.csv), or a folder is named (--houses=<csv>, --titles=<csv> adds the texts of a fixture).
+    houses = Path(options["houses"]) if "houses" in options else ROOT / "data" / "houses.csv"
+    if houses.exists():
+        texts = {row[0]: row[1] for row in assembled if len(row) == 4}
+        if "titles" in options:
+            with Path(options["titles"]).open(encoding="utf-8", newline="") as f:
+                texts.update({row["key"]: row["sv"] for row in csv.DictReader(f)})
+        errors = check_addresses(houses, texts)
+        print(f"{houses.name}: CHECK: addresses, {len(errors)} problems")
+        all_errors += errors
     for e in all_errors:
         print("ERROR", e)
     if all_errors:

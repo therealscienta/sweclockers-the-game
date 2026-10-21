@@ -19,6 +19,7 @@ for f in tools/check_*.gd; do
 	run "$(basename "$f" .gd)" "CHECK PASS" "$GODOT" --headless --fixed-fps 60 --path . --script "res://$f"
 done
 run check_strings - "$PYTHON" tools/check_strings.py
+run check_strings_houses - "$PYTHON" tools/check_strings.py --houses=tools/fixtures/houses/houses.csv --titles=tools/fixtures/houses/titles.csv
 run forge_check - "$PYTHON" tools/forge.py --check
 run check_leonardo "CHECK PASS" "$PYTHON" tools/check_leonardo.py
 # The balance simulator reads tools/fixtures/route_typical.json, the route model's typical run. A fixture that is out of date only

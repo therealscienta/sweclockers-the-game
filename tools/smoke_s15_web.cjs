@@ -137,7 +137,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	for (let i = 0; i < 70 && !logs.some((l) => l.startsWith("[S2] encounter")); i++) {
 		await walk(i % 2 === 0 ? "ArrowDown" : "ArrowUp", 260);
 	}
-	expect(logs.some((l) => l.startsWith("[S2] encounter") && l.includes("MAP")), "a wild fight comes on the tangles, in zone MAP");
+	expect(logs.some((l) => l.startsWith("[S2] encounter") && l.includes("FIELD_A")), "a wild fight comes on the tangles, in zone FIELD_A");
 
 	// 7. Reload: the player comes back on the map with the camera on them.
 	await sleep(3000);

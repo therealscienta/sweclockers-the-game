@@ -516,7 +516,7 @@ func _check_pause_and_leave() -> void:
 	await _frames(2)
 	var likes0: int = _profile.likes
 	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
-	em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return em.running, 3.0), "an encounter starts in the third game")
 	_expect(await _until(func() -> bool: return not em.running, 8.0), "and ends")
 	await _frames(2)

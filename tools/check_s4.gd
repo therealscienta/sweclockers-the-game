@@ -66,21 +66,28 @@ func _expect(ok: bool, what: String) -> void:
 
 # ---- part 1: data ----
 
-func _check_data() -> void:
-	var zones: Dictionary[String, bool] = {}  # zone ids that have Z tiles
+## Every zone a step in the rooms can roll in (`RoomData.zone_at`), by id, with the area its fights use (its reward multiplier and backdrop).
+func _zone_areas() -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
 	for id in _rooms:
-		for t in _rooms[id].tiles_of("Z"):
-			zones[_rooms[id].zone_id(t)] = true
+		var room: RoomData = _rooms[id]
+		for y in room.rows:
+			for x in room.cols:
+				var zone := room.zone_at(Vector2i(x, y))
+				if not zone.is_empty():
+					found[zone.id] = zone.area
+	return found
+
+
+func _check_data() -> void:
+	var zones := _zone_areas()  # every zone a step can roll in, by id, with the area its fights use
 	var stages: Dictionary[String, bool] = {}
 	for id in _rooms:
 		for t in _rooms[id].doors:
 			if _rooms[id].doors[t].kind == "boss":
 				stages[_rooms[id].doors[t].to] = true
 	var ids: Array = _em.zone_ids()
-	var map_zones := 0  # the map's zone is not one of the threads' 11: check_s15 holds it
-	for id in _rooms:
-		map_zones += 1 if _rooms[id].scrolls() and not _rooms[id].tiles_of("Z").is_empty() else 0
-	_expect(zones.size() - map_zones == 11, "the threads have 11 encounter zones (%d)" % (zones.size() - map_zones))
+	_expect(zones.size() == 12, "the rooms have 12 encounter zones: the map's field and the threads' 11 (%d)" % zones.size())
 	_expect(stages.size() == 4, "the rooms link 4 boss stages (%d)" % stages.size())
 	for id in zones:
 		_expect(not _em.rows_for(id).is_empty(), "zone %s has encounter rows" % id)
@@ -104,7 +111,7 @@ func _check_data() -> void:
 			for stat in STATS:
 				_expect(_game.constants.has("E_%s_%s" % [String(row.enemy_id).to_upper(), stat]), "%s: constant E_%s_%s exists" % [id, String(row.enemy_id).to_upper(), stat])
 			_expect(Loc.has(_em.enemy_name_key(row.enemy_id)), "%s: %s has a Swedish name" % [id, row.enemy_id])
-			var area: String = _rooms[id.trim_suffix("w").trim_suffix("e")].area
+			var area: String = zones[id]
 			_expect(_em.AREA_MULT_KEYS.has(area), "%s: area %s has a reward multiplier" % [id, area])
 	for mode in seen_modes:
 		var path := "%s%s.tscn" % [_em.MODE_DIR, mode]
@@ -123,7 +130,7 @@ func _check_data() -> void:
 	_em.rng.seed = 11
 	var bait := 0
 	for i in 2000:
-		bait += 1 if _em.resolve({"kind": "wild", "zone_id": "MAP"}).enemy_id == "troll_bait" else 0
+		bait += 1 if _em.resolve({"kind": "wild", "zone_id": "FIELD_A"}).enemy_id == "troll_bait" else 0
 	_expect(absf(bait / 2000.0 - 0.6) < 0.04, "The map picks Betestrollet in about 6 of 10 encounters (%d of 2000)" % bait)
 
 
@@ -133,10 +140,11 @@ func _check_against_gdd() -> void:
 	var zone_rows := 0
 	var reward_rows := 0
 	var appears: Dictionary[String, bool] = {}  # "enemy_id:area" present in the table
+	var areas := _zone_areas()
 	for id: String in _em.zone_ids():
 		for row: Dictionary in _em.rows_for(id):
 			if row.kind == "wild":
-				appears["%s:%s" % [row.enemy_id, _rooms[id.trim_suffix("w").trim_suffix("e")].area]] = true
+				appears["%s:%s" % [row.enemy_id, areas[id]]] = true
 	for line in FileAccess.get_file_as_string(GDD_LEVELS).split("\n"):
 		if line.begins_with("## "):
 			in_section = line.begins_with("## 4.")
@@ -246,14 +254,16 @@ func _check_play() -> void:
 	_swap_table("battle", "stub_battle")
 
 	# A wild encounter rolled by the overworld itself: stand left of a zone tile on the map and let the pity step force it.
-	var zone: Vector2i = _ow.room.tiles_of("Z")[0] if _ow.room.id == "MAP" else Vector2i.ZERO
 	_ow.start("MAP")
+	var zone := Vector2i.ZERO
 	var from := Vector2i.ZERO
-	for t: Vector2i in _ow.room.tiles_of("Z"):
-		if _ow.room.glyph(t + Vector2i.LEFT) in ".Z" and not _ow.room.objects.has(t + Vector2i.LEFT):
-			from = t + Vector2i.LEFT
-			zone = t
-			break
+	for y in _ow.room.rows:
+		for x in _ow.room.cols:
+			var t := Vector2i(x, y)
+			var left := t + Vector2i.LEFT
+			if from == Vector2i.ZERO and _ow.room.zone_at(t).get("id") == "FIELD_A" and _ow.room.zone_at(left).get("id") == "FIELD_A" and not _ow.room.objects.has(left):
+				from = left
+				zone = t
 	_ow.start("MAP", from, Vector2i.RIGHT)
 	_ow._roller.grace = 0
 	_ow._roller.cooldown = 0
@@ -262,7 +272,7 @@ func _check_play() -> void:
 	_expect(_ow.tile == zone, "the player stepped onto the zone tile (%s)" % str(_ow.tile))
 	_expect(_ow.locked and _em.running and _plans.size() == 1, "the request locks the overworld and starts an encounter")
 	var plan: Dictionary = _plans.back() if not _plans.is_empty() else {}
-	_expect(plan.get("kind") == "wild" and plan.get("zone_id") == "MAP" and plan.get("mode") == "stub_battle", "the plan comes from the map zone row (%s)" % str(plan))
+	_expect(plan.get("kind") == "wild" and plan.get("zone_id") == "FIELD_A" and plan.get("mode") == "stub_battle", "the plan comes from the map zone row (%s)" % str(plan))
 	_expect(plan.get("enemy_id") in ["troll_bait", "fan_intal"] and plan.get("level") == 2, "enemy and level come from the table")
 	await _wait(0.45)
 	var lines: Array[String] = []
@@ -304,7 +314,7 @@ func _check_play() -> void:
 	# A debug start: a defeat, with the player's numbers from player_state.
 	_em.player_state = func() -> Dictionary: return {"hp": 30, "max_hp": 35, "likes": 100, "points": 150, "rank": 1}
 	var before := _resolved.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "stub_outcome": "lose", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "stub_outcome": "lose", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1})
 	_expect(await _until(func() -> bool: return _resolved.size() > before, 6.0), "a debug start runs an encounter")
 	if _resolved.size() > before:
 		var lost: Array = _resolved.back()
@@ -316,8 +326,8 @@ func _check_play() -> void:
 
 	# A second request while one runs is ignored.
 	before = _plans.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
 	await _wait(0.1)
 	_expect(_plans.size() == before + 1, "a request during an encounter is ignored")
 	await _until(func() -> bool: return not _em.running, 6.0)
@@ -325,7 +335,7 @@ func _check_play() -> void:
 	# btn_a ends the line early, but a press in its first moments (meant for the overworld) does not.
 	before = _plans.size()
 	_ow.locked = true  # the overworld's own request locks it; a debug start does not, and a press would talk to whoever stands near
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "fan_intal", "level": 1})
 	await _until(func() -> bool: return _em._banner.visible, 2.0)
 	await _tap_a()
 	_expect(_em._banner.visible, "a press the moment the line comes up does not skip it")
@@ -379,7 +389,7 @@ func _check_play() -> void:
 	_swap_table("battle", "stub_stage")
 	_ow.start("MAP", from, Vector2i.RIGHT)
 	before = _resolved.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "room": "MAP", "area": "S"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "room": "MAP", "area": "S"})
 	_expect(await _until(func() -> bool: return _main.get_node("ModeHost").get_child_count() == 2, 3.0), "the swapped table loads a scene")
 	_expect(_main.get_node("ModeHost").get_child_count() == 2 and _main.get_node("ModeHost").get_child(1).name == "StubStage", "with the table row changed, the map runs stub_stage and no code changed")
 	_expect(await _until(func() -> bool: return _resolved.size() > before, 5.0), "the swapped mode resolves")
@@ -388,10 +398,10 @@ func _check_play() -> void:
 	await _until(func() -> bool: return not _em.running, 3.0)
 	_em.table_path = _em.TABLE_PATH
 	_em.reload_table()
-	_expect(_em.rows_for("MAP")[0].mode == "battle", "the shipped table is loaded again")
+	_expect(_em.rows_for("FIELD_A")[0].mode == "battle", "the shipped table is loaded again")
 
 	# A mode that does not exist must not lock the game.
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "no_such_mode", "enemy_id": "troll_bait", "level": 1})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "no_such_mode", "enemy_id": "troll_bait", "level": 1})
 	await _until(func() -> bool: return not _em.running, 4.0)
 	_expect(not _em.running and _ow.visible and not _ow.locked and is_zero_approx(_fade.get_node("Rect").color.a), "a missing mode scene hands the overworld straight back")
 	_em.start({"kind": "wild", "zone_id": "NOPE"})

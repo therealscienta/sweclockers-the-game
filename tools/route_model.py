@@ -29,6 +29,8 @@ DETOUR = 13
 HAZARD_COST = 25
 STEP_SEC = 16 / 64  # OW_SPEED
 STAND = ".ZIPR"
+ZONE_STAND = ".ZIPR~"  # the glyphs a step can roll on (room_data.gd ZONE_STAND)
+DOORS = "DBUV"  # a door, a boss link and the two stairs: end points of a walk
 BLOCKED_OBJECTS = "NASK"
 RUNS = 200
 AREAS = "SMFDGKOR"  # R: the roads of the map, in no town
@@ -55,15 +57,37 @@ class World:
         self.rooms = {}
         for r in rows("data/rooms.csv"):
             grid = [g for g in open(os.path.join(ROOT, f"data/rooms/{r['id']}.txt")).read().split("\n") if g]
-            self.rooms[r["id"]] = {"area": r["area"], "scale": float(r["zone_scale"]), "split": int(r["split_x"]), "grid": grid,
-                                   "doors": {}, "objects": {}, "pickups": {}}
+            self.rooms[r["id"]] = {"area": r["area"], "scale": float(r["zone_scale"]), "zone": r["zone"], "zone_id": r["zone_id"], "grid": grid,
+                                   "doors": {}, "objects": {}, "pickups": {}, "zones": []}
         for d in rows("data/doors.csv"):
             self.rooms[d["room"]]["doors"][(int(d["col"]), int(d["row"]))] = d
         for o in rows("data/objects.csv"):
             self.rooms[o["room"]]["objects"][(int(o["col"]), int(o["row"]))] = o
         for p in rows("data/pickups.csv"):
             self.rooms[p["room"]]["pickups"][(int(p["col"]), int(p["row"]))] = p
-        self.regions = rows("data/map_regions.csv")
+        self.regions = []  # the towns
+        for g in rows("data/map_regions.csv"):
+            if g["zone"] == "":
+                self.regions.append(g)
+            else:  # a zone rectangle: a blank area is the room's, a blank scale the room's
+                room = self.rooms[g["room"]]
+                rect = (int(g["col"]), int(g["row"]), int(g["col"]) + int(g["w"]), int(g["row"]) + int(g["h"]))
+                room["zones"].append({"rect": rect, "id": g["zone_id"], "area": g["area"] or room["area"],
+                                      "scale": float(g["scale"]) if g["scale"] != "" else room["scale"]})
+
+    def zone_at(self, room, t):
+        """The zone a step onto a tile rolls in (room_data.gd zone_at): {id, scale, area}, or None. The last rectangle that holds the tile
+        wins; the room's own zone is `all` (every tile that can be stood on) or the `Z` lanes of its grid."""
+        r = self.rooms[room]
+        if self.glyph(room, t) not in ZONE_STAND:
+            return None
+        for z in reversed(r["zones"]):
+            x0, y0, x1, y1 = z["rect"]
+            if x0 <= t[0] < x1 and y0 <= t[1] < y1:
+                return z
+        if r["zone"] == "all" or (r["zone"] != "" and self.glyph(room, t) == "Z"):
+            return {"id": r["zone_id"], "scale": r["scale"], "area": r["area"]}
+        return None
 
     def area_of(self, room, t):
         """The area a step is booked to: the room's area, or on a map the town under the tile (the last row that holds it wins)."""
@@ -106,7 +130,7 @@ def dijkstra(room, start, opened=()):
         c, t = heapq.heappop(heap)
         if c > dist[t]:
             continue
-        if t != start and (W.glyph(room, t) in "DB") and W.rooms[room]["doors"].get(t, {}).get("kind") != "barrier":
+        if t != start and (W.glyph(room, t) in DOORS) and W.rooms[room]["doors"].get(t, {}).get("kind") != "barrier":
             continue
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (t[0] + d[0], t[1] + d[1])
@@ -114,7 +138,7 @@ def dijkstra(room, start, opened=()):
             obj = W.rooms[room]["objects"].get(n)
             if obj and n not in opened and gl in BLOCKED_OBJECTS:
                 continue
-            if gl not in STAND + "D~B" + (BLOCKED_OBJECTS if n in opened else ""):
+            if gl not in STAND + "D~B" + "UV" + (BLOCKED_OBJECTS if n in opened else ""):
                 continue
             nc = c + (HAZARD_COST if gl == "~" else 1)
             if nc < dist.get(n, 1e9):
@@ -134,7 +158,7 @@ def path(room, a, b, opened=()):
         preds = []
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (t[0] + d[0], t[1] + d[1])
-            if n in dist and dist[n] + (HAZARD_COST if W.glyph(room, t) == "~" else 1) == dist[t] and (n == a or W.glyph(room, n) not in "DB" or W.rooms[room]["doors"].get(n, {}).get("kind") == "barrier"):
+            if n in dist and dist[n] + (HAZARD_COST if W.glyph(room, t) == "~" else 1) == dist[t] and (n == a or W.glyph(room, n) not in DOORS or W.rooms[room]["doors"].get(n, {}).get("kind") == "barrier"):
                 preds.append(n)
         if not preds:
             raise ValueError("path trace failed")
@@ -166,7 +190,7 @@ class Route:
     def _walk(self, tiles, label="", picked=()):
         at = {n: item for n, item in picked}
         for i, t in enumerate(tiles):
-            self.events.append(("step", self.room, t, W.glyph(self.room, t) == "Z"))
+            self.events.append(("step", self.room, t, W.zone_at(self.room, t)))
             self.tile = t
             if i + 1 in at:  # the pickup's tile is the last one of its stretch
                 self.events.append(("act", "pickup", at[i + 1]))
@@ -234,15 +258,9 @@ class Route:
         self.events.append(("stage",))
 
 
-def zone_id(room, tile):
-    """The encounters.csv id of the zone under a tile (room_data.gd zone_id): the room, plus w or e in a room split in two."""
-    split = W.rooms[room]["split"]
-    return room if split == 0 else room + ("w" if tile[0] <= split else "e")
-
-
 def expected_fights(events, on_fight=None, on_act=None):
-    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(room, zone, expected)` is
-    called for every step that can roll one and `on_act(kind, arg)` for every marked action, in walking order."""
+    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(zone, expected)` is
+    called for every step that can roll one (with the zone, `W.zone_at`'s answer) and `on_act(kind, arg)` for every marked action, in walking order."""
     dist = {(0, 0, 0): 1.0}  # (grace, cooldown, zone_steps)
     fights = defaultdict(float)
     zone_steps_by_area = defaultdict(int)
@@ -257,14 +275,13 @@ def expected_fights(events, on_fight=None, on_act=None):
             dist = remap(dist, lambda g, cd, zs: (g, COOLDOWN, 0))
         else:
             _, room, t, zone = ev
-            r = W.rooms[room]
             area = W.area_of(room, t)
             steps_by_area[area] += 1
             if zone:
                 zone_steps_by_area[area] += 1
-            chance = CHANCE * r["scale"]
+            chance = CHANCE * (zone["scale"] if zone else 0.0)
             new = defaultdict(float)
-            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss"):
+            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss", "house", "stairs"):
                 continue  # a door step takes a door: the roller is not stepped
             for (g, cd, zs), p in dist.items():
                 quiet = g > 0 or cd > 0
@@ -279,7 +296,7 @@ def expected_fights(events, on_fight=None, on_act=None):
                 pf = 1.0 if zs2 >= PITY else chance
                 fights[area] += p * pf
                 if on_fight:
-                    on_fight(room, zone_id(room, t), p * pf)
+                    on_fight(zone, p * pf)
                 new[(g2, COOLDOWN, 0)] += p * pf
                 new[(g2, cd2, zs2)] += p * (1 - pf)
             dist = new
@@ -420,7 +437,7 @@ def report(build, runs=RUNS):
 def timeline(build, seed=1000):
     """One walk of the route as the list tools/balance_sim.gd plays: {"act": kind, "arg": ...} items in walking order, and between
     them {"fights": {zone id: expected wild fights}} for the steps that came before the next action. The zone ids are
-    encounters.csv's; `area` is the rooms.csv area the rewards use (the map is S whatever town it stands in)."""
+    encounters.csv's; `zone_area` is the area of each zone the rewards use (map_regions.csv `area`, blank: the room's)."""
     RNG.seed(seed)
     R = build()
     out = []
@@ -432,9 +449,9 @@ def timeline(build, seed=1000):
             out.append({"fights": {z: round(v, 4) for z, v in pending.items() if v > 1e-9}})
         pending.clear()
 
-    def on_fight(room, zone, amount):
-        pending[zone] += amount
-        area_of_zone[zone] = W.rooms[room]["area"]
+    def on_fight(zone, amount):
+        pending[zone["id"]] += amount
+        area_of_zone[zone["id"]] = zone["area"]
 
     def on_act(kind, arg):
         flush()

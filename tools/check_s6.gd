@@ -649,7 +649,7 @@ func _check_encounters(hud: Control) -> void:
 	var points0: int = p.points
 
 	# A win: the mode sees the profile's numbers, the HUD gives way, the table reward is paid once and saved.
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return _mode_scene() != null, 3.0), "an encounter puts its mode scene on screen")
 	var ctx: Dictionary = _mode_scene()._ctx if _mode_scene() != null else {}
 	_expect(ctx.get("likes") == likes0 and ctx.get("points") == points0 and ctx.get("hp") == 20 and ctx.get("max_hp") == p.max_hp and ctx.get("rank") == 1, "the mode starts from the profile's numbers (%s)" % str([ctx.get("likes"), ctx.get("points"), ctx.get("hp"), ctx.get("rank")]))
@@ -669,7 +669,7 @@ func _check_encounters(hud: Control) -> void:
 	p.points = 295
 	p.hp = 5
 	var banners: int = hud._banners.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	await _until(func() -> bool: return paid.size() == 2 and not _em.running, 6.0)
 	_expect(paid.size() == 2 and paid[1][2].likes == 6 and paid[1][2].points == 11, "the second win decays to 6 Likes and 11 Points (%s)" % str(paid[1][2] if paid.size() > 1 else {}))
 	_expect(p.points == 306 and p.rank == 2 and p.hp == p.max_hp, "295 + 11 Points is Veteran, and the rank-up healed the 5 HP (%d, rank %d, %d HP)" % [p.points, p.rank, p.hp])
@@ -682,7 +682,7 @@ func _check_encounters(hud: Control) -> void:
 	p.hp = 12
 	var points1: int = p.points
 	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
 	await _until(func() -> bool: return paid.size() == 3 and not _em.running, 6.0)
 	_expect(paid.size() == 3 and paid[2][2].likes == -25 and paid[2][2].respawn, "a defeat costs 25 of 100 Likes (%s)" % str(paid[2][2] if paid.size() > 2 else {}))
 	_expect(p.likes == 75 and p.points == points1, "Profile lost 25 Likes once and no Points (%d)" % p.likes)

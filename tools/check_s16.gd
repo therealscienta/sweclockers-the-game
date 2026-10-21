@@ -63,6 +63,7 @@ var _sounds: Array[String] = []
 var _ended: Array[String] = []
 var _blocked: Array[String] = []
 var _started := 0
+var _wild := 0  ## wild fights the fair chases' overworld requested
 
 
 func _initialize() -> void:
@@ -344,6 +345,17 @@ func _walk(path: Array) -> Callable:
 
 func _check_fair() -> void:
 	await _fair_world()
+	# A zone that covers his whole town (the `all` of docs/GDD-tech.md section 27) never rolls a fight while he chases: the guard in the
+	# overworld's step is what keeps a chase fair, so the check lays such a zone over town O and turns the chance up.
+	_wild = 0
+	var town: Rect2i
+	for region: Dictionary in _map.regions:
+		if region.area == "O":
+			town = region.rect
+	var live: RoomData = _ow._rooms["MAP"]
+	live.zones.append({"rect": town, "mode": RoomData.ZONE_ALL, "id": "CHECK_ALL", "area": "O", "scale": 1.0})
+	_ow.chance_mult = 1000.0
+	_ow.encounter_requested.connect(func(_plan: Dictionary) -> void: _wild += 1)
 	var margin: int = _game.const_int("MOD_ESCAPE_MARGIN")
 	var loop := _loop()
 	for id in THREADS:
@@ -390,6 +402,24 @@ func _check_fair() -> void:
 		var fled: Dictionary = await _chase(id, flee, 120.0)
 		_expect(fled.end == "caught" and not fled.outside, "%s: a player who only runs away from him is caught too (%s after %.1f s)" % [id, fled.end, fled.time])
 		print("[S16] %s: running away is caught after %.1f s" % [id, fled.time])
+	_expect(_wild == 0, "no chase rolled a wild fight although a zone covered the town (%d requests)" % _wild)
+	var from := Vector2i(-1, -1)
+	for y in range(town.position.y, town.end.y):
+		for x in range(town.position.x, town.end.x):
+			var t := Vector2i(x, y)
+			if from.x < 0 and live.glyph(t) == "." and live.glyph(t + Vector2i.RIGHT) == "." and not live.zone_at(t + Vector2i.RIGHT).is_empty() and not live.objects.has(t + Vector2i.RIGHT):
+				from = t
+	_ow.start("MAP", from, Vector2i.RIGHT)  # the same zone rolls when nobody chases (so the check above could have failed)
+	_ow._roller.grace = 0
+	_ow._roller.cooldown = 0
+	_ow._roller.zone_steps = _game.const_int("ENC_PITY_STEPS") - 1
+	_ow.locked = false  # the title banner of the room has it locked
+	_ow._try_step(Vector2i.RIGHT)
+	for i in 30:
+		_ow._process(1.0 / 60.0)
+	_expect(_wild == 1, "and a step in it with no chase does (%d requests)" % _wild)
+	_ow.encounter_finished()
+	_ow.chance_mult = 1.0
 	# he waits before his first step
 	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
 	await _ow.throw_out()

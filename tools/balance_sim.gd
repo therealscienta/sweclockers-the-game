@@ -17,7 +17,7 @@ extends SceneTree
 ##   --route=PATH     a timeline from `route_model.py --json` (default res://tools/fixtures/route_typical.json)
 ##   --set=NAME=V,NAME=V   constants.csv overrides for this run only ("what if VOLT_POWER were 4"); the files are not touched
 ##   --psu=N          the Nätagg's HP at Bra produkt for this run only
-##   --lvl=ZONE=N,ZONE=N   every encounter row of the zone at level N (MAP=2,M2=3)
+##   --lvl=ZONE=N,ZONE=N   every encounter row of the zone at level N (FIELD_A=2,YARD_M=3)
 ##   --buy=chip,psu,cooler   the order the player buys gear in when Likes allow (default chip,psu,cooler)
 ##   --volts=N        Voltpryl bought at Överklockaren on the volt policy (default 2)
 ## The player's fights follow tools/fight_policy.gd (the same policy `tools/check_playthrough.gd` plays through the real battle scene);
