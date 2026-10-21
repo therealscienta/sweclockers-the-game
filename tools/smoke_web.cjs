@@ -113,11 +113,19 @@ async function playBattle(page, logs, ms = 150000) {
 	// North to the cable tangles of the field A (data/map_regions.csv, zone FIELD_A), then pace up and down until the zone rolls an
 	// encounter (the pity step forces one by 40).
 	const field = lib.readCsv("map_regions.csv").find((r) => r.zone_id === "FIELD_A");
+	// the tangle tile of the field nearest to the door by a planned walk: every tile of the field rolls, so a long walk through it may meet the
+	// fight on the way, which is what the next step wants too
 	let inField = null;
-	for (let y = +field.row; y < +field.row + +field.h && !inField; y++) {
-		for (let x = +field.col; x < +field.col + +field.w && !inField; x++) if (".R".includes(lib.glyph(map, x, y)) && !map.objects.has(`${x},${y}`) && lib.planPath(map, [landed.x, landed.y], [x, y])) inField = [x, y];
+	let shortest = Infinity;
+	for (let y = +field.row; y < +field.row + +field.h; y++) {
+		for (let x = +field.col; x < +field.col + +field.w; x++) {
+			if (!".R".includes(lib.glyph(map, x, y)) || map.objects.has(`${x},${y}`)) continue;
+			const plan = lib.planPath(map, [landed.x, landed.y], [x, y]);
+			if (plan !== null && plan.length < shortest) { shortest = plan.length; inField = [x, y]; }
+		}
 	}
-	expect(inField !== null && await lib.goTo(page, logs, inField), `the first tangle tile of the field is reachable on foot (${JSON.stringify(inField)})`);
+	const reached = inField !== null && await lib.goTo(page, logs, inField);
+	expect(reached || (inField !== null && logs.some((l) => l.startsWith("[S2] encounter"))), `the nearest tangle tile of the field is reachable on foot, or a fight met the player on the way (${JSON.stringify(inField)})`);
 	const end = Date.now() + 70000;
 	let key = "ArrowUp";
 	while (Date.now() < end && !logs.some((l) => l.includes("[S2] encounter"))) {
