@@ -20,6 +20,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
 const flag = (name) => process.argv.includes(`--${name}`);
@@ -195,8 +196,11 @@ async function processMemory(browserSession) {
 		for (let i = 0; i < 4; i++) { await page.keyboard.down("ArrowRight"); await sleep(seconds * 125); await page.keyboard.up("ArrowRight"); await page.keyboard.down("ArrowLeft"); await sleep(seconds * 125); await page.keyboard.up("ArrowLeft"); }
 	});
 
-	// 3. The world map: Startsidan's square, then walking its roads with the camera scrolling.
-	await hook("teleport", "MAP", 30, 39, 0, 1);
+	// 3. The world map: the street in front of Startsidan, then walking its roads with the camera scrolling.
+	const map = lib.loadRoom("MAP");
+	const s1door = lib.doorTo(map, "S1");
+	const front = [s1door.x, s1door.y + 1];
+	await hook("teleport", "MAP", front[0], front[1], 0, 1);
 	await sleep(1500);
 	await phase("world map, walking", async () => {
 		const legs = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
@@ -204,7 +208,14 @@ async function processMemory(browserSession) {
 		for (let i = 0; Date.now() < end; i++) { const key = legs[i % 4]; await page.keyboard.down(key); await sleep(700); await page.keyboard.up(key); }
 	});
 
+	// A fight that a phase left running (a teleport does not end an encounter, and a request made while one runs is ignored): play it out with A.
+	const finishFight = async () => {
+		for (let end = Date.now() + 120000; Date.now() < end && !logs.some((l) => l.startsWith("[S4] done")); ) await press("z", 400);
+		await sleep(1500);
+	};
+
 	// 4. A battle (the 64x64 sprites, the plates), played with A: attack, wait, attack.
+	logs.length = 0;
 	await hook("battle", "bot_spam", 2, true);
 	await waitFor(logs, "[S4] mode battle", 15000);
 	await sleep(2500);
@@ -212,22 +223,38 @@ async function processMemory(browserSession) {
 		const end = Date.now() + seconds * 1000;
 		while (Date.now() < end) { await press("z", 600); }
 	});
-	await hook("teleport", "MAP", 30, 39, 0, 1);
+	await finishFight();
+	await hook("teleport", "MAP", front[0], front[1], 0, 1);
 	await sleep(2500);
 
-	// 5. Boss stages: B1 from its door running right and jumping, B4 in its arena.
+	// 4b. A boss battle (Beigetornet, the first of the four), played with A: attack, wait, attack.
+	logs.length = 0;
+	await hook("battle", "boss_beige", 1, true);
+	if (!(await waitFor(logs, "[S4] mode battle", 15000))) console.log("note: the boss battle did not start");
+	await sleep(2500);
+	await phase("boss battle (B1)", async () => {
+		const end = Date.now() + seconds * 1000;
+		while (Date.now() < end) { await press("z", 600); }
+	});
+	await finishFight();
+	await hook("teleport", "MAP", front[0], front[1], 0, 1);
+	await sleep(2500);
+
+	// 5. The dormant boss stages: B1 from its door running right and jumping, B4 in its arena.
 	for (const [id, from] of [["B1", ""], ["B4", "arena"]]) {
 		logs.length = 0;
 		await hook("stage", id, from);
-		await waitFor(logs, `[S7] begin ${id}`, 20000);
+		if (!(await waitFor(logs, `[S7] begin ${id}`, 20000))) console.log(`note: stage ${id} did not begin`);
 		await sleep(3500);
 		await phase(`stage ${id}${from ? " (arena)" : ""}`, async () => {
 			await page.keyboard.down("ArrowRight");
 			const end = Date.now() + seconds * 1000;
 			while (Date.now() < end) { await page.keyboard.down("Space"); await sleep(450); await page.keyboard.up("Space"); await sleep(300); await press("z", 100); }
+			// a stage that is still running ignores the next request: go on until it is cleared or lost (the mascot only runs and jumps)
+			for (let more = Date.now() + 90000; Date.now() < more && !logs.some((l) => l.startsWith("[S4] done")); ) { await page.keyboard.down("Space"); await sleep(450); await page.keyboard.up("Space"); await sleep(300); await press("z", 100); }
 			await page.keyboard.up("ArrowRight");
 		});
-		await hook("teleport", "MAP", 30, 39, 0, 1);
+		await hook("teleport", "MAP", front[0], front[1], 0, 1);
 		await sleep(2500);
 	}
 
@@ -265,22 +292,27 @@ async function processMemory(browserSession) {
 	console.log(`first start of ${tunes.length} tunes: call ${calls[0]} to ${calls[calls.length - 1]} ms (median ${calls[Math.floor(calls.length / 2)]}); worst frame gap ${Math.max(...tunes.map((t) => t.worstFrameGapMs))} ms`);
 	console.log(tunes.map((t) => `  ${t.id.padEnd(14)} call ${String(t.callMs).padStart(6)} ms, worst gap ${String(t.worstFrameGapMs).padStart(6)} ms`).join("\n"));
 
-	// 8. The Moderator chase, on a page of its own (a new game, as tools/smoke_s16_web.cjs starts it): the second derail link of Övriga ämnen,
-	// then standing still until he catches the player (3 s) and the ban notice.
+	// 8. The Moderator chase, on a page of its own (a new game, as tools/smoke_s16_web.cjs starts it): the second entry to the derail house O1,
+	// then standing still until he catches the player (3 s) and the ban notice. The way out of O1 is planned from its room file.
 	const closeBox = async () => { await press("z", 350); await press("z", 350); };
+	const o1 = lib.doorTo(map, "O1");
 	logs.length = 0;
-	await page.goto(`${base}&new_game`);
+	await page.goto(`${base}&log_steps&new_game`);
 	await waitFor(logs, "[S2] ready", 90000);
 	await press("Shift", 600);
 	await hook("addLikes", 180);
-	await hook("teleport", "O1", 10, 1, 0, -1);
+	await hook("teleport", "MAP", o1.x, o1.y + 1, 0, -1);
 	await sleep(500);
 	logs.length = 0;
 	await page.keyboard.down("ArrowUp"); await sleep(300); await page.keyboard.up("ArrowUp"); await sleep(400);
-	await waitFor(logs, "[S2] room O2", 6000);
+	await waitFor(logs, "[S2] room O1", 6000);
 	await sleep(1500);
 	await closeBox();
-	await page.keyboard.down("ArrowDown"); await sleep(300); await page.keyboard.up("ArrowDown");
+	const o1room = lib.loadRoom("O1");
+	const o1exit = lib.doorTo(o1room, "MAP");
+	await lib.goTo(page, logs, [o1exit.x, o1exit.y]);
+	await sleep(1500);
+	await page.keyboard.down("ArrowUp"); await sleep(300); await page.keyboard.up("ArrowUp");
 	await sleep(1500);
 	await phase("Moderator chase", async () => {
 		await closeBox();

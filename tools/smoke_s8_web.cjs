@@ -13,6 +13,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -83,13 +84,12 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 		return logs.filter((l) => l.includes(stopAt)).length >= count;
 	};
 
-	// 1. A new game, then the walk to the news board: up the left side to row 2, east along it to (15, 2), face the board.
+	// 1. A new game, then the walk to the news board (planned from the room file): to (15, 2), and face the board.
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `a new game: 20 Likes, 0 Points in S1 (${state()})`);
 	await press("Shift"); // first key press: unlocks audio, moves nothing
-	await walk(page, logs, "ArrowUp", (p) => p.y === 2);
-	await walk(page, logs, "ArrowRight", (p) => p.x === 15);
+	await lib.goTo(page, logs, [15, 2]);
 	expect(where(logs).x === 15 && where(logs).y === 2, `standing below the news board at (15, 2) (${JSON.stringify(where(logs))})`);
 	await tap(page, logs, "ArrowUp"); // the board blocks the step, the player only turns to face it
 
@@ -141,8 +141,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(await waitFor(logs, "[S2] ready"), "the page booted with ?new_game");
 	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `?new_game starts over (${state()})`);
 	await press("Shift");
-	await walk(page, logs, "ArrowUp", (p) => p.y === 2);
-	await walk(page, logs, "ArrowRight", (p) => p.x === 15);
+	await lib.goTo(page, logs, [15, 2]);
 	await tap(page, logs, "ArrowUp");
 	await press("z", 100);
 	expect(await readUntil("[S8] article news_s1"), "a new game shows the article of the board again");
@@ -201,9 +200,9 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await press("z", 600);
 	expect(listed() === 0 && state() === "[S6] state likes=40 points=60 hp=30 rank=0 room=F1 tile=(1, 4)", `the try is still spent after the reload: no list, no pay (${state()})`);
 
-	// 8. Help posts. The help post on the square of Startsidan, MAP (32, 41): the player below it. Snäll is right, and it is the asker's tone: x1.2.
+	// 8. Help posts. The help post in front of Startsidan, MAP (41, 59): the player below it. Snäll is right, and it is the asker's tone: x1.2.
 	const answers = (id) => logs.filter((l) => l.startsWith(`[S8] answers ${id}`)).length;
-	await teleport("MAP", 32, 42, 0, -1);
+	await teleport("MAP", 41, 60, 0, -1);
 	await sleep(900);
 	await press("z", 100);
 	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the help post in Startsidan reaches it");
@@ -248,7 +247,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	expect(await waitFor(logs, "[S2] ready"), "the page booted after the help reload");
 	expect(state().startsWith("[S6] state likes=73 points=186"), `after the reload: 73 Likes, 186 Points (${state()})`);
 	await press("Shift");
-	await teleport("MAP", 32, 42, 0, -1);
+	await teleport("MAP", 41, 60, 0, -1);
 	await sleep(500);
 	await press("z", 100);
 	expect(await waitFor(logs, "[S2] interact help_s2 help", 3000), "Z at the solved help post reaches it");

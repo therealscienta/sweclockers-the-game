@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -80,10 +81,12 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await shot("s6-1-hud-s1.png");
 
 	// 2. Out through the S1 door onto the map: the room change is autosaved.
-	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
-	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room MAP")), 25);
-	expect(await waitFor(logs, "[S2] room MAP (26, 38)", 5000), "walking east lands on the map at (26, 38)");
-	expect(await waitFor(logs, "[S6] state likes=20 points=0 hp=30 rank=0 room=MAP tile=(26, 38)", 5000), `the room change was autosaved (${state()})`);
+	const doorOut = lib.doorTo(lib.loadRoom("S1"), "MAP");
+	const doorOnMap = lib.doorTo(lib.loadRoom("MAP"), "S1");
+	const front = `(${doorOnMap.x}, ${doorOnMap.y + 1})`;
+	await lib.goTo(page, logs, [doorOut.x, doorOut.y]);
+	expect(await waitFor(logs, `[S2] room MAP ${front}`, 5000), `walking out of the door lands on the map at ${front}`);
+	expect(await waitFor(logs, `[S6] state likes=20 points=0 hp=30 rank=0 room=MAP tile=${front}`, 5000), `the room change was autosaved (${state()})`);
 	await sleep(700);
 	const tile = tileOf(logs);  // the key is held a little past the door on a slow frame, so the resting tile is read, not assumed
 	await shot("s6-2-hud-s2.png");
@@ -116,8 +119,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted with ?new_game");
 	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `?new_game starts over (${state()})`);
-	await walk(page, logs, "ArrowUp", (p) => p.y === 5);
-	await walk(page, logs, "ArrowRight", () => logs.some((l) => l.startsWith("[S2] room MAP")), 25);
+	await lib.goTo(page, logs, [doorOut.x, doorOut.y]);
 	await sleep(700);
 	const tile2 = tileOf(logs);
 	await page.evaluate(() => window.sweclockersTest.fight());
