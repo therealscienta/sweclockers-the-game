@@ -749,7 +749,7 @@ func _check_troll() -> void:
 	inv.boss._red = true
 	inv.play_round("attack")
 	_expect(inv.hp == inv.max_hp, "an invincible player is not bitten")
-	var dead := _rules("boss_troll", _merged(p, {"hp": 8, "max_hp": 67}))
+	var dead := _rules("boss_troll", _merged(p, {"hp": 8, "max_hp": 67, "rank": 4}))  # not Legend: Sista ordet would leave 1 HP and let his own hit end it
 	dead.begin_round()
 	dead.boss._red = true
 	var dead_ev: Array = dead.play_round("attack")

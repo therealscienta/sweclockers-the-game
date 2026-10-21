@@ -410,6 +410,8 @@ func _refresh_menu(show_help := false) -> void:
 			_show_text(Loc.text("boss_no_flee"))
 		elif MENU_ACTIONS[cursor] == "special" and rules.specials.size() > 1:
 			_show_text(Loc.text("battle_desc_specials"))
+		elif MENU_ACTIONS[cursor] == "item" and rules.quick_ready():  # Snabbsvar (V14): the first Item takes no turn
+			_show_text(Loc.text("battle_desc_item_quick"))
 		else:
 			_show_text(Loc.text(DESC_KEYS[cursor], {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
 

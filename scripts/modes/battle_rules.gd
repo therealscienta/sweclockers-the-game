@@ -34,7 +34,7 @@ const BARK_CHANCE := 0.25
 const LOW_HP_SHARE := 0.25
 
 ## The test hook: forces dice. `hit` (bool: every accuracy roll), `crit` (bool), `var` (float: the damage variance), `flee`
-## (bool), `drop` (bool), `volt` (bool: the Voltpryl backfires). Empty in the game.
+## (bool), `drop` (bool), `volt` (bool: the Voltpryl backfires), `retry` (bool: the roll of Andra chansen). Empty in the game.
 var forced: Dictionary = {}
 ## The dice. Flavour (which variant of a line, a bark) has its own, so a seed gives the same fight with or without text.
 var rng := RandomNumberGenerator.new()
@@ -96,6 +96,11 @@ var _low_said := false
 var _repeat_mult := 1.0
 var _taken_since := 0
 var _refused_special := ""
+## V14: the rank perks of a battle, each spent once (docs/GDD-bosses.md section 5). Veteran's Fokus is not here, it is only the start.
+var _quick_spent := false
+var _retry_spent := false
+var _last_stand_spent := false
+var _last_stand_fired := false  ## a hit was cut to leave 1 HP and its line has not been told yet
 static var _items: Dictionary[String, Dictionary] = {}
 static var _specials: Array[Dictionary] = []
 
@@ -122,7 +127,11 @@ func setup(ctx: Dictionary) -> void:
 			specials.append(String(row.id))
 	last_taken = 0
 	_taken_since = 0
-	focus = Game.const_int("B_FOCUS_START")
+	focus = mini(Game.const_int("B_FOCUS_START") + (Game.const_int("PERK_VETERAN_FOCUS") if rank >= Game.const_int("FOCUS_PERK_MIN_RANK") else 0), Game.const_int("B_FOCUS_MAX"))
+	_quick_spent = false
+	_retry_spent = false
+	_last_stand_spent = false
+	_last_stand_fired = false
 	inventory.clear()
 	for stack: Variant in ctx.get("inventory", []):
 		if stack is Dictionary and int((stack as Dictionary).get("qty", 0)) > 0:
@@ -263,6 +272,9 @@ func play_round(action: String, item_index := -1) -> Array[Dictionary]:
 		return events
 	_begun = false
 	_action = action
+	if action == "item" and quick_ready():
+		_quick_item(item_index, events)
+		return events
 	if e_spd > Game.const_int("SPD_PLAYER"):
 		_enemy_turn(events)
 		if outcome.is_empty():
@@ -380,6 +392,7 @@ func _player_turn(action: String, item_index: int, events: Array[Dictionary]) ->
 			_player_item(item_index, events)
 		"flee":
 			_player_flee(events)
+	_tell_last_stand(events)
 	if boss != null:
 		boss.after_player(action, events)
 	if outcome.is_empty() and e_hp <= 0:
@@ -405,7 +418,7 @@ func _player_attack(events: Array[Dictionary], tilt_on: bool, lagg_on: bool) -> 
 	var acc := Game.const_float("B_ACC_ATTACK") - (Game.const_float("TILT_ACC_PENALTY") if tilt_on else 0.0)
 	if boss != null:
 		acc -= boss.acc_penalty("attack")
-	if not _roll_hit(acc):
+	if not _roll_hit(acc) and not _second_chance(acc, events):
 		events.append(_ev(_variant("battle_log_miss"), {}, "player_miss"))
 		return
 	var crit := _roll_crit()
@@ -476,7 +489,7 @@ func _player_special(events: Array[Dictionary], tilt_on: bool, lagg_on: bool, re
 			reflect = 0
 			reflect_on = false
 			extra.append("battle_log_faktakoll_studs")
-	if not _roll_hit(acc):
+	if not _roll_hit(acc) and not _second_chance(acc, events):
 		var missed: Array[String] = [_special_key(id, "_miss")]
 		missed.append_array(extra)
 		events.append(_ev(missed, {}, "player_miss"))
@@ -671,6 +684,7 @@ func trick_block() -> void:
 
 ## After the enemy's move: the player's defeat, or the enemy's bark (a boss has its barks on the player's hits instead).
 func _enemy_turn_over(events: Array[Dictionary]) -> void:
+	_tell_last_stand(events)
 	if hp <= 0 and outcome.is_empty():
 		events.append(_bark("win", "player_out"))
 		_finish(OUTCOME_LOSE)
@@ -868,6 +882,10 @@ func _hurt_player(dmg: int) -> int:
 	if invincible:
 		return 0
 	var taken := mini(dmg, hp)
+	if taken >= hp and not _last_stand_spent and rank >= Game.const_int("LAST_STAND_PERK_MIN_RANK"):  # Sista ordet
+		_last_stand_spent = true
+		_last_stand_fired = true
+		taken = hp - 1
 	hp -= taken
 	_taken_since += taken
 	return taken
@@ -896,6 +914,43 @@ func _deal(dmg: int, source: String) -> int:
 		return boss.take_hit(dmg, source)
 	e_hp = maxi(e_hp - dmg, 0)
 	return dmg
+
+
+# ---- the rank perks of a battle (V14) ----
+
+## True while Snabbsvar (Hedersmedlem) is unspent: the next Item does not take the turn.
+func quick_ready() -> bool:
+	return not _quick_spent and rank >= Game.const_int("QUICK_PERK_MIN_RANK")
+
+
+## Snabbsvar: the Item is used and the round goes on as it was, so the enemy does not act, the statuses do not count down and Besserwissern's
+## block, the last action and the damage Citera throws back stay what they were. What an Item does to the boss still counts.
+func _quick_item(item_index: int, events: Array[Dictionary]) -> void:
+	_quick_spent = true
+	_player_item(item_index, events)
+	events.append(_ev("battle_perk_quick"))
+	_tell_last_stand(events)
+	if boss != null:
+		boss.after_player("item", events)
+	if outcome.is_empty() and e_hp <= 0:
+		_enemy_down(events)
+
+
+## Andra chansen (Entusiast): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits;
+## its line is added before the hit's or the miss's.
+func _second_chance(acc: float, events: Array[Dictionary]) -> bool:
+	if _retry_spent or rank < Game.const_int("RETRY_PERK_MIN_RANK"):
+		return false
+	_retry_spent = true
+	events.append(_ev("battle_perk_retry"))
+	return bool(forced.retry) if forced.has("retry") else _roll_hit(acc)
+
+
+## Sista ordet (Legend): the line of a hit that `_hurt_player` cut to leave 1 HP, told after the hit's own line.
+func _tell_last_stand(events: Array[Dictionary]) -> void:
+	if _last_stand_fired:
+		_last_stand_fired = false
+		events.append(_ev("battle_perk_last_stand"))
 
 
 # ---- what the bosses use (V12) ----

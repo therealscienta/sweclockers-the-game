@@ -79,7 +79,7 @@ During the daze round the player's Attack, Special and Voltpryl deal x`BB_BEIGE_
 
 *Lesson: a number you can watch and shape.* The state is the Heat gauge; nothing is hidden.
 
-**Stats.** HP 115, ATK 8, DEF 5, SPD 4 (150 and 7 at first: that made the careful fight 18 rounds long, and the masher's win rate swung from 20% to 86% over 40 HP; 115 and 8 keep both inside the targets).
+**Stats.** HP 125, ATK 8, DEF 5, SPD 4 (150 and 7 at first: that made the careful fight 18 rounds long, and the masher's win rate swung from 20% to 86% over 40 HP; 115 and 8 kept both inside the targets until the rank perks of section 5 gave the masher a free coffee at Hedersmedlem, 53%; 125 puts it back).
 
 **Heat.** Starts at 0. At the end of every round it rises by `BB_GPU_HEAT_RISE` (14). A Defend cools it by `BB_GPU_DEFEND_COOL` (6) at once, so it slows the climb and never stops it. The status line reads `Värme {n}`.
 - **Steam, from `BB_GPU_VENT_AT` (50).** The player's hit chance for Attack and Special falls by `BB_GPU_STEAM_ACC` (0.25), as Tilt does (the two add), and the boss's hits are x(1 + `BB_GPU_HEAT_ATK` (0.6) x heat / 100). The line reads `Värme {n} Ånga`. A Cooler in the Cooler slot (any grade) raises the steam line by `BB_GPU_COOLER_SHIFT` (10): the gear that already gives DEF also keeps the air clear. (The decision said the Cooler "could slow the climb"; with a sawtooth gauge a slower climb only stretches the same cycle, a later steam line is what the player feels.)
@@ -92,13 +92,13 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 
 **Why it works.** Attacking through the steam is cheaper than it looks only if the player times the Special for the throttle round; a Defend before the boil-over is worth its cooling and its halving, and costs the extra round of steam. The Cooler gives the careful player something to have bought.
 
-**Targets.** Careful wins 95% or more with 40% to 65% HP left in 11 to 13 rounds (measured: 100% won, 43% left, 12.5 rounds); Attack-only wins 25% to 50% (measured 38%).
+**Targets.** Careful wins 95% or more with 40% to 65% HP left in 11 to 13 rounds (measured with the perks of a Hedersmedlem: 100% won, 44% left, 13.5 rounds); Attack-only wins 25% to 50% (measured 35%).
 
 ### 3.3 Glödvolt 850 (boss 3, Kylning och överklockning)
 
 *Lesson: targets and lanes.* The menu itself is the hazard.
 
-**Stats.** Three capacitors of `BB_PSU_CAP_HP` (24) each, then the core: `E_BOSS_PSU_HP` (50). ATK 6, DEF 5, SPD 4 (8 and 60 at first: the careful player then won 75% of its tries and a masher none, because the three zaps and the shocks stack in the capacitor rounds). The plate's HP bar shows the sum (122) so the fight reads as one bar going down; the status line reads `Kondensatorer: {n}` and then `Kärnan är blottad`.
+**Stats.** Three capacitors of `BB_PSU_CAP_HP` (24) each, then the core: `E_BOSS_PSU_HP` (62). ATK 6, DEF 5, SPD 4 (8 and 60 at first: the careful player then won 75% of its tries and a masher none, because the three zaps and the shocks stack in the capacitor rounds; the core was 50 until the perks of section 5 gave the masher a second chance and a free coffee, 58%). The plate's HP bar shows the sum (134) so the fight reads as one bar going down; the status line reads `Kondensatorer: {n}` and then `Kärnan är blottad`.
 
 **Targets.** While a capacitor lives, every hit the player deals (Attack, Special, Voltpryl) lands on the front one and the core takes nothing; damage past a capacitor's HP is lost. A capacitor popped is a line ("Pop! En kondensator mindre.", `boss_psu_cap`), not a reward. Each live capacitor adds a zap to the boss's turn of `BB_PSU_CAP_ATK` (2) ATK with the normal 90% to hit, summed into the one hit line as Spambotten's copies are, so popping them is also the way to take less damage.
 
@@ -108,7 +108,7 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 
 **Page 2: the core (all capacitors popped).** Pose `core` for the rest of the fight, "Nu börjar det lukta på riktigt." (`boss_psu_core`). The boss's ATK x`BB_PSU_P2_ATK_MULT` (1.25), two lanes every round and three on an Överspänning, so a single action is safe. This is the push: the core has no capacitors left to take a hit for it, so the fight is short.
 
-**Targets.** Careful wins 95% or more with 35% to 60% HP left in 12 to 14 rounds (measured: 100% won, 43% left, 12.9 rounds); Attack-only wins 25% to 45% (measured 32%). The careful policy stays off the electrified row; the lanes are tested by setting them, the dice only choose them.
+**Targets.** Careful wins 95% or more with 35% to 60% HP left in 12 to 14 rounds (measured with the perks of an Entusiast: 100% won, 44% left, 12.4 rounds); Attack-only wins 25% to 45% (measured 30%). The careful policy stays off the electrified row; the lanes are tested by setting them, the dice only choose them.
 
 ### 3.4 Stortrollet (boss 4, Övriga ämnen)
 
@@ -129,7 +129,7 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 
 A blow that crosses both lines moves two pages and he says both lines.
 
-**Targets.** Careful wins 90% or more with 30% to 55% HP left in 15 to 18 rounds (measured: 98% won, 49% left, 17.2 rounds). Attack-only wins 0%: it takes about 11 rounds before he downs it (measured 0% over 400 tries), which was the plan's own conclusion ("he cannot be argued down by hitting") and is a change from the 15% to 35% first written down; the free retry and the gold star on the menu row are the cushion, and the policy that wins is the one a player who has read the star plays. The careful policy spends a charged Källhänvisning first, ignores a red bait with a Håll god ton and does not spend a full FOCUS bar on an uncharged one (`BossRules.saves_focus`).
+**Targets.** Careful wins 90% or more with 30% to 55% HP left in 15 to 18 rounds (measured with the perks of a Legend: 100% won, 49% left, 16.1 rounds). Attack-only wins 0%: it takes about 11 rounds before he downs it (measured 0% over 400 tries), which was the plan's own conclusion ("he cannot be argued down by hitting") and is a change from the 15% to 35% first written down; the free retry and the gold star on the menu row are the cushion, and the policy that wins is the one a player who has read the star plays. The careful policy spends a charged Källhänvisning first, ignores a red bait with a Håll god ton and does not spend a full FOCUS bar on an uncharged one (`BossRules.saves_focus`).
 
 ## 4. Specials taught by the bosses (V13, Must)
 
@@ -166,6 +166,15 @@ Medlem keeps haggling and Nybörjare has none. Where the table has a perk the ba
 | Legend | +1 stage life (dropped) | **Sista ordet**: the first hit that would end a fight leaves 1 HP |
 
 The battle log says when a perk fires. The rank table in `GDD-systems.md` section 2 is updated by the PR that builds them; cut, the ranks keep their stats and today's perks and Legend's is dropped.
+
+**Built (V14).** The perks stack: a rank has its own and every one below it (like haggling and the sell bonus), read from `ctx.rank` by `BattleRules` and spent once a battle. The ranks are the rows `FOCUS_PERK_MIN_RANK` (2), `QUICK_PERK_MIN_RANK` (3), `RETRY_PERK_MIN_RANK` (4) and `LAST_STAND_PERK_MIN_RANK` (5) of `data/constants.csv`, and `PERK_VETERAN_FOCUS` (1).
+
+- **Fokus** (Veteran): `focus` starts at `B_FOCUS_START + 1`, capped at `B_FOCUS_MAX`. It is a state, not an event, so it has no line (it would be one more box at the start of every fight); the pips show it and the rank-up banner says it.
+- **Snabbsvar** (Hedersmedlem): `play_round` takes the first Item through `_quick_item` and returns before the enemy acts. The Item's own line comes first, then "Snabbsvar! Prylen tog ingen tur." The round, the statuses (Tilt, Lagg, Studs do not count down), the last action (so Besserwissern's block stays), the damage Citera would throw back and the Fokus of the round stay as they were; what the Item does to the boss (a Voltpryl's hit, the page turning, a win) still counts, and a boss's `after_player` runs as for any Item. The scene opens the menu again for the same round, and the Prylar row's help reads "Första prylen i diskussionen tar ingen tur" until it is spent. Nothing is spent by an Item that is refused.
+- **Andra chansen** (Entusiast): the first Attack or Special whose accuracy roll misses is rolled once more (`_second_chance`), with the line "Andra chansen! Du försöker igen." before the hit or the miss. Citera never rolls and a Defend is not an Attack, so neither spends it. The test hook is `forced.retry`.
+- **Sista ordet** (Legend): in `_hurt_player`, the first hit that would take the HP to 0 takes it to 1 instead, and "Sista ordet! Du står kvar på 1 HP." is told after the hit's line (`_tell_last_stand`, called at the end of the player's action and of the enemy's turn). A boss's shock is a hit too; the Voltpryl's backfire never kills, so it does not spend it; Konami's invincibility never reaches it. The stage's `PERK_LEGEND_LIVES` stays in the dormant stage code and its test, but no rank text promises it any more.
+
+The rank-up banner (`ui_perk_3` to `ui_perk_6`) names the battle perk on a second line. **The bosses were retuned with the perks in** (`check_boss.gd` plays the player at each boss's rank, which now has them): without the retune Attack-only won 53% against GrillForce and 58% against Glödvolt, because the masher's coffee became free; GrillForce's HP went from 115 to 125 and Glödvolt's core from 50 to 62. `tools/check_perks.gd` has 83 checks: the data and banner, each perk's rule and what it leaves alone, a count of the first Attack's misses over 1,500 real fights per rank, and the Prylar help and a Snabbsvar round on the real scene.
 
 ## 6. The extras (Should, in the order they are added and the reverse of how they are cut)
 

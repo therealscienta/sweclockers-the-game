@@ -54,12 +54,12 @@ So a clean run reaches Legend at the last boss, not with optional content. `RANK
 |---|---|---|---|---|---|
 | Nybörjare | 0 | 30 | 8 | 2 | none |
 | Medlem | 100 | 35 | 9 | 2 | haggling |
-| Veteran | 300 | 40 | 10 | 3 | +1 bargain annons per Marknad cycle |
-| Hedersmedlem | 800 | 45 | 11 | 3 | +5% sell rate |
-| Entusiast | 1,400 | 50 | 12 | 4 | encounter chance x0.8 |
-| Legend | 2,200 | 55 | 13 | 4 | +1 stage life |
+| Veteran | 300 | 40 | 10 | 3 | +1 bargain annons per Marknad cycle; +1 starting FOCUS in a battle |
+| Hedersmedlem | 800 | 45 | 11 | 3 | +5% sell rate; Snabbsvar: the first Item of a battle does not take the turn |
+| Entusiast | 1,400 | 50 | 12 | 4 | encounter chance x0.8; Andra chansen: the first missed Attack or Special of a battle is rolled again |
+| Legend | 2,200 | 55 | 13 | 4 | Sista ordet: the first hit that would end a battle leaves 1 HP (the stage life of the dormant stages is no longer a perk) |
 
-Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and `ATK_PER_RANK` (1); DEF = `DEF_BASE` (2) + floor(rank / `DEF_RANK_STEP` (2)). Gear adds on top. A rank-up heals fully.
+Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and `ATK_PER_RANK` (1); DEF = `DEF_BASE` (2) + floor(rank / `DEF_RANK_STEP` (2)). Gear adds on top. A rank-up heals fully. The perks stack (a rank has its own and those of the ranks below it); the four battle perks are in `docs/GDD-bosses.md` section 5 and the rank-up banner names them.
 
 **Health** is one HP bar in all three modes. Full heals: rank-up, the Kaffemaskin (a free rest point, unlimited, in each area's pinned thread; also cures statuses), the stage door and stage checkpoints. Otherwise only Defend and items heal. At 0 HP in a battle you lose Likes as above and wake at the last Kaffemaskin with full HP. There is no hard game over.
 
