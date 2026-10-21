@@ -639,7 +639,7 @@ func _check_psu() -> void:
 		g.boss._lanes = ["special"]
 		_round(g, "attack")
 	var i4: Dictionary = g.begin_round()
-	_expect(i4.special and i4.pose == "telegraph" and g.boss.lanes().size() == 2 and i4.key == "boss_psu_intent_surge2", "round 4 is the Überspänning: two lanes, the red '!' and the telegraph pose (%s)" % str(i4))
+	_expect(i4.special and i4.pose == "telegraph" and g.boss.lanes().size() == 2 and i4.key == "boss_psu_intent_surge2", "round 4 is the Överspänning: two lanes, the red '!' and the telegraph pose (%s)" % str(i4))
 	g.boss._lanes = ["special", "defend"]
 	var g_hp: int = g.hp
 	var gev: Array = g.play_round("attack")
