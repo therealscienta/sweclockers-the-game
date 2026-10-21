@@ -281,6 +281,21 @@ func _check_quests() -> void:
 	_expect(q.is_step_done("n", "shops") and q.is_step_done("n", "report"), "with all four steps ticked")
 	_toasts.clear()
 
+	# The report pays once when its talk has closed: the rows of data/errands.csv, in the payout box the other actions show.
+	var community: Node = _main.get_node("Community")
+	var likes_before: int = _profile.likes
+	var points_before: int = _profile.points
+	_expect(community.errand_owed("newbie_s3") and not _profile.has_flag("newbie_s3_paid"), "the report leaves the payout owed")
+	_dialogue.finished.emit()
+	_expect(await _until(func() -> bool: return _dialogue.active, 2.0), "the talk closing opens the payout box")
+	_expect(_profile.likes == likes_before + _game.const_int("ERRAND_NEWBIE_LIKES") and _profile.points == points_before + _game.const_int("ERRAND_NEWBIE_POINTS"), "it paid %d Likes and %d Points (%d, %d)" % [_game.const_int("ERRAND_NEWBIE_LIKES"), _game.const_int("ERRAND_NEWBIE_POINTS"), _profile.likes - likes_before, _profile.points - points_before])
+	_expect(_profile.has_flag("newbie_s3_paid") and not community.errand_owed("newbie_s3"), "and marked it paid")
+	await _close_dialogue()
+	var likes_paid: int = _profile.likes
+	_dialogue.finished.emit()
+	await _frames(6)
+	_expect(not _dialogue.active and _profile.likes == likes_paid and community.pay_errand("newbie_s3") == Vector2i.ZERO, "a later talk pays nothing more")
+
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()
 	_expect(stats.stages == 1 and stats.stages_n == 4 and stats.collect_n == 5 and stats.collect == 0, "stats: 1/4 stages, 0/5 collectibles (%s)" % str(stats))
@@ -329,7 +344,7 @@ func _check_log_screen() -> void:
 	await _frames(4)
 	_toasts.clear()
 	await _key(KEY_ESCAPE)
-	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar", "Till titelskärmen"], "the pause menu has Uppdrag (%s)" % str(_labels(pause.menu)))
+	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Uppdrag", "Karta", "Inställningar", "Till titelskärmen"], "the pause menu has Uppdrag (%s)" % str(_labels(pause.menu)))
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(screen.is_open and screen.list.active and not pause.menu.active, "Uppdrag opens the log")

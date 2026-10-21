@@ -575,7 +575,7 @@ func _check_play() -> void:
 	# the locked front pushes back and says so, and is drawn locked
 	_events.clear()
 	_ow.start("MAP", Vector2i(23, 6), Vector2i.UP)
-	_expect(_ow._lock_sprites.has(Vector2i(23, 5)) and _ow._lock_sprites[Vector2i(23, 5)].visible, "the front of a locked house wears a padlock")
+	_expect(RoomData.door_art(Vector2i(23, 5), "house", Vector2i(_ow.room.cols, _ow.room.rows), "D", RoomData.GATE_LOCKED) == "ov_door_boarded" and not _ow._lock_sprites.has(Vector2i(23, 5)), "the front of a locked house wears the boarded door, which is its own padlock")
 	await _tap(&"btn_up")
 	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(23, 6) and _events.any(func(e: Array) -> bool: return e[0] == "door_blocked" and e[1] == RoomData.GATE_LOCKED), "a locked front holds the player and says the gate `locked`")
 	_ow.gate_check = func(_atom: String) -> bool: return true

@@ -908,11 +908,10 @@ def map_block(found, font):
     """The whole world map drawn from the map tileset with the layout in data/ (a preview, not a design)."""
     from forge_art import map_preview
     (frames,) = found["ov_map"].anims.values()
-    sprites = [(found["swec_ov"].anims["idle_d"][0], (28, 39)), (found["swec_ov"].anims["walk_r"][0], (40, 39)),
-               (found["grindvakten"].anims["idle"][0], (51, 21))]
+    sprites = [(found["swec_ov"].anims["idle_d"][0], (44, 58)), (found["swec_ov"].anims["walk_r"][0], (60, 56))]
     pic = map_preview.render(frames, lambda f: render_frame(f, "S"), ROOT, sprites)
     blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
-    text(ImageDraw.Draw(blk), (4, 2), "MAP from data/rooms/MAP.txt, props.csv, doors.csv and objects.csv at 1x: hedge, roads, seven fronts, the tangle field, barriers, door signs", font)
+    text(ImageDraw.Draw(blk), (4, 2), "MAP from data/rooms/MAP.txt, houses.csv, props.csv, doors.csv and objects.csv at 1x: hedge, roads, 28 houses in three sizes, two halls, boarded doors, open lots, the tangle fields, barriers, stub gates, door signs", font)
     blk.paste(pic, (0, 18))
     return blk
 
@@ -1080,8 +1079,9 @@ def area_room_block(found, tsid, area, room, npc, font):
     scatter += [(53 + i % 11, *floor[3 + i]) for i in range(11)]
     sprites = []
     if npc:
-        glyph = next((x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "N")
-        sprites.append((found[npc].anims["idle"][0], glyph))
+        glyph = next(((x, y) for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "N"), None)
+        if glyph is not None:                           # a room of the new world may have its NPC elsewhere
+            sprites.append((found[npc].anims["idle"][0], glyph))
     pic = room_from_tileset(frames, layout, area, sprites, lock_door=False, objects=objects, scatter=scatter)
     blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
     text(ImageDraw.Draw(blk), (4, 2), f"{room} from {tsid}: GDD layout, walls, doors, boss link, boards, shop tiles, hazards, NPC, props and decor", font)
@@ -1130,7 +1130,7 @@ def contact_sheet(selected, rows_by_id, found, path):
         blocks.append(stage_things_block(found))
     if {"boss_pips", "heat_meter"} <= ids and "life" in found:
         blocks.append(stage_hud_block(found))
-    if "ov_map" in ids and {"swec_ov", "grindvakten"} <= set(found):
+    if "ov_map" in ids and "swec_ov" in found:
         blocks.append(map_block(found, font))
     if {"ov_board_fynd", "ov_shop_deal_unet", "eljatten", "inkomplett", "netoffnet"} <= ids and "ov_hub" in found:
         blocks.append(fynd_room_block(found, font))

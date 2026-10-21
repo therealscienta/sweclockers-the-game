@@ -15,6 +15,7 @@ ui_save_corrupt,Sparfilen gick inte att läsa.\nEtt nytt spel startar.,Shown whe
 ui_save_old_version,Sparfilen är från en äldre version\nav spelet och kan inte användas.\nVälj Nytt spel för att börja om.,Notice on the title when user://save.json was written by an older build (Save.Problem.OLDER). Fortsätt is not offered; older saves are not kept (GDD-tech section 30).,100
 ui_pause_title,Pausad,Pause overlay title.,16
 ui_pause_resume,Fortsätt,Pause menu: resume.,16
+ui_pause_map,Karta,"Pause menu: opens the map screen (V7). Offered only on the overworld, not during a dialogue, an encounter or a chase.",16
 ui_pause_to_title,Till titelskärmen,Pause menu: back to the title screen.,24
 ui_pause_quit_confirm,Tillbaka till titelskärmen?\nDu fortsätter från senaste autospar.,Confirm for the entry above.,72
 ui_settings_title,Inställningar,Settings screen title.,24
@@ -30,7 +31,7 @@ ui_controls_a,"Z eller mellanslag (A): välj, prata","Controls list: btn_a. The 
 ui_controls_jump,Hoppa i banorna: A eller upp,"Controls list: the jump in the boss stages is btn_a or btn_up (W).",36
 ui_controls_b,"X (B): tillbaka, öppna väskan","Controls list: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
 ui_controls_flee,Håll X (B) i strid för att fly,"Controls list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
-ui_controls_pause,Esc eller P: paus,"Controls list: btn_pause. Esc leaves browser fullscreen, hence P too. Enter does not pause: players press it to confirm.",36
+ui_controls_pause,"Esc eller P: paus, M: karta","Controls list: btn_pause and btn_map. Esc leaves browser fullscreen, hence P too. Enter does not pause: players press it to confirm. M opens the map screen (V7) from the map or from a house.",36
 ui_about_title,Om spelet,About screen title.,24
 ui_about_fan,Ett fanprojekt för\nSweClockers-communityn.,About: what this is.,72
 ui_about_contest,Ett bidrag till SweClockers\ntävling.,About: the contest entry.,72
@@ -98,3 +99,6 @@ ui_trade_sold,Sålt: {item}.,Generic sale confirmation.,36
 ui_konami_first,"Konami-koden! Ingen kan stoppa dig.\n+{n} upp-tummar, full HP.","First activation per save: KONAMI_LIKES, full HP, invincibility on.",72
 ui_konami_on,"Odödlighet: på. Fusk, men snyggt.","Later activation, invincibility turned on.",36
 ui_konami_off,Odödlighet: av. Nu gäller det.,"Later activation, invincibility turned off.",36
+map_title,Karta,"Map screen (V7): the heading of the top row.",16
+map_you_are_here,Du är här,"Map screen: the legend of the blinking marker on the top row, and the tag on the house the player is in.",16
+map_close_hint,B: Stäng,"Map screen: the top row, right. B is btn_b; btn_map closes the screen too.",16
