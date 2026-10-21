@@ -29,6 +29,8 @@ DETOUR = 13
 HAZARD_COST = 25
 STEP_SEC = 16 / 64  # OW_SPEED
 STAND = ".ZIPR"
+ZONE_STAND = ".ZIPR~"  # the glyphs a step can roll on (room_data.gd ZONE_STAND)
+DOORS = "DBUV"  # a door, a boss link and the two stairs: end points of a walk
 BLOCKED_OBJECTS = "NASK"
 RUNS = 200
 AREAS = "SMFDGKOR"  # R: the roads of the map, in no town
@@ -55,15 +57,37 @@ class World:
         self.rooms = {}
         for r in rows("data/rooms.csv"):
             grid = [g for g in open(os.path.join(ROOT, f"data/rooms/{r['id']}.txt")).read().split("\n") if g]
-            self.rooms[r["id"]] = {"area": r["area"], "scale": float(r["zone_scale"]), "split": int(r["split_x"]), "grid": grid,
-                                   "doors": {}, "objects": {}, "pickups": {}}
+            self.rooms[r["id"]] = {"area": r["area"], "scale": float(r["zone_scale"]), "zone": r["zone"], "zone_id": r["zone_id"], "grid": grid,
+                                   "doors": {}, "objects": {}, "pickups": {}, "zones": []}
         for d in rows("data/doors.csv"):
             self.rooms[d["room"]]["doors"][(int(d["col"]), int(d["row"]))] = d
         for o in rows("data/objects.csv"):
             self.rooms[o["room"]]["objects"][(int(o["col"]), int(o["row"]))] = o
         for p in rows("data/pickups.csv"):
             self.rooms[p["room"]]["pickups"][(int(p["col"]), int(p["row"]))] = p
-        self.regions = rows("data/map_regions.csv")
+        self.regions = []  # the towns
+        for g in rows("data/map_regions.csv"):
+            if g["zone"] == "":
+                self.regions.append(g)
+            else:  # a zone rectangle: a blank area is the room's, a blank scale the room's
+                room = self.rooms[g["room"]]
+                rect = (int(g["col"]), int(g["row"]), int(g["col"]) + int(g["w"]), int(g["row"]) + int(g["h"]))
+                room["zones"].append({"rect": rect, "id": g["zone_id"], "area": g["area"] or room["area"],
+                                      "scale": float(g["scale"]) if g["scale"] != "" else room["scale"]})
+
+    def zone_at(self, room, t):
+        """The zone a step onto a tile rolls in (room_data.gd zone_at): {id, scale, area}, or None. The last rectangle that holds the tile
+        wins; the room's own zone is `all` (every tile that can be stood on) or the `Z` lanes of its grid."""
+        r = self.rooms[room]
+        if self.glyph(room, t) not in ZONE_STAND:
+            return None
+        for z in reversed(r["zones"]):
+            x0, y0, x1, y1 = z["rect"]
+            if x0 <= t[0] < x1 and y0 <= t[1] < y1:
+                return z
+        if r["zone"] == "all" or (r["zone"] != "" and self.glyph(room, t) == "Z"):
+            return {"id": r["zone_id"], "scale": r["scale"], "area": r["area"]}
+        return None
 
     def area_of(self, room, t):
         """The area a step is booked to: the room's area, or on a map the town under the tile (the last row that holds it wins)."""
@@ -106,7 +130,7 @@ def dijkstra(room, start, opened=()):
         c, t = heapq.heappop(heap)
         if c > dist[t]:
             continue
-        if t != start and (W.glyph(room, t) in "DB") and W.rooms[room]["doors"].get(t, {}).get("kind") != "barrier":
+        if t != start and (W.glyph(room, t) in DOORS) and W.rooms[room]["doors"].get(t, {}).get("kind") != "barrier":
             continue
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (t[0] + d[0], t[1] + d[1])
@@ -114,7 +138,7 @@ def dijkstra(room, start, opened=()):
             obj = W.rooms[room]["objects"].get(n)
             if obj and n not in opened and gl in BLOCKED_OBJECTS:
                 continue
-            if gl not in STAND + "D~B" + (BLOCKED_OBJECTS if n in opened else ""):
+            if gl not in STAND + "D~B" + "UV" + (BLOCKED_OBJECTS if n in opened else ""):
                 continue
             nc = c + (HAZARD_COST if gl == "~" else 1)
             if nc < dist.get(n, 1e9):
@@ -134,7 +158,7 @@ def path(room, a, b, opened=()):
         preds = []
         for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             n = (t[0] + d[0], t[1] + d[1])
-            if n in dist and dist[n] + (HAZARD_COST if W.glyph(room, t) == "~" else 1) == dist[t] and (n == a or W.glyph(room, n) not in "DB" or W.rooms[room]["doors"].get(n, {}).get("kind") == "barrier"):
+            if n in dist and dist[n] + (HAZARD_COST if W.glyph(room, t) == "~" else 1) == dist[t] and (n == a or W.glyph(room, n) not in DOORS or W.rooms[room]["doors"].get(n, {}).get("kind") == "barrier"):
                 preds.append(n)
         if not preds:
             raise ValueError("path trace failed")
@@ -166,7 +190,7 @@ class Route:
     def _walk(self, tiles, label="", picked=()):
         at = {n: item for n, item in picked}
         for i, t in enumerate(tiles):
-            self.events.append(("step", self.room, t, W.glyph(self.room, t) == "Z"))
+            self.events.append(("step", self.room, t, W.zone_at(self.room, t)))
             self.tile = t
             if i + 1 in at:  # the pickup's tile is the last one of its stretch
                 self.events.append(("act", "pickup", at[i + 1]))
@@ -233,16 +257,28 @@ class Route:
         self.go(tile, label)
         self.events.append(("stage",))
 
+    def throw_out(self, door_tile, landing, label=""):
+        """Steps onto a derail door the Moderator has watched: the post is moved, and the map is entered again at the landing tile."""
+        self.go(door_tile, label)
+        self.room, self.tile = "MAP", landing
+        self.events.append(("enter", "MAP"))
 
-def zone_id(room, tile):
-    """The encounters.csv id of the zone under a tile (room_data.gd zone_id): the room, plus w or e in a room split in two."""
-    split = W.rooms[room]["split"]
-    return room if split == 0 else room + ("w" if tile[0] <= split else "e")
+    def chase(self, door_tile, label=""):
+        """The run for a house's door with the Moderator behind: the walk is by the shortest way, and a chase rolls no fights."""
+        tiles = path(self.room, self.tile, door_tile, self.opened)
+        for t in tiles:
+            self.events.append(("step", self.room, t, None))
+            self.tile = t
+        self.legs.append((self.room, label, len(tiles)))
+        d = W.rooms[self.room]["doors"][door_tile]
+        self.room, arr = W.arrival(d)
+        self.tile = arr
+        self.events.append(("enter", self.room))
 
 
 def expected_fights(events, on_fight=None, on_act=None):
-    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(room, zone, expected)` is
-    called for every step that can roll one and `on_act(kind, arg)` for every marked action, in walking order."""
+    """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(zone, expected)` is
+    called for every step that can roll one (with the zone, `W.zone_at`'s answer) and `on_act(kind, arg)` for every marked action, in walking order."""
     dist = {(0, 0, 0): 1.0}  # (grace, cooldown, zone_steps)
     fights = defaultdict(float)
     zone_steps_by_area = defaultdict(int)
@@ -257,14 +293,13 @@ def expected_fights(events, on_fight=None, on_act=None):
             dist = remap(dist, lambda g, cd, zs: (g, COOLDOWN, 0))
         else:
             _, room, t, zone = ev
-            r = W.rooms[room]
             area = W.area_of(room, t)
             steps_by_area[area] += 1
             if zone:
                 zone_steps_by_area[area] += 1
-            chance = CHANCE * r["scale"]
+            chance = CHANCE * (zone["scale"] if zone else 0.0)
             new = defaultdict(float)
-            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss"):
+            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss", "house", "stairs", "derail"):
                 continue  # a door step takes a door: the roller is not stepped
             for (g, cd, zs), p in dist.items():
                 quiet = g > 0 or cd > 0
@@ -279,7 +314,7 @@ def expected_fights(events, on_fight=None, on_act=None):
                 pf = 1.0 if zs2 >= PITY else chance
                 fights[area] += p * pf
                 if on_fight:
-                    on_fight(room, zone_id(room, t), p * pf)
+                    on_fight(zone, p * pf)
                 new[(g2, COOLDOWN, 0)] += p * pf
                 new[(g2, cd2, zs2)] += p * (1 - pf)
             dist = new
@@ -294,13 +329,25 @@ def remap(dist, fn):
 
 
 # ------------------------------------------------------------------ the typical first run
+LANDINGS = {r["house"]: (int(r["col"]), int(r["row"])) for r in rows("data/derail_landings.csv")}
+
+
 def typical_run():
     R = Route()
     G = W.rooms
     obj = lambda room, oid: [t for t, o in G[room]["objects"].items() if o["id"] == oid][0]
-    door_to = lambda room, to, kind=None: [t for t, d in G[room]["doors"].items() if d["to"] == to and (kind is None or d["kind"] == kind)][0]
+    # the door of `room` that leads to `to`: a house front or a way out is kind house or derail, stairs between the floors of a house
+    door_to = lambda room, to, kinds=("house", "derail", "stairs"): [t for t, d in G[room]["doors"].items() if d["to"] == to and d["kind"] in kinds][0]
     start = [(x, y) for y, line in enumerate(G["S1"]["grid"]) for x, c in enumerate(line) if c == "P"][0]
     R.start("S1", start)
+
+    def visit(house, *stops):
+        """Into a house by its front door, to each stop (object id, label) in turn, and out again onto the map."""
+        R.door(door_to("MAP", house), "to " + house)
+        for oid, label in stops:
+            R.near(obj(house, oid), label)
+        return lambda: R.door(door_to(house, "MAP"), "out of " + house)
+
     # Startsidan: Stammisen, the news comment, the help post on the square
     R.near(obj("S1", "stammisen_s1"), "Stammisen")
     R.near(obj("S1", "news_s1"), "news")
@@ -308,84 +355,83 @@ def typical_run():
     R.door(door_to("S1", "MAP"), "out")
     R.near(obj("MAP", "help_s2"), "help post")
     R.act("help", "help_s2")
-    # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups)
-    R.door(door_to("MAP", "M1"), "to M1")
+    # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups), each a house on the map
+    leave = visit("M1")
     R.act("enter_area", "M")
     R.near(obj("M1", "annons_m1_1"), "board 1")
     R.near(obj("M1", "sell_m1"), "sell spot")
     R.near(obj("M1", "annons_m1_2"), "board 2")
-    R.door(door_to("M1", "M2"), "to M2")
-    R.near(obj("M2", "annons_m2_1"), "board 3")
-    R.near(obj("M2", "annons_m2_2"), "board 4")
-    R.door(door_to("M2", "M1"), "back to M1")
-    R.door(door_to("M1", "MAP"), "out")
+    leave()
+    leave = visit("M2", ("annons_m2_1", "board 3"), ("annons_m2_2", "board 4"))
+    leave()
     # Fyndtrådar: the board and one deal post
-    R.door(door_to("MAP", "F1"), "to F1")
+    leave = visit("F1")
     R.act("enter_area", "F")
     R.near(obj("F1", "fynd_f1"), "Dagens fynd")
     R.act("fynd", "fynd_f1")
     R.near(obj("F1", "deal_unet"), "deal post")
     R.act("shop", "unet")
-    R.door(door_to("F1", "MAP"), "out")
-    # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 (boss link), back door
-    R.door(door_to("MAP", "D1"), "to D1")
+    leave()
+    # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 up the stairs of D2 (boss link)
+    leave = visit("D1")
     R.act("enter_area", "D")
     R.near(obj("D1", "stammisen_d1"), "Stammisen")
     R.near(obj("D1", "news_d1"), "news")
     R.act("news", "news_d1")
-    R.door(door_to("D1", "MAP", "link"), "out")
-    R.door(door_to("MAP", "D2", "link"), "to D2")
-    R.near(obj("D2", "help_d2"), "help post")
+    leave()
+    leave = visit("D2", ("help_d2", "help post"))
     R.act("help", "help_d2")
-    R.door(door_to("D2", "D3"), "to D3")
+    R.door(door_to("D2", "D3"), "up to D3")
     R.stage([t for t, d in G["D3"]["doors"].items() if d["kind"] == "boss"][0], "boss 1")
     R.act("stage", "B1")
     # Marknad again for the Toppklass GPU (walking back; the breadcrumb is not used)
-    R.door(door_to("D3", "MAP"), "back door")
-    R.door(door_to("MAP", "M1"), "to M1 for the GPU")
-    R.near(obj("M1", "annons_m1_1"), "GPU annons")
+    R.door(door_to("D3", "D2"), "down to D2")
+    leave()
+    leave = visit("M1", ("annons_m1_1", "GPU annons"))
     R.act("gpu", "annons_m1_1")
-    R.door(door_to("M1", "MAP"), "out")
-    # Grafikkort: G1 (news), Grindvakten, G2 (help post), G3 (boss link), back door
-    R.door(door_to("MAP", "G1"), "to G1")
+    leave()
+    # Grafikkort: G1 (news), G2 (Grindvakten at the foot of the stairs, the help post), G3 up the stairs (boss link)
+    leave = visit("G1")
     R.act("enter_area", "G")
     R.near(obj("G1", "news_g1"), "news")
     R.act("news", "news_g1")
-    R.door(door_to("G1", "MAP"), "out")
-    R.near(obj("MAP", "grindvakten"), "Grindvakten", open_it=True)
-    R.door(door_to("MAP", "G2", "link"), "to G2")
+    leave()
+    leave = visit("G2")
+    R.near(obj("G2", "grindvakten"), "Grindvakten", open_it=True)
     R.near(obj("G2", "help_g2"), "help post")
     R.act("help", "help_g2")
-    R.door(door_to("G2", "G3"), "to G3")
+    R.door(door_to("G2", "G3"), "up to G3")
     R.stage([t for t, d in G["G3"]["doors"].items() if d["kind"] == "boss"][0], "boss 2")
     R.act("stage", "B2")
-    R.door(door_to("G3", "MAP"), "back door")
-    # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 (boss link)
-    R.door(door_to("MAP", "K1"), "to K1")
+    R.door(door_to("G3", "G2"), "down to G2")
+    leave()
+    # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 up the stairs (boss link)
+    leave = visit("K1")
     R.act("enter_area", "K")
     R.near(obj("K1", "news_k1"), "news")
     R.act("news", "news_k1")
     R.near(obj("K1", "overklockaren"), "Överklockaren")
     R.act("shop", "overklockaren")
-    R.door(door_to("K1", "MAP"), "out")
-    R.door(door_to("MAP", "K2", "link"), "to K2")
-    R.near(obj("K2", "help_k2"), "help post")
+    leave()
+    leave = visit("K2", ("help_k2", "help post"))
     R.act("help", "help_k2")
-    R.door(door_to("K2", "K3"), "to K3")
+    R.door(door_to("K2", "K3"), "up to K3")
     R.stage([t for t, d in G["K3"]["doors"].items() if d["kind"] == "boss"][0], "boss 3")
     R.act("stage", "B3")
-    R.door(door_to("K3", "MAP"), "back door")
-    # Övriga ämnen: O1 (Stammisen, news), O2 (help post), O3 (boss link)
-    R.door(door_to("MAP", "O1"), "to O1")
+    R.door(door_to("K3", "K2"), "down to K2")
+    leave()
+    # Övriga ämnen: O1 (Stammisen, news; the front door works once and the Moderator warns), O2 by the chase (the post is moved,
+    # the player runs for O2's door from the landing; the chase rolls no fights), O3 (boss link)
+    leave = visit("O1", ("stammisen_o1", "Stammisen"), ("news_o1", "news"))
     R.act("enter_area", "O")
-    R.near(obj("O1", "stammisen_o1"), "Stammisen")
-    R.near(obj("O1", "news_o1"), "news")
     R.act("news", "news_o1")
-    R.door(door_to("O1", "MAP"), "out")
-    R.door(door_to("MAP", "O2", "link"), "to O2")
+    leave()
+    R.throw_out(door_to("MAP", "O1"), LANDINGS["O1"], "the post is moved")
+    R.chase(door_to("MAP", "O2"), "run for O2")
     R.near(obj("O2", "help_o2"), "help post")
     R.act("help", "help_o2")
-    R.door(door_to("O2", "O3"), "to O3")
+    R.door(door_to("O2", "MAP"), "out of O2")
+    R.door(door_to("MAP", "O3"), "to O3")
     R.stage([t for t, d in G["O3"]["doors"].items() if d["kind"] == "boss"][0], "boss 4")
     R.act("stage", "B4")
     return R
@@ -420,7 +466,7 @@ def report(build, runs=RUNS):
 def timeline(build, seed=1000):
     """One walk of the route as the list tools/balance_sim.gd plays: {"act": kind, "arg": ...} items in walking order, and between
     them {"fights": {zone id: expected wild fights}} for the steps that came before the next action. The zone ids are
-    encounters.csv's; `area` is the rooms.csv area the rewards use (the map is S whatever town it stands in)."""
+    encounters.csv's; `zone_area` is the area of each zone the rewards use (map_regions.csv `area`, blank: the room's)."""
     RNG.seed(seed)
     R = build()
     out = []
@@ -432,9 +478,9 @@ def timeline(build, seed=1000):
             out.append({"fights": {z: round(v, 4) for z, v in pending.items() if v > 1e-9}})
         pending.clear()
 
-    def on_fight(room, zone, amount):
-        pending[zone] += amount
-        area_of_zone[zone] = W.rooms[room]["area"]
+    def on_fight(zone, amount):
+        pending[zone["id"]] += amount
+        area_of_zone[zone["id"]] = zone["area"]
 
     def on_act(kind, arg):
         flush()

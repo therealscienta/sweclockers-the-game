@@ -19,6 +19,8 @@ const GDD_SYSTEMS := "res://docs/GDD-systems.md"
 const RANK_NAMES: Array[String] = ["Nybörjare", "Medlem", "Veteran", "Hedersmedlem", "Entusiast", "Legend"]
 const SAVE_PATH := "user://check_s6.json"
 const PERSIST_PATH := "user://check_s6_persist.json"
+## A real save of the v0.4.0 build (SAVE_VERSION 1): the 1.0.0 build refuses it (V6, docs/GDD-tech.md section 30).
+const SAVE_040 := "res://tools/fixtures/save_0.4.0.json"
 const TEXT_KEYS: Array[String] = [
 	"ui_hud_hp", "ui_hud_invincible", "ui_points", "ui_save_toast", "ui_rank_up_title", "ui_rank_up_body", "ui_coffee_use",
 	"ui_rank_1", "ui_rank_2", "ui_rank_3", "ui_rank_4", "ui_rank_5", "ui_rank_6",
@@ -75,17 +77,20 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	# Every gate atom in doors.csv is one that Profile.gate_check answers.
 	var atoms := 0
-	var map_atoms := 0  # every padlock of the world sits on the map: its barriers and one guarded side door
+	var map_atoms := 0  # every padlock of the world sits on the map: its barriers and fronts; the one guarded side door is the stairs of G2
 	for row in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(row.gate).split("+", false):
 			atoms += 0 if row.room == "MAP" else 1
 			map_atoms += 1 if row.room == "MAP" else 0
 			var kind := atom.get_slice(":", 0)
 			var arg := atom.get_slice(":", 1)
+			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:  # never opens: the front of a locked house, the end of a stub
+				_expect(row.room == "MAP", "door %s %s,%s: a gate that never opens is on the map" % [row.room, row.col, row.row])
+				continue
 			_expect(kind in ["boss", "rank", "flag"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
 			if kind == "rank":
 				_expect(_game.constants.has(arg), "gate atom '%s' names a constant of constants.csv" % atom)
-	_expect(atoms == 0 and map_atoms == 11, "doors.csv holds 11 gate atoms, all on the map, and none in a thread (%d, %d)" % [map_atoms, atoms])
+	_expect(atoms == 1 and map_atoms > 20, "doors.csv holds its gate atoms on the map, and only the stairs of G2 has one in a house (%d, %d)" % [map_atoms, atoms])
 	# The rank table of GDD-systems section 2: Points, max HP, ATK, DEF per rank.
 	var table := _gdd_ranks()
 	_expect(table.size() == 6, "GDD-systems section 2 lists 6 ranks (%d)" % table.size())
@@ -240,7 +245,9 @@ func _check_save() -> void:
 	_ow._collected["p01"] = true
 	_expect(s.write(), "write() succeeds")
 	var raw := FileAccess.get_file_as_string(s.path)
-	_expect(raw.begins_with("{\n\t\"version\": 1"), "the file starts with its version")
+	var version: int = _game.const_int("SAVE_VERSION")
+	_expect(version >= 2, "SAVE_VERSION is past the 0.4.x saves' 1 (%d)" % version)
+	_expect(raw.begins_with("{\n\t\"version\": %d," % version), "the file starts with its version")
 	var data: Dictionary = JSON.parse_string(raw)
 	for key in ["version", "likes", "points", "hp", "playtime_sec", "flags", "rest", "position", "payouts"]:
 		_expect(data.has(key), "the file has the key %s" % key)
@@ -292,11 +299,35 @@ func _check_save() -> void:
 	_expect(not s.load_game() and s.error == s.Problem.CORRUPT, "JSON that is not a dictionary is CORRUPT")
 	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 	_write_file(SAVE_PATH, JSON.stringify({"version": 99, "likes": 5}))
+	_expect(s.inspect() == s.Problem.NEWER and s.has_save(), "inspect() says NEWER and leaves the file")
 	_expect(not s.load_game() and s.error == s.Problem.NEWER and s.has_save(), "a save from a newer build is refused and kept")
-	_write_file(SAVE_PATH, JSON.stringify({"version": 1, "likes": "lots", "points": -5, "hp": 9999, "flags": [1, 2], "rest": 3, "position": "x", "playtime_sec": null}))
+
+	# A save from an older build (V6): refused and kept like a newer one, nothing of it reaches the game, and the title can tell
+	# before it loads (inspect()). The 0.4.0 file is a real one; the others are the ways an old or edited file can say "older".
+	var untouched := {"likes": p.likes, "points": p.points, "payouts": section_state.payouts.duplicate()}
+	_events.clear()
+	s.loaded.connect(_log("loaded"))
+	var old_saves := {"the v0.4.0 save": FileAccess.get_file_as_string(SAVE_040), "version 0": JSON.stringify({"version": 0, "likes": 5}), "version -3": JSON.stringify({"version": -3, "likes": 5})}
+	old_saves["version 1 (a hand-built one)"] = JSON.stringify({"version": 1, "likes": 5, "points": 5, "hp": 5})
+	for what: String in old_saves:
+		_write_file(SAVE_PATH, old_saves[what])
+		_expect(s.inspect() == s.Problem.OLDER and s.has_save(), "inspect() says OLDER for %s and leaves the file" % what)
+		_expect(not s.load_game() and s.error == s.Problem.OLDER, "load_game() refuses %s as OLDER" % what)
+		_expect(s.has_save() and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "%s is kept until a new game replaces it (no .bad)" % what)
+	_expect(_count("loaded") == 0 and p.likes == untouched.likes and p.points == untouched.points and section_state.payouts == untouched.payouts, "an older save puts nothing into the game")
+	s.loaded.disconnect(s.loaded.get_connections()[0].callable)
+	_write_file(SAVE_PATH, "this is not json {")
+	_expect(s.inspect() == s.Problem.CORRUPT and s.has_save() and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "inspect() says CORRUPT but does not move the file")
+	_expect(not s.load_game() and s.error == s.Problem.CORRUPT, "load_game() then moves it")
+	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
+	_expect(s.inspect() == s.Problem.MISSING, "inspect() says MISSING with no file")
+	_write_file(SAVE_PATH, JSON.stringify(s.to_dict()))
+	_expect(s.inspect() == s.Problem.NONE and s.load_game() and s.error == s.Problem.NONE, "a save of this build is NONE and loads")
+
+	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": "lots", "points": -5, "hp": 9999, "flags": [1, 2], "rest": 3, "position": "x", "playtime_sec": null}))
 	_expect(s.load_game(), "wrongly typed fields still load")
 	_expect(p.likes == 20 and p.points == 0 and p.hp == 30 and p.flags.is_empty() and p.rest.room == "S1" and s.position.is_empty() and p.playtime_sec == 0.0, "wrongly typed fields fall back to the new-game values (likes %d, hp %d)" % [p.likes, p.hp])
-	_write_file(SAVE_PATH, JSON.stringify({"version": 1, "likes": -50, "points": 999999, "hp": 0}))
+	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": -50, "points": 999999, "hp": 0}))
 	s.load_game()
 	_expect(p.likes == 0 and p.rank == 5 and p.hp == 1, "a hand-edited file is clamped (Likes 0, Legend, 1 HP)")
 	# A position that does not exist.
@@ -412,8 +443,8 @@ func _check_session() -> void:
 	p.heal_full()
 
 	# A door changes the room: autosave, and the map keeps the band on its top row (a thread with doors there moves it: check_s15).
-	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
-	await _tap(&"btn_right")
+	_ow.start("S1", Vector2i(10, 9), Vector2i.DOWN)
+	await _tap(&"btn_down")
 	await _wait(0.9)
 	await _frames(2)
 	_expect(_ow.room.id == "MAP" and hud._band.position == Vector2(0, 2), "the map puts the HUD band at the top left")
@@ -422,24 +453,27 @@ func _check_session() -> void:
 	_expect(_saved().get("position", {}).get("room") == "MAP", "a room change is autosaved")
 
 	# Gates: a boss opens boss:1, a rank opens Stationära datorer, and the padlocks follow at once.
-	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
-	var boss_door := Vector2i(39, 21)
+	var boss_door := _door_with("MAP", "boss:1", "thread_area_grafikkort")
 	var rank_door := _door_with("MAP", "rank:GATE_RANK_STATIONARA")
+	var boss_near := _near(_ow.room, boss_door)
+	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	_expect(_ow._lock_sprites[boss_door].visible, "the boss barrier is shut")
 	_expect(hud._faced_name().get("text") == "Låst: Grafikkort", "facing the barrier, the bar names it (%s)" % str(hud._faced_name()))
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(38, 21), "a closed boss barrier holds the player back")
+	await _tap(boss_near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == boss_near.tile, "a closed boss barrier holds the player back")
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet", "a closed link opens a box titled Ingen behörighet")
 	_expect(_dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.\nKrävs: besegra Beigetornet.", "that says what it needs: boss 1 (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(31, 27), Vector2i.UP)
-	await _tap(&"btn_up")
+	var rank_near := _near(_ow.room, rank_door)
+	_ow.start("MAP", rank_near.tile, rank_near.facing)
+	await _tap(rank_near.key)
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text.ends_with("\nKrävs: rangen Medlem."), "the road to Stationära datorer asks for the rank Medlem (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(47, 13), Vector2i.UP)
-	await _tap(&"btn_up")
+	var two_near := _near(_ow.room, _door_with("MAP", "boss:2+rank:GATE_RANK_KYLNING"))
+	_ow.start("MAP", two_near.tile, two_near.facing)
+	await _tap(two_near.key)
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.", "the way to Kylning och överklockning asks for two things: the notice comes first")
 	await _wait(2.5)
@@ -447,7 +481,7 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
+	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")
 	_expect(_ow._lock_sprites[rank_door].visible, "the rank barrier is still shut at Nybörjare")
@@ -467,8 +501,8 @@ func _check_session() -> void:
 	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast puts x0.8 on the overworld's encounter chance")
 	_em.use_repel()
 	_expect(is_equal_approx(_ow.chance_mult, 0.24), "Repel puts x0.24 on it")
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(39, 21), "the open boss barrier is plain road")
+	await _tap(boss_near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == boss_door, "the open boss barrier is plain road")
 	_expect(_em.repel_steps == 99 or _em.repel_steps == 98, "a step wears the Repel down (%d)" % _em.repel_steps)
 	await _wait(BANNER_WAIT)
 	_expect(not hud._banner.visible, "the banner goes away by itself")
@@ -488,9 +522,11 @@ func _check_session() -> void:
 
 	# Hazards cost HP through Profile.
 	p.heal_full()
-	_ow.start("K2", Vector2i(4, 5), Vector2i.RIGHT)
+	_ow.start("K2")
+	var vent_near := _near(_ow.room, _ow.room.tiles_of("~")[0])
+	_ow.start("K2", vent_near.tile, vent_near.facing)
 	var hp_before: int = p.hp
-	await _tap(&"btn_right")
+	await _tap(vent_near.key)
 	_expect(p.hp == hp_before - roundi(p.max_hp * 0.1), "a vent step costs 10%% of max HP (%d to %d)" % [hp_before, p.hp])
 	var lost: int = hp_before - p.hp
 	_expect(hud._notice_lines == PackedStringArray(["En ventil fräser till!", "-%d HP." % lost]) and hud._notice_left >= _game.read_sec("En ventil fräser till!\n-%d HP." % lost) - 0.1, "and the bar says so, for as long as it takes to read (%s)" % str(hud._notice_lines))
@@ -570,12 +606,14 @@ func _check_session() -> void:
 	_ow.queue_free()
 	await _frames(2)
 
-	# No save, then a corrupt one: both start a new game.
-	for case in ["none", "corrupt"]:
+	# No save, a corrupt one, then a save of the v0.4.0 build: all start a new game, and the last is replaced by one of this build.
+	for case in ["none", "corrupt", "older"]:
 		DirAccess.remove_absolute(SAVE_PATH)
 		DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 		if case == "corrupt":
 			_write_file(SAVE_PATH, "garbage")
+		if case == "older":
+			_write_file(SAVE_PATH, FileAccess.get_file_as_string(SAVE_040))
 		p.add_likes(100)
 		_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
 		root.add_child(_ow)
@@ -590,6 +628,9 @@ func _check_session() -> void:
 		_expect(_em.repel_steps == 0 and _em.snapshot().repeat.is_empty() and is_equal_approx(_ow.chance_mult, 1.0), "a new game clears the wins and the Repel")
 		if case == "corrupt":
 			_expect(FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "the unreadable save was kept as .bad")
+		if case == "older":
+			_expect(s.error == s.Problem.OLDER and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "Continue said OLDER and kept no .bad")
+			_expect(s.inspect() == s.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION") and int(_saved().get("likes", 0)) == 20, "the new game replaced the old file with a save of this build (version %s)" % str(_saved().get("version")))
 		session2.queue_free()
 		hud2.queue_free()
 		_ow.queue_free()
@@ -611,12 +652,12 @@ func _check_encounters(hud: Control) -> void:
 	p.heal_full()
 	p.points = 100
 	p.hp = 20
-	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
+	_ow.start("MAP", Vector2i(44, 59), Vector2i.UP)
 	var likes0: int = p.likes
 	var points0: int = p.points
 
 	# A win: the mode sees the profile's numbers, the HUD gives way, the table reward is paid once and saved.
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return _mode_scene() != null, 3.0), "an encounter puts its mode scene on screen")
 	var ctx: Dictionary = _mode_scene()._ctx if _mode_scene() != null else {}
 	_expect(ctx.get("likes") == likes0 and ctx.get("points") == points0 and ctx.get("hp") == 20 and ctx.get("max_hp") == p.max_hp and ctx.get("rank") == 1, "the mode starts from the profile's numbers (%s)" % str([ctx.get("likes"), ctx.get("points"), ctx.get("hp"), ctx.get("rank")]))
@@ -627,7 +668,7 @@ func _check_encounters(hud: Control) -> void:
 	_expect(paid.size() == 1 and paid[0][2].likes == 8 and paid[0][2].points == 14, "a first win over a troll_bait in Startsidan pays 8 Likes and 14 Points (%s)" % str(paid[0][2] if not paid.is_empty() else {}))
 	_expect(p.likes == likes0 + 8 and p.points == points0 + 14 and p.hp == 20, "Profile got exactly that, once (%d, %d)" % [p.likes, p.points])
 	await _frames(2)
-	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(29, 39), "the HUD is back and the player is on the same tile, free to move")
+	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(44, 59), "the HUD is back and the player is on the same tile, free to move")
 	var data := _saved()
 	_expect(data.get("likes") == float(p.likes) and data.get("points") == float(p.points), "the reward was autosaved")
 	_expect(data.get("encounters", {}).get("repeat", {}).get("S:troll_bait") == 1.0, "the win is in the encounters section of the file")
@@ -636,7 +677,7 @@ func _check_encounters(hud: Control) -> void:
 	p.points = 295
 	p.hp = 5
 	var banners: int = hud._banners.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	await _until(func() -> bool: return paid.size() == 2 and not _em.running, 6.0)
 	_expect(paid.size() == 2 and paid[1][2].likes == 6 and paid[1][2].points == 11, "the second win decays to 6 Likes and 11 Points (%s)" % str(paid[1][2] if paid.size() > 1 else {}))
 	_expect(p.points == 306 and p.rank == 2 and p.hp == p.max_hp, "295 + 11 Points is Veteran, and the rank-up healed the 5 HP (%d, rank %d, %d HP)" % [p.points, p.rank, p.hp])
@@ -648,8 +689,8 @@ func _check_encounters(hud: Control) -> void:
 	p.likes = 100
 	p.hp = 12
 	var points1: int = p.points
-	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
+	_ow.start("MAP", Vector2i(44, 59), Vector2i.UP)
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
 	await _until(func() -> bool: return paid.size() == 3 and not _em.running, 6.0)
 	_expect(paid.size() == 3 and paid[2][2].likes == -25 and paid[2][2].respawn, "a defeat costs 25 of 100 Likes (%s)" % str(paid[2][2] if paid.size() > 2 else {}))
 	_expect(p.likes == 75 and p.points == points1, "Profile lost 25 Likes once and no Points (%d)" % p.likes)
@@ -688,12 +729,25 @@ func _mode_scene() -> Node:
 
 # ---- helpers ----
 
-func _door_with(room_id: String, gate: String) -> Vector2i:
+func _door_with(room_id: String, gate: String, place := "") -> Vector2i:
 	for t: Vector2i in _ow._rooms[room_id].doors:
-		if _ow._rooms[room_id].doors[t].gate == gate:
+		var door: Dictionary = _ow._rooms[room_id].doors[t]
+		if door.gate == gate and (place.is_empty() or door.place == place):
 			return t
 	_expect(false, "%s has a door with gate %s" % [room_id, gate])
 	return Vector2i.ZERO
+
+
+const KEYS := {Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right", Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down"}
+
+
+## A standable tile next to `target` and the way it faces it: {tile, facing, key}.
+func _near(room: RoomData, target: Vector2i) -> Dictionary:
+	for d: Vector2i in KEYS:
+		if ".ZIPR".contains(room.glyph(target - d)):
+			return {"tile": target - d, "facing": d, "key": KEYS[d]}
+	_expect(false, "%s %s has a floor tile beside it" % [room.id, target])
+	return {"tile": target, "facing": Vector2i.DOWN, "key": &"btn_down"}
 
 
 func _saved() -> Dictionary:

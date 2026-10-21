@@ -139,7 +139,7 @@ async function playBattle(page, logs, ms = 150000) {
 		key = key === "ArrowUp" ? "ArrowDown" : "ArrowUp";
 	}
 	const encounter = logs.find((l) => l.includes("[S2] encounter")) || "";
-	expect(encounter.includes('"wild"') && encounter.includes('"MAP"'), `a wild encounter fires in zone MAP (${encounter})`);
+	expect(encounter.includes('"wild"') && encounter.includes('"FIELD_A"'), `a wild encounter fires in zone FIELD_A (${encounter})`);
 	await page.screenshot({ path: path.join(outDir, "s2-web-encounter.png") });
 
 	// S4: the EncounterManager plays the transition (1.2 s), runs the battle mode and hands control back.

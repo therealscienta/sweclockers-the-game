@@ -11,10 +11,11 @@ extends Node2D
 ## its children by their y, so one nearer to the viewer is in front; props, doors and pickups are in `Props` below it. A character frame
 ## is 16 px wide and 16 or 24 px tall, and `Art.stand` puts its feet on the bottom edge of its tile.
 ##
-## S16 (section 23): a door of the kind `derail` is a plain link the first time. Once `derail_warned` says the player has been told off,
-## it does not take them through: the overworld locks itself and asks (`derail_moved`), and when its handler calls `throw_out()` the
-## player stands on the map in front of the building they were in, which is locked, and a `Moderator` chases them. The chase ends by
-## a catch (`moderator_caught`) or an escape (`chase_ended`); the overworld knows nothing of Likes, flags or bans.
+## S16 (sections 23 and 28): the front door of a derail house (O1, O2) is an ordinary house door the first time. Once `derail_warned` says
+## the player has been told off, it does not take them in: the overworld locks itself and asks (`derail_moved`), and when its handler calls
+## `throw_out()` the player stands at the house's landing tile (data/derail_landings.csv), the house is locked, and a `Moderator` appears
+## `MOD_SPAWN_STEPS` path tiles away and chases them. The chase ends by a catch (`moderator_caught`) or an escape (`chase_ended`); the
+## overworld knows nothing of Likes, flags or bans.
 
 signal room_changed(room_id: String)
 ## Every finished step, with the tile the player now stands on.
@@ -31,7 +32,7 @@ signal pickup_blocked(pickup_id: String, item_id: String)
 signal hazard_stepped(damage_pct: float, kind: String)
 ## The player pushed against a door that `gate_check` refused, with the gate string from doors.csv.
 signal door_blocked(gate: String)
-## {kind: "wild", zone_id, room, area} from a hidden zone, or {kind: "boss", stage_id, room, area, confirm: true} from a boss
+## {kind: "wild", zone_id, room, area} from a zone (`RoomData.zone_at`), or {kind: "boss", stage_id, room, area, confirm: true} from a boss
 ## link (`confirm` asks the player first; a handler that turns the link down calls `back_off()`). The overworld locks itself;
 ## the handler calls `encounter_finished()` when it hands control back.
 signal encounter_requested(encounter: Dictionary)
@@ -54,6 +55,10 @@ const TILE := RoomData.TILE
 const WALK_FPS := 8.0
 ## The `door_blocked` gate of a building the Moderator has locked.
 const GATE_MODERATOR := "moderator"
+## The `door_blocked` gate of the front of a locked house (houses.csv class L): a gate that never opens.
+const GATE_LOCKED := RoomData.GATE_LOCKED
+## The `door_blocked` gate of the closed gate at the end of a stub road: it never opens either.
+const GATE_LOCKED_ROAD := RoomData.GATE_LOCKED_ROAD
 const DIRS: Dictionary[StringName, Vector2i] = {
 	&"btn_up": Vector2i.UP, &"btn_down": Vector2i.DOWN, &"btn_left": Vector2i.LEFT, &"btn_right": Vector2i.RIGHT,
 }
@@ -96,9 +101,11 @@ var chase: Moderator
 var chasing := false
 
 var _rooms: Dictionary[String, RoomData] = {}
-var _mod_spawns: Dictionary[String, Vector2i] = {}
-var _mod_lock := RoomData.NO_TILE  ## the front door of the thread the player was thrown out of, shut while the Moderator is there
-var _mod_lock_room := ""
+var _landings: Dictionary[String, Dictionary] = {}
+var _derail_door: Dictionary = {}  ## the front door the Moderator is throwing the player out of, from `derail_moved` to `throw_out()`
+var _derail_tile := RoomData.NO_TILE
+var _mod_lock := RoomData.NO_TILE  ## the front door of the house the player was thrown out of, shut while the Moderator is there
+var _mod_lock_room := ""  ## the id of that house
 var _mod_lock_sprite: Sprite2D
 var _chase_id := 0  ## counts the chases and the ends of one, so a swing that outlives its chase says nothing
 var _moves: Dictionary[String, String] = {}
@@ -130,7 +137,7 @@ func _ready() -> void:
 	add_to_group(&"overworld")
 	_rooms = RoomData.load_all(data_dir)
 	_moves = RoomData.load_moves(data_dir)
-	_mod_spawns = RoomData.load_mod_spawns(data_dir)
+	_landings = RoomData.load_derail_landings(data_dir)
 	_world_home = _world.position
 	_step_sec = TILE / Game.const_float("OW_SPEED")
 	_prompt.texture = Art.prompt()
@@ -366,13 +373,17 @@ func _finish_step() -> void:
 		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"), room.hazard_sprite.trim_prefix("ov_"))
 	if room.doors.has(tile) and room.doors[tile].kind != "barrier":  # a barrier whose gate is open is only floor
 		var door := room.doors[tile]
-		if _derail_live(door) and derail_warned.call():
+		if _derail_live(door) and derail_warned.call() and not chasing:  # a door while he chases is the way out, whoever's it is
 			locked = true
+			_derail_door = door
+			_derail_tile = tile
 			derail_moved.emit(door)
 		else:
 			_take_door(door)
-	elif _roller.step(glyph == "Z" and not chasing, Game.const_float("ENC_CHANCE_STEP") * room.zone_scale * chance_mult):
-		_request({"kind": "wild", "zone_id": room.zone_id(tile)})
+	else:
+		var zone := {} if chasing else room.zone_at(tile)  # the Moderator's chase never rolls a fight, even in a zone that covers the town
+		if _roller.step(not zone.is_empty(), Game.const_float("ENC_CHANCE_STEP") * float(zone.get("scale", 0.0)) * chance_mult):
+			_request({"kind": "wild", "zone_id": zone.id, "area": zone.area})
 
 
 func _take_door(door: Dictionary) -> void:
@@ -400,41 +411,34 @@ func _take_door(door: Dictionary) -> void:
 
 func _request(encounter: Dictionary) -> void:
 	encounter["room"] = room.id
-	encounter["area"] = room.area
+	encounter["area"] = encounter.get("area", room.area)
 	locked = true
 	encounter_requested.emit(encounter)
 
 
-## True for a derail door in a room that has a way out onto a map where a chase can run: the room has a spawn row (data/mod_spawns.csv)
-## and a front door to a room that scrolls. A room without them (a check's fixture) has plain links, and no warning.
+## True for the front door of a house with a landing tile (data/derail_landings.csv): the doors of O1 and O2. A data folder without the file
+## (a check's fixture) has plain doors, and no warning.
 func _derail_live(door: Dictionary) -> bool:
-	return door.kind == "derail" and _mod_spawns.has(room.id) and not _front_exit(room).is_empty()
+	return door.kind == "derail" and _landings.has(String(door.to))
 
 
-## The door of a thread that leads out onto the map: the link or the page turn whose partner is in a room that scrolls. A breadcrumb sign
-## is not one.
-func _front_exit(from: RoomData) -> Dictionary:
-	for door: Dictionary in from.doors.values():
-		if door.kind in ["link", "pager"] and _rooms.has(door.to) and _rooms[door.to].scrolls():
-			return door
-	return {}
-
-
-## The Moderator moves the player's post: out through the front door of the thread they are in, onto the map in front of that building,
-## which stays locked until the chase is over, with him on his spawn tile. Awaitable; the handler of `derail_moved` calls it once its
-## line has been read.
+## The Moderator moves the player's post: out of the house whose door they stepped on, to its landing tile on the map. The house stays locked
+## until the chase is over, and he stands `MOD_SPAWN_STEPS` path tiles away. Awaitable; the handler of `derail_moved` calls it once its line
+## has been read.
 func throw_out() -> void:
-	var from := room
-	var front := _front_exit(from)
-	if front.is_empty():
+	var door := _derail_door
+	var door_tile := _derail_tile
+	_derail_door = {}
+	_derail_tile = RoomData.NO_TILE
+	if door.is_empty() or not _landings.has(String(door.to)):
 		locked = false
 		return
 	_busy = true
 	if fade:
 		await fade.fade_out()
-	var landing := (_rooms[front.to] as RoomData).arrival(front.to_tile, front.way)
-	start(front.to, landing.tile, landing.facing)
-	_begin_chase(from.id, front.to_tile)
+	var landing: Dictionary = _landings[String(door.to)]
+	start(room.id, landing.tile, landing.facing)
+	_begin_chase(String(door.to), door_tile)
 	if fade:
 		await fade.fade_in()
 	_busy = false
@@ -443,7 +447,7 @@ func throw_out() -> void:
 	chase_bark.emit()
 
 
-## Locks the building and puts the Moderator on his tile (the `from` row of data/mod_spawns.csv) in the town the player landed in.
+## Locks the house `from` at its front door and puts the Moderator on his spawn tile in the town the player landed in.
 func _begin_chase(from: String, door_tile: Vector2i) -> void:
 	_mod_lock = door_tile
 	_mod_lock_room = from
@@ -451,7 +455,8 @@ func _begin_chase(from: String, door_tile: Vector2i) -> void:
 	_chase_id += 1
 	chase = Moderator.new()
 	_actors.add_child(chase)  # in front of the player when he stands south of him and behind when north, over him on his tile
-	chase.begin(room, _mod_spawns[from], room.region_at(tile))
+	var town := room.region_at(tile)
+	chase.begin(room, Moderator.spawn_for(room, tile, town, Game.const_int("MOD_SPAWN_STEPS")), town)
 	chase.closing_in.connect(chase_bark.emit)
 	chasing = true
 
@@ -544,7 +549,7 @@ func _collect(at: Vector2i) -> void:
 
 func _gate_open(gate: String) -> bool:
 	for atom in gate.split("+", false):
-		if not gate_check.call(atom):
+		if atom == GATE_LOCKED or atom == GATE_LOCKED_ROAD or not gate_check.call(atom):
 			return false
 	return true
 
@@ -572,7 +577,7 @@ func _build_props() -> void:
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
-		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows))
+		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t))
 		if art != "":
 			var sprite := _add_prop(t, Art.tile(art, room.tileset), 0.0 if barrier else 2.0)
 			if barrier:  # the barrier is its own padlock: it is there while the gate is shut

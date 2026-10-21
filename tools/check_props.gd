@@ -129,11 +129,13 @@ func _room(room: RoomData) -> void:
 			if piece.any(func(tile: Vector2i) -> bool: return _on_edge(room, tile)):
 				continue
 			for tile in piece:
+				if room.scrolls() and room.region_at(tile) == "":  # the terrain between the towns of a map is plain wall; inside a town a wall is a house, a plot or a prop
+					continue
 				_expect(room.props.has(tile), "%s %s: a free-standing wall is a prop, not plain wall" % [room.id, tile])
-	# Decor must not show where the hidden zones are: the zone tiles carry some of it, in rough proportion to the floor. A room that
-	# draws its zones (the map's cable tangles) has nothing to hide.
+	# Decor must not show where the hidden zones are: the zone tiles carry some of it, in rough proportion to the floor. A room whose
+	# zones are drawn (the map's cable tangles) has nothing to hide.
 	var zones := room.tiles_of("Z")
-	if zones.is_empty() or room.zone_sprite != "":
+	if zones.is_empty() or room.zone == RoomData.ZONE_VISIBLE:
 		return
 	var plain := room.tiles_of(".")
 	var on_zone := zones.filter(func(t: Vector2i) -> bool: return room.decor.has(t)).size()

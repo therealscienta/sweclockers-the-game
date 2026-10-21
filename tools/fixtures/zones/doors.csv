@@ -1,0 +1,6 @@
+room,col,row,kind,to,to_col,to_row,gate,label,place,way
+MAP,12,7,link,T1,10,9,,thread_area_stationara,,
+MAP,14,6,barrier,,0,0,boss:1,,,
+T1,10,10,link,MAP,12,7,,thread_link_back,thread_area_startsidan,s
+T2,10,10,link,MAP,12,7,,thread_link_back,thread_area_startsidan,s
+T3,10,10,link,MAP,12,7,,thread_link_back,thread_area_startsidan,s

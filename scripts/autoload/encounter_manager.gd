@@ -107,7 +107,7 @@ func attach(overworld: Overworld, mode_host: Node, fade: Fade) -> void:
 	refresh_chance()
 
 
-## Loads data/encounters.csv (`id,kind,enemy_id,weight,level,mode`): the rows of one zone id (a room id, `D2w`, ...) or
+## Loads data/encounters.csv (`id,kind,enemy_id,weight,level,mode`): the rows of one zone id (a zone of map_regions.csv or rooms.csv, `YARD_D_W`, ...) or
 ## stage id (`B1` ...) are the weighted choices for that zone.
 func reload_table() -> void:
 	_rows.clear()

@@ -1,7 +1,7 @@
 # res://tools/check_s2.gd
 extends SceneTree
 ## Headless S2 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s2.gd
-## Part 1 checks the room data against docs/GDD-levels.md. Part 2 drives the Overworld with real input actions.
+## Part 1 checks the data of the 26 house rooms (docs/GDD-tech.md section 25). Part 2 drives the Overworld with real input actions.
 ## Exits 1 and lists every failure; prints "S2 CHECK PASS" when all checks hold.
 ## Waits count game seconds (the summed process delta), so the result is the same with or without --fixed-fps.
 
@@ -13,8 +13,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const GDD_LEVELS := "res://docs/GDD-levels.md"
-const LEGAL := "#.DNZIASKB~P"
+const LEGAL := "#.DNZIASKB~PUV"
 const OBJECT_KINDS := {"N": ["npc"], "K": ["kaffe"], "A": ["news", "help", "fynd", "crumb"], "S": ["annons", "sell", "deal"]}
 const STAND := ".ZIPR"  # glyphs the player can stand on without a hazard
 
@@ -59,23 +58,22 @@ func _expect(ok: bool, what: String) -> void:
 # ---- part 1: data ----
 
 func _check_data() -> void:
-	_expect(_rooms.size() == 18 and _all.size() == 19, "18 thread rooms and the map in rooms.csv (%d, %d)" % [_rooms.size(), _all.size()])
-	var gdd := _gdd_rules()
+	_expect(_rooms.size() == 26 and _all.size() == 27, "26 house rooms and the map in rooms.csv (%d, %d)" % [_rooms.size(), _all.size()])
 	var door_rows := 0
 	var ids: Dictionary[String, bool] = {}
 	for id in _rooms:
 		var room := _rooms[id]
-		_expect(room.grid.size() == RoomData.ROWS, "%s has 11 rows" % id)
+		_expect(room.rows == room.grid.size() and room.cols > 0 and room.cols <= RoomData.COLS and room.rows <= RoomData.ROWS, "%s fits the screen (%d x %d)" % [id, room.cols, room.rows])
 		for row in room.grid:
-			_expect(row.length() == RoomData.COLS, "%s rows are 20 wide" % id)
+			_expect(row.length() == room.cols, "%s rows are %d wide" % [id, room.cols])
 			for ch in row:
 				_expect(LEGAL.contains(ch), "%s uses legal glyphs only (%s)" % [id, ch])
 		_expect(room.start != RoomData.NO_TILE or id != "S1", "S1 has a P start")
-		# doors and boss links
-		var door_tiles := room.tiles_of("D") + room.tiles_of("B")
+		# doors and boss links: a front door in the wall ring, a stairs on a U or V tile inside
+		var door_tiles := room.tiles_of("D") + room.tiles_of("B") + room.tiles_of("U") + room.tiles_of("V")
 		var crumbs := room.doors.values().filter(func(d: Dictionary) -> bool: return d.kind == "crumb").size()
-		_expect(door_tiles.size() == room.doors.size() - crumbs, "%s: every D and B tile has one doors.csv row" % id)
-		_expect(crumbs == (1 if id in ["M1", "F1", "D1", "G1", "K1", "O1"] else 0), "%s: the pinned thread of a section has the breadcrumb sign and no other room does (%d)" % [id, crumbs])
+		_expect(door_tiles.size() == room.doors.size() - crumbs, "%s: every D, B, U and V tile has one doors.csv row" % id)
+		_expect(crumbs == (1 if id in ["M1", "F1", "D1", "G1", "K1", "O1"] else 0), "%s: the pinned thread of a section has the breadcrumb sign and no other house does (%d)" % [id, crumbs])
 		for t in room.doors:
 			var door := room.doors[t]
 			if door.kind == "crumb":  # a sign on an A tile that jumps to Startsidan's square
@@ -83,20 +81,24 @@ func _check_data() -> void:
 				_expect(door.to == "MAP" and door.way == RoomData.WAY_HERE and _all["MAP"].glyph(door.to_tile) == "P" and Loc.has(door.label), "%s %s: a breadcrumb leads to the P tile of the map, on the tile" % [id, t])
 				continue
 			door_rows += 1
-			_expect(room.glyph(t) == ("B" if door.kind == "boss" else "D"), "%s %s: door row sits on a %s tile" % [id, t, door.kind])
+			var glyph := "B" if door.kind == "boss" else ("U" if door.kind == "stairs" and room.glyph(t) == "U" else ("V" if door.kind == "stairs" else "D"))
+			_expect(room.glyph(t) == glyph, "%s %s: the %s row sits on a %s tile" % [id, t, door.kind, glyph])
 			_expect(Loc.has(door.label) and (door.place == "" or Loc.has(door.place)), "%s %s: the label (%s) and the place (%s) are text keys" % [id, t, door.label, door.place])
 			var label := RoomData.door_label(door)
 			_expect(not label.is_empty() and label.length() <= 36 and not label.contains("{"), "%s %s: the label reads in one line of 36 or less (%s)" % [id, t, label])
 			if door.kind == "boss":
 				_expect(door.label == "thread_b%s_title" % String(door.to).trim_prefix("B"), "%s %s: a boss link is named after its thread" % [id, t])
-			_expect(t.x in [0, 19] or t.y in [0, 10], "%s %s: door is in the room edge" % [id, t])
+			if door.kind != "stairs":
+				_expect(t.x in [0, room.cols - 1] or t.y in [0, room.rows - 1], "%s %s: door is in the room edge" % [id, t])
 			if door.kind == "boss":
 				continue
 			var back: RoomData = _all.get(door.to)
 			_expect(back != null and back.doors.has(door.to_tile), "%s %s: the door's partner exists" % [id, t])
 			if back != null and back.doors.has(door.to_tile):
 				_expect(back.doors[door.to_tile].to == id and back.doors[door.to_tile].to_tile == t, "%s %s: partner points back" % [id, t])
-				_expect(STAND.contains(back.glyph(back.arrival(door.to_tile, door.way).tile)), "%s %s: arrival tile is open floor" % [id, t])
+				var landing: Vector2i = back.arrival(door.to_tile, door.way).tile
+				# Grindvakten stands where the stairs of G2 come out and steps aside once the gate is open (Trade._place_object)
+				_expect(STAND.contains(back.glyph(landing)) or back.objects.get(landing, {}).get("id", "") == "grindvakten", "%s %s: arrival tile is open floor" % [id, t])
 		# objects and pickups
 		for g in OBJECT_KINDS:
 			for t in room.tiles_of(g):
@@ -108,30 +110,18 @@ func _check_data() -> void:
 		_expect(room.tiles_of("I").size() == room.pickups.size(), "%s: every I tile has one pickups.csv row" % id)
 		for t in room.pickups:
 			_expect(room.glyph(t) == "I", "%s %s: pickup row sits on an I tile" % [id, t])
-		# zones against the GDD rule table
-		var zones := room.tiles_of("Z").size()
-		var floor_tiles := room.tiles_of(".").size() + zones + room.tiles_of("I").size()
-		_expect(room.safe == (zones == 0), "%s: safe flag matches its zones" % id)
-		_expect(room.safe == (room.zone_scale == 0.0), "%s: zone scale is 0 exactly in safe rooms" % id)
-		if gdd.has(id):
-			_expect(gdd[id].safe == room.safe, "%s: safe flag matches GDD-levels section 5" % id)
-			_expect(gdd[id].floor == floor_tiles and gdd[id].zones == zones, "%s: floor %d and Z %d match GDD-levels section 5" % [id, floor_tiles, zones])
-			_expect(is_equal_approx(snappedf(100.0 * zones / floor_tiles, 0.1), gdd[id].share), "%s: zone share matches" % id)
+		# zones: check_zones.gd holds the rules of section 27, this holds the flags to the grid
+		_expect(room.safe == (room.zone == ""), "%s: safe means no zone of its own" % id)
+		_expect(room.safe == (room.zone_scale == 0.0), "%s: zone scale is 0 exactly in safe houses" % id)
+		_expect(room.safe == room.tiles_of("Z").is_empty() or room.zone == "all", "%s: Z lanes only in a house with a hidden zone (%s)" % [id, room.zone])
+		_expect(room.zone != "hidden" or not room.tiles_of("Z").is_empty(), "%s: a hidden zone has its Z lanes" % id)
 		_check_reachable(room)
-	_expect(gdd.size() == 18, "GDD-levels section 5 lists the 18 thread rooms (%d)" % gdd.size())
-	_expect(door_rows == 36, "36 door and boss link rows of the threads (%d)" % door_rows)
-	var d2 := _rooms["D2"]
-	_expect(d2.zone_id(Vector2i(12, 4)) == "D2w" and d2.zone_id(Vector2i(14, 4)) == "D2e", "D2 splits into w and e at x 12/13")
-	var west := d2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= d2.split_x).size()
-	_expect(west == 18, "D2 west zone has 18 tiles (%d)" % west)
-	var g2 := _rooms["G2"]
-	west = g2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= g2.split_x).size()
-	_expect(west == 17, "G2 west zone has 17 tiles (%d)" % west)
+	_expect(door_rows == 33, "33 door, stairs and boss link rows inside the houses: 23 ways out, 6 stairs, 4 boss links (%d)" % door_rows)
 	for area in "SMFDGKO":
 		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
-		_expect(not first.is_empty(), "area %s has a safe room with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")
-	_expect(_rooms["K2"].tiles_of("~").size() == 3 and _rooms["K3"].tiles_of("~").size() == 8, "K2 has 3 vents and K3 has 8 pool tiles")
-	# thread titles: every room names its thread and its section, and the four threads of two pages say so
+		_expect(not first.is_empty(), "area %s has a safe house with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")
+	_expect(not _rooms["K2"].tiles_of("~").is_empty() and not _rooms["K3"].tiles_of("~").is_empty(), "K2 has vents and K3 has pool tiles")
+	# thread titles: every house names its thread and its section, and the three threads of two floors say so
 	var paged: Array[String] = []
 	for id in _rooms:
 		var room := _rooms[id]
@@ -142,35 +132,24 @@ func _check_data() -> void:
 		if room.hazard_sprite != "":
 			_expect(Loc.has("ui_hazard_" + room.hazard_sprite.trim_prefix("ov_")), "%s: its hazard (%s) has a line of text" % [id, room.hazard_sprite])
 	paged.sort()
-	_expect(paged == ["D2", "D3", "G2", "G3", "K2", "K3", "O2", "O3"], "the pages are D2 and D3, G2 and G3, K2 and K3, O2 and O3 (%s)" % str(paged))
-	_expect(Loc.text(_rooms["D2"].title_key()) == Loc.text(_rooms["D3"].title_key()), "both pages of a thread carry its title")
-	var derails: Dictionary[String, bool] = {}
-	for door in _rooms["O1"].doors.values() + _rooms["O2"].doors.values():
-		if String(door.label).begins_with("thread_link_derail"):
-			derails[door.label] = true
-	_expect(derails.size() == 3, "the four crossed doors of Övriga ämnen use the three derail labels (%s)" % str(derails.keys()))
-	_expect(RoomData.door_label(_rooms["D3"].doors[Vector2i(19, 5)]) == "Vidare: Grafikkort" and RoomData.door_label(_rooms["G1"].doors[Vector2i(4, 10)]) == "Tillbaka: Grafikkort", "a thread's last page points on to the next section, and a pinned thread points back to its own")
-	_expect(RoomData.door_label(_rooms["F2"].doors[Vector2i(10, 0)]) == "Tillbaka: Klistrad: Dagens fynd" and RoomData.door_label(_rooms["D2"].doors[Vector2i(19, 5)]) == "Nästa sida >" and RoomData.door_label(_rooms["D3"].doors[Vector2i(0, 5)]) == "< Föregående sida", "breadcrumbs and page turns")
+	_expect(paged == ["D2", "D3", "G2", "G3", "K2", "K3"], "the two-floor threads are D2 and D3, G2 and G3, K2 and K3 (%s)" % str(paged))
+	_expect(Loc.text(_rooms["D2"].title_key()) == Loc.text(_rooms["D3"].title_key()), "both floors of a thread carry its title")
+	var derails := _all["MAP"].doors.values().filter(func(d: Dictionary) -> bool: return d.kind == "derail")
+	_expect(derails.size() == 2 and derails.all(func(d: Dictionary) -> bool: return d.to in ["O1", "O2"]), "the fronts of O1 and O2 are the derail doors of the map")
+	_expect(RoomData.door_label(_rooms["D2"].doors[Vector2i(17, 2)]) == "Nästa sida >" and RoomData.door_label(_rooms["D3"].doors[Vector2i(17, 2)]) == "< Föregående sida", "the stairs of a two-floor thread read as page turns")
+	_expect(RoomData.door_label(_rooms["G1"].doors[Vector2i(10, 10)]) == "Tillbaka: Grafikkort" and RoomData.door_label(_rooms["S1"].doors[Vector2i(10, 10)]) == "Tillbaka: Startsidan", "the way out of a pinned thread names its section")
 	_expect(RoomData.object_label_key({}) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(9, 4)]) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(2, 1)]) == "thread_obj_coffee" and RoomData.object_label_key(_rooms["F1"].objects[Vector2i(4, 1)]) == "thread_f1_post_unet", "boards, the Kaffemaskin and deal posts have a name; an NPC does not")
-
-
-## Section 5 of GDD-levels: | S1 | safe | 142 | 0 | 0.0% | K |
-func _gdd_rules() -> Dictionary:
-	var rules := {}
-	var rx := RegEx.create_from_string("^\\| ([SMFDGKO]\\d) \\| (safe|zone) \\| (\\d+) \\| (\\d+) \\| ([\\d.]+)% \\|")
-	for line in FileAccess.get_file_as_string(GDD_LEVELS).split("\n"):
-		var m := rx.search(line)
-		if m != null:
-			rules[m.get_string(1)] = {"safe": m.get_string(2) == "safe", "floor": m.get_string(3).to_int(), "zones": m.get_string(4).to_int(), "share": m.get_string(5).to_float()}
-	return rules
 
 
 ## Every standable tile is reachable from the doors and the start without a hazard tile, and every object has an open neighbour.
 func _check_reachable(room: RoomData) -> void:
 	var seeds: Array[Vector2i] = []
 	for t in room.doors:
-		if room.doors[t].kind != "crumb":
-			seeds.append(t + RoomData.inward(t))
+		if room.doors[t].kind == "stairs":  # inside the room: every open neighbour is a way in
+			for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				seeds.append(t + d)
+		elif room.doors[t].kind != "crumb":
+			seeds.append(t + RoomData.inward(t, Vector2i(room.cols, room.rows)))
 	if room.start != RoomData.NO_TILE:
 		seeds.append(room.start)
 	var seen: Dictionary[Vector2i, bool] = {}
@@ -182,8 +161,8 @@ func _check_reachable(room: RoomData) -> void:
 		seen[t] = true
 		for d in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			queue.append(t + d)
-	for y in RoomData.ROWS:
-		for x in RoomData.COLS:
+	for y in room.rows:
+		for x in room.cols:
 			var t := Vector2i(x, y)
 			if STAND.contains(room.glyph(t)) and not seen.has(t):
 				_expect(false, "%s %s: tile is not reachable without a hazard" % [room.id, t])
@@ -262,70 +241,74 @@ func _check_play() -> void:
 	await _tap(&"btn_down")
 	_expect(_count("pickup_collected") == 1 and _ow.snapshot().collected == ["p01"], "a pickup pays once")
 
-	# the door to the next room, with no fade in this scene
-	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(26, 38) and _ow.facing == Vector2i.DOWN, "the S1 door leads onto the map in front of the building, facing away from it (%s)" % str(_ow.tile))
+	# the front door of a house leads out onto the map, in front of the building, facing away from it
+	var map: RoomData = _all["MAP"]
+	var s1_front := Vector2i(41, 53)
+	_expect(map.doors[s1_front].to == "S1" and map.doors[s1_front].kind == "house", "the front of S1 is the house door at (41,53)")
+	_ow.start("S1", Vector2i(10, 9), Vector2i.DOWN)
+	await _tap(&"btn_down")
+	_expect(_ow.room.id == "MAP" and _ow.tile == s1_front + Vector2i.DOWN and _ow.facing == Vector2i.DOWN, "the S1 door leads onto the map in front of the building, facing away from it (%s)" % str(_ow.tile))
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "room_changed" and e[1] == "MAP"), "room_changed(MAP) fired")
 	_expect(_ow.region == "S", "and the player stands in Startsidan")
 
-	# gates: a barrier is a closed road, and the thread's door pair is the same row twice
+	# gates: a barrier is a closed road, and a house's door pair is the same row twice
+	var barrier := _barrier_with("boss:1", "thread_area_grafikkort")
+	var near := _approach(map, barrier)
 	_ow.gate_check = func(atom: String) -> bool: return atom != "boss:1"
-	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
+	_ow.start("MAP", near.tile, near.facing)
 	_expect(_ow.facing_door().get("kind") == "barrier" and _ow.facing_door().get("place") == "thread_area_grafikkort" and _ow.facing_object().is_empty(), "the player faces the barrier on the road to Grafikkort and no object")
-	_expect(_ow._lock_sprites[Vector2i(39, 21)].visible and not _ow._lock_sprites[Vector2i(31, 26)].visible, "a barrier shows on the closed road only")
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(38, 21), "a closed barrier holds the player back")
+	var open_road := _barrier_with("rank:GATE_RANK_STATIONARA", "thread_area_stationara")
+	_expect(_ow._lock_sprites[barrier].visible and not _ow._lock_sprites[open_road].visible, "a barrier shows on the closed road only")
+	await _tap(near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == near.tile, "a closed barrier holds the player back")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "door_blocked" and e[1] == "boss:1"), "door_blocked(boss:1) fired")
 	_ow.gate_check = func(_atom: String) -> bool: return true
 	_ow.refresh_gates()
-	_expect(not _ow._lock_sprites[Vector2i(39, 21)].visible, "refresh_gates takes the barrier away")
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(39, 21), "the open road is plain floor")
-	_ow.start("MAP", Vector2i(23, 20), Vector2i.UP)
+	_expect(not _ow._lock_sprites[barrier].visible, "refresh_gates takes the barrier away")
+	await _tap(near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == barrier, "the open road is plain floor")
+	var d1_front := Vector2i(25, 29)
+	_ow.start("MAP", d1_front + Vector2i.DOWN, Vector2i.UP)
 	await _tap(&"btn_up")
-	_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(10, 9) and _ow.facing == Vector2i.UP, "the door of a building leads into its thread, one tile in from the wall (%s)" % str(_ow.tile))
+	_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(10, 9) and _ow.facing == Vector2i.UP, "the door of a house leads into its thread, one tile in from the wall (%s)" % str(_ow.tile))
 	await _tap(&"btn_down")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(23, 20) and _ow.facing == Vector2i.DOWN, "and the thread's door leads out in front of the building")
+	_expect(_ow.room.id == "MAP" and _ow.tile == d1_front + Vector2i.DOWN and _ow.facing == Vector2i.DOWN, "and the thread's door leads out in front of the building")
+	# the stairs of a two-floor thread: up the U and down the V, one tile off the stairs
+	_ow.start("D2", Vector2i(17, 3), Vector2i.UP)
+	await _tap(&"btn_up")
+	_expect(_ow.room.id == "D3" and _ow.tile == Vector2i(17, 3) and _ow.facing == Vector2i.DOWN, "the stairs of D2 lead to D3, one tile off the stairs (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	await _tap(&"btn_up")
+	_expect(_ow.room.id == "D2" and _ow.tile == Vector2i(17, 3), "and the stairs of D3 lead back to D2")
 
 	# hazards
-	_ow.start("K2", Vector2i(4, 5), Vector2i.RIGHT)
-	await _tap(&"btn_right")
+	_events.clear()
+	await _step_onto_and_tap("K2", "~")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and is_equal_approx(e[1], 0.1) and e[2] == "vent"), "a vent tile emits hazard_stepped(OW_HAZARD_PCT, vent)")
-	var pool: Vector2i = _rooms["K3"].tiles_of("~")[0]
-	var way := {Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right", Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down"}
-	for d: Vector2i in way:
-		if _events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and e[2] == "pool"):
-			break
-		if STAND.contains(_rooms["K3"].glyph(pool - d)):
-			_ow.start("K3", pool - d, d)
-			await _tap(way[d])
+	await _step_onto_and_tap("K3", "~")
 	_expect(_events.any(func(e: Array) -> bool: return e[0] == "hazard_stepped" and e[2] == "pool"), "a coolant pool emits hazard_stepped(OW_HAZARD_PCT, pool)")
 
-	# wild encounters: grace, the roll, the lock, the cooldown
+	# wild encounters: grace, the roll, the lock, the cooldown, on the longest row of Startsidan's field
 	_events.clear()
+	var run := _field_run("FIELD_A", 7)
+	_expect(not run.is_empty(), "Startsidan's field has a row of 7 tangles")
 	_ow.chance_mult = 1000.0
-	_ow.start("MAP", Vector2i(27, 27), Vector2i.DOWN)
-	await _tap(&"btn_down")
-	for i in 4:
+	_ow.start("MAP", run[0], Vector2i.RIGHT)
+	for i in 5:
 		await _tap(&"btn_right")
 	_expect(_count("encounter_requested") == 0, "no roll in the first 5 steps of a room")
 	await _tap(&"btn_right")
 	var wild: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").back() if _count("encounter_requested") > 0 else [null, {}]
-	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "MAP" and wild[1].get("area") == "S", "the sixth zone step requests a wild encounter in zone MAP")
+	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "FIELD_A" and wild[1].get("area") == "S", "the sixth step requests a wild encounter in the field zone")
 	var at: Vector2i = _ow.tile
 	await _tap(&"btn_right")
 	_expect(_ow.tile == at and _ow.locked, "the overworld is locked while an encounter runs")
 	_ow.encounter_finished()
 	_events.clear()
-	for i in 5:
+	for i in 6:  # 12 steps between two tangles
 		await _tap(&"btn_left")
-	for i in 2:
-		await _tap(&"btn_down")
-	for i in 5:
 		await _tap(&"btn_right")
 	_expect(_count("encounter_requested") == 0, "no roll for 12 steps after a fight")
-	await _tap(&"btn_right")
+	await _tap(&"btn_left")
 	await _tap(&"btn_right")
 	_expect(_count("encounter_requested") == 1, "the roll comes back after the cooldown")
 	_ow.encounter_finished()
@@ -358,8 +341,8 @@ func _check_main() -> void:
 	await process_frame
 	_ow = main.get_node("ModeHost").get_child(0)
 	_expect(_ow.is_in_group(&"overworld") and _ow.room.id == "S1", "Main starts the overworld in S1")
-	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
-	await _hold(&"btn_right", 1)
+	_ow.start("S1", Vector2i(10, 9), Vector2i.DOWN)
+	await _hold(&"btn_down", 1)
 	await _wait(0.3)
 	_expect(_ow.is_moving() and _ow.room.id == "S1", "a door fades out before the room changes")
 	await _wait(0.67)
@@ -367,6 +350,60 @@ func _check_main() -> void:
 	_expect(is_zero_approx(main.get_node("Fade/Rect").color.a), "the screen is clear again after the fade")
 	main.queue_free()
 	await process_frame
+
+## The tile of a barrier row of the map by its gate and the area it leads to (the first in file order).
+func _barrier_with(gate: String, place: String) -> Vector2i:
+	for t in _all["MAP"].doors:
+		var door: Dictionary = _all["MAP"].doors[t]
+		if door.kind == "barrier" and door.gate == gate and door.place == place:
+			return t
+	_expect(false, "the map has a barrier with gate %s towards %s" % [gate, place])
+	return Vector2i.ZERO
+
+
+const KEYS := {Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right", Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down"}
+
+
+## A standable tile next to `target` and the way it faces it: {tile, facing, key}.
+func _approach(room: RoomData, target: Vector2i) -> Dictionary:
+	for d: Vector2i in KEYS:
+		var from := target - d
+		if STAND.contains(room.glyph(from)):
+			return {"tile": from, "facing": d, "key": KEYS[d]}
+	_expect(false, "%s %s has a floor tile beside it" % [room.id, target])
+	return {"tile": target, "facing": Vector2i.DOWN, "key": &"btn_down"}
+
+
+## Starts `room_id` on the open tile beside the first `glyph` tile, facing it.
+func _step_onto(room_id: String, glyph: String) -> Dictionary:
+	var room: RoomData = _rooms[room_id]
+	var near := _approach(room, room.tiles_of(glyph)[0])
+	_ow.start(room_id, near.tile, near.facing)
+	return near
+
+
+func _step_onto_and_tap(room_id: String, glyph: String) -> void:
+	var near := _step_onto(room_id, glyph)
+	await _tap(near.key)
+
+
+## The first `want` tiles in a row of one visible zone of the map that are all in the zone, left to right: the first of them is where to start.
+func _field_run(zone_id: String, want: int) -> Array[Vector2i]:
+	var map: RoomData = _all["MAP"]
+	for zone in map.zones:
+		if zone.id != zone_id:
+			continue
+		var rect: Rect2i = zone.rect
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x - want + 1):
+				var run: Array[Vector2i] = []
+				for i in want:
+					var t := Vector2i(x + i, y)
+					if RoomData.ZONE_STAND.contains(map.glyph(t)) and map.zone_at(t).get("id", "") == zone_id:
+						run.append(t)
+				if run.size() == want:
+					return run
+	return []
 
 
 func _player() -> Sprite2D:

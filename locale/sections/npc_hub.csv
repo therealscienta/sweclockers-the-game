@@ -38,3 +38,15 @@ npc_hub_help_s2_right,"Sladden satt löst! Tack, du räddade\nmin kväll!",Start
 npc_hub_help_s2_wrong_1,"Nej, det hjälpte inte. Har du någon\nannan lösning?",Startsidan asker reply to a wrong first answer; the player gets one more try at half reward.,72
 npc_hub_help_s2_wrong_2,Fortfarande inget. Jag frågar nån\nannanstans.,Startsidan asker reply to a wrong second answer; no reward.,72
 npc_hub_help_s2_tone_bonus,Tack för att du var snäll. Jag var\nnära att gråta.,Startsidan asker extra line when the answer's tone fits the asker (tone bonus).,72
+npc_hub_rules_name,Regelvakten,Name tag: the rules reciter in S2 (a joke NPC).,24
+npc_hub_rules_1,Regel ett: läs reglerna. Regel två:\nse regel ett.,"S2 Regelvakten, line 1 of 3, one per talk, round and round. The rules, as a loop.",72
+npc_hub_rules_2,Inga personangrepp. Du får däremot\nangripa grafikkort efter behag.,"S2 Regelvakten, line 2 of 3, one per talk, round and round. Rule about tone.",72
+npc_hub_rules_3,Moderatorn ser allt. Han säger bara\ninte alltid till först.,"S2 Regelvakten, line 3 of 3, one per talk, round and round. Foreshadows the Moderator of Övriga ämnen.",72
+npc_hub_newbie_name,Nya medlemmen,Name tag: the new member in S3 (a placeholder story NPC until the text thread writes the first errand).,24
+npc_hub_newbie_1,"Hej! Jag är ny. Presenterade mig\nförut, men ingen svarade.","S3 Nya medlemmen, line 1 of 3, one per talk, round and round. Introduction.",72
+npc_hub_newbie_2,Man får tydligen läsa de klistrade\ntrådarna först. Jag läste inte.,"S3 Nya medlemmen, line 2 of 3, one per talk, round and round. Pinned threads.",72
+npc_hub_newbie_3,Du ser ut som en som vet hur Sajten\nfungerar. Hur fungerar Sajten?,"S3 Nya medlemmen, line 3 of 3, one per talk, round and round. Asks the player.",72
+npc_hub_bugs_name,Buggjägaren,Name tag: the bug reporter in S4 (a joke NPC).,24
+npc_hub_bugs_1,Jag har hittat en bugg i spelet:\njag kan inte gå genom väggar.,"S4 Buggjägaren, line 1 of 3, one per talk, round and round. A bug report about the game itself.",72
+npc_hub_bugs_2,Rapport: kaffet tar slut ibland.\nStatus: fungerar som avsett.,"S4 Buggjägaren, line 2 of 3, one per talk, round and round. Another one.",72
+npc_hub_bugs_3,Förslag: en knapp som gör allt\nbättre. Prioritet: hög.,"S4 Buggjägaren, line 3 of 3, one per talk, round and round. A suggestion.",72

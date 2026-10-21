@@ -128,7 +128,7 @@ func _check_data() -> void:
 	var boss := 0
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		if row.kind == "wild":
-			wild += 0 if row.id == "MAP" else 1  # the map's rows are not among the threads' 45
+			wild += 0 if row.id == "FIELD_A" else 1  # the map's rows are not among the threads' 45
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1
@@ -801,7 +801,7 @@ func _until(done: Callable, timeout: float) -> bool:
 
 ## Starts a debug encounter on the battle mode and returns the Battle node (null when it never came up).
 func _start(plan: Dictionary) -> Node:
-	var full := {"kind": "wild", "zone_id": "MAP", "mode": "battle", "level": 1, "fast": true}
+	var full := {"kind": "wild", "zone_id": "FIELD_A", "mode": "battle", "level": 1, "fast": true}
 	full.merge(plan, true)
 	_em.start(full)
 	var host := _main.get_node("ModeHost")
@@ -927,7 +927,7 @@ func _check_scene() -> void:
 ## The keys: btn_down moves the cursor, btn_a on Argumentera attacks, holding btn_b flees, the item list opens and backs out.
 func _check_input() -> void:
 	_before = _resolved.size()
-	var plan := {"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "troll_pedant", "level": 1, "seed": 9, "fast": false,
+	var plan := {"kind": "wild", "zone_id": "FIELD_A", "mode": "battle", "enemy_id": "troll_pedant", "level": 1, "seed": 9, "fast": false,
 		"inventory": [_stack("con_kaffe")]}
 	_em.start(plan)
 	var host := _main.get_node("ModeHost")
@@ -995,7 +995,7 @@ func _check_input() -> void:
 ## The enemy's status badge: it shows what the enemy has up, and a beaten enemy keeps none of it on the result screen.
 func _check_badges() -> void:
 	_before = _resolved.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "fan_nvidja", "level": 1, "seed": 4, "fast": false, "inventory": []})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "battle", "enemy_id": "fan_nvidja", "level": 1, "seed": 4, "fast": false, "inventory": []})
 	var host := _main.get_node("ModeHost")
 	await _until(func() -> bool: return host.get_child_count() == 2, 4.0)
 	var b: Node = host.get_child(1) if host.get_child_count() == 2 else null
@@ -1072,7 +1072,7 @@ func _check_status_icons(b: Node) -> void:
 
 ## A boss row runs the battle mode once its boss is built (V12) and its side-scroll stage until then.
 func _check_boss_untouched() -> void:
-	var rows_ok: bool = not _em.rows_for("MAP").is_empty() and _em.rows_for("MAP")[0].mode == "battle"
+	var rows_ok: bool = not _em.rows_for("FIELD_A").is_empty() and _em.rows_for("FIELD_A")[0].mode == "battle"
 	for id in ["B1", "B2", "B3", "B4"]:
 		var row: Dictionary = _em.rows_for(id)[0]
 		rows_ok = rows_ok and row.mode == ("battle" if String(row.enemy_id).begins_with("boss_") else "stage")

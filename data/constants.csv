@@ -417,7 +417,7 @@ AUDIO_WARM_PER_FRAME,1,tracks,"Tracks loaded and, in a browser, handed over as s
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
 KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only
-SAVE_VERSION,1,int,Bump on any schema change
+SAVE_VERSION,2,int,Bump on any schema change (2: the 1.0.0 world; saves of 1 are not kept)
 OW_HAZARD_PCT,0.1,ratio,"Overworld ~ tile: share of max HP lost per step onto it; never below 1 HP (P-03)"
 HAGGLE_MIN_RANK,1,rank index,Medlem: haggling opens (PERK_MEDLEM_HAGGLE; S9)
 BARGAIN_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_BARGAIN_SLOTS more bargain annonser per cycle (S9)

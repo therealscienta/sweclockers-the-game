@@ -172,6 +172,12 @@ func _on_door_blocked(gate: String) -> void:
 	if gate == Overworld.GATE_MODERATOR:  # the building the Moderator locked: no reason to read, only who did it
 		await Dialogue.say(["thread_locked_mod"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 		return
+	if gate == Overworld.GATE_LOCKED:  # the front of a house that is not built yet
+		await Dialogue.say(["thread_locked_house"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
+		return
+	if gate == Overworld.GATE_LOCKED_ROAD:  # the closed gate at the end of a stub road
+		await Dialogue.say(["thread_locked_road"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
+		return
 	var needs: Array[String] = []
 	for atom in Profile.gate_lacks(gate):
 		var need := Profile.gate_need(atom)

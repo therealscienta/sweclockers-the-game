@@ -218,7 +218,14 @@ func _engine() -> void:
 	# the Moderator: his 16x16 strips are not touched, and he is sorted with the rest
 	TallSprites.install()
 	_ow.derail_warned = func() -> bool: return true
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
+	var map_doors: Dictionary = RoomData.load_all()["MAP"].doors
+	var front := Vector2i(-1, -1)  # O1's front door on the map: a derail door
+	for door_tile: Vector2i in map_doors:
+		if map_doors[door_tile].kind == "derail" and map_doors[door_tile].to == "O1":
+			front = door_tile
+	_ow.start("MAP", front + Vector2i.DOWN, Vector2i.UP)
+	_ow._derail_door = _ow.room.doors[front]
+	_ow._derail_tile = front
 	await _ow.throw_out()
 	var him: Sprite2D = _ow.chase
 	_expect(him != null and _ow.chasing, "the Moderator chases (the throw-out works with the 24 px Swec)")

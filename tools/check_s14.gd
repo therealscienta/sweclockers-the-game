@@ -154,8 +154,10 @@ func _check_data() -> void:
 	# The log shows every padlock of the world: each atom of a door's gate is the condition of a gate step.
 	for door: Dictionary in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(door.gate).split("+", false):
-			if door.kind == "link" and atom.begins_with("flag:"):
-				continue  # a guarded side door (the back door of G2's building opens with Grindvakten's gate) is no padlock of the log
+			if door.kind in ["link", "stairs"] and atom.begins_with("flag:"):
+				continue  # a guarded side door (the stairs of G2 open with Grindvakten's gate) is no padlock of the log
+			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:
+				continue  # a locked house and a closed stub road never open, so no step of the log waits for them
 			_expect(gate_conds.has(atom), "door gate %s (%s to %s) is a gate step of the log" % [atom, door.room, door.to])
 	_parts += 1
 
