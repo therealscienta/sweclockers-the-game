@@ -1,0 +1,312 @@
+{
+ "timeline": [
+  {
+   "act": "pickup",
+   "arg": "col_forsta_gilla"
+  },
+  {
+   "act": "news",
+   "arg": "news_s1"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_kaffe"
+  },
+  {
+   "act": "help",
+   "arg": "help_s2"
+  },
+  {
+   "act": "enter_area",
+   "arg": "M"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_spamfilter"
+  },
+  {
+   "fights": {
+    "M2": 0.6352
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_omstart"
+  },
+  {
+   "fights": {
+    "M2": 0.7669
+   }
+  },
+  {
+   "act": "enter_area",
+   "arg": "F"
+  },
+  {
+   "act": "fynd",
+   "arg": "fynd_f1"
+  },
+  {
+   "act": "shop",
+   "arg": "unet"
+  },
+  {
+   "fights": {
+    "MAP": 0.3757
+   }
+  },
+  {
+   "act": "enter_area",
+   "arg": "D"
+  },
+  {
+   "act": "pickup",
+   "arg": "col_diskett"
+  },
+  {
+   "act": "news",
+   "arg": "news_d1"
+  },
+  {
+   "fights": {
+    "D2w": 0.5849,
+    "D2e": 0.2049
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_kaffe"
+  },
+  {
+   "fights": {
+    "D2e": 0.1706,
+    "D2w": 0.2694
+   }
+  },
+  {
+   "act": "help",
+   "arg": "help_d2"
+  },
+  {
+   "fights": {
+    "D2w": 0.2899,
+    "D2e": 0.2084
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_kaffe"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_spamfilter"
+  },
+  {
+   "fights": {
+    "D3": 0.3705
+   }
+  },
+  {
+   "act": "stage",
+   "arg": "B1"
+  },
+  {
+   "fights": {
+    "MAP": 0.3463
+   }
+  },
+  {
+   "act": "gpu",
+   "arg": "annons_m1_1"
+  },
+  {
+   "fights": {
+    "MAP": 0.3999
+   }
+  },
+  {
+   "act": "enter_area",
+   "arg": "G"
+  },
+  {
+   "act": "news",
+   "arg": "news_g1"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_energi"
+  },
+  {
+   "fights": {
+    "G2w": 0.31
+   }
+  },
+  {
+   "act": "help",
+   "arg": "help_g2"
+  },
+  {
+   "fights": {
+    "G2w": 0.2754,
+    "G2e": 0.1687
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_pizza"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_energi"
+  },
+  {
+   "fights": {
+    "G3": 0.3163
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_omstart"
+  },
+  {
+   "fights": {
+    "G3": 0.1545
+   }
+  },
+  {
+   "act": "stage",
+   "arg": "B2"
+  },
+  {
+   "act": "enter_area",
+   "arg": "K"
+  },
+  {
+   "act": "pickup",
+   "arg": "col_kylpasta"
+  },
+  {
+   "act": "news",
+   "arg": "news_k1"
+  },
+  {
+   "act": "shop",
+   "arg": "overklockaren"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_kaffe"
+  },
+  {
+   "fights": {
+    "K2": 0.0937
+   }
+  },
+  {
+   "act": "help",
+   "arg": "help_k2"
+  },
+  {
+   "fights": {
+    "K2": 0.3579
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_ignorelista"
+  },
+  {
+   "fights": {
+    "K3": 0.7166
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_omstart"
+  },
+  {
+   "fights": {
+    "K3": 0.3787
+   }
+  },
+  {
+   "act": "stage",
+   "arg": "B3"
+  },
+  {
+   "act": "enter_area",
+   "arg": "O"
+  },
+  {
+   "act": "pickup",
+   "arg": "col_bannhammare"
+  },
+  {
+   "act": "news",
+   "arg": "news_o1"
+  },
+  {
+   "fights": {
+    "O2": 0.2079
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_ignorelista"
+  },
+  {
+   "fights": {
+    "O2": 0.2523
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_pizza"
+  },
+  {
+   "fights": {
+    "O2": 0.2625
+   }
+  },
+  {
+   "act": "help",
+   "arg": "help_o2"
+  },
+  {
+   "fights": {
+    "O2": 0.2816
+   }
+  },
+  {
+   "act": "pickup",
+   "arg": "con_kaffe"
+  },
+  {
+   "act": "pickup",
+   "arg": "con_energi"
+  },
+  {
+   "fights": {
+    "O3": 0.2607
+   }
+  },
+  {
+   "act": "stage",
+   "arg": "B4"
+  }
+ ],
+ "zone_area": {
+  "M2": "M",
+  "MAP": "S",
+  "D2w": "D",
+  "D2e": "D",
+  "D3": "D",
+  "G2w": "G",
+  "G2e": "G",
+  "G3": "G",
+  "K2": "K",
+  "K3": "K",
+  "O2": "O",
+  "O3": "O"
+ }
+}

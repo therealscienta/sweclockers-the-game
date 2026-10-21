@@ -4,7 +4,7 @@ npc_kylning_over_greet_1,VÄLKOMMEN! Mer volt! Vad kan gå fel?,"Överklockaren,
 npc_kylning_over_greet_2,Jag gör det för vetenskapen! Och för\nsiffrorna! Mest siffrorna!,"Överklockaren, K1, first talk, box 2 of 3.",72
 npc_kylning_over_greet_3,Titta på mina ögonbryn. Det är data.,"Överklockaren, K1, first talk, box 3 of 3.",36
 npc_kylning_over_greet_4,Jag säljer voltprylar! Egen design.\nTestade den på mig själv. Ofta.,"Överklockaren, K1, first talk, box 4 of 5. He introduces the Voltpryl (con_voltpryl) he sells.",72
-npc_kylning_over_greet_5,Det smäller tre gånger av tio. Du\nklarar dig. Datorn? Tveksamt.,"Överklockaren, K1, first talk, box 5 of 5. The odds (VOLT_BACKFIRE_CHANCE is 0.3) and the joke: the player survives a backfire, the computer does not.",72
+npc_kylning_over_greet_5,Det smäller en gång av fyra. Du\nklarar dig. Datorn? Tveksamt.,"Överklockaren, K1, first talk, box 5 of 5. The odds (VOLT_BACKFIRE_CHANCE is 0.25, one in four) and the joke: the player survives a backfire, the computer does not.",72
 npc_kylning_over_idle_1,Mer volt!,"Överklockaren idle bark, variant 1 of 3.",36
 npc_kylning_over_idle_2,Kylning är bara en åsikt!,"Överklockaren idle bark, variant 2 of 3.",36
 npc_kylning_over_idle_3,Gamla kylaren? Den smälte. Fin\nsmältpunkt!,"Överklockaren idle bark, variant 3 of 3.",72

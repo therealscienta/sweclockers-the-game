@@ -17,7 +17,7 @@ RANK_POINTS_MEDLEM,100,points,Threshold for rank index 1
 RANK_POINTS_VETERAN,300,points,Threshold for rank index 2
 RANK_POINTS_HEDERSMEDLEM,800,points,Threshold for rank index 3
 RANK_POINTS_ENTUSIAST,1400,points,Threshold for rank index 4
-RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; the typical route ends near 2,040"
+RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; a clean run ends near 2,450 (balance pass, tools/balance_sim.gd --mode=economy), a casual one near 1,450"
 PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling in Marknad
 PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain annons per Marknad cycle
 PERK_HEDERSMEDLEM_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
@@ -75,7 +75,7 @@ TRICK_WHINER_PERIOD,3,turns,"Every 3rd action is Gnäll: Tilt, no damage"
 TRICK_WHINER_STEAL,1,likes,Per undefended hit; returned on a win
 TRICK_SPAM_COPY_MAX,3,copies,Copies alive at once; each has 1 HP
 TRICK_SPAM_COPY_ATK,3,atk,Before level scaling
-TRICK_SCALPER_STEAL_ROUND,2,round,Round 1 it lines up; round 2 it snatches and flees
+TRICK_SCALPER_STEAL_ROUND,3,round,Rounds 1 and 2 it lines up; round 3 it snatches and flees
 TRICK_SCALPER_LIKES_PCT,0.08,ratio,Of Likes if you hold no consumable
 TRICK_SCALPER_LIKES_CAP,20,likes,
 TRICK_INTAL_STACK_DMG,0.15,ratio,Damage per Klockfrekvens stack
@@ -161,9 +161,9 @@ GRADE_POWER_MISSAR,0.6,ratio,
 GRADE_POWER_UNDVIK,0.2,ratio,"Undvik gear is junk, not cursed"
 HEAL_SMALL,15,hp,"Small heal at Bra produkt, fair value 12"
 HEAL_BIG,30,hp,"Big heal at Bra produkt, fair value 24"
-VOLT_POWER,3.0,ratio,"Voltpryl (con_voltpryl, sold by Överklockaren): damage multiplier of its hit, like B_SPECIAL_POWER. It cannot miss, takes no FOCUS and takes the turn"
-VOLT_BACKFIRE_CHANCE,0.3,ratio,"Voltpryl: chance that it backfires instead of hitting (it is still used up)"
-VOLT_BACKFIRE_PCT,0.2,ratio,"Voltpryl: share of max HP the player takes when it backfires. A backfire never knocks the player out (it leaves at least 1 HP)"
+VOLT_POWER,4.0,ratio,"Voltpryl (con_voltpryl, sold by Överklockaren): damage multiplier of its hit, like B_SPECIAL_POWER. It cannot miss, takes no FOCUS and takes the turn"
+VOLT_BACKFIRE_CHANCE,0.25,ratio,"Voltpryl: chance that it backfires instead of hitting (it is still used up)"
+VOLT_BACKFIRE_PCT,0.15,ratio,"Voltpryl: share of max HP the player takes when it backfires. A backfire never knocks the player out (it leaves at least 1 HP)"
 PRICE_CONSUMABLE_MIN,6,likes,Fair value at Bra produkt
 PRICE_CONSUMABLE_MAX,30,likes,
 PRICE_GEAR_MIN,40,likes,Fair value at Bra produkt

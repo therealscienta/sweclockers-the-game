@@ -1,0 +1,57 @@
+# res://tools/fight_policy.gd
+extends RefCounted
+## How the balance bots fight: `tools/balance_sim.gd` plays hundreds of careers with it and `tools/check_playthrough.gd` plays one
+## through the real battle scene. Load it at run time (`load("res://tools/fight_policy.gd").new()`) and set `game` to the Game autoload.
+##
+## `pick(rules, kind)` answers `[action, item position]` for a `BattleRules` that has begun its round. Kinds:
+##   attack   mash Attack (Defend only when the rules refuse an Attack)
+##   careful  Defend under 45% HP and on the bait's "!", a Special with FOCUS to spare, a heal item under 30% HP
+##   volt     careful, and a Voltpryl thrown in round 1 of a fight it is healthy for
+
+## The share of max HP at which the player eats a heal on the overworld, and at which they walk to the Kaffemaskin on entering an area.
+const EAT_UNDER := 0.5
+const REST_UNDER := 0.75
+const CRISIS := 0.3
+const DEFEND_UNDER := 0.45
+## A player who sees a Defend only trades blows evenly stops after this many in a row (unless HP is in a crisis).
+const MAX_DEFENDS := 2
+
+var game: Node
+
+
+func pick(r: Object, kind := "careful") -> Array:
+	if kind == "attack":
+		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+	var share := float(r.hp) / float(r.max_hp)
+	var items: Array = r.usable_items()
+	if kind == "volt" and r.round_no == 1 and r.enemy_id != "bot_scalper":
+		for i in items.size():
+			if items[i].item_id == "con_voltpryl" and share > 0.5:
+				return ["item", i]
+	if r.enemy_id == "troll_bait" and r.intent().special and r.check("defend") == "":
+		return ["defend", -1]
+	if share < CRISIS:
+		var heal := heal_index(items, r)
+		if heal >= 0:
+			return ["item", heal]
+	var streak: int = r.get_meta("defends", 0)
+	if share < DEFEND_UNDER and r.check("defend") == "" and (streak < MAX_DEFENDS or share < CRISIS):
+		r.set_meta("defends", streak + 1)
+		return ["defend", -1]
+	r.set_meta("defends", 0)
+	if r.focus >= int(game.const_int("B_SPECIAL_COST")) and r.check("special") == "" and not (r.enemy_id == "fan_nvidja" and r.reflect > 0):
+		return ["special", -1]
+	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+
+
+## The position in `items` of the heal to eat: a pizza when it fills most of what is missing, else the last coffee or pizza; -1 for none.
+func heal_index(items: Array, r: Object) -> int:
+	var best := -1
+	var missing: int = r.max_hp - r.hp
+	for i in items.size():
+		var id: String = items[i].item_id
+		if id == "con_pizza" and missing >= int(game.const_float("HEAL_BIG") * 0.8):
+			return i
+		if id == "con_kaffe" or id == "con_pizza":
+			best = i
+	return best
