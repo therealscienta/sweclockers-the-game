@@ -562,12 +562,12 @@ func _build_props() -> void:
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
-		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t))
+		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t), door.gate)
 		if art != "":
 			var sprite := _add_prop(t, Art.tile(art, room.tileset), 0.0 if barrier else 2.0)
 			if barrier:  # the barrier is its own padlock: it is there while the gate is shut
 				_lock_sprites[t] = sprite
-		if door.gate != "" and not barrier:
+		if door.gate != "" and not barrier and door.gate != RoomData.GATE_LOCKED:  # the boarded door of a locked house is its own padlock
 			_lock_sprites[t] = _add_prop(t, Art.tile("ov_lock", room.tileset), 0.0)
 	for t in room.pickups:
 		if not _collected.has(room.pickups[t].id):
