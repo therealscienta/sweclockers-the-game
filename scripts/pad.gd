@@ -2,7 +2,7 @@
 class_name Pad
 extends RefCounted
 ## The controller's names (docs/GDD-tech.md section 4). The game's buttons are the actions of the input map (`btn_a` is the pad's
-## bottom button, `btn_b` the right one, `btn_pause` its menu button, `btn_map` the top one), the same on every pad; what the pad's own face calls them
+## bottom button, `btn_b` the right one, `btn_pause` its menu button, `btn_map` its select button), the same on every pad; what the pad's own face calls them
 ## depends on its family, and the Kontroller list in the settings says so. Nothing here reads input.
 
 const XBOX := &"xbox"
@@ -42,7 +42,7 @@ static func family() -> StringName:
 	return family_of(Input.get_joy_name(pads[0])) if not pads.is_empty() else XBOX
 
 
-## What a pad of `of` calls the game's button (`a`, `b`, `start` or `map`): "A", "Cirkel (B)", "Plus", "Triangel (Y)".
+## What a pad of `of` calls the game's button (`a`, `b`, `start` or `map`): "A", "Cirkel (B)", "Plus", "Minus".
 static func button_name(button: StringName, of: StringName) -> String:
 	return Loc.text("pad_%s_%s" % [button, of])
 

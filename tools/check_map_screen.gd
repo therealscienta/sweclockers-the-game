@@ -8,7 +8,10 @@ extends SceneTree
 ## the house the player is in, the cursor moves and the address under it follows, B and the key close it and nothing underneath hears
 ## them, a dialogue, an encounter, a chase or a screen of its own keeps it shut, the pause menu's Karta row opens it and hands back to
 ## the menu, Esc closes everything, and the player's marker is on the map or on their house, also from a second floor. Part 3 (`texts`)
-## reads the text keys and measures every house's address against the label. Each part adds its name when it reaches its last line.
+## reads the text keys and measures every house's address against the label. Part 4 (`target`) holds the quest marker to the data and to
+## the real `Quests`: every `where` of quest_steps.csv names a house of the map, `Main` wires `Quests.map_target` to the screen, the marker
+## follows the main line step by step (and stays off for a side quest, a quest that is not open and a step the log does not list yet), and
+## every step text it can show fits the line it is shown on. Each part adds its name when it reaches its last line.
 ## The check uses its own save file (user://check_map_screen.json) and never touches the player's.
 ## Prints "MAP SCREEN CHECK PASS" (exit 0), or every failure (exit 1).
 
@@ -21,7 +24,7 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_map_screen.json"
-const PARTS: Array[String] = ["model", "screen", "texts"]
+const PARTS: Array[String] = ["model", "screen", "texts", "target"]
 const WAIT := 8.0
 const TEXT_KEYS: Array[String] = ["map_title", "map_you_are_here", "map_close_hint", "ui_pause_map"]
 ## The width the address label has: the panel's inside.
@@ -39,6 +42,7 @@ var _main: Node
 var _menus: Node
 var _ow: Node
 var _trade: Node
+var _wired: Callable  ## what `Main` gave `Menus.map_target`
 
 
 func _initialize() -> void:
@@ -62,6 +66,8 @@ func _initialize() -> void:
 	_marks.append("screen")
 	await _check_texts()
 	_marks.append("texts")
+	await _check_target()
+	_marks.append("target")
 	if _marks != PARTS:
 		_failures.append("a part ended early (marks: %s)" % ", ".join(_marks))
 	_cleanup()
@@ -237,6 +243,8 @@ func _check_screen() -> void:
 	var screen: Node = _menus.map_screen
 	var pause: Node = _menus.pause_menu
 	var world: RoomData = _ow.room_of("MAP")
+	_wired = _menus.map_target
+	_menus.map_target = func() -> Dictionary: return {}  # the map on its own; the marker is part 4
 	# The key opens the map over a paused game, on the house the player is in. A new game starts in S1.
 	_ow.start("S1")
 	await _frames(5)
@@ -363,7 +371,7 @@ func _check_screen() -> void:
 	_expect(screen.quest_house == "" and screen.quest_text == "", "a target that is no house marks nothing")
 	await _key(KEY_X)
 	await _until(func() -> bool: return not paused, WAIT)
-	_menus.map_target = func() -> Dictionary: return {}
+	_menus.map_target = _wired
 
 
 # ---- part 3: the texts ----
@@ -385,6 +393,87 @@ func _check_texts() -> void:
 		_expect(screen.town_label.text != "", "%s: its town is named" % id)
 	await _key(KEY_X)
 	await _until(func() -> bool: return not paused, WAIT)
+
+
+# ---- part 4: the quest marker ----
+
+func _check_target() -> void:
+	var quests: Node = _main.get_node("Quests")
+	var screen: Node = _menus.map_screen
+	var world: RoomData = _ow.room_of("MAP")
+	# The data: a `where` is a house of the map or empty, and a quest is on the main line or a side line.
+	var marked := 0
+	for quest: Dictionary in quests._quests:
+		_expect(quest.line in ["main", "side"], "quest %s: its line is main or side ('%s')" % [quest.id, quest.line])
+		for step: Dictionary in quest.steps:
+			if step.where.is_empty():
+				continue
+			marked += 1
+			_expect(world.houses.has(step.where), "%s.%s: its where '%s' is a house of the map" % [quest.id, step.id, step.where])
+	_expect(marked >= 10, "the steps name their houses (%d)" % marked)
+	_expect(_wired == quests.map_target, "Main gives the map screen the quest log's target")
+	# The main line, step by step, from a new game in S1.
+	_ow.start("S1")
+	await _frames(5)
+	_profile.new_game()
+	quests._apply({})
+	quests.refresh()
+	_expect(quests.status("s") == &"open", "a new game has Startsidan open")
+	_expect(quests.map_target() == {"house": "S1", "text": Loc.text("quest_s_talk")}, "first the guide in S1 (%s)" % str(quests.map_target()))
+	await _key(KEY_M)
+	_expect(screen.quest_house == "S1" and screen.quest_text == Loc.text("quest_s_talk"), "the map opens with that marker (%s)" % screen.quest_house)
+	_expect(screen.town_label.text == Loc.text("quest_s_talk"), "and its text on the line under the address")
+	await _key(KEY_X)
+	await _until(func() -> bool: return not paused, WAIT)
+	_profile.set_flag("met_stammisen_s1")
+	quests.refresh()
+	_expect(quests.map_target() == {"house": "S1", "text": Loc.text("quest_step_news")}, "then the news board, once the guide is talked to (%s)" % str(quests.map_target()))
+	_profile.set_flag("news_s1_done")
+	quests.refresh()
+	_expect(quests.map_target().is_empty(), "then none: the steps left on Startsidan have no house (%s)" % str(quests.map_target()))
+	quests.note("region:D")
+	quests.refresh()
+	_expect(quests.status("d") == &"open", "Stationära datorer opens on the first step into it")
+	_expect(quests.map_target() == {"house": "D1", "text": Loc.text("quest_step_news")}, "and the marker goes there: the rank gate before it has no house (%s)" % str(quests.map_target()))
+	# What stays off the map: a side quest, a quest that is not open yet and a step the log does not list yet.
+	var d: Dictionary = quests._quest("d")
+	d.line = "side"
+	_expect(quests.map_target().is_empty(), "a side quest puts out no marker, and Grafikkort, not open, none either (%s)" % str(quests.map_target()))
+	d.line = "main"
+	var m: Dictionary = quests._quest("m")
+	var gpu: Dictionary = m.steps[m.steps.size() - 1]
+	var line: String = m.line
+	var where: String = gpu.where
+	m.line = "main"
+	gpu.where = "M1"
+	quests.note("region:M")
+	_profile.set_flag("seen_marknad_rules")
+	quests.refresh()
+	_expect(quests.status("m") == &"open" and not quests.check(gpu.show), "Marknad is open and its Toppklass step is not listed yet")
+	_expect(quests.map_target().get("house") == "D1", "a step the log does not list yet is not marked (%s)" % str(quests.map_target()))
+	_profile.clear_boss(1)
+	quests.refresh()
+	_expect(quests.map_target().get("house") == "M1", "and is once it is, as Marknad comes before Stationära datorer (%s)" % str(quests.map_target()))
+	m.line = line
+	gpu.where = where
+	# Every text it shows fits the line under the address.
+	_ow.start("MAP")
+	await _frames(5)
+	await _key(KEY_M)
+	for quest: Dictionary in quests._quests:
+		for step: Dictionary in quest.steps:
+			if step.where.is_empty():
+				continue
+			screen.quest_house = step.where
+			screen.quest_text = quests.step_text(step)
+			screen.selected = step.where
+			screen._refresh_labels()
+			var width: float = screen.town_label.get_combined_minimum_size().x
+			_expect(width <= LABEL_WIDTH, "%s.%s: '%s' fits its line (%d px)" % [quest.id, step.id, screen.quest_text, int(width)])
+	await _key(KEY_X)
+	await _until(func() -> bool: return not paused, WAIT)
+	_profile.new_game()
+	quests._apply({})
 
 
 # ---- helpers ----

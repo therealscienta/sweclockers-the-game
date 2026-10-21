@@ -3,9 +3,9 @@ extends SceneTree
 ## it, so the first frame can be looked at. Needs a renderer:
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_map.gd -- --out=<dir> [part ...]
 ## Parts (none = all): `house` (the player in a house, the key opens it), `outside` (on the square, the cursor moves), `far` (the cursor
-## on a house at the other end of the map), `pause` (the pause menu's Karta row, then the map from it), `quest` (the quest marker).
+## on a house at the other end of the map), `pause` (the pause menu's Karta row, then the map from it), `quest` (a quest marker made up for the shot), `real` (the marker the quest log gives: the guide of a new game, then the news board of Stationära datorer).
 
-const PARTS: Array[String] = ["house", "outside", "far", "pause", "quest"]
+const PARTS: Array[String] = ["house", "outside", "far", "pause", "quest", "real"]
 
 var _out := "user://shots"
 var _main: Node
@@ -104,6 +104,7 @@ func _shoot_pause() -> void:
 func _shoot_quest() -> void:
 	_ow.start("MAP")
 	await _wait(0.3)
+	var wired: Callable = _menus.map_target
 	_menus.map_target = func() -> Dictionary: return {"house": "D2", "text": "Ta trappan i Intal eller AMDÖ?"}
 	await _press(&"btn_map")
 	await _wait(0.4)
@@ -115,7 +116,38 @@ func _shoot_quest() -> void:
 	await _shot("map_quest_d2")
 	await _press(&"btn_b")
 	await _wait(0.4)
-	_menus.map_target = func() -> Dictionary: return {}
+	_menus.map_target = wired
+
+
+func _shoot_real() -> void:
+	var quests = _main.get_node("Quests")
+	var profile = root.get_node("Profile")
+	profile.new_game()
+	quests._apply({})
+	quests.refresh()
+	_ow.start("S1")
+	await _wait(0.3)
+	await _press(&"btn_map")
+	await _wait(0.5)
+	await _shot("map_real_s1")
+	await _press(&"btn_map")
+	await _wait(0.4)
+	profile.set_flag("met_stammisen_s1")
+	profile.set_flag("news_s1_done")
+	quests.note("region:D")
+	quests.refresh()
+	_ow.start("MAP")
+	await _wait(0.3)
+	await _press(&"btn_map")
+	await _wait(0.4)
+	var screen = _menus.map_screen
+	screen.selected = "D1"
+	screen._target = Vector2(screen._target_scroll())
+	screen._refresh_labels()
+	await _wait(1.2)
+	await _shot("map_real_d1")
+	await _press(&"btn_b")
+	await _wait(0.4)
 
 
 func _press(action: StringName) -> void:

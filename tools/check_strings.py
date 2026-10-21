@@ -51,7 +51,7 @@ PLACEHOLDER_WIDTH = {
     "title": 36,
     "a": 9, "b": 10,   # a pad button name: Kryss (A) for a, Cirkel (B) for b
     "start": 7,       # Options
-    "map": 12,        # Triangel (Y), the pad's name for the top button
+    "map": 12,        # Share/Create, the pad's name for the select button
 }
 DEFAULT_PLACEHOLDER_WIDTH = 15
 
