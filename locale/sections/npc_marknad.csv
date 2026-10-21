@@ -50,7 +50,14 @@ npc_marknad_sell_done_one,Sålt! Du fick {n} upp-tumme.,"Sale completed, singula
 npc_marknad_sell_done_other,Sålt! Du fick {n} upp-tummar.,"Sale completed, plural.",36
 npc_marknad_sell_key,Det där kan du inte sälja.,Shown when the player picks a key item at the sell spot.,36
 npc_marknad_sell_none,Du har inget att sälja just nu.,Shown when the inventory has nothing sellable.,36
-npc_marknad_wanted_name,Köpesökaren,Name tag: the wanted-ads poster in M3 (a joke NPC).,24
-npc_marknad_wanted_1,Köpes: allt som går att löda.\nHelst igår.,"M3 Köpesökaren, line 1 of 3, one per talk, round and round. Wants junk.",72
-npc_marknad_wanted_2,Jag köper skräp. Du säljer skräp.\nVi skulle kunna bli vänner.,"M3 Köpesökaren, line 2 of 3, one per talk, round and round. Wants junk.",72
-npc_marknad_wanted_3,Betalar med upp-tummar. Eller\nhandslag. Handslag är osäkrare.,"M3 Köpesökaren, line 3 of 3, one per talk, round and round. Payment.",72
+npc_marknad_wanted_name,Köpesökaren,"Name tag: the wanted-ads poster in M3 (class C, the joke NPC of Köpes: allt gammalt, tack). Wants junk, pays in praise and handshakes.",24
+npc_marknad_wanted_intro_1,"Köpes! Köpes! Allt som är trasigt,\ngammalt eller beige. Gärna alla tre.","M3 Köpesökaren, first talk, box 1 of 2.",72
+npc_marknad_wanted_intro_2,58 svar hittills. Alla frågar vad\njag bjuder. Jag bjuder gärna ett\nhandslag.,"M3 Köpesökaren, first talk, box 2 of 2. The reply count is the one on the sign (thread_sign_m3).",108
+npc_marknad_wanted_1,Köpes: allt som går att löda.\nHelst igår.,"M3 Köpesökaren, later talks (a rotation, one per talk, round and round). A wanted ad.",72
+npc_marknad_wanted_2,Jag köper skräp. Du säljer skräp.\nVi skulle kunna bli vänner.,"M3 Köpesökaren, rotation. Wants junk.",72
+npc_marknad_wanted_3,Betalar med upp-tummar. Eller\nhandslag. Handslag är osäkrare.,"M3 Köpesökaren, rotation. Payment.",72
+npc_marknad_wanted_4,Köpes: grafikkort. Defekt går bra.\nBrandskadat går bra. Obefintligt\ngår också bra.,"M3 Köpesökaren, rotation. A wanted ad for graphics cards.",108
+npc_marknad_wanted_5,Jag bumpar min annons varje dag.\nDå märker de att jag är seriös.,"M3 Köpesökaren, rotation. Bumping his own ad.",72
+npc_marknad_wanted_6,Tråden Säljes: diverse prylar ska ha\nallt jag söker. Jag bjöd 5 kronor.\nInget svar.,"M3 Köpesökaren, rotation. A nod to M2, the thread next door.",108
+npc_marknad_wanted_hint_tells,"Kolla betyget, priset och säljaren.\nJag gör det. Därför köper jag\naldrig något.","M3 Köpesökaren hint (rotation): the three tells of a Marknad annons, said by someone who never buys.",108
+npc_marknad_wanted_beige,Köpes: resterna av Beigetornet.\nSkick: spelar ingen roll. Pris: ett\nhandslag.,"M3 Köpesökaren, rotation entry that plays only after boss 1 is down (flag boss_1).",108

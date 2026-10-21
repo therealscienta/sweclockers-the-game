@@ -24,8 +24,8 @@ const TITLE_MAX_SEC := 3.5
 const CREDITS_REST_Y := 110
 const CREDITS_GAP := 12
 const CAST_KEYS: Array[String] = [
-	"ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_trolls",
-	"ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
+	"ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members",
+	"ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
 ]
 const MASCOT_FPS := 2.0
 ## What the sky does over the six epilogue boxes: the share of windows that are lit and the colour behind the skyline.
@@ -176,7 +176,7 @@ func _build_box() -> void:
 		_arrow.add_child(bar)
 
 
-## The credits are built once: the title, the eight cast entries (name over role), the thanks and the closing joke, centred,
+## The credits are built once: the title, the nine cast entries (name over role), the thanks and the closing joke, centred,
 ## from y = 0 down. `scroll` moves the whole block up from below the screen.
 func _build_credits() -> void:
 	_credits = Control.new()
