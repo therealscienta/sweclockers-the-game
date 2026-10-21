@@ -370,7 +370,7 @@ func _check_main() -> void:
 
 
 func _player() -> Sprite2D:
-	return _ow.get_node("World/Player")
+	return _ow.get_node("World/Actors/Player")
 
 
 ## Presses btn_a through the input pipeline while the Dialogue autoload (S3), when there is one, shows a box, then waits
