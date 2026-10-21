@@ -207,14 +207,14 @@ func _engine() -> void:
 	for child in _ow.get_node("World/Actors").get_children():
 		people += 1 if child is Sprite2D else 0
 	_expect(people == 2, "a room entered twice holds the player and its one NPC, no leftovers (%d)" % people)
-	# the real 16 px Swec: nothing moves
+	# the real Swec files (A1), 16x24 like the stand-in
 	TallSprites.uninstall()
 	await _world()
 	_ow.start("S1", Vector2i(9, 5), Vector2i.UP)
 	await process_frame
 	player = _ow.get_node("World/Actors/Player")
-	_expect(player.texture.get_height() == 16 and player.offset == Vector2.ZERO and player.position == Vector2(9 * TILE, 5 * TILE), "the redrawn files are not here yet: the 16 px Swec stands where he stood")
-	_expect(_ow.player_center() == player.global_position + Vector2(8, 8), "and the effects aim at the middle of the tile")
+	_expect(player.texture.get_height() == 24 and player.offset == Vector2(0, -8) and player.position == Vector2(9 * TILE, 5 * TILE), "the redrawn files are 24 px tall: the real Swec stands at his tile's top left, 8 px into the tile above")
+	_expect(_ow.player_center() == player.global_position + Vector2(8, 4), "and the effects aim at the middle of the sprite")
 	# the Moderator: his 16x16 strips are not touched, and he is sorted with the rest
 	TallSprites.install()
 	_ow.derail_warned = func() -> bool: return true
@@ -278,11 +278,11 @@ func _hud() -> void:
 	_expect(is_equal_approx(hud._status.modulate.a, low) and is_equal_approx(hud._band.modulate.a, 1.0), "the plate fades and the band, at the bottom, does not (%f, %f)" % [hud._status.modulate.a, hud._band.modulate.a])
 	ow.room.grid[0] = top
 	hud.place_for(ow.room)
-	# the 16 px Swec of today's files: nothing fades
+	# the real Swec files, 16x24 like the stand-in: the band fades the same
 	TallSprites.uninstall()
 	ow.start("S1", Vector2i(5, 1), Vector2i.DOWN)
 	await _frames(30)
-	_expect(ow.player_rect() == Rect2(80, 18, 16, 16) and is_equal_approx(hud._band.modulate.a, 1.0), "a 16 px Swec on row 1 only touches the band: it stays as it was (%s)" % str(ow.player_rect()))
+	_expect(ow.player_rect() == Rect2(80, 10, 16, 24) and is_equal_approx(hud._band.modulate.a, low), "the real Swec on row 1 reaches under the band and fades it (%s)" % str(ow.player_rect()))
 	_remove_saves()
 	main.queue_free()
 	await process_frame

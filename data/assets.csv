@@ -1,5 +1,5 @@
 id,type,size,frames,area,priority,description
-swec_ov,player,16x16,idle_d:1;idle_u:1;idle_r:1;walk_d:4;walk_u:4;walk_r:4,all,P0,"Swec-gubben top-down, west by flip: bald dome, white tufts, round glasses, wide smile, dark tie"
+swec_ov,player,16x24,idle_d:1;idle_u:1;idle_r:1;walk_d:4;walk_u:4;walk_r:4,all,P0,"Swec-gubben top-down 16x24, west by flip: bald dome, white tufts, round glasses, wide smile, dark tie"
 swec_battle,player,64x64,idle:2;attack:1;hurt:1,all,P0,"Swec-gubben battle sprite, three-quarter view facing the enemy, round glasses, dusk suit jacket, white shirt, dark tie, steel trousers, dry calm stance"
 stammisen,npc,16x16,idle:2,S+D+O,P0,"The Regular: grey beard, faded forum tee, cold coffee mug, weary stance"
 troll_bait,enemy,64x64,idle:2;hurt:1,S+D+O,P0,"Betestrollet: small green troll, fishing rod, speech-bubble lure, smug grin"

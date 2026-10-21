@@ -21,6 +21,7 @@ IDS: tuple[str, ...] = (
     "battle_hardware",
     "battle_ovriga",
     "title_screen",
+    "swec_ov",
     "swec_battle",
     "troll_bait",
     "troll_pedant",
