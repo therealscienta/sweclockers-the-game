@@ -92,8 +92,8 @@ python3 tools/forge.py --check                                # sprites on disk 
 | [`docs/CULTURE.md`](docs/CULTURE.md) | The site culture sheet that every joke and name is checked against |
 | [`docs/RELEASE.md`](docs/RELEASE.md) | How to make a release, and how to put it on itch.io if that is chosen |
 | [`docs/STORE-PAGE-SV.md`](docs/STORE-PAGE-SV.md) | Draft Swedish itch.io page text, including the Windows warning how-to |
-| [`docs/LOG.md`](docs/LOG.md) | Dev log: what was tried, what went wrong, the fix and the lesson |
-| [`docs/TOKENS.md`](docs/TOKENS.md) | Token ledger, local against cloud |
+| [`docs/entries/log/`](docs/entries/log/) | Dev log, one file per session: what was tried, what went wrong, the fix and the lesson (`docs/LOG.md` is assembled from them, see [`docs/entries/README.md`](docs/entries/README.md)) |
+| [`docs/entries/tokens/`](docs/entries/tokens/) | Token ledger, local against cloud, one file per session (assembled into `docs/TOKENS.md`) |
 | [`docs/ASSETS.md`](docs/ASSETS.md) | Every asset with its source, tool or model, and rights |
 
 ## Working on it
@@ -102,6 +102,6 @@ Open Claude Code in this folder. [`CLAUDE.md`](CLAUDE.md) carries the project br
 
 ## AI use and rights
 
-The game is made with AI, and so is this repo. Tools, models and libraries are listed in [`docs/ASSETS.md`](docs/ASSETS.md), and token use in [`docs/TOKENS.md`](docs/TOKENS.md).
+The game is made with AI, and so is this repo. Tools, models and libraries are listed in [`docs/ASSETS.md`](docs/ASSETS.md), and token use in [`docs/entries/tokens/`](docs/entries/tokens/).
 
 All art and audio are original work made with AI and scripts (mostly the generators in `tools/`). The original SweClockers images (mascot, Likes icon, Product Awards) were used as reference only. They are not in this repo and are never shipped; the game uses its own pixel redraws. Real retailers and chip brands appear only as parody names. No licence has been chosen for the repo yet. Godot Engine is MIT-licensed and its licence text goes into the game's About screen.

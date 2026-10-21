@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S8 Dagens fynd and forum help | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Community` Dagens fynd and help, `Market.hold`, `data/help.csv`, hint rows for five NPCs, `tools/check_s8.gd` (three parts, 5 mutations), web smoke test and GDD-tech section 13 |

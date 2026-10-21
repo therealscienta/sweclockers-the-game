@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S11 Title, pause menu, settings and About screen | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Menus`, `Settings` and the five screens, `CONTEST_CODE`, headless check (five parts, 8 mutations) and web smoke test |
