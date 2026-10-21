@@ -7,7 +7,8 @@ extends Node
 ##
 ##   F2  zones   shows or hides the encounter lanes of the room
 ##   F3  fight   a wild battle with the next enemy of this room's zone (or the next of its half in D2 and G2)
-##   F4  stage   the next boss stage, B1 to B4 (Shift+F4: from the arena checkpoint)
+##   F4  stage   the next boss, B1 to B4: its battle where it has one (V12), else its stage (Shift+F4: the dormant side-scroll
+##               stage, from the arena checkpoint)
 ##   F6  rank    the Points for the next rank
 ##   F7  likes   +DEBUG_LIKES Likes
 ##   F8  god     flips invincibility and fills HP, without the Konami payout or its flag
@@ -107,7 +108,8 @@ func _fight() -> bool:
 func _stage(from_arena: bool) -> bool:
 	_stage_index = (_stage_index + 1) % STAGES.size()
 	var plan := {"kind": "boss", "stage_id": STAGES[_stage_index]}
-	if from_arena:
+	if from_arena:  # the side-scroll stage the table no longer names for a boss that has its battle
+		plan["mode"] = "stage"
 		plan["debug_start"] = "arena"
 	overworld.locked = true
 	EncounterManager.start(plan)

@@ -150,7 +150,7 @@ The contract is `docs/GDD-tech.md` sections 25 to 33. In short:
 
 ## 9. Open for later
 
-- **The boss battles in detail**: each boss's numbers, phases and lines, which Special each of bosses 1 to 3 teaches (Stortrollet ends the game, so it teaches none), and the Specials' costs. Written as the V12 design note by G0 and played by hand at G1. The tiers of the Specials (Must) and the rank perks (Should) are the Ideas thread's proposal; say if you want them otherwise.
+- **The boss battles in detail**: each boss's numbers, phases and lines, which Special each of bosses 1 to 3 teaches (Stortrollet ends the game, so it teaches none), and the Specials' costs. Written as the V12 design note, `docs/GDD-bosses.md` (21 Oct, for G0), and played by hand at G1. The tiers of the Specials (Must) and the rank perks (Should) are the Ideas thread's proposal; say if you want them otherwise.
 - **The vehicle**: what it is, where it is earned, how fast, whether it works in Övriga ämnen and in a chase, whether it changes the bag. Designed with Dennis when V8 starts (decision Sun 8 Nov).
 - **The map screen's details**: the pad button (the key is M, a proposal), whether the current quest step is marked. Discussed when V7 starts.
 - **Besserwissern's battle sprite**: low priority, after everything above if there is time. The Skalperare change stays on hold.

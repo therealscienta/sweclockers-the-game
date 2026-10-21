@@ -516,7 +516,7 @@ In the overworld the box follows the usual rule for its row (`tile_row` of the p
 |---|---|---|
 | F2 | `zones` | Shows or hides the encounter lanes of the room (`Overworld.show_zones`) |
 | F3 | `fight` | A wild battle with the next row of this tile's zone in `data/encounters.csv` (enemy, level and mode from the row), so repeated presses walk through every enemy of a zone |
-| F4 | `stage` | The next boss stage, B1 to B4; Shift+F4 starts it at the arena (`debug_start: "arena"`) |
+| F4 | `stage` | The next boss, B1 to B4: its battle where the table gives it one (V12), else its stage; Shift+F4 starts the dormant side-scroll stage at the arena (`mode: "stage"`, `debug_start: "arena"`) |
 | F6 | `rank` | Adds the Points up to the next rank threshold (ignored at Legend) |
 | F7 | `likes` | +100 Likes |
 | F8 | `god` | Flips invincibility and fills HP, without the Konami payout or its flag |
@@ -974,11 +974,11 @@ Nineteen check files and seventeen other tools and smokes name rooms by id, walk
 
 ## 33. Boss battles, Specials and rank perks (V12 to V14, planned)
 
-Dennis decided on 21 Oct (evening) that the side-scroll boss stages leave 1.0.0: with the bigger world the platformer felt out of place, and the game should be one game. The bosses are fought in the turn-based battle of section 15, "RPG lite", and the progression gets two things so the run does not turn monotonous. Source: `/mnt/project-files/ideas/boss-and-progression-decisions.md`.
+The design of the four bosses, the Specials and the perks is `docs/GDD-bosses.md` (the V12 note); this section is the engine contract it builds on. Dennis decided on 21 Oct (evening) that the side-scroll boss stages leave 1.0.0: with the bigger world the platformer felt out of place, and the game should be one game. The bosses are fought in the turn-based battle of section 15, "RPG lite", and the progression gets two things so the run does not turn monotonous. Source: `/mnt/project-files/ideas/boss-and-progression-decisions.md`.
 
-**The encounter.** The four rows `B1` to `B4` of `data/encounters.csv` keep kind `boss` and change mode `stage` to `battle`, with the boss's id in `enemy_id` (`boss_beige`, `boss_gpu`, `boss_psu`, `boss_troll`). The boss link, its confirm box and the `fact:stage:BN` note are unchanged; the transition line's `boss_intro_stage` ("Bana {n}") gets a battle wording. A boss battle reports `outcome` `clear` on a win and `fail` on a defeat, so `Session` (the `boss_N` flag), `Ending` (B4) and the quests read it as they read a stage today, and a defeat costs no Likes and puts the player back at the boss link with full HP, a free retry as a stage fail is. It reports the clear Likes and Points itself, on the first clear only and times the result tier, from the boss rows of `data/constants.csv` (today's `ST*_CLEAR_LIKES` and `ST_CLEAR_POINTS`, renamed; the coins and time Points go, so V10 retunes the rank pace).
+**The encounter.** The four rows `B1` to `B4` of `data/encounters.csv` keep kind `boss` and change mode `stage` to `battle`, with the boss's id in `enemy_id` (`boss_beige`, `boss_gpu`, `boss_psu`, `boss_troll`). The boss link, its confirm box and the `fact:stage:BN` note are unchanged; the transition line gets a battle wording, a new key `boss_intro_battle` ("Boss {n} av 4"); `boss_intro_stage` stays for the dormant stage. A boss battle reports `outcome` `clear` on a win and `fail` on a defeat, so `Session` (the `boss_N` flag), `Ending` (B4) and the quests read it as they read a stage today, and a defeat costs no Likes and puts the player back at the boss link with full HP, a free retry as a stage fail is. It reports the clear Likes and Points itself, on the first clear only and times the result tier, from the boss rows of `data/constants.csv` (today's `ST*_CLEAR_LIKES` and `ST_CLEAR_POINTS`, renamed; the coins and time Points go, so V10 retunes the rank pace).
 
-**The rules.** `BattleRules` gets one boss pattern per boss, as each enemy has one pattern today, with HP phases and one signature rule built on what the battle already has (the "!" telegraph, FOCUS, statuses, block, copies); every number is a `BOSS_*` row of `data/constants.csv`. Starting points from the decision, designed in the V12 note:
+**The rules.** `BattleRules` gets one boss pattern per boss, as each enemy has one pattern today, with HP phases and one signature rule built on what the battle already has (the "!" telegraph, FOCUS, statuses, block, copies); every number is a `BB_*` row of `data/constants.csv` (`BOSS_*` is the dormant stage's) and the stats are the `E_BOSS_<ID>_*` rows. Starting points from the decision, designed in `docs/GDD-bosses.md` section 3 (the table below is the short form):
 
 | Boss | Signature rule |
 |---|---|

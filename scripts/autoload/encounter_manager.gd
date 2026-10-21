@@ -395,13 +395,15 @@ func _line(plan: Dictionary) -> String:
 		return Loc.text("mod_catch")
 	if plan.get("kind") == "boss":
 		var n := String(plan.get("stage_id", "")).trim_prefix("B")
-		return "%s\n%s" % [Loc.text("boss_intro_stage", {"n": n}), Loc.text("thread_b%s_title" % n)]
+		return "%s\n%s" % [Loc.text("boss_intro_battle" if plan.get("mode") == "battle" else "boss_intro_stage", {"n": n}), Loc.text("thread_b%s_title" % n)]
 	var keys := Loc.series("battle_encounter")
 	return Loc.text(keys[rng.randi_range(0, keys.size() - 1)], {"enemy": Loc.text(enemy_name_key(String(plan.get("enemy_id", ""))))})
 
 
 ## `troll_bait` -> `enemy_bait_name`, `fan_intal` -> `enemy_intal_name` (locale/sections/enemy_barks.csv).
 static func enemy_name_key(enemy_id: String) -> String:
+	if enemy_id.begins_with("boss_"):  # `boss_beige` -> `boss_name_beige` (locale/sections/boss_stage.csv)
+		return "boss_name_%s" % enemy_id.get_slice("_", 1)
 	return "enemy_%s_name" % enemy_id.get_slice("_", 1)
 
 

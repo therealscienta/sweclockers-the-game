@@ -211,7 +211,10 @@ func _check_data() -> void:
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		if STAGES.has(row.id):
 			encounter_ids[row.id] = true
-			_expect(row.kind == "boss" and row.mode == "stage" and row.enemy_id == "" and int(row.level) == 0, "%s: the encounter row is a boss row that runs the stage mode (%s)" % [row.id, row])
+			# V12 turns a boss row into a battle (tools/check_boss.gd) when its boss is built; the stage stays in the repo and in this check.
+			var stage_row: bool = row.mode == "stage" and row.enemy_id == "" and int(row.level) == 0
+			var battle_row: bool = row.mode == "battle" and String(row.enemy_id).begins_with("boss_") and int(row.level) >= 1
+			_expect(row.kind == "boss" and (stage_row or battle_row), "%s: the encounter row is a boss row that runs the stage mode, or its battle (%s)" % [row.id, row])
 	_expect(encounter_ids.size() == 4, "data/encounters.csv has a row for each stage")
 	_expect(FileAccess.file_exists("res://scenes/modes/stage.tscn"), "scenes/modes/stage.tscn exists")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
@@ -1879,6 +1882,7 @@ func _check_flow() -> void:
 	var hud: Control = main.get_node("Ui/Hud")
 	var paid: Array = []
 	var plans: Array = []
+	_stage_rows()  # a boss that has its battle (V12) runs the stage here: the stage is dormant, not gone
 	_em.started.connect(func(plan: Dictionary) -> void: plans.append(plan))
 	_em.resolved.connect(func(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void: paid.append([plan, result, rewards]))
 	_expect(_profile.in_game and not _profile.has_boss(1), "a new game starts with boss 1 standing")
@@ -1969,7 +1973,22 @@ func _check_flow() -> void:
 	_facts.append("flow: B1 through the door paid %d Likes and %d Points (%s), a replay paid nothing, two failed B2 runs cost nothing" % [plan.get("likes", -1), plan.get("points", -1), plan.get("tier", "")])
 	main.queue_free()
 	await process_frame
+	_em.table_path = _em.TABLE_PATH
+	_em.reload_table()
 	_parts_done["flow"] = true
+
+
+## Loads the shipped encounter table with every boss row turned back into its side-scroll stage row (user://s7_stage_rows.csv).
+func _stage_rows() -> void:
+	var lines: PackedStringArray = []
+	for line in FileAccess.get_file_as_string(_em.TABLE_PATH).split("\n"):
+		var cols := line.split(",")
+		lines.append("%s,boss,,1,0,stage" % cols[0] if cols.size() == 6 and cols[1] == "boss" else line)
+	var file := FileAccess.open("user://s7_stage_rows.csv", FileAccess.WRITE)
+	file.store_string("\n".join(lines))
+	file.close()
+	_em.table_path = "user://s7_stage_rows.csv"
+	_em.reload_table()
 
 
 ## The stage mode scene the EncounterManager put next to the overworld, or null.

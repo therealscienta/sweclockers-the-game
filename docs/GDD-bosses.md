@@ -1,0 +1,195 @@
+# GDD bosses: the boss battles, Specials and rank perks (V12 to V14)
+
+Written 21 Oct 2026 for gate G0 of `docs/ROADMAP-1.0.md`. It is the design note that `docs/GDD-tech.md` section 33 asks for: the rules, numbers, phases, lines and frames of the four boss battles, which Special each of bosses 1 to 3 teaches, and the rank perks. The engine contract stays in section 33; this chapter decides what goes in it. Source of the decision: Dennis, 21 Oct (`/mnt/project-files/ideas/boss-and-progression-decisions.md`): the side-scroll boss stages leave 1.0.0 and the bosses are fought in the turn-based battle of `GDD-systems.md` section 4, "RPG lite".
+
+Every number below is a **starting value**. It is a row of `data/constants.csv`, set by the first build of that boss and tuned with the real rules (`tools/check_boss.gd`, `tools/balance_sim.gd`); the build changes this chapter in the same PR when it moves one.
+
+## 1. What a boss battle is
+
+A boss is an enemy that has **phases** and **one signature rule**, fought in the same `battle` mode with the same menu (Argumentera, Håll god ton, Källhänvisning, Prylar), the same FOCUS, statuses, items and Konami invincibility. The rule is built from what the battle already has: the red "!" over the enemy's head, Defend, FOCUS, a status, a block, copies. A player who has learned the wild enemies' tricks already reads a boss; what is new is that the boss's rule is the whole fight and that it ends with a lesson, a clear and a Special.
+
+| | Beigetornet | GrillForce Ugn 9000 | Glödvolt 850 | Stortrollet |
+|---|---|---|---|---|
+| Boss | 1, from D3 | 2, from G3 | 3, from K3 | 4, from O3 |
+| Id | `boss_beige` | `boss_gpu` | `boss_psu` | `boss_troll` |
+| Signature rule | A two-turn ram. A Defend on the ram turn dazes it: a double-damage window. Floppy disks chip FOCUS. | A Heat gauge. Past 50 the steam lowers your aim. At 100 it boils over, then throttles and loses a turn. | Three capacitors are targets before the core. One action of the menu is electrified each round. | Posts a gold Like or a red Undvik bait each round. Gold charges the Special, red punishes an Attack. The last page replays old tricks. |
+| Phases (pages) | 2 | 2 | 2 (capacitors, then core) | 3 |
+| The "!" turn | The ram | The boil-over | Överspänning, every 4th round | A red bait |
+| Frames (Art Bible 12.7) | idle, hurt, telegraph, `dazed` | idle, hurt, telegraph, `throttle` (cold) | idle, hurt, telegraph, `core` | idle, hurt, telegraph |
+| Teaches | Faktakoll | Citera | Kylpasta | none, he ends the game |
+
+The player's numbers at each boss, from `GDD-systems.md` section 9 (gear included, full HP from the pinned thread's Kaffemaskin): boss 1 HP 40, ATK 12, DEF 3; boss 2 51, 14, 4; boss 3 60, 17, 5; boss 4 67, 18, 6.
+
+## 2. The frame every boss shares
+
+**The encounter.** The four rows of `data/encounters.csv` become `B1,boss,boss_beige,1,1,battle` (and `B2 ... boss_gpu`, `B3 ... boss_psu`, `B4 ... boss_troll`). The boss link, its confirm box, `fact:stage:BN` and the music (`data/stages.csv` still names `boss_stage` and `final_boss` by stage id) are unchanged. The transition line gets a battle wording, a new key `boss_intro_battle` ("Boss {n} av 4") over the thread title; `boss_intro_stage` ("Bana {n}") stays for the dormant stage.
+
+**The mode.** `scenes/modes/battle.tscn`, `Battle` and `BattleRules`; `ctx.kind` is `boss` and `ctx.stage_id` is `B1` to `B4`. The boss's stats are the rows `E_BOSS_<ID>_HP`, `_ATK`, `_DEF`, `_SPD` at level 1 (no level scaling). `BattleRules` builds a `BossRules` for an id that starts with `boss_` (section 8) and asks it at each step. The Level tag in the enemy plate shows the page instead: "Sida 1/2".
+
+**What differs from a wild fight.**
+
+1. **No fleeing.** B and "Lämna tråden" are refused with a line and cost nothing (`battle_boss_no_flee`: the thread is pinned). A defeat is a free retry, so there is nothing to flee from.
+2. **No turn limit of 12.** A boss has `BB_TURN_LIMIT` (40) rounds, a safety against a stalemate. Past it the thread is locked: a `fail`, no penalty.
+3. **The intent is shown every round**, not only on a "!" (the boss's rule is the information the player plays on). `intent()` gains `show` and `pose`.
+4. **Hits are routed.** A player's hit goes through `BossRules.take_hit`, so Glödvolt's capacitors and Stortrollet's resistance sit in one place; the Voltpryl and the Special use the same path.
+5. **The status line is the gauge.** The enemy plate's one status line shows the boss's state (section 3 gives the words). The extras of section 6 draw the same state as a gauge; without them the line stays.
+
+**Pages (phases).** A boss changes at fixed shares of its HP, checked after every hit. The change is one event with a line, a blink and `view.page`; the plate's tag becomes "Sida 2/2". The extras (section 6) hang a backdrop and a music change on that same event, so the core already has the seam.
+
+**Result.** `outcome` is `clear` on a win and `fail` on a defeat, so `Session` (the `boss_N` flag), `Ending` (B4), the quests and `Overworld.refresh_gates` read it exactly as they read a stage today.
+- A **defeat costs nothing**: no Likes, no wake at the Kaffemaskin. The result reports full HP (the stage door also healed), the manager returns the player to the boss link, and **the consumables used in the failed try are given back** (`items_lost` is empty on a `fail`; the player is learning the rule, not paying for it).
+- A **clear** keeps the HP the player has left and the items used. It reports the rewards itself, **on the first clear only** (`flags.boss_N` unset), times the tier: `likes_delta = round_half_up(BB<N>_CLEAR_LIKES x tier)`, `points_delta = round_half_up(BB_CLEAR_POINTS x tier)`. A replay pays nothing and says so (`boss_clear_replay`, kept). Coins and time Points are gone with the stage.
+- The **tier** comes from the HP share left at the clear alone, because a boss fight has no round budget to be quick in: Toppklass at `BB_TIER_TOPPKLASS_HP` (0.70), Utmärkt at `BB_TIER_UTMARKT_HP` (0.45), Bra produkt at `BB_TIER_BRA_HP` (0.20), else Missar målet. The multipliers are `RESULT_MULT_*`, as today.
+- Starting rewards, chosen to keep the rank pace of the stages until V10 retunes it: `BB_CLEAR_POINTS` 250 (a Toppklass clear is 375 Points, the stages paid 360 to 390) and `BB1_CLEAR_LIKES` 28, `BB2` 34, `BB3` 42, `BB4` 50 (Toppklass 42, 51, 63, 75, against the stages' 42 to 75).
+- The result screen reuses the battle's: header "Tråden är avklarad!" (`boss_clear_header`), grade, flavour, Likes and Points, and on a defeat `boss_fail_header` and `boss_fail_note` ("Inga upp-tummar förlorade. Du får försöka igen."), both kept from the stage.
+
+**Intro, barks, outro.** The lines the stage already has are reused, so nothing is thrown away: `boss_<x>_intro` opens the fight (a `speaker` event), `boss_<x>_hit_1/2` are the barks after a hit on it, `boss_<x>_defeat` its last words, `boss_<x>_outro` the narration after the result screen. The telegraph and state lines are each boss's own (section 3). New text goes in `locale/sections/boss_battle.csv` (the frame) and one file per boss (`boss_beige.csv`, `boss_gpu.csv`, `boss_psu.csv`, `boss_troll.csv`), so the four builds never touch one file; the 120-row limit of a section is why.
+
+**Not changed.** `Profile`, `Save` and `Session` (a boss clear already sets `boss_N`), the boss link and its confirm box, the gates, the Konami code, the Moderator.
+
+## 3. The four bosses
+
+Terms: a **round** is the player's choice and then both acting (SPD below the player's 5 means the player first; all four bosses act after the player). **Hit** is a plain enemy hit, `ATK x 15 / (15 + DEF)` as for every enemy, halved by a Defend; the multipliers below are on top.
+
+### 3.1 Beigetornet (boss 1, Stationära datorer)
+
+*Lesson: the red "!" means Defend, and a Defend at the right moment pays.* It is the first boss, so its cycle is fixed and readable and nothing in it is random.
+
+**Stats.** HP 100, ATK 7, DEF 4, SPD 3 (110 at first; 100 is what puts the Attack-only bot, with two coffees, inside the target).
+
+**The cycle (the "Självtest").** Four rounds, then a daze round if the player earned it:
+
+| Round | Boss does | Intent shown | Pose | Marker |
+|---|---|---|---|---|
+| 1 | A hit | "Beigetornet förbereder ett svar." | idle | |
+| 2 | Throws a floppy disk: a hit x `BB_BEIGE_DISK_MULT` (0.6) and the player loses `BB_BEIGE_DISK_FOCUS` (1) FOCUS | "Beigetornet slungar disketter!" (new) | idle | |
+| 3 | The wind-up: no attack | "Piiip... Piiip... PIIIIP!" (`boss_beige_telegraph_1`) | telegraph | |
+| 4 | The ram: a hit x `BB_BEIGE_RAM_MULT` (2.2) | "Beigetornet rusar mot dig!" | telegraph | "!" |
+| daze | If the player **Defended on round 4**, the boss rams into the wall: it is dazed and does nothing next round | "Piip... Fel: väggen." (`boss_beige_dazed`) | `dazed` | |
+
+During the daze round the player's Attack, Special and Voltpryl deal x`BB_BEIGE_DAZE_MULT` (2.0), so a Special with FOCUS in hand deals x4. A ram that is not answered with a Defend lands in full, does not daze, and the cycle starts again. A Defend on round 3 (the wrong turn) is only a Defend. The plate's status line reads `Laddar` in round 3, `Rusar` in round 4 and `Yr` in the daze round.
+
+**Page 2 (HP at or below 50%).** The boss "restarts" (`boss_beige_phase2`): the ram is x`BB_BEIGE_P2_RAM_MULT` (2.6) and the disks come in a volley that costs `BB_BEIGE_P2_DISK_FOCUS` (2) FOCUS, so the FOCUS for the daze Special is harder to keep. The cycle, the daze and the "!" are the same.
+
+**Why it works.** Defend heals 10% and gives +2 FOCUS, which is exactly what the player needs before the daze Special; the disks are what make skipping Defends on the safe rounds costly. A player who never Defends takes the full ram every cycle and never sees the window.
+
+**Targets (checked in `check_boss`).** The careful policy (Defend on the "!") wins 95% or more and ends with 35% to 65% of its HP in about 10 rounds (measured: 100% won, 50% left, 10.4 rounds); Attack-only (it eats a coffee in a crisis, two in the bag) wins 35% to 60% of tries (measured 39%), so about 75% of masher careers clear it within three tries.
+
+### 3.2 GrillForce Ugn 9000 (boss 2, Grafikkort)
+
+*Lesson: a number you can watch and shape.* The state is the Heat gauge; nothing is hidden.
+
+**Stats.** HP 115, ATK 8, DEF 5, SPD 4 (150 and 7 at first: that made the careful fight 18 rounds long, and the masher's win rate swung from 20% to 86% over 40 HP; 115 and 8 keep both inside the targets).
+
+**Heat.** Starts at 0. At the end of every round it rises by `BB_GPU_HEAT_RISE` (14). A Defend cools it by `BB_GPU_DEFEND_COOL` (6) at once, so it slows the climb and never stops it. The status line reads `Värme {n}`.
+- **Steam, from `BB_GPU_VENT_AT` (50).** The player's hit chance for Attack and Special falls by `BB_GPU_STEAM_ACC` (0.25), as Tilt does (the two add), and the boss's hits are x(1 + `BB_GPU_HEAT_ATK` (0.6) x heat / 100). The line reads `Värme {n} Ånga`. A Cooler in the Cooler slot (any grade) raises the steam line by `BB_GPU_COOLER_SHIFT` (10): the gear that already gives DEF also keeps the air clear. (The decision said the Cooler "could slow the climb"; with a sawtooth gauge a slower climb only stretches the same cycle, a later steam line is what the player feels.)
+- **The boil-over, the "!" round.** The round in which the heat will reach 100 by its end is shown in advance: telegraph pose, the red "!", "Se upp! GrillForce kokar över!". In it the boss's attack is the **Kokning**, a hit x`BB_GPU_BLAST_MULT` (1.8), which a Defend halves.
+- **The throttle.** At 100 the heat resets to 0 and the boss is throttled for the next round: pose `throttle` (cold), the line "Strypt!", the status `Strypt`; it **loses that turn** and the player's Attack, Special and Voltpryl deal x`BB_GPU_THROTTLE_MULT` (2.0), so a Special in it is x4.
+
+The cycle is about nine rounds: four clear, four in steam, the boil-over, the throttle round.
+
+**Page 2 (HP at or below 50%): "Överklockat".** The rise is x`BB_GPU_P2_RISE_MULT` (1.5) and the Kokning x`BB_GPU_P2_BLAST_MULT` (2.0): the cycle is about six rounds and the player gets to the throttle sooner and also to the blast.
+
+**Why it works.** Attacking through the steam is cheaper than it looks only if the player times the Special for the throttle round; a Defend before the boil-over is worth its cooling and its halving, and costs the extra round of steam. The Cooler gives the careful player something to have bought.
+
+**Targets.** Careful wins 95% or more with 40% to 65% HP left in 11 to 13 rounds (measured: 100% won, 43% left, 12.5 rounds); Attack-only wins 25% to 50% (measured 38%).
+
+### 3.3 Glödvolt 850 (boss 3, Kylning och överklockning)
+
+*Lesson: targets and lanes.* The menu itself is the hazard.
+
+**Stats.** Three capacitors of `BB_PSU_CAP_HP` (24) each, then the core: `E_BOSS_PSU_HP` (60). ATK 8, DEF 5, SPD 4. The plate's HP bar shows the sum (132) so the fight reads as one bar going down; the status line reads `Kondensatorer: {n}` and then `Kärnan är blottad`.
+
+**Targets.** While a capacitor lives, every hit the player deals (Attack, Special, Voltpryl) lands on the front one and the core takes nothing; damage past a capacitor's HP is lost. A capacitor popped is a line ("Pop! En kondensator mindre.", `boss_psu_cap`), not a reward. Each live capacitor adds a zap to the boss's turn of `BB_PSU_CAP_ATK` (3) ATK with the normal 90% to hit, summed into the one hit line as Spambotten's copies are, so popping them is also the way to take less damage.
+
+**The lane.** At the start of every round the boss electrifies one of the actions the player can take now (an Argumentera, a Håll god ton, a Källhänvisning with enough FOCUS, a Prylar with something to use), picked by the dice and shown in the intent ("Strömmen ligger på Argumentera!"); its menu row turns gold and gets a `*`. Taking that action still works, and costs `BB_PSU_SHOCK_PCT` (0.15) of max HP (at least 3) as a shock that ignores Defend. The shock is information the player had, not luck.
+
+**Överspänning, the "!" round, every `BB_PSU_SURGE_PERIOD` (4) rounds.** Two lanes are electrified, the boss's zaps are x`BB_PSU_SURGE_MULT` (1.5), pose telegraph, the red "!".
+
+**Page 2: the core (all capacitors popped).** Pose `core` for the rest of the fight, "Nu börjar det lukta på riktigt." (`boss_psu_core`). The boss's ATK x`BB_PSU_P2_ATK_MULT` (1.25), two lanes every round and three on an Överspänning, so a single action is safe. This is the push: the core has no capacitors left to take a hit for it, so the fight is short.
+
+**Targets.** Careful wins 95% or more with 35% to 60% HP left in 12 to 14 rounds; Attack-only wins 25% to 45%. A forced lane is tested by seed.
+
+### 3.4 Stortrollet (boss 4, Övriga ämnen)
+
+*Lesson: what you reach for is what he is offering.* The troll cannot be argued down by hitting; he has to be answered with a charged Källhänvisning, and the bait decides when.
+
+**Stats.** HP 160, ATK 8, DEF 6, SPD 5 (a tie, so the player first).
+
+**The bait.** At the start of every round he posts bait, shown in the intent and as an icon above his hands (the Likes icon for gold, the Undvik award for red; the telegraph pose, his arms out), picked by the dice with `BB_TROLL_RED_SHARE` (0.4) red and never three reds in a row. The status line reads `Guldlikes {n}/{need}`.
+- **Gold** ("Bara en fråga! Fånga om du vågar."): an **Attack catches it**: the hit lands as usual and the player gains one gold Like. Any other action leaves it hanging.
+- **Red** (the red "!", "Du bet på betet!" if bitten): an **Attack bites**: the player is hit back x`BB_TROLL_BITE_MULT` (1.5), loses one gold Like and the Attack still lands. A Defend ignores the bait ("Du ignorerar inlägget.").
+
+**He does not listen.** A plain Attack, an uncharged Special and a Voltpryl deal only x`BB_TROLL_PLAIN_MULT` (0.5) to him. **A Källhänvisning with `BB_TROLL_CHARGE_NEED` (2) gold Likes is charged**: it always hits and deals `BB_TROLL_CHARGED_PCT` (0.28) of his max HP whatever his DEF, spends the Likes, and costs FOCUS as usual. Three charged hits and the chip damage of the Attacks between them finish him.
+
+**Pages.**
+- *Page 1 (above 66% HP).* Bait and a hit each round.
+- *Page 2 (66% to 33%): "Alla är emot mig".* `BB_TROLL_P2_RED_SHARE` (0.55) red, his hits x1.2.
+- *Page 3 (under 33%): "Det här är ju gammal fråga".* His hit is replaced by a **borrowed trick** from a wild enemy, one per round in turn, shown in the intent as that enemy's own: Intal-fanboy's Klockfrekvens (the stack and its +15%), Spambotten's copy (and its Lagg at the third), Gnällspiken's Gnäll (a Tilt round) and Besserwissern's block. They use the same code as the wild fights (`BattleRules._pattern_turn(id)`), so every answer the player learned still works: Defend resets the stack, a Special wipes the copies.
+
+**Targets.** Careful wins 90% or more with 30% to 55% HP left in 15 to 18 rounds; Attack-only wins 15% to 35% (he is the last boss, the free retry is the cushion).
+
+## 4. Specials taught by the bosses (V13, Must)
+
+The menu's third row stops being one move. With one Special known (as today) it is "Källhänvisning"; with more it opens a list like the item list (`Knep`: the rows are the Specials, `Tillbaka` last), and the help line types in the message box as the cursor moves. **The existing Special keeps its name, Källhänvisning**, x2 damage, 3 FOCUS, which removes all Spambotten copies. The decision note used the same name for "breaks Besserwissern's block"; the shipped Special already has it, so that move is **Faktakoll**.
+
+| Special | Taught by | Cost | Effect | Answers |
+|---|---|---|---|---|
+| Källhänvisning | the start | 3 | x2 damage, 85% to hit, wipes the copies (today) | everything |
+| Faktakoll | boss 1 | 2 | x1.5 damage, 90% to hit; it is not refused when the Special is blocked, it clears Besserwissern's block and Nvidja-fanboy's Studs | Besserwissern, the Nvidja-fanboy |
+| Citera | boss 2 | 3 | Throws the enemy's last hit back: the damage the player took from it, after any Defend, at least 1, never misses; refused in round 1 ("Det finns inget att citera.") | Intal-fanboy's stack, Betestrollet's counter, any big hit |
+| Kylpasta | boss 3 | 2 | x1.0 damage, 95% to hit; clears Intal-fanboy's Klockfrekvens stacks and the player's Tilt and Lagg | Intal-fanboy, Gnällspiken, Spambotten's Lagg |
+
+Each is unlocked by the flag `boss_1`, `boss_2` or `boss_3` that `Profile` already sets, read through `ctx.flags`; each has its cost as a row (`SPECIAL_FAKTAKOLL_COST` and so on) and its text in `locale/sections/battle.csv`'s new sibling `battle_specials.csv`. They work in boss battles too (Citera against the ram is the strongest thing a Citera can do; against Stortrollet they are all uncharged, x0.5). The result screen of a boss clear adds a line: "Du lärde dig Faktakoll!" The Special that boss N teaches is usable from the next fight on.
+
+`check_s5` plays each against the enemy it answers and checks the refusals (the cost, round 1 for Citera). The playthrough bot's policy learns them in `tools/fight_policy.gd` (`careful` uses Faktakoll on a blocked round, Citera after a hit of 10% of its max HP or more, Kylpasta at three Klockfrekvens stacks).
+
+## 5. Rank perks felt in battle (V14, Should)
+
+Medlem keeps haggling and Nybörjare has none. Where the table has a perk the battle never feels, the battle gets one more (`ctx.rank`), and Legend's "+1 stage life" is replaced because no stage is left:
+
+| Rank | Perk today | Battle perk (new) |
+|---|---|---|
+| Nybörjare | none | none |
+| Medlem | haggling | none |
+| Veteran | +1 bargain annons | **+1 starting FOCUS** (4 instead of 3) |
+| Hedersmedlem | +5% sell rate | **Snabbsvar**: the first Item of a fight does not take the turn |
+| Entusiast | encounter chance x0.8 | **Andra chansen**: the first missed Attack or Special of a fight is rolled again |
+| Legend | +1 stage life (dropped) | **Sista ordet**: the first hit that would end a fight leaves 1 HP |
+
+The battle log says when a perk fires. The rank table in `GDD-systems.md` section 2 is updated by the PR that builds them; cut, the ranks keep their stats and today's perks and Legend's is dropped.
+
+## 6. The extras (Should, in the order they are added and the reverse of how they are cut)
+
+1. **A gauge per boss** in the enemy plate in place of the status line's words: Beigetornet two pips for the wind-up, GrillForce the stage's `heat_meter`, Glödvolt three capacitor cells, Stortrollet the gold Likes as `boss_pips`. No new art: the cells are in the repo.
+2. **Page phases with a new backdrop and music.** The page event of section 2 swaps the backdrop (Leonardo batch 4, only if it lands, one per boss) and the music tune (`boss_stage`, `final_boss` and the area's, from `data/audio_routes.csv`); Stortrollet's pages are the clearest use (Sida 1/3 to 3/3).
+3. **Minion waves** from the old stage enemies, trolls and bots only: at a page change one of them joins as a one-hit add at the copy spots with a small hit of its own and its battle sprite. Not designed further until the four cores have been played; it is the first to be cut.
+
+## 7. Art and frames
+
+The frame list of the Leonardo prompts (batch 3, `/mnt/project-files/leonardo-prompts/batch-3-bosses-64x64.md`) is what this design needs and nothing more: **idle** (two frames), **hurt**, **telegraph** and one state frame per boss (`dazed`, `throttle`, `core`). Stortrollet needs no state frame. The files are named like every foe's: `assets/foes/spr_enemy_boss_beige_idle.png` (128x64), `..._hurt.png`, `..._telegraph.png`, `..._dazed.png`, and `boss_gpu` (`throttle`), `boss_psu` (`core`), `boss_troll`. `BattleArt` takes a pose by name (`BattleArt.boss_pose(id, "telegraph")`) and, until the 64x64 PNGs land, **scales the stage bosses' 32x32 frames x2** (`spr_boss_boss_beige_*`: idle, telegraph, dazed, hurt; GrillForce's `gpu_hot`, `gpu_throttle`; Glödvolt's `psu_core`; Stortrollet's 48x48 x1), so the game is playable with stand-ins and the PNG replaces them with no code change. Glödvolt's capacitors are three 16x16 cells at the copy spots (drawn in the forge; code-drawn rectangles until then). The eight-colour palettes of the prompts are fine for this design.
+
+## 8. Code plan
+
+- `scripts/modes/boss_rules.gd` (`BossRules`, a `RefCounted` base class with no-op hooks) and `boss_beige.gd`, `boss_gpu.gd`, `boss_psu.gd`, `boss_troll.gd`, one file per boss so the builds do not collide. The hooks: `setup(ctx)`, `intro_events()`, `begin_round()`, `intent()`, `refuse(action)`, `player_mult(action)`, `acc_penalty()`, `take_hit(dmg, source, events)`, `after_player(action, events)`, `enemy_turn(events)`, `end_round(events)`, `page()`, `status()`, `pose()`.
+- `BattleRules` (`battle_rules.gd`) makes the boss in `setup`, calls the hooks at the seams that exist (`begin_round`, `intent`, `check`, the three places that write `e_hp`, `_enemy_turn`, `_end_round`, `view`, `result`), and gains `_pattern_turn(id, events)` (the existing `match enemy_id` split out so Stortrollet can call a wild enemy's turn). Nothing for a wild enemy changes.
+- `Battle` (`battle.gd`) shows `view.boss`: the page tag, the status line, the pose, the lane marks on the menu rows, the bait icon, the capacitor cells, the "no fleeing" refusal and the result screen of a `clear` and a `fail`.
+- `EncounterManager`: `enemy_name_key` maps `boss_x` to `boss_name_x`; the transition line; nothing else, since the `clear` and `fail` outcomes are already read.
+- Data: `data/encounters.csv` (four rows), `data/constants.csv` (the `E_BOSS_*` and `BB_*` rows; the prefix is `BB_` because `BOSS_*` is taken by the dormant stage's rows), `locale/sections/boss_*.csv`, `data/assets.csv` (the battle rows).
+- Tools: `tools/check_boss.gd` (new, one part per boss and one for the frame), `check_s4`, `check_s5`, `check_s7`, `check_s10`, `check_playthrough`, `balance_sim` and `shoot_battle` follow the rows (the stage checks start the stage with `mode: "stage"` in the plan, so the dormant stage stays tested). The playthrough bot fights a boss with `tools/fight_policy.gd`, whose `careful` Defends on the boss's "!"; V10 retunes the typical run.
+
+## 9. Verify
+
+`check_boss.gd` plays each boss with forced dice: the cycle and the daze, the heat and the throttle, a lane and a forced shock, the bait and a charged hit, the pages, a clear (first and a replay) and a defeat (the refunded items, full HP, no Like cost), the no-flee refusal, the 40-round lock; `balance_sim.gd` and the playthrough bot fight every boss with both policies and report the win rates against the targets of section 3; `smoke_s7_web.cjs` plays one boss battle in the web build; a first-frame screenshot of every boss in the battle (`shoot_battle`) is looked at, with each pose.
+
+## 10. ASSUMED
+
+- A boss defeat is a free retry that also **returns the consumables used in it**. The decision did not say; paying for items in a try where the player is learning the rule would punish learning.
+- A boss cannot be fled. The thread is pinned; a defeat costs nothing, so the exit would only add a second way to fail.
+- The tier of a boss clear is the HP share left alone, with no round count, because the fights are 11 to 18 rounds long.
+- The reward numbers are the stages' (without coins and time) and V10 retunes the rank pace.
+- The existing Special is named Källhänvisning, so the decision's "Källhänvisning breaks Besserwissern's block" becomes **Faktakoll**; Citera and Kylpasta keep their names. The assignment to bosses 1, 2 and 3 follows what each next area throws at the player: Besserwissern and Nvidja's Studs in Grafikkort, the big hits in Kylning, the Intal stacks of Övriga ämnen.
+- The Cooler raises GrillForce's steam line instead of slowing the climb (section 3.2); a slower climb changes the length of the cycle, not how much of it is in steam.
+- The Special row opens a list only once a second Special is known, so the first hours play as today.
+- The consts of the boss rules are `BB_*` rows, not the `BOSS_*` of `GDD-tech.md` section 33, because the dormant stage still reads `BOSS_*`.
+- The boss rows keep `level` 1 and the Level tag is the page; the encounter table's `level` column is then unused for bosses.

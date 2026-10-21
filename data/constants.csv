@@ -447,3 +447,38 @@ MOD_BAN_LIKES_CAP,120,likes,Moderator: the most Likes a ban costs (a battle defe
 MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; later escapes pay nothing, so it cannot be farmed"
 MOD_ESCAPE_MARGIN,2,tiles,"Moderator: how far ahead a straight run to the nearest way out must stay of him, held by tools/check_s16.gd"
 MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"
+BB_TURN_LIMIT,40,rounds,"Boss battle: after this many rounds the thread is locked: a fail with no penalty (a stalemate guard; wild fights use B_TURN_LIMIT). docs/GDD-bosses.md section 2"
+BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"
+BB_TIER_UTMARKT_HP,0.45,ratio,"Boss clear tier: HP share left for Utmärkt"
+BB_TIER_BRA_HP,0.2,ratio,"Boss clear tier: HP share left for Bra produkt; less is Missar målet"
+BB_CLEAR_POINTS,250,points,"Boss clear: Points on the first clear, times the tier (the stages paid ST_CLEAR_POINTS plus time and coins, 360 to 390 at Toppklass); V10 retunes the rank pace"
+BB1_CLEAR_LIKES,28,likes,"Boss 1 clear: Likes on the first clear, times the tier (the stage's clear Likes plus its coins, rounded)"
+BB2_CLEAR_LIKES,34,likes,"Boss 2 clear: Likes on the first clear, times the tier"
+BB3_CLEAR_LIKES,42,likes,"Boss 3 clear: Likes on the first clear, times the tier"
+BB4_CLEAR_LIKES,50,likes,"Boss 4 clear: Likes on the first clear, times the tier"
+E_BOSS_BEIGE_HP,100,hp,"Beigetornet (boss 1), no level scaling"
+E_BOSS_BEIGE_ATK,7,atk,Beigetornet
+E_BOSS_BEIGE_DEF,4,def,Beigetornet
+E_BOSS_BEIGE_SPD,3,spd,Beigetornet acts after the player
+BB_BEIGE_DISK_MULT,0.6,ratio,"Beigetornet: a floppy disk hits for this share of a plain hit"
+BB_BEIGE_DISK_FOCUS,1,focus,"Beigetornet: FOCUS a floppy disk that lands takes from the player"
+BB_BEIGE_RAM_MULT,2.2,ratio,"Beigetornet: the ram's hit against a plain hit; a Defend halves it and dazes the boss"
+BB_BEIGE_DAZE_MULT,2.0,ratio,"Beigetornet: the player's damage in the daze round"
+BB_BEIGE_P2_AT,0.5,ratio,"Beigetornet: page 2 starts at this HP share"
+BB_BEIGE_P2_RAM_MULT,2.6,ratio,"Beigetornet page 2: the ram's hit"
+BB_BEIGE_P2_DISK_FOCUS,2,focus,"Beigetornet page 2: FOCUS a floppy disk takes"
+E_BOSS_GPU_HP,115,hp,"GrillForce Ugn 9000 (boss 2), no level scaling"
+E_BOSS_GPU_ATK,8,atk,GrillForce
+E_BOSS_GPU_DEF,5,def,GrillForce
+E_BOSS_GPU_SPD,4,spd,GrillForce acts after the player
+BB_GPU_HEAT_RISE,14,heat,"GrillForce: the Heat gauge rises this much at the end of every round"
+BB_GPU_DEFEND_COOL,6,heat,"GrillForce: a Håll god ton cools the Heat by this much at once"
+BB_GPU_VENT_AT,50,heat,"GrillForce: from this Heat the steam starts (a worn Cooler moves the line up by BB_GPU_COOLER_SHIFT)"
+BB_GPU_STEAM_ACC,0.25,ratio,"GrillForce: taken off the player's hit chance of Argumentera and Källhänvisning in the steam"
+BB_GPU_HEAT_ATK,0.6,ratio,"GrillForce: in the steam its hits are x(1 + this x Heat / 100)"
+BB_GPU_COOLER_SHIFT,10,heat,"GrillForce: a Cooler in its slot (any grade) raises the steam line by this much"
+BB_GPU_BLAST_MULT,1.8,ratio,"GrillForce: the Kokning in the round the Heat reaches 100; a Håll god ton halves it"
+BB_GPU_THROTTLE_MULT,2.0,ratio,"GrillForce: the player's damage in the throttle round after the boil-over (it loses that turn)"
+BB_GPU_P2_AT,0.5,ratio,"GrillForce: page 2 (Överklockat) starts at this HP share"
+BB_GPU_P2_RISE_MULT,1.5,ratio,"GrillForce page 2: the Heat rise is this many times as fast"
+BB_GPU_P2_BLAST_MULT,2.0,ratio,"GrillForce page 2: the Kokning"
