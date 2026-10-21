@@ -7,6 +7,10 @@ extends Node2D
 ## has a fixed view; a bigger one, the world map (S15, section 22), is followed by a camera that keeps the player at
 ## RoomData.FOLLOW_COL, FOLLOW_ROW of the screen and stops at the room's edges.
 ##
+## V1 (section 26): the characters (the player, the NPCs, the clerks and the Moderator) are sprites of the `Actors` node, which draws
+## its children by their y, so one nearer to the viewer is in front; props, doors and pickups are in `Props` below it. A character frame
+## is 16 px wide and 16 or 24 px tall, and `Art.stand` puts its feet on the bottom edge of its tile.
+##
 ## S16 (section 23): a door of the kind `derail` is a plain link the first time. Once `derail_warned` says the player has been told off,
 ## it does not take them through: the overworld locks itself and asks (`derail_moved`), and when its handler calls `throw_out()` the
 ## player stands on the map in front of the building they were in, which is locked, and a `Moderator` chases them. The chase ends by
@@ -104,6 +108,7 @@ var _collected: Dictionary[String, bool] = {}
 var _pickup_sprites: Dictionary[Vector2i, Sprite2D] = {}
 var _lock_sprites: Dictionary[Vector2i, Sprite2D] = {}
 var _anim_sprites: Array[Sprite2D] = []
+var _npc_sprites: Array[Sprite2D] = []  ## the NPCs and clerks of the room, in `_actors` beside the player
 var _stepping := false
 var _step_to := Vector2i.ZERO
 var _step_t := 0.0
@@ -116,7 +121,8 @@ var _fresh := false  # the held direction was pressed this frame
 @onready var _world: Node2D = $World
 @onready var _view: RoomView = $World/View
 @onready var _props: Node2D = $World/Props
-@onready var _player: Sprite2D = $World/Player
+@onready var _actors: Node2D = $World/Actors
+@onready var _player: Sprite2D = $World/Actors/Player
 @onready var _prompt: Sprite2D = $World/Prompt
 
 
@@ -171,9 +177,16 @@ func is_fading() -> bool:
 	return _busy
 
 
-## The middle of the player's sprite on screen, where effects such as the cheat flash go.
+## The middle of the player's sprite on screen, where effects such as the cheat flash go: the middle of the tile for a 16 px frame
+## and 4 px higher for a 24 px one.
 func player_center() -> Vector2:
-	return _player.global_position + Vector2(TILE, TILE) * 0.5
+	return _player.global_position + Vector2(TILE, TILE - Art.rise(_player.texture)) * 0.5
+
+
+## The rectangle on screen that the player's frame covers: 16 px wide, 16 or 24 px tall, the feet on the bottom edge of the tile.
+## The HUD reads it to let go of its plates while a head is under one.
+func player_rect() -> Rect2:
+	return Rect2(_player.global_position + _player.offset, Vector2(TILE, TILE + Art.rise(_player.texture)))
 
 
 ## The row of the screen a row of the room is on (the camera's first row subtracted).
@@ -437,8 +450,7 @@ func _begin_chase(from: String, door_tile: Vector2i) -> void:
 	_mod_lock_sprite = _add_prop(door_tile, Art.tile("ov_lock", room.tileset), 0.0)
 	_chase_id += 1
 	chase = Moderator.new()
-	_world.add_child(chase)
-	_world.move_child(chase, _prompt.get_index())  # under the prompt, over the player
+	_actors.add_child(chase)  # in front of the player when he stands south of him and behind when north, over him on his tile
 	chase.begin(room, _mod_spawns[from], room.region_at(tile))
 	chase.closing_in.connect(chase_bark.emit)
 	chasing = true
@@ -540,6 +552,9 @@ func _gate_open(gate: String) -> bool:
 func _build_props() -> void:
 	for child in _props.get_children():
 		child.free()
+	for sprite in _npc_sprites:
+		sprite.free()
+	_npc_sprites.clear()
 	_place_objects()
 	_anim_sprites.clear()
 	_pickup_sprites.clear()
@@ -547,13 +562,13 @@ func _build_props() -> void:
 	for t in room.objects:
 		var object := room.objects[t]
 		if object.kind == "npc":
-			_add_prop(t, Art.npc(object.sprite), 2.0)
+			_add_actor(t, Art.npc(object.sprite), 2.0)
 		elif object_used.call(object):
 			_add_prop(t, Art.used(object.sprite, room.tileset), 0.0)
 		else:
 			_add_prop(t, Art.tile(object.sprite, room.tileset), 2.0)
 	for t in room.clerks:
-		_add_prop(t, Art.npc(room.clerks[t]), 2.0)
+		_add_actor(t, Art.npc(room.clerks[t]), 2.0)
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
@@ -598,6 +613,14 @@ func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _pro
 	return sprite
 
 
+## A person standing on a tile: a sprite of `Actors`, which sorts it with the player and the Moderator by the row of its feet.
+func _add_actor(at: Vector2i, texture: Texture2D, fps: float) -> Sprite2D:
+	var sprite := _add_prop(at, texture, fps, _actors)
+	Art.stand(sprite, texture)
+	_npc_sprites.append(sprite)
+	return sprite
+
+
 func _update_player() -> void:
 	var pos := Vector2(tile * TILE)
 	if _stepping:
@@ -605,14 +628,19 @@ func _update_player() -> void:
 	_player.position = pos.round()
 	_follow(Vector2i(_player.position))
 	var side := "d" if facing.y > 0 else ("u" if facing.y < 0 else "r")
-	_player.texture = Art.player(("walk_" if _stepping else "idle_") + side)
-	_player.hframes = _player.texture.get_width() / TILE
+	Art.stand(_player, Art.player(("walk_" if _stepping else "idle_") + side))
 	_player.frame = int(_time * WALK_FPS) % _player.hframes if _stepping else 0
 	_player.flip_h = facing.x < 0
 	var target := tile + facing
 	_prompt.visible = not _stepping and not locked and not _busy and room.objects.has(target)
-	_prompt.position = Vector2(target * TILE) + Vector2(0, -12)
+	_prompt.position = Vector2(target * TILE) + Vector2(0, -12 - _rise_at(target))
 	_prompt.frame = int(_time * 4.0) % _prompt.hframes
+
+
+## How far above its tile the sprite of the object on `at` reaches: the head of a 24 px NPC. A board or a 16 px person does not.
+func _rise_at(at: Vector2i) -> int:
+	var object: Dictionary = room.objects.get(at, {})
+	return Art.rise(Art.npc(object.sprite)) if object.get("kind", "") == "npc" else 0
 
 
 ## Puts the camera on the player (`RoomData.camera_for`). It moves in whole pixels, so the room scrolls as smoothly as a step.

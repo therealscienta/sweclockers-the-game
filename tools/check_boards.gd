@@ -148,9 +148,9 @@ func _play() -> void:
 	await _frames(2)
 
 
-## The sprite of the overworld's props that stands on a tile (the first one).
+## The sprite of the overworld's props, or of its characters (the clerks), that stands on a tile (the first one).
 func _sprite_at(tile: Vector2i) -> Sprite2D:
-	for child in _ow._props.get_children():
+	for child in _ow._props.get_children() + _ow._actors.get_children():
 		if child is Sprite2D and (child as Sprite2D).position == Vector2(tile * Art.TILE):
 			return child
 	return null
