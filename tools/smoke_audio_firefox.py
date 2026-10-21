@@ -1,111 +1,42 @@
 #!/usr/bin/env python3
 """Web smoke test of the game's audio in Firefox, with a real tab that gets hidden. Not part of tools/check_all.sh or release.sh:
-Playwright's Firefox is a patched build that its download host serves, and Firefox itself is driven here with geckodriver.
+Playwright's Firefox is a patched build that its download host serves, and Firefox itself is driven here with geckodriver
+(tools/firefox_lib.py says what it needs and how to run it).
 
 It serves build/web with tools/smoke_probe.js put in front of the page's own scripts (the probe reads the Web Audio graph off what
 the browser mixes, as tools/smoke_pad_web.cjs does), plays the game with real key presses and checks that: nothing sounds and the
 page's audio context is suspended before the first key; a key starts the title theme and Nytt spel the hub tune, both heard;
 the music keeps going in a tab that is hidden for a few seconds (the game's loop stands still, no animation frames, the browser
 goes on mixing) and the page sounds and answers when the tab is shown again, a door crossfades to the next tune and a sound is
-heard; no page errors. Prints one line per check and PAD FIREFOX SMOKE PASS (exit 0), or FAIL (exit 1).
-
-Needs: Firefox, geckodriver, selenium, a display and a sound device. Without root they come from conda-forge (the packages
-firefox, geckodriver and, for the sound device, pulseaudio-daemon in a micromamba environment) and `pip install selenium`.
-Headless Firefox has no WebGL2, which Godot needs, so Firefox runs with a window: under `xvfb-run -a -s "-screen 0 1280x800x24"`
-on a machine without a display. Without a sound device (a container) Firefox's audio context never starts: run a PulseAudio
-daemon with a null sink (`pulseaudio -n --load="module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse-rt/native"
---load="module-null-sink sink_name=null"`, as a user that is not root) and give Firefox PULSE_SERVER=unix:/tmp/pulse-rt/native.
+heard; the victory jingle's handoff to the area tune, with the tab hidden for a part of the jingle and with the tab hidden through
+the whole handoff (the game's loop is what hands over, so that tune waits for the tab); no page errors. Prints one line per check
+and PAD FIREFOX SMOKE PASS (exit 0), or FAIL (exit 1).
 Run, after GODOT=/path/to/godot tools/build.sh web:
     FIREFOX=/path/to/firefox GECKODRIVER=/path/to/geckodriver python3 tools/smoke_audio_firefox.py
-HOLD_SEC is how long the tab stays hidden (default 6).
+HOLD_SEC is how long the tab stays hidden in part 4 (default 6).
 """
-import http.server
 import os
-import sys
-import threading
 import time
-from pathlib import Path
 
-from selenium import webdriver
-from selenium.webdriver.common.action_chains import ActionChains
-from selenium.webdriver.firefox.options import Options
-from selenium.webdriver.firefox.service import Service
+from firefox_lib import count_log, expect, finish, hook, js, log_times, logs, mash, press, start, wait_log
 
-ROOT = Path(__file__).resolve().parent.parent / "build" / "web"
-PROBE = (Path(__file__).resolve().parent / "smoke_probe.js").read_text()
-TYPES = {".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".pck": "application/octet-stream"}
 HOLD_SEC = float(os.environ.get("HOLD_SEC", "6"))
-failures = []
-
-
-def expect(ok, what):
-    print(f"{'ok  ' if ok else 'FAIL'} {what}")
-    if not ok:
-        failures.append(what)
-
-
-class Handler(http.server.BaseHTTPRequestHandler):
-    def do_GET(self):
-        name = self.path.split("?")[0].lstrip("/") or "index.html"
-        file = (ROOT / name).resolve()
-        if ROOT not in file.parents and file != ROOT or not file.is_file():
-            self.send_response(404)
-            self.end_headers()
-            return
-        body = file.read_bytes()
-        if file.name == "index.html":  # the probe goes first, before the page's own scripts
-            body = body.replace(b"<head>", b"<head><script>" + PROBE.encode() + b"</script>", 1)
-        self.send_response(200)
-        self.send_header("Content-Type", TYPES.get(file.suffix, "application/octet-stream"))
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def log_message(self, *args):
-        pass
+HANDOFF_SEC = 13.5  # `handoff` of the victory row in data/audio_music.csv
 
 
 def main():
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    options = Options()
-    options.binary_location = os.environ["FIREFOX"]
-    # What a user's Firefox does by default is what is tested: no autoplay preference is touched. It runs with a window (under
-    # xvfb-run without a display): headless Firefox has no WebGL2, which Godot needs. Software GL, as there is no GPU.
-    options.set_preference("webgl.force-enabled", True)
-    driver = webdriver.Firefox(options=options, service=Service(executable_path=os.environ["GECKODRIVER"]))
-    driver.set_window_size(1280, 720)
+    driver, server, url = start()
     try:
-        run(driver, f"http://127.0.0.1:{server.server_address[1]}/?test_hooks")
+        run(driver, f"{url}?test_hooks")
     finally:
         driver.quit()
         server.shutdown()
-    if failures:
-        print(f"\nPAD FIREFOX SMOKE FAIL: {len(failures)}")
-        sys.exit(1)
-    print("\nPAD FIREFOX SMOKE PASS")
-
-
-def js(driver, code):
-    return driver.execute_script(code)
-
-
-def logs(driver):
-    return js(driver, "return window.__logs")
-
-
-def wait_log(driver, text, sec=60.0, times=1):
-    end = time.time() + sec
-    while time.time() < end:
-        if sum(text in line for line in logs(driver)) >= times:
-            return True
-        time.sleep(0.2)
-    return False
+    finish("PAD FIREFOX SMOKE")
 
 
 def audio_state(driver):
     """The game's own view of the audio: one log line per call, parsed."""
-    before = sum("[S10] audio" in line for line in logs(driver))
+    before = count_log(driver, "[S10] audio")
     js(driver, "window.sweclockersTest.audioState()")
     wait_log(driver, "[S10] audio", 5, before + 1)
     line = [l for l in logs(driver) if l.startswith("[S10] audio")][-1]
@@ -125,13 +56,19 @@ def tap(driver, sec):
     return js(driver, "return window.__tap.stats()")
 
 
-def press(driver, key, wait=0.3):
-    ActionChains(driver).send_keys(key).perform()
-    time.sleep(wait)
-
-
 def fmt(stats):
     return f"peak {stats['peak']:.3f}, mean {stats['mean']:.4f}"
+
+
+def hidden(driver, sec):
+    """Another tab takes the front for `sec` seconds, then this one is shown again. Returns the seconds it was away."""
+    page = driver.current_window_handle
+    wall = time.time()
+    driver.switch_to.new_window("tab")
+    time.sleep(sec)
+    driver.close()  # the other tab
+    driver.switch_to.window(page)
+    return time.time() - wall
 
 
 def run(driver, url):
@@ -174,15 +111,10 @@ def run(driver, url):
     expect(s.get("music") == "hub" and hub["peak"] > 0.03, f"the hub tune plays and is mixed ({s.get('music')}, {fmt(hub)})")
 
     # 4. A hidden tab: another tab takes the front, this one is hidden for HOLD_SEC seconds.
-    page = driver.current_window_handle
     before = audio_state(driver)
     frames_before = js(driver, "return window.__frames")
     js(driver, "window.__tap.reset()")
-    wall = time.time()
-    driver.switch_to.new_window("tab")
-    time.sleep(HOLD_SEC)
-    driver.switch_to.window(page)
-    held = time.time() - wall
+    held = hidden(driver, HOLD_SEC)
     # The probe's timer ran in the hidden tab too (Firefox lets a background tab's timers fire about once a second): what the
     # browser mixed while the tab was hidden. The game's loop is stopped then; the music is not.
     hidden_mix = js(driver, "return window.__tap.stats()")
@@ -213,8 +145,50 @@ def run(driver, url):
     time.sleep(1.0)
     chime = js(driver, "return window.__tap.stats()")
     expect(chime["peak"] > 0.02, f"a sound is heard on top of the music ({fmt(chime)})")
+
+    # 6. The victory jingle plays to the end of its music over the map and the area's tune comes in at its `handoff` (13.5 s): the
+    # game's own loop does that (Audio._process), and a hidden tab has none. First the tab is hidden for the first part of the
+    # jingle only (back before the handoff), then through the whole handoff.
+    for away, label in ((5.0, "hidden for the first part of the jingle"), (HANDOFF_SEC + 4.0, "hidden through the handoff")):
+        jingle(driver, away, label)
+
     errors = js(driver, "return window.__errors")
     expect(not errors, f"no page errors ({errors[:3]})")
+
+
+def jingle(driver, away, label):
+    """A fight in the hub, its result screen skipped with A at once, and the tab hidden for `away` seconds from the moment the jingle starts."""
+    hook(driver, "teleport", "S1", 3, 9, 0, -1)
+    time.sleep(2.0)
+    victories = count_log(driver, "[S10] music victory")
+    hubs = count_log(driver, "[S10] music hub")
+    done = count_log(driver, "[S4] done")
+    hook(driver, "battle", "troll_bait", 1, False)
+    expect(wait_log(driver, "[S4] mode battle", 15), f"{label}: a battle starts")
+    expect(mash(driver, "[S4] done", 120, done + 1), f"{label}: the fight is played to its end")
+    expect(wait_log(driver, "[S10] music victory", 5, victories + 1), f"{label}: the jingle starts")
+    start_ms = log_times(driver, "[S10] music victory")[-1]
+    js(driver, "window.__tap.reset()")
+    held = hidden(driver, away)
+    during = js(driver, "return window.__tap.stats()")
+    back_ms = js(driver, "return performance.now()")
+    # The hub tune is asked for when the game's loop next runs after the handoff; a visible tab does it within a frame of it.
+    came = wait_log(driver, "[S10] music hub", 8, hubs + 1)
+    hub_ms = log_times(driver, "[S10] music hub")[-1] if came else None
+    time.sleep(2.0)
+    s = audio_state(driver)
+    now = tap(driver, 1.5)
+    if hub_ms is not None:
+        print(f"     {label}: away {held:.1f} s, the jingle ran {(hub_ms - start_ms) / 1000:.1f} s before the hub tune, "
+              f"{(hub_ms - back_ms) / 1000:+.1f} s from the tab's return; while away {fmt(during)}")
+    expect(came, f"{label}: the hub tune comes in")
+    expect(s.get("music") == "hub" and s.get("voices") == 1, f"{label}: back in the hub with one voice ({s.get('music')}, voices {s.get('voices')})")
+    expect(now["peak"] > 0.03, f"{label}: and it is heard ({fmt(now)})")
+    expect(count_log(driver, "[S10] music victory") == victories + 1, f"{label}: the jingle played once")
+    if hub_ms is not None and back_ms - start_ms < HANDOFF_SEC * 1000:
+        expect(abs((hub_ms - start_ms) / 1000 - HANDOFF_SEC) < 1.5, f"{label}: the tab was back before the handoff, so the hub tune comes at {HANDOFF_SEC} s")
+    elif hub_ms is not None:
+        expect(hub_ms - back_ms < 1500, f"{label}: the handoff passed while the tab was hidden, so the hub tune comes within 1.5 s of its return")
 
 
 if __name__ == "__main__":

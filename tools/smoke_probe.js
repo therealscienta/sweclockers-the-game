@@ -7,7 +7,8 @@
 //          browser said about the page's user activation at the time.
 //   __pad  a gamepad that is not there until `connect()`: Godot reads navigator.getGamepads() every frame and listens for
 //          gamepadconnected. `set(button, down)` presses a button of the standard layout, `axis(i, value)` moves a stick.
-//   __logs, __errors  every line the game prints (console.log) and every error, for a browser that cannot hand the console to the test.
+//   __logs, __errors  every line the game prints (console.log) and every error, for a browser that cannot hand the console to the test;
+//          __logTimes holds performance.now() of each line of __logs.
 //   __frames  the animation frames the page has had.
 // A fake pad cannot give the page a user activation, which is how a real pad press is counted too.
 (() => {
@@ -80,9 +81,10 @@
 	};
 
 	window.__logs = [];
+	window.__logTimes = [];
 	window.__errors = [];
 	const log = console.log;
-	console.log = function (...a) { window.__logs.push(a.join(" ")); return log.apply(this, a); };
+	console.log = function (...a) { window.__logs.push(a.join(" ")); window.__logTimes.push(performance.now()); return log.apply(this, a); };
 	const error = console.error;
 	console.error = function (...a) { window.__errors.push(a.join(" ")); return error.apply(this, a); };
 	window.addEventListener("error", (e) => window.__errors.push(String(e.message)));

@@ -164,7 +164,7 @@ func play_music(id: StringName, fade := -1.0, after_jingle := false) -> void:
 	voice.started_msec = Time.get_ticks_msec()
 	voice.started_from = from
 	_fade(voice, voice.gain, seconds, false)
-	if old != null:
+	if old != null and old != voice:  # a track that has played out (a jingle) leaves its voice free, and the new one may be on it
 		_fade(old, 0.0, seconds, true)
 	_current = voice
 	music_changed.emit(id)
