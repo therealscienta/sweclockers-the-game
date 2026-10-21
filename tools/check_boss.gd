@@ -7,17 +7,19 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "BOSS CHECK PASS" when all checks hold. Warnings are expected in the output.
 ## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
 
-const BOSSES: Array[String] = ["boss_beige"]
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu"]
 const NAMES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]  # the enemy ids in boss_rules.gd, not strings
-const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd"]
-const STEPS: Array[String] = ["data", "frame", "beige", "band", "scene"]
+const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd"]
+const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "band", "scene"]
 ## The player at each boss, from docs/GDD-systems.md section 9 (gear included).
 const PLAYERS: Dictionary[String, Dictionary] = {
 	"boss_beige": {"hp": 40, "max_hp": 40, "atk": 12, "def": 3, "rank": 2, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
+	"boss_gpu": {"hp": 51, "max_hp": 51, "atk": 14, "def": 4, "rank": 3, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
 }
 ## The bands the played fights must land in: [careful win rate at least, careful HP left from, to, Attack-only win rate from, to].
 const BANDS: Dictionary[String, Array] = {
 	"boss_beige": [0.95, 0.35, 0.65, 0.35, 0.60],
+	"boss_gpu": [0.95, 0.40, 0.65, 0.25, 0.50],
 }
 const FIGHTS := 400
 
@@ -56,6 +58,7 @@ func _initialize() -> void:
 	_check_data()
 	_check_frame()
 	_check_beige()
+	_check_gpu()
 	_check_band()
 	await _check_scene()
 	for step in STEPS:
@@ -101,6 +104,11 @@ func _dmg(attack: float, power: float, defence: int) -> int:
 func _round(r: Object, action: String, item_index := -1) -> Array:
 	r.begin_round()
 	return r.play_round(action, item_index)
+
+
+func _round_after(r: Object, action: String) -> Array:
+	r.begin_round()
+	return r.play_round(action)
 
 
 func _has_key(events: Array, key: String) -> bool:
@@ -395,6 +403,138 @@ func _check_beige() -> void:
 	var lev: Array = _round(lost, "attack")
 	_expect(lost.outcome == "lose" and _has_key(lev, "boss_beige_win"), "a defeat ends with the boss's line")
 	_done("beige")
+
+
+# ---- part 3b: GrillForce ----
+
+func _check_gpu() -> void:
+	var p: Dictionary = PLAYERS["boss_gpu"]
+	var rise: int = _game.const_int("BB_GPU_HEAT_RISE")
+	var hit := _dmg(14.0, 1.0, 5)  # the player's Attack on DEF 5
+	var atk: float = _game.const_float("E_BOSS_GPU_ATK")
+	var plain := _dmg(atk, 1.0, 4)
+	var r := _rules("boss_gpu", _merged(p, {"hp": 200, "max_hp": 200}))  # HP to spare: the dice are forced, nobody heals
+	r.e_max_hp = 100000  # and the boss stays on page 1 for the whole cycle
+	r.e_hp = r.e_max_hp
+	var fresh := _rules("boss_gpu", p)
+	_expect(fresh.boss.number() == 2 and fresh.e_max_hp == _game.const_int("E_BOSS_GPU_HP") and fresh.e_def == 5 and fresh.e_spd == 4, "GrillForce is boss 2 with the E_BOSS_GPU rows")
+	for key in ["boss_gpu_phase2", "boss_gpu_vent_1", "boss_gpu_vent_2", "boss_gpu_throttle", "boss_gpu_win"]:
+		_expect(Loc.has(key), "the GrillForce line %s exists" % key)
+	# round 1: a plain hit, the gauge rises
+	var i1: Dictionary = r.begin_round()
+	_expect(not i1.special and i1.pose == "idle" and not i1.show and not i1.window and r.boss.acc_penalty("attack") == 0.0, "round 1: nothing shown, no steam (%s)" % str(i1))
+	_round_after(r, "attack")
+	_expect(r.e_hp == r.e_max_hp - hit and r.hp == r.max_hp - plain and r.boss.heat == rise, "round 1: the Attack deals %d, the boss hits for %d and the Heat is %d (%d, %d, %d)" % [hit, plain, rise, r.e_max_hp - r.e_hp, r.max_hp - r.hp, r.boss.heat])
+	_expect(r.view().boss.status == Loc.text("boss_gpu_status_heat", {"n": rise}) and r.view().boss.tag == "Sida 1/2", "the plate reads Värme %d and Sida 1/2 (%s)" % [rise, r.view().boss.status])
+	# to the steam line: 14, 28, 42, then 56 at the end of round 4
+	for n in 2:
+		_round(r, "attack")
+	_expect(r.boss.heat == 3 * rise and r.boss.acc_penalty("attack") == 0.0 and not r.boss.steam(), "three rounds in: Heat %d, no steam yet" % r.boss.heat)
+	r.begin_round()
+	var steam_events: Array = r.play_round("attack")
+	_expect(r.boss.heat == 4 * rise and r.boss.steam() and _has_key(steam_events, "boss_gpu_vent_1") or _has_key(steam_events, "boss_gpu_vent_2"), "round 4 ends in the steam: Heat %d and the boss says so" % r.boss.heat)
+	_expect(r.view().boss.status == "%s %s" % [Loc.text("boss_gpu_status_heat", {"n": 4 * rise}), Loc.text("boss_gpu_status_steam")], "the plate adds Ånga (%s)" % r.view().boss.status)
+	# round 5, in the steam: the intent says so, the hit chance falls, its hit grows with the Heat
+	var i5: Dictionary = r.begin_round()
+	_expect(i5.key == "boss_gpu_intent_steam" and i5.show and not i5.special, "round 5 shows the steam intent (%s)" % i5.key)
+	_expect(is_equal_approx(r.boss.acc_penalty("attack"), _game.const_float("BB_GPU_STEAM_ACC")) and is_equal_approx(r.boss.acc_penalty("special"), _game.const_float("BB_GPU_STEAM_ACC")), "the steam takes BB_GPU_STEAM_ACC off Attack and Special")
+	var hp5: int = r.hp
+	r.play_round("attack")
+	var steamy := _dmg(atk * (1.0 + _game.const_float("BB_GPU_HEAT_ATK") * float(4 * rise) / 100.0), 1.0, 4)
+	_expect(hp5 - r.hp == steamy and steamy > plain, "in the steam its hit grows with the Heat (%d, was %d)" % [hp5 - r.hp, plain])
+	# 70, 84 at the end of rounds 5 and 6; round 7 at 84 still holds
+	_round(r, "attack")
+	var i7: Dictionary = r.begin_round()
+	_expect(r.boss.heat == 6 * rise and not i7.special, "round 7 at Heat %d is not the boil-over yet" % r.boss.heat)
+	r.play_round("attack")
+	# round 8: 98 + 14 reaches 100, so the boil-over is announced
+	var i8: Dictionary = r.begin_round()
+	_expect(r.boss.heat == 7 * rise and i8.special and i8.key == "boss_gpu_intent_boil" and i8.pose == "telegraph" and i8.show, "round 8 is the boil-over: the red '!' and the telegraph pose (Heat %d, %s)" % [r.boss.heat, str(i8)])
+	var hp8: int = r.hp
+	var ev8: Array = r.play_round("attack")
+	var blast := _dmg(atk * _game.const_float("BB_GPU_BLAST_MULT"), 1.0, 4)
+	_expect(hp8 - r.hp == blast and _has_key(ev8, "boss_gpu_blast"), "the Kokning hits for %d (%d)" % [blast, hp8 - r.hp])
+	_expect(r.boss.heat == 0 and r.view().boss.pose == "throttle" and r.view().boss.status == Loc.text("boss_gpu_status_throttle"), "the Heat is back at 0 and the plate says Strypt")
+	# round 9: the throttle round
+	var i9: Dictionary = r.begin_round()
+	_expect(i9.key == "boss_gpu_intent_throttle" and i9.pose == "throttle" and i9.window and not i9.special and i9.show, "round 9 is the throttle round (%s)" % str(i9))
+	var hp9: int = r.hp
+	var e9: int = r.e_hp
+	var ev9: Array = r.play_round("attack")
+	_expect(e9 - r.e_hp == _dmg(14.0, _game.const_float("BB_GPU_THROTTLE_MULT"), 5), "throttled: an Attack deals x1.5 (%d)" % (e9 - r.e_hp))
+	_expect(r.hp == hp9 and _has_key(ev9, "boss_gpu_throttled") and _fxs(ev9).count("enemy_hit") == 0, "throttled: the boss loses its turn")
+	_expect(r.boss.heat == 0, "the gauge stays at the bottom through the throttle round")
+	r.begin_round()
+	r.play_round("attack")
+	_expect(r.boss.heat == rise and r.begin_round().key == "battle_intent_plain", "round 10 is round 1 of the next cycle (Heat %d)" % r.boss.heat)
+	# a Special in the throttle round is x3
+	var s := _rules("boss_gpu", _merged(p, {"hp": 200, "max_hp": 200}))
+	s.e_max_hp = 100000
+	s.e_hp = s.e_max_hp
+	for i in 8:
+		_round(s, "attack")
+	s.begin_round()
+	s.focus = 6
+	var es: int = s.e_hp
+	s.play_round("special")
+	_expect(es - s.e_hp == _dmg(14.0, 2.0 * _game.const_float("BB_GPU_THROTTLE_MULT"), 5), "throttled: a Special deals twice what an Attack does (%d)" % (es - s.e_hp))
+	# a Defend cools at once
+	var d := _rules("boss_gpu", p)
+	_round(d, "attack")
+	_round(d, "defend")
+	_expect(d.boss.heat == rise - _game.const_int("BB_GPU_DEFEND_COOL") + rise, "a Defend cools %d before the round's rise (Heat %d)" % [_game.const_int("BB_GPU_DEFEND_COOL"), d.boss.heat])
+	# the boil-over lands in full on an Attack and halved on a Defend, and it is not a roll
+	var b := _rules("boss_gpu", p)
+	b.boss.heat = 90
+	b.forced["hit"] = false
+	var hpb: int = b.hp
+	b.begin_round()
+	b.play_round("defend")
+	var halved := _dmg(atk * _game.const_float("BB_GPU_BLAST_MULT"), 0.5, 4)
+	_expect(hpb - b.hp + mini(b.max_hp - hpb, 0) != 0 and b.boss.heat == 0, "a Defend in the boil-over round still ends in the throttle (Heat %d)" % b.boss.heat)
+	_expect(b.hp == mini(hpb + maxi(roundi(b.max_hp * _game.const_float("B_DEFEND_HEAL_PCT")), 2), b.max_hp) - halved, "the Kokning is halved by a Håll god ton and is not a roll (%d HP left of %d)" % [b.hp, hpb])
+	# a worn Cooler moves the steam line up
+	var c := _rules("boss_gpu", _merged(p, {"equipment": {"cooler": "cool_orkan"}}))
+	for i in 4:
+		_round(c, "attack")
+	_expect(c.boss.heat == 4 * rise and not c.boss.steam() and c.boss.acc_penalty("attack") == 0.0, "with a Cooler Heat %d is not steam yet" % c.boss.heat)
+	_round(c, "attack")
+	_expect(c.boss.steam(), "and Heat %d is" % c.boss.heat)
+	# page 2: half HP, the gauge rises x1.5 and the Kokning hits harder
+	var p2 := _rules("boss_gpu", p)
+	p2.e_hp = p2.e_max_hp / 2 + 5
+	var pev: Array = _round(p2, "attack")
+	_expect(p2.boss.page_no == 2 and _has_key(pev, "boss_gpu_phase2") and p2.view().boss.tag == "Sida 2/2", "page 2 starts at half HP")
+	_expect(p2.boss.rise() == roundi(rise * _game.const_float("BB_GPU_P2_RISE_MULT")) and p2.boss.heat == p2.boss.rise(), "the rise of page 2 is x1.5, and the round that turned the page already adds it (%d, Heat %d)" % [p2.boss.rise(), p2.boss.heat])
+	_round(p2, "attack")
+	_expect(p2.boss.heat == 2 * p2.boss.rise(), "the next round adds it again (Heat %d)" % p2.boss.heat)
+	var blast2 := _rules("boss_gpu", p)
+	blast2.boss.page_no = 2
+	blast2.boss.heat = 90
+	var hp2: int = blast2.hp
+	_round(blast2, "attack")
+	_expect(hp2 - blast2.hp == _dmg(atk * _game.const_float("BB_GPU_P2_BLAST_MULT"), 1.0, 4), "page 2: the Kokning is x2.0 (%d)" % (hp2 - blast2.hp))
+	var capped := _rules("boss_gpu", p)
+	capped.boss.page_no = 2
+	capped.boss.heat = 90
+	capped.boss.begin_round()
+	_expect(capped.boss.heat + capped.boss.rise() >= 100, "(a page-2 boil-over is announced from Heat 79)")
+	# the beaten boss and the beaten player speak
+	var done := _rules("boss_gpu", p)
+	done.e_hp = 1
+	var dev: Array = _round(done, "attack")
+	_expect(done.outcome == "win" and _has_key(dev, "boss_gpu_defeat"), "the last hit ends the fight with GrillForce's last words")
+	var lost := _rules("boss_gpu", p)
+	lost.hp = 1
+	var lev: Array = _round(lost, "attack")
+	_expect(lost.outcome == "lose" and _has_key(lev, "boss_gpu_win"), "a defeat ends with GrillForce's line")
+	_done("gpu")
+
+
+func _merged(base: Dictionary, extra: Dictionary) -> Dictionary:
+	var out := base.duplicate(true)
+	out.merge(extra, true)
+	return out
 
 
 # ---- part 4: a band of played fights ----

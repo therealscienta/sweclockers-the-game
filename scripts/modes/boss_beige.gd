@@ -41,7 +41,7 @@ func intent() -> Dictionary:
 		"dazed":
 			key = "boss_beige_intent_dazed"
 			pose = "dazed"
-	return {"special": special, "key": key, "text": Loc.text(key, {"enemy": r.enemy_name}), "show": _kind != "hit", "pose": pose}
+	return {"special": special, "key": key, "text": Loc.text(key, {"enemy": r.enemy_name}), "show": _kind != "hit", "pose": pose, "window": _kind == "dazed"}
 
 
 func player_mult(_source: String) -> float:

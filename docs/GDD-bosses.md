@@ -79,12 +79,12 @@ During the daze round the player's Attack, Special and Voltpryl deal x`BB_BEIGE_
 
 *Lesson: a number you can watch and shape.* The state is the Heat gauge; nothing is hidden.
 
-**Stats.** HP 150, ATK 7, DEF 5, SPD 4.
+**Stats.** HP 115, ATK 8, DEF 5, SPD 4 (150 and 7 at first: that made the careful fight 18 rounds long, and the masher's win rate swung from 20% to 86% over 40 HP; 115 and 8 keep both inside the targets).
 
 **Heat.** Starts at 0. At the end of every round it rises by `BB_GPU_HEAT_RISE` (14). A Defend cools it by `BB_GPU_DEFEND_COOL` (6) at once, so it slows the climb and never stops it. The status line reads `Värme {n}`.
 - **Steam, from `BB_GPU_VENT_AT` (50).** The player's hit chance for Attack and Special falls by `BB_GPU_STEAM_ACC` (0.25), as Tilt does (the two add), and the boss's hits are x(1 + `BB_GPU_HEAT_ATK` (0.6) x heat / 100). The line reads `Värme {n} Ånga`. A Cooler in the Cooler slot (any grade) raises the steam line by `BB_GPU_COOLER_SHIFT` (10): the gear that already gives DEF also keeps the air clear. (The decision said the Cooler "could slow the climb"; with a sawtooth gauge a slower climb only stretches the same cycle, a later steam line is what the player feels.)
 - **The boil-over, the "!" round.** The round in which the heat will reach 100 by its end is shown in advance: telegraph pose, the red "!", "Se upp! GrillForce kokar över!". In it the boss's attack is the **Kokning**, a hit x`BB_GPU_BLAST_MULT` (1.8), which a Defend halves.
-- **The throttle.** At 100 the heat resets to 0 and the boss is throttled for the next round: pose `throttle` (cold), the line "Strypt!", the status `Strypt`; it **loses that turn** and the player's Attack, Special and Voltpryl deal x`BB_GPU_THROTTLE_MULT` (1.5).
+- **The throttle.** At 100 the heat resets to 0 and the boss is throttled for the next round: pose `throttle` (cold), the line "Strypt!", the status `Strypt`; it **loses that turn** and the player's Attack, Special and Voltpryl deal x`BB_GPU_THROTTLE_MULT` (2.0), so a Special in it is x4.
 
 The cycle is about nine rounds: four clear, four in steam, the boil-over, the throttle round.
 
@@ -92,7 +92,7 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 
 **Why it works.** Attacking through the steam is cheaper than it looks only if the player times the Special for the throttle round; a Defend before the boil-over is worth its cooling and its halving, and costs the extra round of steam. The Cooler gives the careful player something to have bought.
 
-**Targets.** Careful wins 95% or more with 40% to 65% HP left in 11 to 13 rounds; Attack-only wins 25% to 50%.
+**Targets.** Careful wins 95% or more with 40% to 65% HP left in 11 to 13 rounds (measured: 100% won, 43% left, 12.5 rounds); Attack-only wins 25% to 50% (measured 38%).
 
 ### 3.3 Glödvolt 850 (boss 3, Kylning och överklockning)
 

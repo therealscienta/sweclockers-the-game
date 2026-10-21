@@ -57,10 +57,11 @@ func _prepare() -> void:
 	pass
 
 
-## What the player sees before choosing: `{special, key, text, show, pose}`. `special` is the red "!"; `show` makes the scene type the text
-## in the message box instead of "Vad svarar du?"; `pose` is the boss's pose while the menu is open (idle, telegraph, dazed ...).
+## What the player sees before choosing: `{special, key, text, show, pose, window}`. `special` is the red "!"; `show` makes the scene type
+## the text in the message box instead of "Vad svarar du?"; `pose` is the boss's pose while the menu is open (idle, telegraph, dazed ...);
+## `window` is true in a round the boss gives the player's damage a bonus (a daze, a throttle), which the fight policy spends a Special on.
 func intent() -> Dictionary:
-	return {"special": false, "key": "battle_intent_plain", "text": Loc.text("battle_intent_plain", {"enemy": r.enemy_name}), "show": false, "pose": "idle"}
+	return {"special": false, "key": "battle_intent_plain", "text": Loc.text("battle_intent_plain", {"enemy": r.enemy_name}), "show": false, "pose": "idle", "window": false}
 
 
 ## Why `action` cannot be taken now ("" when it can). Fleeing is never possible from a boss.

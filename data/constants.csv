@@ -467,3 +467,18 @@ BB_BEIGE_DAZE_MULT,2.0,ratio,"Beigetornet: the player's damage in the daze round
 BB_BEIGE_P2_AT,0.5,ratio,"Beigetornet: page 2 starts at this HP share"
 BB_BEIGE_P2_RAM_MULT,2.6,ratio,"Beigetornet page 2: the ram's hit"
 BB_BEIGE_P2_DISK_FOCUS,2,focus,"Beigetornet page 2: FOCUS a floppy disk takes"
+E_BOSS_GPU_HP,115,hp,"GrillForce Ugn 9000 (boss 2), no level scaling"
+E_BOSS_GPU_ATK,8,atk,GrillForce
+E_BOSS_GPU_DEF,5,def,GrillForce
+E_BOSS_GPU_SPD,4,spd,GrillForce acts after the player
+BB_GPU_HEAT_RISE,14,heat,"GrillForce: the Heat gauge rises this much at the end of every round"
+BB_GPU_DEFEND_COOL,6,heat,"GrillForce: a Håll god ton cools the Heat by this much at once"
+BB_GPU_VENT_AT,50,heat,"GrillForce: from this Heat the steam starts (a worn Cooler moves the line up by BB_GPU_COOLER_SHIFT)"
+BB_GPU_STEAM_ACC,0.25,ratio,"GrillForce: taken off the player's hit chance of Argumentera and Källhänvisning in the steam"
+BB_GPU_HEAT_ATK,0.6,ratio,"GrillForce: in the steam its hits are x(1 + this x Heat / 100)"
+BB_GPU_COOLER_SHIFT,10,heat,"GrillForce: a Cooler in its slot (any grade) raises the steam line by this much"
+BB_GPU_BLAST_MULT,1.8,ratio,"GrillForce: the Kokning in the round the Heat reaches 100; a Håll god ton halves it"
+BB_GPU_THROTTLE_MULT,2.0,ratio,"GrillForce: the player's damage in the throttle round after the boil-over (it loses that turn)"
+BB_GPU_P2_AT,0.5,ratio,"GrillForce: page 2 (Överklockat) starts at this HP share"
+BB_GPU_P2_RISE_MULT,1.5,ratio,"GrillForce page 2: the Heat rise is this many times as fast"
+BB_GPU_P2_BLAST_MULT,2.0,ratio,"GrillForce page 2: the Kokning"

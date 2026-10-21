@@ -47,7 +47,7 @@ O3,wild,fan_intal,2,10,battle
 O3,wild,fan_amdo,2,10,battle
 O3,wild,fan_nvidja,2,10,battle
 B1,boss,boss_beige,1,1,battle
-B2,boss,,1,0,stage
+B2,boss,boss_gpu,1,1,battle
 B3,boss,,1,0,stage
 B4,boss,,1,0,stage
 MOD,mod,moderator,1,1,ban

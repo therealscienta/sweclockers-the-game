@@ -74,7 +74,7 @@ func _boss_pick(r: Object, kind: String) -> Array:
 	var cost: int = game.const_int("B_SPECIAL_COST")
 	if bool(intent.special) and r.check("defend") == "":
 		return ["defend", -1]
-	if String(intent.get("pose", "")) == "dazed" and r.focus >= cost and r.check("special") == "":
+	if bool(intent.get("window", false)) and r.focus >= cost and r.check("special") == "":
 		return ["special", -1]
 	var streak: int = r.get_meta("defends", 0)
 	if share < DEFEND_UNDER and r.check("defend") == "" and (streak < MAX_DEFENDS or share < CRISIS):
