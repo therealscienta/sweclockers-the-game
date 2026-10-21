@@ -826,3 +826,138 @@ The M6 polish item "juice" (PR #139): screen shake, a hit flash, a short hit-sto
 **Main.** `Main` adds `LikeFx` after `AudioDirector` and before `Quests` and calls `LikeFx.begin(overworld, $Ui/Hud, fade)`.
 
 **Verify.** `godot --headless --fixed-fps 60 --path . --script res://tools/check_juice.gd` prints `JUICE CHECK PASS` (`check_all.sh` runs it). Six parts: the data (every shake the code asks for has its two constants, small whole pixels, short times, the text, the strips); `Shake` and `PixelBurst` on their own; the setting in its own file; a battle (what shakes and what does not, how much, the flash); a stage (stomp, hit, a boss's hit, the three blasts, the hit-stop, and the stage's dice the same with the shake on and off); and `Main` (the popup's spot, length, hold under the ink, merging and drop under a screen without a spot, the rank-up burst, the HUD hop, the settings row). `check_s5` (the layout loop looks in `_scene`) and `check_s11` (the new row) were adjusted. `tools/shoot_juice.gd` records the effects frame by frame in the real engine (`xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/shoot_juice.gd -- --out=<dir> [take ...]`) and `tools/juice_gif.py` makes before and after GIFs; neither is in `check_all.sh`.
+
+
+## 25. Houses, stairs and addresses (V2, planned)
+
+Sections 25 to 32 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`, the world in `docs/WORLD-1.0.md`, the art in `docs/ART-BIBLE.md` section 12). Nothing in them is built. Where the built game differs, the code wins and these sections are updated by the PR that differs.
+
+**Terms.** A *house* is a front door on `MAP` and one interior room, with an optional second floor. Its interior is 9×6 (small), 14×8 (medium) or 20×11 (large) tiles. The ground-floor room id is the house id (`S1`, `D2`); a second floor keeps its old id (`D3`). There is no door into a house but the front door.
+
+**`data/houses.csv`** (`id,town,size,col,row,class,up,landmark`):
+
+| Column | Meaning |
+|---|---|
+| `id` | The house id, also its ground-floor room id. |
+| `town` | The area letter (S, M, F, D, G, K, O). |
+| `size` | `S`, `M` or `L`. |
+| `col,row` | The door tile on `MAP`: the bottom row of the front, in the door column. |
+| `class` | `A`, `B`, `C` or `L` (`docs/WORLD-1.0.md` section 3). A class `L` house has no interior: its door pushes back with `thread_locked_house` and a board hangs on its front. |
+| `up` | The room id of the second floor, or blank. |
+| `landmark` | Blank, or the id of a front of its own (`hall_d`, `hall_o`). |
+
+The title is the text key `thread_<id>_title` and the sign is the object `sign_<id>` with `thread_sign_<id>`, as for the 11 doors today.
+
+**Fronts.** The map loader draws a house's front from the town's 4×3 front in `ts_ov_map.png` (slots 64, 68, 72, 76, 112, 116, 120) by the column lists of `docs/ART-BIBLE.md` section 12.3 (small `0,1,3`; medium `0,1,2,3`; large `0,2,1,2,2,3`; the door piece is column 1). The footprint is `#` in `MAP.txt` like today, drawn as a rectangle of tiles as a `props.csv` rectangle is. The `check_props` rule (a prop stands on `#`, decor on `.`) holds. An open plot is a lot prop pair on `.` tiles, so filling a plot is a data edit.
+
+**Doors.** `data/doors.csv` keeps its columns and gains two kinds and loses one:
+
+- `house`: both directions. The map row is `MAP,<col>,<row>,house,<id>,<to_col>,<to_row>` and the interior has one row back, `<id>,<col>,<row>,house,MAP,<col>,<row>`, with `way` `s` so the player stands in front of the door, facing down.
+- `stairs`: both directions, between two floors of one house. A stairs row may take a `gate` atom (G2's takes `flag:crysis_open`, which shows no "Krävs" line, as a `link` does today).
+- `pager` goes: no row of that kind exists. `crumb`, `barrier`, `boss` and `derail` are unchanged (section 28 for `derail`). `link` stays supported by the code but the data has none.
+
+The interior grid has one `D` door tile on its bottom wall, in the centre column, and two new walkable glyphs for stairs: `U` (up) and `V` (down). The camera already centres a room smaller than the screen (section 22); the HUD overlays the screen's top row, which is no longer a wall row for a small room, and `check_s15`'s HUD rule is unchanged (no standable tile may put the player on screen row 0 or 10).
+
+**Checks** (in the rewritten `check_s15`, V2 and V11). The *rules* are checked, not frozen counts:
+
+1. Every `houses.csv` row has exactly one front door on `MAP` at its `col,row` (kind `house`, or `derail` for O1 and O2), its partner in the interior, and the partner points back; a class `L` row has neither interior nor partner.
+2. No `pager` row exists, and every door row on `MAP` is a `house`, `barrier` or `derail` row.
+3. An interior's size equals its house's size; it has exactly one `D` tile; a stairs pair is symmetric and each `up` room exists.
+4. Addresses are unique: the values of all `thread_<id>_title` keys of the houses are pairwise different, compared case-insensitively, and at most 36 characters (`_max_chars`). `check_strings.py` carries the same rule for the text.
+5. Every house footprint lies inside its town's rectangle (`map_regions.csv`) on a terrace and never on a route, a barrier or a zone tile.
+6. Every town has a pinned thread (class `A`) with a Kaffemaskin; at most a quarter of all houses are class `L`; every boss house is reachable once its gates are open.
+7. Every tile of `MAP` that can be stood on is reachable from the start once every barrier is open, and every interior tile from its door.
+
+**Growing the world later.** A new house is one `houses.csv` row, one interior grid and `rooms.csv` row, its objects and pickups, its title and sign texts, and the plot's lot props removed from `props.csv`.
+
+## 26. Characters at 16×24 (V1, planned)
+
+`hframes = texture.get_width() / TILE` stays, because frames are 16 px wide; the frame height is `texture.get_height()`, 16 or 24. One helper in `Art` places any character sprite: its top left is at the tile's top left plus `(0, TILE - frame_height)`, so the feet are on the bottom edge of the tile and a 24 px sprite overlaps the tile above. The player, the NPCs and the clerks use it; the Moderator, whose strips stay 16×16, is unchanged by it.
+
+**Draw order.** Tiles (walls, floors, props) are drawn first and a character is drawn over them: a 24 px character's head reaches into the tile north of it, which is nearer to the viewer's far side, so it is correctly in front of that tile, and nothing south of it overlaps it. Characters among themselves are sorted by the row of their feet (`y_sort_enabled` on the node that holds them).
+
+**Around the sprite.** The interact prompt (`spr_ui_interact_prompt_bob.png`) sits above the sprite's top, whatever its height. `interact_tile_row` (the row from which the dialogue box flips) is unchanged, because it is a tile row. Collision is still one tile and the camera still puts the player's tile at column 9, row 5 (`FOLLOW_COL`, `FOLLOW_ROW`). The HUD band (160×16 at the top left) can cover the top 8 px of a head on screen row 1 in the columns 0 to 9; that is accepted unless a first-frame screenshot says otherwise, and V1 decides it by looking.
+
+**Stages.** The stage hero and the five stage enemies are drawn 16×24 with their feet on the bottom of the body box; `ST_BODY_W` 10 and `ST_BODY_H` 14 and the enemy bodies are unchanged, so `check_s7`'s physics, rules and clears parts need no new numbers. The head draws above the body box and may overlap a one-tile ceiling; that is cosmetic.
+
+**Verify.** A part of `forge.py --check` (or a small `check_sprites.gd`) holds every file in `assets/characters/` to a width that is a multiple of 16 and a height of 16 or 24, with at least one opaque pixel on the bottom row of every idle frame (the feet). A screenshot of the first frame of every new asset on a dusk floor is looked at (`CLAUDE.md`: a headless check cannot see what is drawn).
+
+## 27. Spawn zones by region (V4, planned)
+
+Today a zone is a glyph: a `Z` tile in a room, drawn as `ov_tangle` where the room has a `zone_sprite`, with a room-wide `zone_scale`, and an encounter row is keyed by the room id (`D2` split into `w` and `e` at `split_x`). The 1.0.0 world has fields, hidden yards and one everywhere town, so zones become data rectangles.
+
+**`data/map_regions.csv`** gains `zone`, `zone_id` and `scale` columns beside `room,col,row,w,h,area`. A row with a `zone` is a zone rectangle on that room: `visible` (every walkable tile in it is drawn as `ov_tangle` and rolls), `hidden` (rolls, not drawn) or `all` (rolls on every walkable tile of the rectangle, nothing drawn). The last row that holds a tile wins, as for towns, and a zone row may overlap a town row, since the town sets the HUD's name and the zone sets the roll. The camps of a yard that `split_x` divided become two adjacent rectangles with two ids (`YARD_D_W`, `YARD_D_E`), so `split_x` is retired.
+
+**`data/rooms.csv`** keeps `zone_scale` for an interior. K2's two floors keep their hidden `Z` lanes and scales (0.6, 1.5); Övriga's O2 and O3 get `zone` `all` in a new column, scale 0.4. Every other interior has no zones.
+
+**`RoomData.zone_at(tile) -> {id, scale}`** replaces `zone_id(tile)` and the room's single `zone_scale`; `Overworld` calls it where it calls the roller today (`EncounterRoller.step(in_zone, chance)`, unchanged: grace, cooldown and pity counters are as in section 10). The existing `not chasing` guard stays, so the Moderator's chase never rolls a fight, even in an `all` town. `encounter_requested` carries the `zone_id`.
+
+**`data/encounters.csv`** keeps its rows, weights and levels and re-keys the id: `MAP` to `FIELD_A`, `M2` to `YARD_M`, `D2w`/`D2e` to `YARD_D_W`/`YARD_D_E`, `D3` to `FIELD_B`, `G2w`/`G2e` to `YARD_G_W`/`YARD_G_E`, `G3` to `FIELD_C`, `K2` to `YARD_K` and the K2 house ground floor, `K3` to `FIELD_D` and the K2 upstairs, `O2` to `OVR` and `O3` to `HALL_O` (`docs/WORLD-1.0.md` section 7). The scales there are starting values for V10.
+
+**Checks.** Every zone id of the regions and rooms has at least one wild encounter row and every wild row's id is a zone id; no zone tile lies in a house footprint, on a door or on a barrier; every `visible` rectangle is walkable; `route_model.py` and `balance_sim.gd` count zone steps through `zone_at`, so the fight numbers of `docs/WORLD-1.0.md` section 7 are measured, not assumed.
+
+## 28. Derail houses (V5, planned)
+
+The Moderator of section 23 keeps every rule and number; only the doors move. The four `derail` rows leave O1 and O2's interiors and become the front doors of O1 and O2 on `MAP` (`MAP,<col>,<row>,derail,O1,...`).
+
+- Without `mod_warned` a derail door works as a house door, and on arrival the Moderator warns, as now.
+- With the flag set the door does not take the player in: the box says the post was moved, the screen fades, and the player stands at the door's **landing tile**, a tile elsewhere in town. That house is locked (a padlock, `Låst: …` on its sign, `GATE_MODERATOR`), the Moderator appears `MOD_SPAWN_STEPS` path tiles from the landing, and the chase runs.
+- The landings are data in **`data/derail_landings.csv`** (`house,col,row,way`). `throw_out()` reads it instead of standing the player in front of the building they were in.
+- Escape is walking into any unlocked Övriga front door, which ends the chase before the derail rule applies, or leaving the town's rectangle by the road. The first escape pays `MOD_ESCAPE_POINTS` once, as now.
+
+**Fairness is a layout constraint.** `check_s16`'s `fair` part runs from every landing: each shortest straight run to an escape wins by `MOD_ESCAPE_MARGIN` (2 tiles), and standing still is caught in about 3 s. The `data` part reads the landings file and the new door rows, and the `flow` part plays the chase through `Main` with real input from the front door. The vehicle must not break this (section 31).
+
+## 29. The map screen (V7, a Should, planned)
+
+A full-screen map of the world, generated from `MAP`'s grid, `data/map_regions.csv` and `data/houses.csv`, so it always matches the data and grows with it.
+
+**Screen.** `MapScreen` extends `MenuScreen` (CanvasLayer 30, runs while paused), joins `modal_screen` while open (the HUD hides) and is opened from a new pause-menu row and a shortcut key, a new input action `btn_map` (desktop `M`; a pad button is decided with the pad names; not B, which is the bag and ends the Konami code, so `Konami.awaiting_final()` is respected). It does not open during a dialogue, an encounter or a chase. B closes it.
+
+**Drawing.** One `ImageTexture` is built once from the grid at 4 px a tile (360×256), cached, and scrolled under a cursor; the screen is 320×180, so the map scrolls with the cursor. Walls are the dark ring, floors and roads light, each town's rectangle tinted with its accent, each house a rectangle at its footprint, and the player a blinking marker. The cursor snaps from house to house in the direction pressed, and a label at the bottom shows the selected house's **address**, its title, in the 8×8 font. Locked houses show their title, "Under uppbyggnad". Nothing shows what is inside a house: no icon for a shop, a Kaffemaskin or a boss. No fog: every house is shown from the start. No fast travel (Later).
+
+**Open detail.** Whether the current quest step is marked is decided when V7 starts; the screen takes a single optional marker for it, a house id, so it is a data call.
+
+**Text.** New keys in `locale/sections/ui.csv` (`map_title`, `map_you_are_here`, `map_close_hint`, and the pause row), in Swedish, written by the text thread.
+
+**Verify.** A `check_map_screen.gd` builds the texture from the real data, holds that every `houses.csv` row has a label rectangle inside the image and that the cursor visits every house, and a first-frame screenshot is looked at; `smoke_map_web.cjs` opens it in the web build.
+
+## 30. Saves and migration (V6, planned)
+
+`SAVE_VERSION` goes up by one. `Save.load` already returns a problem for a version it does not know (`Problem.NEWER` for a newer build); an **older** version gets its own problem, `Problem.OLDER`, with a Swedish notice on the title (`save_old_version`: the save is from an older version and cannot be used, a new game starts), the Fortsätt row is not offered for it, and `Session.new_game` deletes the file, as it does for a newer one. The old `data/room_moves.csv` mapping is not extended: the positions in a 0.4.x save are tiles of a map that no longer exists. Dennis decided on 21 Oct that older saves are not kept. `check_s6` gains the older-version case, and `check_s11` the notice.
+
+## 31. The vehicle (V8, a Should, open)
+
+Not designed. It is decided on Sun 8 Nov (go or no-go) and designed with Dennis if go. It replaces a run button, so nothing in `btn_*` changes. Constraints the design must meet:
+
+- It is an equipped item (the bag already has three gear slots and key items outside the stacks) and it adds an `item:` gate atom to `Profile.gate_check` for the two reserved item-gated shortcuts (`docs/WORLD-1.0.md` section 5).
+- It speeds the player up on the map only (`OW_SPEED` is 0.25 s a tile today), and the encounter counters count tiles, so the route model needs the new speed.
+- It must keep section 28's fairness: either it is off during a chase or the Moderator's constants are scaled with it, and `check_s16` holds on the real data in both cases.
+- It has a ride sprite set (`swec_ride`, `docs/ART-BIBLE.md` section 12.2) and a sound routed through `data/audio_sfx.csv`.
+- It is free of the Konami code's B (section 17).
+
+## 32. Checks and tools to rewrite (V11, planned)
+
+Sixteen check files and eleven other tools and smokes name rooms by id or walk the old map (found by searching for the room ids and `MAP`). They follow the data, in the same PR as the data they test, and `tools/check_all.sh` is green at every merge to the integration branch.
+
+| File | What changes |
+|---|---|
+| `check_s2.gd` | The 19 rooms and their frozen floor counts become the rules of section 25 and the world table; the pager and gate cases follow the new doors. |
+| `check_s15.gd` | The real-data part becomes sections 25 and 27's rules; the fixtures under `tools/fixtures/s15/` stay as unit fixtures. |
+| `check_s14.gd` | Quest steps use `fact:house:<id>` and the boss-house addresses; a new gate step is still needed for a new gate. |
+| `check_s16.gd` | Landings and the front-door derail (section 28). |
+| `check_s4.gd`, `check_s5.gd` | Zone ids (section 27). |
+| `check_s6.gd`, `check_s11.gd` | The older save (section 30). |
+| `check_s8.gd`, `check_s9.gd` | Marknad and Fyndtrådar rooms and ids: M1 and M2 no longer have a pager. |
+| `check_s10.gd`, `check_s12.gd`, `check_pad.gd`, `check_boards.gd` | Room ids and start tiles. |
+| `check_props.gd` | `props.csv` for the 26 interiors and the bigger `MAP`; lots and fronts. |
+| `check_playthrough.gd` | The bot's route from Nytt spel to the ending through houses and stairs; it is extended first. |
+| `route_model.py`, `balance_sim.gd` and `tools/fixtures/route_typical.json` | Zones by region, the new routes and shortcuts; the fixture is regenerated. |
+| `smoke_web.cjs`, `smoke_s3_web.cjs`, `smoke_s8_web.cjs`, `smoke_s9_web.cjs`, `smoke_s10_web.cjs`, `smoke_s15_web.cjs`, `smoke_s16_web.cjs`, `perf_web.cjs` and the Firefox scripts | Start tiles and the walks through the doors. |
+| `forge.py --check`, `check_s13.gd` | The new sprite sizes; `include_filter` for the new data files. |
+
+ASSUMED (sections 25 to 32):
+
+- Two new interior glyphs, `U` and `V`, and the new door kinds `house` and `stairs` are the smallest change; a later engine thread may choose differently if it keeps the checks of section 25.
+- The map screen's 4 px a tile and the cursor that snaps between houses are chosen so a full address fits in a 320×180 screen; the final scale is looked at in a screenshot.
+- `data/derail_landings.csv` is a new file because the landing is per house and `mod_spawns.csv` is per room.
+- The class budget is held by rules (a pinned thread per town, at most a quarter locked), not by frozen counts, so a later version adds houses without editing a check.
