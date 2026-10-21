@@ -257,6 +257,24 @@ class Route:
         self.go(tile, label)
         self.events.append(("stage",))
 
+    def throw_out(self, door_tile, landing, label=""):
+        """Steps onto a derail door the Moderator has watched: the post is moved, and the map is entered again at the landing tile."""
+        self.go(door_tile, label)
+        self.room, self.tile = "MAP", landing
+        self.events.append(("enter", "MAP"))
+
+    def chase(self, door_tile, label=""):
+        """The run for a house's door with the Moderator behind: the walk is by the shortest way, and a chase rolls no fights."""
+        tiles = path(self.room, self.tile, door_tile, self.opened)
+        for t in tiles:
+            self.events.append(("step", self.room, t, None))
+            self.tile = t
+        self.legs.append((self.room, label, len(tiles)))
+        d = W.rooms[self.room]["doors"][door_tile]
+        self.room, arr = W.arrival(d)
+        self.tile = arr
+        self.events.append(("enter", self.room))
+
 
 def expected_fights(events, on_fight=None, on_act=None):
     """Exact expectation of wild fights per area, with the counters of encounter_roller.gd. `on_fight(zone, expected)` is
@@ -281,7 +299,7 @@ def expected_fights(events, on_fight=None, on_act=None):
                 zone_steps_by_area[area] += 1
             chance = CHANCE * (zone["scale"] if zone else 0.0)
             new = defaultdict(float)
-            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss", "house", "stairs"):
+            if W.rooms[room]["doors"].get(t) and W.rooms[room]["doors"][t]["kind"] in ("link", "pager", "boss", "house", "stairs", "derail"):
                 continue  # a door step takes a door: the roller is not stepped
             for (g, cd, zs), p in dist.items():
                 quiet = g > 0 or cd > 0
@@ -311,13 +329,25 @@ def remap(dist, fn):
 
 
 # ------------------------------------------------------------------ the typical first run
+LANDINGS = {r["house"]: (int(r["col"]), int(r["row"])) for r in rows("data/derail_landings.csv")}
+
+
 def typical_run():
     R = Route()
     G = W.rooms
     obj = lambda room, oid: [t for t, o in G[room]["objects"].items() if o["id"] == oid][0]
-    door_to = lambda room, to, kind=None: [t for t, d in G[room]["doors"].items() if d["to"] == to and (kind is None or d["kind"] == kind)][0]
+    # the door of `room` that leads to `to`: a house front or a way out is kind house or derail, stairs between the floors of a house
+    door_to = lambda room, to, kinds=("house", "derail", "stairs"): [t for t, d in G[room]["doors"].items() if d["to"] == to and d["kind"] in kinds][0]
     start = [(x, y) for y, line in enumerate(G["S1"]["grid"]) for x, c in enumerate(line) if c == "P"][0]
     R.start("S1", start)
+
+    def visit(house, *stops):
+        """Into a house by its front door, to each stop (object id, label) in turn, and out again onto the map."""
+        R.door(door_to("MAP", house), "to " + house)
+        for oid, label in stops:
+            R.near(obj(house, oid), label)
+        return lambda: R.door(door_to(house, "MAP"), "out of " + house)
+
     # Startsidan: Stammisen, the news comment, the help post on the square
     R.near(obj("S1", "stammisen_s1"), "Stammisen")
     R.near(obj("S1", "news_s1"), "news")
@@ -325,84 +355,83 @@ def typical_run():
     R.door(door_to("S1", "MAP"), "out")
     R.near(obj("MAP", "help_s2"), "help post")
     R.act("help", "help_s2")
-    # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups)
-    R.door(door_to("MAP", "M1"), "to M1")
+    # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups), each a house on the map
+    leave = visit("M1")
     R.act("enter_area", "M")
     R.near(obj("M1", "annons_m1_1"), "board 1")
     R.near(obj("M1", "sell_m1"), "sell spot")
     R.near(obj("M1", "annons_m1_2"), "board 2")
-    R.door(door_to("M1", "M2"), "to M2")
-    R.near(obj("M2", "annons_m2_1"), "board 3")
-    R.near(obj("M2", "annons_m2_2"), "board 4")
-    R.door(door_to("M2", "M1"), "back to M1")
-    R.door(door_to("M1", "MAP"), "out")
+    leave()
+    leave = visit("M2", ("annons_m2_1", "board 3"), ("annons_m2_2", "board 4"))
+    leave()
     # Fyndtrådar: the board and one deal post
-    R.door(door_to("MAP", "F1"), "to F1")
+    leave = visit("F1")
     R.act("enter_area", "F")
     R.near(obj("F1", "fynd_f1"), "Dagens fynd")
     R.act("fynd", "fynd_f1")
     R.near(obj("F1", "deal_unet"), "deal post")
     R.act("shop", "unet")
-    R.door(door_to("F1", "MAP"), "out")
-    # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 (boss link), back door
-    R.door(door_to("MAP", "D1"), "to D1")
+    leave()
+    # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 up the stairs of D2 (boss link)
+    leave = visit("D1")
     R.act("enter_area", "D")
     R.near(obj("D1", "stammisen_d1"), "Stammisen")
     R.near(obj("D1", "news_d1"), "news")
     R.act("news", "news_d1")
-    R.door(door_to("D1", "MAP", "link"), "out")
-    R.door(door_to("MAP", "D2", "link"), "to D2")
-    R.near(obj("D2", "help_d2"), "help post")
+    leave()
+    leave = visit("D2", ("help_d2", "help post"))
     R.act("help", "help_d2")
-    R.door(door_to("D2", "D3"), "to D3")
+    R.door(door_to("D2", "D3"), "up to D3")
     R.stage([t for t, d in G["D3"]["doors"].items() if d["kind"] == "boss"][0], "boss 1")
     R.act("stage", "B1")
     # Marknad again for the Toppklass GPU (walking back; the breadcrumb is not used)
-    R.door(door_to("D3", "MAP"), "back door")
-    R.door(door_to("MAP", "M1"), "to M1 for the GPU")
-    R.near(obj("M1", "annons_m1_1"), "GPU annons")
+    R.door(door_to("D3", "D2"), "down to D2")
+    leave()
+    leave = visit("M1", ("annons_m1_1", "GPU annons"))
     R.act("gpu", "annons_m1_1")
-    R.door(door_to("M1", "MAP"), "out")
-    # Grafikkort: G1 (news), Grindvakten, G2 (help post), G3 (boss link), back door
-    R.door(door_to("MAP", "G1"), "to G1")
+    leave()
+    # Grafikkort: G1 (news), G2 (Grindvakten at the foot of the stairs, the help post), G3 up the stairs (boss link)
+    leave = visit("G1")
     R.act("enter_area", "G")
     R.near(obj("G1", "news_g1"), "news")
     R.act("news", "news_g1")
-    R.door(door_to("G1", "MAP"), "out")
-    R.near(obj("MAP", "grindvakten"), "Grindvakten", open_it=True)
-    R.door(door_to("MAP", "G2", "link"), "to G2")
+    leave()
+    leave = visit("G2")
+    R.near(obj("G2", "grindvakten"), "Grindvakten", open_it=True)
     R.near(obj("G2", "help_g2"), "help post")
     R.act("help", "help_g2")
-    R.door(door_to("G2", "G3"), "to G3")
+    R.door(door_to("G2", "G3"), "up to G3")
     R.stage([t for t, d in G["G3"]["doors"].items() if d["kind"] == "boss"][0], "boss 2")
     R.act("stage", "B2")
-    R.door(door_to("G3", "MAP"), "back door")
-    # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 (boss link)
-    R.door(door_to("MAP", "K1"), "to K1")
+    R.door(door_to("G3", "G2"), "down to G2")
+    leave()
+    # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 up the stairs (boss link)
+    leave = visit("K1")
     R.act("enter_area", "K")
     R.near(obj("K1", "news_k1"), "news")
     R.act("news", "news_k1")
     R.near(obj("K1", "overklockaren"), "Överklockaren")
     R.act("shop", "overklockaren")
-    R.door(door_to("K1", "MAP"), "out")
-    R.door(door_to("MAP", "K2", "link"), "to K2")
-    R.near(obj("K2", "help_k2"), "help post")
+    leave()
+    leave = visit("K2", ("help_k2", "help post"))
     R.act("help", "help_k2")
-    R.door(door_to("K2", "K3"), "to K3")
+    R.door(door_to("K2", "K3"), "up to K3")
     R.stage([t for t, d in G["K3"]["doors"].items() if d["kind"] == "boss"][0], "boss 3")
     R.act("stage", "B3")
-    R.door(door_to("K3", "MAP"), "back door")
-    # Övriga ämnen: O1 (Stammisen, news), O2 (help post), O3 (boss link)
-    R.door(door_to("MAP", "O1"), "to O1")
+    R.door(door_to("K3", "K2"), "down to K2")
+    leave()
+    # Övriga ämnen: O1 (Stammisen, news; the front door works once and the Moderator warns), O2 by the chase (the post is moved,
+    # the player runs for O2's door from the landing; the chase rolls no fights), O3 (boss link)
+    leave = visit("O1", ("stammisen_o1", "Stammisen"), ("news_o1", "news"))
     R.act("enter_area", "O")
-    R.near(obj("O1", "stammisen_o1"), "Stammisen")
-    R.near(obj("O1", "news_o1"), "news")
     R.act("news", "news_o1")
-    R.door(door_to("O1", "MAP"), "out")
-    R.door(door_to("MAP", "O2", "link"), "to O2")
+    leave()
+    R.throw_out(door_to("MAP", "O1"), LANDINGS["O1"], "the post is moved")
+    R.chase(door_to("MAP", "O2"), "run for O2")
     R.near(obj("O2", "help_o2"), "help post")
     R.act("help", "help_o2")
-    R.door(door_to("O2", "O3"), "to O3")
+    R.door(door_to("O2", "MAP"), "out of O2")
+    R.door(door_to("MAP", "O3"), "to O3")
     R.stage([t for t, d in G["O3"]["doors"].items() if d["kind"] == "boss"][0], "boss 4")
     R.act("stage", "B4")
     return R

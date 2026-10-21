@@ -18,6 +18,8 @@ Door pairs, thread side – map side: S1(19,5)–MAP(26,37) · M1(10,10)–MAP(7
 
 ## 2. Overworld (A)
 
+> **Replaced on `world-1.0`.** The map, the 19 rooms and the pager pages below are the layout of the game that runs on `main`. On the `world-1.0` branch (V3) they are replaced by `docs/WORLD-1.0.md` and `docs/GDD-tech.md` sections 25 to 28: a 90×64 map, 28 houses with 26 interior rooms, zones by region. This section stays as the record of the old layout until `world-1.0` merges.
+
 The areas sum to 19:20 on the P-02 route. The roads of the map add about one minute of walking (section 6), so the typical run is about 20 minutes, and it meets 8.7 wild fights by the route model of section 6 (the old index met 8.4 by the same model). A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids). Page names are working English and the thread titles are Swedish proposals.
 
 ### The map (MAP)
