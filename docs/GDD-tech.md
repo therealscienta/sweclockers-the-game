@@ -830,7 +830,7 @@ The M6 polish item "juice" (PR #139): screen shake, a hit flash, a short hit-sto
 
 ## 25. Houses, stairs and addresses (V2, planned)
 
-Sections 25 to 32 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`, the world in `docs/WORLD-1.0.md`, the art in `docs/ART-BIBLE.md` section 12). Nothing in them is built. Where the built game differs, the code wins and these sections are updated by the PR that differs.
+Sections 25 to 33 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`, the world in `docs/WORLD-1.0.md`, the art in `docs/ART-BIBLE.md` section 12). Nothing in them is built. Where the built game differs, the code wins and these sections are updated by the PR that differs.
 
 **Terms.** A *house* is a front door on `MAP` and one interior room, with an optional second floor. Its interior is 9×6 (small), 14×8 (medium) or 20×11 (large) tiles. The ground-floor room id is the house id (`S1`, `D2`); a second floor keeps its old id (`D3`). There is no door into a house but the front door.
 
@@ -878,9 +878,9 @@ The interior grid has one `D` door tile on its bottom wall, in the centre column
 
 **Around the sprite.** The interact prompt (`spr_ui_interact_prompt_bob.png`) sits above the sprite's top, whatever its height. `interact_tile_row` (the row from which the dialogue box flips) is unchanged, because it is a tile row. Collision is still one tile and the camera still puts the player's tile at column 9, row 5 (`FOLLOW_COL`, `FOLLOW_ROW`). The HUD band (160×16 at the top left) can cover the top 8 px of a head on screen row 1 in the columns 0 to 9; that is accepted unless a first-frame screenshot says otherwise, and V1 decides it by looking.
 
-**Stages.** The stage hero and the five stage enemies are drawn 16×24 with their feet on the bottom of the body box; `ST_BODY_W` 10 and `ST_BODY_H` 14 and the enemy bodies are unchanged, so `check_s7`'s physics, rules and clears parts need no new numbers. The head draws above the body box and may overlap a one-tile ceiling; that is cosmetic.
+**Stages.** Not touched: the side-scroll stages leave 1.0.0 (section 33), and their 16×16 hero and enemies stay as drawn, dormant with the stage code.
 
-**Verify.** A part of `forge.py --check` (or a small `check_sprites.gd`) holds every overworld and stage character strip (`spr_player_swec_ov_*`, `spr_player_swec_side_*`, `spr_npc_*` and `assets/foes/spr_enemy_*_st_*`; not the 64x64 battle strips) to a width that is a multiple of 16 and a height of 16 or 24, with at least one opaque pixel on the bottom row of every idle frame and the first frame of every walk strip (the feet). A screenshot of the first frame of every new asset on a dusk floor is looked at (`CLAUDE.md`: a headless check cannot see what is drawn).
+**Verify.** A part of `forge.py --check` (or a small `check_sprites.gd`) holds every overworld character strip (`spr_player_swec_ov_*` and `spr_npc_*`; not the 64x64 battle strips or the dormant stage strips) to a width that is a multiple of 16 and a height of 16 or 24, with at least one opaque pixel on the bottom row of every idle frame and the first frame of every walk strip (the feet). A screenshot of the first frame of every new asset on a dusk floor is looked at (`CLAUDE.md`: a headless check cannot see what is drawn).
 
 ## 27. Spawn zones by region (V4, planned)
 
@@ -937,29 +937,62 @@ Not designed. It is decided on Sun 8 Nov (go or no-go) and designed with Dennis 
 
 ## 32. Checks and tools to rewrite (V11, planned)
 
-Eighteen check files and fifteen other tools and smokes name rooms by id or walk the old map (found on 21 Oct by searching `tools/` for the 19 room ids and `MAP`; `smoke_help_firefox.py` reads its tiles from `objects.csv` and follows the data on its own). They follow the data, in the same PR as the data they test, and `tools/check_all.sh` is green at every merge to the integration branch.
+Nineteen check files and seventeen other tools and smokes name rooms by id, walk the old map or enter a boss stage (found on 21 Oct by searching `tools/` for the 19 room ids, `MAP`, the stage ids and the `stage` mode; `smoke_help_firefox.py` reads its tiles from `objects.csv` and follows the data on its own). They follow the data, in the same PR as the data they test, and `tools/check_all.sh` is green at every merge to the integration branch.
 
 | File | What changes |
 |---|---|
 | `check_s2.gd` | The 19 rooms and their frozen floor counts become the rules of section 25 and the world table; the pager and gate cases follow the new doors. |
 | `check_s15.gd` | The real-data part becomes sections 25 and 27's rules; the fixtures under `tools/fixtures/s15/` stay as unit fixtures. |
-| `check_s14.gd` | Quest steps use `fact:house:<id>` and the boss-house addresses; a new gate step is still needed for a new gate. |
+| `check_s14.gd` | Quest steps use `fact:house:<id>` and the boss-house addresses; a new gate step is still needed for a new gate; the ending starts on B4's boss battle. |
 | `check_s16.gd` | Landings and the front-door derail (section 28). |
-| `check_s4.gd`, `check_s5.gd` | Zone ids (section 27). |
+| `check_s4.gd`, `check_s5.gd` | Zone ids (section 27); `check_s5` gains the four boss patterns, the Specials and the rank perks with forced dice (section 33). |
 | `check_s6.gd`, `check_s11.gd` | The older save (section 30); `check_s6`'s saved rooms and tiles. |
 | `check_s8.gd`, `check_s9.gd` | Marknad and Fyndtrådar rooms and ids: M1 and M2 no longer have a pager. |
-| `check_s3_overworld.gd`, `check_s7.gd` | Grindvakten's post moves from the map into G2; the stage flow starts on D3's boss link, which moves if D3 is re-laid. |
-| `check_s10.gd`, `check_s12.gd`, `check_pad.gd`, `check_boards.gd` | Room ids, zone ids (`check_pad` starts a fight in `MAP`'s zone) and start tiles. |
+| `check_s3_overworld.gd` | Grindvakten's post moves from the map into G2. |
+| `check_s7.gd`, `check_juice.gd` | The stage parts start the dormant stage directly (`mode` `stage`), so its code stays tested for a later minigame; `check_s7`'s `flow` part, which enters from D3's boss link, moves to the boss battle (section 33), and `check_juice`'s `boss` part shakes the boss battle. |
+| `check_s12.gd` | Room ids and start tiles; F4 starts a boss battle, and the stage part starts the dormant stage directly. |
+| `check_s10.gd`, `check_pad.gd`, `check_boards.gd` | Room ids, zone ids (`check_pad` starts a fight in `MAP`'s zone) and start tiles; `check_s10` also the boss battles' music rows. |
 | `check_props.gd` | `props.csv` for the 26 interiors and the bigger `MAP`; lots and fronts. |
-| `check_playthrough.gd` | The bot's route from Nytt spel to the ending through houses and stairs; it is extended first. |
-| `route_model.py`, `balance_sim.gd` and `tools/fixtures/route_typical.json` | Zones by region, the new routes and shortcuts; the fixture is regenerated. |
+| `check_playthrough.gd` | The bot's route from Nytt spel to the ending through houses and stairs, and the bosses fought by `fight_policy.gd` instead of `stage_bot.gd`; it is extended first. |
+| `route_model.py`, `balance_sim.gd` and `tools/fixtures/route_typical.json` | Zones by region, the new routes and shortcuts, the boss battles' rounds and rewards in place of stage seconds, coins and time Points; the fixture is regenerated. |
+| `smoke_s7_web.cjs`, `smoke_s12_web.cjs` | The boss stage smoke becomes a boss battle smoke; the debug stage hook starts the battle. |
 | `smoke_web.cjs`, `smoke_s6_web.cjs`, `smoke_s8_web.cjs`, `smoke_s9_web.cjs`, `smoke_s10_web.cjs`, `smoke_s14_web.cjs`, `smoke_s15_web.cjs`, `smoke_s16_web.cjs`, `perf_web.cjs`, `perf_firefox.py`, `smoke_audio_firefox.py`, `smoke_juice_firefox.py` | Start tiles, teleports and the walks through the doors. |
 | `forge.py` | Its room previews and map preview, and in `--check` the new sprite sizes (section 26). |
 | `check_s13.gd` | No change: it fails until `include_filter` of both presets lists every new data file that is read without an import. |
 
-ASSUMED (sections 25 to 32):
+## 33. Boss battles, Specials and rank perks (V12 to V14, planned)
+
+Dennis decided on 21 Oct (evening) that the side-scroll boss stages leave 1.0.0: with the bigger world the platformer felt out of place, and the game should be one game. The bosses are fought in the turn-based battle of section 15, "RPG lite", and the progression gets two things so the run does not turn monotonous. Source: `/mnt/project-files/ideas/boss-and-progression-decisions.md`.
+
+**The encounter.** The four rows `B1` to `B4` of `data/encounters.csv` keep kind `boss` and change mode `stage` to `battle`, with the boss's id in `enemy_id` (`boss_beige`, `boss_gpu`, `boss_psu`, `boss_troll`). The boss link, its confirm box and the `fact:stage:BN` note are unchanged; the transition line's `boss_intro_stage` ("Bana {n}") gets a battle wording. A boss battle reports `outcome` `clear` on a win and `fail` on a defeat, so `Session` (the `boss_N` flag), `Ending` (B4) and the quests read it as they read a stage today, and a defeat costs no Likes and puts the player back at the boss link with full HP, a free retry as a stage fail is. It reports the clear Likes and Points itself, on the first clear only and times the result tier, from the boss rows of `data/constants.csv` (today's `ST*_CLEAR_LIKES` and `ST_CLEAR_POINTS`, renamed; the coins and time Points go, so V10 retunes the rank pace).
+
+**The rules.** `BattleRules` gets one boss pattern per boss, as each enemy has one pattern today, with HP phases and one signature rule built on what the battle already has (the "!" telegraph, FOCUS, statuses, block, copies); every number is a `BOSS_*` row of `data/constants.csv`. Starting points from the decision, designed in the V12 note:
+
+| Boss | Signature rule |
+|---|---|
+| Beigetornet | A two-turn ram wind-up; Defend on the right turn dazes it (a double-damage window); floppy disks chip FOCUS. |
+| GrillForce Ugn 9000 | Heat climbs each round; past 50 the steam lowers the player's accuracy; at 100 it throttles and loses a turn. The Cooler slot could slow the climb. |
+| Glödvolt 850 | Three capacitors are targets before the core; one action is electrified each round (a "lane" of the menu: using it hurts). |
+| Stortrollet | Posts gold Like or red Undvik bait each round; taking gold charges Special; the last phase replays earlier enemies' tricks. |
+
+**Extras**, added in this order and cut in the reverse (the roadmap's cut order): a gauge per boss in the enemy plate (the stage's `heat_meter` and `boss_pips` cells; without it the state shows on the status line); thread-page phases ("Sida 1/3") that change the backdrop and the music between phases; minion waves of the old stage enemies (the trolls and bots, never the fanboy camps), with their battle sprites.
+
+**Specials taught by bosses (V13, Must, proposed).** The menu's Special row opens a short list like the item list: today's Special and one more for each of bosses 1 to 3 cleared (Stortrollet ends the game, so it teaches none). Ideas from the decision: Källhänvisning breaks Besserwissern's block, Kylpasta clears Intal's Överklockad stacks, Citera throws the enemy's last hit back. Each costs FOCUS (`B_SPECIAL_COST` or its own row), is unlocked by the `boss_N` flag through `ctx.flags`, and has its text in `locale/sections/battle.csv`.
+
+**Rank perks (V14, Should, proposed).** The perks of the rank table (`docs/GDD-systems.md` section 2) that are not felt in battle get a battle perk (ideas: Veteran +1 starting FOCUS, Entusiast a free retry on a miss), read from `ctx.rank`; Legend's "+1 stage life" has no stage left and is replaced. Cut, the ranks keep their stats and today's perks, and Legend's is dropped.
+
+**The stage code stays dormant.** `scenes/modes/stage.tscn`, `scripts/modes/stage*.gd`, `data/stages*` and the stage art stay in the repo and in `include_filter`, unreferenced by `data/encounters.csv`, for a later minigame (an arcade cabinet thread, "Retrohörnan", where the old stages play as a game inside the game; tier Later). Their checks start the stage directly (`mode` `stage`), so the code stays green (section 32).
+
+**Not in 1.0.0.** A signature slot that holds one passive picked from what the player has unlocked; a timing press on the bosses' "!" attacks (it needs web-latency playtests); enemy pairs and veteran variants.
+
+**Verify.** `check_s5` plays each boss pattern with forced dice (phases, the signature rule, a win and a defeat), each Special against the enemy it answers and each rank perk; `balance_sim.gd` and the playthrough bot fight every boss with both policies; `smoke_s7_web.cjs` plays one boss battle in the web build; a first-frame screenshot of every boss in battle is looked at.
+
+ASSUMED (sections 25 to 33):
 
 - Two new interior glyphs, `U` and `V`, and the new door kinds `house` and `stairs` are the smallest change; a later engine thread may choose differently if it keeps the checks of section 25.
 - The map screen's 4 px a tile and the cursor that snaps between houses are chosen so a full address fits in a 320×180 screen; the final scale is looked at in a screenshot.
 - `data/derail_landings.csv` is a new file because the landing is per house and `mod_spawns.csv` is per room.
 - The class budget is held by rules (a pinned thread per town, at most a quarter locked), not by frozen counts, so a later version adds houses without editing a check.
+- A boss battle reports `clear` and `fail`, not `win` and `lose`, so the boss flag, the ending and the quests need no change; reporting `win` would mean teaching all three.
+- A boss defeat is a free retry with no Like loss, as a stage fail is today. The decision did not say; a boss that cost Likes on every try would punish learning its rule.
+- The boss's id goes in `enemy_id` of its encounter row, and its pattern lives in `BattleRules` with the enemies' patterns; a later thread may move the bosses to a file of their own if that keeps the checks of this section.

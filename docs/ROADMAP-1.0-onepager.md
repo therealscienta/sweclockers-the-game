@@ -2,17 +2,19 @@
 
 Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is the short read. Nothing here is built yet.
 
-**What 1.0.0 is:** the build we submit on **Fri 27 Nov**, with a new Swec-gubben, four redone boss stages and a bigger, less cramped world, that plays in 30 to 40 minutes on web and Windows.
+**What 1.0.0 is:** the build we submit on **Fri 27 Nov**, with a new Swec-gubben, the four bosses fought as turn-based battles (the side-scroll stages leave, so it is one game), bosses that teach new moves, and a bigger, less cramped world, that plays in 30 to 40 minutes on web and Windows.
 
 ## What is in
 
 | Must | Should | Later (not in 1.0.0) |
 |---|---|---|
-| The 16×24 Swec-gubben | The vehicle (instead of a run button) | Minigames |
-| The boss stage art | More NPCs | Story expansion |
-| The new world: every room a house, routes, shortcuts, Övriga ämnen spawning everywhere | Shadows, town ground and signage | The Could areas (two road stubs wait for them) |
-| | Interiors that match their houses | Fog on the map |
-| | The map screen (player and house addresses) | Fast travel |
+| The 16×24 Swec-gubben | The boss battles' extras (gauges, page phases, minion waves) | Minigames, the old boss stages among them |
+| The four bosses as turn-based battles, with 64×64 sprites | Rank perks felt in battle | The signature slot |
+| A new Special for each boss cleared | The vehicle (instead of a run button) | Story expansion |
+| The new world: every room a house, routes, shortcuts, Övriga ämnen spawning everywhere | More NPCs | The Could areas (two road stubs wait for them) |
+| | Shadows, town ground and signage | Fog on the map |
+| | Interiors that match their houses | Fast travel |
+| | The map screen (player and house addresses) | |
 
 ## The new world in numbers
 
@@ -23,23 +25,23 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 | When | What |
 |---|---|
 | Fri 23 Oct | Roadmap approved. `v0.4.0` tagged (the fallback). First Leonardo batch with you. |
-| Sun 1 Nov | The 16×24 Swec is in the game. The house engine is on a side branch. |
-| **Sun 8 Nov** | **The new world is playable end to end.** Vehicle go or no-go. |
+| Sun 1 Nov | The 16×24 Swec is in the game, and Beigetornet is a boss battle. The house engine is on a side branch. |
+| **Sun 8 Nov** | **The new world is playable end to end.** All four boss battles and the new Specials are in. Vehicle go or no-go. |
 | Wed 11 Nov | You have walked it. Carry on or fall back. |
-| Sun 15 Nov | Boss art, world polish and the map screen are in. |
+| Sun 15 Nov | Boss sprites, the boss extras that made it, rank perks, world polish and the map screen are in. |
 | **Wed 18 Nov** | **Feature freeze.** Everything is merged or cut. |
 | Wed 25 Nov | Release candidate. Three external playtests done. |
 | **Fri 27 Nov** | **Submission.** (Sat 28 to Mon 30 Nov: buffer.) |
 
-## What I need from you (about 33 hours in all, ≈)
+## What I need from you (about 31 hours in all, ≈)
 
 1. Approve the roadmap (this PR).
 2. **By Mon 26 Oct:** Leonardo batch 1, the Swec key poses (about 1.5 hours). I write the prompts.
-3. By Fri 30 Oct: batches 2 and 3, the NPCs and the stage enemies (about 4 hours).
-4. By Sun 8 Nov: the boss art batch (about 4 hours), and a first walk of the new world.
+3. By Fri 30 Oct: batches 2 and 3, the eight NPCs and the four bosses as battle sprites (about 4.5 hours).
+4. By Sun 8 Nov: play the four boss battles (about 1.5 hours), and a first walk of the new world.
 5. By Wed 11 Nov: batch 5, the new NPCs and the vehicle if it is go (about 1.5 hours), and your walk of the world that decides carry on or fall back.
 6. Proofread the new Swedish text on Wed 18 Nov and again on Tue 24 Nov; line up three external playtesters for the freeze.
 
 ## If time slips
 
-The Must tier is the fallback: if the new world is not playable by the freeze, we ship today's map with the new Swec and boss art. The Should tier is cut in this order: animations and signage, town ground, the vehicle, the redraw of existing NPCs, the new NPCs (their houses become locked, up to a quarter of all houses), the map screen's extras, then interiors for the small houses.
+The Must tier is the fallback: if the new world is not playable by the freeze, we ship today's map with the new Swec and the boss battles. The Should tier is cut in this order: animations and signage, town ground, the vehicle, the boss extras, the redraw of existing NPCs, the rank perks, the new NPCs (their houses become locked, up to a quarter of all houses), the map screen's extras, then interiors for the small houses.

@@ -1,6 +1,6 @@
 # World 1.0: the expanded map
 
-Planned, nothing here is built. Draft of 21 Oct 2026 from Dennis's interview in the Art and world overhaul thread; the roadmap that schedules it is `docs/ROADMAP-1.0.md` and the engine contract is `docs/GDD-tech.md` sections 25 to 32. This chapter replaces the layout of `docs/GDD-levels.md` section 2 once the new world is merged (until then that chapter describes the game that runs). The picture is a schematic, not tile grids: the exact house tiles are drawn while building (V3 in the roadmap), inside the numbers below.
+Planned, nothing here is built. Draft of 21 Oct 2026 from Dennis's interview in the Art and world overhaul thread; the roadmap that schedules it is `docs/ROADMAP-1.0.md` and the engine contract is `docs/GDD-tech.md` sections 25 to 33. This chapter replaces the layout of `docs/GDD-levels.md` section 2 once the new world is merged (until then that chapter describes the game that runs). The picture is a schematic, not tile grids: the exact house tiles are drawn while building (V3 in the roadmap), inside the numbers below.
 
 ![The 1.0.0 world, schematic](world/world-sketch.png)
 
@@ -82,7 +82,7 @@ Two open plots. Safe: nothing spawns here.
 | House | Title | Size | Class | Holds |
 |---|---|---|---|---|
 | D1 | Klistrad: Läs innan du bygger | L | A | Kaffemaskin, Stammisen, the news board, the diskett (p05). |
-| D2 | Intal eller AMDÖ? | L, two floors | A | **Beigetornet's house, the prominent one:** the biggest front in town with a landmark sign. Ground floor (old D2): the help post, p06. Upstairs (old D3): p07, p08 and the boss link to stage B1. The tutorial boss house teaches the shape. |
+| D2 | Intal eller AMDÖ? | L, two floors | A | **Beigetornet's house, the prominent one:** the biggest front in town with a landmark sign. Ground floor (old D2): the help post, p06. Upstairs (old D3): p07, p08 and the boss link to B1 (since Dennis's decision of 21 Oct the bosses are fought as turn-based battles, `docs/GDD-tech.md` section 33; the links and houses are the same). The tutorial boss house teaches the shape. |
 | D4 | new: which case should I buy? | S | C | A joke NPC and a pickup. |
 | D5 | new, locked: a build log not started yet | S | L | Locked. |
 
@@ -202,9 +202,9 @@ The zone modes: **visible** (a field drawn as cable tangles), **hidden** (a zone
 | FIELD_D and K2 (upstairs) | R6, and the house's second floor | visible, hidden | 30 | ×1.2 and ×1.5 | the old `K3` rows, level 8 |
 | OVR | Övriga ämnen, outdoors and inside O2 and O3 | all | all walkable | ×0.4 | the old `O2` rows, level 9; the hall (O3) uses the old `O3` rows, level 10 |
 
-Notes. Övriga ämnen rolls on every walkable tile outdoors and in O2 and O3, but not in the pinned thread O1, which stays the safe rest stop (an assumption, flagged in section 11). At the old rate the town would hold six or seven fights; the starting scale of ×0.4 targets three or four on the typical run. The fanboy camps that lived in D2/D3 and G2/G3 now live in the yards and fields, and the camps never appear inside a boss stage (unchanged).
+Notes. Övriga ämnen rolls on every walkable tile outdoors and in O2 and O3, but not in the pinned thread O1, which stays the safe rest stop (an assumption, flagged in section 11). At the old rate the town would hold six or seven fights; the starting scale of ×0.4 targets three or four on the typical run. The fanboy camps that lived in D2/D3 and G2/G3 now live in the yards and fields, and the camps never appear in a boss battle's minion waves (the trolls and bots only, as in the stages).
 
-**Run length.** Today's typical run is 1,021 steps (4.3 min of walking), 8.7 wild fights and about 20 min in all (`docs/GDD-levels.md` section 6). The target for the new world, to be measured by `tools/route_model.py` on the real data and then by playtests, is about 1,500 steps, 12 to 15 wild fights and **24 to 27 min for the typical run**, which is **30 to 40 min for a first playthrough**; the factor of about 1.4 between the two is an assumption to calibrate with the first external playtests (approximate, marked ≈ until then).
+**Run length.** Today's typical run is 1,021 steps (4.3 min of walking), 8.7 wild fights and about 20 min in all (`docs/GDD-levels.md` section 6). The target for the new world, to be measured by `tools/route_model.py` on the real data and then by playtests, is about 1,500 steps, 12 to 15 wild fights and **24 to 27 min for the typical run**, which is **30 to 40 min for a first playthrough**; the factor of about 1.4 between the two is an assumption to calibrate with the first external playtests (approximate, marked ≈ until then). The four boss stages are part of today's 20 minutes (60 to 90 s each when clean, more with retries); the four boss battles that replace them are planned to take about as long (≈), and V10 measures them.
 
 ## 8. The Moderator and the derail doors
 
