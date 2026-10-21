@@ -201,7 +201,8 @@ func _check_data() -> void:
 	var modes := {}
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		modes[row.mode] = true
-	_expect(modes.has("battle") and modes.has("stage"), "encounters.csv runs the modes battle and stage")
+	_expect(modes.has("battle"), "encounters.csv runs the mode battle")
+	modes["stage"] = true  # no row names it since V12 (the bosses fight as battles), but the dormant stage keeps its tune
 	for mode: String in modes:
 		_expect(routes.get("mode", {}).has(mode), "mode %s has music" % mode)
 	for kind in ["wild", "boss"]:

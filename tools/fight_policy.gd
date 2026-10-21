@@ -83,6 +83,8 @@ func _boss_choice(r: Object, kind: String) -> Array:
 		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
 	var intent: Dictionary = r.intent()
 	var cost: int = game.const_int("B_SPECIAL_COST")
+	if r.boss.special_ready() and r.check("special") == "":  # a charged Källhänvisning (Stortrollet) beats whatever he posted
+		return ["special", -1]
 	if bool(intent.special) and r.check("defend") == "":
 		return ["defend", -1]
 	if bool(intent.get("window", false)) and r.focus >= cost and r.check("special") == "":
@@ -92,6 +94,6 @@ func _boss_choice(r: Object, kind: String) -> Array:
 		r.set_meta("defends", streak + 1)
 		return ["defend", -1]
 	r.set_meta("defends", 0)
-	if r.focus >= game.const_int("B_FOCUS_MAX") and r.check("special") == "":
+	if r.focus >= game.const_int("B_FOCUS_MAX") and r.check("special") == "" and not r.boss.saves_focus():
 		return ["special", -1]
 	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]

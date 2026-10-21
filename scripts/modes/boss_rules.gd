@@ -46,10 +46,16 @@ func intro_events() -> Array[Dictionary]:
 
 ## Opens a round: works out what the boss will do in it. The scene may ask again after a refused action, so it runs once a round.
 func begin_round() -> void:
-	if _prepared == r.round_no:
-		return
-	_prepared = r.round_no
-	_prepare()
+	if _prepared != r.round_no:
+		_prepared = r.round_no
+		_prepare()
+	_refresh()
+
+
+## What has to be set again every time the scene asks for the round (it asks again after a refused action, and `BattleRules` clears
+## its own block before it does).
+func _refresh() -> void:
+	pass
 
 
 ## The boss's work at the start of a round (a subclass overrides this, not `begin_round`).
@@ -64,9 +70,25 @@ func intent() -> Dictionary:
 	return {"special": false, "key": "battle_intent_plain", "text": Loc.text("battle_intent_plain", {"enemy": r.enemy_name}), "show": false, "pose": "idle", "window": false}
 
 
-## The actions the boss has electrified this round (the menu marks their rows in gold); none for a boss without lanes.
+## The actions the boss has electrified this round (Glödvolt's lanes; the careful policy stays off them); none for a boss without lanes.
 func lanes() -> Array:
 	return []
+
+
+## The actions whose menu rows are shown in gold with a star: the lanes, or for Stortrollet a Källhänvisning that is charged.
+func marks() -> Array:
+	return lanes()
+
+
+## True while the boss's rule asks the player to keep FOCUS for a better Special than the one in hand (the fight policy then does not
+## spend it at a full bar).
+func saves_focus() -> bool:
+	return false
+
+
+## True when the boss's rule says a Special is worth its FOCUS now (a charged Källhänvisning); the policies spend it.
+func special_ready() -> bool:
+	return false
 
 
 ## Why `action` cannot be taken now ("" when it can). Fleeing is never possible from a boss.

@@ -394,7 +394,7 @@ func _refresh_menu(show_help := false) -> void:
 	for i in MENU_ACTIONS.size():
 		var label := _menu_rows[i]
 		var blocked := MENU_ACTIONS[i] == rules.blocked and not rules.blocked.is_empty()
-		var electrified := rules.boss != null and not blocked and rules.boss.lanes().has(MENU_ACTIONS[i])  # Glödvolt's lanes (V12)
+		var electrified := rules.boss != null and not blocked and rules.boss.marks().has(MENU_ACTIONS[i])  # Glödvolt's lanes, a charged Källhänvisning (V12)
 		label.text = Loc.text("battle_status_blocked") if blocked else Loc.text(MENU_KEYS[i]) + (" *" if electrified else "")
 		label.add_theme_color_override(&"font_color", Palette.RED if blocked else (Palette.GOLD if electrified else Palette.PAPER))
 	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + cursor * ROW)

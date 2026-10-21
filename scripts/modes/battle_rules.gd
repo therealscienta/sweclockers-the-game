@@ -545,8 +545,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				_hit(events)
 		"troll_whiner":
 			if e_actions % Game.const_int("TRICK_WHINER_PERIOD") == 0:
-				tilt = Game.const_int("TILT_ROUNDS")
-				events.append(_ev(["battle_trick_whiner_gnall", "battle_status_tilt_on"], {"n": Game.const_int("TILT_ROUNDS")}, "enemy_special"))
+				trick_gnall(events)
 			else:
 				var dealt := _hit(events)
 				if dealt > 0 and hp > 0 and _action != "defend":
@@ -556,10 +555,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 		"bot_scalper":
 			_scalper(events)
 		"fan_intal":
-			_hit(events, 1.0 + Game.const_float("TRICK_INTAL_STACK_DMG") * stacks)
-			if hp > 0 and stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
-				stacks += 1
-				events.append(_ev("battle_trick_intal_stack", {}, "enemy_special"))
+			trick_intal(events)
 		"fan_nvidja":
 			if e_actions % Game.const_int("TRICK_NVIDJA_PERIOD") == 0:
 				reflect = Game.const_int("TRICK_NVIDJA_REFLECT_ROUNDS")
@@ -569,6 +565,30 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 		_:  # Besserwissern and the AMDÖ-fanboy hit every turn
 			_hit(events)
 	_enemy_turn_over(events)
+
+
+## The wild enemies' tricks that Stortrollet borrows on his last page (docs/GDD-bosses.md section 3.4): the same code, so every answer the
+## player learned in the wild fights still works (Defend resets the stack, a Special wipes the copies, an Omstartsknapp cures Tilt).
+func trick_intal(events: Array[Dictionary]) -> void:
+	_hit(events, 1.0 + Game.const_float("TRICK_INTAL_STACK_DMG") * stacks)
+	if hp > 0 and stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
+		stacks += 1
+		events.append(_ev("battle_trick_intal_stack", {}, "enemy_special"))
+
+
+func trick_spam(events: Array[Dictionary]) -> void:
+	_spam(events)
+
+
+## Gnällspiken's Gnäll turn: Tilt and no damage.
+func trick_gnall(events: Array[Dictionary]) -> void:
+	tilt = Game.const_int("TILT_ROUNDS")
+	events.append(_ev(["battle_trick_whiner_gnall", "battle_status_tilt_on"], {"n": Game.const_int("TILT_ROUNDS")}, "enemy_special"))
+
+
+## Besserwissern's block on the action used last turn (`begin_round` sets it for him; a boss that borrows it sets it after).
+func trick_block() -> void:
+	blocked = last_action if round_no >= 2 and ACTIONS.has(last_action) else ""
 
 
 ## After the enemy's move: the player's defeat, or the enemy's bark (a boss has its barks on the player's hits instead).
