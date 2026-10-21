@@ -25,6 +25,8 @@ It does, in order, and stops at the first failure:
 
 A build from a dirty tree is refused (the stamp would name a commit that is not what was built). `ALLOW_DIRTY=1` packs it anyway and names the files `-dirty`; never upload those.
 
+A second `release.sh` run in the same checkout needs a clean tree too. Godot used to write `.import` stubs next to `docs/screenshots/level-pass/*.png`; `docs/screenshots/.gdignore` (PR #141) stops that. `tools/perf_web.cjs` measures a web build's frame pacing and memory (section 16 of `docs/GDD-tech.md`); it is not part of `release.sh`.
+
 ## Version stamp
 
 `config/version` in `project.godot` is `0.<milestone>.<n>`: `0.3.0` is the M3 slice, `0.3.1` a fix to it, `0.4.0` the M4 build, and `1.0.0` the submitted build. Bump it in the change that precedes the release. `tools/build.sh` adds the commit in `data/build_info.cfg` (git-ignored, shipped through `include_filter`), and `Game.version_string()` turns the two into `v0.3.0 (1603fae)`, which shows in the Windows title bar and as the first `[Game]` line of the browser console. Ask bug reporters for that line. A run from the editor says `(dev)`. The title screen (S11) should show `Game.version_string()` too.

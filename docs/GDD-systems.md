@@ -33,6 +33,17 @@ A typical first playthrough takes 19 min (15 fast).
 
 Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
 
+**Measured on the build (M6 balance pass, PR #143).** The tables above are P-02's design model. `tools/balance_sim.gd` plays the real battle rules and rewards over the typical run of `tools/route_model.py` (4,000 careers), and the PR reports the real game paying about 20% more Points than the design model, almost all of it from the boss stages: a stage run is worth 42 to 75 Likes and 360 to 390 Points in the playthrough check, against 32 Likes and 154 Points for the whole stage share above. "Competent" is careful play with the best news tone, the right help answer and a no-hit stage run; "masher" is Attack-only with Saklig, the first help answer and 2 to 5 hits a stage. Points are the mean (10th to 90th percentile).
+
+| After | Competent: Points | Rank | Likes earned | Masher: Points | Rank | Likes earned |
+|---|---|---|---|---|---|---|
+| Stationära datorer (B1) | 753 (715 to 794) | Veteran | 191 | 512 | Veteran | 140 |
+| Grafikkort (B2) | 1,301 (1,248 to 1,356) | Hedersmedlem | 319 | 883 | Hedersmedlem | 238 |
+| Kylning och överklockning (B3) | 1,846 (1,781 to 1,912) | Entusiast | 458 | 1,153 | Hedersmedlem | 318 |
+| Övriga ämnen (B4) | 2,448 (2,374 to 2,526) | Legend | 625 | 1,441 (1,378 to 1,503) | Entusiast | 410 |
+
+So a clean run reaches Legend at the last boss, not with optional content. `RANK_POINTS_LEGEND` stays 2,200 until the M7 play test counts the optional Points (Dennis, 21 Oct). The Hedersmedlem gate of Kylning och överklockning is passed by every competent run and by 98.7% of masher runs. `tools/check_playthrough.gd`, a bot that plays the real game from Nytt spel to the ending, finished 16 of 16 seeds (8 careful, 8 Attack-only) at Legend with 2,510 to 2,650 Points and 4 to 9 wild fights, the PR reports.
+
 ## 2. Likes, Points, ranks, health
 
 **Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)), and the Moderator's ban (S16: `MOD_BAN_LIKES_PCT` (40%), capped at `MOD_BAN_LIKES_CAP` (120); never Points or rank). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
@@ -70,7 +81,7 @@ Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and 
 | Attack | power 1, hit `B_ACC_ATTACK` (95%), targets the enemy |
 | Defend | incoming `B_DEFEND_REDUCTION` (x0.5), heal `B_DEFEND_HEAL_PCT` (10%) of max HP (min 2), FOCUS +`B_FOCUS_GAIN_DEFEND` (2) |
 | Special | costs `B_SPECIAL_COST` (3) FOCUS, power `B_SPECIAL_POWER` (x2), hit `B_ACC_SPECIAL` (85%), also removes all spam copies |
-| Item | use one consumable; takes the turn. The Voltpryl hits for `VOLT_POWER` (x3) of an Attack, cannot miss or crit, and with `VOLT_BACKFIRE_CHANCE` (30%) backfires instead for `VOLT_BACKFIRE_PCT` (20%) of max HP, never below 1 HP. It is not an Attack or a Special, so Betestrollet's counter and Nvidja's reflect ignore it; AMDÖ's Item heal comes before its hit, so a Voltpryl that kills is a win |
+| Item | use one consumable; takes the turn. The Voltpryl hits for `VOLT_POWER` (x4) of an Attack, cannot miss or crit, and with `VOLT_BACKFIRE_CHANCE` (25%) backfires instead for `VOLT_BACKFIRE_PCT` (15%) of max HP, never below 1 HP. It is not an Attack or a Special, so Betestrollet's counter and Nvidja's reflect ignore it; AMDÖ's Item heal comes before its hit, so a Voltpryl that kills is a win |
 
 FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at `B_FOCUS_MAX` (6). Hold B for `B_FLEE_HOLD_SEC` (1s) to flee (`B_FLEE_CHANCE` (60%), costs the turn, no reward). After `B_TURN_LIMIT` (12) rounds the enemy logs off: no reward, no penalty.
 
@@ -82,7 +93,7 @@ FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at
 | Besserwissern | 24 | 5 | 2 | 3 | Hits every turn; from round 2 it blocks the action you used last turn |
 | Gnällspiken | 22 | 4 | 2 | 3 | Hits and steals `TRICK_WHINER_STEAL` (1) Like; Gnäll every `TRICK_WHINER_PERIOD` (3) actions: Tilt, no damage |
 | Spambotten | 12 | 4 | 0 | 7 | Adds a copy each round (max `TRICK_SPAM_COPY_MAX` (3), 1 HP, ATK `TRICK_SPAM_COPY_ATK` (3)); Attack hits only the original; 3 copies apply Lagg |
-| Skalpbotten | 15 | 5 | 1 | 8 | Round 1 it lines up, round `TRICK_SCALPER_STEAL_ROUND` (2) it snatches, then flees. Kill it in two actions to keep or recover the item |
+| Skalpbotten | 15 | 5 | 1 | 8 | Rounds 1 and 2 it lines up, round `TRICK_SCALPER_STEAL_ROUND` (3) it snatches, then flees. Kill it in three actions to keep or recover the item |
 | Intal-fanboy | 26 | 5 | 2 | 4 | Klockfrekvens: +1 stack per action, +`TRICK_INTAL_STACK_DMG` (15%) damage each, max `TRICK_INTAL_STACK_MAX` (5); Defend resets |
 | AMDÖ-fanboy | 30 | 4 | 3 | 4 | Heals `TRICK_AMDO_HEAL_PCT` (20%) of its max HP whenever you use an Item |
 | Nvidja-fanboy | 26 | 6 | 2 | 5 | Every `TRICK_NVIDJA_PERIOD` (3) actions a "!" raises Exklusiv funktion for `TRICK_NVIDJA_REFLECT_ROUNDS` (2) rounds; a Special then bounces back at full damage |
@@ -191,6 +202,8 @@ Monte Carlo, 1,500 fights per enemy and level, with affordable gear.
 | Övriga ämnen | 9 to 10 | Entusiast | 67 / 18 / 6 | 36% | 55% |
 
 Design target for stage hits per attempt: 2 in stage 1 rising to 5 in stage 4.
+
+**Balance pass (M6, PR #143).** Four numbers and one level pair moved, each for a measured problem: the map's wild fights are level 2 (they were the easiest Toppklass in the game at level 1), Skalpbotten steals in round 3 (at 2 a masher lost about 10% of its fights to it getting away), the Nätagg Stabil 750 gives 14 HP (12 was 3 to 5 HP under the gear this table assumed late on; the simulator sees no change from it, so it is safe), and the Voltpryl hits x4 with a 25% backfire for 15% (at x3, 30% and 20% a backfire cost more than the hit gave; its net Likes stay negative after its 20 Likes price, so it is no farm). The level slope `LVL_HP_STEP` and `LVL_ATK_STEP` stays at 0.2 (Dennis, 21 Oct): a careful player loses almost no fights (0.02 defeats a run), while Attack-only play loses about 27% of the fights in Kylning och överklockning and Övriga ämnen, which a defeat's 25% of Likes pays for, never progress. 0.17 is the first step if real players are stuck. The eight S5 battle rules (GDD-tech section 15) stay as built. Övriga ämnen's level 10 cells are the hardest: Spambotten beats a careful player in about 10% of fights and the Intal-fanboy runs out the round limit in about 18% (no reward, no penalty); they are rare and wait for the M7 play test.
 
 **Gates:** Stationära datorer needs Medlem (`GATE_RANK_STATIONARA`). Grafikkort needs boss 1 cleared and, at Grindvakten, a GPU item whose true grade is Toppklass (`GATE_CRYSIS_GRADE`); the Undvik decoy fails. Kylning och överklockning needs boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). Övriga ämnen needs boss 3 cleared. Each boss door opens once its area's last room is reached.
 

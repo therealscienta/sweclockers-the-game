@@ -27,9 +27,9 @@ Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd
 
 | Group | Items (grade) |
 |---|---|
-| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies), Voltpryl (hits 3x Attack, 30 % backfire for 20 % max HP, never lethal); all Bra produkt |
+| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies), Voltpryl (hits 4x Attack, 25 % backfire for 15 % max HP, never lethal; retuned in the M6 balance pass, PR #143); all Bra produkt |
 | Chips (3 neutral, 3 camp) | Överklockad dualcore (Missar målet, ATK 3), Hyfsad quadcore (Bra, 4), Kärnkraft 8 (Utmärkt, 6); Intal Kärna 9 (Bra, 4), AMDÖ Trådrivaren (Bra, 4), GrillForce Spis 60 (Bra, 5) |
-| Cooler, PSU | Luftkylare Orkan (Bra, DEF 2), Nätagg Stabil 750 (Bra, HP 12) |
+| Cooler, PSU | Luftkylare Orkan (Bra, DEF 2), Nätagg Stabil 750 (Bra, HP 14; 12 until the M6 balance pass, PR #143) |
 | Key | Monsterkortet (Toppklass, the Crysis GPU), Strömkabel (the Kabel), Garantibevis (Eljätten sells it; one use, covers a Marknad purchase), Returkvitto (comes with a NetOffNet purchase) |
 | Collectibles | Första upp-tummen (Toppklass), Bannhammaren (Utmärkt), Diskett 1,44 MB (Bra), Trasig fläkt (Missar målet), Tom tub kylpasta (Undvik), Guldkabeln Järv 3000 (Missar målet, the SweCable joke) |
 
@@ -81,7 +81,7 @@ A script read the final files and passed: 25 items in a 7/8/4/6 split, 40 listin
 
 - **Plan owner:** the inventory has 12 stacks. Key items, receipts and equipped gear should sit outside them, or a player holding 6 consumables, 5 collectibles and a spare chip is already full.
 - **P-03:** applied. `GDD-levels.md` has four Marknad annonstavlor and a sell spot (M1, M2), and the Dagens fynd board and five deal posts in Fyndtrådar (F1); the `marknad` venue maps to the M1 and M2 boards and each retailer venue to its F1 deal post. The two M2 pickups (Spamfilter, Omstartsknapp) stay on their `I` tiles.
-- **P-10:** the PSU is one item (HP 12). The P-02 difficulty table assumed 15 to 17 HP of gear at Kylning and Övriga ämnen, so those fights run 3 to 5 HP lighter. Retune on the build, or raise the PSU base to 14.
+- **P-10:** closed (M6 balance pass, PR #143). The PSU is one item; the P-02 difficulty table assumed 15 to 17 HP of gear at Kylning and Övriga ämnen, so its base went from 12 to 14 HP. The simulator saw no change in defeats from it, and 16 is the first value that would move anything.
 - **P-09:** a Marknad cycle holds 8 annonser; each retailer thread holds its staples and 2 other posts. Bot posts in one cycle share one `botacct` name. Battle drops are uniform over the six droppable consumables (every consumable but the Voltpryl). Rarity is informational; weights are left to P-09.
 - **P-08:** `name_sv`, `title_sv` and `desc_sv` are working text for the `item_` and listing keys; annons in Marknad, inlägg in the threads.
 - **P-05:** the 25 `icon_description` rows are the icon list. Camp chips take the camp colours.
