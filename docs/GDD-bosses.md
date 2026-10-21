@@ -55,7 +55,7 @@ Terms: a **round** is the player's choice and then both acting (SPD below the pl
 
 *Lesson: the red "!" means Defend, and a Defend at the right moment pays.* It is the first boss, so its cycle is fixed and readable and nothing in it is random.
 
-**Stats.** HP 110, ATK 7, DEF 4, SPD 3.
+**Stats.** HP 100, ATK 7, DEF 4, SPD 3 (110 at first; 100 is what puts the Attack-only bot, with two coffees, inside the target).
 
 **The cycle (the "Självtest").** Four rounds, then a daze round if the player earned it:
 
@@ -73,7 +73,7 @@ During the daze round the player's Attack, Special and Voltpryl deal x`BB_BEIGE_
 
 **Why it works.** Defend heals 10% and gives +2 FOCUS, which is exactly what the player needs before the daze Special; the disks are what make skipping Defends on the safe rounds costly. A player who never Defends takes the full ram every cycle and never sees the window.
 
-**Targets (checked in `check_boss`).** The careful policy (Defend on the "!") wins 95% or more and ends with 35% to 60% of its HP in about 11 rounds; Attack-only wins 35% to 60% of tries, so about 80% of masher careers clear it within three tries.
+**Targets (checked in `check_boss`).** The careful policy (Defend on the "!") wins 95% or more and ends with 35% to 65% of its HP in about 10 rounds (measured: 100% won, 50% left, 10.4 rounds); Attack-only (it eats a coffee in a crisis, two in the bag) wins 35% to 60% of tries (measured 39%), so about 75% of masher careers clear it within three tries.
 
 ### 3.2 GrillForce Ugn 9000 (boss 2, Grafikkort)
 

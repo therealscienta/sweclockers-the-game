@@ -36,12 +36,44 @@ static func frame_size(texture: Texture2D) -> int:
 ## A foe's idle strip (two 64x64 frames) or its hurt frame (64x64). Always returns something (a code-drawn 32x32 stand-in
 ## when the PNG is missing).
 static func foe(enemy_id: String, hurt := false) -> Texture2D:
+	if enemy_id.begins_with("boss_"):
+		var pose := boss_pose(enemy_id, "hurt" if hurt else "idle")
+		if pose != null:
+			return pose
 	var path := "res://assets/foes/spr_enemy_%s_%s.png" % [enemy_id, "hurt" if hurt else "idle"]
 	if ResourceLoader.exists(path):
 		return _load(path)
 	var key := "foe:%s:%s" % [enemy_id, hurt]
 	if not _cache.has(key):
 		_cache[key] = _foe_stand_in(enemy_id, hurt)
+	return _cache[key]
+
+
+## V12: the stage boss file each boss pose is scaled from until its 64x64 battle PNG (`spr_enemy_<id>_<pose>.png`, docs/GDD-bosses.md
+## section 7) is drawn: pose -> the file name's last part in `spr_boss_<id>_<part>.png`. The 32x32 stage frames are scaled x2.
+const STAGE_BOSS_POSES: Dictionary[String, Dictionary] = {
+	"boss_beige": {"idle": "idle", "hurt": "hurt", "telegraph": "telegraph", "dazed": "dazed"},
+	"boss_gpu": {"idle": "idle", "hurt": "hurt", "telegraph": "hot", "throttle": "throttle"},
+	"boss_psu": {"idle": "idle", "hurt": "hurt", "telegraph": "lane", "core": "core"},
+	"boss_troll": {"idle": "idle", "hurt": "hurt", "telegraph": "taunt"},
+}
+
+
+## A boss's strip for `pose` (`idle` two frames, the others one or two, `hurt` one), or null when the boss has no such pose.
+static func boss_pose(enemy_id: String, pose: String) -> Texture2D:
+	var path := "res://assets/foes/spr_enemy_%s_%s.png" % [enemy_id, pose]
+	if ResourceLoader.exists(path):
+		return _load(path)
+	var part: String = (STAGE_BOSS_POSES.get(enemy_id, {}) as Dictionary).get(pose, "")
+	var source := "res://assets/foes/spr_boss_%s_%s.png" % [enemy_id, part]
+	if part.is_empty() or not ResourceLoader.exists(source):
+		return null
+	var key := "boss:%s:%s" % [enemy_id, pose]
+	if not _cache.has(key):
+		var image := (load(source) as Texture2D).get_image()
+		if image.get_height() <= 32:
+			image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		_cache[key] = ImageTexture.create_from_image(image)
 	return _cache[key]
 
 

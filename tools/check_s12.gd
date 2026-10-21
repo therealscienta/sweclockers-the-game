@@ -430,7 +430,7 @@ func _check_stage() -> void:
 	p.set_flag("invincible", false)
 	p.set_hp(12)
 	var count := _events.size()
-	_em.start({"kind": "boss", "stage_id": "B1"})
+	_em.start({"kind": "boss", "stage_id": "B1", "mode": "stage"})
 	var stage: Node = await _mode_ready()
 	_expect(stage != null and stage.data != null, "the stage B1 runs")
 	if stage == null or stage.data == null:

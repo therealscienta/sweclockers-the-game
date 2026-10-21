@@ -20,6 +20,8 @@ var game: Node
 
 
 func pick(r: Object, kind := "careful") -> Array:
+	if r.get("boss") != null:
+		return _boss_pick(r, kind)
 	if kind == "attack":
 		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
 	var share := float(r.hp) / float(r.max_hp)
@@ -55,3 +57,30 @@ func heal_index(items: Array, r: Object) -> int:
 		if id == "con_kaffe" or id == "con_pizza":
 			best = i
 	return best
+
+
+## A boss (V12, docs/GDD-bosses.md): Attack-only mashes (and eats a heal in a crisis, since a boss has no flee to fall back on); the careful player knows the boss's rule, Defends on its "!" and
+## spends FOCUS on the window the rule opens.
+func _boss_pick(r: Object, kind: String) -> Array:
+	var share := float(r.hp) / float(r.max_hp)
+	var items: Array = r.usable_items()
+	if share < CRISIS:
+		var heal := heal_index(items, r)
+		if heal >= 0:
+			return ["item", heal]
+	if kind == "attack":
+		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+	var intent: Dictionary = r.intent()
+	var cost: int = game.const_int("B_SPECIAL_COST")
+	if bool(intent.special) and r.check("defend") == "":
+		return ["defend", -1]
+	if String(intent.get("pose", "")) == "dazed" and r.focus >= cost and r.check("special") == "":
+		return ["special", -1]
+	var streak: int = r.get_meta("defends", 0)
+	if share < DEFEND_UNDER and r.check("defend") == "" and (streak < MAX_DEFENDS or share < CRISIS):
+		r.set_meta("defends", streak + 1)
+		return ["defend", -1]
+	r.set_meta("defends", 0)
+	if r.focus >= game.const_int("B_FOCUS_MAX") and r.check("special") == "":
+		return ["special", -1]
+	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]

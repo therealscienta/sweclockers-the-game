@@ -649,7 +649,7 @@ func _check_stage() -> void:
 	await _gsec(0.3)
 	_tracks.clear()
 	_sounds.clear()
-	_em.start({"kind": "boss", "stage_id": "B1"})
+	_em.start({"kind": "boss", "stage_id": "B1", "mode": "stage"})
 	await _frames(2)
 	_expect(_heard("dialup_burst"), "the flash of a boss link has its own sound")
 	var stage: Node = await _mode_ready()
@@ -697,7 +697,7 @@ func _check_stage() -> void:
 	_expect(_tracks.back() == "hub" and a.current_music() == &"hub", "and the hub tune comes in at its handoff (%s)" % str(_tracks))
 	# The last stage has the last tune.
 	_tracks.clear()
-	_em.start({"kind": "boss", "stage_id": "B4"})
+	_em.start({"kind": "boss", "stage_id": "B4", "mode": "stage"})
 	stage = await _mode_ready()
 	await _gsec(0.4)
 	_expect(a.current_music() == &"final_boss" and _tracks == ["final_boss"], "B4 plays the final boss tune (%s)" % str(_tracks))

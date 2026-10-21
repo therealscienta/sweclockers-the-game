@@ -106,7 +106,7 @@ func _fight() -> bool:
 
 func _stage(from_arena: bool) -> bool:
 	_stage_index = (_stage_index + 1) % STAGES.size()
-	var plan := {"kind": "boss", "stage_id": STAGES[_stage_index]}
+	var plan := {"kind": "boss", "stage_id": STAGES[_stage_index], "mode": "stage"}  # the side-scroll stage (V12 made B1's row a battle)
 	if from_arena:
 		plan["debug_start"] = "arena"
 	overworld.locked = true

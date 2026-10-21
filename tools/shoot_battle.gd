@@ -2,9 +2,10 @@
 extends SceneTree
 ## Not a check: takes screenshots of the battle screen in the real engine, one per enemy, so a layout or a sprite can be seen
 ## in place. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_battle.gd -- <outdir> [enemy ...]
-## (no enemy ids = all eight). The enemy plays its first line, then the shot is taken once the intro typed out; `hurt` also
+## (no enemy ids = all eight; a boss_ id fights its boss battle and shoots its poses too). The enemy plays its first line, then the shot is taken once the intro typed out; `hurt` also
 ## takes the hit pose of both sides, and `fx` plays an attack so the spark and the damage number are in the frame.
 
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
 const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "bot_spam", "bot_scalper", "fan_intal", "fan_amdo", "fan_nvidja"]
 
 var _out := "user://shots"
@@ -31,11 +32,21 @@ func _initialize() -> void:
 	await process_frame
 	var em := root.get_node("EncounterManager")
 	for id in ids:
-		em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 3, "enemy_id": id, "seed": 5, "area": "S"})
+		var boss := id.begins_with("boss_")
+		if boss:
+			em.start({"kind": "boss", "stage_id": "B%d" % (BOSSES.find(id) + 1), "mode": "battle", "level": 1, "enemy_id": id, "seed": 5, "area": "S"})
+		else:
+			em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 3, "enemy_id": id, "seed": 5, "area": "S"})
 		await _wait(func() -> bool: return em.mode_node != null, 30.0)
 		var battle: Node = em.mode_node
 		await _wait(func() -> bool: return false, 1.5)
 		await _shot("%s_intro" % id)
+		if boss:
+			for pose in ["telegraph", "dazed"]:
+				battle._set_enemy_pose(pose)
+				await process_frame
+				await _shot("%s_pose_%s" % [id, pose])
+			battle._set_enemy_pose("idle")
 		battle._marker.visible = true
 		if id == "bot_spam":
 			for copy in battle._copies:
