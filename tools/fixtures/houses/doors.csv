@@ -1,0 +1,12 @@
+room,col,row,kind,to,to_col,to_row,gate,label,place,way
+MAP,8,5,house,D1,10,10,,thread_d1_title,,
+D1,10,10,house,MAP,8,5,,thread_link_back,thread_area_stationara,s
+MAP,16,5,house,D2,7,7,,thread_d2_title,,
+D2,7,7,house,MAP,16,5,,thread_link_back,thread_area_stationara,s
+MAP,33,5,house,D4,4,5,,thread_d4_title,,
+D4,4,5,house,MAP,33,5,,thread_link_back,thread_area_stationara,s
+MAP,23,5,house,,0,0,locked,thread_d5_title,,
+D2,11,2,stairs,D3,11,2,flag:crysis_open,thread_link_next_page,,s
+D3,11,2,stairs,D2,11,2,,thread_link_prev_page,,s
+MAP,27,6,barrier,,,,boss:1,thread_link_barrier,thread_area_stationara,
+MAP,27,7,barrier,,,,boss:1,thread_link_barrier,thread_area_stationara,

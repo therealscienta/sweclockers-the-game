@@ -50,6 +50,8 @@ const TILE := RoomData.TILE
 const WALK_FPS := 8.0
 ## The `door_blocked` gate of a building the Moderator has locked.
 const GATE_MODERATOR := "moderator"
+## The `door_blocked` gate of the front of a locked house (houses.csv class L): a gate that never opens.
+const GATE_LOCKED := RoomData.GATE_LOCKED
 const DIRS: Dictionary[StringName, Vector2i] = {
 	&"btn_up": Vector2i.UP, &"btn_down": Vector2i.DOWN, &"btn_left": Vector2i.LEFT, &"btn_right": Vector2i.RIGHT,
 }
@@ -402,7 +404,7 @@ func _derail_live(door: Dictionary) -> bool:
 ## is not one.
 func _front_exit(from: RoomData) -> Dictionary:
 	for door: Dictionary in from.doors.values():
-		if door.kind in ["link", "pager"] and _rooms.has(door.to) and _rooms[door.to].scrolls():
+		if door.kind in ["link", "pager", "house"] and _rooms.has(door.to) and _rooms[door.to].scrolls():
 			return door
 	return {}
 
@@ -532,7 +534,7 @@ func _collect(at: Vector2i) -> void:
 
 func _gate_open(gate: String) -> bool:
 	for atom in gate.split("+", false):
-		if not gate_check.call(atom):
+		if atom == GATE_LOCKED or not gate_check.call(atom):
 			return false
 	return true
 
@@ -557,7 +559,7 @@ func _build_props() -> void:
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
-		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows))
+		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t))
 		if art != "":
 			var sprite := _add_prop(t, Art.tile(art, room.tileset), 0.0 if barrier else 2.0)
 			if barrier:  # the barrier is its own padlock: it is there while the gate is shut

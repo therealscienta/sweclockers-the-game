@@ -2,13 +2,16 @@
 extends SceneTree
 ## Not a check: takes screenshots of an overworld room or a boss stage in the real engine, so a sprite can be judged at the
 ## size the player sees it. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility
-## --script res://tools/shoot_world.gd -- --out=<dir> <spec> [spec ...]
+## --script res://tools/shoot_world.gd -- --out=<dir> [--data=<folder>] <spec> [spec ...]
+## `--data=res://tools/fixtures/houses/` reads the rooms of a check's fixture instead of data/, so a new kind of room can be looked at
+## in its first frame; it applies to the `room` specs.
 ## A spec is `room:<id>:<tile x>:<tile y>:<name>` (the Overworld alone, the mascot facing up) or `stage:<id>:<tile x>:<tile y>:<name>`
 ## (the mascot is put on that tile and the camera follows). Each spec writes `<name>_a.png` to `_d.png`, a sixth of a second
 ## apart, so the frames of a 2 fps idle, a 6 fps ripple and an 8 fps crawl all differ between shots. The shots are the 320x180
 ## frame at 1x.
 
 var _out := "user://shots"
+var _data := RoomData.DATA
 
 
 func _initialize() -> void:
@@ -17,6 +20,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a.begins_with("--data="):
+			_data = a.substr(7)
 		else:
 			specs.append(a)
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -36,6 +41,7 @@ func _initialize() -> void:
 
 func _room(id: String, tile: Vector2i, shot_name: String) -> void:
 	var ow: Node = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
+	ow.data_dir = _data
 	root.add_child(ow)
 	await process_frame
 	await process_frame

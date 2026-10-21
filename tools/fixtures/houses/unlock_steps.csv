@@ -1,0 +1,4 @@
+step,atoms,reach
+0,,D1 D2 D5
+1,flag:crysis_open,D1 D2 D3 D5
+2,flag:crysis_open boss:1,D1 D2 D3 D4 D5
