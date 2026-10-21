@@ -1,9 +1,10 @@
 """A preview of the whole world map drawn from its tileset, the way `RoomView` draws it (contact sheet only, not shipped).
 
-Reads `data/rooms/MAP.txt` and the `MAP` rows of `props.csv`, `doors.csv` and `objects.csv`, so it shows whatever layout is in the
-repo: walls by neighbour mask, floors and roads and the tangle field picked by position, the building fronts as `w` x `h`
-rectangles from their slot, the front doors on the `D` tiles inside them, a trestle on every other `D`, a sign on every `A` that
-has a `sign` object. `rf` turns a frame (rows of palette digits) into a PIL image.
+Reads `data/rooms/MAP.txt`, `data/houses.csv` and the `MAP` rows of `props.csv`, `doors.csv` and `objects.csv`, so it shows whatever
+layout is in the repo: walls by neighbour mask, floors and roads and the tangle field picked by position, each house's front assembled
+by its size as `RoomData.front_tiles` does (a landmark from its own tiles, a locked house with its boarded door), the open lots and
+decor of `props.csv`, a trestle on every other `D` (a stub road's gate with its notice), a sign on every `A` that has a `sign`
+object. `rf` turns a frame (rows of palette digits) into a PIL image.
 """
 import csv
 from pathlib import Path
@@ -17,7 +18,8 @@ def _rows(path: Path) -> list[dict]:
 
 
 def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
-    """`frames` are the 160 cells of the map sheet; `sprites` is a list of (frame, (col, row)) drawn on top."""
+    """`frames` are the 256 cells of the map sheet; `sprites` is a list of (frame, (col, row)) drawn on top."""
+    from forge_art import fronts, tilesets_map
     grid = [r for r in (root / "data" / "rooms" / "MAP.txt").read_text().split("\n") if r]
     nr, nc = len(grid), len(grid[0])
     stuck = {}
@@ -26,7 +28,25 @@ def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
         for j in range(h):
             for i in range(w):
                 stuck[(int(p["col"]) + i, int(p["row"]) + j)] = slot + 16 * j + i
-    signs = {(int(o["col"]), int(o["row"])) for o in _rows(root / "data" / "objects.csv") if o["kind"] == "sign"}
+    locked = set()
+    with open(root / "data" / "houses.csv", newline="", encoding="utf-8") as f:
+        for h in csv.DictReader(f):
+            cols = fronts.SIZE_COLUMNS[h["size"]] if not h["landmark"] else list(range(6))
+            door_col = 2 if h["landmark"] else 1
+            base = tilesets_map.HALLS[h["landmark"]][0] if h["landmark"] else tilesets_map.FRONTS[h["town"]][0]
+            x0, y0 = int(h["col"]) - cols.index(door_col), int(h["row"]) - 2
+            for j in range(3):
+                for i, c in enumerate(cols):
+                    stuck[(x0 + i, y0 + j)] = base + c + 16 * j
+            if h["class"] == "L":
+                locked.add((int(h["col"]), int(h["row"])))
+    gates = {(int(d["col"]), int(d["row"])): d["gate"] for d in _rows(root / "data" / "doors.csv")}
+    signs = {(int(o["col"]), int(o["row"])): o["sprite"] for o in _rows(root / "data" / "objects.csv") if o["kind"] == "sign"}
+    fields = []
+    with open(root / "data" / "map_regions.csv", newline="", encoding="utf-8") as f:
+        for z in csv.DictReader(f):
+            if z["room"] == "MAP" and z.get("zone") == "visible":
+                fields.append((int(z["col"]), int(z["row"]), int(z["w"]), int(z["h"])))
     img = Image.new("RGBA", (nc * 16, nr * 16), (0, 0, 0, 255))
 
     def at(x, y):
@@ -47,14 +67,18 @@ def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
                 img.alpha_composite(rf(frames[mask]), (x * 16, y * 16))
                 continue
             barrier = g == "D" and (x, y) not in stuck
-            base = (124 + pick(x, y, 4)) if g == "R" or barrier else (140 + pick(x, y, 2)) if g == "Z" else 16 + pick(x, y, 4)
+            in_field = g in ".ZIPR~" and any(fx <= x < fx + fw and fy <= y < fy + fh for fx, fy, fw, fh in fields)
+            base = (124 + pick(x, y, 4)) if g == "R" or barrier else (140 + pick(x, y, 2)) if g == "Z" or in_field else 16 + pick(x, y, 4)
+            if in_field:
+                base = 140 + pick(x, y, 2)
             img.alpha_composite(rf(frames[base]), (x * 16, y * 16))
             if (x, y) in stuck:
                 img.alpha_composite(rf(frames[stuck[(x, y)]]), (x * 16, y * 16))
             if g == "D":
-                img.alpha_composite(rf(frames[142 if barrier else 143]), (x * 16, y * 16))
+                door = 175 if barrier and gates.get((x, y)) == "locked_road" else 142 if barrier else 172 if (x, y) in locked else 143
+                img.alpha_composite(rf(frames[door]), (x * 16, y * 16))
             elif g == "A" and (x, y) in signs:
-                img.alpha_composite(rf(frames[156]), (x * 16, y * 16))
+                img.alpha_composite(rf(frames[173 if signs[(x, y)] == "ov_sign_closed" else 156]), (x * 16, y * 16))
             elif g == "A":
                 img.alpha_composite(rf(frames[35]), (x * 16, y * 16))
             elif g == "I":
