@@ -58,10 +58,10 @@ ui_rank_next,Nästa rang om {points} poäng,Stats screen: Points left to the nex
 ui_rank_up_title,Ny rang!,Rank-up banner title (with the jingle).,24
 ui_rank_up_body,Du är nu {rank}.\nHP fylldes på.,Rank-up banner body; a rank-up heals fully.,72
 ui_perk_2,Du kan pruta på Marknad.,Perk line for Medlem: haggling.,36
-ui_perk_3,Fler fyndannonser på Marknad.,Perk line for Veteran: +1 bargain annons per cycle.,36
-ui_perk_4,Du får {percent} % mer när du säljer.,Perk line for Hedersmedlem. {percent} is the sell bonus.,36
-ui_perk_5,Färre diskussioner längs vägen.,Perk line for Entusiast: encounter chance x0.8.,36
-ui_perk_6,Ett extra liv i banorna.,Perk line for Legend: +1 stage life.,36
+ui_perk_3,Fler fyndannonser på Marknad.\nDiskussioner startar med +1 Fokus.,"Perk lines for Veteran: +1 bargain annons per cycle, +1 starting FOCUS in a battle (V14).",72
+ui_perk_4,Du får {percent} % mer när du säljer.\nFörsta pryllen tar ingen tur.,"Perk lines for Hedersmedlem. {percent} is the sell bonus. Second line: Snabbsvar, the first Item of a battle does not take the turn (V14).",72
+ui_perk_5,Färre diskussioner längs vägen.\nFörsta missen får en ny chans.,"Perk lines for Entusiast: encounter chance x0.8. Second line: Andra chansen, the first missed Attack or Special of a battle is rolled again (V14).",72
+ui_perk_6,Du står kvar på 1 HP en gång.,"Perk line for Legend: Sista ordet, the first hit that would end a battle leaves 1 HP (V14). It replaces the stage life, which no stage is left to use.",36
 ui_award_toppklass,Toppklass,Product Award grade 1 (orange star).,14
 ui_award_utmarkt,Utmärkt,Product Award grade 2 (blue double thumbs-up).,14
 ui_award_bra,Bra produkt,Product Award grade 3 (black thumbs-up).,14

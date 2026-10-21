@@ -1,0 +1,10 @@
+key,sv,_context,_max_chars
+boss_gpu_win,Se? Jag sa att det var normalt.,GrillForce's line when it beats the player.,36
+boss_gpu_phase2,Överklockat! Det är en funktion.\nInte en brand.,GrillForce passes half HP: page 2 (the Heat rises faster and the Kokning hits harder).,72
+boss_gpu_intent_steam,Det ryker! Du träffar sämre nu.,Intent while the Heat is in the steam: the player's hit chance is lower.,36
+boss_gpu_intent_boil,Se upp! GrillForce kokar över!,Intent in the round the Heat reaches 100 (the red '!'): the Kokning. A Håll god ton halves it.,36
+boss_gpu_intent_throttle,GrillForce är strypt! Slå hårt!,Intent in the throttle round: the boss loses its turn and the player's damage is raised.,36
+boss_gpu_blast,Kokning! Het ånga träffar dig!\n-{hp} HP.,The Kokning lands. {hp} is the HP lost.,72
+boss_gpu_throttled,GrillForce hostar. Ingen attack nu.,GrillForce is throttled and loses its turn.,36
+boss_gpu_status_heat,{n},"Enemy plate status line after the heat meter: the Heat, 0 to 99. Only the number: the meter is the word and its hot cells are the steam. The row has room for about 6 characters.",12
+boss_gpu_status_throttle,Strypt,Enemy plate status line while GrillForce is throttled.,12

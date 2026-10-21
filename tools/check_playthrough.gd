@@ -944,26 +944,37 @@ func _do_stage(room_id: String, stage_id: String) -> void:
 			beside.append(tile)
 	if not await _travel(room_id, beside):
 		return
-	_profile.set_flag("invincible")  # the stage bot ignores enemies (as check_s7 plays the stages)
-	var likes0: int = _profile.likes
-	var points0: int = _profile.points
-	var n0 := _resolved.size()
-	_last_stage = {}
-	await _step(door - _ow.tile)
-	await _settle()
-	_profile.flags.erase("invincible")
+	# V12: a boss that has its battle is fought with the policy, as the player would, with a few tries (a defeat costs nothing); a stage is
+	# played by the look-ahead bot, invincible as check_s7 plays it (the bot ignores enemies).
+	var battle := String(_em.rows_for(stage_id)[0].mode) == "battle"
 	var cleared := false
-	for i in range(n0, _resolved.size()):
-		var plan: Dictionary = _resolved[i][0]
-		var rewards: Dictionary = _resolved[i][2]
-		if plan.get("kind") == "boss" and plan.get("stage_id") == stage_id:
-			cleared = rewards.outcome == "clear"
-			_stages[stage_id] = {"likes": int(_profile.likes) - likes0, "points": int(_profile.points) - points0, "tier": String(rewards.tier), "time": float(_last_stage.get("time", 0.0)), "coins": int(_last_stage.get("coins", 0))}
+	var tries := 0
+	while not cleared and tries < (BOSS_TRIES if battle else 1):
+		tries += 1
+		if tries > 1 and not await _travel(room_id, beside):
+			return
+		if not battle:
+			_profile.set_flag("invincible")
+		var likes0: int = _profile.likes
+		var points0: int = _profile.points
+		var n0 := _resolved.size()
+		_last_stage = {}
+		await _step(door - _ow.tile)
+		await _settle()
+		_profile.flags.erase("invincible")
+		for i in range(n0, _resolved.size()):
+			var plan: Dictionary = _resolved[i][0]
+			var rewards: Dictionary = _resolved[i][2]
+			if plan.get("kind") == "boss" and plan.get("stage_id") == stage_id:
+				cleared = rewards.outcome == "clear"
+				_stages[stage_id] = {"likes": int(_profile.likes) - likes0, "points": int(_profile.points) - points0, "tier": String(rewards.tier), "time": float(_last_stage.get("time", 0.0)), "coins": int(_last_stage.get("coins", 0)), "tries": tries}
 	_expect(cleared, "%s is cleared" % stage_id)
 	_mark(stage_id)
 
 
 var _last_stage := {}
+## A boss battle is tried this many times before the bot gives up (a defeat costs nothing and the next try starts at once).
+const BOSS_TRIES := 4
 
 
 ## Plays the stage mode scene in front of the bot to its clear card.
@@ -1064,7 +1075,7 @@ func _report() -> void:
 	print("fights %d (won %d, Toppklass %d, defeats %d, away %d, fled %d), grinds %d, rests %d, heals %d, bought %d, steps %d (%d on zone tiles)" % [
 		_stats.fights, _stats.wins, _stats.toppklass, _stats.defeats, _stats.away, _stats.fled, _stats.grinds, _stats.rests, _stats.heals, _stats.bought, _stats.steps, _stats.zone_steps])
 	for id in _stages:
-		print("%s: %d Likes, %d Points, %s, %.0f s, %d coins" % [id, _stages[id].likes, _stages[id].points, _stages[id].tier, _stages[id].time, _stages[id].coins])
+		print("%s: %d Likes, %d Points, %s, %.0f s, %d coins, %d tries" % [id, _stages[id].likes, _stages[id].points, _stages[id].tier, _stages[id].time, _stages[id].coins, _stages[id].tries])
 
 
 # ---- keys ----

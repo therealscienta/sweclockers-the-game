@@ -71,6 +71,10 @@ boss_beige,boss,32x32,idle:2;telegraph:1;ram:2;dazed:2;hurt:1,D,P1,"Beigetornet:
 boss_gpu,boss,32x32,idle:2;hot:2;throttle:2;hurt:1,G,P1,"GrillForce Ugn 9000: triple-fan card, red glow, steam; blue and slow when throttled"
 boss_psu,boss,32x32,idle:2;lane:2;vent:2;core:1;hurt:1,K,P1,"Glödvolt 850: scorched boxy supply, swollen capacitors, cable tentacles, smoke puffs"
 boss_troll,boss,48x48,idle:2;throw:3;taunt:1;hurt:1,O,P1,"Stortrollet: huge troll on gaming-chair throne, cracked gold crown, innocent smile"
+boss_beige_battle,enemy,64x64,idle:2;telegraph:1;dazed:1;hurt:1,D,P1,"Beigetornet battle sprite: beige tower case, angry eyes, power light, stopped fan when dazed"
+boss_gpu_battle,enemy,64x64,idle:2;telegraph:1;hurt:1;throttle:1,G,P1,"GrillForce battle sprite: grinning triple-fan card, steam; cold blue and drooping when throttled"
+boss_psu_battle,enemy,64x64,idle:2;telegraph:1;hurt:1;core:1,K,P1,"Glödvolt battle sprite: scorched supply, cable tentacles, one eye; core frame has the fan dropped"
+boss_troll_battle,enemy,64x64,idle:2;telegraph:1;hurt:1,O,P1,"Stortrollet battle sprite: smug troll, cracked gold crown, gaming chair; telegraph has open arms"
 ov_board_fynd,tile,16x16,idle:2,F,P1,Dagens fynd board: pinned deal list with gold price tags
 ov_shop_annons,tile,16x16,idle:2,M,P1,Annonstavla: classifieds board of pinned ads with orange price tags
 ov_shop_sell,tile,16x16,idle:2,M,P1,"Sell spot: member desk with small scale, open crate and gold coin"
