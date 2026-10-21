@@ -516,7 +516,7 @@ In the overworld the box follows the usual rule for its row (`tile_row` of the p
 |---|---|---|
 | F2 | `zones` | Shows or hides the encounter lanes of the room (`Overworld.show_zones`) |
 | F3 | `fight` | A wild battle with the next row of this tile's zone in `data/encounters.csv` (enemy, level and mode from the row), so repeated presses walk through every enemy of a zone |
-| F4 | `stage` | The next boss stage, B1 to B4; Shift+F4 starts it at the arena (`debug_start: "arena"`) |
+| F4 | `stage` | The next boss, B1 to B4: its battle where the table gives it one (V12), else its stage; Shift+F4 starts the dormant side-scroll stage at the arena (`mode: "stage"`, `debug_start: "arena"`) |
 | F6 | `rank` | Adds the Points up to the next rank threshold (ignored at Legend) |
 | F7 | `likes` | +100 Likes |
 | F8 | `god` | Flips invincibility and fills HP, without the Konami payout or its flag |
