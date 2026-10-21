@@ -49,7 +49,7 @@ PLACEHOLDER_WIDTH = {
     "grade": 12,      # Missar målet, Bra produkt
     "place": 25,      # area or short thread title
     "title": 36,
-    "a": 10, "b": 10,   # a pad button name: Cirkel (B)
+    "a": 9, "b": 10,   # a pad button name: Kryss (A) for a, Cirkel (B) for b
     "start": 7,       # Options
 }
 DEFAULT_PLACEHOLDER_WIDTH = 15

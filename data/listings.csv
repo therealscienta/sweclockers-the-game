@@ -1,25 +1,25 @@
 id,title_sv,desc_sv,item_id,venue,price_multiplier_min,price_multiplier_max,seller_archetype,flag,hidden_award
 L01,Kopp kaffe,Lagersaldo: tre. Jag räknade själv.,con_kaffe,unet,1.0,1.0,clerk,legit,bra_produkt
-L02,"Hyfsad quadcore, ny",Ny i kartong. Fast pris.,chip_quadcore,unet,1.0,1.0,clerk,legit,bra_produkt
+L02,"Hyfsad quadcore, ny",Ny i kartong. Fast pris. Lagersaldo: fyra.,chip_quadcore,unet,1.0,1.0,clerk,legit,bra_produkt
 L03,Nätagg Stabil 750,Ny. Lagersaldo: två. Kvitto ingår.,psu_stabil,unet,1.0,1.0,clerk,legit,bra_produkt
-L04,"Intal Kärna 9, lagerrensning",Sista exemplaren. Fast pris.,chip_intal,unet,0.65,0.75,clerk,bargain,bra_produkt
-L05,Ignoreringslista,Hallå! Alltid i lager!,con_ignorelista,webhallon,1.0,1.0,clerk,legit,bra_produkt
-L06,GrillForce Spis 60,"Hallå! Dagens deal, bara idag!",chip_nvidja,webhallon,0.95,1.1,clerk,legit,bra_produkt
+L04,"Intal Kärna 9, lagerrensning",Sista exemplaren. Lagersaldo: ett. Jag räknade tre gånger.,chip_intal,unet,0.65,0.75,clerk,bargain,bra_produkt
+L05,Ignoreringslista,Hallå! Alltid i lager! Ignorera med stil.,con_ignorelista,webhallon,1.0,1.0,clerk,legit,bra_produkt
+L06,GrillForce Spis 60,"Hallå! Dagens deal, bara idag! Hett pris på ett hett kort.",chip_nvidja,webhallon,0.95,1.1,clerk,legit,bra_produkt
 L07,Energidryck,Hallå! Ny deal varje timme!,con_energi,webhallon,1.0,1.1,clerk,legit,bra_produkt
 L08,Hyfsad quadcore GRATIS!!!,KLICKA HÄR FÖR GRATIS UPPGRADERING,chip_quadcore,webhallon,0.9,0.9,botacct,bot,none
-L09,LAN-pizza,Förlängd garanti? Klart du vill.,con_pizza,eljatten,1.0,1.0,clerk,legit,bra_produkt
+L09,LAN-pizza,Förlängd garanti? Klart du vill. Gäller även pizzan.,con_pizza,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L10,Luftkylare Orkan,Kyler som ett kylskåp. Nästan.,cool_orkan,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L11,Garantibevis,Gäller en annons på Marknad. Inte egen dumhet.,key_garantibevis,eljatten,1.0,1.0,clerk,legit,bra_produkt
-L12,Kärnkraft 8,Garanti rekommenderas starkt.,chip_karnkraft,eljatten,1.0,1.15,clerk,legit,utmarkt
+L12,Kärnkraft 8,Garanti rekommenderas starkt. Elräkning ingår inte.,chip_karnkraft,eljatten,1.0,1.15,clerk,legit,utmarkt
 L13,Strömkabel,Kablarna? Säljs separat. Alltid.,key_kabel,inkomplett,1.0,1.0,clerk,legit,bra_produkt
 L14,Guldkabeln Järv 3000,Objektivt testad. Skillnad: noll.,junk_guldkabel,inkomplett,1.0,1.15,clerk,legit,missar_malet
-L15,"Hyfsad quadcore, nedsatt",Utan kabel. Rejält nedsatt.,chip_quadcore,inkomplett,0.6,0.7,clerk,bargain,bra_produkt
+L15,"Hyfsad quadcore, nedsatt",Utan kabel. Rejält nedsatt. Kabeln säljs separat.,chip_quadcore,inkomplett,0.6,0.7,clerk,bargain,bra_produkt
 L16,Guldkabeln Järv 3000 REA,GULDKABEL GRATIS!!! KLICKA HÄR!!!,junk_guldkabel,inkomplett,0.9,0.9,botacct,bot,none
 L17,Omstartsknapp,Har du provat att starta om?,con_omstart,netoffnet,1.0,1.0,clerk,legit,bra_produkt
 L18,Spamfilter,Funkar efter omstart.,con_spamfilter,netoffnet,1.0,1.1,clerk,legit,bra_produkt
-L19,"AMDÖ Trådrivaren, kampanj",Kan returneras. Starta om först.,chip_amdo,netoffnet,0.65,0.75,clerk,bargain,bra_produkt
+L19,"AMDÖ Trådrivaren, kampanj",Kan returneras. Starta om först. Returkvitto ingår.,chip_amdo,netoffnet,0.65,0.75,clerk,bargain,bra_produkt
 L20,"Nätagg Stabil 750, 5 st",Besök min profil för fler fynd!!!,psu_stabil,netoffnet,0.9,0.9,botacct,bot,none
-M01,"Monsterkortet, trippelfläkt","Begagnat, kvitto finns. Rökfritt.",key_monsterkort,marknad,0.9,1.0,veteran,legit,toppklass
+M01,"Monsterkortet, trippelfläkt","Begagnat, kvitto finns. Rökfritt. Kör Crysis. Jag har provat.",key_monsterkort,marknad,0.9,1.0,veteran,legit,toppklass
 M02,Överklockad dualcore,Stabil tills den inte är det.,chip_dualcore,marknad,0.9,1.05,veteran,legit,missar_malet
 M03,"Intal Kärna 9, begagnad",Köpt i våras. Kvitto och kartong.,chip_intal,marknad,0.9,1.0,veteran,legit,bra_produkt
 M04,"AMDÖ Trådrivaren, begagnad",Fungerar fint. Pris kan diskuteras.,chip_amdo,marknad,0.9,1.0,veteran,legit,bra_produkt

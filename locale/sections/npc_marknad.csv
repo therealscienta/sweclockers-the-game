@@ -32,7 +32,7 @@ npc_marknad_haggle_fail_2,Nu blev jag sur. Annonsen är\nborttagen.,"Seller refu
 npc_marknad_haggle_fail_3,Kom tillbaka när du har seriösa\nbud. Annonsen tas bort.,"Seller refuses and withdraws the annons, variant 3 of 3.",72
 npc_marknad_haggle_fixed,Fast pris. Inga diskussioner.,Shown when haggling on a fixed-price annons (bargains cannot be haggled).,36
 npc_marknad_haggle_locked,Prutning kräver rangen Medlem.,Shown when a Nybörjare tries to haggle.,36
-npc_marknad_buy_ok,Affär gjord: {item},Purchase delivered as shown.,36
+npc_marknad_buy_ok,Affär gjord: {item}.,Purchase delivered as shown.,36
 npc_marknad_buy_scam,Paketet kom. Inuti ligger:\n{item}\nBetyg: Undvik. Du blev lurad.,"Purchase of a scam annons: the item arrives, graded Undvik. {item} on its own line.",108
 npc_marknad_buy_bot,Inget paket kom. Säljaren är borta\noch kontot är raderat.,Purchase of a bot annons: nothing arrives.,72
 npc_marknad_warranty_ask,Vill du använda ditt Garantibevis\npå det här köpet?,Prompt when buying with a Garantibevis in the inventory. Yes/No come from the generic UI.,72

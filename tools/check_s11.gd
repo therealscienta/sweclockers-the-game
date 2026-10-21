@@ -338,7 +338,7 @@ func _check_controls_text(settings: Node) -> void:
 	_expect(Loc.text("ui_controls_b").contains("(B)") and Loc.text("ui_controls_b").contains("X"), "the B row says X is B")
 	_expect(Loc.text("ui_controls_b").to_lower().contains("väskan"), "the B row names the bag")
 	_expect(Loc.text("ui_controls_flee").contains("(B)") and Loc.text("ui_controls_flee").to_lower().contains("fly"), "the flee row says hold B")
-	_expect(Loc.text("ui_controls_jump").contains("hoppar"), "the jump row is there")
+	_expect(Loc.text("ui_controls_jump").contains("Hoppa"), "the jump row is there")
 	_expect(not all.contains("Enter"), "no row names Enter")
 	_expect(panel.position.y + panel.size.y <= 180.0, "the panel fits the screen (bottom at %d)" % (panel.position.y + panel.size.y))
 
