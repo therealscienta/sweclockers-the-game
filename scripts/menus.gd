@@ -76,7 +76,8 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	if show_title:
 		_overworld.locked = true
 		_music(&"title")
-		title.show_title(Save.has_save())
+		var old_save := Save.inspect() == Save.Problem.OLDER  # an older save cannot be continued: no Fortsätt row, a notice instead
+		title.show_title(Save.has_save() and not old_save, old_save)
 		if arrive_covered:
 			arrive_covered = false
 			_fade.cover()
@@ -132,7 +133,8 @@ func _continue() -> void:
 
 
 func _new_game() -> void:
-	if Save.has_save() and not await title.confirm(Loc.text("ui_new_confirm")):
+	var asks_first := Save.has_save() and Save.inspect() != Save.Problem.OLDER  # the notice has told an older save's owner already
+	if asks_first and not await title.confirm(Loc.text("ui_new_confirm")):
 		title.resume()
 		return
 	await get_tree().process_frame  # after the pick's own sound, which `new_game` cuts

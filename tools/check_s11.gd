@@ -41,18 +41,20 @@ class FakeAudio extends Node:
 
 const SAVE_PATH := "user://check_s11.json"
 const SETTINGS_PATH := "user://check_s11.cfg"
+## A real save of the v0.4.0 build (SAVE_VERSION 1), which the 1.0.0 build refuses with a notice (V6, GDD-tech section 30).
+const SAVE_040 := "res://tools/fixtures/save_0.4.0.json"
 ## Where the stand-in audio manager starts: the music slider at step 3 and the sound effects at step 8.
 const START_MUSIC := 3
 const START_SFX := 8
 const TEXT_KEYS: Array[String] = [
 	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
-	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
+	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_save_old_version", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
 	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen", "ui_settings_shake",
 	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_jump",
 	"ui_controls_b", "ui_controls_flee", "ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
 	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
 ]
-const PARTS := 5
+const PARTS := 6
 const WAIT := 6.0
 
 var _failures: PackedStringArray = []
@@ -101,6 +103,7 @@ func _initialize() -> void:
 	await _check_title()
 	await _check_pause_and_leave()
 	await _check_corrupt_save()
+	await _check_old_save()
 	_expect(_parts == PARTS, "all %d parts ran to their end (%d)" % [PARTS, _parts])
 	if _real_audio != null:
 		_real_audio.name = "Audio"
@@ -542,6 +545,45 @@ func _check_corrupt_save() -> void:
 	_expect(_started == [&"new"] and _profile.in_game and _ow.room.id == "S1" and _profile.likes == _game.const_int("START_LIKES"), "a fresh game in S1 (%s)" % str(_started))
 	_expect(_save.has_save(), "with a new save on disk")
 	_parts += 1
+	_main.queue_free()
+	await _frames(3)
+
+
+# ---- part 6: a save from an older version ----
+
+func _check_old_save() -> void:
+	_title_script.prompt_seen = false
+	DirAccess.remove_absolute(SAVE_PATH + ".bad")  # part 5 left its broken file here
+	_write(SAVE_PATH, FileAccess.get_file_as_string(SAVE_040))
+	_expect(_save.inspect() == _save.Problem.OLDER, "the v0.4.0 save reads as OLDER")
+	await _boot(true)
+	var title: Node = _menus.title
+	var notice := Loc.text("ui_save_old_version")
+	_expect(title.state == 0 and not title.box.is_asking(), "the title waits on its prompt first, with no notice over it")
+	await _key(KEY_Z)  # the key that leaves the prompt is not also the notice's OK
+	_expect(await _until(func() -> bool: return title.box.is_asking(), WAIT), "the menu opens with the notice")
+	await _frames(5)
+	_expect(title.box.is_asking() and _has_label(title.box, notice), "which stays up and says the save is from an older version (%s)" % notice.replace("\n", " "))
+	_expect(_labels(title.menu) == ["Nytt spel", "Inställningar", "Om spelet"], "there is no Fortsätt row (%s)" % str(_labels(title.menu)))
+	_expect(not title.menu.active, "the menu waits behind the notice")
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return not title.box.is_asking() and title.menu.active, WAIT), "OK gives the menu back")
+	_expect(title.menu.index == 0 and _save.inspect() == _save.Problem.OLDER and not _profile.in_game, "on Nytt spel, the old file still there and no game started")
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "Nytt spel starts at once, with no question about the old file")
+	_expect(_started == [&"new"] and _profile.in_game and _ow.room.id == "S1" and _profile.likes == _game.const_int("START_LIKES"), "a fresh game in S1 (%s, %d Likes)" % [str(_started), _profile.likes])
+	_expect(_save.inspect() == _save.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION"), "the old file is replaced by a save of this build (version %s)" % str(_saved().get("version")))
+	_expect(not FileAccess.file_exists(SAVE_PATH + ".bad"), "and nothing of it is kept as .bad")
+	_parts += 1
+	_main.queue_free()
+	await _frames(3)
+
+	# Back on the title with the new save: Fortsätt is there and no notice.
+	_title_script.prompt_seen = true
+	await _boot(true)
+	title = _menus.title
+	await _frames(5)
+	_expect(not title.box.is_asking() and _labels(title.menu)[0] == "Fortsätt", "with a save of this build the title offers Fortsätt and no notice (%s)" % str(_labels(title.menu)))
 	_main.queue_free()
 	await _frames(3)
 
