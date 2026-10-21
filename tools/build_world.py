@@ -70,14 +70,14 @@ FIELDS = {"FIELD_A": (36, 44, 10, 4, "S"), "FIELD_B": (50, 28, 8, 4, "D"), "FIEL
 FIELD_SCALE = {"FIELD_A": 1.0, "FIELD_B": 1.0, "FIELD_C": 1.2, "FIELD_D": 1.2}
 # hidden yards: id: (x, y, w, h, area, scale)
 YARDS = {
-    "YARD_M": [(4, 56, 17, 1, "M", 0.8)],
-    "YARD_D_W": [(24, 32, 7, 2, "D", 0.8)],
-    "YARD_D_E": [(31, 32, 7, 2, "D", 0.8)],
-    "YARD_G_W": [(66, 32, 7, 2, "G", 0.8)],
-    "YARD_G_E": [(73, 32, 7, 2, "G", 0.8)],
-    "YARD_K": [(41, 9, 18, 1, "K", 0.8)],
+    "YARD_M": [(4, 56, 17, 1, "M", 1.0)],
+    "YARD_D_W": [(24, 32, 7, 2, "D", 1.0)],
+    "YARD_D_E": [(31, 32, 7, 2, "D", 1.0)],
+    "YARD_G_W": [(66, 32, 7, 2, "G", 1.0)],
+    "YARD_G_E": [(73, 32, 7, 2, "G", 1.0)],
+    "YARD_K": [(41, 9, 18, 1, "K", 1.0)],
 }
-OVR_SCALE = 0.4
+OVR_SCALE = 0.8
 # barriers: (id, cells, gate, town beyond). `locked_road` is a stub's closed gate.
 BARRIERS = [
     ("R3", [(29, 40), (30, 40), (31, 40)], "rank:GATE_RANK_STATIONARA", "D"),

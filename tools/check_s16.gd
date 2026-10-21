@@ -512,7 +512,7 @@ func _check_flow() -> void:
 	_expect(_session != null and _session.moderation != null and not p.has_flag("mod_warned"), "a new game: the Session has the Moderation and nobody has been warned")
 	_expect(_main.get_child(_main.get_child_count() - 1) == _session, "the Session is still the last child of Main")
 	_expect(_ow.chase == null and not _ow.chasing, "no chase in a new game")
-	p.add_likes(180)  # 200 Likes: a ban costs 40 percent, 80
+	p.add_likes(200 - p.likes)  # 200 Likes whatever START_LIKES is: a ban costs 40 percent, 80
 	p.set_rest("O1", 2, 2, Vector2i.UP)  # the Kaffemaskin of O1 is the last one used
 	_expect(p.likes == 200, "200 Likes to start with (%d)" % p.likes)
 

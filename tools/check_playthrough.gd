@@ -7,6 +7,8 @@ extends SceneTree
 ## The seed (default SEED) is the dice of the walk, the fights (their flavour dice too) and the market, so a seed plays the same
 ## game every time; the policy is how the bot fights (tools/fight_policy.gd); `--set` replaces constants of data/constants.csv for the
 ## run (a what-if: `--set=NEWS_LIKES_BASE=0,HELP_LIKES_BASE=0` leaves the bot short of Likes for the GPU, so that it grinds).
+## Since the boss battles (V12 to V14) the Attack-only policy does not finish the game: it stops at boss 3 (and boss 4 cannot be won by
+## hitting, docs/GDD-bosses.md), so `--policy=attack` fails on purpose at "B3 is cleared"; the Attack-only career is `balance_sim.gd`'s.
 ##
 ## What is real: the title (Nytt spel with the keys), the overworld (the bot walks every step on shortest paths over the real rooms
 ## and doors, through the gates that the Profile answers for), the encounters (the overworld's roller rolls them on the zone tiles
