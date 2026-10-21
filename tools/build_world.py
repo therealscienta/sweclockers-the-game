@@ -430,7 +430,7 @@ def check_room(rid, spec):
     return out
 
 
-LANDINGS = {"O1": (12, 14, "s"), "O2": (13, 3, "s")}
+LANDINGS = {"O1": (4, 14, "s"), "O2": (13, 3, "s")}
 
 
 def main():
