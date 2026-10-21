@@ -133,18 +133,24 @@ A blow that crosses both lines moves two pages and he says both lines.
 
 ## 4. Specials taught by the bosses (V13, Must)
 
-The menu's third row stops being one move. With one Special known (as today) it is "Källhänvisning"; with more it opens a list like the item list (`Knep`: the rows are the Specials, `Tillbaka` last), and the help line types in the message box as the cursor moves. **The existing Special keeps its name, Källhänvisning**, x2 damage, 3 FOCUS, which removes all Spambotten copies. The decision note used the same name for "breaks Besserwissern's block"; the shipped Special already has it, so that move is **Faktakoll**.
+The menu's third row stops being one move. With one Special known (as today) it is "Källhänvisning"; with more it is **Knep** and opens a list like the item list (the Specials with their FOCUS cost, `Tillbaka` last, B closes it), and the help line of the row under the cursor types into the message box. **The existing Special keeps its name, Källhänvisning**, x2 damage, 3 FOCUS, which removes all Spambotten copies. The decision note used the same name for "breaks Besserwissern's block"; the shipped Special already has it, so that move is **Faktakoll**.
 
 | Special | Taught by | Cost | Effect | Answers |
 |---|---|---|---|---|
 | Källhänvisning | the start | 3 | x2 damage, 85% to hit, wipes the copies (today) | everything |
-| Faktakoll | boss 1 | 2 | x1.5 damage, 90% to hit; it is not refused when the Special is blocked, it clears Besserwissern's block and Nvidja-fanboy's Studs | Besserwissern, the Nvidja-fanboy |
-| Citera | boss 2 | 3 | Throws the enemy's last hit back: the damage the player took from it, after any Defend, at least 1, never misses; refused in round 1 ("Det finns inget att citera.") | Intal-fanboy's stack, Betestrollet's counter, any big hit |
-| Kylpasta | boss 3 | 2 | x1.0 damage, 95% to hit; clears Intal-fanboy's Klockfrekvens stacks and the player's Tilt and Lagg | Intal-fanboy, Gnällspiken, Spambotten's Lagg |
+| Faktakoll | boss 1 | 2 | x1.5 damage, 90% to hit; it is not refused when the Special is blocked, it breaks Besserwissern's block for the next round and goes through Nvidja-fanboy's Studs, which it ends | Besserwissern, the Nvidja-fanboy |
+| Citera | boss 2 | 3 | Throws back the damage the player took since his previous action (after any Defend, a copy's hit included), at least 1, never rolls, ignores DEF; refused before round `SPECIAL_CITERA_MIN_ROUND` (2) ("Det finns inget att citera.") | Intal-fanboy's stack, Betestrollet's counter, any big hit |
+| Kylpasta | boss 3 | 2 | x1.0 damage, 95% to hit; it cools first, so it clears Intal-fanboy's Klockfrekvens stacks and the player's Tilt and Lagg even on a miss, and the Tilt it cures does not count against its own roll | Intal-fanboy, Gnällspiken, Spambotten's Lagg |
 
-Each is unlocked by the flag `boss_1`, `boss_2` or `boss_3` that `Profile` already sets, read through `ctx.flags`; each has its cost as a row (`SPECIAL_FAKTAKOLL_COST` and so on) and its text in `locale/sections/battle.csv`'s new sibling `battle_specials.csv`. They work in boss battles too (Citera against the ram is the strongest thing a Citera can do; against Stortrollet they are all uncharged, x0.5). The result screen of a boss clear adds a line: "Du lärde dig Faktakoll!" The Special that boss N teaches is usable from the next fight on.
+Built as `data/specials.csv` (id, the `boss_N` flag that unlocks it, and the names of the cost, power and accuracy constants; Citera has no power or accuracy), the `SPECIAL_*` rows of `data/constants.csv` and `locale/sections/battle_specials.csv`. `BattleRules.specials` is what the player knows, read from `ctx.flags` in `setup`; `play_round("special", n)` takes the Special's place in that list in the slot the item index has for an item (no index, or -1, is Källhänvisning, so every caller that knew one Special still works). Besserwissern blocks the *Special row* when he blocks "special": Källhänvisning, Citera and Kylpasta are closed (red in the list) and Faktakoll is not, so the Knep row is blocked only when nothing in it is open.
 
-`check_s5` plays each against the enemy it answers and checks the refusals (the cost, round 1 for Citera). The playthrough bot's policy learns them in `tools/fight_policy.gd` (`careful` uses Faktakoll on a blocked round, Citera after a hit of 10% of its max HP or more, Kylpasta at three Klockfrekvens stacks).
+Citera quotes what the enemy did since the player last acted. An enemy faster than the player (Spambotten) acts first in a round, so Citera then quotes this round's hit; a slower one, the previous round's. A boss's bite or shock counts too.
+
+They work in boss battles with the boss's own factors: Beigetornet's daze and GrillForce's throttle double them, Glödvolt's capacitors take them, and against Stortrollet they are all uncharged (x0.5, and they do not spend gold Likes; only Källhänvisning at place 0 is the charged one). A Källhänvisning of any kind is a "Special" action for Glödvolt's lanes and Stortrollet's red bait.
+
+The result screen of a boss's first clear adds "Du lärde dig Faktakoll!" (`result.learned`: the Special whose flag the boss's `boss_N` is, nothing for boss 4, a replay or a defeat). It is usable from the next fight on, because the flag is set when the clear is paid.
+
+`tools/check_specials.gd` plays each against the enemy it answers and checks the refusals, the bosses, the clear that teaches and the Knep list on the real scene. The balance bots learn them in `tools/fight_policy.gd` (`careful`: Faktakoll against the Studs and on a round Besserwissern has blocked, Kylpasta at three Klockfrekvens stacks, Citera after a hit of a tenth of the enemy's max HP or more; a boss fight keeps to Källhänvisning).
 
 ## 5. Rank perks felt in battle (V14, Should)
 

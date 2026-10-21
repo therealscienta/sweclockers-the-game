@@ -41,6 +41,9 @@ func pick(r: Object, kind := "careful") -> Array:
 		r.set_meta("defends", streak + 1)
 		return ["defend", -1]
 	r.set_meta("defends", 0)
+	var knep := _knep(r)
+	if knep >= 0:
+		return ["special", knep]
 	if r.focus >= int(game.const_int("B_SPECIAL_COST")) and r.check("special") == "" and not (r.enemy_id == "fan_nvidja" and r.reflect > 0):
 		return ["special", -1]
 	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
@@ -57,6 +60,21 @@ func heal_index(items: Array, r: Object) -> int:
 		if id == "con_kaffe" or id == "con_pizza":
 			best = i
 	return best
+
+
+## V13: the place in `r.specials` of a Special a boss has taught, when its moment has come (docs/GDD-bosses.md section 4), else -1: Faktakoll against
+## Nvidja-fanboy's Studs and on a round Besserwissern has blocked, Kylpasta at three Klockfrekvens stacks, Citera after a hit that took a tenth of
+## the enemy's HP or more.
+func _knep(r: Object) -> int:
+	var wanted := ""
+	if r.reflect > 0 or not r.blocked.is_empty():
+		wanted = "faktakoll"
+	elif r.stacks >= 3:
+		wanted = "kylpasta"
+	elif r.last_taken * 10 >= r.e_max_hp:
+		wanted = "citera"
+	var at: int = r.specials.find(wanted)
+	return at if at >= 0 and r.check("special", at) == "" else -1
 
 
 ## A boss (V12, docs/GDD-bosses.md): Attack-only mashes (and eats a heal in a crisis, since a boss has no flee to fall back on); the careful player knows

@@ -21,7 +21,7 @@ signal _chosen(pick: Dictionary)
 signal _line_done
 signal _result_closed
 
-enum State { INTRO, MENU, ITEMS, PLAYING, RESULT, DONE }
+enum State { INTRO, MENU, ITEMS, PLAYING, RESULT, DONE, SPECIALS }
 
 const MENU_ACTIONS: Array[String] = ["attack", "defend", "special", "item", "flee"]
 const MENU_KEYS: Array[String] = ["battle_menu_attack", "battle_menu_defend", "battle_menu_special", "battle_menu_item", "battle_menu_flee"]
@@ -81,6 +81,7 @@ var _flee_hold := 0.0
 var _b_released := false
 var _items: Array[Dictionary] = []
 var _item_cursor := 0
+var _special_cursor := 0
 var _tick := 0.0
 var _enemy_id := ""
 var _won := false
@@ -356,6 +357,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_menu_input(event)
 		State.ITEMS:
 			_items_input(event)
+		State.SPECIALS:
+			_specials_input(event)
 		State.PLAYING, State.INTRO:
 			if event.is_action_pressed(&"btn_a"):
 				get_viewport().set_input_as_handled()
@@ -385,6 +388,9 @@ func _menu_input(event: InputEvent) -> void:
 		elif action == "item":
 			sfx.emit(&"menu_select")
 			_open_items()
+		elif action == "special" and rules.specials.size() > 1:  # a boss has taught a second one: the row is a list
+			sfx.emit(&"menu_select")
+			_open_specials()
 		else:
 			sfx.emit(&"menu_select")
 			_chosen.emit({"action": action, "item": -1})
@@ -393,14 +399,17 @@ func _menu_input(event: InputEvent) -> void:
 func _refresh_menu(show_help := false) -> void:
 	for i in MENU_ACTIONS.size():
 		var label := _menu_rows[i]
-		var blocked := MENU_ACTIONS[i] == rules.blocked and not rules.blocked.is_empty()
+		var blocked := rules.menu_blocked(MENU_ACTIONS[i])
 		var electrified := rules.boss != null and not blocked and rules.boss.marks().has(MENU_ACTIONS[i])  # Glödvolt's lanes, a charged Källhänvisning (V12)
-		label.text = Loc.text("battle_status_blocked") if blocked else Loc.text(MENU_KEYS[i]) + (" *" if electrified else "")
+		var title := Loc.text("battle_menu_specials" if MENU_ACTIONS[i] == "special" and rules.specials.size() > 1 else MENU_KEYS[i])
+		label.text = Loc.text("battle_status_blocked") if blocked else title + (" *" if electrified else "")
 		label.add_theme_color_override(&"font_color", Palette.RED if blocked else (Palette.GOLD if electrified else Palette.PAPER))
 	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + cursor * ROW)
 	if show_help:
 		if rules.boss != null and MENU_ACTIONS[cursor] == "flee":
 			_show_text(Loc.text("boss_no_flee"))
+		elif MENU_ACTIONS[cursor] == "special" and rules.specials.size() > 1:
+			_show_text(Loc.text("battle_desc_specials"))
 		else:
 			_show_text(Loc.text(DESC_KEYS[cursor], {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
 
@@ -477,6 +486,65 @@ func _refresh_items() -> void:
 	if _item_cursor < _items.size():
 		var key := "item_%s_desc" % _items[_item_cursor].item_id
 		help = Loc.text(key) if Loc.has(key) else help
+	_show_text(help)
+
+
+# ---- the Specials list (V13) ----
+
+func _open_specials() -> void:
+	state = State.SPECIALS
+	_special_cursor = 0
+	_refresh_specials()
+
+
+func _specials_input(event: InputEvent) -> void:
+	var count := rules.specials.size() + 1  # the Specials and "Tillbaka"
+	if event.is_action_pressed(&"btn_down"):
+		_special_cursor = posmod(_special_cursor + 1, count)
+		_refresh_specials()
+		sfx.emit(&"menu_move")
+	elif event.is_action_pressed(&"btn_up"):
+		_special_cursor = posmod(_special_cursor - 1, count)
+		_refresh_specials()
+		sfx.emit(&"menu_move")
+	elif event.is_action_pressed(&"btn_b"):
+		sfx.emit(&"menu_move")
+		_close_specials()
+	elif event.is_action_pressed(&"btn_a"):
+		get_viewport().set_input_as_handled()
+		if _special_cursor == rules.specials.size():
+			sfx.emit(&"menu_move")
+			_close_specials()
+		else:
+			sfx.emit(&"menu_select")
+			_chosen.emit({"action": "special", "item": _special_cursor})
+
+
+func _close_specials() -> void:
+	state = State.MENU
+	_b_released = false
+	_refresh_menu(true)
+
+
+## The Specials take the menu's rows, one each with its FOCUS cost, and "Tillbaka" last; a row the player cannot pay for or that
+## Besserwissern has blocked is dimmed or red, and the help line of the row under the cursor types into the message box.
+func _refresh_specials() -> void:
+	for i in MENU_ACTIONS.size():
+		var label := _menu_rows[i]
+		if i < rules.specials.size():
+			var id := rules.specials[i]
+			label.text = "%s %d" % [rules.special_name(id), rules.special_cost(id)]
+			label.add_theme_color_override(&"font_color", Palette.RED if rules.special_blocked(id) else (Palette.PAPER if rules.focus >= rules.special_cost(id) else Palette.STEEL))
+		elif i == rules.specials.size():
+			label.text = Loc.text("battle_item_back")
+			label.add_theme_color_override(&"font_color", Palette.PAPER)
+		else:
+			label.text = ""
+	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + _special_cursor * ROW)
+	var help := Loc.text("battle_special_header")
+	if _special_cursor < rules.specials.size():
+		var id := rules.specials[_special_cursor]
+		help = Loc.text("battle_special_%s_desc" % id, {"n": rules.special_cost(id)})
 	_show_text(help)
 
 
@@ -792,6 +860,8 @@ func _build_result(result: Dictionary) -> void:
 			if bool(result.first_clear):
 				lines.append(Loc.plural("battle_win_likes", int(rewards.likes)))
 				lines.append(Loc.text("battle_win_points", {"points": rewards.points}))
+				if not String(result.get("learned", "")).is_empty():
+					lines.append(Loc.text("battle_special_learned", {"special": rules.special_name(String(result.learned))}))
 			else:
 				lines.append(Loc.text("boss_clear_replay"))
 		"fail":

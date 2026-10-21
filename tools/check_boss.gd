@@ -1037,11 +1037,12 @@ func _check_scene() -> void:
 	var tb := await _start_fight({"stage_id": "B4", "seed": 6})
 	if tb != null:
 		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold", {"n": 0, "need": 2}), "the plate reads Sida 1/3 and Guldlikes 0/2 (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
-		_expect(tb._menu_rows[2].text == Loc.text("battle_menu_special"), "the Källhänvisning row is plain while it is not charged")
+		var special_label := Loc.text("battle_menu_specials" if tb.rules.specials.size() > 1 else "battle_menu_special")  # the clears above taught the Knep list
+		_expect(tb._menu_rows[2].text == special_label, "the Special row is plain while Källhänvisning is not charged (%s)" % tb._menu_rows[2].text)
 		tb.rules.boss.gold = 2
 		tb.rules.focus = 6
 		tb._refresh_menu()
-		_expect(tb._menu_rows[2].text == Loc.text("battle_menu_special") + " *", "a charged Källhänvisning shows a star on its row (%s)" % tb._menu_rows[2].text)
+		_expect(tb._menu_rows[2].text == special_label + " *", "a charged Källhänvisning shows a star on its row (%s)" % tb._menu_rows[2].text)
 		_before = _resolved.size()
 		tb.rules.e_hp = 1
 		tb.choose("attack")
