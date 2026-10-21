@@ -117,7 +117,8 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("Escape", 500);
 	await press("ArrowDown");
 	await press("ArrowDown");
-	await press("ArrowDown");  // Fortsätt, Uppdrag (S14), Inställningar, Till titelskärmen
+	await press("ArrowDown");
+	await press("ArrowDown");  // Fortsätt, Uppdrag (S14), Karta (V7), Inställningar, Till titelskärmen
 	await press("KeyZ", 500);
 	await shot("7-leave-confirm");
 	await press("ArrowUp");

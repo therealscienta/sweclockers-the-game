@@ -26,6 +26,7 @@ const PARTS: Array[String] = ["map", "names", "gate", "stage", "live"]
 const BUTTONS := {
 	&"btn_up": [JOY_BUTTON_DPAD_UP], &"btn_down": [JOY_BUTTON_DPAD_DOWN], &"btn_left": [JOY_BUTTON_DPAD_LEFT],
 	&"btn_right": [JOY_BUTTON_DPAD_RIGHT], &"btn_a": [JOY_BUTTON_A], &"btn_b": [JOY_BUTTON_B], &"btn_pause": [JOY_BUTTON_START],
+	&"btn_map": [JOY_BUTTON_Y],
 }
 const STICKS := {
 	&"btn_up": [JOY_AXIS_LEFT_Y, -1], &"btn_down": [JOY_AXIS_LEFT_Y, 1], &"btn_left": [JOY_AXIS_LEFT_X, -1], &"btn_right": [JOY_AXIS_LEFT_X, 1],
@@ -144,7 +145,8 @@ func _check_names() -> void:
 		a_names.append(_pad.button_name(&"a", family))
 	_expect(a_names[0] == "A" and a_names[1].begins_with("Kryss") and a_names[2].begins_with("B"), "the bottom button is A, Kryss and B (%s)" % str(a_names))
 	_expect(_pad.button_name(&"start", &"nintendo") == "Plus" and _pad.button_name(&"start", &"playstation") == "Options", "the menu button is Plus and Options")
-	_expect(_pad.lines(&"xbox")[1] == "A: välj, prata" and _pad.lines(&"xbox")[5] == "Start: paus", "the Xbox list reads A: välj, prata and Start: paus")
+	_expect(_pad.lines(&"xbox")[1] == "A: välj, prata" and _pad.lines(&"xbox")[5] == "Start: paus, Y: karta", "the Xbox list reads A: välj, prata and Start: paus, Y: karta")
+	_expect(_pad.button_name(&"map", &"playstation") == "Triangel (Y)" and _pad.button_name(&"map", &"nintendo") == "X (Y)", "the top button is Y, Triangel and X")
 	_expect(Loc.text("pad_sound_hint").split("\n").size() == 2, "the sound hint is two lines")
 	_marks.append("names")
 
@@ -347,6 +349,7 @@ func _check_live() -> void:
 	await _check_walk()
 	await _check_pause()
 	await _check_bag()
+	await _check_map_button()
 	await _check_flee()
 	_marks.append("live")
 
@@ -378,7 +381,13 @@ func _check_pause() -> void:
 	_expect(paused and pause.is_open, "and pauses again")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(String(pause.menu.rows[pause.menu.index].label) == "Inställningar", "the D-pad moves the cursor to Inställningar (%s)" % pause.menu.rows[pause.menu.index].label)
+	_expect(String(pause.menu.rows[pause.menu.index].label) == "Karta", "the D-pad moves the cursor to Karta (%s)" % pause.menu.rows[pause.menu.index].label)
+	await _tap_button(JOY_BUTTON_A)
+	_expect(_menus.map_screen.is_open and not pause.menu.active, "A opens the map over the pause menu")
+	await _tap_button(JOY_BUTTON_B)
+	_expect(not _menus.map_screen.is_open and pause.menu.active and paused, "B closes the map and the pause menu has the cursor")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(String(pause.menu.rows[pause.menu.index].label) == "Inställningar", "and the D-pad moves on to Inställningar (%s)" % pause.menu.rows[pause.menu.index].label)
 	await _tap_button(JOY_BUTTON_A)
 	_expect(settings.is_open and settings.list.active, "A opens the settings")
 	for i in 8:  # down to the Kontroller row, wherever the list puts it
@@ -421,6 +430,21 @@ func _check_bag() -> void:
 	await _tap_button(JOY_BUTTON_B)
 	_expect(await _until(func() -> bool: return not _trade.screen.is_open, 3.0), "B closes it")
 	await _frames(40)
+
+
+## The top button (Y) opens the map screen and closes it again, and B closes it too; the game stands still under it and goes on after.
+func _check_map_button() -> void:
+	var screen: Node = _menus.map_screen
+	var at: Vector2i = _ow.tile
+	await _tap_button(JOY_BUTTON_Y)
+	_expect(screen.is_open and paused, "Y opens the map and pauses the game")
+	await _tap_button(JOY_BUTTON_Y)
+	_expect(await _until(func() -> bool: return not screen.is_open and not paused, 3.0), "Y closes it and the game goes on")
+	await _tap_button(JOY_BUTTON_Y)
+	await _tap_button(JOY_BUTTON_B)
+	_expect(await _until(func() -> bool: return not screen.is_open and not paused, 3.0), "B closes it too")
+	_expect(_ow.tile == at and not _trade.screen.is_open, "and nothing moved or opened underneath (%s)" % str(_ow.tile))
+	await _frames(20)
 
 
 ## Hold B in a battle for B_FLEE_HOLD_SEC: the fight ends in a flee. A closes the lines of the fight.

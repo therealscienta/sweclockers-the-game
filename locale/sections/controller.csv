@@ -7,7 +7,7 @@ pad_a,"{a}: välj, prata","Controller list: btn_a. {a} is the pad's name for the
 pad_jump,Hoppa i banorna: {a} eller upp,Controller list: the jump in the boss stages is btn_a or btn_up (D-pad up or the stick).,36
 pad_b,"{b}: tillbaka, öppna väskan","Controller list: btn_b. {b} is the pad's name for the right button (pad_b_*). Back in a menu, and the bag (Väskan) on the map.",36
 pad_flee,Håll {b} i strid för att fly,Controller list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).,36
-pad_pause,{start}: paus,Controller list: btn_pause. {start} is the pad's name for its menu button (pad_start_*).,36
+pad_pause,"{start}: paus, {map}: karta","Controller list: btn_pause and btn_map. {start} is the pad's name for its menu button (pad_start_*), {map} its name for the top button (pad_map_*), which opens the map screen (V7).",36
 pad_a_xbox,A,Button name on an Xbox-style pad: btn_a is the bottom button.,12
 pad_a_playstation,Kryss (A),"Button name on a PlayStation pad: btn_a is the bottom button, which it calls cross. The letter says which button of the game it is.",12
 pad_a_nintendo,B (A),"Button name on a Nintendo pad: btn_a is the bottom button, which it calls B.",12
@@ -18,3 +18,6 @@ pad_start_xbox,Start,Name of the menu button on an Xbox-style pad: btn_pause.,12
 pad_start_playstation,Options,Name of the menu button on a PlayStation pad: btn_pause.,12
 pad_start_nintendo,Plus,Name of the menu button on a Nintendo pad: btn_pause.,12
 pad_sound_hint,Ljudet är av. Tryck på en tangent\neller klicka för att slå på det.,"Title screen, web build only: shown when the first press was on a controller. A browser does not count a controller press as the click or key that lets a page play sound.",72
+pad_map_xbox,Y,Button name on an Xbox-style pad: btn_map is the top button.,12
+pad_map_playstation,Triangel (Y),"Button name on a PlayStation pad: btn_map is the top button, which it calls triangle. The letter says which button of the game it is.",12
+pad_map_nintendo,X (Y),"Button name on a Nintendo pad: btn_map is the top button, which it calls X.",12

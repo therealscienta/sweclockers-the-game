@@ -313,7 +313,7 @@ func _check_log_screen() -> void:
 	await _frames(4)
 	_toasts.clear()
 	await _key(KEY_ESCAPE)
-	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar", "Till titelskärmen"], "the pause menu has Uppdrag (%s)" % str(_labels(pause.menu)))
+	_expect(paused and pause.is_open and _labels(pause.menu) == ["Fortsätt", "Uppdrag", "Karta", "Inställningar", "Till titelskärmen"], "the pause menu has Uppdrag (%s)" % str(_labels(pause.menu)))
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(screen.is_open and screen.list.active and not pause.menu.active, "Uppdrag opens the log")
