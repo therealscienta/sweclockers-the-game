@@ -19,6 +19,8 @@ const GDD_SYSTEMS := "res://docs/GDD-systems.md"
 const RANK_NAMES: Array[String] = ["Nybörjare", "Medlem", "Veteran", "Hedersmedlem", "Entusiast", "Legend"]
 const SAVE_PATH := "user://check_s6.json"
 const PERSIST_PATH := "user://check_s6_persist.json"
+## A real save of the v0.4.0 build (SAVE_VERSION 1): the 1.0.0 build refuses it (V6, docs/GDD-tech.md section 30).
+const SAVE_040 := "res://tools/fixtures/save_0.4.0.json"
 const TEXT_KEYS: Array[String] = [
 	"ui_hud_hp", "ui_hud_invincible", "ui_points", "ui_save_toast", "ui_rank_up_title", "ui_rank_up_body", "ui_coffee_use",
 	"ui_rank_1", "ui_rank_2", "ui_rank_3", "ui_rank_4", "ui_rank_5", "ui_rank_6",
@@ -240,7 +242,9 @@ func _check_save() -> void:
 	_ow._collected["p01"] = true
 	_expect(s.write(), "write() succeeds")
 	var raw := FileAccess.get_file_as_string(s.path)
-	_expect(raw.begins_with("{\n\t\"version\": 1"), "the file starts with its version")
+	var version: int = _game.const_int("SAVE_VERSION")
+	_expect(version >= 2, "SAVE_VERSION is past the 0.4.x saves' 1 (%d)" % version)
+	_expect(raw.begins_with("{\n\t\"version\": %d," % version), "the file starts with its version")
 	var data: Dictionary = JSON.parse_string(raw)
 	for key in ["version", "likes", "points", "hp", "playtime_sec", "flags", "rest", "position", "payouts"]:
 		_expect(data.has(key), "the file has the key %s" % key)
@@ -292,11 +296,35 @@ func _check_save() -> void:
 	_expect(not s.load_game() and s.error == s.Problem.CORRUPT, "JSON that is not a dictionary is CORRUPT")
 	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 	_write_file(SAVE_PATH, JSON.stringify({"version": 99, "likes": 5}))
+	_expect(s.inspect() == s.Problem.NEWER and s.has_save(), "inspect() says NEWER and leaves the file")
 	_expect(not s.load_game() and s.error == s.Problem.NEWER and s.has_save(), "a save from a newer build is refused and kept")
-	_write_file(SAVE_PATH, JSON.stringify({"version": 1, "likes": "lots", "points": -5, "hp": 9999, "flags": [1, 2], "rest": 3, "position": "x", "playtime_sec": null}))
+
+	# A save from an older build (V6): refused and kept like a newer one, nothing of it reaches the game, and the title can tell
+	# before it loads (inspect()). The 0.4.0 file is a real one; the others are the ways an old or edited file can say "older".
+	var untouched := {"likes": p.likes, "points": p.points, "payouts": section_state.payouts.duplicate()}
+	_events.clear()
+	s.loaded.connect(_log("loaded"))
+	var old_saves := {"the v0.4.0 save": FileAccess.get_file_as_string(SAVE_040), "version 0": JSON.stringify({"version": 0, "likes": 5}), "version -3": JSON.stringify({"version": -3, "likes": 5})}
+	old_saves["version 1 (a hand-built one)"] = JSON.stringify({"version": 1, "likes": 5, "points": 5, "hp": 5})
+	for what: String in old_saves:
+		_write_file(SAVE_PATH, old_saves[what])
+		_expect(s.inspect() == s.Problem.OLDER and s.has_save(), "inspect() says OLDER for %s and leaves the file" % what)
+		_expect(not s.load_game() and s.error == s.Problem.OLDER, "load_game() refuses %s as OLDER" % what)
+		_expect(s.has_save() and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "%s is kept until a new game replaces it (no .bad)" % what)
+	_expect(_count("loaded") == 0 and p.likes == untouched.likes and p.points == untouched.points and section_state.payouts == untouched.payouts, "an older save puts nothing into the game")
+	s.loaded.disconnect(s.loaded.get_connections()[0].callable)
+	_write_file(SAVE_PATH, "this is not json {")
+	_expect(s.inspect() == s.Problem.CORRUPT and s.has_save() and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "inspect() says CORRUPT but does not move the file")
+	_expect(not s.load_game() and s.error == s.Problem.CORRUPT, "load_game() then moves it")
+	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
+	_expect(s.inspect() == s.Problem.MISSING, "inspect() says MISSING with no file")
+	_write_file(SAVE_PATH, JSON.stringify(s.to_dict()))
+	_expect(s.inspect() == s.Problem.NONE and s.load_game() and s.error == s.Problem.NONE, "a save of this build is NONE and loads")
+
+	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": "lots", "points": -5, "hp": 9999, "flags": [1, 2], "rest": 3, "position": "x", "playtime_sec": null}))
 	_expect(s.load_game(), "wrongly typed fields still load")
 	_expect(p.likes == 20 and p.points == 0 and p.hp == 30 and p.flags.is_empty() and p.rest.room == "S1" and s.position.is_empty() and p.playtime_sec == 0.0, "wrongly typed fields fall back to the new-game values (likes %d, hp %d)" % [p.likes, p.hp])
-	_write_file(SAVE_PATH, JSON.stringify({"version": 1, "likes": -50, "points": 999999, "hp": 0}))
+	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": -50, "points": 999999, "hp": 0}))
 	s.load_game()
 	_expect(p.likes == 0 and p.rank == 5 and p.hp == 1, "a hand-edited file is clamped (Likes 0, Legend, 1 HP)")
 	# A position that does not exist.
@@ -570,12 +598,14 @@ func _check_session() -> void:
 	_ow.queue_free()
 	await _frames(2)
 
-	# No save, then a corrupt one: both start a new game.
-	for case in ["none", "corrupt"]:
+	# No save, a corrupt one, then a save of the v0.4.0 build: all start a new game, and the last is replaced by one of this build.
+	for case in ["none", "corrupt", "older"]:
 		DirAccess.remove_absolute(SAVE_PATH)
 		DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 		if case == "corrupt":
 			_write_file(SAVE_PATH, "garbage")
+		if case == "older":
+			_write_file(SAVE_PATH, FileAccess.get_file_as_string(SAVE_040))
 		p.add_likes(100)
 		_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
 		root.add_child(_ow)
@@ -590,6 +620,9 @@ func _check_session() -> void:
 		_expect(_em.repel_steps == 0 and _em.snapshot().repeat.is_empty() and is_equal_approx(_ow.chance_mult, 1.0), "a new game clears the wins and the Repel")
 		if case == "corrupt":
 			_expect(FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "the unreadable save was kept as .bad")
+		if case == "older":
+			_expect(s.error == s.Problem.OLDER and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "Continue said OLDER and kept no .bad")
+			_expect(s.inspect() == s.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION") and int(_saved().get("likes", 0)) == 20, "the new game replaced the old file with a save of this build (version %s)" % str(_saved().get("version")))
 		session2.queue_free()
 		hud2.queue_free()
 		_ow.queue_free()

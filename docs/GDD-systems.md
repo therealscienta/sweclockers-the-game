@@ -213,7 +213,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 
 | Key | Contents |
 |---|---|
-| version, playtime_sec | `SAVE_VERSION` (1); seconds of play |
+| version, playtime_sec | `SAVE_VERSION` (2 since the 1.0.0 world; a save of another version is not kept, GDD-tech section 30); seconds of play |
 | likes, points, hp | ints; rank is derived from Points |
 | flags | bosses cleared (`boss_<n>`), gates (`crysis_open`), community payouts (`<board id>_done`, `<id>_solved`, `<id>_tried_<tone>`), the Moderator (`mod_warned`, `mod_escaped`), `cheat_konami`, `invincible` |
 | rest | the last Kaffemaskin: room, tile and facing |
