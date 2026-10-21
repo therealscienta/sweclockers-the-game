@@ -19,8 +19,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o"]
-const STEP_COUNT := 34
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n"]
+const STEP_COUNT := 38
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -108,7 +108,7 @@ func _check_data() -> void:
 	for n in 6:
 		for prefix in ["ending_epilogue_", "ending_rank_"]:
 			_expect(Loc.has("%s%d" % [prefix, n + 1]), "text key %s%d exists" % [prefix, n + 1])
-	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses"]:
+	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for key in CONSTANTS:
 		_expect(_game.constants.has(key), "constants.csv has %s" % key)
@@ -265,6 +265,22 @@ func _check_quests() -> void:
 	_expect(q.is_step_done("m", "gpu") and q.is_step_done("g", "gpu"), "the card is one fact for Marknad and Grafikkort")
 	_toasts.clear()
 
+	# The errand of Nya medlemmen: out of the log until the player steps into S3, then four steps read from flags that other places set.
+	_expect(q.status("n") == &"hidden" and not _ids_of(q.list()).has("n"), "the errand is out of the log until the player comes to S3")
+	q.note("house:S3")
+	await _frames(3)
+	_expect(q.status("n") == &"open" and _steps_of(q.entry("n")) == ["talk", "marknad", "shops", "report"], "stepping into S3 opens it with four steps (%s)" % str(_steps_of(q.entry("n"))))
+	_expect(_toasts.any(func(t: Array) -> bool: return t[0] == &"new" and t[1] == "Nytt uppdrag:\n" + Loc.text("quest_n_title")), "with Nytt uppdrag (%s)" % str(_toasts))
+	for flag in ["met_newbie_s3", "seen_marknad_rules", "met_rep_unet"]:
+		_profile.set_flag(flag)
+	_expect(await _until(func() -> bool: return q.is_step_done("n", "talk") and q.is_step_done("n", "marknad"), 3.0), "the talk and Marknad steps tick from their flags")
+	_expect(not q.is_step_done("n", "shops") and q.status("n") == &"open", "the store step waits for both reps")
+	_profile.set_flag("met_rep_webhallon")
+	_profile.set_flag("newbie_s3_done")
+	_expect(await _until(func() -> bool: return q.status("n") == &"done", 3.0), "and the report finishes the errand")
+	_expect(q.is_step_done("n", "shops") and q.is_step_done("n", "report"), "with all four steps ticked")
+	_toasts.clear()
+
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()
 	_expect(stats.stages == 1 and stats.stages_n == 4 and stats.collect_n == 5 and stats.collect == 0, "stats: 1/4 stages, 0/5 collectibles (%s)" % str(stats))
@@ -409,7 +425,7 @@ func _check_widths() -> void:
 		for line in Loc.text("ending_epilogue_%d" % (n + 1)).split("\n"):
 			probe.text = line
 			_expect(probe.get_combined_minimum_size().x <= 288, "epilogue %d line '%s' fits its box" % [n + 1, line])
-	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses", "ending_thanks", "ending_vote"]:
+	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses", "ending_thanks", "ending_vote"]:
 		for line in Loc.text(key).split("\n"):
 			probe.text = line
 			_expect(probe.get_combined_minimum_size().x <= 312, "credits line '%s' fits the screen" % line)

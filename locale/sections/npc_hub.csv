@@ -38,15 +38,50 @@ npc_hub_help_s2_right,"Sladden satt löst! Tack, du räddade\nmin kväll!",Start
 npc_hub_help_s2_wrong_1,"Nej, det hjälpte inte. Har du någon\nannan lösning?",Startsidan asker reply to a wrong first answer; the player gets one more try at half reward.,72
 npc_hub_help_s2_wrong_2,Fortfarande inget. Jag frågar nån\nannanstans.,Startsidan asker reply to a wrong second answer; no reward.,72
 npc_hub_help_s2_tone_bonus,Tack för att du var snäll. Jag var\nnära att gråta.,Startsidan asker extra line when the answer's tone fits the asker (tone bonus).,72
-npc_hub_rules_name,Regelvakten,Name tag: the rules reciter in S2 (a joke NPC).,24
-npc_hub_rules_1,Regel ett: läs reglerna. Regel två:\nse regel ett.,"S2 Regelvakten, line 1 of 3, one per talk, round and round. The rules, as a loop.",72
-npc_hub_rules_2,Inga personangrepp. Du får däremot\nangripa grafikkort efter behag.,"S2 Regelvakten, line 2 of 3, one per talk, round and round. Rule about tone.",72
-npc_hub_rules_3,Moderatorn ser allt. Han säger bara\ninte alltid till först.,"S2 Regelvakten, line 3 of 3, one per talk, round and round. Foreshadows the Moderator of Övriga ämnen.",72
-npc_hub_newbie_name,Nya medlemmen,Name tag: the new member in S3 (a placeholder story NPC until the text thread writes the first errand).,24
-npc_hub_newbie_1,"Hej! Jag är ny. Presenterade mig\nförut, men ingen svarade.","S3 Nya medlemmen, line 1 of 3, one per talk, round and round. Introduction.",72
-npc_hub_newbie_2,Man får tydligen läsa de klistrade\ntrådarna först. Jag läste inte.,"S3 Nya medlemmen, line 2 of 3, one per talk, round and round. Pinned threads.",72
-npc_hub_newbie_3,Du ser ut som en som vet hur Sajten\nfungerar. Hur fungerar Sajten?,"S3 Nya medlemmen, line 3 of 3, one per talk, round and round. Asks the player.",72
-npc_hub_bugs_name,Buggjägaren,Name tag: the bug reporter in S4 (a joke NPC).,24
-npc_hub_bugs_1,Jag har hittat en bugg i spelet:\njag kan inte gå genom väggar.,"S4 Buggjägaren, line 1 of 3, one per talk, round and round. A bug report about the game itself.",72
-npc_hub_bugs_2,Rapport: kaffet tar slut ibland.\nStatus: fungerar som avsett.,"S4 Buggjägaren, line 2 of 3, one per talk, round and round. Another one.",72
-npc_hub_bugs_3,Förslag: en knapp som gör allt\nbättre. Prioritet: hög.,"S4 Buggjägaren, line 3 of 3, one per talk, round and round. A suggestion.",72
+npc_hub_rules_name,Regelvakten,"Name tag: the rules reciter in S2 (class C, the joke NPC of Forumregler: läs innan du postar). Officious, loops, never wrong and never helpful. Foreshadows the Moderator.",24
+npc_hub_rules_intro_1,Stopp! Har du läst reglerna?\nNej. Det har ingen. Därför står jag\nhär och läser dem högt.,"S2 Regelvakten, first talk, box 1 of 3.",108
+npc_hub_rules_intro_2,Regel ett: var trevlig. Regel två:\nfråga inte samma sak två gånger.\nRegel tre: se regel ett.,"S2 Regelvakten, first talk, box 2 of 3. The rules as a loop.",108
+npc_hub_rules_intro_3,Bryter du mot dem hör Moderatorn av\nsig. Först en varning. Sen hammaren.,"S2 Regelvakten, first talk, box 3 of 3. Foreshadows the Moderator of Övriga ämnen: a warning first, then the ban.",72
+npc_hub_rules_1,Dubbelpostning är förbjudet.\nDubbelpostning är förbjudet.,"S2 Regelvakten, later talks (a rotation, one per talk, round and round). Double posting, said twice.",72
+npc_hub_rules_2,Inga personangrepp. Du får däremot\nangripa grafikkort efter behag.,"S2 Regelvakten, rotation. The rule about tone.",72
+npc_hub_rules_3,Moderatorn ser allt. Han säger bara\ninte alltid till först.,"S2 Regelvakten, rotation. Foreshadows the Moderator.",72
+npc_hub_rules_4,Bumpa inte gamla trådar. Särskilt\ninte den här. Den är från 2009.,"S2 Regelvakten, rotation. Bumping old threads.",72
+npc_hub_rules_5,Citera inte hela inlägget bara för\natt skriva: instämmer.,"S2 Regelvakten, rotation. Quoting a whole post to agree.",72
+npc_hub_rules_6,Läs reglerna igen. De har ändrats.\nVi säger aldrig hur.,"S2 Regelvakten, rotation. The rules change without notice.",72
+npc_hub_rules_7,Skriv i rätt tråd. Eller i Övriga\nämnen. Där går allt.,"S2 Regelvakten, rotation. Off-topic belongs in Övriga ämnen (a nod to the section the Moderator guards).",72
+npc_hub_rules_warned,"Du har fått en varning, hör jag.\nDet stod i reglerna. Regel fyra.","S2 Regelvakten, rotation entry that plays only after the Moderator has warned the player (flag mod_warned).",72
+npc_hub_rules_escaped,Du kom undan Moderatorn. Det borde\nvara mot reglerna. Jag kollar.,"S2 Regelvakten, rotation entry that plays only after the player escaped the Moderator (flag mod_escaped).",72
+npc_hub_rules_saved,Du räddade Sajten. Det kräver tre\nvittnen och en bifogad skärmdump.,"S2 Regelvakten, rotation entry that plays only after Stortrollet is down (flag boss_4).",72
+npc_hub_newbie_name,Nya medlemmen,"Name tag: the new member in S3 (class B, the story NPC of Ny medlem? Presentera dig här). Eager, anxious, takes everything literally. The first errand beyond S1: read Handla säkert på Marknad and talk to the two store reps.",24
+npc_hub_newbie_intro_1,"Hej! Jag är ny här. Jag skrev en\npresentation i tråden, men ingen\nsvarade. Är det normalt?","S3 Nya medlemmen, first talk, box 1 of 4.",108
+npc_hub_newbie_intro_2,Jag vågar inte posta något mer innan\njag vet hur Sajten funkar. Man ska\nvisst läsa de klistrade trådarna.,"S3 Nya medlemmen, first talk, box 2 of 4. Sets up the errand: the pinned threads.",108
+npc_hub_newbie_intro_3,Kan du läsa den klistrade tråden\nHandla säkert på Marknad åt mig?\nJag är rädd att bli lurad.,"S3 Nya medlemmen, first talk, box 3 of 4. The first half of the errand: step into M1 (flag seen_marknad_rules).",108
+npc_hub_newbie_intro_4,Och prata med Unet och Webhallon i\nFyndtrådar. De svarar visst på\nfrågor. Kom sen tillbaka!,"S3 Nya medlemmen, first talk, box 4 of 4. The second half of the errand: talk to the reps in F2 and F3 (flags met_rep_unet and met_rep_webhallon).",108
+npc_hub_newbie_wait_marknad,Har du hunnit till Marknad än? Jag\nsitter här och uppdaterar tråden.,"S3 Nya medlemmen, errand open, rotation entry that plays while the Marknad pinned thread is not read (flag seen_marknad_rules not set).",72
+npc_hub_newbie_wait_shops,Tack för Marknad! Nu vill jag veta\nvad butikerna i Fyndtrådar säger.,"S3 Nya medlemmen, errand open, rotation entry: Marknad is read, neither store rep is talked to.",72
+npc_hub_newbie_wait_unet,Webhallon är klar. Kvar är Unet i\nFyndtrådar. Frågor besvaras visst\ni ordning.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Webhallon done, Unet left.",108
+npc_hub_newbie_wait_webhallon,Unet är klar. Kvar är Webhallon. Jag\nhör att det går högt där.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Unet done, Webhallon left.",72
+npc_hub_newbie_wait_1,Ingen har svarat på mitt inlägg än.\nDet är lugnt. Jag uppdaterar bara.,"S3 Nya medlemmen, errand open, rotation entry with no condition (a rotation must have one).",72
+npc_hub_newbie_wait_2,Är det normalt att ingen svarar? Jag\nhar läst att man ska vara tålmodig.,"S3 Nya medlemmen, errand open, rotation entry with no condition.",72
+npc_hub_newbie_report_1,"Tillbaka! Du säger aldrig något, men\njag ser på dig att du inte lät dig\nlura på Marknad. Du kollade priset.","S3 Nya medlemmen, errand done, box 1 of 5. The mascot is silent, so the new member reads the answer from the player's face.",108
+npc_hub_newbie_report_2,Unet har svarat på 212 frågor. 211\nvar samma fråga. Jag hade ställt den\nockså. Utan att läsa först.,"S3 Nya medlemmen, errand done, box 2 of 5. Echoes the Unet rep's idle line (npc_fynd_rep_unet_idle_1).",108
+npc_hub_newbie_report_3,"Nu vågar jag posta! Jag skrev en ny\npresentation, med bild och allt. Tre\nsvar på en timme!","S3 Nya medlemmen, errand done, box 3 of 5.",108
+npc_hub_newbie_report_4,Alla tre sa: Använd sökfunktionen.\nDet är väl ett slags välkomnande?,"S3 Nya medlemmen, errand done, box 4 of 5. The punchline: forum culture.",72
+npc_hub_newbie_report_5,Tack ändå. Du var den första som\nbrydde sig om mig här. Jag har\ngillat dig. Bokstavligen.,"S3 Nya medlemmen, errand done, box 5 of 5. The sweet end; Gilla is the like button.",108
+npc_hub_newbie_after_1,Jag har lärt mig att man ska läsa\nförst och posta sen. Nästan alltid.,"S3 Nya medlemmen, after the errand (a rotation, one per talk, round and round).",72
+npc_hub_newbie_after_2,Jag har ändrat min signatur till:\nanvänd sökfunktionen.,"S3 Nya medlemmen, after the errand, rotation.",72
+npc_hub_newbie_react_beige,Någon skrev att Beigetornet slutat\npipa. Jag visste inte att den pep.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 1 (flag boss_1). Echoes the boss thread title Beigetornet piper vid start.",72
+npc_hub_newbie_react_gpu,GrillForce Ugn 9000 ska vara borta.\nMin lägenhet är två grader svalare.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 2 (flag boss_2).",72
+npc_hub_newbie_react_psu,Glödvolt 850 ska ha slutat lukta\nbränt. Jag trodde det var mina\nkanelbullar.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 3 (flag boss_3). Smell only, never fire.",108
+npc_hub_newbie_react_troll,Stortrollet är borta! Jag skrev\ngrattis i tråden. Det blev tre\nsidor om ananas.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 4 (flag boss_4). Echoes the pizza thread of O1.",108
+npc_hub_bugs_name,Buggjägaren,"Name tag: the bug reporter in S4 (class C, the joke NPC of Förslag och buggrapporter). Files bug reports about the game itself, in forum jargon (Status, Prio, duplikat).",24
+npc_hub_bugs_intro_1,Välkommen till tråden för buggar och\nförslag. Jag är här varje dag.\nJag har 1 809 svar. Alla mina.,"S4 Buggjägaren, first talk, box 1 of 2. The reply count is the one on the sign (thread_sign_s4).",108
+npc_hub_bugs_intro_2,Jag rapporterar fel i själva spelet.\nUtvecklaren läser aldrig mina\nrapporter. Det är en bugg också.,"S4 Buggjägaren, first talk, box 2 of 2. Breaks the fourth wall, lightly.",108
+npc_hub_bugs_1,Bugg: jag kan inte gå genom väggar.\nStatus: fungerar som avsett.,"S4 Buggjägaren, later talks (a rotation, one per talk, round and round). A bug report about the game.",72
+npc_hub_bugs_2,Bugg: Kaffemaskinen är gratis. Det\nkan inte vara meningen. Prio: hög.,"S4 Buggjägaren, rotation. The free coffee is a bug.",72
+npc_hub_bugs_3,Förslag: en knapp som gör allt\nbättre. Status: duplikat. Se tråden\nom en knapp som gör allt bättre.,"S4 Buggjägaren, rotation. A suggestion that is a duplicate of itself.",108
+npc_hub_bugs_4,Rapport: Stammisen upprepar sig.\nSvar från Stammisen: Det har\ndiskuterats förut.,"S4 Buggjägaren, rotation. Echoes Stammisen's idle line.",108
+npc_hub_bugs_5,Rapport: spelet pausas när jag\ntrycker på pausa. Jag har inte\nbett om det.,"S4 Buggjägaren, rotation. The pause menu as a bug.",108
+npc_hub_bugs_6,Bugg: det funkar inte hos mig.\nSvar: funkar hos mig. Stängd.,"S4 Buggjägaren, rotation. The classic: works on my machine.",72
+npc_hub_bugs_cheat,Jag såg dig skriva in en gammal kod.\nJag har rapporterat det som fusk.\nStatus: kan ej återskapa.,"S4 Buggjägaren, rotation entry that plays only after the Konami code was used (flag cheat_konami).",108
+npc_hub_bugs_troll,Rapport: Stortrollet har försvunnit.\nStatus: fungerar som avsett.,"S4 Buggjägaren, rotation entry that plays only after Stortrollet is down (flag boss_4).",72

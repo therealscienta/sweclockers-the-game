@@ -38,3 +38,8 @@ quest_o_derail,Gå in i Tråden som aldrig stängs.,"Övriga ämnen step: reach 
 quest_d_link,Ta trappan i Intal eller AMDÖ?,"Stationära datorer step: the boss link is upstairs in the house D2, which is named by its address (thread_d2_title: keep the two in step).",36
 quest_g_link,Ta trappan i Nvidja eller AMDÖ?,"Grafikkort step: the boss link is upstairs in the house G2, named by its address (thread_g2_title: keep the two in step).",36
 quest_k_link,Ta trappan i Mer volt?,"Kylning och överklockning step: the boss link is upstairs in the house K2, named by its address (thread_k2_title: keep the two in step).",36
+quest_n_title,Hjälp den nya medlemmen,Quest title of the optional errand from Nya medlemmen in S3.,24
+quest_n_talk,Prata med Nya medlemmen.,Step: talk to the new member in S3 (Ny medlem? Presentera dig här).,36
+quest_n_marknad,Läs Handla säkert på Marknad.,"Step: step into M1, the pinned thread of Marknad (thread_m1_title: keep the two in step).",36
+quest_n_shops,Prata med Unet och Webhallon.,Step: talk to the two store reps of Fyndtrådar (F3 and F2).,36
+quest_n_report,Gå tillbaka till Nya medlemmen.,Step: go back to the new member in S3 for the report.,36

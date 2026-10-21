@@ -33,3 +33,7 @@ o,help,quest_step_help,,flag:help_o2_done,,0,O2,
 o,derail,quest_o_derail,,fact:house:O3,,0,O3,Past the derail doors to the hall O3 (the house of Stortrollet).
 o,link,quest_step_link_boss,boss=boss_name_troll,fact:stage:B4|boss:4,,0,O3,
 o,beat,quest_step_beat_boss,boss=boss_name_troll,boss:4,,0,O3,Stortrollet: the end of the game.
+n,talk,quest_n_talk,,flag:met_newbie_s3,,0,,Talk to Nya medlemmen in S3.
+n,marknad,quest_n_marknad,,flag:seen_marknad_rules,,0,,"Step into M1, Handla säkert på Marknad (Trade sets seen_marknad_rules there)."
+n,shops,quest_n_shops,,flag:met_rep_unet+flag:met_rep_webhallon,,0,,"Talk to both store reps, Unet in F3 and Webhallon in F2 (their first talks set the flags)."
+n,report,quest_n_report,,flag:newbie_s3_done,,0,,Go back to S3 for the report (its dialogue sets newbie_s3_done).
