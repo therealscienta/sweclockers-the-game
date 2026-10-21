@@ -4,6 +4,8 @@ Draft for M2 · 2026-10-17 · Prompt P-05 · Inputs: `docs/CONCEPT.md`, `docs/CU
 
 Changed 2026-10-20 (art redo, Dennis's decisions of 20 Oct): the screen, the palette, the no-anti-aliasing rule and the per-image colour budgets hold for every asset. Overworld and stage sprites stay 16x16, and Swec-gubben wears a steel suit with an ink tie on them (section 3). Battle sprites grow to 64x64 and come from Leonardo art (section 8). The map tileset `ts_ov_map.png` has its own section (9). How Leonardo is used, and what it may and may not receive, is section 10. Rules moved to section 11. Sections 1 to 7 keep their numbers. Sources: `/mnt/project-files/art-redo/handover.md`, `/mnt/project-files/world-map/tile-list.md`, `/mnt/project-files/world-map/engine-handover.md`.
 
+Planned 2026-10-21 (Art and world overhaul, Dennis's interview, section 12): overworld characters move to 16x24, the bosses leave the side-scroll stages for the turn-based battle and get 64x64 battle sprites (Dennis's decision the same evening), the world gets a house kit in three sizes with interiors that repeat their fronts, and Leonardo is tried for the 16x24 characters. Nothing in section 12 is drawn yet; until a redraw lands, sections 2, 3, 9 and 10 describe the art that exists.
+
 ## 1. Palette
 
 16 colours, index = hex digit. The digit is P-06's character map and `.` is transparent. No other colour exists. Sprites are never blended, tinted or alpha-faded; the only alpha is the screen fade to ink.
@@ -61,7 +63,7 @@ Run by script: WCAG contrast, CIEDE2000 (ΔE) and Machado 2009 colour-blind simu
 ## 2. Tech spec
 
 - Screen 320x180, integer scale, nearest filter, no mipmaps, 1-bit transparency, whole-pixel positions, no sprite rotation or scaling.
-- Rooms are 20x11 tiles, 320x176. The spare 4 px become 2 px ink bars top and bottom. UI sits on a 40x22 grid of 8 px cells.
+- Rooms are 20x11 tiles, 320x176. The spare 4 px become 2 px ink bars top and bottom. UI sits on a 40x22 grid of 8 px cells. Planned (section 12): a house is a room of 9x6, 14x8 or 20x11 tiles, centred on the screen, and overworld characters are 16x24.
 - Sizes: tiles, overworld sprites, stage sprites, items, awards and small FX 16x16. Battle sprites (Swec-gubben and the 8 enemy types) 64x64 (section 8). Bosses and large FX 32x32; Stortrollet 48x48. UI parts in multiples of 8. Backdrops 320x180; `title_logo` 160x48.
 - Outline: 1 px ink outside the silhouette of every sprite. Inside, use shade and light colours; ink only for eyes, lenses, mouth, the tie edge and the 16x16 mascot's tie. Tiles have no outline except wall rims.
 - Shading: at most 3 tones per material (shade, base, light), light from the top left, no dither in sprites. Backdrops and heat shimmer may use a 2x2 Bayer dither.
@@ -447,7 +449,7 @@ Leonardo.ai makes two kinds of input: battle sprites (web app) and backdrops and
 
 | Tool | Used for | Not used for |
 |---|---|---|
-| Leonardo web app (Dennis, 1024x1024, a pixel-art model or style preset, 4 to 8 images per subject) | The 64x64 battle sprites | Anything at 16x16 |
+| Leonardo web app (Dennis, 1024x1024, Nano Banana 2.1 with Style None, 4 to 8 images per subject) | The 64x64 battle sprites, the four bosses' among them since the overhaul; the 16x24 characters as a trial (section 12) | Tiles and anything at 16x16 |
 | Leonardo connector, Lucid Origin ($0.0075 at 1024x576, $0.0164 at 1536x864) | The 4 battle backdrops, `title_screen`, concepts (such as town looks for the map), contest images | Sprites: it mixes 8 and 16 px pixels and ignores pose instructions, and it has no negative prompt, style preset or reference image |
 | Leonardo connector, Ideogram 3.0 | A lettering sketch for `title_logo`, which is then redrawn by hand or in the forge | A final logo |
 | `tools/forge.py` | Tiles, UI, item icons, effects, every 16x16 sprite | |
@@ -519,3 +521,103 @@ ASSUMED:
 - Colour-blind checks are simulation only; no testers.
 - Tileset bake script ships with P-06's first run.
 - Priority P0 is the M3 vertical slice plus the enemies of S2, D2 and D3; sprite frame counts and fps are starting values that P-10 may retune on the build.
+
+## 12. Overhaul for 1.0.0 (planned)
+
+Source: Dennis's interview of 21 Oct 2026 and his boss decision of the same evening (the side-scroll stages leave 1.0.0 and the bosses are fought in the battle, `/mnt/project-files/ideas/boss-and-progression-decisions.md`); the schedule is `docs/ROADMAP-1.0.md` (A1 to A6) and the world is `docs/WORLD-1.0.md`. The pictures are in `docs/screenshots/art-overhaul/` and are mock-ups drawn over the game's own tiles and sprites, not final art: `1-interior-marknad.png` and `2-interiors-stationara-fyndtradar.png` (interiors, option B against today), `3-exterior-marknad.png` and `4-exteriors-three-towns.png` (towns), `5-house-kit-marknad.png` and `6-house-kit-stationara.png` (the house kit at three sizes, outside and inside).
+
+### 12.1 What stays and what changes
+
+| Stays | Changes |
+|---|---|
+| 320x180, the 16 colours, integer scale, no anti-aliasing, the colour budgets (section 2) | Overworld characters: 16x24 instead of 16x16 |
+| 16x16 tiles, the slot contract of the tilesets (section 5, `tools/forge_art/README.md`) | The four bosses: 64x64 battle sprites (12.7) |
+| The 64x64 battle sprites and the backdrops (done, not reworked); the side-scroll stage art, dormant with the stages | The house kit, the town ground, the interiors (12.3 to 12.5) |
+| Swec-gubben's suit jacket, bald dome, round glasses, tufts, tie | The pipeline: Leonardo is tried for 16x24 characters (12.6) |
+| The Moderator, 16x16 | Shadows under props and characters, shade under walls (12.5) |
+
+### 12.2 Characters at 16x24
+
+- **Size.** An overworld character frame is 16 px wide and 24 px tall; a strip is `16 x frames` wide. The engine takes the frame height from the file, so 16x16 and 16x24 characters stand on one screen (the Moderator is 16x16; if the redraw of the existing NPCs is cut they stay 16x16 beside a 16x24 Swec). Tiles stay 16x16.
+- **Anchor.** The feet are on the bottom row of the frame, and the frame's bottom edge is the bottom edge of the tile the character stands in; the head overlaps the tile above. Collision stays one tile. A character is drawn in front of what is behind it and behind what is in front of it, by the row of its feet.
+- **Proportions.** A tall chibi: the head about 9 to 10 rows (the big round dome of the battle sprite, so the glasses, tufts and smile read), the body 8 rows, the legs 6. His look follows the battle sprite, not the other way round: bald dome with side tufts, round glasses, wide smile, suit jacket, white shirt, dark tie.
+- **Colours.** Budget **six with ink counted** (a proposal; the first cleaned frame fixes it, as it did for the battle sprite): ink, sand (skin), paper (shirt V, tufts, lens centres), steel (suit), dusk (suit shade, trousers) and one free slot for the tie or a cuff accent. The legibility rule stands (section 11 rule 3): on dusk floors the suit is carried by the outline, the sand head and the paper collar, and every frame is checked on the Startsidan and Fyndtrådar floors.
+- **Frames, overworld** (`swec_ov`, the same 15 as today): idle_d, idle_u, idle_r (1 each) and walk_d, walk_u, walk_r (4 each, 8 fps); west is the east strip flipped. Contact frames drop one foot a pixel, passing frames lift the body a pixel, the head never changes so the face does not jitter (section 3).
+- **Stage frames: none.** The side-scroll stages leave 1.0.0, so `swec_side` and the five stage enemies (`spr_enemy_*_st_<anim>`) stay 16x16 as drawn and are not redrawn.
+- **NPCs.** The eight NPCs (every `npc` row of `data/assets.csv` but the Moderator's) follow at 16x24 (A3). Their strips keep the names `spr_npc_*_idle`; the Moderator's strips stay 16x16, and the 64x64 battle strips are not touched.
+- **Vehicle.** If it lands (V8) it gets a ride set (`swec_ride`, same anchor, frame width decided with the design) and no run button.
+- **Names.** `spr_player_swec_ov_<anim>.png` stays; only the height of the file changes. The `data/assets.csv` row `swec_ov` says 16x24.
+
+### 12.3 The house kit
+
+Every town has one front design (section 9: a forum page, a bazaar stall, a shop with price tags, a beige case, a graphics card, a radiator and a cardboard tent). The kit makes three sizes of it without drawing new fronts: a front is 4 columns by 3 rows today, columns 0 (left end), 1 (the door), 2 (a plain wall piece) and 3 (right end), and the sizes are assembled from them in code by the map loader.
+
+| Size | Outside | Columns | Inside |
+|---|---|---|---|
+| Small | 3 x 3 tiles | 0, 1, 3 | 9 x 6 |
+| Medium | 4 x 3 | 0, 1, 2, 3 | 14 x 8 |
+| Large | 6 x 3 | 0, 2, 1, 2, 2, 3 | 20 x 11 |
+
+- **One door**, on the bottom row of the door column; the door tile is `ov_door_building`. No other tile of a front is a way in.
+- **Landmarks** have their own front: Beigetornet's hall in Stationära datorer (a large front with a tall sign, the biggest in town) and Stortrollet's hall in Övriga ämnen (a large front of its own). Two new fronts, drawn in the forge.
+- **Locked houses** use the town's front with the door tile replaced by a boarded door and a small board that says Under uppbyggnad. One new tile and one new prop per town set (the board), drawn once.
+- **Open plots** are a fenced lot with a sign and a bit of scenery (two props), so a plot reads as a lot and not as a hole. Two props in the map set.
+- **Stairs** inside a house are two tiles, up and down, in each of the three interior sets that have a second floor (Stationära, Grafikkort, Kylning).
+- **Door signs**: the existing `ov_sign_door` stands beside every house; its text is the thread title (`docs/WORLD-1.0.md` section 9).
+- The accent colours and rim of each front follow the area's accent row (section 1).
+
+### 12.4 Town ground and signage (option C, reduced)
+
+Each town gets its own ground so the player can tell where they are before reading the name: the road and yard tiles of the map set carry the town's accent (Startsidan dusk paving with a navy square, Marknad brown cobbles, Fyndtrådar dusk with lime kerbs, Stationära datorer beige paving, Grafikkort ink with orange vents, Kylning ink with sky pipe-covers, Övriga ämnen ink with violet litter). Signage is a street sign or banner per town, drawn once as a prop of 2 x 1 tiles, plus the door signs. Animation is at most one detail per town (a flag, a fan, a LED), two frames at 2 fps, in the tileset, with no scripted motion. All of it is calm: no more than a handful of props per screen.
+
+### 12.5 Interiors that match their houses (option B) and shadows (option A, reduced)
+
+- **Repeat the front.** An interior's wall face, floor and rug repeat the materials of the front of the same town: Marknad's brown planks and awning, Stationära's beige case, Fyndtrådar's price banner, and so on for the other four, following the recipe of the mock-ups. A large front is a large room: the roof, wall and door repeat, and the door of the interior is the one door.
+- **Calm.** No worn paths, stains or cracks, no extra clutter beyond the props that the room's content needs (the mock-ups' known weakness: option B's first draft was heavier than today's, so the final is lighter).
+- **Shadows and wall shade** (code, no new tiles): a 3 px skirting shade under the top wall and 2 px beside the left wall in the floor's shade, a silhouette shadow 1 px right and 2 px down under every prop, and an oval under each character's feet (drawn once into a cached `ImageTexture`, as `GroundShadow.oval` does, never as many `draw_rect` calls). Light comes from the top left.
+- **Door mats** are not drawn: the interior has one door and the player arrives on the tile in front of it.
+
+### 12.6 Pipeline for 16x24 and the boss art
+
+1. **Prompts** are written by Claude in the art thread and logged in `docs/ASSETS.md`. A character prompt is the battle prompt of section 10 with the grid line changed to `on a 16 by 24 pixel grid, tall chibi proportions, front view standing` (or back, or side), the character described by its traits, and the style block unchanged.
+2. **Generation** by Dennis in the Leonardo web app (Nano Banana 2.1, Style None, private mode on the paid plan), 4 to 8 images per prompt, the best one or two uploaded.
+3. **Key poses.** Three per character: front, back and side. They go through `tools/leonardo_clean.py` (grid, snap, budget, outline) at the size above.
+4. **Boss battle sprites** are enemy prompts of section 10 (the 64 by 64 grid, the boss's look from its asset row, facing left, the style block unchanged), one prompt for the idle pose and one for the wind-up or state pose of each boss.
+5. **Frames** are built by hand in the forge from the key poses (`tools/forge_art/mascot.py` and the NPC modules), with the contact and passing rules of section 3. A walk cycle is never generated.
+6. **Check.** `python3 tools/forge.py --check` checks palette, budget and size; the first frame of every new asset is looked at in the engine on a dusk floor.
+7. **Trial and fallback.** Batch 1 (the Swec key poses) is the trial of Leonardo at this size. If the grid will not hold at 24 rows, the 16x24 Swec is drawn by hand in the forge, as the 16x16 one was, and Dennis picks between the two; that keeps A1 in `main` by G1.
+
+| Batch | Asks for | Prompts | Needed by |
+|---|---|---|---|
+| 1 | Swec-gubben key poses (front, back, side), overworld | 3 | Mon 26 Oct |
+| 2 | The eight existing NPCs at 16x24 | 8 | Fri 30 Oct |
+| 3 | The four bosses at 64x64: idle pose and wind-up or state pose each | 8 | Fri 30 Oct |
+| 4 | Only if the page phases land (a Should): one backdrop variant per boss, made with the connector by Claude, each cost shown to Dennis | up to 4 | Sun 8 Nov |
+| 5 | The vehicle (if go) and the new NPCs (8 to 10) | up to 12 | Wed 11 Nov |
+
+### 12.7 Boss battle sprites (the four bosses)
+
+The bosses are fought in the turn-based battle in 1.0.0 (Dennis, 21 Oct), so they need what every enemy has there and no stage art. Four 64x64 battle sprites in the pipeline of section 8: Beigetornet (a beige tower case with an angry floppy-drive face), GrillForce Ugn 9000 (a triple-fan card glowing red), Glödvolt 850 (a scorched supply with swollen capacitors) and Stortrollet (the troll on his gaming-chair throne), drawn from the looks of their stage rows in `data/assets.csv`, facing left, with a budget of 10 and the enemy height (`--max-height 60`).
+
+- **Frames.** idle (2, 2 fps) and hurt (1) as for any enemy (section 8), plus `telegraph` (1), the wind-up shown under the red "!", and one state frame where the boss's signature rule needs one: Beigetornet `dazed`, GrillForce `throttle` (blue), Glödvolt `core` (the capacitors gone). Stortrollet needs none: his gold and red bait are the Likes icon and the Undvik award, which exist.
+- **Glödvolt's capacitors** are three small targets beside him, drawn in the forge at 16x16 (the stage's `st_capacitor` look, idle and popped), not part of his 64x64 cell.
+- **Gauges** (an extra) reuse the stage's `heat_meter` and `boss_pips` cells in the battle's plate; no new art.
+- **Page phases** (an extra) change the backdrop and the music: a backdrop variant per boss from the connector (batch 4), cleaned as in section 10, only if that extra lands.
+- **Minion waves** (an extra) use the trolls' and bots' existing 64x64 battle sprites.
+- **Not drawn.** The stage tilesets, the 32x32 and 48x48 stage bosses, the 16x16 stage enemies, the stage hazards and `StageArt.draw_backdrop` stay as they are, dormant with the stage code, for a later minigame.
+
+### 12.8 Changes to the rules and the asset list
+
+- **Rule 3** ("carry sprites on light fills over dark floors") applies at 16x24 with the six-colour budget of 12.2.
+- **Section 2**: the sizes line gains 16x24 for overworld characters; the colour budget line gains "16x24 six".
+- **Rule 6** gains "the Leonardo web app is used for 16x24 characters and the boss battle sprites".
+- **`data/assets.csv`** (149 rows): `swec_ov` becomes 16x24; the eight NPC rows (not `ov_moderator`) become 16x24; four new 64x64 boss battle rows (`boss_*_battle`: idle, telegraph, hurt and the state frame of 12.7) and one 16x16 row for Glödvolt's battle capacitors; the stage rows (`swec_side`, the `*_st` enemies, the `st_*` tiles, the four stage bosses) stay as they are and are marked dormant; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle if they land. Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
+
+ASSUMED (section 12):
+
+- The six-colour budget for 16x24 is a proposal; the first cleaned Swec frame may move it by one.
+- The kit's column trick (3 and 6 wide from the 4-wide front) needs the front's column 2 to be a plain wall piece; D's column 3 and G's and K's column 0 keep their back-door gaps today, and with no back doors those gaps become plain wall.
+- Light comes from the top left, as in section 2, for the new shadows.
+- The vehicle's frames and colours wait for its design.
+- The four boss battle sprites take the enemy height (60 rows in the 64x64 cell) like the other foes; a bigger cell for Stortrollet, the last boss, would need a second battle layout and is not planned.
+- `boss_*_battle` is a working id for the new rows; the build thread may name them otherwise.
