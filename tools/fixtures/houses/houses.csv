@@ -1,0 +1,5 @@
+id,town,size,col,row,class,up,landmark
+D1,D,L,8,5,A,,
+D2,D,M,16,5,A,D3,
+D4,D,S,33,5,C,,
+D5,D,S,23,5,L,,

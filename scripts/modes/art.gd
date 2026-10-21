@@ -170,6 +170,10 @@ static func _stand_in(id: String) -> Image:
 			return _barrier_strip()
 		"ov_door_building":
 			return _door_strip()
+		"ov_stairs_up":
+			return _stairs_strip(true)
+		"ov_stairs_down":
+			return _stairs_strip(false)
 	return null
 
 
@@ -216,4 +220,19 @@ static func _door_strip() -> Image:
 	image.fill_rect(Rect2i(3, 2, 10, 14), Palette.BROWN)
 	image.fill_rect(Rect2i(4, 3, 8, 5), Palette.SAND)
 	image.fill_rect(Rect2i(10, 10, 2, 2), Palette.GOLD)
+	return image
+
+
+## The stairs of a house, until the interior sets draw theirs (A4): four treads in an ink frame that narrow away from the player, so
+## the flight reads as going up (`up`) or down, with a gold chevron on the far tread.
+static func _stairs_strip(up: bool) -> Image:
+	var image := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(1, 1, 14, 14), Palette.INK)
+	for step in 4:
+		var width := 6 + 2 * (step if up else 3 - step)
+		var y := 2 + 3 * step
+		image.fill_rect(Rect2i(8 - width / 2, y, width, 2), Palette.MIST)
+		image.fill_rect(Rect2i(8 - width / 2, y + 2, width, 1), Palette.STEEL)
+	var tip := 3 if up else 11
+	image.fill_rect(Rect2i(7, tip, 2, 1), Palette.GOLD)
 	return image

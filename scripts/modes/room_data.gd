@@ -32,9 +32,26 @@ const AREA_KEYS: Dictionary[String, String] = {
 ## The ways a doors.csv `way` names, and `here`: the player stands on the destination tile itself.
 const WAYS: Dictionary[String, Vector2i] = {"n": Vector2i.UP, "s": Vector2i.DOWN, "e": Vector2i.RIGHT, "w": Vector2i.LEFT}
 const WAY_HERE := "here"
+## The room the houses of `houses.csv` stand on, and the sizes of their interiors by house size.
+const WORLD := "MAP"
+const INTERIOR_SIZES: Dictionary[String, Vector2i] = {"S": Vector2i(9, 6), "M": Vector2i(14, 8), "L": Vector2i(20, 11)}
+## First slot of each town's 4x3 front in ts_ov_map.png (`ts_ov_map.png` is 16 slots wide, a front reads row by row), and the
+## columns of that front a house of each size is assembled from, left to right (docs/ART-BIBLE.md section 12.3). Column 1 is the
+## door piece, on the bottom row of the front; the front is FRONT_ROWS tall.
+const FRONT_BASE: Dictionary[String, int] = {"S": 64, "M": 68, "F": 72, "D": 76, "G": 112, "K": 116, "O": 120}
+const FRONT_COLUMNS: Dictionary[String, Array] = {"S": [0, 1, 3], "M": [0, 1, 2, 3], "L": [0, 2, 1, 2, 2, 3]}
+const FRONT_DOOR_COLUMN := 1
+const FRONT_ROWS := 3
+## The `gate` of a door that never opens: the front of a locked house (class `L`), a board that says it is under construction.
+const GATE_LOCKED := "locked"
 
 var id := ""
 var area := ""  ## S, M, F, D, G, K or O
+## The id of the house this room is the ground floor or the second floor of (houses.csv); "" for the map and for a room that no
+## house owns. A second floor shows its house's title.
+var house := ""
+## On the world map: the houses standing on it by id (houses.csv rows: {id, town, size, door, class, up, landmark}).
+var houses: Dictionary[String, Dictionary] = {}
 ## The key of the tileset the room is drawn from (Art.TILESETS); the area's own unless rooms.csv names another.
 var tileset := ""
 var safe := false
@@ -50,7 +67,7 @@ var grid: PackedStringArray = []
 var cols := COLS  ## the grid's width and height in tiles
 var rows := ROWS
 var start := NO_TILE
-var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is pager, link, derail (a link that the Moderator watches, S16), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
+var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is house (a front door and its way out), stairs (between the floors of a house), pager, link, derail (a house door or link that the Moderator watches, S16), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
@@ -98,7 +115,52 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 	if FileAccess.file_exists(dir + "map_regions.csv"):
 		for row in CsvTable.rows(dir + "map_regions.csv"):
 			rooms[row.room].regions.append({"rect": Rect2i(int(row.col), int(row.row), int(row.w), int(row.h)), "area": row.area})
+	var world: RoomData = rooms.get(WORLD)
+	for house in load_houses(dir).values():
+		if world != null:
+			world.houses[house.id] = house
+			world._place_front(house)
+		for room_id: String in [house.id, house.up]:
+			if rooms.has(room_id):
+				rooms[room_id].house = house.id
 	return rooms
+
+
+## The houses of a data folder (`houses.csv`: id, town, size, col and row of the front door on the map, class, the id of the second
+## floor, the landmark front): id -> {id, town, size, door: Vector2i, class, up, landmark}. A folder without the file has none.
+static func load_houses(dir := DATA) -> Dictionary[String, Dictionary]:
+	var found: Dictionary[String, Dictionary] = {}
+	if FileAccess.file_exists(dir + "houses.csv"):
+		for row in CsvTable.rows(dir + "houses.csv"):
+			found[row.id] = {
+				"id": row.id, "town": row.town, "size": row.size, "door": _tile(row), "class": row["class"], "up": row.up,
+				"landmark": row.landmark,
+			}
+	return found
+
+
+## The columns of the town's front that a house of `size` is assembled from, left to right.
+static func front_columns(size: String) -> Array:
+	return FRONT_COLUMNS.get(size, [])
+
+
+## The rectangle on the map a house stands in: as wide as its columns, FRONT_ROWS tall, with the door piece on its bottom row.
+static func front_rect(house: Dictionary) -> Rect2i:
+	var columns := front_columns(house.size)
+	var door: Vector2i = house.door
+	return Rect2i(door.x - columns.find(FRONT_DOOR_COLUMN), door.y - FRONT_ROWS + 1, columns.size(), FRONT_ROWS)
+
+
+## The tileset slot of every tile of a house's front: the town's front, a column per tile of the footprint, row by row.
+static func front_tiles(house: Dictionary) -> Dictionary[Vector2i, int]:
+	var slots: Dictionary[Vector2i, int] = {}
+	var rect := front_rect(house)
+	var columns := front_columns(house.size)
+	var base: int = FRONT_BASE.get(house.town, 0)
+	for dy in rect.size.y:
+		for dx in rect.size.x:
+			slots[rect.position + Vector2i(dx, dy)] = base + int(columns[dx]) + SHEET_COLS * dy
+	return slots
 
 
 ## Rooms that have moved: old id -> new id (room_moves.csv). A save that names an old room lands in the new one.
@@ -145,10 +207,13 @@ static func inward(door_tile: Vector2i, size := Vector2i(COLS, ROWS)) -> Vector2
 	return Vector2i.DOWN
 
 
-## Art Bible id of the sprite on a door tile: pager doors sit in side walls, link doors in the top and bottom wall, and a link
-## door anywhere else is a building's door on the map. A crumb's door has no sprite of its own: its object is the sign.
-static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, ROWS)) -> String:
+## Art Bible id of the sprite on a door tile: pager doors sit in side walls, link and house doors in the top and bottom wall, and
+## one anywhere else is a building's door on the map. Stairs show their direction by the glyph under them (`U` up, `V` down). A
+## crumb's door has no sprite of its own: its object is the sign.
+static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, ROWS), glyph := "") -> String:
 	match kind:
+		"stairs":
+			return "ov_stairs_up" if glyph == "U" else "ov_stairs_down"
 		"boss":
 			return "ov_boss_link"
 		"barrier":
@@ -195,9 +260,9 @@ static func _tile(row: Dictionary) -> Vector2i:
 	return Vector2i(int(row.col), int(row.row))
 
 
-## The key of this room's thread title (`thread_g2_title`).
+## The key of this room's thread title (`thread_g2_title`); a second floor has its house's.
 func title_key() -> String:
-	return "thread_%s_title" % id.to_lower()
+	return "thread_%s_title" % (house if house != "" else id).to_lower()
 
 
 ## The key of the name of this room's area (`thread_area_grafikkort`).
@@ -254,6 +319,20 @@ func _place_prop(at: Vector2i, slot: int, w := 0, h := 0) -> void:
 			props[at + Vector2i(i % 2, floori(i / 2.0))] = slot + i
 	else:
 		props[at] = slot
+
+
+## A house's front: the town's front assembled by the size of the house, over the footprint. The footprint is `#` and the door
+## tile `D` in the grid, so they are props; a tile that is not (a house on open ground) is decor. The rectangle also stands in for the
+## front while the town's tileset is not drawn.
+func _place_front(house: Dictionary) -> void:
+	var rect := front_rect(house)
+	rect_props.append({"at": rect.position, "w": rect.size.x, "h": rect.size.y, "slot": FRONT_BASE.get(house.town, 0)})
+	var slots := front_tiles(house)
+	for tile in slots:
+		if glyph(tile) in ["#", "D"]:
+			props[tile] = slots[tile]
+		else:
+			decor[tile] = slots[tile]
 
 
 func glyph(tile: Vector2i) -> String:
