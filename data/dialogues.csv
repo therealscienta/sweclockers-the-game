@@ -24,3 +24,11 @@ rep_webhallon,!met_rep_webhallon,boxes,npc_fynd_webhallon_name,npc_fynd_rep_webh
 rep_webhallon,,rotate,npc_fynd_webhallon_name,npc_fynd_rep_webhallon_idle_1 npc_fynd_rep_webhallon_hint_awards npc_fynd_rep_webhallon_hint_tells npc_fynd_rep_webhallon_idle_2 npc_fynd_rep_webhallon_hint_bots npc_fynd_rep_webhallon_hint_flash npc_fynd_rep_webhallon_idle_3,,"F2 later talks (M5): the 4 hints and the 3 idle lines, one per talk"
 rep_unet,!met_rep_unet,boxes,npc_fynd_unet_name,npc_fynd_rep_unet_greet,met_rep_unet,F3 first talk
 rep_unet,,rotate,npc_fynd_unet_name,npc_fynd_rep_unet_idle_1 npc_fynd_rep_unet_hint_cable npc_fynd_rep_unet_hint_warranty npc_fynd_rep_unet_idle_2 npc_fynd_rep_unet_hint_return npc_fynd_rep_unet_hint_nobots npc_fynd_rep_unet_idle_3 npc_fynd_rep_unet_hint_marknad,,"F3 later talks (M5): the 5 hints and the 3 idle lines, one per talk"
+joke_s2,,rotate,npc_hub_rules_name,npc_hub_rules_1 npc_hub_rules_2 npc_hub_rules_3,,"S2: the rules reciter, one line per talk"
+newbie_s3,,rotate,npc_hub_newbie_name,npc_hub_newbie_1 npc_hub_newbie_2 npc_hub_newbie_3,,S3: the new member (a placeholder until the text thread writes the story)
+joke_s4,,rotate,npc_hub_bugs_name,npc_hub_bugs_1 npc_hub_bugs_2 npc_hub_bugs_3,,S4: the bug reporter
+joke_m3,,rotate,npc_marknad_wanted_name,npc_marknad_wanted_1 npc_marknad_wanted_2 npc_marknad_wanted_3,,M3: the wanted-ads poster
+joke_f4,,rotate,npc_fynd_receipts_name,npc_fynd_receipts_1 npc_fynd_receipts_2 npc_fynd_receipts_3,,F4: the receipt keeper
+joke_d4,,rotate,npc_stationara_chassis_name,npc_stationara_chassis_1 npc_stationara_chassis_2 npc_stationara_chassis_3,,D4: the case shopper
+joke_g4,,rotate,npc_grafikkort_hotcard_name,npc_grafikkort_hotcard_1 npc_grafikkort_hotcard_2 npc_grafikkort_hotcard_3,,G4: the owner of a hot card
+joke_k4,,rotate,npc_kylning_paste_name,npc_kylning_paste_1 npc_kylning_paste_2 npc_kylning_paste_3,,K4: the thermal paste enthusiast

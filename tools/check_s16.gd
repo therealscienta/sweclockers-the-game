@@ -1,12 +1,13 @@
 # res://tools/check_s16.gd
 extends SceneTree
 ## Headless S16 check: the Moderator (docs/GDD-tech.md section 23). Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s16.gd
-## Part `data` holds the tables to the design: the four derail doors, the two spawn tiles (on floor in Övriga's town, 8 steps from where the
-## player lands), the encounter row, the ban mode, the constants, his pace and every text key. Part `fair` runs whole chases on the real
+## Part `data` holds the tables to the design: the two derail doors (the fronts of O1 and O2 on the map), the landing tiles of
+## data/derail_landings.csv and the spawn tiles they give (on floor in Övriga's town, 8 steps from where the player lands), the encounter row,
+## the ban mode, the constants, his pace and every text key. Part `fair` runs whole chases on the real
 ## map with the real Overworld and Moderator and the real constants, from both buildings: a straight run to either way out (every
 ## shortest path, sampled) gets away with MOD_ESCAPE_MARGIN tiles to spare, a player who stands still is caught within 3.5 s, and one who
-## circles the plaza or runs away from him is caught too. Part `flow` plays it through `Main` with real input and dialogue: the warning,
-## the throw-out and the locked building, a text box that freezes him, the catch and the ban (its cost and the wake-up), the escapes (the
+## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning,
+## the throw-out and the locked house, a text box that freezes him, the catch and the ban (its cost and the wake-up), the escapes (the
 ## first pays 30 Points, the second nothing), the Konami case, and a save during a chase. Each part adds its name when it reaches its last
 ## line, so a script error inside one cannot end the run with a PASS. The checks use their own save file (user://check_s16.json).
 ## Prints "S16 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
@@ -33,13 +34,16 @@ const CONSTANTS := {
 	"MOD_SPAWN_STEPS": 8.0, "MOD_WAIT_SEC": 0.6, "MOD_STEP_SEC": 0.30, "MOD_SPEEDUP_SEC": 3.0, "MOD_SPEEDUP_STEP": 0.01,
 	"MOD_STEP_MIN_SEC": 0.22, "MOD_BAN_LIKES_PCT": 0.40, "MOD_BAN_LIKES_CAP": 120.0, "MOD_ESCAPE_POINTS": 30.0, "MOD_ESCAPE_MARGIN": 2.0,
 }
-## The two threads the derail links loop between: a chase out of one ends in the other.
+## The two houses whose front doors derail (docs/GDD-tech.md section 28): a player thrown out of one can get away through the other's door, or O3's.
 const THREADS: Array[String] = ["O1", "O2"]
+## O3's front is a plain door, the third way into a building.
+const THIRD := "O3"
 ## How many of the shortest walks to each way out the `fair` part plays (the rest of them are the same walk with the turns elsewhere).
 const SAMPLE := 40
-## A loop round the plaza of Övriga's town on the map: the player circles it and he must still catch them.
-const LOOP_X: Array[int] = [3, 12]
-const LOOP_Y: Array[int] = [5, 8]
+## A loop round the north block of Övriga's town on the map (the street below the signs, the lane between the blocks, the margin above):
+## the player circles it and he must still catch them.
+const LOOP_X: Array[int] = [3, 10]
+const LOOP_Y: Array[int] = [3, 8]
 
 var _failures: PackedStringArray = []
 var _marks: Array[String] = []
@@ -107,13 +111,34 @@ func _expect(ok: bool, what: String) -> void:
 
 # ---- the map's side ----
 
-## {door, landing, facing} of a thread: its front door on the map, and where a player thrown out of it lands. Empty when it has none.
+## {door, landing, facing} of a derail house: its front door on the map (a `derail` row), and where a player thrown out of it lands
+## (data/derail_landings.csv). Empty when it has none.
 func _front(id: String) -> Dictionary:
-	for door: Dictionary in _all[id].doors.values():
-		if door.kind in ["link", "pager"] and _all.has(door.to) and _all[door.to].scrolls():
-			var arrival := (_all[door.to] as RoomData).arrival(door.to_tile, door.way)
-			return {"door": door.to_tile, "landing": arrival.tile, "facing": arrival.facing}
+	var landings := RoomData.load_derail_landings()
+	for t: Vector2i in _map.doors:
+		var door: Dictionary = _map.doors[t]
+		if door.kind == "derail" and door.to == id and landings.has(id):
+			return {"door": t, "landing": landings[id].tile, "facing": landings[id].facing}
 	return {}
+
+
+## The front doors of the house `house` on the map (one tile each, as a list of goals).
+func _escape_doors_to(house: String) -> Array[Vector2i]:
+	var doors: Array[Vector2i] = []
+	for t: Vector2i in _map.doors:
+		if _map.doors[t].to == house and _map.region_at(t) == "O":
+			doors.append(t)
+	return doors
+
+
+## The doors of Övriga's town that lead into a house the player can get away into from the house `id`: the other derail house and O3.
+func _escape_doors(id: String) -> Array[Vector2i]:
+	var doors: Array[Vector2i] = []
+	for t: Vector2i in _map.doors:
+		var door: Dictionary = _map.doors[t]
+		if _map.region_at(t) == "O" and door.kind in ["house", "derail"] and door.gate == "" and door.to in [_other(id), THIRD]:
+			doors.append(t)
+	return doors
 
 
 func _other(id: String) -> String:
@@ -198,7 +223,7 @@ func _check_data() -> void:
 		_expect(_game.constants.has(key) and is_equal_approx(_game.const_float(key), CONSTANTS[key]), "%s is %s in constants.csv" % [key, CONSTANTS[key]])
 	_expect(_game.constants.has("MOD_SWING_SEC") and _game.const_float("MOD_SWING_SEC") > 0.0, "MOD_SWING_SEC (the hammer is up for a moment) is in constants.csv")
 	_expect(is_equal_approx(float(RoomData.TILE) / _game.const_float("OW_SPEED"), 0.25), "the player's pace the design counts in is 0.25 s a tile (OW_SPEED 64)")
-	# the four derail doors
+	# the two derail doors
 	var derail := 0
 	for id in _all:
 		for t in _all[id].doors:
@@ -207,32 +232,33 @@ func _check_data() -> void:
 				_expect(not String(door.label).begins_with("thread_link_derail"), "%s %s: a derail label belongs to a derail door" % [id, t])
 				continue
 			derail += 1
-			_expect(id in THREADS and String(door.label).begins_with("thread_link_derail") and String(door.to) == _other(id), "%s %s: a derail door is one of the four crossed doors of O1 and O2" % [id, t])
-			_expect(_all[id].glyph(t) == "D" and t.y in [0, _all[id].rows - 1], "%s %s: a derail door is a D tile in the top or bottom wall" % [id, t])
+			_expect(id == "MAP" and door.to in THREADS and _all[id].houses.has(door.to) and _all[id].houses[door.to].door == t, "%s %s: a derail door is the front door of O1 or O2 on the map" % [id, t])
+			_expect(_all[id].glyph(t) == "D" and _all[id].doors[t].gate == "", "%s %s: a derail door is a D tile with no gate" % [id, t])
 			var back: RoomData = _all[door.to]
-			_expect(back.doors.has(door.to_tile) and back.doors[door.to_tile].kind == "derail" and back.doors[door.to_tile].to == id and back.doors[door.to_tile].to_tile == t, "%s %s: a derail door's partner is a derail door that points back" % [id, t])
-			_expect(RoomData.door_art(t, "derail") in ["ov_door_link_n", "ov_door_link_s"], "%s %s: a derail door is drawn as a link door" % [id, t])
-	_expect(derail == 4, "four doors have the kind derail (%d)" % derail)
-	# the spawn tiles
-	var spawns := RoomData.load_mod_spawns()
-	_expect(spawns.size() == 2 and spawns.has("O1") and spawns.has("O2"), "data/mod_spawns.csv has a row for O1 and one for O2 (%s)" % str(spawns))
-	_expect(RoomData.load_mod_spawns("res://tools/fixtures/none/").is_empty(), "a data folder with no mod_spawns.csv has no chases")
-	_expect(FileAccess.file_exists("res://data/mod_spawns.csv.import"), "mod_spawns.csv has its keep stub")
+			_expect(back.doors.has(door.to_tile) and back.doors[door.to_tile].kind == "house" and back.doors[door.to_tile].to == id and back.doors[door.to_tile].to_tile == t, "%s %s: its partner is the way out of the house, which points back" % [id, t])
+	_expect(derail == 2, "two doors have the kind derail (%d)" % derail)
+	# the landing tiles and the spawn tiles they give
+	var landings := RoomData.load_derail_landings()
+	_expect(landings.size() == 2 and landings.has("O1") and landings.has("O2"), "data/derail_landings.csv has a row for O1 and one for O2 (%s)" % str(landings))
+	_expect(RoomData.load_derail_landings("res://tools/fixtures/none/").is_empty(), "a data folder with no derail_landings.csv has no chases")
+	_expect(FileAccess.file_exists("res://data/derail_landings.csv.import"), "derail_landings.csv has its keep stub")
+	_expect(not FileAccess.file_exists("res://data/mod_spawns.csv"), "mod_spawns.csv is gone: his spawn tile is found from the landing")
 	for id in THREADS:
 		var front := _front(id)
-		_expect(not front.is_empty(), "%s has a front door onto the map" % id)
-		if front.is_empty() or not spawns.has(id):
+		_expect(not front.is_empty(), "%s has a front door onto the map and a landing" % id)
+		if front.is_empty():
 			continue
-		var spawn: Vector2i = spawns[id]
 		var landing: Vector2i = front.landing
-		_expect(_map.region_at(landing) == "O" and STAND.contains(_map.glyph(landing)) and front.facing == Vector2i.DOWN, "%s: the player lands on floor in Övriga's town, facing down (%s)" % [id, landing])
+		_expect(_player_open(landing) and _map.region_at(landing) == "O" and front.facing == Vector2i.DOWN, "%s: the player lands on floor in Övriga's town, facing down (%s)" % [id, landing])
+		_expect(landing != front.door + Vector2i.DOWN, "%s: and not in front of the door that is locked (%s)" % [id, landing])
+		var spawn: Vector2i = _moderator_script.spawn_for(_map, landing, "O", _game.const_int("MOD_SPAWN_STEPS"))
 		_expect(_map.region_at(spawn) == "O" and STAND.contains(_map.glyph(spawn)) and not _map.objects.has(spawn) and not _map.doors.has(spawn), "%s: his spawn tile %s is floor in Övriga's town with nothing on it" % [id, spawn])
 		var mod = _moderator_script.new()
 		mod.begin(_map, spawn, "O")
 		var steps: int = mod.distance(spawn, landing)
-		_expect(absi(steps - _game.const_int("MOD_SPAWN_STEPS")) <= 1, "%s: he appears %d steps from where the player lands, MOD_SPAWN_STEPS give or take 1" % [id, steps])
+		_expect(steps == _game.const_int("MOD_SPAWN_STEPS"), "%s: he appears %d steps from where the player lands, MOD_SPAWN_STEPS" % [id, steps])
 		mod.free()
-		_expect(_map.doors.has(front.door) and _map.doors[front.door].to == id, "%s: the front door on the map leads back to the thread" % id)
+		_expect(not _escape_doors(id).is_empty(), "%s: there is another unlocked house in the town to get away into" % id)
 		_expect(Loc.has("thread_%s_title" % id.to_lower()) and Loc.has("thread_%s_title_locked" % id.to_lower()), "%s: the thread has a title and a locked title" % id)
 		_expect(_map.objects.values().any(func(o: Dictionary) -> bool: return o.id == "sign_" + id.to_lower()), "%s: its door has a sign on the map (sign_%s)" % [id, id.to_lower()])
 	# the encounter row, the ban mode and the text
@@ -271,14 +297,14 @@ func _check_data() -> void:
 	for key in ["event/mod_chase_start", "event/mod_chase_end", "event/mod_ban", "start/mod", "mode/ban", "mode/chase"]:
 		_expect(routes.has(key), "audio_routes.csv has the row %s" % key)
 	_expect(routes.get("start/mod", "x") == "" and routes.get("mode/ban", "x") == "", "the ban's start flash and notice are silent on purpose: the hammer (mod_ban) is the sound")
-	# the plaza loop of the fair part stands on floor of the town
+	# the loop of the fair part stands on floor of the town
 	for t in _loop():
-		_expect(_player_open(t) and _map.region_at(t) == "O", "the plaza loop tile %s is floor in Övriga's town" % t)
+		_expect(_player_open(t) and _map.region_at(t) == "O", "the loop tile %s is floor in Övriga's town" % t)
 
 
 # ---- part 2: a fair chase ----
 
-## The tiles of a rectangle loop round the plaza, clockwise from its top left.
+## The tiles of a rectangle loop round the north block of the town, clockwise from its top left.
 func _loop() -> Array[Vector2i]:
 	var loop: Array[Vector2i] = []
 	for x in range(LOOP_X[0], LOOP_X[1] + 1):
@@ -307,9 +333,7 @@ func _fair_world() -> void:
 ## steps between the two at any step of either, and whether he ever stood on a door, an object, outside the town or on a tile the player
 ## could not. The player's steps run as a held key does in the game: the time a step ends past its tile carries into the next.
 func _chase(id: String, policy: Callable, seconds: float) -> Dictionary:
-	_ow.start(id, Vector2i(10, 1), Vector2i.UP)  # a chase still running ends here ("cancelled"), before the new one counts
-	_ended.clear()
-	await _ow.throw_out()
+	await _throw_out(id)
 	var dt := 1.0 / 60.0
 	var t := 0.0
 	var closest := 999
@@ -331,7 +355,18 @@ func _chase(id: String, policy: Callable, seconds: float) -> Dictionary:
 			var dir: Vector2i = policy.call(_ow)
 			if dir != Vector2i.ZERO and _ow._try_step(dir) and carry >= 0.0:
 				_ow._step_t = carry
-	return {"end": _ended[0] if not _ended.is_empty() else "", "time": t, "closest": closest, "outside": outside}
+	return {"end": _ended[0] if not _ended.is_empty() else "", "time": t, "closest": closest, "outside": outside, "player": _ow.tile, "mod": _ow.chase.tile if is_instance_valid(_ow.chase) else Vector2i(-1, -1)}
+
+
+## Puts the player on the map at the front door of the derail house `id` as if the Moderator had just moved their post, and throws
+## them out to the landing. A chase still running ends first ("cancelled"), before the new one counts.
+func _throw_out(id: String) -> void:
+	var front := _front(id)
+	_ow.start("MAP", front.door + Vector2i.DOWN, Vector2i.UP)
+	_ow._derail_door = _map.doors[front.door]
+	_ow._derail_tile = front.door
+	_ended.clear()
+	await _ow.throw_out()
 
 
 ## A policy that walks `path` (the tile the player starts on, then the ones after it) one step at a time.
@@ -341,6 +376,13 @@ func _walk(path: Array) -> Callable:
 		if at < 0:
 			return Vector2i.ZERO
 		return path[at + 1] - ow.tile if at + 1 < path.size() else Vector2i.ZERO
+
+
+## The town has blocks with streets round them, so a player who never stops can run laps for ever: he is faster than them after 18 s,
+## but a pursuer behind a runner never steps onto the tile they are leaving. What the design keeps is that the Moderator does not lose them
+## (he stays within a tile or two of them), stays on floor of the town, and that any stop or turn into him is a catch.
+func _stays_on_heels(result: Dictionary) -> bool:
+	return not result.outside and (result.end == "caught" or (result.end == "" and result.closest <= 1))
 
 
 func _check_fair() -> void:
@@ -361,10 +403,11 @@ func _check_fair() -> void:
 	for id in THREADS:
 		var front := _front(id)
 		var landing: Vector2i = front.landing
-		var door_goals: Array[Vector2i] = [_front(_other(id)).door]
-		for way in [["building", door_goals], ["road", _road_goals("O")]]:
-			var paths := _sample(_paths(landing, _field(way[1])), SAMPLE)
-			_expect(not paths.is_empty(), "%s: there is a way out by the %s" % [id, way[0]])
+		var door_goals := _escape_doors(id)
+		# every way out is fair by itself, so the chase can end inside the other derail house as well as at O3 or on the road
+		for way in [["building", "nearest house", door_goals], ["building", "other derail house", _escape_doors_to(_other(id))], ["building", "house " + THIRD, _escape_doors_to(THIRD)], ["road", "road", _road_goals("O")]]:
+			var paths := _sample(_paths(landing, _field(way[2])), SAMPLE)
+			_expect(not paths.is_empty(), "%s: there is a way out to the %s" % [id, way[1]])
 			var worst := 999
 			var bad := 0
 			for path in paths:
@@ -372,8 +415,8 @@ func _check_fair() -> void:
 				worst = mini(worst, result.closest)
 				if result.end != way[0] or result.closest < margin or result.outside:
 					bad += 1
-			_expect(bad == 0, "%s: a straight run to the %s wins by %d tiles on every walk (%d of %d failed, closest %d)" % [id, way[0], margin, bad, paths.size(), worst])
-			print("[S16] %s by the %s: %d walks played, the closest he came was %d tiles" % [id, way[0], paths.size(), worst])
+			_expect(bad == 0, "%s: a straight run to the %s wins by %d tiles on every walk (%d of %d failed, closest %d)" % [id, way[1], margin, bad, paths.size(), worst])
+			print("[S16] %s to the %s: %d walks played, the closest he came was %d tiles" % [id, way[1], paths.size(), worst])
 		# standing still
 		var still: Dictionary = await _chase(id, func(_ow: Node) -> Vector2i: return Vector2i.ZERO, 20.0)
 		_expect(still.end == "caught" and still.time <= 3.5, "%s: a player who stands still is caught within 3.5 s (%s after %.2f s)" % [id, still.end, still.time])
@@ -381,12 +424,18 @@ func _check_fair() -> void:
 		_expect(not still.outside, "%s: and he stayed on floor of the town the whole way" % id)
 		print("[S16] %s: standing still is caught after %.2f s" % [id, still.time])
 		# circling the plaza
+		var to_loop := _field(loop)
 		var around := func(ow: Node) -> Vector2i:
 			var at := loop.find(ow.tile)
-			return loop[(at + 1) % loop.size()] - ow.tile if at >= 0 else Vector2i.DOWN
+			if at >= 0:
+				return loop[(at + 1) % loop.size()] - ow.tile
+			for dir in DIRS:  # first to the loop by the shortest way
+				if to_loop.get(ow.tile + dir, 999) < to_loop.get(ow.tile, 999):
+					return dir
+			return Vector2i.ZERO
 		var circled: Dictionary = await _chase(id, around, 120.0)
-		_expect(circled.end == "caught" and not circled.outside, "%s: a player who circles the plaza is caught (%s after %.1f s)" % [id, circled.end, circled.time])
-		print("[S16] %s: circling the plaza is caught after %.1f s" % [id, circled.time])
+		_expect(_stays_on_heels(circled), "%s: a player who circles the block is caught or never shakes him off (%s after %.1f s, player %s, he %s, closest %d)" % [id, circled.end, circled.time, circled.player, circled.mod, circled.closest])
+		print("[S16] %s: circling the block ends %s after %.1f s, closest %d" % [id, circled.end, circled.time, circled.closest])
 		# running away from him, one step at a time, into whichever neighbour is farthest from him
 		var flee := func(ow: Node) -> Vector2i:
 			var best := Vector2i.ZERO
@@ -400,8 +449,8 @@ func _check_fair() -> void:
 						best = dir
 			return best
 		var fled: Dictionary = await _chase(id, flee, 120.0)
-		_expect(fled.end == "caught" and not fled.outside, "%s: a player who only runs away from him is caught too (%s after %.1f s)" % [id, fled.end, fled.time])
-		print("[S16] %s: running away is caught after %.1f s" % [id, fled.time])
+		_expect(_stays_on_heels(fled), "%s: a player who only runs away from him is caught or never shakes him off (%s after %.1f s, player %s, he %s, closest %d)" % [id, fled.end, fled.time, fled.player, fled.mod, fled.closest])
+		print("[S16] %s: running away ends %s after %.1f s, closest %d" % [id, fled.end, fled.time, fled.closest])
 	_expect(_wild == 0, "no chase rolled a wild fight although a zone covered the town (%d requests)" % _wild)
 	var from := Vector2i(-1, -1)
 	for y in range(town.position.y, town.end.y):
@@ -421,8 +470,7 @@ func _check_fair() -> void:
 	_ow.encounter_finished()
 	_ow.chance_mult = 1.0
 	# he waits before his first step
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
-	await _ow.throw_out()
+	await _throw_out("O1")
 	var spawn: Vector2i = _ow.chase.tile
 	for i in 30:  # 0.5 s
 		_ow._process(1.0 / 60.0)
@@ -438,7 +486,7 @@ func _check_fair() -> void:
 		_ow._process(1.0 / 60.0)
 	_expect(_ow.chase.position == at and is_equal_approx(_ow.chase.time, before), "while the overworld is locked he stands where he is and his clock stops")
 	_ow.locked = false
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
+	_ow.start("O1", Vector2i(10, 9), Vector2i.UP)
 	_expect(not _ow.chasing and _ow.chase == null, "entering any room ends a chase")
 	_ow.queue_free()
 	await process_frame
@@ -468,34 +516,40 @@ func _check_flow() -> void:
 	p.set_rest("O1", 2, 2, Vector2i.UP)  # the Kaffemaskin of O1 is the last one used
 	_expect(p.likes == 200, "200 Likes to start with (%d)" % p.likes)
 
-	# 1: the first derail link works, and the Moderator warns
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
-	await _frames(2)
-	await _run([Vector2i(10, 0)])
+	var o1 := _front("O1")
+	var o2 := _front("O2")
+
+	# 1: the first time in at the front door of O1 works, and the Moderator warns
+	await _enter("O1")
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "O2" and _ow.tile == Vector2i(10, 9), "the first derail link works as a link: the player is in O2 (%s %s)" % [_ow.room.id, _ow.tile])
+	_expect(_ow.room.id == "O1" and _ow.tile == Vector2i(10, 9), "the first front door works as a door: the player is in O1 (%s %s)" % [_ow.room.id, _ow.tile])
 	_expect(p.has_flag("mod_warned") and _box_text() == Loc.text("mod_warning") and _speaker() == "Moderatorn", "and the Moderator warns them in his name (%s: %s)" % [_speaker(), _box_text().replace("\n", " / ")])
 	await _close_dialogue()
 	_expect(not _ow.chasing and _ow.chase == null and p.likes == 200 and _ended.is_empty(), "the warning costs nothing and starts no chase")
 
-	# 2: the second one does not take them through: the post is moved, and they are on the map
+	# 2: out again and in again: the post is moved, and they never get through the door
 	await _run([Vector2i(10, 10)])
+	await _wait_for(func() -> bool: return _ow.room.id == "MAP" and not _ow.is_fading())
+	_expect(_ow.room.id == "MAP" and _ow.tile == o1.door + Vector2i.DOWN, "the way out of O1 is the front door on the map (%s %s)" % [_ow.room.id, _ow.tile])
+	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "O2" and _box_text() == Loc.text("mod_moved") and _speaker() == "Moderatorn", "the second derail link does not take them through: the post has been moved (%s in %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
+	_expect(_ow.room.id == "MAP" and _ow.tile == o1.door and _box_text() == Loc.text("mod_moved") and _speaker() == "Moderatorn", "the second time the door does not take them through: the post has been moved (%s on %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
 	_sounds.clear()
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
-	var front := _front("O2")
-	_expect(_ow.room.id == "MAP" and _ow.tile == front.landing and _ow.facing == Vector2i.DOWN, "they stand on the map in front of the building they were in, facing down (%s %s)" % [_ow.room.id, _ow.tile])
-	_expect(_ow.chasing and _ow.chase != null and _ow.chase.tile == RoomData.load_mod_spawns()["O2"], "he is on his spawn tile (%s)" % str(_ow.chase.tile if _ow.chase != null else "-"))
+	_expect(_ow.room.id == "MAP" and _ow.tile == o1.landing and _ow.facing == o1.facing, "they stand on the map at the landing of O1, facing down (%s %s)" % [_ow.room.id, _ow.tile])
+	_expect(_ow.chasing and _ow.chase != null and _ow.chase.tile == _moderator_script.spawn_for(_map, o1.landing, "O", _game.const_int("MOD_SPAWN_STEPS")), "he is on his spawn tile (%s)" % str(_ow.chase.tile if _ow.chase != null else "-"))
 	_expect(not _ow.locked and not _dialogue.active, "and the player can move")
 	_expect(_hud._notice_lines == PackedStringArray(Loc.text("mod_bark_1").split("\n")), "he shouts the first of his lines on the status bar (%s)" % str(_hud._notice_lines))
 	_expect(_heard("mod_chase_start"), "his sting plays when he appears (%s)" % str(_sounds))
-	_expect(_ow.sign_key("sign_o2") == "thread_o2_title_locked" and _ow.sign_key("sign_o1") == "thread_sign_o1", "the sign of the building they were in names it locked, the other sign is as before")
+	_expect(_ow.sign_key("sign_o1") == "thread_o1_title_locked" and _ow.sign_key("sign_o2") == "thread_sign_o2", "the sign of the house they were in names it locked, the other sign is as before")
 
-	# the locked door says who locked it, and the box freezes him
+	# the locked door says who locked it, and the box freezes him. The landing is far from the door, so the player is put in front of it.
+	_ow.tile = o1.door + Vector2i.DOWN
+	_ow.facing = Vector2i.UP
+	_ow._update_player()
 	await _hold(&"btn_up", 4)
-	_expect(_ow.facing_door().get("label", "") == "thread_o2_title_locked", "its door is named locked (%s)" % str(_ow.facing_door().get("label", "")))
+	_expect(_ow.facing_door().get("label", "") == "thread_o1_title_locked", "its door is named locked (%s)" % str(_ow.facing_door().get("label", "")))
 	await _wait_for(func() -> bool: return _dialogue.active)
 	_expect(_blocked == ["moderator"] and _box_text() == Loc.text("thread_locked_mod"), "pushing the locked door says a moderator locked it (%s: %s)" % [str(_blocked), _box_text().replace("\n", " / ")])
 	var frozen_at: float = _ow.chase.time
@@ -503,11 +557,11 @@ func _check_flow() -> void:
 	await _wait(1.5)
 	_expect(_ow.chase.time == frozen_at and _ow.chase.tile == frozen_tile and not _ow.chase.is_moving(), "while the box is up he stands still and his clock stops")
 	await _close_dialogue()
-	# the sign of the locked building
-	await _hold(&"btn_right", 40)  # one step to the right, then the sign is in the way
+	# the sign of the locked house: one tile to the left of the door's column, a row down
+	await _hold(&"btn_left", 40)  # the sign is in the way
 	await _press(&"btn_a")
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_box_text() == Loc.text("thread_o2_title_locked"), "the sign of the locked building shows its locked title (%s)" % _box_text().replace("\n", " / "))
+	_expect(_box_text() == Loc.text("thread_o1_title_locked"), "the sign of the locked house shows its locked title (%s)" % _box_text().replace("\n", " / "))
 	await _close_dialogue()
 
 	# 3: caught: the hammer, the ban notice, the cost and the Kaffemaskin
@@ -533,29 +587,29 @@ func _check_flow() -> void:
 	_expect(p.hp == p.max_hp, "and the player wakes with full HP (%d/%d)" % [p.hp, p.max_hp])
 	_expect(_ow.room.id == "O1" and _ow.tile == Vector2i(2, 2), "at the last Kaffemaskin (%s %s)" % [_ow.room.id, _ow.tile])
 	_expect(not p.has_flag("mod_warned") and not _ow.chasing and _ow.chase == null and not _ow.locked and not _em.running, "the warning is cleared, the chase is gone and the player can walk")
-	_expect(_ow.sign_key("sign_o2") == "thread_sign_o2", "and the building is open again")
+	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 	await _frames(3)
 	_expect(int(_saved().get("likes", -1)) == 120 and not (_saved().get("flags", {}) as Dictionary).get("mod_warned", false), "the ban is autosaved")
 
-	# 4: the next derail link warns again; then the escape through the other building pays 30 Points
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
-	await _frames(2)
-	await _run([Vector2i(10, 0)])
+	# 4: the next front door warns again; then the escape through another house pays 30 Points
+	await _enter("O1")
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "O2" and p.has_flag("mod_warned") and _box_text() == Loc.text("mod_warning"), "after a ban the next derail link warns again (%s)" % _ow.room.id)
+	_expect(_ow.room.id == "O1" and p.has_flag("mod_warned") and _box_text() == Loc.text("mod_warning"), "after a ban the next front door warns again (%s)" % _ow.room.id)
 	await _close_dialogue()
 	await _run([Vector2i(10, 10)])
+	await _wait_for(func() -> bool: return _ow.room.id == "MAP" and not _ow.is_fading())
+	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
 	_ended.clear()
 	points = p.points
-	var to_door := _paths(_ow.tile, _field([_front("O1").door]))
-	_expect(not to_door.is_empty(), "there is a way to the other building")
+	var to_door := _paths(_ow.tile, _field(_escape_doors("O1")))
+	_expect(not to_door.is_empty(), "there is a way to another house")
 	_sounds.clear()
 	await _run(to_door[0])
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ended == ["building"] and _ow.room.id == "O1" and not _ow.chasing and _ow.chase == null, "walking into the other building ends the chase (%s in %s)" % [str(_ended), _ow.room.id])
+	_expect(_ended == ["building"] and _ow.room.id in [_other("O1"), THIRD] and not _ow.chasing and _ow.chase == null, "walking into another house ends the chase (%s in %s)" % [str(_ended), _ow.room.id])
 	_expect(_heard("mod_chase_end"), "and the escape has its chime (%s)" % str(_sounds))
 	_expect(_box_text() == Loc.text("mod_escape_building"), "and says he lost them among the threads (%s)" % _box_text().replace("\n", " / "))
 	await _advance_to(Loc.text("mod_escape_reward", {"points": 30}))
@@ -563,15 +617,15 @@ func _check_flow() -> void:
 	await _close_dialogue()
 	_expect(p.has_flag("mod_warned"), "an escape keeps the warning")
 
-	# 5: the next derail link chases at once; the escape on the road pays nothing
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
+	# 5: the next front door chases at once; the escape on the road pays nothing
+	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
-	await _run([Vector2i(10, 0)])
+	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "O1" and _box_text() == Loc.text("mod_moved"), "with the warning kept, the next derail link moves the post at once (%s)" % _box_text().replace("\n", " / "))
+	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "with the warning kept, the next front door moves the post at once (%s)" % _box_text().replace("\n", " / "))
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
-	_expect(_ow.room.id == "MAP" and _ow.tile == _front("O1").landing and _ow.sign_key("sign_o1") == "thread_o1_title_locked", "out of O1 they stand in front of its door, now locked")
+	_expect(_ow.room.id == "MAP" and _ow.tile == o1.landing and _ow.sign_key("sign_o1") == "thread_o1_title_locked", "out of O1 they stand at its landing, its door now locked")
 	_expect(_audio.current_music() == &"chase", "the chase tune replaces the map's while he is on the screen (%s)" % _audio.current_music())
 	_ended.clear()
 	points = p.points
@@ -583,30 +637,31 @@ func _check_flow() -> void:
 	_expect(_audio.current_music() == _director.area_track(_ow.room.area), "and the map's tune comes back (%s)" % _audio.current_music())
 	await _close_dialogue()
 	_expect(p.points == points, "the second escape pays nothing (%d -> %d)" % [points, p.points])
-	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the building is open again")
+	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 
 	# 6: with the invincibility on, the catch is a joke and nothing is lost
 	p.set_flag("invincible")
 	var likes: int = p.likes
 	_started = 0
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
+	_ow.start("MAP", o2.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
-	await _run([Vector2i(10, 0)])
+	await _run([o2.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
+	_expect(_ow.tile == o2.landing and _ow.sign_key("sign_o2") == "thread_o2_title_locked", "the front door of O2 throws them out at its own landing (%s)" % str(_ow.tile))
 	_ended.clear()
 	await _wait_for(func() -> bool: return _dialogue.active, 10.0)
 	_expect(_ended == ["caught"] and _box_text() == Loc.text("mod_invincible") and _speaker() == "Moderatorn", "with the invincibility on he catches them and cannot find the ban button (%s: %s)" % [str(_ended), _box_text().replace("\n", " / ")])
 	await _close_dialogue()
 	_expect(_started == 0 and not _em.running and p.likes == likes and p.has_flag("mod_warned") and _ow.room.id == "MAP", "no ban, no Likes lost, still warned (%d started, %d Likes)" % [_started, p.likes])
-	_expect(_ow.chase == null and not _ow.chasing and not _ow.locked and _ow.sign_key("sign_o1") == "thread_sign_o1", "he leaves, the building opens and the player can walk")
+	_expect(_ow.chase == null and not _ow.chasing and not _ow.locked and _ow.sign_key("sign_o2") == "thread_sign_o2", "he leaves, the house opens and the player can walk")
 	p.set_flag("invincible", false)
 
 	# 7: a save during a chase has no chase in it
-	_ow.start("O1", Vector2i(10, 1), Vector2i.UP)
+	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
-	await _run([Vector2i(10, 0)])
+	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
@@ -623,6 +678,14 @@ func _check_flow() -> void:
 
 
 # ---- helpers ----
+
+## Walks in at the front door of the derail house `id` from the tile in front of it.
+func _enter(id: String) -> void:
+	var door: Vector2i = _front(id).door
+	_ow.start("MAP", door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([door])
+
 
 ## True when a sound of the route `event/<key>` has played since the last `_sounds.clear()`.
 func _heard(key: String) -> bool:

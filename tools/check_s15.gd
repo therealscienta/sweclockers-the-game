@@ -21,6 +21,9 @@ const LEGAL := "#.RDNZIASKB~P"
 const STAND := ".ZIPR"  # glyphs the player can stand on without a hazard
 const WAYS: Array[String] = ["", "n", "s", "e", "w", "here"]
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const DOOR_KINDS: Array[String] = ["pager", "link", "boss", "barrier", "crumb", "house", "stairs", "derail"]
+## The kinds whose door row has a partner in another room that points back.
+const PARTNER_KINDS: Array[String] = ["pager", "link", "house", "stairs", "derail"]
 
 var _failures: PackedStringArray = []
 var _marks: PackedStringArray = []
@@ -381,7 +384,7 @@ func _check_real_data() -> void:
 			var door: Dictionary = rooms[id].doors[t]
 			var where := "%s %s" % [id, t]
 			_expect(WAYS.has(door.way), "%s: the way of a door is blank, n, s, e, w or here (%s)" % [where, door.way])
-			if door.kind in ["pager", "link", "crumb"] and rooms.has(door.to) and (rooms[door.to].scrolls() or rooms[id].scrolls()):
+			if door.kind in PARTNER_KINDS + ["crumb"] and rooms.has(door.to) and (rooms[door.to].scrolls() or rooms[id].scrolls()):
 				var arrival := (rooms[door.to] as RoomData).arrival(door.to_tile, door.way)
 				_expect(STAND.contains(rooms[door.to].glyph(arrival.tile)), "%s: the arrival tile %s in %s is open floor" % [where, arrival.tile, door.to])
 	for old in RoomData.load_moves():
@@ -417,7 +420,7 @@ func _real_room(room: RoomData, rooms: Dictionary[String, RoomData]) -> void:
 	for t in room.doors:
 		var door: Dictionary = room.doors[t]
 		var where := "%s %s" % [id, t]
-		_expect(door.kind in ["pager", "link", "boss", "barrier", "crumb"], "%s: the kind %s is known" % [where, door.kind])
+		_expect(door.kind in DOOR_KINDS, "%s: the kind %s is known" % [where, door.kind])
 		_expect(Loc.has(door.label) and (door.place == "" or Loc.has(door.place)), "%s: the label (%s) and the place (%s) are text keys" % [where, door.label, door.place])
 		var label := RoomData.door_label(door)
 		_expect(not label.is_empty() and label.length() <= 36 and not label.contains("{"), "%s: the label reads in one line of 36 or less (%s)" % [where, label])
@@ -430,7 +433,9 @@ func _real_room(room: RoomData, rooms: Dictionary[String, RoomData]) -> void:
 				_expect(room.glyph(t) == "B", "%s: a boss link is a B tile" % where)
 			_:
 				_expect(room.glyph(t) == "D", "%s: a %s is a D tile" % [where, door.kind])
-		if door.kind in ["pager", "link"]:
+		if door.kind == "house" and door.gate == RoomData.GATE_LOCKED:  # the front of a locked house goes nowhere
+			_expect(door.to == "", "%s: a locked front has no destination" % where)
+		elif door.kind in PARTNER_KINDS:
 			var back: RoomData = rooms.get(door.to)
 			_expect(back != null and back.doors.has(door.to_tile), "%s: the partner of a door exists" % where)
 			if back != null and back.doors.has(door.to_tile):
@@ -451,7 +456,7 @@ func _real_room(room: RoomData, rooms: Dictionary[String, RoomData]) -> void:
 	for r in rooms.values():
 		for t in r.doors:
 			var door: Dictionary = r.doors[t]
-			if door.to == id and door.kind in ["pager", "link", "crumb"]:
+			if door.to == id and door.kind in PARTNER_KINDS + ["crumb"]:
 				queue.append(room.arrival(door.to_tile, door.way).tile)
 	while not queue.is_empty():
 		var t: Vector2i = queue.pop_back()

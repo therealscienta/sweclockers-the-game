@@ -58,7 +58,10 @@ func begin(world: Overworld, trade: Trade, community: Community) -> void:
 	_market = trade.market
 	_load_tables()
 	Save.register(SECTION, _collect, _apply)
-	world.room_changed.connect(func(room_id: String) -> void: note("room:" + room_id))
+	world.room_changed.connect(func(room_id: String) -> void:
+		note("room:" + room_id)
+		if world.room.house != "":  # a house, from either floor
+			note("house:" + world.room.house))
 	world.region_changed.connect(func(area: String) -> void: note("region:" + area))
 	world.interacted.connect(func(target_id: String, _kind: String) -> void: note("used:" + target_id))
 	world.encounter_requested.connect(_on_encounter_requested)
@@ -93,7 +96,7 @@ func _process(delta: float) -> void:
 
 # ---- facts ----
 
-## Records something the log cannot read from `Profile`: `room:M1`, `used:annons_m1_1`, `stage:B1`, `sold`, `card_toppklass`,
+## Records something the log cannot read from `Profile`: `room:M1`, `house:O3`, `used:annons_m1_1`, `stage:B1`, `sold`, `card_toppklass`,
 ## `fynd_bargain`, `bought_retail_gear`. A fact stays true for the rest of the game.
 func note(fact: String) -> void:
 	if _facts.has(fact):

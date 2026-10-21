@@ -50,3 +50,7 @@ npc_marknad_sell_done_one,Sålt! Du fick {n} upp-tumme.,"Sale completed, singula
 npc_marknad_sell_done_other,Sålt! Du fick {n} upp-tummar.,"Sale completed, plural.",36
 npc_marknad_sell_key,Det där kan du inte sälja.,Shown when the player picks a key item at the sell spot.,36
 npc_marknad_sell_none,Du har inget att sälja just nu.,Shown when the inventory has nothing sellable.,36
+npc_marknad_wanted_name,Köpesökaren,Name tag: the wanted-ads poster in M3 (a joke NPC).,24
+npc_marknad_wanted_1,Köpes: allt som går att löda.\nHelst igår.,"M3 Köpesökaren, line 1 of 3, one per talk, round and round. Wants junk.",72
+npc_marknad_wanted_2,Jag köper skräp. Du säljer skräp.\nVi skulle kunna bli vänner.,"M3 Köpesökaren, line 2 of 3, one per talk, round and round. Wants junk.",72
+npc_marknad_wanted_3,Betalar med upp-tummar. Eller\nhandslag. Handslag är osäkrare.,"M3 Köpesökaren, line 3 of 3, one per talk, round and round. Payment.",72

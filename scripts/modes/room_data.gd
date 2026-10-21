@@ -49,6 +49,8 @@ const ZONE_ALL := "all"
 const ZONE_STAND := ".ZIPR~"
 ## The `gate` of a door that never opens: the front of a locked house (class `L`), a board that says it is under construction.
 const GATE_LOCKED := "locked"
+## The same for a road: the closed gate at the end of a stub (docs/WORLD-1.0.md section 5), a board that says the section is under construction.
+const GATE_LOCKED_ROAD := "locked_road"
 
 var id := ""
 var area := ""  ## S, M, F, D, G, K or O
@@ -77,7 +79,7 @@ var grid: PackedStringArray = []
 var cols := COLS  ## the grid's width and height in tiles
 var rows := ROWS
 var start := NO_TILE
-var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is house (a front door and its way out), stairs (between the floors of a house), pager, link, derail (a house door or link that the Moderator watches, S16), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
+var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is house (a front door and its way out), stairs (between the floors of a house), pager, link, derail (the front door of a house the Moderator watches, S16, section 28), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
@@ -187,14 +189,14 @@ static func load_moves(dir := DATA) -> Dictionary[String, String]:
 	return moves
 
 
-## Where the Moderator appears on the map for a chase out of a thread (data/mod_spawns.csv, `room,col,row`): thread room id -> tile of
-## the map. A data folder without the file has no chases.
-static func load_mod_spawns(dir := DATA) -> Dictionary[String, Vector2i]:
-	var spawns: Dictionary[String, Vector2i] = {}
-	if FileAccess.file_exists(dir + "mod_spawns.csv"):
-		for row in CsvTable.rows(dir + "mod_spawns.csv"):
-			spawns[row.room] = _tile(row)
-	return spawns
+## Where a player lands when the Moderator throws them out of a derail house (data/derail_landings.csv, `house,col,row,way`): house id ->
+## {tile, facing}. A data folder without the file has no chases.
+static func load_derail_landings(dir := DATA) -> Dictionary[String, Dictionary]:
+	var landings: Dictionary[String, Dictionary] = {}
+	if FileAccess.file_exists(dir + "derail_landings.csv"):
+		for row in CsvTable.rows(dir + "derail_landings.csv"):
+			landings[row.house] = {"tile": _tile(row), "facing": WAYS.get(String(row.way), Vector2i.DOWN)}
+	return landings
 
 
 ## The top left of what the screen shows, in pixels, with the player's top left at `at` (a pixel of the room): the player stays at
