@@ -135,6 +135,8 @@ func _new_game() -> void:
 	if Save.has_save() and not await title.confirm(Loc.text("ui_new_confirm")):
 		title.resume()
 		return
+	await get_tree().process_frame  # after the pick's own sound, which `new_game` cuts
+	_sound(&"new_game")
 	await _fade.fade_out()
 	_session.new_game()
 	await _begin_game(&"new")

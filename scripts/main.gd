@@ -220,7 +220,13 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 		print("[S14] quests ", ",".join(parts), " wins=", quests_node.wins))
 	# S16 (tools/smoke_s16_web.cjs): the profile on one log line, for a check of Likes and Points that no save has logged yet.
 	var state := JavaScriptBridge.create_callback(func(_args: Array) -> void: log_state.call())
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state])
+	# The controller (tools/smoke_pad_web.cjs): the pad the page knows, and where the title and the browser's audio lock stand.
+	var pad_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var pads := Input.get_connected_joypads()
+		print("[PAD] state pads=%d family=%s lock_hint=%d unlocked=%d audio=%d title=%d paused=%d" % [
+			pads.size(), Pad.family(), int(Game.lock_hint), int(Game.input_unlocked), int(Audio.unlocked), menus.title.state if menus.title.is_open else -1,
+			int(get_tree().paused)]))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -241,5 +247,6 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.endingPlay = ending_play
 	api.questState = quest_state
 	api.state = state
+	api.padState = pad_state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

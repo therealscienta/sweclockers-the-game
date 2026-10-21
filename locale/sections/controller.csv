@@ -1,0 +1,20 @@
+key,sv,_context,_max_chars
+pad_page_keys,Tangentbord,Settings: Kontroller. Value of the row that switches between the keyboard list and the controller list.,16
+pad_page_pad,Handkontroll,Settings: Kontroller. The same row when it shows the controller list.,16
+pad_show,Visa,"Settings: Kontroller. Label of the row that switches list (left, right or A).",16
+pad_move,Styrkors eller vänster spak: gå,Controller list: btn_up/down/left/right.,36
+pad_a,"{a}: välj, prata","Controller list: btn_a. {a} is the pad's name for the bottom button (pad_a_*). Talk on the map, choose in a menu, read a box.",36
+pad_jump,Hopp i banorna: {a} eller upp,Controller list: the jump in the boss stages is btn_a or btn_up (D-pad up or the stick).,36
+pad_b,"{b}: tillbaka, öppna väskan","Controller list: btn_b. {b} is the pad's name for the right button (pad_b_*). Back in a menu, and the bag (Väskan) on the map.",36
+pad_flee,Håll {b} i strid för att fly,Controller list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).,36
+pad_pause,{start}: paus,Controller list: btn_pause. {start} is the pad's name for its menu button (pad_start_*).,36
+pad_a_xbox,A,Button name on an Xbox-style pad: btn_a is the bottom button.,12
+pad_a_playstation,Kryss (A),"Button name on a PlayStation pad: btn_a is the bottom button, which it calls cross. The letter says which button of the game it is.",12
+pad_a_nintendo,B (A),"Button name on a Nintendo pad: btn_a is the bottom button, which it calls B.",12
+pad_b_xbox,B,Button name on an Xbox-style pad: btn_b is the right button.,12
+pad_b_playstation,Cirkel (B),"Button name on a PlayStation pad: btn_b is the right button, which it calls circle.",12
+pad_b_nintendo,A (B),"Button name on a Nintendo pad: btn_b is the right button, which it calls A.",12
+pad_start_xbox,Start,Name of the menu button on an Xbox-style pad: btn_pause.,12
+pad_start_playstation,Options,Name of the menu button on a PlayStation pad: btn_pause.,12
+pad_start_nintendo,Plus,Name of the menu button on a Nintendo pad: btn_pause.,12
+pad_sound_hint,Ljudet är av. Tryck på en tangent\neller klicka för att slå på det.,"Title screen, web build only: shown when the first press was on a controller. A browser does not count a controller press as the click or key that lets a page play sound.",72

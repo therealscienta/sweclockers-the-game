@@ -23,3 +23,4 @@ cheat_on,0,0,1,like_earned points_tick,Pitch down when the cheat turns off
 ban_hammer,0,0,1,mod_alert,The Moderator bans the player
 mod_alert,0,0,1,,The sting at the Moderator's red exclamation mark
 mod_escape,0,0,1,like_earned points_tick,"The chime when the player gets away from the Moderator; it resolves mod_alert (a fifth where the alert held a tritone)"
+new_game,0,0,1,menu_select,"Nytt spel: the PC POST beep and a rising boot chime; Menus plays it when a new game is decided (after the question over a save)"
