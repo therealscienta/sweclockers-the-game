@@ -513,11 +513,11 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 
 ## 4. Wild encounter table (C)
 
-Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. Zone ids are room ids; D2 and G2 split into west and east halves at x 12/13 and x 11/12, and the 35 tiles of the map are one zone, `MAP`. On the map the tiles are drawn as cable tangles; in a thread they stay hidden.
+Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. The map's rows are level 2, the level of Marknad's M2: the M6 balance pass (PR #143) raised them from 1 because the first road fights were the easiest Toppklass in the game. Zone ids are room ids; D2 and G2 split into west and east halves at x 12/13 and x 11/12, and the 35 tiles of the map are one zone, `MAP`. On the map the tiles are drawn as cable tangles; in a thread they stay hidden.
 
 | Zone | Z tiles | Chance per step | Level | Enemy (weight) |
 |---|---|---|---|---|
-| MAP | 35 | 8% | 1–2 | Betestrollet 6, Intal-fanboy 4 |
+| MAP | 35 | 8% | 2 | Betestrollet 6, Intal-fanboy 4 |
 | M2 | 38 | 8% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
 | D2w | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Besserwissern 2 |
 | D2e | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Besserwissern 2 |
