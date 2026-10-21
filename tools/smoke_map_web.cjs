@@ -59,6 +59,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	const steps = count("[S2] step");
 	await press("KeyM", 400);
 	expect(await waitFor("[V7] map open S1 in=S1", 5000), `M opens the map on S1, the house the player is in (${last("[V7] map open")})`);
+	expect(last("[V7] map open").endsWith(" quest=S1"), `a new game's quest marker is on S1, where the guide is (${last("[V7] map open")})`);
 	await sleep(500);
 	await shot("1-in-house");
 	await press("ArrowRight", 400);
@@ -99,7 +100,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await sleep(500);
 	await press("KeyM", 400);
 	expect(await waitFor("[V7] map open", 5000, 4), "M opens the map on the street too");
-	expect(/in=$/.test(last("[V7] map open")), `a player outside a house is in none (${last("[V7] map open")})`);
+	expect(/in= quest=S1$/.test(last("[V7] map open")), `a player outside a house is in none, and the marker is still on S1 (${last("[V7] map open")})`);
 	await sleep(500);
 	await shot("5-street");
 	await press("KeyX", 500);

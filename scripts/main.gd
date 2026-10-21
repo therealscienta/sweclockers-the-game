@@ -104,7 +104,7 @@ func _ready() -> void:
 	ending.finished.connect(func(choice: StringName) -> void: print("[S14] ending chose ", choice))
 	ending.screen.phase_changed.connect(func(phase: StringName) -> void: print("[S14] ending phase ", phase))
 	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
-	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in))
+	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in, " quest=", menus.map_screen.quest_house))
 	menus.map_screen.moved.connect(func() -> void: print("[V7] map cursor ", menus.map_screen.selected))
 	menus.map_screen.closed.connect(func() -> void: print("[V7] map closed"))
 	menus.started.connect(func(kind: StringName) -> void: print("[S11] game ", kind))
