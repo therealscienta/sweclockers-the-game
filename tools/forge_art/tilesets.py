@@ -430,12 +430,51 @@ DECOR_D = [ribbon("WE"), ribbon("NS"), ribbon("NE"), ribbon("NW"), ribbon("SE"),
            loose_floppy(), printout(), cable_tangle(), coffee_ring(), sticky_note()]
 
 
-def tileset(props: list[list[str]], decor: list[list[str]], boss_link: list[list[str]] | None = None) -> list[list[str]]:
+def stairs(up: bool) -> list[str]:
+    """The stairs of a house (`U` leads up, `V` down), for the sets that have a second floor (D, G, K): a flight of six treads between two
+    rails in an ink well, in the set's rim and wall colours, with a gold arrow. Up is lit all the way; down fades into the dark at the far
+    end (the top of the tile)."""
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, "0")
+    c.rect(1, 1, 2, 14, "W")
+    c.rect(13, 1, 14, 14, "W")
+    c.rect(2, 1, 2, 14, "R")
+    c.rect(13, 1, 13, 14, "R")
+    shade = {0: ("1", "0"), 1: ("1", "1"), 2: ("W", "1")}
+    for k in range(6):
+        y = 2 + 2 * k
+        top, riser = ("R", "W") if up or k > 2 else shade[k]
+        c.rect(3, y, 12, y, top)
+        c.rect(3, y + 1, 12, y + 1, riser)
+    arrow = ["...aa...", "..aaaa..", ".aaaaaa.", "...aa...", "...aa...", "...aa..."]
+    if not up:
+        arrow = arrow[::-1]
+    x0, y0 = 4, 3 if up else 8
+    for dy, row in enumerate(arrow):                    # an ink halo first, so the arrow reads over the treads
+        for dx, ch in enumerate(row):
+            if ch == "a":
+                for hy in (-1, 0, 1):
+                    for hx in (-1, 0, 1):
+                        c.px(x0 + dx + hx, y0 + dy + hy, "0")
+    for dy, row in enumerate(arrow):
+        for dx, ch in enumerate(row):
+            if ch == "a":
+                c.px(x0 + dx, y0 + dy, "a")
+    return c.rows()
+
+
+STAIRS = [stairs(True), stairs(False)]                  # slots 64-65 of the D, G and K sets
+
+
+def tileset(props: list[list[str]], decor: list[list[str]], boss_link: list[list[str]] | None = None,
+            with_stairs: bool = False) -> list[list[str]]:
+    """The 64 slots of a set, and for a set whose houses have a second floor (`with_stairs`) the stairs in 64 and 65, a row of 80 in all."""
     assert len(props) == 12 and len(decor) == 11, (len(props), len(decor))
-    return shared(boss_link) + props + decor
+    out = shared(boss_link) + props + decor
+    return out + STAIRS + [BLANK] * 14 if with_stairs else out
 
 
 ASSETS = [
     Asset("ov_hub", {"tiles": tileset(PROPS_HUB, DECOR_HUB)}),
-    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, BOSS_LINK)}),
+    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, BOSS_LINK, True)}),
 ]

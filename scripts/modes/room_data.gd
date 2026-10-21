@@ -42,6 +42,11 @@ const FRONT_BASE: Dictionary[String, int] = {"S": 64, "M": 68, "F": 72, "D": 76,
 const FRONT_COLUMNS: Dictionary[String, Array] = {"S": [0, 1, 3], "M": [0, 1, 2, 3], "L": [0, 2, 1, 2, 2, 3]}
 const FRONT_DOOR_COLUMN := 1
 const FRONT_ROWS := 3
+## A landmark house (houses.csv `landmark`) has a front of its own, six tiles read the same way from `LANDMARK_BASE`; its door is the
+## third tile, where a large house's is.
+const LANDMARK_BASE: Dictionary[String, int] = {"hall_d": 160, "hall_o": 166}
+const LANDMARK_COLUMNS: Array = [0, 1, 2, 3, 4, 5]
+const LANDMARK_DOOR_COLUMN := 2
 ## The modes of a zone (rooms.csv `zone`, map_regions.csv `zone`) and the glyphs a step can roll on: floor, road, pickup, start, a lane and a hazard.
 const ZONE_HIDDEN := "hidden"
 const ZONE_VISIBLE := "visible"
@@ -156,24 +161,34 @@ static func load_houses(dir := DATA) -> Dictionary[String, Dictionary]:
 	return found
 
 
-## The columns of the town's front that a house of `size` is assembled from, left to right.
-static func front_columns(size: String) -> Array:
-	return FRONT_COLUMNS.get(size, [])
+## The columns of the town's front that a house of `size` is assembled from, left to right, or the six of a landmark's own front.
+static func front_columns(size: String, landmark := "") -> Array:
+	return LANDMARK_COLUMNS if LANDMARK_BASE.has(landmark) else FRONT_COLUMNS.get(size, [])
+
+
+## The column of the front that holds the door: the kit's door piece, or the third tile of a landmark's front.
+static func front_door_column(landmark := "") -> int:
+	return LANDMARK_DOOR_COLUMN if LANDMARK_BASE.has(landmark) else FRONT_DOOR_COLUMN
+
+
+## The first slot of the front of a house in `ts_ov_map.png`: the town's, or the landmark's own.
+static func front_base(house: Dictionary) -> int:
+	return LANDMARK_BASE.get(house.get("landmark", ""), FRONT_BASE.get(house.town, 0))
 
 
 ## The rectangle on the map a house stands in: as wide as its columns, FRONT_ROWS tall, with the door piece on its bottom row.
 static func front_rect(house: Dictionary) -> Rect2i:
-	var columns := front_columns(house.size)
+	var columns := front_columns(house.size, house.get("landmark", ""))
 	var door: Vector2i = house.door
-	return Rect2i(door.x - columns.find(FRONT_DOOR_COLUMN), door.y - FRONT_ROWS + 1, columns.size(), FRONT_ROWS)
+	return Rect2i(door.x - columns.find(front_door_column(house.get("landmark", ""))), door.y - FRONT_ROWS + 1, columns.size(), FRONT_ROWS)
 
 
-## The tileset slot of every tile of a house's front: the town's front, a column per tile of the footprint, row by row.
+## The tileset slot of every tile of a house's front: the town's front (or the landmark's), a column per tile of the footprint, row by row.
 static func front_tiles(house: Dictionary) -> Dictionary[Vector2i, int]:
 	var slots: Dictionary[Vector2i, int] = {}
 	var rect := front_rect(house)
-	var columns := front_columns(house.size)
-	var base: int = FRONT_BASE.get(house.town, 0)
+	var columns := front_columns(house.size, house.get("landmark", ""))
+	var base := front_base(house)
 	for dy in rect.size.y:
 		for dx in rect.size.x:
 			slots[rect.position + Vector2i(dx, dy)] = base + int(columns[dx]) + SHEET_COLS * dy
@@ -226,22 +241,25 @@ static func inward(door_tile: Vector2i, size := Vector2i(COLS, ROWS)) -> Vector2
 
 ## Art Bible id of the sprite on a door tile: pager doors sit in side walls, link and house doors in the top and bottom wall, and
 ## one anywhere else is a building's door on the map. Stairs show their direction by the glyph under them (`U` up, `V` down). A
-## crumb's door has no sprite of its own: its object is the sign.
-static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, ROWS), glyph := "") -> String:
+## crumb's door has no sprite of its own: its object is the sign. The front door of a locked house (`gate` is `locked`) is boarded up
+## and a stub road's closed gate (`locked_road`) carries a notice, both in the map's tileset.
+static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, ROWS), glyph := "", gate := "") -> String:
 	match kind:
 		"stairs":
 			return "ov_stairs_up" if glyph == "U" else "ov_stairs_down"
 		"boss":
 			return "ov_boss_link"
 		"barrier":
-			return "ov_barrier"
+			return "ov_barrier_stub" if gate == GATE_LOCKED_ROAD else "ov_barrier"
 		"crumb":
 			return ""
 		"pager":
 			return "ov_door_pager_" + ("w" if door_tile.x == 0 else "e")
 	if door_tile.y == 0:
 		return "ov_door_link_n"
-	return "ov_door_link_s" if door_tile.y == size.y - 1 else "ov_door_building"
+	if door_tile.y == size.y - 1:
+		return "ov_door_link_s"
+	return "ov_door_boarded" if gate == GATE_LOCKED else "ov_door_building"
 
 
 ## The name a door shows when the player faces it: "Nästa sida >", "Vidare: Grafikkort", the boss thread's title.
@@ -343,7 +361,7 @@ func _place_prop(at: Vector2i, slot: int, w := 0, h := 0) -> void:
 ## front while the town's tileset is not drawn.
 func _place_front(house: Dictionary) -> void:
 	var rect := front_rect(house)
-	rect_props.append({"at": rect.position, "w": rect.size.x, "h": rect.size.y, "slot": FRONT_BASE.get(house.town, 0)})
+	rect_props.append({"at": rect.position, "w": rect.size.x, "h": rect.size.y, "slot": front_base(house)})
 	var slots := front_tiles(house)
 	for tile in slots:
 		if glyph(tile) in ["#", "D"]:

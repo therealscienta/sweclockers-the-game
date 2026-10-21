@@ -105,7 +105,17 @@ STEPS = [  # unlock graph (docs/WORLD-1.0.md section 6): step, atoms met, houses
     ("5", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "rank:GATE_RANK_KYLNING"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5"),
     ("6", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "rank:GATE_RANK_KYLNING", "boss:3"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5 O1 O2 O3"),
 ]
-PLOT_SLOTS = {"top": [124, 125, 126, 127], "mid": [124, 140, 141, 125], "bottom": [142, 142, 142, 142]}  # stand-in lot: gravel, scrub, a closed-road barrier
+# The open lot kit of `ts_ov_map.png` (A4, tools/forge_art/tilesets_map.py `LOT_SLOTS`): per row, the first and last tile and the tiles
+# between. Mid row: the second tile is the for-sale board and a fourth tile makes room for the scenery.
+LOT_BACK, LOT_SIDES, LOT_FRONT = (208, 209, 210), (224, 225, 226, 227), (240, 241, 242)
+
+
+def lot_row(slots, width):
+    """The slots of one row of an open lot `width` tiles wide (3 or 4): the left end, the middle tiles, the right end. A four-wide mid row is
+    left end, board, scenery, right end; a three-wide one drops the scenery, which the side fences carry as well."""
+    if len(slots) == 4:
+        return [slots[0], slots[1], slots[2], slots[3]] if width == 4 else [slots[0], slots[1], slots[3]]
+    return [slots[0], slots[1], slots[1], slots[2]] if width == 4 else [slots[0], slots[1], slots[2]]
 
 
 def band(width, points):
@@ -353,7 +363,8 @@ def build_files(world):
     owned = set(wr.ROOMS) | {"MAP"}
     objs = []
     for hid, h in world.houses.items():
-        objs.append({"room": "MAP", "col": h["sign"][0], "row": h["sign"][1], "kind": "sign", "id": f"sign_{hid.lower()}", "sprite": "ov_sign_door"})
+        objs.append({"room": "MAP", "col": h["sign"][0], "row": h["sign"][1], "kind": "sign", "id": f"sign_{hid.lower()}",
+                     "sprite": "ov_sign_closed" if HOUSES[hid][1] == "L" else "ov_sign_door"})
     objs.append({"room": "MAP", "col": HELP[0], "row": HELP[1], "kind": "help", "id": "help_s2", "sprite": "ov_board_help"})
     for rid in wr.ROOMS:
         for col, row, kind, oid, sprite in wr.ROOMS[rid]["objects"]:
@@ -367,9 +378,9 @@ def build_files(world):
     files["data/pickups.csv"] = merged("data/pickups.csv", lambda r: r["room"] in owned, picks)
     props = []
     for tx, ty, wd in [(x, y, w) for _, x, y, w in world.plots]:
-        for dy, band_name in enumerate(("top", "mid", "bottom")):
+        for dy, row in enumerate((lot_row(LOT_BACK, wd), lot_row(LOT_SIDES, wd), lot_row(LOT_FRONT, wd))):
             for dx in range(wd):
-                props.append({"room": "MAP", "col": tx + dx, "row": ty + dy, "slot": PLOT_SLOTS[band_name][dx], "what": "open plot lot piece (stand-in until A4)", "w": 1, "h": 1})
+                props.append({"room": "MAP", "col": tx + dx, "row": ty + dy, "slot": row[dx], "what": "open plot lot piece", "w": 1, "h": 1})
     for x, y, slot in decor_scatter(world):
         props.append({"room": "MAP", "col": x, "row": y, "slot": slot, "what": wr.WHAT["S"][slot], "w": "", "h": ""})
     for rid, spec in wr.ROOMS.items():

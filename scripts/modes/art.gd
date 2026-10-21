@@ -21,6 +21,9 @@ const SLOTS: Dictionary[String, Array] = {
 	"ov_board_help": [35, 2], "ov_boss_link": [37, 4],
 	# The map's own tiles (`ts_ov_map.png` only; the other sets leave these slots empty and fall back to the `tile_<id>.png` files).
 	"ov_road": [124, 4], "ov_tangle": [140, 2], "ov_barrier": [142, 1], "ov_door_building": [143, 1], "ov_sign_door": [156, 2],
+	# A4: the boarded door of a locked house, the closed sign beside it, the notice on a stub road's gate (the map set), and the stairs
+	# of the three sets that have a second floor (D, G and K, slots 64 and 65).
+	"ov_door_boarded": [172, 1], "ov_sign_closed": [173, 2], "ov_barrier_stub": [175, 1], "ov_stairs_up": [64, 1], "ov_stairs_down": [65, 1],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {
@@ -36,6 +39,7 @@ const CRATES: Dictionary[String, Array] = {
 	"ov_lock": [Palette.GOLD, Palette.INK],
 	"ov_sign_crumb": [Palette.PAPER, Palette.GOLD],
 	"ov_sign_door": [Palette.PAPER, Palette.ORANGE],
+	"ov_sign_closed": [Palette.ORANGE, Palette.INK],
 	"interact_prompt": [Palette.GOLD, Palette.PAPER],
 }
 ## Palette index -> the index it turns to on a used board (`used`): the dark accents go to steel and the light ones to mist, ink,
