@@ -16,9 +16,24 @@ The form is one fenced text block, so it survives being pasted into a mail or a 
 
 A web zip opened from disk (`index.html` by double-click) does not run: the browser blocks the fetch of `index.wasm` and `index.pck` from a `file://` origin (checked in Chromium: "Cross origin requests are only supported for protocol schemes"). The zip served from any web server runs, and the title shows `v0.4.0 (b52c5a1)` with the console line `[Game] v0.4.0 (b52c5a1) Godot 4.7.2.stable`. Hosting is still open (plan section 10, Dennis decides before M7), so for the playtests the options are:
 
-- **A link** on any static host (`docs/RELEASE.md`: unzip and serve the folder; no special headers; the itch.io steps there stay ready, with the page set to Restricted). A private link is enough for three testers. This is the only option a tester without Python can use.
+- **A link** on any static host (`docs/RELEASE.md`: unzip and serve the folder; no special headers; the itch.io steps there stay ready, with the page set to Restricted). A private link is enough for three testers. This is the only option a tester without Python can use. Dennis chose this on 21 Oct and asked about a Cloudflare Worker, which works with one change (next section).
 - **The local server** in the guide (`python -m http.server`), which works for SweClockers readers who have Python and is a poor first impression for anyone else.
 - **Windows only** for the testers who cannot reach a link. The plan wants both builds tested, so at least one tester should still get the web build.
+
+## Hosting on a Cloudflare Worker
+
+Cloudflare's static assets hold at most 25 MiB a file (Workers, Free and Paid; Pages has the same limit), and the web build's `index.wasm` is 37.7 MiB. So the build cannot be uploaded as it is. `tools/pack_cloudflare.py` makes a deployable folder: the wasm goes in gzipped (`index.wasm.gz`, 9.6 MiB, the whole site 17 MiB) and `tools/cloudflare/worker.js` serves it as `/index.wasm` with `Content-Encoding: gzip`; the Worker runs only for that path, every other file is a plain static asset. The Worker has to pass `encodeBody: "manual"`, or the runtime gzips the bytes a second time and the browser fails with "expected magic word 00 61 73 6d" (found in the first try).
+
+```
+python3 tools/pack_cloudflare.py /mnt/project-files/s13-release/SweClockers_the_Game_web_v0.4.0_b52c5a1.zip
+cd build/cloudflare
+npx wrangler login      # once, in the browser, needs Node
+npx wrangler deploy     # prints https://sweclockers-playtest.<your-subdomain>.workers.dev
+```
+
+Open the printed address once and check that the title shows the version, then put the address in `[LÄNK TILL WEBBVERSIONEN]`. The address is public to anyone who has it, which is what a private link means here; Cloudflare Access would lock it, and three testers do not need that. A new release cut needs the first command and the deploy again.
+
+Checked here: Wrangler 4 serving the folder in its local Workers runtime (workerd), Chromium booting it to the title with `[Game] v0.4.0 (b52c5a1)` and `Content-Length` 10,054,769 for the wasm. Not checked: a real deploy, because that needs Dennis's Cloudflare account. The Free plan's limits (100,000 Worker requests a day; static asset requests do not count) are far above three testers, but that is from Cloudflare's docs and not something run here.
 
 ## Suggested mix of the three testers
 
