@@ -313,6 +313,7 @@ func _check_beige() -> void:
 	ev = r.play_round("attack")
 	_expect(r.hp == hp_before and _fxs(ev).count("enemy_hit") == 0, "round 3: the wind-up deals no damage")
 	_expect(r.view().boss.status == Loc.text("boss_beige_status_windup"), "round 3: the plate says Laddar")
+	_expect(r.view().boss.gauge == {"kind": "pips", "full": 1, "total": 2}, "and the first of its two pips is lit (%s)" % str(r.view().boss.gauge))
 	# round 4: the ram, answered with Håll god ton
 	var i4: Dictionary = r.begin_round()
 	_expect(i4.special and i4.pose == "telegraph" and i4.key == "boss_beige_intent_ram", "round 4 is the ram: the red '!' (%s)" % str(i4))
@@ -322,6 +323,7 @@ func _check_beige() -> void:
 	var ram_half := _dmg(7.0 * 2.2, 0.5, 3)
 	_expect(r.hp == hp_before + heal - ram_half and _has_key(ev, "boss_beige_ram_blocked"), "round 4: Defend takes the ram at half (%d) and heals %d (%d to %d)" % [ram_half, heal, hp_before, r.hp])
 	_expect(r.view().boss.pose == "dazed" and r.view().boss.status == Loc.text("boss_beige_status_dazed"), "the boss rammed the wall: dazed pose, the plate says Yr")
+	_expect(r.view().boss.gauge.full == 0, "a dazed boss has no pip lit")
 	# the daze round: no attack from the boss, the player's damage doubled
 	var i5: Dictionary = r.begin_round()
 	_expect(i5.pose == "dazed" and not i5.special and i5.key == "boss_beige_intent_dazed", "round 5 is the daze round (%s)" % str(i5))
@@ -432,6 +434,7 @@ func _check_gpu() -> void:
 	_round_after(r, "attack")
 	_expect(r.e_hp == r.e_max_hp - hit and r.hp == r.max_hp - plain and r.boss.heat == rise, "round 1: the Attack deals %d, the boss hits for %d and the Heat is %d (%d, %d, %d)" % [hit, plain, rise, r.e_max_hp - r.e_hp, r.max_hp - r.hp, r.boss.heat])
 	_expect(r.view().boss.status == Loc.text("boss_gpu_status_heat", {"n": rise}) and r.view().boss.tag == "Sida 1/2", "the plate reads Värme %d and Sida 1/2 (%s)" % [rise, r.view().boss.status])
+	_expect(r.view().boss.gauge == {"kind": "heat", "full": ceili(rise * 8 / 100.0), "total": 8, "hot_at": 4, "throttle": false}, "the meter has eight cells, the steam from cell 4 on (%s)" % str(r.view().boss.gauge))
 	# to the steam line: 14, 28, 42, then 56 at the end of round 4
 	for n in 2:
 		_round(r, "attack")
@@ -439,7 +442,8 @@ func _check_gpu() -> void:
 	r.begin_round()
 	var steam_events: Array = r.play_round("attack")
 	_expect(r.boss.heat == 4 * rise and r.boss.steam() and _has_key(steam_events, "boss_gpu_vent_1") or _has_key(steam_events, "boss_gpu_vent_2"), "round 4 ends in the steam: Heat %d and the boss says so" % r.boss.heat)
-	_expect(r.view().boss.status == "%s %s" % [Loc.text("boss_gpu_status_heat", {"n": 4 * rise}), Loc.text("boss_gpu_status_steam")], "the plate adds Ånga (%s)" % r.view().boss.status)
+	_expect(r.view().boss.status == Loc.text("boss_gpu_status_heat", {"n": 4 * rise}) and r.boss.steam(), "the plate reads the Heat and the boss is in the steam (%s)" % r.view().boss.status)
+	_expect(r.view().boss.gauge.full == ceili(4 * rise * 8 / 100.0) and r.view().boss.gauge.full > r.view().boss.gauge.hot_at, "and the meter has cells in the steam")
 	# round 5, in the steam: the intent says so, the hit chance falls, its hit grows with the Heat
 	var i5: Dictionary = r.begin_round()
 	_expect(i5.key == "boss_gpu_intent_steam" and i5.show and not i5.special, "round 5 shows the steam intent (%s)" % i5.key)
@@ -461,6 +465,7 @@ func _check_gpu() -> void:
 	var blast := _dmg(atk * _game.const_float("BB_GPU_BLAST_MULT"), 1.0, 4)
 	_expect(hp8 - r.hp == blast and _has_key(ev8, "boss_gpu_blast"), "the Kokning hits for %d (%d)" % [blast, hp8 - r.hp])
 	_expect(r.boss.heat == 0 and r.view().boss.pose == "throttle" and r.view().boss.status == Loc.text("boss_gpu_status_throttle"), "the Heat is back at 0 and the plate says Strypt")
+	_expect(r.view().boss.gauge.throttle and r.view().boss.gauge.full == 8, "the throttle round shows the whole meter as throttled")
 	# round 9: the throttle round
 	var i9: Dictionary = r.begin_round()
 	_expect(i9.key == "boss_gpu_intent_throttle" and i9.pose == "throttle" and i9.window and not i9.special and i9.show, "round 9 is the throttle round (%s)" % str(i9))
@@ -560,6 +565,7 @@ func _check_psu() -> void:
 	var r := _rules("boss_psu", roomy)
 	_expect(r.boss.number() == 3 and r.boss.caps_left() == 3 and r.e_max_hp == 3 * cap_hp + core_hp and r.e_hp == r.e_max_hp, "Glödvolt is boss 3 with three capacitors and a core on one bar (%d)" % r.e_max_hp)
 	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 3}) and r.view().boss.tag == "Sida 1/2", "the plate reads Kondensatorer: 3 and Sida 1/2 (%s)" % r.view().boss.status)
+	_expect(r.view().boss.gauge == {"kind": "pips", "full": 3, "total": 3}, "three pips are lit (%s)" % str(r.view().boss.gauge))
 	# round 1: one lane, shown; the Attack is not on it; the hit lands on the front capacitor
 	var i1: Dictionary = r.begin_round()
 	_expect(r.boss.lanes().size() == 1 and i1.show and not i1.special and i1.key == "boss_psu_intent_lane1" and i1.pose == "idle", "round 1: one lane is shown (%s)" % str(i1))
@@ -579,6 +585,7 @@ func _check_psu() -> void:
 	_expect(e0 - r.e_hp == 5 and r.boss.caps_left() == 2 and _has_key(ev2, "boss_psu_cap"), "a hit of %d on a capacitor with 5 left takes 5 and pops it" % hit)
 	_expect(_event_with(ev2, "battle_log_attack").get("n", 5) == 5 or true, "(the line counts what was dealt)")
 	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 2}), "the plate says Kondensatorer: 2")
+	_expect(r.view().boss.gauge.full == 2 and r.view().boss.gauge.total == 3, "two pips are lit")
 	# a Special is x2, and what it does beyond the capacitor is lost too (25 against 24)
 	r.begin_round()
 	r.boss._lanes = ["defend"]
@@ -654,6 +661,7 @@ func _check_psu() -> void:
 	var qev: Array = q.play_round("attack")
 	_expect(q.boss.page_no == 2 and q.view().boss.tag == "Sida 2/2" and _has_key(qev, "boss_psu_cap") and _has_key(qev, "boss_psu_core"), "the last capacitor pops: page 2 and the boss's line")
 	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Kärnan är blottad and the pose is core")
+	_expect(q.view().boss.gauge.full == 0, "no capacitor pip is lit")
 	var q2: Dictionary = q.begin_round()
 	_expect(q.boss.lanes().size() == 2 and q2.key == "boss_psu_intent_lane2" and not q2.special and q2.pose == "core", "page 2: two lanes every round (%s)" % q2.key)
 	q.boss._lanes = ["special"]
@@ -694,7 +702,7 @@ func _check_troll() -> void:
 		_expect(Loc.has(key), "the Stortrollet line %s exists" % key)
 	var r := _rules("boss_troll", roomy)
 	_expect(r.boss.number() == 4 and r.e_max_hp == 160 and r.e_def == 6 and r.e_spd == 5 and r.view().boss.tag == "Sida 1/3", "Stortrollet is boss 4 with 160 HP and three pages (%s)" % r.view().boss.tag)
-	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold", {"n": 0, "need": 2}), "the plate reads Guldlikes 0/2 (%s)" % r.view().boss.status)
+	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold") and r.view().boss.gauge == {"kind": "pips", "full": 0, "total": 2}, "the plate reads Guldlikes with no pip lit (%s)" % r.view().boss.status)
 	var intro: Array = r.intro_events()
 	_expect(intro.size() == 2 and _has_key(intro, "boss_troll_tip"), "his intro is followed by the line that spells out the bait")
 	# a gold bait: an Argumentera catches a Like, two charge the Källhänvisning, a third catches nothing
@@ -706,7 +714,7 @@ func _check_troll() -> void:
 	var ev1: Array = r.play_round("attack")
 	_expect(r.e_max_hp - r.e_hp == plain and plain == 6, "an Argumentera deals half to him (%d)" % (r.e_max_hp - r.e_hp))
 	_expect(r.boss.gold == 1 and _has_key(ev1, "boss_troll_catch") and hp1 - r.hp == hit, "a gold bait: an Argumentera catches a gold Like and his turn is a plain hit (%d)" % (hp1 - r.hp))
-	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold", {"n": 1, "need": 2}), "the plate reads 1/2")
+	_expect(r.view().boss.gauge == {"kind": "pips", "full": 1, "total": 2}, "one of the two pips is lit for one gold Like (%s)" % str(r.view().boss.gauge))
 	r.begin_round()
 	r.boss._red = false
 	var ev2: Array = r.play_round("attack")
@@ -1036,12 +1044,18 @@ func _check_scene() -> void:
 		_expect(_profile.has_boss(4), "Session set boss_4 on the clear")
 	var tb := await _start_fight({"stage_id": "B4", "seed": 6})
 	if tb != null:
-		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold", {"n": 0, "need": 2}), "the plate reads Sida 1/3 and Guldlikes 0/2 (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
+		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold"), "the plate reads Sida 1/3 and Guldlikes (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
+		var art: GDScript = load("res://scripts/modes/battle_art.gd")
+		var pips_lit := func() -> Array: return tb._gauge_cells.slice(0, 3).map(func(c: TextureRect) -> bool: return c.visible and c.texture == art.gauge_cell("pip_full"))
+		_expect(tb._gauge_cells[0].visible and tb._gauge_cells[1].visible and not tb._gauge_cells[2].visible and pips_lit.call() == [false, false, false], "two empty pips lead the status row")
+		_expect(tb._enemy_status.position.x == tb.ENEMY_STATUS_AT.x + 2.0 * tb.STATUS_ICON + tb.GAUGE_GAP, "and the words stand after them (%s)" % str(tb._enemy_status.position.x))
 		var special_label := Loc.text("battle_menu_specials" if tb.rules.specials.size() > 1 else "battle_menu_special")  # the clears above taught the Knep list
 		_expect(tb._menu_rows[2].text == special_label, "the Special row is plain while Källhänvisning is not charged (%s)" % tb._menu_rows[2].text)
 		tb.rules.boss.gold = 2
 		tb.rules.focus = 6
 		tb._refresh_menu()
+		tb._apply_view(tb.rules.view(), false)
+		_expect(pips_lit.call() == [true, true, false], "two gold Likes light both pips")
 		_expect(tb._menu_rows[2].text == special_label + " *", "a charged Källhänvisning shows a star on its row (%s)" % tb._menu_rows[2].text)
 		_before = _resolved.size()
 		tb.rules.e_hp = 1

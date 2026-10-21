@@ -118,6 +118,11 @@ func status() -> Dictionary:
 	return {"status": Loc.text("boss_psu_status_caps", {"n": _caps.size()}), "icon": ""}
 
 
+## One pip for each live capacitor, of `BB_PSU_CAPS`; with the core bare the pips are all empty.
+func gauge() -> Dictionary:
+	return {"kind": "pips", "full": _caps.size(), "total": Game.const_int("BB_PSU_CAPS")}
+
+
 func pose() -> String:
 	if page_no == 2:
 		return "core"

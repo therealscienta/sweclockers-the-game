@@ -453,6 +453,7 @@ MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; l
 MOD_ESCAPE_MARGIN,2,tiles,"Moderator: how far ahead a straight run to the nearest way out must stay of him, held by tools/check_s16.gd"
 MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"
 BB_TURN_LIMIT,40,rounds,"Boss battle: after this many rounds the thread is locked: a fail with no penalty (a stalemate guard; wild fights use B_TURN_LIMIT). docs/GDD-bosses.md section 2"
+BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteenths of its pixels for each page after the first (page 2 a quarter dark, page 3 half; the cap is 8); a boss page with its own backdrop PNG gets none. docs/GDD-bosses.md section 6"
 BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"
 BB_TIER_UTMARKT_HP,0.45,ratio,"Boss clear tier: HP share left for Utmärkt"
 BB_TIER_BRA_HP,0.2,ratio,"Boss clear tier: HP share left for Bra produkt; less is Missar målet"

@@ -57,6 +57,8 @@ const BOSS_MARKER_AT := Vector2(66, 8)  ## a boss fills its 64x64 cell, so the "
 const ENEMY_STATUS_AT := Vector2(8, 28)
 const PLAYER_STATUS_AT := Vector2(104, 8)
 const STATUS_ICON := 8
+const GAUGE_CELLS := 9  ## the most cells a gauge has: GrillForce's cap and eight heat cells
+const GAUGE_GAP := 4  ## between the gauge and the words after it
 const STATUS_ICON_LIFT := 1
 const PLAYER_STATUSES: Array[String] = ["tilt", "lagg"]
 const TEXT_WIDTH := 136
@@ -91,6 +93,8 @@ var _won := false
 var _scene: Control
 var _shake := Shake.new()
 var _backdrop: TextureRect
+var _dim: TextureRect  ## the dither over the backdrop on a boss's later pages (`BattleArt.page_dim`)
+var _page_shown := 0  ## the boss page the backdrop shows, 0 until a boss page is read
 var _enemy: TextureRect
 var _enemy_idle: AtlasTexture
 var _idle_atlas: AtlasTexture  ## the enemy's idle strip, which `_enemy_idle` is again when a boss leaves a pose
@@ -109,6 +113,7 @@ var _enemy_level: Label
 var _enemy_bar: HpBar
 var _enemy_status: Label
 var _enemy_status_icon: TextureRect
+var _gauge_cells: Array[TextureRect] = []  ## a boss's gauge, in the status row in front of its words
 var _player_status: Label
 var _player_status_icons: Array[TextureRect] = []
 var _player_bar: HpBar
@@ -570,6 +575,7 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 	var boss: Dictionary = view.boss
 	if not boss.is_empty():
 		_enemy_level.text = String(boss.tag)
+		_show_page(int(boss.page))
 	if enemy_up and not boss.is_empty():
 		status = String(boss.status)
 		status_icon = String(boss.icon)
@@ -587,13 +593,52 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 			status = Loc.text("battle_status_blocked")
 			status_icon = "blocked"
 	_enemy_status.text = status
-	# The icon leads the line: the text moves right to make room. Without the icon drawn the text keeps its place.
+	# A boss's gauge leads the row, then the icon, then the words: each moves right to make room. Without the part drawn the text keeps its place.
+	var lead := _show_gauge(boss.gauge if enemy_up and not boss.is_empty() else {})
 	var icon := BattleArt.status_icon(status_icon) if not status_icon.is_empty() else null
 	_enemy_status_icon.texture = icon
 	_enemy_status_icon.visible = icon != null
-	_enemy_status.position.x = ENEMY_STATUS_AT.x + (STATUS_ICON + 2 if icon != null else 0)
+	_enemy_status_icon.position.x = ENEMY_STATUS_AT.x + lead
+	_enemy_status.position.x = ENEMY_STATUS_AT.x + lead + (STATUS_ICON + 2 if icon != null else 0)
 	for i in _copies.size():
 		_copies[i].visible = enemy_up and i < int(view.copies)
+
+
+## A boss's page `page` on the backdrop: its own picture when `bg_battle_<boss>_p<page>.png` is drawn, else the area's under the dither of
+## `BattleArt.page_dim`. Nothing changes when the page is the one already shown.
+func _show_page(page: int) -> void:
+	if page == _page_shown:
+		return
+	_page_shown = page
+	var own := BattleArt.page_backdrop(_enemy_id, page)
+	_backdrop.texture = own if own != null else BattleArt.backdrop(String(_ctx.get("area", "S")))
+	_dim.texture = BattleArt.page_dim(page, Game.const_int("BB_PAGE_DIM")) if own == null else null
+	_dim.visible = _dim.texture != null
+
+
+## Draws a boss's gauge (`BossRules.gauge()`) in the status row and returns the width it takes with its gap, 0 when there is none or a cell is not
+## drawn yet.
+func _show_gauge(gauge: Dictionary) -> float:
+	var cells: Array[Texture2D] = []
+	if not gauge.is_empty():
+		var full := int(gauge.full)
+		if String(gauge.kind) == "heat":
+			cells.append(BattleArt.gauge_cell("cap"))
+			for i in int(gauge.total):
+				var id := "empty"
+				if i < full:
+					id = "throttle" if bool(gauge.throttle) else ("hot" if i >= int(gauge.hot_at) else "cool")
+				cells.append(BattleArt.gauge_cell(id))
+		else:
+			for i in int(gauge.total):
+				cells.append(BattleArt.gauge_cell("pip_full" if i < full else "pip_empty"))
+	if cells.has(null) or cells.size() > _gauge_cells.size():
+		cells.clear()
+	for i in _gauge_cells.size():
+		_gauge_cells[i].visible = i < cells.size()
+		if i < cells.size():
+			_gauge_cells[i].texture = cells[i]
+	return 0.0 if cells.is_empty() else float(cells.size() * STATUS_ICON + GAUGE_GAP)
 
 
 ## The mascot's statuses (`tilt`, `lagg`) as a row of icons after his name: two words do not fit there, two icons do. When
@@ -927,6 +972,12 @@ func _build() -> void:
 	add_child(_scene)
 	_backdrop = _texture_rect(BattleArt.backdrop(area), Vector2.ZERO)
 	_scene.add_child(_backdrop)
+	_dim = TextureRect.new()
+	_dim.size = Vector2(Game.VIEW_SIZE)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.stretch_mode = TextureRect.STRETCH_TILE
+	_dim.visible = false
+	_scene.add_child(_dim)
 	_enemy_idle = _strip(BattleArt.foe(_enemy_id))
 	_idle_atlas = _enemy_idle
 	_enemy_size = BattleArt.frame_size(_enemy_idle)
@@ -973,6 +1024,8 @@ func _build_plates() -> void:
 	_enemy_bar = _bar(Vector2(76, 19), plate)
 	_enemy_status = _label("", ENEMY_STATUS_AT, plate)
 	_enemy_status_icon = _status_icon(ENEMY_STATUS_AT, plate)
+	for i in GAUGE_CELLS:
+		_gauge_cells.append(_status_icon(ENEMY_STATUS_AT + Vector2(i * STATUS_ICON, 0), plate))
 	var mine := _panel(PLAYER_PLATE, "plate")
 	_label(Loc.text("ui_player_name"), Vector2(8, 8), mine)
 	_player_status = _label("", PLAYER_STATUS_AT, mine)

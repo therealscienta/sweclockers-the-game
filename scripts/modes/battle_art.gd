@@ -16,6 +16,9 @@ const AWARD_FILES: Dictionary[String, String] = {
 	"toppklass": "toppklass", "utmarkt": "utmarkt", "bra": "bra_produkt", "missar": "missar_malet", "undvik": "undvik",
 }
 
+## The order the dither of `page_dim` fills a 4x4 tile in (a Bayer matrix).
+const BAYER: Array[int] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
 static var _cache: Dictionary[String, Texture2D] = {}
 static var _styles: Dictionary[String, StyleBox] = {}
 
@@ -26,6 +29,32 @@ static func backdrop(area: String) -> Texture2D:
 	if not ResourceLoader.exists(path):
 		path = "res://assets/backdrops/bg_battle_forum.png"
 	return _load(path)
+
+
+## A boss page's own 320x180 backdrop, `bg_battle_<boss>_p<page>.png` (`boss_gpu` page 2 is `bg_battle_gpu_p2.png`). Null when it is not
+## drawn, and the page then keeps its area's backdrop under `page_dim`.
+static func page_backdrop(enemy_id: String, page: int) -> Texture2D:
+	var path := "res://assets/backdrops/bg_battle_%s_p%d.png" % [enemy_id.trim_prefix("boss_"), page]
+	return _load(path) if ResourceLoader.exists(path) else null
+
+
+## The dither over a backdrop on a boss's page `page`: a 4x4 tile of INK pixels on a Bayer pattern that the scene tiles over the screen
+## (page 2 a quarter dark, page 3 half: `step` sixteenths of the pixels for each page after the first, `BB_PAGE_DIM`, at most half). Null on
+## page 1. The step comes from the caller because a `--script` check that loads this class compiles it before the autoloads exist.
+static func page_dim(page: int, step: int) -> Texture2D:
+	var level := mini((page - 1) * step, 8)
+	if level <= 0:
+		return null
+	var key := "dim:%d" % level
+	if not _cache.has(key):
+		var image := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
+		for i in 16:
+			var x := i % 4
+			var y := i / 4
+			if BAYER[y * 4 + x] < level:
+				image.set_pixel(x, y, Palette.INK)
+		_cache[key] = ImageTexture.create_from_image(image)
+	return _cache[key]
 
 
 ## The side of one frame of a strip of square frames: its height (64 for a battle sprite, 32 for the old 32x32 art).
@@ -112,6 +141,13 @@ static func pip(full: bool) -> Texture2D:
 		image.fill_rect(Rect2i(2, 2, 4, 4), Palette.SKY if full else Palette.DUSK)
 		_cache[key] = ImageTexture.create_from_image(image)
 	return _cache[key]
+
+
+## One 8x8 cell of a boss's gauge in the enemy plate: `pip_full` and `pip_empty` (the boss pips), or `cap`, `cool`, `hot`, `throttle` and `empty`
+## (GrillForce's heat meter). Null when it is not drawn, and the plate then keeps the words alone.
+static func gauge_cell(id: String) -> Texture2D:
+	var path := "res://assets/ui/spr_ui_boss_pips_%s.png" % id.trim_prefix("pip_") if id.begins_with("pip_") else "res://assets/ui/spr_ui_heat_meter_%s.png" % id
+	return _load(path) if ResourceLoader.exists(path) else null
 
 
 ## A status icon (8x8) by id: `tilt`, `lagg`, `overclocked`, `reflect` or `blocked`. Null when it is not drawn yet, and the

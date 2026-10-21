@@ -107,5 +107,13 @@ func status() -> Dictionary:
 	return {"status": "", "icon": ""}
 
 
+## Two pips: the wind-up fills the first, the round of the ram the second, and a boss that rammed the wall (or is dazed) has none.
+func gauge() -> Dictionary:
+	var full := 0
+	if not _daze_next:
+		full = 1 if _kind == "windup" else (2 if _kind == "ram" else 0)
+	return {"kind": "pips", "full": full, "total": 2}
+
+
 func pose() -> String:
 	return "dazed" if _daze_next or _kind == "dazed" else "idle"
