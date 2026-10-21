@@ -64,6 +64,11 @@ func intent() -> Dictionary:
 	return {"special": false, "key": "battle_intent_plain", "text": Loc.text("battle_intent_plain", {"enemy": r.enemy_name}), "show": false, "pose": "idle", "window": false}
 
 
+## The actions the boss has electrified this round (the menu marks their rows in gold); none for a boss without lanes.
+func lanes() -> Array:
+	return []
+
+
 ## Why `action` cannot be taken now ("" when it can). Fleeing is never possible from a boss.
 func refuse(action: String) -> String:
 	return "boss" if action == "flee" else ""

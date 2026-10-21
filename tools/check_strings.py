@@ -51,6 +51,7 @@ PLACEHOLDER_WIDTH = {
     "title": 36,
     "a": 9, "b": 10,   # a pad button name: Kryss (A) for a, Cirkel (B) for b
     "start": 7,       # Options
+    "first": 14, "second": 14, "third": 14,   # a battle menu row name: Källhänvisning (Glödvolt's lanes)
 }
 DEFAULT_PLACEHOLDER_WIDTH = 15
 

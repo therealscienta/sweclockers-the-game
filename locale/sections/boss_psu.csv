@@ -1,0 +1,12 @@
+key,sv,_context,_max_chars
+boss_psu_win,Se så. Ingen rök. Bara urladdning.,Glödvolt's line when it beats the player.,36
+boss_psu_hit_1,Hallå! Det där var en komponent!,"Glödvolt takes a hit, variant 1 of 2.",36
+boss_psu_hit_2,Garantin gäller inte vid våld.,"Glödvolt takes a hit, variant 2 of 2.",36
+boss_psu_intent_lane1,Strömmen ligger på {first}!,Intent: one electrified action. {first} is its menu row name. The row is gold with a star.,36
+boss_psu_intent_lane2,Strömmen ligger på\n{first} och {second}!,Intent: two electrified actions (page 2). {first} and {second} are menu row names.,72
+boss_psu_intent_surge2,Överspänning! Ström på\n{first} och {second}!,Intent in an Överspänning (the red '!'): two electrified actions.,72
+boss_psu_intent_surge3,Överspänning! Tre handlingar\nhar ström!,Intent in an Överspänning on page 2: three electrified actions. The rows are marked in the menu; the names would not fit the box.,72
+boss_psu_shock,Strömmen går genom dig!\n-{hp} HP.,The player took an electrified action: the shock ignores Håll god ton. {hp} is the HP lost.,72
+boss_psu_zap,Gnistor från kondensatorerna!\n-{hp} HP.,Glödvolt's turn while a capacitor lives: its hit and the capacitors' zaps summed. {hp} is the HP lost.,72
+boss_psu_status_caps,Kondensatorer: {n},Enemy plate status line while capacitors are left.,18
+boss_psu_status_core,Kärnan är blottad,Enemy plate status line once every capacitor has popped.,18

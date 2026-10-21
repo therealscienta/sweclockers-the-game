@@ -818,6 +818,21 @@ func sure_hit_player(atk_mult: float) -> int:
 	return _hurt_player(_enemy_damage(e_atk * atk_mult))
 
 
+## A hit that ignores the player's DEF and the Defend (a boss's shock, section 3.3 of docs/GDD-bosses.md): the HP it took.
+func shock_player(dmg: int) -> int:
+	return _hurt_player(dmg)
+
+
+## Ends the fight when the player is down (after a shock in the player's own turn); the boss's line comes after the hit's.
+func check_player_down(events: Array[Dictionary]) -> void:
+	_enemy_turn_over(events)
+
+
+## The line of an ordinary hit that dealt `dealt` (a miss line for 0).
+func hit_event(dealt: int) -> Dictionary:
+	return _hit_event(dealt)
+
+
 ## The action the player took this round ("attack", "defend" ...).
 func last_player_action() -> String:
 	return _action

@@ -98,17 +98,17 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 
 *Lesson: targets and lanes.* The menu itself is the hazard.
 
-**Stats.** Three capacitors of `BB_PSU_CAP_HP` (24) each, then the core: `E_BOSS_PSU_HP` (60). ATK 8, DEF 5, SPD 4. The plate's HP bar shows the sum (132) so the fight reads as one bar going down; the status line reads `Kondensatorer: {n}` and then `Kärnan är blottad`.
+**Stats.** Three capacitors of `BB_PSU_CAP_HP` (24) each, then the core: `E_BOSS_PSU_HP` (50). ATK 6, DEF 5, SPD 4 (8 and 60 at first: the careful player then won 75% of its tries and a masher none, because the three zaps and the shocks stack in the capacitor rounds). The plate's HP bar shows the sum (122) so the fight reads as one bar going down; the status line reads `Kondensatorer: {n}` and then `Kärnan är blottad`.
 
-**Targets.** While a capacitor lives, every hit the player deals (Attack, Special, Voltpryl) lands on the front one and the core takes nothing; damage past a capacitor's HP is lost. A capacitor popped is a line ("Pop! En kondensator mindre.", `boss_psu_cap`), not a reward. Each live capacitor adds a zap to the boss's turn of `BB_PSU_CAP_ATK` (3) ATK with the normal 90% to hit, summed into the one hit line as Spambotten's copies are, so popping them is also the way to take less damage.
+**Targets.** While a capacitor lives, every hit the player deals (Attack, Special, Voltpryl) lands on the front one and the core takes nothing; damage past a capacitor's HP is lost. A capacitor popped is a line ("Pop! En kondensator mindre.", `boss_psu_cap`), not a reward. Each live capacitor adds a zap to the boss's turn of `BB_PSU_CAP_ATK` (2) ATK with the normal 90% to hit, summed into the one hit line as Spambotten's copies are, so popping them is also the way to take less damage.
 
-**The lane.** At the start of every round the boss electrifies one of the actions the player can take now (an Argumentera, a Håll god ton, a Källhänvisning with enough FOCUS, a Prylar with something to use), picked by the dice and shown in the intent ("Strömmen ligger på Argumentera!"); its menu row turns gold and gets a `*`. Taking that action still works, and costs `BB_PSU_SHOCK_PCT` (0.15) of max HP (at least 3) as a shock that ignores Defend. The shock is information the player had, not luck.
+**The lane.** At the start of every round the boss electrifies one of the actions the player can take now (an Argumentera, a Håll god ton, a Källhänvisning with enough FOCUS, a Prylar with something to use), picked by the dice and shown in the intent ("Strömmen ligger på Argumentera!"); its menu row turns gold and gets a `*`. Taking that action still works, and costs `BB_PSU_SHOCK_PCT` (0.10) of max HP (at least 3) as a shock that ignores Defend. The shock is information the player had, not luck.
 
 **Överspänning, the "!" round, every `BB_PSU_SURGE_PERIOD` (4) rounds.** Two lanes are electrified, the boss's zaps are x`BB_PSU_SURGE_MULT` (1.5), pose telegraph, the red "!".
 
 **Page 2: the core (all capacitors popped).** Pose `core` for the rest of the fight, "Nu börjar det lukta på riktigt." (`boss_psu_core`). The boss's ATK x`BB_PSU_P2_ATK_MULT` (1.25), two lanes every round and three on an Överspänning, so a single action is safe. This is the push: the core has no capacitors left to take a hit for it, so the fight is short.
 
-**Targets.** Careful wins 95% or more with 35% to 60% HP left in 12 to 14 rounds; Attack-only wins 25% to 45%. A forced lane is tested by seed.
+**Targets.** Careful wins 95% or more with 35% to 60% HP left in 12 to 14 rounds (measured: 100% won, 43% left, 12.9 rounds); Attack-only wins 25% to 45% (measured 32%). The careful policy stays off the electrified row; the lanes are tested by setting them, the dice only choose them.
 
 ### 3.4 Stortrollet (boss 4, Övriga ämnen)
 

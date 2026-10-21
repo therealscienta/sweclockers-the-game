@@ -482,3 +482,14 @@ BB_GPU_THROTTLE_MULT,2.0,ratio,"GrillForce: the player's damage in the throttle 
 BB_GPU_P2_AT,0.5,ratio,"GrillForce: page 2 (Överklockat) starts at this HP share"
 BB_GPU_P2_RISE_MULT,1.5,ratio,"GrillForce page 2: the Heat rise is this many times as fast"
 BB_GPU_P2_BLAST_MULT,2.0,ratio,"GrillForce page 2: the Kokning"
+E_BOSS_PSU_HP,50,hp,"Glödvolt 850 (boss 3): the core; the capacitors' HP is added to the bar, no level scaling"
+E_BOSS_PSU_ATK,6,atk,Glödvolt
+E_BOSS_PSU_DEF,5,def,Glödvolt
+E_BOSS_PSU_SPD,4,spd,Glödvolt acts after the player
+BB_PSU_CAPS,3,count,"Glödvolt: capacitors that take the hits before the core"
+BB_PSU_CAP_HP,24,hp,"Glödvolt: HP of each capacitor; what a hit does beyond it is lost"
+BB_PSU_CAP_ATK,2,atk,"Glödvolt: the ATK of the zap each live capacitor adds to the boss's turn"
+BB_PSU_SHOCK_PCT,0.1,ratio,"Glödvolt: the shock for taking an electrified action, of max HP (at least 3), ignores Håll god ton"
+BB_PSU_SURGE_PERIOD,4,rounds,"Glödvolt: every this many rounds is an Överspänning (an extra lane, zaps x BB_PSU_SURGE_MULT)"
+BB_PSU_SURGE_MULT,1.5,ratio,"Glödvolt: the zaps in an Överspänning"
+BB_PSU_P2_ATK_MULT,1.25,ratio,"Glödvolt page 2 (the core): its ATK"

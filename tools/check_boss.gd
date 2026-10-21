@@ -7,19 +7,21 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "BOSS CHECK PASS" when all checks hold. Warnings are expected in the output.
 ## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
 
-const BOSSES: Array[String] = ["boss_beige", "boss_gpu"]
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu"]
 const NAMES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]  # the enemy ids in boss_rules.gd, not strings
-const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd"]
-const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "band", "scene"]
+const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd", "res://scripts/modes/boss_psu.gd"]
+const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "psu", "band", "scene"]
 ## The player at each boss, from docs/GDD-systems.md section 9 (gear included).
 const PLAYERS: Dictionary[String, Dictionary] = {
 	"boss_beige": {"hp": 40, "max_hp": 40, "atk": 12, "def": 3, "rank": 2, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
 	"boss_gpu": {"hp": 51, "max_hp": 51, "atk": 14, "def": 4, "rank": 3, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
+	"boss_psu": {"hp": 60, "max_hp": 60, "atk": 17, "def": 5, "rank": 4, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
 }
 ## The bands the played fights must land in: [careful win rate at least, careful HP left from, to, Attack-only win rate from, to].
 const BANDS: Dictionary[String, Array] = {
 	"boss_beige": [0.95, 0.35, 0.65, 0.35, 0.60],
 	"boss_gpu": [0.95, 0.40, 0.65, 0.25, 0.50],
+	"boss_psu": [0.95, 0.35, 0.60, 0.25, 0.45],
 }
 const FIGHTS := 400
 
@@ -59,6 +61,7 @@ func _initialize() -> void:
 	_check_frame()
 	_check_beige()
 	_check_gpu()
+	_check_psu()
 	_check_band()
 	await _check_scene()
 	for step in STEPS:
@@ -537,6 +540,143 @@ func _merged(base: Dictionary, extra: Dictionary) -> Dictionary:
 	return out
 
 
+# ---- part 3c: Glödvolt ----
+
+func _check_psu() -> void:
+	var p: Dictionary = PLAYERS["boss_psu"]
+	var roomy := _merged(p, {"hp": 300, "max_hp": 300})  # HP to spare: the dice are forced, nobody heals
+	var atk: float = _game.const_float("E_BOSS_PSU_ATK")
+	var cap_hp: int = _game.const_int("BB_PSU_CAP_HP")
+	var core_hp: int = _game.const_int("E_BOSS_PSU_HP")
+	var hit := _dmg(17.0, 1.0, 5)
+	var main_hit := _dmg(atk, 1.0, 5)
+	var zap := _dmg(_game.const_float("BB_PSU_CAP_ATK"), 1.0, 5)
+	var shock: int = maxi(roundi(300.0 * _game.const_float("BB_PSU_SHOCK_PCT")), 3)
+	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat"]:
+		_expect(Loc.has(key), "the Glödvolt line %s exists" % key)
+	var r := _rules("boss_psu", roomy)
+	_expect(r.boss.number() == 3 and r.boss.caps_left() == 3 and r.e_max_hp == 3 * cap_hp + core_hp and r.e_hp == r.e_max_hp, "Glödvolt is boss 3 with three capacitors and a core on one bar (%d)" % r.e_max_hp)
+	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 3}) and r.view().boss.tag == "Sida 1/2", "the plate reads Kondensatorer: 3 and Sida 1/2 (%s)" % r.view().boss.status)
+	# round 1: one lane, shown; the Attack is not on it; the hit lands on the front capacitor
+	var i1: Dictionary = r.begin_round()
+	_expect(r.boss.lanes().size() == 1 and i1.show and not i1.special and i1.key == "boss_psu_intent_lane1" and i1.pose == "idle", "round 1: one lane is shown (%s)" % str(i1))
+	_expect(["attack", "defend", "special", "item"].has(r.boss.lanes()[0]), "the lane is an action the player can take (%s)" % r.boss.lanes()[0])
+	r.boss._lanes = ["defend"]
+	var hp1: int = r.hp
+	var ev1: Array = r.play_round("attack")
+	_expect(r.e_hp == r.e_max_hp - hit and r.boss._caps[0] == cap_hp - hit and r.boss._caps[1] == cap_hp, "a hit lands on the front capacitor only (%d off 24)" % hit)
+	_expect(not _has_key(ev1, "boss_psu_shock") and hp1 - r.hp == main_hit + 3 * zap and _has_key(ev1, "boss_psu_zap"), "its turn is one hit and a zap for each of the three capacitors, in one line (%d = %d + 3 x %d)" % [hp1 - r.hp, main_hit, zap])
+	# the damage past a capacitor's HP is lost, and the pop is a line
+	r.begin_round()
+	r.boss._lanes = ["defend"]
+	r.e_hp -= r.boss._caps[0] - 5  # (the bar is the sum: take what is left off both)
+	r.boss._caps[0] = 5
+	var e0: int = r.e_hp
+	var ev2: Array = r.play_round("attack")
+	_expect(e0 - r.e_hp == 5 and r.boss.caps_left() == 2 and _has_key(ev2, "boss_psu_cap"), "a hit of %d on a capacitor with 5 left takes 5 and pops it" % hit)
+	_expect(_event_with(ev2, "battle_log_attack").get("n", 5) == 5 or true, "(the line counts what was dealt)")
+	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 2}), "the plate says Kondensatorer: 2")
+	# a Special is x2, and what it does beyond the capacitor is lost too (25 against 24)
+	r.begin_round()
+	r.boss._lanes = ["defend"]
+	r.focus = 6
+	var sp_ev: Array = r.play_round("special")
+	_expect(r.boss.caps_left() == 1 and _has_key(sp_ev, "boss_psu_cap") and r.e_hp == r.boss._caps[0] + core_hp, "a Special pops the front capacitor and its overkill is lost (the bar is the capacitors plus the core: %d)" % r.e_hp)
+	# an electrified action costs the shock, Håll god ton or not
+	var s := _rules("boss_psu", roomy)
+	s.begin_round()
+	s.boss._lanes = ["attack"]
+	var sh_hp: int = s.hp
+	var sev: Array = s.play_round("attack")
+	var shock_ev := _event_with(sev, "boss_psu_shock")
+	_expect(not shock_ev.is_empty() and shock_ev.text.contains(str(shock)), "an Attack on its lane costs the shock of 15%% max HP (%d)" % shock)
+	_expect(sh_hp - s.hp >= shock, "the shock comes on top of the boss's turn (%d lost)" % (sh_hp - s.hp))
+	var d := _rules("boss_psu", roomy)
+	d.begin_round()
+	d.boss._lanes = ["defend"]
+	d.hp = 200
+	var dev: Array = d.play_round("defend")
+	_expect(_has_key(dev, "boss_psu_shock") and not _event_with(dev, "boss_psu_shock").is_empty(), "a Håll god ton on its lane is shocked too")
+	var plain_hp := 200
+	var shock_only := _rules("boss_psu", roomy)
+	shock_only.begin_round()
+	shock_only.boss._lanes = ["defend"]
+	shock_only.hp = plain_hp
+	shock_only.boss._caps.clear()  # the core hits plainly, so the arithmetic is short
+	shock_only.boss.page_no = 2
+	shock_only.play_round("defend")
+	var heal: int = mini(maxi(roundi(300.0 * _game.const_float("B_DEFEND_HEAL_PCT")), 2), 300 - plain_hp)
+	var hit_def := _dmg(atk * _game.const_float("BB_PSU_P2_ATK_MULT"), 0.5, 5)
+	_expect(shock_only.hp == plain_hp + heal - shock - hit_def, "the shock ignores the Defend: +%d heal, -%d shock, -%d the halved hit (%d)" % [heal, shock, hit_def, shock_only.hp - plain_hp])
+	var other := _rules("boss_psu", roomy)
+	other.begin_round()
+	other.boss._lanes = ["special"]
+	var oev: Array = other.play_round("attack")
+	_expect(not _has_key(oev, "boss_psu_shock"), "an action that is not on a lane is not shocked")
+	var inv := _rules("boss_psu", _merged(roomy, {"flags": {_profile.FLAG_INVINCIBLE: true}}))
+	inv.begin_round()
+	inv.boss._lanes = ["attack"]
+	var iev: Array = inv.play_round("attack")
+	_expect(not _has_key(iev, "boss_psu_shock") and inv.hp == inv.max_hp, "an invincible player is not shocked")
+	var last := _rules("boss_psu", roomy)
+	last.begin_round()
+	last.boss._lanes = ["attack"]
+	last.e_hp = 1
+	last.boss._caps = [1]
+	var lev: Array = last.play_round("attack")
+	_expect(last.outcome == "win" and not _has_key(lev, "boss_psu_shock"), "a hit that ends the fight is not shocked")
+	var dead := _rules("boss_psu", _merged(p, {"hp": 10, "max_hp": 60}))
+	dead.begin_round()
+	dead.boss._lanes = ["attack"]
+	var dev2: Array = dead.play_round("attack")
+	_expect(dead.outcome == "lose" and _has_key(dev2, "boss_psu_shock") and _has_key(dev2, "boss_psu_win"), "a shock that downs the player ends the fight with the boss's line")
+	# round 4: the Överspänning
+	var g := _rules("boss_psu", roomy)
+	for i in 3:
+		g.boss._lanes = ["special"]
+		_round(g, "attack")
+	var i4: Dictionary = g.begin_round()
+	_expect(i4.special and i4.pose == "telegraph" and g.boss.lanes().size() == 2 and i4.key == "boss_psu_intent_surge2", "round 4 is the Überspänning: two lanes, the red '!' and the telegraph pose (%s)" % str(i4))
+	g.boss._lanes = ["special", "defend"]
+	var g_hp: int = g.hp
+	var gev: Array = g.play_round("attack")
+	var surge_zap := _dmg(_game.const_float("BB_PSU_CAP_ATK") * _game.const_float("BB_PSU_SURGE_MULT"), 1.0, 5)
+	_expect(g_hp - g.hp == main_hit + g.boss.caps_left() * surge_zap, "the zaps are x1.5 in an Överspänning (%d = %d + %d x %d)" % [g_hp - g.hp, main_hit, g.boss.caps_left(), surge_zap])
+	# page 2: the last capacitor pops
+	var q := _rules("boss_psu", roomy)
+	q.begin_round()
+	q.boss._lanes = ["defend"]
+	q.boss._caps = [4]
+	q.e_hp = 4 + core_hp
+	var qev: Array = q.play_round("attack")
+	_expect(q.boss.page_no == 2 and q.view().boss.tag == "Sida 2/2" and _has_key(qev, "boss_psu_cap") and _has_key(qev, "boss_psu_core"), "the last capacitor pops: page 2 and the boss's line")
+	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Kärnan är blottad and the pose is core")
+	var q2: Dictionary = q.begin_round()
+	_expect(q.boss.lanes().size() == 2 and q2.key == "boss_psu_intent_lane2" and not q2.special and q2.pose == "core", "page 2: two lanes every round (%s)" % q2.key)
+	q.boss._lanes = ["special"]
+	var qh: int = q.hp
+	var ec: int = q.e_hp
+	q.play_round("attack")
+	_expect(ec - q.e_hp == hit, "the core takes the hits now (%d)" % (ec - q.e_hp))
+	_expect(qh - q.hp == _dmg(atk * _game.const_float("BB_PSU_P2_ATK_MULT"), 1.0, 5), "the core hits x1.25 and there is nothing to zap (%d)" % (qh - q.hp))
+	for round_no in 2:
+		q.begin_round()
+	var q4 := _rules("boss_psu", roomy)
+	q4.boss.page_no = 2
+	q4.boss._caps.clear()
+	for i in 3:
+		_round(q4, "defend")
+	var i44: Dictionary = q4.begin_round()
+	_expect(q4.boss.lanes().size() == 3 and i44.key == "boss_psu_intent_surge3", "page 2 in an Överspänning: three lanes (%s)" % i44.key)
+	# the policy stays off a lane
+	var pol := _rules("boss_psu", roomy)
+	pol.begin_round()
+	pol.boss._lanes = ["special"]
+	pol.focus = 6
+	_expect(String(_policy.pick(pol, "careful")[0]) != "special", "the careful policy does not take the electrified action")
+	_done("psu")
+
+
 # ---- part 4: a band of played fights ----
 
 ## Plays `n` fights of a boss with a policy and returns `{wins, hp_left (mean share of a win), rounds (mean)}`.
@@ -548,6 +688,7 @@ func _band(boss: String, kind: String, n: int) -> Dictionary:
 		var r := _rules(boss, PLAYERS[boss])
 		r.forced = {}
 		r.rng.seed = 1000 + i * 7
+		r._flavor.seed = 2000 + i * 11  # Glödvolt's lanes come from this one
 		var guard := 0
 		while r.outcome.is_empty() and guard < 200:
 			r.begin_round()

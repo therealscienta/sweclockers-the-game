@@ -59,9 +59,20 @@ func heal_index(items: Array, r: Object) -> int:
 	return best
 
 
-## A boss (V12, docs/GDD-bosses.md): Attack-only mashes (and eats a heal in a crisis, since a boss has no flee to fall back on); the careful player knows the boss's rule, Defends on its "!" and
-## spends FOCUS on the window the rule opens.
+## A boss (V12, docs/GDD-bosses.md): Attack-only mashes (and eats a heal in a crisis, since a boss has no flee to fall back on); the careful player knows
+## the boss's rule, Defends on its "!", spends FOCUS on the window the rule opens and stays off an action the boss has electrified.
 func _boss_pick(r: Object, kind: String) -> Array:
+	var pick := _boss_choice(r, kind)
+	var lanes: Array = r.boss.lanes()
+	if kind == "attack" or lanes.is_empty() or not lanes.has(String(pick[0])):
+		return pick
+	for action in ["special", "attack", "defend"]:
+		if not lanes.has(action) and r.check(action) == "":
+			return [action, -1]
+	return pick
+
+
+func _boss_choice(r: Object, kind: String) -> Array:
 	var share := float(r.hp) / float(r.max_hp)
 	var items: Array = r.usable_items()
 	if share < CRISIS:

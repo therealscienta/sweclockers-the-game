@@ -394,8 +394,9 @@ func _refresh_menu(show_help := false) -> void:
 	for i in MENU_ACTIONS.size():
 		var label := _menu_rows[i]
 		var blocked := MENU_ACTIONS[i] == rules.blocked and not rules.blocked.is_empty()
-		label.text = Loc.text("battle_status_blocked") if blocked else Loc.text(MENU_KEYS[i])
-		label.add_theme_color_override(&"font_color", Palette.RED if blocked else Palette.PAPER)
+		var electrified := rules.boss != null and not blocked and rules.boss.lanes().has(MENU_ACTIONS[i])  # Glödvolt's lanes (V12)
+		label.text = Loc.text("battle_status_blocked") if blocked else Loc.text(MENU_KEYS[i]) + (" *" if electrified else "")
+		label.add_theme_color_override(&"font_color", Palette.RED if blocked else (Palette.GOLD if electrified else Palette.PAPER))
 	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + cursor * ROW)
 	if show_help:
 		if rules.boss != null and MENU_ACTIONS[cursor] == "flee":
