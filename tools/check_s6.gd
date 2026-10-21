@@ -202,7 +202,7 @@ func _check_rules() -> void:
 	_expect(p.gate_need("boss:1") == "Krävs: besegra Beigetornet." and p.gate_need("boss:2") == "Krävs: besegra GrillForce Ugn 9000." and p.gate_need("boss:4") == "Krävs: besegra Stortrollet.", "a boss gate names the boss that has to fall")
 	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Hedersmedlem." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
 	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
-	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2) == "Fler fyndannonser på Marknad." and p.perk_text(3) == "Du får 5 % mer när du säljer." and p.perk_text(5) == "Ett extra liv i banorna.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %")
+	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
 	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
 	p.points = 790
 	_expect(p.next_rank_text() == "Nästa rang om 10 poäng", "the next rank counts down (%s)" % p.next_rank_text())

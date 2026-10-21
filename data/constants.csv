@@ -23,6 +23,7 @@ PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain annons per Marknad c
 PERK_HEDERSMEDLEM_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
 PERK_ENTUSIAST_ENC_REDUCTION,0.2,ratio,Multiplies the encounter chance by 0.8
 PERK_LEGEND_LIVES,1,lives,Extra life in boss stages
+PERK_VETERAN_FOCUS,1,focus,"Veteran: added to B_FOCUS_START in a battle (V14, docs/GDD-bosses.md section 5)"
 DEFEAT_LIKES_PCT,0.25,ratio,Share of Likes lost on a battle defeat
 DEFEAT_LIKES_CAP,60,likes,Maximum Likes lost on a defeat
 INV_SLOTS,12,slots,Inventory stacks
@@ -421,6 +422,10 @@ OW_HAZARD_PCT,0.1,ratio,"Overworld ~ tile: share of max HP lost per step onto it
 HAGGLE_MIN_RANK,1,rank index,Medlem: haggling opens (PERK_MEDLEM_HAGGLE; S9)
 BARGAIN_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_BARGAIN_SLOTS more bargain annonser per cycle (S9)
 SELL_BONUS_MIN_RANK,3,rank index,Hedersmedlem: PERK_HEDERSMEDLEM_SELL_BONUS is added to SELL_RATE from here (S9)
+FOCUS_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_FOCUS more FOCUS at the start of a battle (V14)
+QUICK_PERK_MIN_RANK,3,rank index,Hedersmedlem: Snabbsvar - the first Item of a battle does not take the turn (V14)
+RETRY_PERK_MIN_RANK,4,rank index,Entusiast: Andra chansen - the first missed Attack or Special of a battle is rolled again (V14)
+LAST_STAND_PERK_MIN_RANK,5,rank index,Legend: Sista ordet - the first hit that would end a battle leaves 1 HP (V14)
 MARKET_BOARDS,4,boards,Annonstavlor in Marknad (M1 twice and M2 twice); a cycle's annonser are spread over them (S9)
 MARKET_BARGAINS_BASE,1,annonser,Bargain annonser in every Marknad cycle before the Veteran perk (S9)
 MARKET_WEIGHT_LEGIT,1.0,weight,Draw weight of a legit annons when the rest of a Marknad cycle is filled (S9)
@@ -467,7 +472,7 @@ BB_BEIGE_DAZE_MULT,2.0,ratio,"Beigetornet: the player's damage in the daze round
 BB_BEIGE_P2_AT,0.5,ratio,"Beigetornet: page 2 starts at this HP share"
 BB_BEIGE_P2_RAM_MULT,2.6,ratio,"Beigetornet page 2: the ram's hit"
 BB_BEIGE_P2_DISK_FOCUS,2,focus,"Beigetornet page 2: FOCUS a floppy disk takes"
-E_BOSS_GPU_HP,115,hp,"GrillForce Ugn 9000 (boss 2), no level scaling"
+E_BOSS_GPU_HP,125,hp,"GrillForce Ugn 9000 (boss 2), no level scaling"
 E_BOSS_GPU_ATK,8,atk,GrillForce
 E_BOSS_GPU_DEF,5,def,GrillForce
 E_BOSS_GPU_SPD,4,spd,GrillForce acts after the player
@@ -482,7 +487,7 @@ BB_GPU_THROTTLE_MULT,2.0,ratio,"GrillForce: the player's damage in the throttle 
 BB_GPU_P2_AT,0.5,ratio,"GrillForce: page 2 (Överklockat) starts at this HP share"
 BB_GPU_P2_RISE_MULT,1.5,ratio,"GrillForce page 2: the Heat rise is this many times as fast"
 BB_GPU_P2_BLAST_MULT,2.0,ratio,"GrillForce page 2: the Kokning"
-E_BOSS_PSU_HP,50,hp,"Glödvolt 850 (boss 3): the core; the capacitors' HP is added to the bar, no level scaling"
+E_BOSS_PSU_HP,62,hp,"Glödvolt 850 (boss 3): the core; the capacitors' HP is added to the bar, no level scaling"
 E_BOSS_PSU_ATK,6,atk,Glödvolt
 E_BOSS_PSU_DEF,5,def,Glödvolt
 E_BOSS_PSU_SPD,4,spd,Glödvolt acts after the player
