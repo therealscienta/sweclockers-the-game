@@ -1,0 +1,1 @@
+| 2026-10-18 | P-09 S4 EncounterManager | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `EncounterManager` autoload, `data/encounters.csv`, stub modes, headless check and web smoke test |

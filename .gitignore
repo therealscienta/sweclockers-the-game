@@ -8,6 +8,10 @@ export/
 locale/strings.csv
 locale/*.translation
 
+# Generated: the dev log and the token ledger, assembled from docs/entries/ (python3 tools/assemble_logs.py --assemble)
+docs/LOG.md
+docs/TOKENS.md
+
 # Written by tools/build.sh: the commit and date the Game autoload shows as the version stamp
 data/build_info.cfg
 

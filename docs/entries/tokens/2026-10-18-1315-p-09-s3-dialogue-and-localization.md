@@ -1,0 +1,1 @@
+| 2026-10-18 | P-09 S3 Dialogue and localization | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Loc`, `Dialogue` autoload and dialogue box, NPC table, text import wired in, headless check and web smoke test |

@@ -1,0 +1,1 @@
+| 2026-10-21 | V9 follow-up: the errand pays (world-1.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `data/errands.csv`, the two `ERRAND_NEWBIE_*` constants, `Community` pay code, `check_s8` and `check_s14` cases, GDD-tech sections 13 and 25; one full `check_all.sh` on local CPU, no tokens |
