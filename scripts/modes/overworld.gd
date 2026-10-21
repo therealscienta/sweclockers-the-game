@@ -461,9 +461,11 @@ func _begin_chase(from: String, door_tile: Vector2i) -> void:
 	chasing = true
 
 
-## One frame of the chase: he walks, and meeting the player is a catch.
+## One frame of the chase: he walks, and meeting the player is a catch. He walks to the tile the player is stepping onto, not the one they
+## are leaving: aimed at the tile behind them he would start every step only when theirs ended, and never gain on a runner, which his
+## top speed (faster than the player's after about 18 s) is meant to do.
 func _tick_chase(delta: float) -> void:
-	chase.advance(delta, tile)
+	chase.advance(delta, _step_to if _stepping else tile)
 	if chase.tile == tile and not _stepping:
 		_caught()
 

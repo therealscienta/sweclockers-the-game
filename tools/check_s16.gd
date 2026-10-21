@@ -378,11 +378,11 @@ func _walk(path: Array) -> Callable:
 		return path[at + 1] - ow.tile if at + 1 < path.size() else Vector2i.ZERO
 
 
-## The town has blocks with streets round them, so a player who never stops can run laps for ever: he is faster than them after 18 s,
-## but a pursuer behind a runner never steps onto the tile they are leaving. What the design keeps is that the Moderator does not lose them
-## (he stays within a tile or two of them), stays on floor of the town, and that any stop or turn into him is a catch.
-func _stays_on_heels(result: Dictionary) -> bool:
-	return not result.outside and (result.end == "caught" or (result.end == "" and result.closest <= 1))
+## A player who never stops is caught too: he walks to the tile they are stepping onto and is the faster one after 18 s, so a runner is
+## caught some seconds after that (a laps-for-ever runner was possible while he aimed at the tile they were leaving). He stays on floor
+## of the town the whole way.
+func _caught_running(result: Dictionary) -> bool:
+	return not result.outside and result.end == "caught" and result.time <= 60.0
 
 
 func _check_fair() -> void:
@@ -434,7 +434,7 @@ func _check_fair() -> void:
 					return dir
 			return Vector2i.ZERO
 		var circled: Dictionary = await _chase(id, around, 120.0)
-		_expect(_stays_on_heels(circled), "%s: a player who circles the block is caught or never shakes him off (%s after %.1f s, player %s, he %s, closest %d)" % [id, circled.end, circled.time, circled.player, circled.mod, circled.closest])
+		_expect(_caught_running(circled), "%s: a player who circles the block is caught within 60 s (%s after %.1f s, player %s, he %s, closest %d)" % [id, circled.end, circled.time, circled.player, circled.mod, circled.closest])
 		print("[S16] %s: circling the block ends %s after %.1f s, closest %d" % [id, circled.end, circled.time, circled.closest])
 		# running away from him, one step at a time, into whichever neighbour is farthest from him
 		var flee := func(ow: Node) -> Vector2i:
@@ -449,7 +449,7 @@ func _check_fair() -> void:
 						best = dir
 			return best
 		var fled: Dictionary = await _chase(id, flee, 120.0)
-		_expect(_stays_on_heels(fled), "%s: a player who only runs away from him is caught or never shakes him off (%s after %.1f s, player %s, he %s, closest %d)" % [id, fled.end, fled.time, fled.player, fled.mod, fled.closest])
+		_expect(_caught_running(fled), "%s: a player who only runs away from him is caught within 60 s (%s after %.1f s, player %s, he %s, closest %d)" % [id, fled.end, fled.time, fled.player, fled.mod, fled.closest])
 		print("[S16] %s: running away ends %s after %.1f s, closest %d" % [id, fled.end, fled.time, fled.closest])
 	_expect(_wild == 0, "no chase rolled a wild fight although a zone covered the town (%d requests)" % _wild)
 	var from := Vector2i(-1, -1)
