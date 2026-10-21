@@ -55,7 +55,7 @@ npc_fynd_rep_webhallon_idle_1,Är det något du undrar över? Jag\nsvarar. Högt
 npc_fynd_rep_webhallon_idle_2,Frågor är gratis! Svaren också!\nMegafonen går på batterier.,"F2 Webhallon rep bark, variant 2 of 3.",72
 npc_fynd_rep_webhallon_idle_3,Hallå! Läs trådens första inlägg\ninnan du frågar! Det vet alla!,"F2 Webhallon rep bark, variant 3 of 3.",72
 npc_fynd_rep_webhallon_hint_awards,"Betyget säger allt om en vara!\nToppklass är bäst. Undvik är... ja,\nundvik!",F2 Webhallon rep hint: Awards as grades.,108
-npc_fynd_rep_webhallon_hint_tells,Ser du ett Marknadspris som är för\nbra? Då är det en bluff! Hallå!,F2 Webhallon rep hint: a price far below the shown grade is a scam tell.,72
+npc_fynd_rep_webhallon_hint_tells,Ser du ett pris på Marknad som är\nför bra? Då är det en bluff! Hallå!,F2 Webhallon rep hint: a price far below the shown grade is a scam tell.,72
 npc_fynd_rep_webhallon_hint_bots,Konton som skriker KLICKA HÄR är\ninte våra. Vi skriker om priser.,F2 Webhallon rep hint: spam accounts are not the store. Bots are the bot posts in the deal threads.,72
 npc_fynd_rep_webhallon_hint_flash,Varje gång vi lägger ut fynd finns\nen blixtdeal med riktigt bra rabatt!,F2 Webhallon rep hint: one flash deal per cycle.,72
 npc_fynd_rep_unet_greet,Välkommen till frågetråden. Frågor\nbesvaras i ordning. Du är först.,"F3 Unet rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72

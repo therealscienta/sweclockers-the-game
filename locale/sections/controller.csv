@@ -4,7 +4,7 @@ pad_page_pad,Handkontroll,Settings: Kontroller. The same row when it shows the c
 pad_show,Visa,"Settings: Kontroller. Label of the row that switches list (left, right or A).",16
 pad_move,Styrkors eller vänster spak: gå,Controller list: btn_up/down/left/right.,36
 pad_a,"{a}: välj, prata","Controller list: btn_a. {a} is the pad's name for the bottom button (pad_a_*). Talk on the map, choose in a menu, read a box.",36
-pad_jump,Hopp i banorna: {a} eller upp,Controller list: the jump in the boss stages is btn_a or btn_up (D-pad up or the stick).,36
+pad_jump,Hoppa i banorna: {a} eller upp,Controller list: the jump in the boss stages is btn_a or btn_up (D-pad up or the stick).,36
 pad_b,"{b}: tillbaka, öppna väskan","Controller list: btn_b. {b} is the pad's name for the right button (pad_b_*). Back in a menu, and the bag (Väskan) on the map.",36
 pad_flee,Håll {b} i strid för att fly,Controller list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).,36
 pad_pause,{start}: paus,Controller list: btn_pause. {start} is the pad's name for its menu button (pad_start_*).,36
