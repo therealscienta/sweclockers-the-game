@@ -1,0 +1,21 @@
+key,sv,_context,_max_chars
+battle_menu_specials,Knep,Menu: the Special row once a boss has taught a second one; it opens the list of the Specials. Max 14 characters.,14
+battle_desc_specials,Välj ett av dina\nknep. Varje knep\nkostar Fokus.,Menu help for the Knep row.,72
+battle_special_header,Välj ett knep,Special list header.,20
+battle_special_kallhanvisning_desc,Dubbel skada.\nRensar spamkopior\nKostar {n} Fokus.,Special list help for Källhänvisning. {n} is its cost.,72
+battle_special_faktakoll_desc,"Bryter spärr och\nStuds. Skada x1,5\nKostar {n} Fokus.",Special list help for Faktakoll (taught by boss 1). {n} is its cost.,72
+battle_special_citera_desc,Skickar tillbaka\nsenaste träffen.\nKostar {n} Fokus.,Special list help for Citera (taught by boss 2). {n} is its cost.,72
+battle_special_kylpasta_desc,"Rensar klocka,\nTilt och Lagg.\nKostar {n} Fokus.",Special list help for Kylpasta (taught by boss 3). {n} is its cost.,72
+battle_special_name_faktakoll,Faktakoll,Special list row: the name of the Special taught by boss 1.,14
+battle_special_name_citera,Citera,Special list row: the name of the Special taught by boss 2.,14
+battle_special_name_kylpasta,Kylpasta,Special list row: the name of the Special taught by boss 3.,14
+battle_log_focus_low_special,För lite Fokus.\n{special} kostar {n}.,A Special other than Källhänvisning chosen without enough FOCUS. {special} is its name and {n} its cost.,72
+battle_log_faktakoll,Faktakoll! Du har belägg.\n{n} i skada.,Faktakoll hit. {n} is the damage.,72
+battle_log_faktakoll_miss,Faktan bet inte. Missar målet!,Faktakoll miss.,36
+battle_log_faktakoll_pedant,Spärren släpper.,Faktakoll against Besserwissern: no action is blocked next round.,36
+battle_log_faktakoll_studs,Studsen är bruten.,Faktakoll against Nvidja-fanboy's Studs: it hit through the bounce and ended it.,36
+battle_log_citera,Du citerar {enemy} ordagrant.\n{n} i skada.,"Citera: the last hit thrown back. {enemy} is the enemy's name, {n} the damage.",72
+battle_log_citera_none,Det finns inget att citera.,"Citera chosen in round 1, before the enemy has done anything (refused, costs nothing).",36
+battle_log_kylpasta,Kylpasta! Allt svalnar.\n{n} i skada.,Kylpasta hit. {n} is the damage.,72
+battle_log_kylpasta_miss,Pastan hamnade snett. Missar målet!,Kylpasta miss (it still cooled everything).,36
+battle_special_learned,Du lärde dig {special}!,Result screen of a boss's first clear: the Special it taught. {special} is its name.,36

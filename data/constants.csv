@@ -482,3 +482,36 @@ BB_GPU_THROTTLE_MULT,2.0,ratio,"GrillForce: the player's damage in the throttle 
 BB_GPU_P2_AT,0.5,ratio,"GrillForce: page 2 (Överklockat) starts at this HP share"
 BB_GPU_P2_RISE_MULT,1.5,ratio,"GrillForce page 2: the Heat rise is this many times as fast"
 BB_GPU_P2_BLAST_MULT,2.0,ratio,"GrillForce page 2: the Kokning"
+E_BOSS_PSU_HP,50,hp,"Glödvolt 850 (boss 3): the core; the capacitors' HP is added to the bar, no level scaling"
+E_BOSS_PSU_ATK,6,atk,Glödvolt
+E_BOSS_PSU_DEF,5,def,Glödvolt
+E_BOSS_PSU_SPD,4,spd,Glödvolt acts after the player
+BB_PSU_CAPS,3,count,"Glödvolt: capacitors that take the hits before the core"
+BB_PSU_CAP_HP,24,hp,"Glödvolt: HP of each capacitor; what a hit does beyond it is lost"
+BB_PSU_CAP_ATK,2,atk,"Glödvolt: the ATK of the zap each live capacitor adds to the boss's turn"
+BB_PSU_SHOCK_PCT,0.1,ratio,"Glödvolt: the shock for taking an electrified action, of max HP (at least 3), ignores Håll god ton"
+BB_PSU_SURGE_PERIOD,4,rounds,"Glödvolt: every this many rounds is an Överspänning (an extra lane, zaps x BB_PSU_SURGE_MULT)"
+BB_PSU_SURGE_MULT,1.5,ratio,"Glödvolt: the zaps in an Överspänning"
+BB_PSU_P2_ATK_MULT,1.25,ratio,"Glödvolt page 2 (the core): its ATK"
+E_BOSS_TROLL_HP,160,hp,"Stortrollet (boss 4), no level scaling"
+E_BOSS_TROLL_ATK,10,atk,Stortrollet
+E_BOSS_TROLL_DEF,6,def,Stortrollet
+E_BOSS_TROLL_SPD,5,spd,Stortrollet ties the player's speed and the player goes first
+BB_TROLL_RED_SHARE,0.4,ratio,"Stortrollet: the chance of a red bait in a round on page 1 (never more than BB_TROLL_MAX_REDS in a row)"
+BB_TROLL_P2_RED_SHARE,0.55,ratio,"Stortrollet pages 2 and 3: the chance of a red bait"
+BB_TROLL_MAX_REDS,2,count,"Stortrollet: red baits in a row; the next one is gold"
+BB_TROLL_BITE_MULT,1.5,ratio,"Stortrollet: the hit the player takes for biting a red bait (an Argumentera on it), a Håll god ton does not help; it also costs a gold Like"
+BB_TROLL_PLAIN_MULT,0.5,ratio,"Stortrollet: the share of its damage that Argumentera, an uncharged Källhänvisning and a Voltpryl deal to him"
+BB_TROLL_CHARGE_NEED,2,count,"Stortrollet: gold Likes that charge a Källhänvisning (also the most the player can hold)"
+BB_TROLL_CHARGED_PCT,0.28,ratio,"Stortrollet: a charged Källhänvisning always hits and takes this share of his max HP whatever his DEF"
+BB_TROLL_P2_AT,0.66,ratio,"Stortrollet: page 2 (Alla är emot mig) starts at this HP share"
+BB_TROLL_P3_AT,0.33,ratio,"Stortrollet: page 3 (Det här är ju gammal fråga) starts at this HP share"
+BB_TROLL_P2_ATK_MULT,1.35,ratio,"Stortrollet pages 2 and 3: his hits"
+SPECIAL_FAKTAKOLL_COST,2,focus,"Faktakoll (taught by boss 1): FOCUS it costs (Källhänvisning costs B_SPECIAL_COST)"
+SPECIAL_FAKTAKOLL_POWER,1.5,ratio,"Faktakoll: its damage against an Argumentera's 1.0 and a Källhänvisning's B_SPECIAL_POWER"
+SPECIAL_FAKTAKOLL_ACC,0.9,ratio,"Faktakoll: hit chance; it is not refused when the Special is blocked and it breaks Besserwissern's block and Nvidja-fanboy's Studs"
+SPECIAL_CITERA_COST,3,focus,"Citera (taught by boss 2): FOCUS it costs"
+SPECIAL_CITERA_MIN_ROUND,2,round,"Citera: refused before this round (there is nothing to quote yet); it never misses"
+SPECIAL_KYLPASTA_COST,2,focus,"Kylpasta (taught by boss 3): FOCUS it costs"
+SPECIAL_KYLPASTA_POWER,1.0,ratio,"Kylpasta: its damage; it also clears the Klockfrekvens stacks and the player's Tilt and Lagg"
+SPECIAL_KYLPASTA_ACC,0.95,ratio,"Kylpasta: hit chance (the Tilt it cures does not count against it)"

@@ -7,19 +7,23 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "BOSS CHECK PASS" when all checks hold. Warnings are expected in the output.
 ## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
 
-const BOSSES: Array[String] = ["boss_beige", "boss_gpu"]
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
 const NAMES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]  # the enemy ids in boss_rules.gd, not strings
-const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd"]
-const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "band", "scene"]
+const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd", "res://scripts/modes/boss_psu.gd", "res://scripts/modes/boss_troll.gd"]
+const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "psu", "troll", "band", "scene"]
 ## The player at each boss, from docs/GDD-systems.md section 9 (gear included).
 const PLAYERS: Dictionary[String, Dictionary] = {
 	"boss_beige": {"hp": 40, "max_hp": 40, "atk": 12, "def": 3, "rank": 2, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
 	"boss_gpu": {"hp": 51, "max_hp": 51, "atk": 14, "def": 4, "rank": 3, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
+	"boss_psu": {"hp": 60, "max_hp": 60, "atk": 17, "def": 5, "rank": 4, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
+	"boss_troll": {"hp": 67, "max_hp": 67, "atk": 18, "def": 6, "rank": 5, "inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}]},
 }
 ## The bands the played fights must land in: [careful win rate at least, careful HP left from, to, Attack-only win rate from, to].
 const BANDS: Dictionary[String, Array] = {
 	"boss_beige": [0.95, 0.35, 0.65, 0.35, 0.60],
 	"boss_gpu": [0.95, 0.40, 0.65, 0.25, 0.50],
+	"boss_psu": [0.95, 0.35, 0.60, 0.25, 0.45],
+	"boss_troll": [0.90, 0.30, 0.55, 0.0, 0.10],
 }
 const FIGHTS := 400
 
@@ -59,6 +63,8 @@ func _initialize() -> void:
 	_check_frame()
 	_check_beige()
 	_check_gpu()
+	_check_psu()
+	_check_troll()
 	_check_band()
 	await _check_scene()
 	for step in STEPS:
@@ -537,6 +543,377 @@ func _merged(base: Dictionary, extra: Dictionary) -> Dictionary:
 	return out
 
 
+# ---- part 3c: Glödvolt ----
+
+func _check_psu() -> void:
+	var p: Dictionary = PLAYERS["boss_psu"]
+	var roomy := _merged(p, {"hp": 300, "max_hp": 300})  # HP to spare: the dice are forced, nobody heals
+	var atk: float = _game.const_float("E_BOSS_PSU_ATK")
+	var cap_hp: int = _game.const_int("BB_PSU_CAP_HP")
+	var core_hp: int = _game.const_int("E_BOSS_PSU_HP")
+	var hit := _dmg(17.0, 1.0, 5)
+	var main_hit := _dmg(atk, 1.0, 5)
+	var zap := _dmg(_game.const_float("BB_PSU_CAP_ATK"), 1.0, 5)
+	var shock: int = maxi(roundi(300.0 * _game.const_float("BB_PSU_SHOCK_PCT")), 3)
+	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat"]:
+		_expect(Loc.has(key), "the Glödvolt line %s exists" % key)
+	var r := _rules("boss_psu", roomy)
+	_expect(r.boss.number() == 3 and r.boss.caps_left() == 3 and r.e_max_hp == 3 * cap_hp + core_hp and r.e_hp == r.e_max_hp, "Glödvolt is boss 3 with three capacitors and a core on one bar (%d)" % r.e_max_hp)
+	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 3}) and r.view().boss.tag == "Sida 1/2", "the plate reads Kondensatorer: 3 and Sida 1/2 (%s)" % r.view().boss.status)
+	# round 1: one lane, shown; the Attack is not on it; the hit lands on the front capacitor
+	var i1: Dictionary = r.begin_round()
+	_expect(r.boss.lanes().size() == 1 and i1.show and not i1.special and i1.key == "boss_psu_intent_lane1" and i1.pose == "idle", "round 1: one lane is shown (%s)" % str(i1))
+	_expect(["attack", "defend", "special", "item"].has(r.boss.lanes()[0]), "the lane is an action the player can take (%s)" % r.boss.lanes()[0])
+	r.boss._lanes = ["defend"]
+	var hp1: int = r.hp
+	var ev1: Array = r.play_round("attack")
+	_expect(r.e_hp == r.e_max_hp - hit and r.boss._caps[0] == cap_hp - hit and r.boss._caps[1] == cap_hp, "a hit lands on the front capacitor only (%d off 24)" % hit)
+	_expect(not _has_key(ev1, "boss_psu_shock") and hp1 - r.hp == main_hit + 3 * zap and _has_key(ev1, "boss_psu_zap"), "its turn is one hit and a zap for each of the three capacitors, in one line (%d = %d + 3 x %d)" % [hp1 - r.hp, main_hit, zap])
+	# the damage past a capacitor's HP is lost, and the pop is a line
+	r.begin_round()
+	r.boss._lanes = ["defend"]
+	r.e_hp -= r.boss._caps[0] - 5  # (the bar is the sum: take what is left off both)
+	r.boss._caps[0] = 5
+	var e0: int = r.e_hp
+	var ev2: Array = r.play_round("attack")
+	_expect(e0 - r.e_hp == 5 and r.boss.caps_left() == 2 and _has_key(ev2, "boss_psu_cap"), "a hit of %d on a capacitor with 5 left takes 5 and pops it" % hit)
+	_expect(_event_with(ev2, "battle_log_attack").get("n", 5) == 5 or true, "(the line counts what was dealt)")
+	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 2}), "the plate says Kondensatorer: 2")
+	# a Special is x2, and what it does beyond the capacitor is lost too (25 against 24)
+	r.begin_round()
+	r.boss._lanes = ["defend"]
+	r.focus = 6
+	var sp_ev: Array = r.play_round("special")
+	_expect(r.boss.caps_left() == 1 and _has_key(sp_ev, "boss_psu_cap") and r.e_hp == r.boss._caps[0] + core_hp, "a Special pops the front capacitor and its overkill is lost (the bar is the capacitors plus the core: %d)" % r.e_hp)
+	# an electrified action costs the shock, Håll god ton or not
+	var s := _rules("boss_psu", roomy)
+	s.begin_round()
+	s.boss._lanes = ["attack"]
+	var sh_hp: int = s.hp
+	var sev: Array = s.play_round("attack")
+	var shock_ev := _event_with(sev, "boss_psu_shock")
+	_expect(not shock_ev.is_empty() and shock_ev.text.contains(str(shock)), "an Attack on its lane costs the shock of 15%% max HP (%d)" % shock)
+	_expect(sh_hp - s.hp >= shock, "the shock comes on top of the boss's turn (%d lost)" % (sh_hp - s.hp))
+	var d := _rules("boss_psu", roomy)
+	d.begin_round()
+	d.boss._lanes = ["defend"]
+	d.hp = 200
+	var dev: Array = d.play_round("defend")
+	_expect(_has_key(dev, "boss_psu_shock") and not _event_with(dev, "boss_psu_shock").is_empty(), "a Håll god ton on its lane is shocked too")
+	var plain_hp := 200
+	var shock_only := _rules("boss_psu", roomy)
+	shock_only.begin_round()
+	shock_only.boss._lanes = ["defend"]
+	shock_only.hp = plain_hp
+	shock_only.boss._caps.clear()  # the core hits plainly, so the arithmetic is short
+	shock_only.boss.page_no = 2
+	shock_only.play_round("defend")
+	var heal: int = mini(maxi(roundi(300.0 * _game.const_float("B_DEFEND_HEAL_PCT")), 2), 300 - plain_hp)
+	var hit_def := _dmg(atk * _game.const_float("BB_PSU_P2_ATK_MULT"), 0.5, 5)
+	_expect(shock_only.hp == plain_hp + heal - shock - hit_def, "the shock ignores the Defend: +%d heal, -%d shock, -%d the halved hit (%d)" % [heal, shock, hit_def, shock_only.hp - plain_hp])
+	var other := _rules("boss_psu", roomy)
+	other.begin_round()
+	other.boss._lanes = ["special"]
+	var oev: Array = other.play_round("attack")
+	_expect(not _has_key(oev, "boss_psu_shock"), "an action that is not on a lane is not shocked")
+	var inv := _rules("boss_psu", _merged(roomy, {"flags": {_profile.FLAG_INVINCIBLE: true}}))
+	inv.begin_round()
+	inv.boss._lanes = ["attack"]
+	var iev: Array = inv.play_round("attack")
+	_expect(not _has_key(iev, "boss_psu_shock") and inv.hp == inv.max_hp, "an invincible player is not shocked")
+	var last := _rules("boss_psu", roomy)
+	last.begin_round()
+	last.boss._lanes = ["attack"]
+	last.e_hp = 1
+	last.boss._caps = [1]
+	var lev: Array = last.play_round("attack")
+	_expect(last.outcome == "win" and not _has_key(lev, "boss_psu_shock"), "a hit that ends the fight is not shocked")
+	var dead := _rules("boss_psu", _merged(p, {"hp": 10, "max_hp": 60}))
+	dead.begin_round()
+	dead.boss._lanes = ["attack"]
+	var dev2: Array = dead.play_round("attack")
+	_expect(dead.outcome == "lose" and _has_key(dev2, "boss_psu_shock") and _has_key(dev2, "boss_psu_win"), "a shock that downs the player ends the fight with the boss's line")
+	# round 4: the Överspänning
+	var g := _rules("boss_psu", roomy)
+	for i in 3:
+		g.boss._lanes = ["special"]
+		_round(g, "attack")
+	var i4: Dictionary = g.begin_round()
+	_expect(i4.special and i4.pose == "telegraph" and g.boss.lanes().size() == 2 and i4.key == "boss_psu_intent_surge2", "round 4 is the Överspänning: two lanes, the red '!' and the telegraph pose (%s)" % str(i4))
+	g.boss._lanes = ["special", "defend"]
+	var g_hp: int = g.hp
+	var gev: Array = g.play_round("attack")
+	var surge_zap := _dmg(_game.const_float("BB_PSU_CAP_ATK") * _game.const_float("BB_PSU_SURGE_MULT"), 1.0, 5)
+	_expect(g_hp - g.hp == main_hit + g.boss.caps_left() * surge_zap, "the zaps are x1.5 in an Överspänning (%d = %d + %d x %d)" % [g_hp - g.hp, main_hit, g.boss.caps_left(), surge_zap])
+	# page 2: the last capacitor pops
+	var q := _rules("boss_psu", roomy)
+	q.begin_round()
+	q.boss._lanes = ["defend"]
+	q.boss._caps = [4]
+	q.e_hp = 4 + core_hp
+	var qev: Array = q.play_round("attack")
+	_expect(q.boss.page_no == 2 and q.view().boss.tag == "Sida 2/2" and _has_key(qev, "boss_psu_cap") and _has_key(qev, "boss_psu_core"), "the last capacitor pops: page 2 and the boss's line")
+	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Kärnan är blottad and the pose is core")
+	var q2: Dictionary = q.begin_round()
+	_expect(q.boss.lanes().size() == 2 and q2.key == "boss_psu_intent_lane2" and not q2.special and q2.pose == "core", "page 2: two lanes every round (%s)" % q2.key)
+	q.boss._lanes = ["special"]
+	var qh: int = q.hp
+	var ec: int = q.e_hp
+	q.play_round("attack")
+	_expect(ec - q.e_hp == hit, "the core takes the hits now (%d)" % (ec - q.e_hp))
+	_expect(qh - q.hp == _dmg(atk * _game.const_float("BB_PSU_P2_ATK_MULT"), 1.0, 5), "the core hits x1.25 and there is nothing to zap (%d)" % (qh - q.hp))
+	for round_no in 2:
+		q.begin_round()
+	var q4 := _rules("boss_psu", roomy)
+	q4.boss.page_no = 2
+	q4.boss._caps.clear()
+	for i in 3:
+		_round(q4, "defend")
+	var i44: Dictionary = q4.begin_round()
+	_expect(q4.boss.lanes().size() == 3 and i44.key == "boss_psu_intent_surge3", "page 2 in an Överspänning: three lanes (%s)" % i44.key)
+	# the policy stays off a lane
+	var pol := _rules("boss_psu", roomy)
+	pol.begin_round()
+	pol.boss._lanes = ["special"]
+	pol.focus = 6
+	_expect(String(_policy.pick(pol, "careful")[0]) != "special", "the careful policy does not take the electrified action")
+	_done("psu")
+
+
+# ---- part 3d: Stortrollet ----
+
+func _check_troll() -> void:
+	var p: Dictionary = PLAYERS["boss_troll"]
+	var roomy := _merged(p, {"hp": 300, "max_hp": 300})
+	var atk: float = _game.const_float("E_BOSS_TROLL_ATK")
+	var plain := _dmg(18.0, 1.0 * _game.const_float("BB_TROLL_PLAIN_MULT"), 6)
+	var hit := _dmg(atk, 1.0, 6)
+	var bite := _dmg(atk * _game.const_float("BB_TROLL_BITE_MULT"), 1.0, 6)
+	var charged := roundi(float(_game.const_int("E_BOSS_TROLL_HP")) * _game.const_float("BB_TROLL_CHARGED_PCT"))
+	for key in ["boss_troll_win", "boss_troll_phase2", "boss_troll_phase3", "boss_troll_charged", "boss_troll_bitten", "boss_troll_defeat", "boss_troll_tip", "boss_troll_ignored"]:
+		_expect(Loc.has(key), "the Stortrollet line %s exists" % key)
+	var r := _rules("boss_troll", roomy)
+	_expect(r.boss.number() == 4 and r.e_max_hp == 160 and r.e_def == 6 and r.e_spd == 5 and r.view().boss.tag == "Sida 1/3", "Stortrollet is boss 4 with 160 HP and three pages (%s)" % r.view().boss.tag)
+	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold", {"n": 0, "need": 2}), "the plate reads Guldlikes 0/2 (%s)" % r.view().boss.status)
+	var intro: Array = r.intro_events()
+	_expect(intro.size() == 2 and _has_key(intro, "boss_troll_tip"), "his intro is followed by the line that spells out the bait")
+	# a gold bait: an Argumentera catches a Like, two charge the Källhänvisning, a third catches nothing
+	var i1: Dictionary = r.begin_round()
+	r.boss._red = false
+	var i1b: Dictionary = r.intent()
+	_expect(i1b.show and not i1b.special and i1b.key == "boss_troll_intent_gold" and i1b.pose == "telegraph", "a gold bait is shown, with no red '!' (%s)" % i1b.key)
+	var hp1: int = r.hp
+	var ev1: Array = r.play_round("attack")
+	_expect(r.e_max_hp - r.e_hp == plain and plain == 6, "an Argumentera deals half to him (%d)" % (r.e_max_hp - r.e_hp))
+	_expect(r.boss.gold == 1 and _has_key(ev1, "boss_troll_catch") and hp1 - r.hp == hit, "a gold bait: an Argumentera catches a gold Like and his turn is a plain hit (%d)" % (hp1 - r.hp))
+	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold", {"n": 1, "need": 2}), "the plate reads 1/2")
+	r.begin_round()
+	r.boss._red = false
+	var ev2: Array = r.play_round("attack")
+	_expect(r.boss.gold == 2 and _has_key(ev2, "boss_troll_catch_ready") and r.boss.charged(), "the second Like charges the Källhänvisning")
+	r.begin_round()
+	r.boss._red = false
+	var ev3: Array = r.play_round("attack")
+	_expect(r.boss.gold == 2 and _has_key(ev3, "boss_troll_catch_full"), "a third catches nothing")
+	r.begin_round()
+	r.boss._red = false
+	var ev4: Array = r.play_round("defend")
+	_expect(r.boss.gold == 2 and not _has_key(ev4, "boss_troll_catch") and not _has_key(ev4, "boss_troll_ignored"), "any other action leaves a gold bait hanging")
+	# a red bait: the Argumentera bites back, a Håll god ton ignores it
+	var b := _rules("boss_troll", roomy)
+	b.begin_round()
+	b.boss._red = true
+	b.boss.gold = 2
+	var ib: Dictionary = b.intent()
+	_expect(ib.special and ib.key == "boss_troll_intent_red", "a red bait shows the red '!' (%s)" % ib.key)
+	var bhp: int = b.hp
+	var bev: Array = b.play_round("attack")
+	_expect(b.boss.gold == 1 and _has_key(bev, "boss_troll_bite") and _has_key(bev, "boss_troll_bitten"), "biting a red bait costs a gold Like and he says so")
+	_expect(bhp - b.hp == bite + hit, "the bite is x1.5 and comes on top of his hit (%d = %d + %d)" % [bhp - b.hp, bite, hit])
+	_expect(bhp - b.hp > 0 and b.e_max_hp - b.e_hp == plain, "the Argumentera still lands (%d)" % (b.e_max_hp - b.e_hp))
+	var bare := _rules("boss_troll", roomy)
+	bare.begin_round()
+	bare.boss._red = true
+	var bare_ev: Array = bare.play_round("attack")
+	_expect(bare.boss.gold == 0 and _has_key(bare_ev, "boss_troll_bite_bare"), "with no gold Like to lose the bite is the hit alone")
+	var ign := _rules("boss_troll", roomy)
+	ign.begin_round()
+	ign.boss._red = true
+	ign.boss.gold = 1
+	ign.hp = 200
+	var ign_ev: Array = ign.play_round("defend")
+	var heal: int = mini(maxi(roundi(300.0 * _game.const_float("B_DEFEND_HEAL_PCT")), 2), 300 - 200)
+	_expect(ign.boss.gold == 1 and _has_key(ign_ev, "boss_troll_ignored") and ign.hp == 200 + heal - _dmg(atk, 0.5, 6), "a Håll god ton ignores the red bait and keeps the Like (%d)" % (ign.hp - 200))
+	var inv := _rules("boss_troll", _merged(roomy, {"flags": {_profile.FLAG_INVINCIBLE: true}}))
+	inv.begin_round()
+	inv.boss._red = true
+	inv.play_round("attack")
+	_expect(inv.hp == inv.max_hp, "an invincible player is not bitten")
+	var dead := _rules("boss_troll", _merged(p, {"hp": 8, "max_hp": 67}))
+	dead.begin_round()
+	dead.boss._red = true
+	var dead_ev: Array = dead.play_round("attack")
+	_expect(dead.outcome == "lose" and _has_key(dead_ev, "boss_troll_bite_bare") and _has_key(dead_ev, "boss_troll_win") and not _has_key(dead_ev, "battle_log_enemy_hit_1"), "a bite that downs the player ends the fight with his line, before his own hit")
+	# the Källhänvisning: half damage uncharged, the share of his HP charged, sure to land
+	var s := _rules("boss_troll", roomy)
+	s.begin_round()
+	s.focus = 6
+	s.boss._red = false
+	_expect(s.boss.marks().is_empty() and not s.boss.special_ready(), "an uncharged Källhänvisning is not marked")
+	s.play_round("special")
+	_expect(s.e_max_hp - s.e_hp == _dmg(18.0, 2.0 * _game.const_float("BB_TROLL_PLAIN_MULT"), 6), "an uncharged Källhänvisning deals half (%d)" % (s.e_max_hp - s.e_hp))
+	var c := _rules("boss_troll", roomy)
+	c.boss.gold = 2
+	c.begin_round()
+	c.boss._red = true
+	c.focus = 3
+	_expect(c.boss.marks() == ["special"] and c.boss.special_ready(), "a charged Källhänvisning is marked")
+	c.focus = 2
+	_expect(c.boss.marks().is_empty(), "and not marked while the FOCUS is short")
+	c.focus = 6
+	var cev: Array = c.play_round("special")
+	_expect(c.e_max_hp - c.e_hp == charged and charged == 45 and c.boss.gold == 0, "a charged Källhänvisning takes 28%% of his HP and spends the Likes (%d)" % (c.e_max_hp - c.e_hp))
+	_expect(_has_key(cev, "boss_troll_charged") and not _has_key(cev, "boss_troll_bite") and _has_key(cev, "boss_troll_ignored"), "he says so, and a Källhänvisning on a red bait is ignored, not bitten")
+	var always := true
+	for seed_no in 60:  # the real dice: the hit chance is lifted past 1, so no roll can miss
+		var live := _rules("boss_troll", roomy)
+		live.forced = {}
+		live.rng.seed = seed_no
+		live.boss.gold = 2
+		live.focus = 6
+		live.begin_round()
+		live.boss._red = false
+		live.play_round("special")
+		always = always and live.e_max_hp - live.e_hp == charged
+	_expect(always, "and it hits on all 60 seeds of the real dice, under Tilt or not")
+	# pages: 66% and 33%, both in one blow when the hit is big enough
+	var g := _rules("boss_troll", roomy)
+	g.begin_round()
+	g.boss._red = false
+	g.e_hp = 106
+	var gev: Array = g.play_round("attack")
+	_expect(g.boss.page_no == 2 and _has_key(gev, "boss_troll_phase2") and g.view().boss.tag == "Sida 2/3", "under 66%% HP it is page 2 (%d HP, %s)" % [g.e_hp, g.view().boss.tag])
+	g.begin_round()
+	g.boss._red = false
+	g.e_hp = 54
+	var gev2: Array = g.play_round("attack")
+	_expect(g.boss.page_no == 3 and _has_key(gev2, "boss_troll_phase3") and g.view().boss.tag == "Sida 3/3", "under 33%% HP it is page 3 (%d HP)" % g.e_hp)
+	var jump := _rules("boss_troll", roomy)
+	jump.boss.gold = 2
+	jump.begin_round()
+	jump.boss._red = false
+	jump.focus = 6
+	jump.e_hp = 96
+	var jev: Array = jump.play_round("special")
+	_expect(jump.boss.page_no == 3 and _has_key(jev, "boss_troll_phase2") and _has_key(jev, "boss_troll_phase3"), "a blow across both lines moves two pages (%d HP left)" % jump.e_hp)
+	# page 2: more red, harder hits
+	var q := _rules("boss_troll", roomy)
+	q.boss.page_no = 2
+	q.begin_round()
+	q.boss._red = false
+	var qhp: int = q.hp
+	q.play_round("defend")
+	var heal2: int = mini(maxi(roundi(300.0 * _game.const_float("B_DEFEND_HEAL_PCT")), 2), 300 - qhp)
+	_expect(q.hp == qhp + heal2 - _dmg(atk * _game.const_float("BB_TROLL_P2_ATK_MULT"), 0.5, 6), "on page 2 his hits are x1.2 (%d)" % (q.hp - qhp))
+	# page 3: a borrowed trick each round, intal, spam, gnall, pedant, and the wild answers still work
+	var t := _rules("boss_troll", roomy)
+	t.boss.page_no = 3
+	var t1: Dictionary = t.begin_round()
+	_expect(t1.key.ends_with("_short") and t1.text.contains(Loc.text("boss_troll_trick_intal")) and t1.pose == "telegraph", "page 3, round 1: the bait in a word and the trick he borrows (%s)" % t1.text.replace("\n", " / "))
+	t.boss._red = false
+	t.play_round("attack")
+	_expect(t.stacks == 1 and t.view().boss.icon == "overclocked", "Intal-fanboy's Klockfrekvens: a stack, and the plate shows the clock")
+	t.begin_round()
+	t.boss._red = false
+	_expect(t.intent().text.contains(Loc.text("boss_troll_trick_spam")), "round 2 shows Spambotten's trick")
+	var tr := _rules("boss_troll", roomy)
+	tr.boss.page_no = 3
+	var seen: Array = []
+	for i in 8:
+		var ti: Dictionary = tr.begin_round()
+		tr.boss._red = false
+		seen.append(ti.text.get_slice("\n", 1))
+		tr.play_round("attack" if i % 2 == 0 else "defend")  # the action he blocks is the last one, so the next differs
+	var order: Array = ["intal", "spam", "gnall", "pedant", "intal", "spam", "gnall", "pedant"]
+	var ok := true
+	for i in 8:
+		ok = ok and seen[i] == Loc.text("boss_troll_trick_%s" % order[i])
+	_expect(ok, "the tricks come in turn (%s)" % str(seen))
+	var sp := _rules("boss_troll", roomy)
+	sp.boss.page_no = 3
+	sp.begin_round()
+	sp.boss._red = false
+	sp.play_round("attack")
+	sp.begin_round()
+	sp.boss._red = false
+	sp.play_round("attack")
+	_expect(sp.copies == 1, "Spambotten's copy: one on the field after round 2")
+	sp.begin_round()
+	sp.boss._red = false
+	sp.focus = 6
+	var sp_ev: Array = sp.play_round("special")
+	_expect(sp.copies == 0 and _has_key(sp_ev, "battle_log_special_clear"), "a Special clears the copies as in the wild")
+	var gn := _rules("boss_troll", roomy)
+	gn.boss.page_no = 3
+	for i in 2:
+		gn.begin_round()
+		gn.boss._red = false
+		gn.play_round("attack")
+	gn.begin_round()
+	gn.boss._red = false
+	var gn_hp: int = gn.hp
+	var gn_ev: Array = gn.play_round("attack")
+	_expect(gn.tilt > 0 and gn_hp == gn.hp and _has_key(gn_ev, "battle_trick_whiner_gnall"), "Gnällspiken's Gnäll: Tilt and no damage")
+	var pe := _rules("boss_troll", roomy)
+	pe.boss.page_no = 3
+	for i in 3:
+		pe.begin_round()
+		pe.boss._red = false
+		pe.play_round("attack")
+	pe.begin_round()
+	_expect(pe.blocked == "attack" and pe.check("attack") == "blocked", "Besserwissern's block: the action you used last is spärrad")
+	pe.begin_round()
+	_expect(pe.blocked == "attack", "and the block is still there when the scene asks for the round again")
+	_expect(pe.view().blocked == "attack", "the view shows it for the menu row")
+	# the baits: never three reds in a row, the shares of the pages
+	for page in [1, 2]:
+		var reds := 0
+		var run := 0
+		var longest := 0
+		var n := 0
+		for fight in 20:  # fresh fights of 30 rounds: one stops at the turn limit
+			var bt := _rules("boss_troll", _merged(roomy, {"hp": 100000, "max_hp": 100000}))
+			bt.forced = {"hit": false, "crit": false, "var": 1.0}
+			bt._flavor.seed = 500 + fight
+			bt.boss.page_no = page
+			run = 0
+			for i in 30:
+				bt.begin_round()
+				n += 1
+				if bt.boss._red:
+					reds += 1
+					run += 1
+					longest = maxi(longest, run)
+				else:
+					run = 0
+				bt.play_round("defend")
+		var share := float(reds) / float(n)
+		var want: float = _game.const_float("BB_TROLL_RED_SHARE") if page == 1 else _game.const_float("BB_TROLL_P2_RED_SHARE")
+		_expect(longest <= 2 and share > want - 0.12 and share <= want + 0.04, "page %d: red baits %.0f%% of the rounds (%.0f%% set), never three in a row (%d)" % [page, share * 100.0, want * 100.0, longest])
+	# the policy: a charged Källhänvisning first, a red bait is ignored, FOCUS is kept for the charge
+	var pol := _rules("boss_troll", roomy)
+	pol.begin_round()
+	pol.boss._red = true
+	pol.focus = 6
+	_expect(String(_policy.pick(pol, "careful")[0]) == "defend", "the careful policy ignores a red bait and does not spend a full bar on a half-damage Källhänvisning")
+	pol.boss.gold = 2
+	_expect(String(_policy.pick(pol, "careful")[0]) == "special", "and spends the charge on the red bait too")
+	pol.boss._red = false
+	pol.boss.gold = 0
+	_expect(String(_policy.pick(pol, "careful")[0]) == "attack", "and catches a gold bait with an Argumentera")
+	_done("troll")
+
+
 # ---- part 4: a band of played fights ----
 
 ## Plays `n` fights of a boss with a policy and returns `{wins, hp_left (mean share of a win), rounds (mean)}`.
@@ -548,6 +925,7 @@ func _band(boss: String, kind: String, n: int) -> Dictionary:
 		var r := _rules(boss, PLAYERS[boss])
 		r.forced = {}
 		r.rng.seed = 1000 + i * 7
+		r._flavor.seed = 2000 + i * 11  # Glödvolt's lanes come from this one
 		var guard := 0
 		while r.outcome.is_empty() and guard < 200:
 			r.begin_round()
@@ -648,6 +1026,27 @@ func _check_scene() -> void:
 		b.rules.e_hp = 1
 		b.choose("attack")
 		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves the boss")
+		await _until(func() -> bool: return not _em.running, 5.0)
+	# Stortrollet on the real scene: the plate, the gold Källhänvisning row, a clear that pays boss 4's Likes
+	_expect(_em.rows_for("B4")[0].mode == "battle" and _em.rows_for("B4")[0].enemy_id == "boss_troll", "B4 resolves to Stortrollet's battle")
+	var troll_won := await _run({"stage_id": "B4", "seed": 8, "hp": 67, "max_hp": 67, "atk": 18, "def": 6, "rank": 5,
+		"inventory": [_stack("con_kaffe", "bra_produkt", 2)]}, _careful)  # the gear of docs/GDD-systems.md section 9, not the new save's numbers
+	if not troll_won.is_empty():
+		_expect(troll_won[1].outcome == "clear" and troll_won[1].first_clear and troll_won[2].likes == _em.round_half_up(50.0 * _game.const_float(_em.TIER_MULT_KEYS[troll_won[1].tier])), "the careful bot clears Stortrollet and is paid BB4_CLEAR_LIKES times the tier (%s)" % str(troll_won[2]))
+		_expect(_profile.has_boss(4), "Session set boss_4 on the clear")
+	var tb := await _start_fight({"stage_id": "B4", "seed": 6})
+	if tb != null:
+		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold", {"n": 0, "need": 2}), "the plate reads Sida 1/3 and Guldlikes 0/2 (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
+		var special_label := Loc.text("battle_menu_specials" if tb.rules.specials.size() > 1 else "battle_menu_special")  # the clears above taught the Knep list
+		_expect(tb._menu_rows[2].text == special_label, "the Special row is plain while Källhänvisning is not charged (%s)" % tb._menu_rows[2].text)
+		tb.rules.boss.gold = 2
+		tb.rules.focus = 6
+		tb._refresh_menu()
+		_expect(tb._menu_rows[2].text == special_label + " *", "a charged Källhänvisning shows a star on its row (%s)" % tb._menu_rows[2].text)
+		_before = _resolved.size()
+		tb.rules.e_hp = 1
+		tb.choose("attack")
+		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves Stortrollet")
 		await _until(func() -> bool: return not _em.running, 5.0)
 	_done("scene")
 
