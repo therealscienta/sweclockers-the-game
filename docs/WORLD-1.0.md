@@ -120,6 +120,23 @@ Two open plots.
 
 Two open plots.
 
+### The people of the new houses (V9)
+
+Each of the eight new content houses has a person with a first talk and a rotation of seven to ten lines; the tables of `docs/GDD-tech.md` section 25 ("As built, V9") say how they are wired. Their sprites are the Stammisen stand-in until batch 5 (A6).
+
+| House | Name tag | What they are about | Reacts to |
+|---|---|---|---|
+| S2 | Regelvakten | Recites the rules as a loop; foreshadows the Moderator | the Moderator's warning and an escape, boss 4 |
+| S3 | Nya medlemmen | **The first errand beyond S1:** read `Handla säkert på Marknad`, talk to the Unet and Webhallon reps, come back. Optional quest `n` in the log | the errand's progress, each boss that falls |
+| S4 | Buggjägaren | Files bug reports about the game itself, in forum jargon | the Konami code, boss 4 |
+| M3 | Köpesökaren | Wants junk, pays in handshakes; says the three tells of an annons and never buys | boss 1 |
+| F4 | Kvittomannen | Keeps every receipt; says the Garantibevis covers a Marknad purchase | none |
+| D4 | Chassifrågaren | Has asked everyone which case to buy; says the stairs of D2 lead to something that beeps | boss 1 |
+| G4 | Kortägaren | A card at 94 degrees; says dust is not the whole story (the fan curve) | the G2 help post, boss 2 |
+| K4 | Pastamannen | Sounds like food on purpose; says he forgot the film under the cooler | the K2 help post, boss 3 |
+
+The five locked houses (S5, M4, D5, G5, K5) each say a line of their own when the door is pushed, in addition to their sign.
+
 ## 4. Where the old rooms go
 
 Nothing is deleted: every room, object, pickup and quest step of today's 19 rooms has a place. The old ids stay as room ids where they can, so the data and the Swedish keys keep their names.
