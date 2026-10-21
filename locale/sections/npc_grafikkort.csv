@@ -38,3 +38,7 @@ npc_grafikkort_help_g2_a_snall,"Det är nog normalt! Spela på, kortet\nklarar d
 npc_grafikkort_help_g2_right,Dammet låg som en filt! Nu ligger\ndet på 70 grader. Tack!,G2 asker reply to the correct answer.,72
 npc_grafikkort_help_g2_wrong_1,Ingen skillnad. Kortet kokar ändå.\nNågot mer?,G2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_grafikkort_help_g2_wrong_2,Jag ställer en ugnsfläkt bredvid.\nHejdå.,G2 asker reply to a wrong second answer; no reward.,72
+npc_grafikkort_hotcard_name,Kortägaren,Name tag: the owner of a hot card in G4 (a joke NPC).,24
+npc_grafikkort_hotcard_1,Mitt kort går varmt. 94 grader.\nJag har öppnat fönstret. Inget.,"G4 Kortägaren, line 1 of 3, one per talk, round and round. Hot card.",72
+npc_grafikkort_hotcard_2,Fläktarna låter som en dammsugare.\nDet är en dammsugare.,"G4 Kortägaren, line 2 of 3, one per talk, round and round. Fans.",72
+npc_grafikkort_hotcard_3,"Jag provade mer RGB. Det blev inte\nsvalare, men det blev snyggare.","G4 Kortägaren, line 3 of 3, one per talk, round and round. RGB.",72

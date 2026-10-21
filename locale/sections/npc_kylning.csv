@@ -44,3 +44,7 @@ npc_kylning_over_sample_1,"Jag gillar folk som kan plastfilm.\nDu får ett prov 
 npc_kylning_over_sample_2,"Den första är gratis. Resten kostar.\nTesta den och ge mig data!","Överklockaren, K1, the free Voltpryl, box 2 of 2. The usual offer (npc_kylning_over_shop_ask) follows after the receipt line. 'Data' echoes the eyebrows brag.",72
 npc_kylning_over_sample_got,Du fick en {item}.,"Narrator box, no speaker, like ui_pickup_item: the free sample is in the bag. {item} is the item name (Voltpryl).",36
 npc_kylning_over_sample_full,"Fullt i väskan! Provet väntar tills\ndu har gjort plats.","Överklockaren, K1, the bag has no room (12 stacks of 9) for the free Voltpryl. Nothing is given; the sample waits for the next talk with room.",72
+npc_kylning_paste_name,Pastamannen,Name tag: the thermal paste enthusiast in K4 (a joke NPC).,24
+npc_kylning_paste_1,Hur mycket termisk pasta? En ärta.\nEller ett riskorn. Eller ett X.,"K4 Pastamannen, line 1 of 3, one per talk, round and round. Amount of paste.",72
+npc_kylning_paste_2,Jag lade på lite för mycket.\nNu kyler jag främst bänken.,"K4 Pastamannen, line 2 of 3, one per talk, round and round. Too much paste.",72
+npc_kylning_paste_3,"Kokosolja funkar inte. Jag provade.\nDet luktar gott, dock.","K4 Pastamannen, line 3 of 3, one per talk, round and round. Alternatives.",72

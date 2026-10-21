@@ -31,3 +31,7 @@ npc_stationara_help_d2_right,Bilden kom! Jag hade kopplat fel\nhela kvällen. Ta
 npc_stationara_help_d2_wrong_1,"Nej, fortfarande svart. Något annat\nförslag?",D2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_stationara_help_d2_wrong_2,Fortfarande svart. Jag startar en ny\ntråd.,D2 asker reply to a wrong second answer; no reward.,72
 npc_stationara_help_d2_tone_bonus,Tack för ett tydligt svar. Så vill\njag ha det: kort och rakt.,D2 asker extra line when the answer's tone fits the asker (tone bonus).,72
+npc_stationara_chassis_name,Chassifrågaren,Name tag: the case shopper in D4 (a joke NPC).,24
+npc_stationara_chassis_1,Ska jag ta ett stort chassi eller\nett litet? Alla säger olika.,"D4 Chassifrågaren, line 1 of 3, one per talk, round and round. Asks everyone.",72
+npc_stationara_chassis_2,Jag har frågat tre trådar. Nu har\njag fyra olika åsikter.,"D4 Chassifrågaren, line 2 of 3, one per talk, round and round. Too many opinions.",72
+npc_stationara_chassis_3,Beigt är en färg. Det är också en\nlivsstil.,"D4 Chassifrågaren, line 3 of 3, one per talk, round and round. Nods to Beigetornet.",72

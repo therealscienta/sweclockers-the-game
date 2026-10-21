@@ -75,3 +75,7 @@ npc_fynd_board_legit,"Ett schysst erbjudande, men inget\nfynd. Ingen belöning d
 npc_fynd_board_bot,Det var en bot! Du förlorade {n}\nupp-tummar på bluffen.,Board result: Gilla on a bot post. {n} is DAILY_FAIL_LIKES.,72
 npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
 npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
+npc_fynd_receipts_name,Kvittomannen,Name tag: the receipt keeper in F4 (a joke NPC).,24
+npc_fynd_receipts_1,Jag sparar alla kvitton. Alla.\nÄven kvittot på kvittoskåpet.,"F4 Kvittomannen, line 1 of 3, one per talk, round and round. Keeps everything.",72
+npc_fynd_receipts_2,Kvitto på kvittot? Självklart.\nKopior finns.,"F4 Kvittomannen, line 2 of 3, one per talk, round and round. Echoes the Unet clerk.",72
+npc_fynd_receipts_3,Garantin gäller till 2031. Kvittot\nligger i en låda. Någonstans.,"F4 Kvittomannen, line 3 of 3, one per talk, round and round. Lost receipt.",72
