@@ -20,6 +20,8 @@ var game: Node
 
 
 func pick(r: Object, kind := "careful") -> Array:
+	if r.get("boss") != null:
+		return _boss_pick(r, kind)
 	if kind == "attack":
 		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
 	var share := float(r.hp) / float(r.max_hp)
@@ -39,6 +41,9 @@ func pick(r: Object, kind := "careful") -> Array:
 		r.set_meta("defends", streak + 1)
 		return ["defend", -1]
 	r.set_meta("defends", 0)
+	var knep := _knep(r)
+	if knep >= 0:
+		return ["special", knep]
 	if r.focus >= int(game.const_int("B_SPECIAL_COST")) and r.check("special") == "" and not (r.enemy_id == "fan_nvidja" and r.reflect > 0):
 		return ["special", -1]
 	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
@@ -55,3 +60,58 @@ func heal_index(items: Array, r: Object) -> int:
 		if id == "con_kaffe" or id == "con_pizza":
 			best = i
 	return best
+
+
+## V13: the place in `r.specials` of a Special a boss has taught, when its moment has come (docs/GDD-bosses.md section 4), else -1: Faktakoll against
+## Nvidja-fanboy's Studs and on a round Besserwissern has blocked, Kylpasta at three Klockfrekvens stacks, Citera after a hit that took a tenth of
+## the enemy's HP or more.
+func _knep(r: Object) -> int:
+	var wanted := ""
+	if r.reflect > 0 or not r.blocked.is_empty():
+		wanted = "faktakoll"
+	elif r.stacks >= 3:
+		wanted = "kylpasta"
+	elif r.last_taken * 10 >= r.e_max_hp:
+		wanted = "citera"
+	var at: int = r.specials.find(wanted)
+	return at if at >= 0 and r.check("special", at) == "" else -1
+
+
+## A boss (V12, docs/GDD-bosses.md): Attack-only mashes (and eats a heal in a crisis, since a boss has no flee to fall back on); the careful player knows
+## the boss's rule, Defends on its "!", spends FOCUS on the window the rule opens and stays off an action the boss has electrified.
+func _boss_pick(r: Object, kind: String) -> Array:
+	var pick := _boss_choice(r, kind)
+	var lanes: Array = r.boss.lanes()
+	if kind == "attack" or lanes.is_empty() or not lanes.has(String(pick[0])):
+		return pick
+	for action in ["special", "attack", "defend"]:
+		if not lanes.has(action) and r.check(action) == "":
+			return [action, -1]
+	return pick
+
+
+func _boss_choice(r: Object, kind: String) -> Array:
+	var share := float(r.hp) / float(r.max_hp)
+	var items: Array = r.usable_items()
+	if share < CRISIS:
+		var heal := heal_index(items, r)
+		if heal >= 0:
+			return ["item", heal]
+	if kind == "attack":
+		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+	var intent: Dictionary = r.intent()
+	var cost: int = game.const_int("B_SPECIAL_COST")
+	if r.boss.special_ready() and r.check("special") == "":  # a charged Källhänvisning (Stortrollet) beats whatever he posted
+		return ["special", -1]
+	if bool(intent.special) and r.check("defend") == "":
+		return ["defend", -1]
+	if bool(intent.get("window", false)) and r.focus >= cost and r.check("special") == "":
+		return ["special", -1]
+	var streak: int = r.get_meta("defends", 0)
+	if share < DEFEND_UNDER and r.check("defend") == "" and (streak < MAX_DEFENDS or share < CRISIS):
+		r.set_meta("defends", streak + 1)
+		return ["defend", -1]
+	r.set_meta("defends", 0)
+	if r.focus >= game.const_int("B_FOCUS_MAX") and r.check("special") == "" and not r.boss.saves_focus():
+		return ["special", -1]
+	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]

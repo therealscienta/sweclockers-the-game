@@ -207,7 +207,7 @@ func _check_rules() -> void:
 	_expect(p.gate_need("boss:1") == "Krävs: besegra Beigetornet." and p.gate_need("boss:2") == "Krävs: besegra GrillForce Ugn 9000." and p.gate_need("boss:4") == "Krävs: besegra Stortrollet.", "a boss gate names the boss that has to fall")
 	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Hedersmedlem." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
 	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
-	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2) == "Fler fyndannonser på Marknad." and p.perk_text(3) == "Du får 5 % mer när du säljer." and p.perk_text(5) == "Ett extra liv i banorna.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %")
+	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
 	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
 	p.points = 790
 	_expect(p.next_rank_text() == "Nästa rang om 10 poäng", "the next rank counts down (%s)" % p.next_rank_text())
@@ -481,6 +481,21 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
+	# A locked house says a line of its own under the same heading (`thread_<id>_locked`, V9).
+	var locked_checked := 0
+	for house: Dictionary in CsvTable.rows("res://data/houses.csv"):
+		if String(house["class"]) != "L":
+			continue
+		var locked_near := _near(_ow.room, Vector2i(int(house["col"]), int(house["row"])))
+		_ow.start("MAP", locked_near.tile, locked_near.facing)
+		await _tap(locked_near.key)
+		await _frames(2)
+		var own_key := "thread_%s_locked" % String(house["id"]).to_lower()
+		_expect(Loc.has(own_key) and Loc.text(own_key) != Loc.text("thread_locked_house"), "the locked house %s has a line of its own" % house["id"])
+		_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet" and _dialogue._box.get_node("%Text").text == Loc.text(own_key), "pushing the door of %s says it (%s)" % [house["id"], _dialogue._box.get_node("%Text").text])
+		await _close_dialogue()
+		locked_checked += 1
+	_expect(locked_checked == 5, "all five locked houses were pushed (%d)" % locked_checked)
 	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")

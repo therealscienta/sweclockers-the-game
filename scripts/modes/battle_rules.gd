@@ -14,6 +14,7 @@ extends RefCounted
 ## covers the next TILT_ROUNDS or LAGG_ROUNDS actions of the player, however the speeds fall.
 
 const ACTIONS: Array[String] = ["attack", "defend", "special", "item"]
+const SPECIALS_PATH := "res://data/specials.csv"
 const OUTCOME_WIN := "win"
 const OUTCOME_LOSE := "lose"
 const OUTCOME_FLEE := "flee"
@@ -33,7 +34,7 @@ const BARK_CHANCE := 0.25
 const LOW_HP_SHARE := 0.25
 
 ## The test hook: forces dice. `hit` (bool: every accuracy roll), `crit` (bool), `var` (float: the damage variance), `flee`
-## (bool), `drop` (bool), `volt` (bool: the Voltpryl backfires). Empty in the game.
+## (bool), `drop` (bool), `volt` (bool: the Voltpryl backfires), `retry` (bool: the roll of Andra chansen). Empty in the game.
 var forced: Dictionary = {}
 ## The dice. Flavour (which variant of a line, a bark) has its own, so a seed gives the same fight with or without text.
 var rng := RandomNumberGenerator.new()
@@ -67,6 +68,10 @@ var stacks := 0  ## Intal Klockfrekvens
 var reflect := 0  ## Nvidja Exklusiv funktion: player actions it still covers
 var staggered := false  ## Betestrollet after a Defend on "!"
 var e_actions := 0
+## V12: the boss's own rules when the enemy is a boss (docs/GDD-bosses.md), null for a wild enemy.
+var boss: BossRules
+## A boss clear pays its Likes and Points on the first clear only (`flags.boss_N` unset at the start).
+var first_clear := true
 # the battle
 var round_no := 1
 var outcome := ""
@@ -78,13 +83,26 @@ var items_used: Array[Dictionary] = []
 var drop: Dictionary = {}
 var drop_full := false
 var inventory: Array[Dictionary] = []
+## V13: the Specials the player knows, in menu order (the first is Källhänvisning; a boss clear teaches the next, docs/GDD-bosses.md section 4).
+var specials: Array[String] = []
+var special_id := ""  ## the Special the round uses
+var last_taken := 0  ## the damage the player took since his previous action, which Citera throws back
+var learned := ""  ## the Special this boss's first clear teaches (`result()`)
 
 var _flavor := RandomNumberGenerator.new()
 var _action := ""
 var _begun := false
 var _low_said := false
 var _repeat_mult := 1.0
+var _taken_since := 0
+var _refused_special := ""
+## V14: the rank perks of a battle, each spent once (docs/GDD-bosses.md section 5). Veteran's Fokus is not here, it is only the start.
+var _quick_spent := false
+var _retry_spent := false
+var _last_stand_spent := false
+var _last_stand_fired := false  ## a hit was cut to leave 1 HP and its line has not been told yet
 static var _items: Dictionary[String, Dictionary] = {}
+static var _specials: Array[Dictionary] = []
 
 
 # ---- setup ----
@@ -103,7 +121,17 @@ func setup(ctx: Dictionary) -> void:
 	var flags: Variant = ctx.get("flags", {})
 	invincible = flags is Dictionary and bool((flags as Dictionary).get(Profile.FLAG_INVINCIBLE, false))
 	_repeat_mult = float(ctx.get("repeat_mult", 1.0))
-	focus = Game.const_int("B_FOCUS_START")
+	specials.clear()
+	for row in _special_table():
+		if String(row.flag).is_empty() or (flags is Dictionary and bool((flags as Dictionary).get(String(row.flag), false))):
+			specials.append(String(row.id))
+	last_taken = 0
+	_taken_since = 0
+	focus = mini(Game.const_int("B_FOCUS_START") + (Game.const_int("PERK_VETERAN_FOCUS") if rank >= Game.const_int("FOCUS_PERK_MIN_RANK") else 0), Game.const_int("B_FOCUS_MAX"))
+	_quick_spent = false
+	_retry_spent = false
+	_last_stand_spent = false
+	_last_stand_fired = false
 	inventory.clear()
 	for stack: Variant in ctx.get("inventory", []):
 		if stack is Dictionary and int((stack as Dictionary).get("qty", 0)) > 0:
@@ -121,6 +149,11 @@ func setup(ctx: Dictionary) -> void:
 	e_def = Game.const_int("E_%s_DEF" % upper) + floori(up / Game.const_float("LVL_DEF_STEP"))
 	e_spd = Game.const_int("E_%s_SPD" % upper)
 	e_camp = CAMPS.get(enemy_id, "")
+	boss = BossRules.make(enemy_id, self)
+	if boss != null:
+		first_clear = not (flags is Dictionary and bool((flags as Dictionary).get("boss_%d" % boss.number(), false)))
+		learned = _taught_by(boss.number()) if first_clear else ""
+		boss.setup(ctx)
 	round_no = 1
 	outcome = ""
 	tier = ""
@@ -130,6 +163,8 @@ func setup(ctx: Dictionary) -> void:
 func intro_events() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	events.append(_bark("intro"))
+	if boss != null:
+		events.append_array(boss.intro_events())
 	var mult := _faction()
 	if mult > 1.0:
 		events.append(_ev("battle_faction_adv"))
@@ -144,11 +179,15 @@ func intro_events() -> Array[Dictionary]:
 func begin_round() -> Dictionary:
 	_begun = true
 	blocked = last_action if enemy_id == "troll_pedant" and round_no >= 2 and ACTIONS.has(last_action) else ""
+	if boss != null:
+		boss.begin_round()
 	return intent()
 
 
 ## What the enemy shows before the player chooses: `{special, key, text}`. `special` is the "!" over its head.
 func intent() -> Dictionary:
+	if boss != null:
+		return boss.intent()
 	var next := e_actions + 1
 	var key := "battle_intent_plain"
 	var special := false
@@ -174,15 +213,28 @@ func intent() -> Dictionary:
 	return {"special": special, "key": key, "text": Loc.text(key, {"enemy": enemy_name})}
 
 
-## Why `action` cannot be taken now: "blocked" (Besserwissern), "focus" (Special without enough FOCUS), "items" (nothing to use),
+## Why `action` cannot be taken now: "blocked" (Besserwissern), "focus" (Special without enough FOCUS), "quote" (Citera before there is
+## anything to quote), "items" (nothing to use),
 ## "" when it can. A refused action does not take the turn.
-func check(action: String, item_index := -1) -> String:
+func check(action: String, item_index := -1) -> String:  # `item_index` is also the Special's place in `specials`
+	if boss != null:
+		var why := boss.refuse(action)
+		if not why.is_empty():
+			return why
 	if action == "flee":
+		return ""
+	if action == "special":
+		var id := special_at(item_index)
+		_refused_special = id
+		if special_blocked(id):
+			return "blocked"
+		if focus < special_cost(id):
+			return "focus"
+		if id == "citera" and round_no < Game.const_int("SPECIAL_CITERA_MIN_ROUND"):
+			return "quote"
 		return ""
 	if action == blocked and not blocked.is_empty():
 		return "blocked"
-	if action == "special" and focus < Game.const_int("B_SPECIAL_COST"):
-		return "focus"
 	if action == "item":
 		var items := usable_items()
 		if items.is_empty() or item_index >= items.size():
@@ -220,6 +272,9 @@ func play_round(action: String, item_index := -1) -> Array[Dictionary]:
 		return events
 	_begun = false
 	_action = action
+	if action == "item" and quick_ready():
+		_quick_item(item_index, events)
+		return events
 	if e_spd > Game.const_int("SPD_PLAYER"):
 		_enemy_turn(events)
 		if outcome.is_empty():
@@ -238,13 +293,15 @@ func view() -> Dictionary:
 	return {
 		"hp": hp, "max_hp": max_hp, "focus": focus, "tilt": tilt, "lagg": lagg,
 		"e_hp": e_hp, "e_max_hp": e_max_hp, "copies": copies, "stacks": stacks, "reflect": reflect, "staggered": staggered,
-		"blocked": blocked, "round": round_no,
+		"blocked": blocked, "round": round_no, "boss": boss.view() if boss != null else {},
 	}
 
 
 ## The result for the EncounterManager (`{outcome, hp, likes_delta, points_delta, items_gained, items_lost, tier}`), plus
 ## `rounds` and `drop` for the result screen. The manager adds the enemy's Likes and Points and the defeat cost itself.
 func result() -> Dictionary:
+	if boss != null:
+		return _boss_result()
 	var lost: Array[Dictionary] = []
 	for used in items_used:
 		lost.append(used.duplicate())
@@ -274,6 +331,45 @@ func tier_for(hp_left: int, rounds: int) -> String:
 	return "missar"
 
 
+## A boss battle's result (docs/GDD-bosses.md section 2): `clear` on a win and `fail` on a defeat or a locked thread. A fail costs nothing:
+## full HP, the items the try used are not lost. A clear pays the boss's Likes and Points times the tier, on the first clear only.
+func _boss_result() -> Dictionary:
+	var cleared := outcome == OUTCOME_WIN
+	var likes_delta := 0
+	var points_delta := 0
+	var lost: Array[Dictionary] = []
+	if cleared:
+		for used in items_used:
+			lost.append(used.duplicate())
+		if first_clear:
+			var mult := Game.const_float(EncounterManager.TIER_MULT_KEYS.get(tier, "RESULT_MULT_BRA"))
+			likes_delta = EncounterManager.round_half_up(Game.const_float("BB%d_CLEAR_LIKES" % boss.number()) * mult)
+			points_delta = EncounterManager.round_half_up(Game.const_float("BB_CLEAR_POINTS") * mult)
+	return {
+		"outcome": "clear" if cleared else "fail", "hp": hp if cleared else max_hp, "likes_delta": likes_delta, "points_delta": points_delta,
+		"items_gained": [], "items_lost": lost, "tier": tier if cleared else "", "rounds": round_no, "drop": {}, "drop_full": false,
+		"first_clear": first_clear, "locked": outcome == OUTCOME_TIMEOUT, "refunded": 0 if cleared else _items_used_count(),
+		"learned": learned if cleared else "",
+	}
+
+
+func _items_used_count() -> int:
+	var count := 0
+	for used in items_used:
+		count += int(used.qty)
+	return count
+
+
+## The tier of a boss clear: the HP share left alone, a boss fight has no round budget (`BB_TIER_*`).
+func boss_tier_for(hp_left: int) -> String:
+	var share := float(hp_left) / float(max_hp)
+	if share >= Game.const_float("BB_TIER_TOPPKLASS_HP"):
+		return "toppklass"
+	if share >= Game.const_float("BB_TIER_UTMARKT_HP"):
+		return "utmarkt"
+	return "bra" if share >= Game.const_float("BB_TIER_BRA_HP") else "missar"
+
+
 # ---- the player's turn ----
 
 func _player_turn(action: String, item_index: int, events: Array[Dictionary]) -> void:
@@ -281,6 +377,10 @@ func _player_turn(action: String, item_index: int, events: Array[Dictionary]) ->
 	var lagg_on := lagg > 0
 	var reflect_on := reflect > 0
 	last_action = action
+	last_taken = _taken_since
+	_taken_since = 0
+	if action == "special":
+		special_id = special_at(item_index)
 	match action:
 		"attack":
 			_player_attack(events, tilt_on, lagg_on)
@@ -292,6 +392,9 @@ func _player_turn(action: String, item_index: int, events: Array[Dictionary]) ->
 			_player_item(item_index, events)
 		"flee":
 			_player_flee(events)
+	_tell_last_stand(events)
+	if boss != null:
+		boss.after_player(action, events)
 	if outcome.is_empty() and e_hp <= 0:
 		_enemy_down(events)
 	if not outcome.is_empty():
@@ -306,14 +409,16 @@ func _player_turn(action: String, item_index: int, events: Array[Dictionary]) ->
 			events.append(_ev("battle_status_lagg_off"))
 	if reflect_on:
 		reflect = maxi(reflect - 1, 0)
-	if e_hp > 0 and not _low_said and float(e_hp) / float(e_max_hp) < LOW_HP_SHARE:
+	if boss == null and e_hp > 0 and not _low_said and float(e_hp) / float(e_max_hp) < LOW_HP_SHARE:
 		_low_said = true
 		events.append(_bark("low"))
 
 
 func _player_attack(events: Array[Dictionary], tilt_on: bool, lagg_on: bool) -> void:
 	var acc := Game.const_float("B_ACC_ATTACK") - (Game.const_float("TILT_ACC_PENALTY") if tilt_on else 0.0)
-	if not _roll_hit(acc):
+	if boss != null:
+		acc -= boss.acc_penalty("attack")
+	if not _roll_hit(acc) and not _second_chance(acc, events):
 		events.append(_ev(_variant("battle_log_miss"), {}, "player_miss"))
 		return
 	var crit := _roll_crit()
@@ -325,8 +430,10 @@ func _player_attack(events: Array[Dictionary], tilt_on: bool, lagg_on: bool) -> 
 	if staggered:
 		mult *= Game.const_float("TRICK_BAIT_STAGGER_MULT")
 		staggered = false
+	if boss != null:
+		mult *= boss.player_mult("attack")
 	var dmg := _damage(float(atk), 1.0 * mult, e_def)
-	e_hp = maxi(e_hp - dmg, 0)
+	dmg = _deal(dmg, "attack")
 	events.append(_ev("battle_log_crit" if crit else _variant("battle_log_attack"), {"n": dmg}, "player_hit", {"dmg": dmg, "crit": crit}))
 
 
@@ -351,25 +458,77 @@ func _player_defend(events: Array[Dictionary]) -> void:
 
 
 func _player_special(events: Array[Dictionary], tilt_on: bool, lagg_on: bool, reflect_on: bool) -> void:
-	focus -= Game.const_int("B_SPECIAL_COST")
-	var acc := Game.const_float("B_ACC_SPECIAL") - (Game.const_float("TILT_ACC_PENALTY") if tilt_on else 0.0)
-	if not _roll_hit(acc):
-		events.append(_ev("battle_log_special_miss", {}, "player_miss"))
+	var id := special_id
+	focus -= special_cost(id)
+	if id == "citera":
+		_citera(events, reflect_on)
 		return
-	var mult := Game.const_float("B_SPECIAL_POWER") * _variance() * _faction()
+	var row := special_row(id)
+	var source := "special" if id == "kallhanvisning" else id  # a boss tells Källhänvisning (Stortrollet's charge) from the others by it
+	var extra: Array[String] = []
+	if id == "kylpasta":  # it cools first, so the Tilt it cures does not spoil its own roll
+		if stacks > 0:
+			stacks = 0
+			extra.append("battle_trick_intal_reset")
+		if tilt > 0:
+			tilt = 0
+			tilt_on = false
+			extra.append("battle_status_tilt_off")
+		if lagg > 0:
+			lagg = 0
+			lagg_on = false
+			extra.append("battle_status_lagg_off")
+	var acc := Game.const_float(String(row.accuracy)) - (Game.const_float("TILT_ACC_PENALTY") if tilt_on else 0.0)
+	if boss != null:
+		acc -= boss.acc_penalty(source)
+	if id == "faktakoll":  # it breaks Besserwissern's block for the next round and goes through Nvidja-fanboy's Studs, which it ends
+		if enemy_id == "troll_pedant":
+			extra.append("battle_log_faktakoll_pedant")
+		last_action = ""
+		if reflect > 0:
+			reflect = 0
+			reflect_on = false
+			extra.append("battle_log_faktakoll_studs")
+	if not _roll_hit(acc) and not _second_chance(acc, events):
+		var missed: Array[String] = [_special_key(id, "_miss")]
+		missed.append_array(extra)
+		events.append(_ev(missed, {}, "player_miss"))
+		return
+	var mult := Game.const_float(String(row.power)) * _variance() * _faction()
 	if lagg_on:
 		mult *= 1.0 - Game.const_float("LAGG_DAMAGE_PENALTY")
+	if boss != null:
+		mult *= boss.player_mult(source)
 	var dmg := _damage(float(atk), mult, e_def)
 	if reflect_on:  # Exklusiv funktion: the Special bounces back at full damage
 		var taken := _hurt_player(dmg)
 		events.append(_ev("battle_trick_nvidja_reflect", {"hp": taken}, "player_hit_back", {"dmg": taken}))
 		return
-	e_hp = maxi(e_hp - dmg, 0)
-	var keys: Array[String] = ["battle_log_special"]
-	if copies > 0:
+	dmg = _deal(dmg, source)
+	var keys: Array[String] = [_special_key(id, "")]
+	if id == "kallhanvisning" and copies > 0:
 		copies = 0
 		keys.append("battle_log_special_clear")
+	keys.append_array(extra)
 	events.append(_ev(keys, {"n": dmg}, "player_special", {"dmg": dmg}))
+
+
+## Citera: the hit the enemy last landed, thrown back; it never misses, ignores DEF and the dice, is at least 1 (docs/GDD-bosses.md section 4).
+func _citera(events: Array[Dictionary], reflect_on: bool) -> void:
+	var dmg := maxi(last_taken, 1)
+	if boss != null:
+		dmg = maxi(roundi(float(dmg) * boss.player_mult("citera")), 1)
+	if reflect_on:
+		var taken := _hurt_player(dmg)
+		events.append(_ev("battle_trick_nvidja_reflect", {"hp": taken}, "player_hit_back", {"dmg": taken}))
+		return
+	dmg = _deal(dmg, "citera")
+	events.append(_ev("battle_log_citera", {"n": dmg}, "player_special", {"dmg": dmg}))
+
+
+## The log line of a Special: Källhänvisning keeps the keys it always had.
+func _special_key(id: String, suffix: String) -> String:
+	return "battle_log_special" + suffix if id == "kallhanvisning" else "battle_log_%s%s" % [id, suffix]
 
 
 func _player_item(item_index: int, events: Array[Dictionary]) -> void:
@@ -433,8 +592,10 @@ func _volt(effects: Dictionary, events: Array[Dictionary]) -> void:
 	var mult := _const_or_number(String(effects.volt)) * _variance() * _faction()
 	if lagg > 0:
 		mult *= 1.0 - Game.const_float("LAGG_DAMAGE_PENALTY")
+	if boss != null:
+		mult *= boss.player_mult("volt")
 	var hit := _damage(float(atk), mult, e_def)
-	e_hp = maxi(e_hp - hit, 0)
+	hit = _deal(hit, "volt")
 	events.append(_ev("item_con_voltpryl_hit", {"n": hit}, "player_hit", {"dmg": hit, "crit": false}))
 
 
@@ -463,6 +624,10 @@ func _enemy_down(events: Array[Dictionary]) -> void:
 
 func _enemy_turn(events: Array[Dictionary]) -> void:
 	e_actions += 1
+	if boss != null:
+		boss.enemy_turn(events)
+		_enemy_turn_over(events)
+		return
 	match enemy_id:
 		"troll_bait":
 			if e_actions % Game.const_int("TRICK_BAIT_PERIOD") == 0:
@@ -471,8 +636,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				_hit(events)
 		"troll_whiner":
 			if e_actions % Game.const_int("TRICK_WHINER_PERIOD") == 0:
-				tilt = Game.const_int("TILT_ROUNDS")
-				events.append(_ev(["battle_trick_whiner_gnall", "battle_status_tilt_on"], {"n": Game.const_int("TILT_ROUNDS")}, "enemy_special"))
+				trick_gnall(events)
 			else:
 				var dealt := _hit(events)
 				if dealt > 0 and hp > 0 and _action != "defend":
@@ -482,10 +646,7 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 		"bot_scalper":
 			_scalper(events)
 		"fan_intal":
-			_hit(events, 1.0 + Game.const_float("TRICK_INTAL_STACK_DMG") * stacks)
-			if hp > 0 and stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
-				stacks += 1
-				events.append(_ev("battle_trick_intal_stack", {}, "enemy_special"))
+			trick_intal(events)
 		"fan_nvidja":
 			if e_actions % Game.const_int("TRICK_NVIDJA_PERIOD") == 0:
 				reflect = Game.const_int("TRICK_NVIDJA_REFLECT_ROUNDS")
@@ -494,10 +655,40 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				_hit(events)
 		_:  # Besserwissern and the AMDÖ-fanboy hit every turn
 			_hit(events)
+	_enemy_turn_over(events)
+
+
+## The wild enemies' tricks that Stortrollet borrows on his last page (docs/GDD-bosses.md section 3.4): the same code, so every answer the
+## player learned in the wild fights still works (Defend resets the stack, a Special wipes the copies, an Omstartsknapp cures Tilt).
+func trick_intal(events: Array[Dictionary]) -> void:
+	_hit(events, 1.0 + Game.const_float("TRICK_INTAL_STACK_DMG") * stacks)
+	if hp > 0 and stacks < Game.const_int("TRICK_INTAL_STACK_MAX"):
+		stacks += 1
+		events.append(_ev("battle_trick_intal_stack", {}, "enemy_special"))
+
+
+func trick_spam(events: Array[Dictionary]) -> void:
+	_spam(events)
+
+
+## Gnällspiken's Gnäll turn: Tilt and no damage.
+func trick_gnall(events: Array[Dictionary]) -> void:
+	tilt = Game.const_int("TILT_ROUNDS")
+	events.append(_ev(["battle_trick_whiner_gnall", "battle_status_tilt_on"], {"n": Game.const_int("TILT_ROUNDS")}, "enemy_special"))
+
+
+## Besserwissern's block on the action used last turn (`begin_round` sets it for him; a boss that borrows it sets it after).
+func trick_block() -> void:
+	blocked = last_action if round_no >= 2 and ACTIONS.has(last_action) else ""
+
+
+## After the enemy's move: the player's defeat, or the enemy's bark (a boss has its barks on the player's hits instead).
+func _enemy_turn_over(events: Array[Dictionary]) -> void:
+	_tell_last_stand(events)
 	if hp <= 0 and outcome.is_empty():
 		events.append(_bark("win", "player_out"))
 		_finish(OUTCOME_LOSE)
-	elif outcome.is_empty() and _flavor.randf() < BARK_CHANCE:
+	elif boss == null and outcome.is_empty() and _flavor.randf() < BARK_CHANCE:
 		events.append(_bark("bark_%d" % _flavor.randi_range(1, 2)))
 
 
@@ -581,6 +772,8 @@ func _scalper(events: Array[Dictionary]) -> void:
 # ---- the end of a round ----
 
 func _end_round(events: Array[Dictionary]) -> void:
+	if boss != null:
+		boss.end_round(events)
 	if enemy_id == "bot_scalper" and e_actions >= Game.const_int("TRICK_SCALPER_STEAL_ROUND"):
 		escaped = true
 		events.append(_ev("battle_trick_scalper_flee", {}, "enemy_flee"))
@@ -589,9 +782,10 @@ func _end_round(events: Array[Dictionary]) -> void:
 	if _action != "defend":  # a Defend already gained its FOCUS
 		focus = mini(focus + Game.const_int("B_FOCUS_GAIN"), Game.const_int("B_FOCUS_MAX"))
 	round_no += 1
-	if round_no > Game.const_int("B_TURN_LIMIT"):
-		round_no = Game.const_int("B_TURN_LIMIT")
-		events.append(_ev("battle_log_turn_limit", {}, "enemy_flee"))
+	var limit := boss.limit() if boss != null else Game.const_int("B_TURN_LIMIT")
+	if round_no > limit:
+		round_no = limit
+		events.append(_ev("boss_locked" if boss != null else "battle_log_turn_limit", {}, "enemy_flee"))
 		_finish(OUTCOME_TIMEOUT)
 
 
@@ -599,8 +793,9 @@ func _finish(result_outcome: String) -> void:
 	outcome = result_outcome
 	_begun = false
 	if outcome == OUTCOME_WIN:
-		tier = tier_for(hp, round_no)
-		_roll_drop()
+		tier = boss_tier_for(hp) if boss != null else tier_for(hp, round_no)
+		if boss == null:
+			_roll_drop()
 	elif outcome == OUTCOME_FLEE or (outcome == OUTCOME_TIMEOUT and not escaped):
 		# no reward and no penalty: what Gnällspiken took comes back
 		stolen_likes = 0
@@ -687,7 +882,12 @@ func _hurt_player(dmg: int) -> int:
 	if invincible:
 		return 0
 	var taken := mini(dmg, hp)
+	if taken >= hp and not _last_stand_spent and rank >= Game.const_int("LAST_STAND_PERK_MIN_RANK"):  # Sista ordet
+		_last_stand_spent = true
+		_last_stand_fired = true
+		taken = hp - 1
 	hp -= taken
+	_taken_since += taken
 	return taken
 
 
@@ -706,6 +906,160 @@ func _enemy_faction() -> float:
 	if mine < 1.0:
 		return Game.const_float("TRI_ADV")
 	return 1.0
+
+
+## The player's hit lands on the enemy (a boss decides where: Glödvolt's capacitors take it first). Returns the damage taken.
+func _deal(dmg: int, source: String) -> int:
+	if boss != null:
+		return boss.take_hit(dmg, source)
+	e_hp = maxi(e_hp - dmg, 0)
+	return dmg
+
+
+# ---- the rank perks of a battle (V14) ----
+
+## True while Snabbsvar (Hedersmedlem) is unspent: the next Item does not take the turn.
+func quick_ready() -> bool:
+	return not _quick_spent and rank >= Game.const_int("QUICK_PERK_MIN_RANK")
+
+
+## Snabbsvar: the Item is used and the round goes on as it was, so the enemy does not act, the statuses do not count down and Besserwissern's
+## block, the last action and the damage Citera throws back stay what they were. What an Item does to the boss still counts.
+func _quick_item(item_index: int, events: Array[Dictionary]) -> void:
+	_quick_spent = true
+	_player_item(item_index, events)
+	events.append(_ev("battle_perk_quick"))
+	_tell_last_stand(events)
+	if boss != null:
+		boss.after_player("item", events)
+	if outcome.is_empty() and e_hp <= 0:
+		_enemy_down(events)
+
+
+## Andra chansen (Entusiast): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits;
+## its line is added before the hit's or the miss's.
+func _second_chance(acc: float, events: Array[Dictionary]) -> bool:
+	if _retry_spent or rank < Game.const_int("RETRY_PERK_MIN_RANK"):
+		return false
+	_retry_spent = true
+	events.append(_ev("battle_perk_retry"))
+	return bool(forced.retry) if forced.has("retry") else _roll_hit(acc)
+
+
+## Sista ordet (Legend): the line of a hit that `_hurt_player` cut to leave 1 HP, told after the hit's own line.
+func _tell_last_stand(events: Array[Dictionary]) -> void:
+	if _last_stand_fired:
+		_last_stand_fired = false
+		events.append(_ev("battle_perk_last_stand"))
+
+
+# ---- what the bosses use (V12) ----
+
+## The enemy's plain hit, with its line.
+func plain_hit(events: Array[Dictionary], atk_mult := 1.0) -> int:
+	return _hit(events, atk_mult)
+
+
+## A hit that has to roll to land: the damage it dealt, or -1 for a miss.
+func roll_hit_player(atk_mult: float) -> int:
+	if not _roll_enemy_hit():
+		return -1
+	return _hurt_player(_enemy_damage(e_atk * atk_mult))
+
+
+## A hit that always lands (a telegraphed move); the Defend reduction and the Konami invincibility still apply.
+func sure_hit_player(atk_mult: float) -> int:
+	return _hurt_player(_enemy_damage(e_atk * atk_mult))
+
+
+## A hit that ignores the player's DEF and the Defend (a boss's shock, section 3.3 of docs/GDD-bosses.md): the HP it took.
+func shock_player(dmg: int) -> int:
+	return _hurt_player(dmg)
+
+
+## Ends the fight when the player is down (after a shock in the player's own turn); the boss's line comes after the hit's.
+func check_player_down(events: Array[Dictionary]) -> void:
+	_enemy_turn_over(events)
+
+
+## The line of an ordinary hit that dealt `dealt` (a miss line for 0).
+func hit_event(dealt: int) -> Dictionary:
+	return _hit_event(dealt)
+
+
+## The action the player took this round ("attack", "defend" ...).
+func last_player_action() -> String:
+	return _action
+
+
+## An event with the finished line of one or more string keys (the enemy's name is `{enemy}`).
+func line_event(keys: Variant, vars: Dictionary = {}, fx := "none", extra: Dictionary = {}) -> Dictionary:
+	return _ev(keys, vars, fx, extra)
+
+
+## The boss's own line (`boss_<x>_<kind>`: intro, defeat, win, hit_1, phase2 ...), with its name on the tab.
+func bark_event(kind: String, fx := "none") -> Dictionary:
+	return _bark(kind, fx)
+
+
+func flavor_roll() -> float:
+	return _flavor.randf()
+
+
+func flavor_int(low: int, high: int) -> int:
+	return _flavor.randi_range(low, high)
+
+
+# ---- the Specials (V13) ----
+
+static func _special_table() -> Array[Dictionary]:
+	if _specials.is_empty():
+		for row in CsvTable.rows(SPECIALS_PATH):
+			_specials.append(row)
+	return _specials
+
+
+func special_row(id: String) -> Dictionary:
+	for row in _special_table():
+		if row.id == id:
+			return row
+	return _special_table()[0]
+
+
+## The Special at place `index` of `specials` (the first, Källhänvisning, for -1 or a place that is not there).
+func special_at(index: int) -> String:
+	return specials[index] if index >= 0 and index < specials.size() else specials[0]
+
+
+func special_cost(id: String) -> int:
+	return Game.const_int(String(special_row(id).cost))
+
+
+func special_name(id: String) -> String:
+	return Loc.text("battle_menu_special" if id == "kallhanvisning" else "battle_special_name_%s" % id)
+
+
+## Besserwissern's block stops every Special but Faktakoll, which breaks it.
+func special_blocked(id: String) -> bool:
+	return blocked == "special" and id != "faktakoll"
+
+
+## True when the menu row of `action` is blocked (a Special row opens a list, so it is blocked only while every Special in it is).
+func menu_blocked(action: String) -> bool:
+	if action == "special":
+		for id in specials:
+			if not special_blocked(id):
+				return false
+		return not blocked.is_empty()
+	return action == blocked and not blocked.is_empty()
+
+
+## The Special that clearing boss `number` teaches, "" for none (docs/GDD-bosses.md section 4).
+static func _taught_by(number: int) -> String:
+	for row in _special_table():
+		if row.flag == "boss_%d" % number:
+			return String(row.id)
+	return ""
 
 
 # ---- items ----
@@ -778,7 +1132,13 @@ func _refusal(reason: String) -> Dictionary:
 		"blocked":
 			return _ev("battle_trick_pedant_blocked", {}, "refused", {"reason": reason})
 		"focus":
+			if _refused_special != "kallhanvisning" and not _refused_special.is_empty():
+				return _ev("battle_log_focus_low_special", {"special": special_name(_refused_special), "n": special_cost(_refused_special)}, "refused", {"reason": reason})
 			return _ev("battle_log_focus_low", {"n": Game.const_int("B_SPECIAL_COST")}, "refused", {"reason": reason})
+		"quote":
+			return _ev("battle_log_citera_none", {}, "refused", {"reason": reason})
+		"boss":
+			return _ev("boss_no_flee", {}, "refused", {"reason": reason})
 	return _ev("battle_log_item_none", {}, "refused", {"reason": reason})
 
 
@@ -790,7 +1150,8 @@ func _variant(prefix: String) -> String:
 
 ## The enemy's own line (`enemy_<x>_<kind>`: intro, low, defeat, win, bark_1, bark_2), with its name on the tab.
 func _bark(kind: String, fx := "none") -> Dictionary:
-	var event := _ev("enemy_%s_%s" % [enemy_id.get_slice("_", 1), kind], {}, fx)
+	var prefix := "boss" if boss != null else "enemy"
+	var event := _ev("%s_%s_%s" % [prefix, enemy_id.get_slice("_", 1), kind], {}, fx)
 	event["speaker"] = enemy_name
 	return event
 

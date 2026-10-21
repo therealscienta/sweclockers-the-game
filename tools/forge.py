@@ -197,6 +197,8 @@ def out_name(row, anim, single):
     t, i = row["type"], row["id"]
     if t == "tile":
         return f"tile_{i}.png" if single else f"tile_{i}_{anim}.png"
+    if t == "enemy" and i.endswith("_battle"):      # a boss's battle sprite: spr_enemy_boss_<x>_<anim> (the stage row keeps spr_boss_)
+        i = i[:-len("_battle")]
     return f"spr_{t}_{i}_{anim}.png"
 
 
