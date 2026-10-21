@@ -27,7 +27,7 @@ signal pickup_blocked(pickup_id: String, item_id: String)
 signal hazard_stepped(damage_pct: float, kind: String)
 ## The player pushed against a door that `gate_check` refused, with the gate string from doors.csv.
 signal door_blocked(gate: String)
-## {kind: "wild", zone_id, room, area} from a hidden zone, or {kind: "boss", stage_id, room, area, confirm: true} from a boss
+## {kind: "wild", zone_id, room, area} from a zone (`RoomData.zone_at`), or {kind: "boss", stage_id, room, area, confirm: true} from a boss
 ## link (`confirm` asks the player first; a handler that turns the link down calls `back_off()`). The overworld locks itself;
 ## the handler calls `encounter_finished()` when it hands control back.
 signal encounter_requested(encounter: Dictionary)
@@ -360,8 +360,10 @@ func _finish_step() -> void:
 			derail_moved.emit(door)
 		else:
 			_take_door(door)
-	elif _roller.step(glyph == "Z" and not chasing, Game.const_float("ENC_CHANCE_STEP") * room.zone_scale * chance_mult):
-		_request({"kind": "wild", "zone_id": room.zone_id(tile)})
+	else:
+		var zone := {} if chasing else room.zone_at(tile)  # the Moderator's chase never rolls a fight, even in a zone that covers the town
+		if _roller.step(not zone.is_empty(), Game.const_float("ENC_CHANCE_STEP") * float(zone.get("scale", 0.0)) * chance_mult):
+			_request({"kind": "wild", "zone_id": zone.id, "area": zone.area})
 
 
 func _take_door(door: Dictionary) -> void:
@@ -389,7 +391,7 @@ func _take_door(door: Dictionary) -> void:
 
 func _request(encounter: Dictionary) -> void:
 	encounter["room"] = room.id
-	encounter["area"] = room.area
+	encounter["area"] = encounter.get("area", room.area)
 	locked = true
 	encounter_requested.emit(encounter)
 

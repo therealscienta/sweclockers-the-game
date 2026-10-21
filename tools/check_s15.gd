@@ -81,7 +81,7 @@ func _check_fixture_data() -> void:
 	_expect(map.glyph(Vector2i(39, 21)) == "#" and map.glyph(Vector2i(40, 5)) == "#" and map.glyph(Vector2i(5, 22)) == "#" and map.glyph(Vector2i(-1, 0)) == "#", "glyph() answers # outside the grid of any size")
 	_expect(map.start == Vector2i(20, 19), "MAP's P tile is its start")
 	# optional columns: the short rows of H1 and H2 are read with the columns empty
-	_expect(map.tileset == "MAP" and h1.tileset == "S" and map.zone_sprite == "ov_tangle" and h1.zone_sprite == "", "tileset defaults to the area and zone_sprite to hidden")
+	_expect(map.tileset == "MAP" and h1.tileset == "S" and map.zone == RoomData.ZONE_VISIBLE and h1.zone == "", "tileset defaults to the area and a room has no zone unless rooms.csv names one")
 	# doors: way, kinds
 	_expect(map.doors[Vector2i(9, 5)].kind == "link" and map.doors[Vector2i(9, 5)].way == "" and h1.doors[Vector2i(10, 10)].way == "s", "a door row reads its way")
 	var barrier: Dictionary = map.doors[Vector2i(20, 10)]
@@ -297,7 +297,7 @@ func _check_towns() -> void:
 		await _tap(&"btn_right")
 		steps += 1
 	var wild: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").front() if _count("encounter_requested") > 0 else [null, {}]
-	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "MAP" and wild[1].get("area") == "S" and wild[1].get("room") == "MAP", "a step on the tangles requests a wild fight in zone MAP of area S (%s)" % str(wild[1]))
+	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "FIELD_A" and wild[1].get("area") == "S" and wild[1].get("room") == "MAP", "a step on the tangles requests a wild fight in zone FIELD_A of area S (%s)" % str(wild[1]))
 	_expect(_ow.room.glyph(_ow.tile) == "Z", "and it comes on a Z tile")
 	_ow.encounter_finished()
 	_ow.chance_mult = 1.0
@@ -469,7 +469,7 @@ func _real_room(room: RoomData, rooms: Dictionary[String, RoomData]) -> void:
 		_expect(DIRS.any(func(d: Vector2i) -> bool: return seen.has(t + d)), "%s %s: object can be reached" % [id, t])
 	# the map's zone has wild fights
 	if not room.tiles_of("Z").is_empty():
-		_expect(room.zone_scale > 0.0 and not room.safe, "%s has Z tiles, so it is not safe and has a zone scale" % id)
+		_expect(room.zone_scale > 0.0 and not room.safe and room.zone != "", "%s has Z tiles, so it is not safe, has a zone and a zone scale" % id)
 
 
 # ---- helpers (as check_s2) ----

@@ -121,11 +121,11 @@ func _check_data() -> void:
 	_expect(gdd.size() == 18, "GDD-levels section 5 lists the 18 thread rooms (%d)" % gdd.size())
 	_expect(door_rows == 36, "36 door and boss link rows of the threads (%d)" % door_rows)
 	var d2 := _rooms["D2"]
-	_expect(d2.zone_id(Vector2i(12, 4)) == "D2w" and d2.zone_id(Vector2i(14, 4)) == "D2e", "D2 splits into w and e at x 12/13")
-	var west := d2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= d2.split_x).size()
+	_expect(d2.zone_at(Vector2i(12, 4)).get("id") == "YARD_D_W" and d2.zone_at(Vector2i(14, 4)).get("id") == "YARD_D_E", "D2 splits into a west and an east zone at x 12/13")
+	var west := d2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return d2.zone_at(t).get("id") == "YARD_D_W").size()
 	_expect(west == 18, "D2 west zone has 18 tiles (%d)" % west)
 	var g2 := _rooms["G2"]
-	west = g2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return t.x <= g2.split_x).size()
+	west = g2.tiles_of("Z").filter(func(t: Vector2i) -> bool: return g2.zone_at(t).get("id") == "YARD_G_W").size()
 	_expect(west == 17, "G2 west zone has 17 tiles (%d)" % west)
 	for area in "SMFDGKO":
 		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
@@ -312,7 +312,7 @@ func _check_play() -> void:
 	_expect(_count("encounter_requested") == 0, "no roll in the first 5 steps of a room")
 	await _tap(&"btn_right")
 	var wild: Array = _events.filter(func(e: Array) -> bool: return e[0] == "encounter_requested").back() if _count("encounter_requested") > 0 else [null, {}]
-	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "MAP" and wild[1].get("area") == "S", "the sixth zone step requests a wild encounter in zone MAP")
+	_expect(wild[1].get("kind") == "wild" and wild[1].get("zone_id") == "FIELD_A" and wild[1].get("area") == "S", "the sixth zone step requests a wild encounter in the field zone")
 	var at: Vector2i = _ow.tile
 	await _tap(&"btn_right")
 	_expect(_ow.tile == at and _ow.locked, "the overworld is locked while an encounter runs")

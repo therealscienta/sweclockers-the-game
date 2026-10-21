@@ -1,0 +1,5 @@
+id,area,safe,zone,zone_id,zone_scale,hazard,page,pages,tileset
+MAP,S,0,,,1.0,,0,0,MAP
+T1,D,0,all,ALL_T,0.5,,0,0,
+T2,D,0,hidden,LANE_T,1.5,,0,0,
+T3,D,1,,,0,,0,0,

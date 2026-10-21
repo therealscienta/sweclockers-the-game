@@ -366,7 +366,7 @@ func _check_battle() -> void:
 	p.set_flag("invincible", false)
 	p.set_hp(10)
 	var count := _events.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true})
 	_expect(_em.running and _em.mode_node == null and not _cheat.available(), "not during the transition into the fight")
 	var battle: Node = await _mode_ready()
 	_expect(battle != null and battle.state == 1, "the battle opens its menu (state %s)" % str(battle.state if battle else "none"))
@@ -531,7 +531,7 @@ func _check_debug() -> void:
 	# fight: the zone's rows, one after the other
 	_ow.start("MAP", Vector2i(29, 39))
 	await _frames(2)
-	var rows: Array = _em.rows_for("MAP")
+	var rows: Array = _em.rows_for("FIELD_A")
 	for i in 2:
 		_expect(dbg.run(&"fight") and _em.running, "F3 starts a fight %d on the map" % (i + 1))
 		var battle: Node = await _mode_ready()

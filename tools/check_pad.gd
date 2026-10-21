@@ -426,7 +426,7 @@ func _check_bag() -> void:
 ## Hold B in a battle for B_FLEE_HOLD_SEC: the fight ends in a flee. A closes the lines of the fight.
 func _check_flee() -> void:
 	var before := _resolved.size()
-	_em.start({"kind": "wild", "zone_id": "MAP", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true, "inventory": []})
+	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "battle", "enemy_id": "troll_bait", "level": 1, "seed": 5, "fast": true, "inventory": []})
 	var host := _main.get_node("ModeHost")
 	_expect(await _until(func() -> bool: return host.get_child_count() == 2, 6.0), "the fight comes up")
 	var b: Node = host.get_child(1) if host.get_child_count() == 2 else null
