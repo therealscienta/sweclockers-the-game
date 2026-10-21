@@ -23,7 +23,7 @@ Everything here is rendered by `python tools/chip.py --ogg` (Python 3 + numpy, f
 - The three `hardware_*` files are the same tune with different instruments and are exactly the same length. On a region change, start the new one at `get_playback_position()` of the old one for a seamless swap.
 - Music sits at about -19 dBFS RMS (Marknad and Övriga ämnen are 2 to 3 dB lower, see `rms_db`). SFX sit at about -14 dBFS RMS, so default bus volumes can stay at 0 dB.
 - `victory` is a one-shot of 15.7 s whose music ends at 13.6 s; the last 2.1 s of the file are silence. The `handoff` column of `data/audio_music.csv` (13.5) is the second at which a tune that waits for the jingle starts, so the jingle is played to the end of its music even when the player skips the result screen at once.
-- Web build: audio starts only after the first key press, which the title screen takes. A web build plays a track as a sample, which decodes the whole track on a start; `Audio` therefore loads and registers every track at boot (`AUDIO_WARM_PER_FRAME`), at a cost of about 115 MB of browser memory.
+- Web build: audio starts only after the first key press, which the title screen takes. A web build plays a track as a sample, which decodes the whole track on a start; `Audio` therefore loads and registers every track at boot (`AUDIO_WARM_PER_FRAME`), at a cost of about 145 MB of browser memory at rest (measured in the M6 check).
 - Open the project in Godot once to generate the `.import` files for these audio files, then commit them like the other imports. `manifest.csv` has a stub `.import` (`importer="keep"`) so Godot does not read it as a translation.
 
 ## SFX (`assets/audio/sfx/*.wav`, 24 files)

@@ -412,7 +412,7 @@ AUDIO_SFX_POOL,8,voices,"SFX players that can sound at once; a new sound takes t
 AUDIO_BLIP_PITCH_MIN,0.8,pitch,"Lowest dialogue blip pitch; every speaker gets a fixed pitch between the two (S10)"
 AUDIO_BLIP_PITCH_MAX,1.3,pitch,"Highest dialogue blip pitch (S10)"
 AUDIO_CHEAT_OFF_PITCH,0.75,pitch,"The cheat-on jingle when the Konami code turns invincibility off (S10)"
-AUDIO_WARM_PER_FRAME,1,tracks,"Tracks loaded and, in a browser, handed over as samples per frame from the first frame on, so no tune hitches on its first start; 0 turns it off. The 12 tracks cost about 115 MB of browser memory (S10)"
+AUDIO_WARM_PER_FRAME,1,tracks,"Tracks loaded and, in a browser, handed over as samples per frame from the first frame on, so no tune hitches on its first start; 0 turns it off. The 12 tracks cost about 145 MB of browser memory at rest (S10, measured in the M6 check)"
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
 KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only
