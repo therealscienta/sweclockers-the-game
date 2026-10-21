@@ -186,13 +186,13 @@ func _check_data() -> void:
 	# The routes: every target is a row of a table, every place and mode that plays something has a row.
 	var routes: Dictionary[String, Dictionary] = {}
 	for row in CsvTable.rows("res://data/audio_routes.csv"):
-		_expect(["area", "mode", "start", "fx", "event"].has(row.kind), "route kind %s is known" % row.kind)
+		_expect(["area", "mode", "page", "start", "fx", "event"].has(row.kind), "route kind %s is known" % row.kind)
 		if not routes.has(row.kind):
 			routes[row.kind] = {}
 		_expect(not routes[row.kind].has(row.key), "route %s/%s is there once" % [row.kind, row.key])
 		routes[row.kind][row.key] = row.target
 		for id in String(row.target).split(" ", false):
-			_expect((tracks if row.kind in ["area", "mode"] else sounds).has(id), "route %s/%s names %s, a row of its table" % [row.kind, row.key, id])
+			_expect((tracks if row.kind in ["area", "mode", "page"] else sounds).has(id), "route %s/%s names %s, a row of its table" % [row.kind, row.key, id])
 	var areas := {}
 	for row in CsvTable.rows("res://data/rooms.csv"):
 		areas[row.area] = true
@@ -201,7 +201,8 @@ func _check_data() -> void:
 	var modes := {}
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		modes[row.mode] = true
-	_expect(modes.has("battle") and modes.has("stage"), "encounters.csv runs the modes battle and stage")
+	_expect(modes.has("battle"), "encounters.csv runs the mode battle")
+	modes["stage"] = true  # no row names it since V12 (the bosses fight as battles), but the dormant stage keeps its tune
 	for mode: String in modes:
 		_expect(routes.get("mode", {}).has(mode), "mode %s has music" % mode)
 	for kind in ["wild", "boss"]:
@@ -649,7 +650,7 @@ func _check_stage() -> void:
 	await _gsec(0.3)
 	_tracks.clear()
 	_sounds.clear()
-	_em.start({"kind": "boss", "stage_id": "B1"})
+	_em.start({"kind": "boss", "stage_id": "B1", "mode": "stage"})
 	await _frames(2)
 	_expect(_heard("dialup_burst"), "the flash of a boss link has its own sound")
 	var stage: Node = await _mode_ready()
@@ -697,7 +698,7 @@ func _check_stage() -> void:
 	_expect(_tracks.back() == "hub" and a.current_music() == &"hub", "and the hub tune comes in at its handoff (%s)" % str(_tracks))
 	# The last stage has the last tune.
 	_tracks.clear()
-	_em.start({"kind": "boss", "stage_id": "B4"})
+	_em.start({"kind": "boss", "stage_id": "B4", "mode": "stage"})
 	stage = await _mode_ready()
 	await _gsec(0.4)
 	_expect(a.current_music() == &"final_boss" and _tracks == ["final_boss"], "B4 plays the final boss tune (%s)" % str(_tracks))

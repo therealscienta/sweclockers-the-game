@@ -1,0 +1,13 @@
+key,sv,_context,_max_chars
+boss_beige_win,Piip. Självtest: du underkänd.,Beigetornet's line when it beats the player.,36
+boss_beige_phase2,Piiip! Systemet startar om.\nNu med full effekt.,Beigetornet passes half HP: page 2 (a harder ram and disks that take more Fokus).,72
+boss_beige_intent_disk,Beigetornet slungar disketter!,"Intent, round 2 of the Självtest: a floppy disk that takes Fokus.",36
+boss_beige_intent_ram,Se upp! Beigetornet rusar mot dig!,"Intent, the ram (the red '!'). A Håll god ton makes it ram the wall.",36
+boss_beige_intent_dazed,Beigetornet yr! Slå nu. Hårt!,Intent in the daze round: the player's damage is doubled.,36
+boss_beige_disk_hit,En diskett träffar!\n-{hp} HP och -{n} Fokus.,The floppy disk lands. {hp} is the HP lost and {n} the Fokus it took (0 when the bar was empty).,72
+boss_beige_disk_miss,Disketten flyger förbi.,The floppy disk misses.,36
+boss_beige_ram_hit,Beigetornet rammar dig!\n-{hp} HP.,The ram lands in full (no Håll god ton). {hp} is the HP lost.,72
+boss_beige_ram_blocked,Du står emot rammen! -{hp} HP.\nBeigetornet kör in i väggen!,"The ram met a Håll god ton: half damage, and the boss is dazed next round. {hp} is the HP lost.",72
+boss_beige_status_windup,Laddar,Enemy plate status line while Beigetornet winds up (round 3).,12
+boss_beige_status_ram,Rusar,Enemy plate status line in the ram round.,12
+boss_beige_status_dazed,Yr,Enemy plate status line while Beigetornet is dazed.,12

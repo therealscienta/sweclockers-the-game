@@ -179,7 +179,7 @@ func _count(name: String) -> int:
 
 
 func _player() -> Sprite2D:
-	return _ow.get_node("World/Player")
+	return _ow.get_node("World/Actors/Player")
 
 
 func _check_camera() -> void:

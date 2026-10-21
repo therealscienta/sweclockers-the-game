@@ -159,7 +159,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 			plan["inventory"] = [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}, {"item_id": "con_spamfilter", "grade": "toppklass", "qty": 1}]
 		EncounterManager.start(plan))
 	# A boss stage through the real EncounterManager: stage("B1") from the door, stage("B2", "arena") from the arena checkpoint.
-	var play_stage := JavaScriptBridge.create_callback(func(args: Array) -> void: EncounterManager.start({"kind": "boss", "stage_id": String(args[0]), "debug_start": String(args[1]) if args.size() > 1 else ""}))
+	var play_stage := JavaScriptBridge.create_callback(func(args: Array) -> void: EncounterManager.start({"kind": "boss", "stage_id": String(args[0]), "mode": "stage", "debug_start": String(args[1]) if args.size() > 1 else ""}))
 	var stage_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		var node := get_tree().get_first_node_in_group(&"stage") as Stage
 		if node != null and node.data != null:

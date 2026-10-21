@@ -12,6 +12,8 @@ mode,stage,boss_stage,"Used when stages.csv names no music"
 mode,stub_stage,boss_stage,
 mode,ban,,"The ban notice is silent: the music stops at the hammer (event mod_ban) and the area's comes back when the player wakes"
 mode,chase,chase,"The Moderator chase (S16): replaces the area tune while he is on the screen"
+page,boss_troll:1,boss_stage,"Stortrollet opens on the calmer tune (the stage tunes are in data/stages.csv) and Alla är emot mig brings the final boss tune in"
+page,boss_troll:2,final_boss,"A page with no row keeps the tune before it: page 3 stays on this one"
 start,wild,error,The sound at the flash of a wild encounter
 start,boss,dialup_burst,The sound at the flash of a boss link
 start,mod,,"Silent on purpose: the hammer (event mod_ban) is the sound"

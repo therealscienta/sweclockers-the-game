@@ -132,7 +132,9 @@ func _check_data() -> void:
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1
-			_expect(row.mode == "stage", "boss row %s runs the stage mode, not the battle (%s)" % [row.id, row.mode])
+			# V12: a boss row that names a boss_ enemy runs as a battle (tools/check_boss.gd), the others still run their side-scroll stage.
+			var expected := "battle" if String(row.enemy_id).begins_with("boss_") else "stage"
+			_expect(row.mode == expected, "boss row %s runs the %s mode (%s)" % [row.id, expected, row.mode])
 		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id), "%s names a known enemy (%s)" % [row.id, row.enemy_id])
 	_expect(wild == 45 and boss == 4, "the table has 45 wild thread rows and 4 boss rows (%d, %d)" % [wild, boss])
 	_expect(ResourceLoader.exists("res://scenes/modes/battle.tscn"), "scenes/modes/battle.tscn exists")
@@ -1068,6 +1070,10 @@ func _check_status_icons(b: Node) -> void:
 	_done("status_icons")
 
 
-## A boss row runs the stage mode: the battle mode is for wild rows only.
+## A boss row runs the battle mode once its boss is built (V12) and its side-scroll stage until then.
 func _check_boss_untouched() -> void:
-	_expect(_em.rows_for("B1")[0].mode == "stage" and not _em.rows_for("FIELD_A").is_empty() and _em.rows_for("FIELD_A")[0].mode == "battle", "boss rows keep stage, wild rows run battle")
+	var rows_ok: bool = not _em.rows_for("FIELD_A").is_empty() and _em.rows_for("FIELD_A")[0].mode == "battle"
+	for id in ["B1", "B2", "B3", "B4"]:
+		var row: Dictionary = _em.rows_for(id)[0]
+		rows_ok = rows_ok and row.mode == ("battle" if String(row.enemy_id).begins_with("boss_") else "stage")
+	_expect(rows_ok, "a boss row runs the battle when it names a boss_ enemy and its stage otherwise, wild rows run battle")

@@ -21,7 +21,7 @@ signal _chosen(pick: Dictionary)
 signal _line_done
 signal _result_closed
 
-enum State { INTRO, MENU, ITEMS, PLAYING, RESULT, DONE }
+enum State { INTRO, MENU, ITEMS, PLAYING, RESULT, DONE, SPECIALS }
 
 const MENU_ACTIONS: Array[String] = ["attack", "defend", "special", "item", "flee"]
 const MENU_KEYS: Array[String] = ["battle_menu_attack", "battle_menu_defend", "battle_menu_special", "battle_menu_item", "battle_menu_flee"]
@@ -51,11 +51,14 @@ const PLAYER_NUMBER := Vector2(26, -8)
 const PLAYER_AWARD := Vector2(28, -22)
 ## The intent marker (8x8), from the enemy cell's top left: above the head, a little right of the middle.
 const MARKER_AT := Vector2(42, 3)
+const BOSS_MARKER_AT := Vector2(66, 8)  ## a boss fills its 64x64 cell, so the "!" stands beside its head
 ## The plates' status rows: the enemy's third line, and the mascot's first line after his name. A status icon is 8x8 and
 ## sits one pixel above its line's baseline, like the FOCUS pips.
 const ENEMY_STATUS_AT := Vector2(8, 28)
 const PLAYER_STATUS_AT := Vector2(104, 8)
 const STATUS_ICON := 8
+const GAUGE_CELLS := 9  ## the most cells a gauge has: GrillForce's cap and eight heat cells
+const GAUGE_GAP := 4  ## between the gauge and the words after it
 const STATUS_ICON_LIFT := 1
 const PLAYER_STATUSES: Array[String] = ["tilt", "lagg"]
 const TEXT_WIDTH := 136
@@ -80,6 +83,7 @@ var _flee_hold := 0.0
 var _b_released := false
 var _items: Array[Dictionary] = []
 var _item_cursor := 0
+var _special_cursor := 0
 var _tick := 0.0
 var _enemy_id := ""
 var _won := false
@@ -89,8 +93,12 @@ var _won := false
 var _scene: Control
 var _shake := Shake.new()
 var _backdrop: TextureRect
+var _dim: TextureRect  ## the dither over the backdrop on a boss's later pages (`BattleArt.page_dim`)
+var _page_shown := 0  ## the boss page the backdrop shows, 0 until a boss page is read
 var _enemy: TextureRect
 var _enemy_idle: AtlasTexture
+var _idle_atlas: AtlasTexture  ## the enemy's idle strip, which `_enemy_idle` is again when a boss leaves a pose
+var _enemy_pose := "idle"  ## the boss pose on screen (docs/GDD-bosses.md section 7)
 var _enemy_size := SPRITE  ## the side of a frame of the enemy's strip (64, or 32 for an old strip)
 var _enemy_home := ENEMY_POS  ## where the enemy's sprite stands: its cell's top left, moved so a smaller strip keeps its feet
 var _player: TextureRect
@@ -105,6 +113,7 @@ var _enemy_level: Label
 var _enemy_bar: HpBar
 var _enemy_status: Label
 var _enemy_status_icon: TextureRect
+var _gauge_cells: Array[TextureRect] = []  ## a boss's gauge, in the status row in front of its words
 var _player_status: Label
 var _player_status_icons: Array[TextureRect] = []
 var _player_bar: HpBar
@@ -162,6 +171,8 @@ func _run() -> void:
 		_menu_box.visible = false
 		_message_box.visible = true
 		_marker.visible = false
+		if rules.boss != null:
+			_set_enemy_pose(rules.boss.pose())
 		var events := rules.play_round(String(pick.action), int(pick.item))
 		if events.size() == 1 and events[0].fx == "refused":
 			await _play_event(events[0])
@@ -182,7 +193,10 @@ func _open_menu(intent: Dictionary) -> void:
 	_menu_box.visible = true
 	_message_box.visible = true
 	_speaker_tab.visible = false
-	_show_text(String(intent.text) if intent.special or not rules.blocked.is_empty() else Loc.text("battle_prompt"))
+	if rules.boss != null:  # the boss's state changed with the new round (its status line, its pose)
+		_apply_view(rules.view(), false)
+		_set_enemy_pose(String(intent.get("pose", "idle")))
+	_show_text(String(intent.text) if intent.special or not rules.blocked.is_empty() or bool(intent.get("show", false)) else Loc.text("battle_prompt"))
 	_refresh_menu()
 
 
@@ -348,6 +362,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_menu_input(event)
 		State.ITEMS:
 			_items_input(event)
+		State.SPECIALS:
+			_specials_input(event)
 		State.PLAYING, State.INTRO:
 			if event.is_action_pressed(&"btn_a"):
 				get_viewport().set_input_as_handled()
@@ -373,10 +389,13 @@ func _menu_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		var action := MENU_ACTIONS[cursor]
 		if action == "flee":
-			_show_text(Loc.text(DESC_KEYS[cursor]))  # fleeing is a hold, not a press
+			_show_text(Loc.text("boss_no_flee" if rules.boss != null else DESC_KEYS[cursor]))  # fleeing is a hold, not a press
 		elif action == "item":
 			sfx.emit(&"menu_select")
 			_open_items()
+		elif action == "special" and rules.specials.size() > 1:  # a boss has taught a second one: the row is a list
+			sfx.emit(&"menu_select")
+			_open_specials()
 		else:
 			sfx.emit(&"menu_select")
 			_chosen.emit({"action": action, "item": -1})
@@ -385,12 +404,21 @@ func _menu_input(event: InputEvent) -> void:
 func _refresh_menu(show_help := false) -> void:
 	for i in MENU_ACTIONS.size():
 		var label := _menu_rows[i]
-		var blocked := MENU_ACTIONS[i] == rules.blocked and not rules.blocked.is_empty()
-		label.text = Loc.text("battle_status_blocked") if blocked else Loc.text(MENU_KEYS[i])
-		label.add_theme_color_override(&"font_color", Palette.RED if blocked else Palette.PAPER)
+		var blocked := rules.menu_blocked(MENU_ACTIONS[i])
+		var electrified := rules.boss != null and not blocked and rules.boss.marks().has(MENU_ACTIONS[i])  # Glödvolt's lanes, a charged Källhänvisning (V12)
+		var title := Loc.text("battle_menu_specials" if MENU_ACTIONS[i] == "special" and rules.specials.size() > 1 else MENU_KEYS[i])
+		label.text = Loc.text("battle_status_blocked") if blocked else title + (" *" if electrified else "")
+		label.add_theme_color_override(&"font_color", Palette.RED if blocked else (Palette.GOLD if electrified else Palette.PAPER))
 	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + cursor * ROW)
 	if show_help:
-		_show_text(Loc.text(DESC_KEYS[cursor], {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
+		if rules.boss != null and MENU_ACTIONS[cursor] == "flee":
+			_show_text(Loc.text("boss_no_flee"))
+		elif MENU_ACTIONS[cursor] == "special" and rules.specials.size() > 1:
+			_show_text(Loc.text("battle_desc_specials"))
+		elif MENU_ACTIONS[cursor] == "item" and rules.quick_ready():  # Snabbsvar (V14): the first Item takes no turn
+			_show_text(Loc.text("battle_desc_item_quick"))
+		else:
+			_show_text(Loc.text(DESC_KEYS[cursor], {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
 
 
 ## Hold btn_b anywhere in the menu, or btn_a on "Lämna tråden", for B_FLEE_HOLD_SEC to try to leave.
@@ -468,6 +496,65 @@ func _refresh_items() -> void:
 	_show_text(help)
 
 
+# ---- the Specials list (V13) ----
+
+func _open_specials() -> void:
+	state = State.SPECIALS
+	_special_cursor = 0
+	_refresh_specials()
+
+
+func _specials_input(event: InputEvent) -> void:
+	var count := rules.specials.size() + 1  # the Specials and "Tillbaka"
+	if event.is_action_pressed(&"btn_down"):
+		_special_cursor = posmod(_special_cursor + 1, count)
+		_refresh_specials()
+		sfx.emit(&"menu_move")
+	elif event.is_action_pressed(&"btn_up"):
+		_special_cursor = posmod(_special_cursor - 1, count)
+		_refresh_specials()
+		sfx.emit(&"menu_move")
+	elif event.is_action_pressed(&"btn_b"):
+		sfx.emit(&"menu_move")
+		_close_specials()
+	elif event.is_action_pressed(&"btn_a"):
+		get_viewport().set_input_as_handled()
+		if _special_cursor == rules.specials.size():
+			sfx.emit(&"menu_move")
+			_close_specials()
+		else:
+			sfx.emit(&"menu_select")
+			_chosen.emit({"action": "special", "item": _special_cursor})
+
+
+func _close_specials() -> void:
+	state = State.MENU
+	_b_released = false
+	_refresh_menu(true)
+
+
+## The Specials take the menu's rows, one each with its FOCUS cost, and "Tillbaka" last; a row the player cannot pay for or that
+## Besserwissern has blocked is dimmed or red, and the help line of the row under the cursor types into the message box.
+func _refresh_specials() -> void:
+	for i in MENU_ACTIONS.size():
+		var label := _menu_rows[i]
+		if i < rules.specials.size():
+			var id := rules.specials[i]
+			label.text = "%s %d" % [rules.special_name(id), rules.special_cost(id)]
+			label.add_theme_color_override(&"font_color", Palette.RED if rules.special_blocked(id) else (Palette.PAPER if rules.focus >= rules.special_cost(id) else Palette.STEEL))
+		elif i == rules.specials.size():
+			label.text = Loc.text("battle_item_back")
+			label.add_theme_color_override(&"font_color", Palette.PAPER)
+		else:
+			label.text = ""
+	_menu_cursor.position = Vector2(MENU_BOX.position.x + 8, MENU_BOX.position.y + 8 + _special_cursor * ROW)
+	var help := Loc.text("battle_special_header")
+	if _special_cursor < rules.specials.size():
+		var id := rules.specials[_special_cursor]
+		help = Loc.text("battle_special_%s_desc" % id, {"n": rules.special_cost(id)})
+	_show_text(help)
+
+
 # ---- the view ----
 
 ## Shows the numbers of one event: HP bars (they run down over BAR_SEC), FOCUS pips, status lines, Spambotten's copies.
@@ -485,7 +572,15 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 	var status := ""
 	var status_icon := ""
 	var enemy_up := int(view.e_hp) > 0  # a beaten enemy keeps none of its tricks on the result screen
-	if enemy_up:
+	var boss: Dictionary = view.boss
+	if not boss.is_empty():
+		_enemy_level.text = String(boss.tag)
+		_show_page(int(boss.page))
+	if enemy_up and not boss.is_empty():
+		status = String(boss.status)
+		status_icon = String(boss.icon)
+		_set_enemy_pose(String(boss.pose))
+	elif enemy_up:
 		if int(view.copies) > 0:
 			status = Loc.text("battle_hud_copies", {"count": view.copies})
 		elif int(view.stacks) > 0:
@@ -498,13 +593,52 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 			status = Loc.text("battle_status_blocked")
 			status_icon = "blocked"
 	_enemy_status.text = status
-	# The icon leads the line: the text moves right to make room. Without the icon drawn the text keeps its place.
+	# A boss's gauge leads the row, then the icon, then the words: each moves right to make room. Without the part drawn the text keeps its place.
+	var lead := _show_gauge(boss.gauge if enemy_up and not boss.is_empty() else {})
 	var icon := BattleArt.status_icon(status_icon) if not status_icon.is_empty() else null
 	_enemy_status_icon.texture = icon
 	_enemy_status_icon.visible = icon != null
-	_enemy_status.position.x = ENEMY_STATUS_AT.x + (STATUS_ICON + 2 if icon != null else 0)
+	_enemy_status_icon.position.x = ENEMY_STATUS_AT.x + lead
+	_enemy_status.position.x = ENEMY_STATUS_AT.x + lead + (STATUS_ICON + 2 if icon != null else 0)
 	for i in _copies.size():
 		_copies[i].visible = enemy_up and i < int(view.copies)
+
+
+## A boss's page `page` on the backdrop: its own picture when `bg_battle_<boss>_p<page>.png` is drawn, else the area's under the dither of
+## `BattleArt.page_dim`. Nothing changes when the page is the one already shown.
+func _show_page(page: int) -> void:
+	if page == _page_shown:
+		return
+	_page_shown = page
+	var own := BattleArt.page_backdrop(_enemy_id, page)
+	_backdrop.texture = own if own != null else BattleArt.backdrop(String(_ctx.get("area", "S")))
+	_dim.texture = BattleArt.page_dim(page, Game.const_int("BB_PAGE_DIM")) if own == null else null
+	_dim.visible = _dim.texture != null
+
+
+## Draws a boss's gauge (`BossRules.gauge()`) in the status row and returns the width it takes with its gap, 0 when there is none or a cell is not
+## drawn yet.
+func _show_gauge(gauge: Dictionary) -> float:
+	var cells: Array[Texture2D] = []
+	if not gauge.is_empty():
+		var full := int(gauge.full)
+		if String(gauge.kind) == "heat":
+			cells.append(BattleArt.gauge_cell("cap"))
+			for i in int(gauge.total):
+				var id := "empty"
+				if i < full:
+					id = "throttle" if bool(gauge.throttle) else ("hot" if i >= int(gauge.hot_at) else "cool")
+				cells.append(BattleArt.gauge_cell(id))
+		else:
+			for i in int(gauge.total):
+				cells.append(BattleArt.gauge_cell("pip_full" if i < full else "pip_empty"))
+	if cells.has(null) or cells.size() > _gauge_cells.size():
+		cells.clear()
+	for i in _gauge_cells.size():
+		_gauge_cells[i].visible = i < cells.size()
+		if i < cells.size():
+			_gauge_cells[i].texture = cells[i]
+	return 0.0 if cells.is_empty() else float(cells.size() * STATUS_ICON + GAUGE_GAP)
 
 
 ## The mascot's statuses (`tilt`, `lagg`) as a row of icons after his name: two words do not fit there, two icons do. When
@@ -536,10 +670,21 @@ func _tween_bar(bar: HpBar, target: float, animate: bool) -> void:
 	tween.tween_property(bar, "value", target, BAR_SEC)
 
 
+## A boss on a pose (`telegraph`, `dazed` ...) shows that strip; `idle` or a pose it has none of shows the idle one again.
+func _set_enemy_pose(pose: String) -> void:
+	if pose == _enemy_pose or _enemy == null:
+		return
+	_enemy_pose = pose
+	var strip: Texture2D = BattleArt.boss_pose(_enemy_id, pose) if pose != "idle" else null
+	_enemy_idle = _idle_atlas if strip == null else _strip(strip)
+	_enemy.texture = _enemy_idle
+
+
 func _animate_idle() -> void:
 	var frame := int(_tick / 0.5) % 2
 	if _enemy_idle != null:
-		_enemy_idle.region = Rect2(frame * _enemy_size, 0, _enemy_size, _enemy_size)
+		var frames := maxi(int(_enemy_idle.atlas.get_width() / _enemy_size), 1)
+		_enemy_idle.region = Rect2((frame % frames) * _enemy_size, 0, _enemy_size, _enemy_size)
 	if _player_idle != null:
 		_player_idle.region = Rect2((int(_tick / 0.5 + 1.0) % 2) * _player_size, 0, _player_size, _player_size)
 	if _marker_atlas != null:
@@ -755,6 +900,22 @@ func _build_result(result: Dictionary) -> void:
 	var tier := String(result.tier)
 	var rewards := EncounterManager.rewards_for(_ctx, _ctx, result)
 	match String(result.outcome):
+		"clear":
+			lines.append(Loc.text("boss_clear_header"))
+			lines.append(Loc.text("battle_win_grade", {"grade": Loc.text("ui_award_%s" % tier)}))
+			lines.append(Loc.text("battle_win_flavor_%s" % tier))
+			if bool(result.first_clear):
+				lines.append(Loc.plural("battle_win_likes", int(rewards.likes)))
+				lines.append(Loc.text("battle_win_points", {"points": rewards.points}))
+				if not String(result.get("learned", "")).is_empty():
+					lines.append(Loc.text("battle_special_learned", {"special": rules.special_name(String(result.learned))}))
+			else:
+				lines.append(Loc.text("boss_clear_replay"))
+		"fail":
+			lines.append(Loc.text("boss_locked_header" if bool(result.locked) else "boss_lose_header"))
+			lines.append(Loc.text("boss_fail_note"))
+			if int(result.refunded) > 0:
+				lines.append(Loc.text("boss_fail_items"))
 		"win":
 			lines.append(Loc.text("battle_win_header"))
 			lines.append(Loc.text("battle_win_grade", {"grade": Loc.text("ui_award_%s" % tier)}))
@@ -780,7 +941,7 @@ func _build_result(result: Dictionary) -> void:
 				lines.append(Loc.text("battle_timeout_note"))
 	var y := 8
 	var x := 8
-	if tier != "" and String(result.outcome) == "win":
+	if tier != "" and (String(result.outcome) == "win" or String(result.outcome) == "clear"):
 		var icon := TextureRect.new()
 		icon.texture = BattleArt.award(tier)
 		icon.position = Vector2(272, 10)
@@ -811,7 +972,14 @@ func _build() -> void:
 	add_child(_scene)
 	_backdrop = _texture_rect(BattleArt.backdrop(area), Vector2.ZERO)
 	_scene.add_child(_backdrop)
+	_dim = TextureRect.new()
+	_dim.size = Vector2(Game.VIEW_SIZE)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.stretch_mode = TextureRect.STRETCH_TILE
+	_dim.visible = false
+	_scene.add_child(_dim)
 	_enemy_idle = _strip(BattleArt.foe(_enemy_id))
+	_idle_atlas = _enemy_idle
 	_enemy_size = BattleArt.frame_size(_enemy_idle)
 	_enemy_home = _home(ENEMY_POS, _enemy_size)
 	_player_idle = _strip(BattleArt.player("idle"))
@@ -835,7 +1003,7 @@ func _build() -> void:
 	_marker_atlas = AtlasTexture.new()
 	_marker_atlas.atlas = marker_strip
 	_marker_atlas.region = Rect2(0, 0, 8, 8)
-	_marker = _texture_rect(_marker_atlas, ENEMY_POS + MARKER_AT)
+	_marker = _texture_rect(_marker_atlas, ENEMY_POS + (BOSS_MARKER_AT if rules.boss != null else MARKER_AT))
 	_marker.visible = false
 	_scene.add_child(_marker)
 	_fx = Control.new()
@@ -851,9 +1019,13 @@ func _build_plates() -> void:
 	var plate := _panel(ENEMY_PLATE, "plate")
 	_enemy_name = _label(Loc.text(EncounterManager.enemy_name_key(_enemy_id)), Vector2(8, 8), plate)
 	_enemy_level = _label(Loc.text("battle_hud_level", {"level": int(_ctx.get("level", 1))}), Vector2(8, 18), plate)
+	if rules.boss != null:
+		_enemy_level.text = String(rules.boss.view().tag)
 	_enemy_bar = _bar(Vector2(76, 19), plate)
 	_enemy_status = _label("", ENEMY_STATUS_AT, plate)
 	_enemy_status_icon = _status_icon(ENEMY_STATUS_AT, plate)
+	for i in GAUGE_CELLS:
+		_gauge_cells.append(_status_icon(ENEMY_STATUS_AT + Vector2(i * STATUS_ICON, 0), plate))
 	var mine := _panel(PLAYER_PLATE, "plate")
 	_label(Loc.text("ui_player_name"), Vector2(8, 8), mine)
 	_player_status = _label("", PLAYER_STATUS_AT, mine)
