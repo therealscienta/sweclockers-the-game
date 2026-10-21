@@ -75,17 +75,20 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	# Every gate atom in doors.csv is one that Profile.gate_check answers.
 	var atoms := 0
-	var map_atoms := 0  # every padlock of the world sits on the map: its barriers and one guarded side door
+	var map_atoms := 0  # every padlock of the world sits on the map: its barriers and fronts; the one guarded side door is the stairs of G2
 	for row in CsvTable.rows("res://data/doors.csv"):
 		for atom in String(row.gate).split("+", false):
 			atoms += 0 if row.room == "MAP" else 1
 			map_atoms += 1 if row.room == "MAP" else 0
 			var kind := atom.get_slice(":", 0)
 			var arg := atom.get_slice(":", 1)
+			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:  # never opens: the front of a locked house, the end of a stub
+				_expect(row.room == "MAP", "door %s %s,%s: a gate that never opens is on the map" % [row.room, row.col, row.row])
+				continue
 			_expect(kind in ["boss", "rank", "flag"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
 			if kind == "rank":
 				_expect(_game.constants.has(arg), "gate atom '%s' names a constant of constants.csv" % atom)
-	_expect(atoms == 0 and map_atoms == 11, "doors.csv holds 11 gate atoms, all on the map, and none in a thread (%d, %d)" % [map_atoms, atoms])
+	_expect(atoms == 1 and map_atoms > 20, "doors.csv holds its gate atoms on the map, and only the stairs of G2 has one in a house (%d, %d)" % [map_atoms, atoms])
 	# The rank table of GDD-systems section 2: Points, max HP, ATK, DEF per rank.
 	var table := _gdd_ranks()
 	_expect(table.size() == 6, "GDD-systems section 2 lists 6 ranks (%d)" % table.size())
@@ -412,8 +415,8 @@ func _check_session() -> void:
 	p.heal_full()
 
 	# A door changes the room: autosave, and the map keeps the band on its top row (a thread with doors there moves it: check_s15).
-	_ow.start("S1", Vector2i(18, 5), Vector2i.RIGHT)
-	await _tap(&"btn_right")
+	_ow.start("S1", Vector2i(10, 9), Vector2i.DOWN)
+	await _tap(&"btn_down")
 	await _wait(0.9)
 	await _frames(2)
 	_expect(_ow.room.id == "MAP" and hud._band.position == Vector2(0, 2), "the map puts the HUD band at the top left")
@@ -422,24 +425,27 @@ func _check_session() -> void:
 	_expect(_saved().get("position", {}).get("room") == "MAP", "a room change is autosaved")
 
 	# Gates: a boss opens boss:1, a rank opens Stationära datorer, and the padlocks follow at once.
-	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
-	var boss_door := Vector2i(39, 21)
+	var boss_door := _door_with("MAP", "boss:1", "thread_area_grafikkort")
 	var rank_door := _door_with("MAP", "rank:GATE_RANK_STATIONARA")
+	var boss_near := _near(_ow.room, boss_door)
+	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	_expect(_ow._lock_sprites[boss_door].visible, "the boss barrier is shut")
 	_expect(hud._faced_name().get("text") == "Låst: Grafikkort", "facing the barrier, the bar names it (%s)" % str(hud._faced_name()))
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(38, 21), "a closed boss barrier holds the player back")
+	await _tap(boss_near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == boss_near.tile, "a closed boss barrier holds the player back")
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet", "a closed link opens a box titled Ingen behörighet")
 	_expect(_dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.\nKrävs: besegra Beigetornet.", "that says what it needs: boss 1 (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(31, 27), Vector2i.UP)
-	await _tap(&"btn_up")
+	var rank_near := _near(_ow.room, rank_door)
+	_ow.start("MAP", rank_near.tile, rank_near.facing)
+	await _tap(rank_near.key)
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text.ends_with("\nKrävs: rangen Medlem."), "the road to Stationära datorer asks for the rank Medlem (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(47, 13), Vector2i.UP)
-	await _tap(&"btn_up")
+	var two_near := _near(_ow.room, _door_with("MAP", "boss:2+rank:GATE_RANK_KYLNING"))
+	_ow.start("MAP", two_near.tile, two_near.facing)
+	await _tap(two_near.key)
 	await _frames(2)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Du har inte behörighet att läsa\nden här sektionen ännu.", "the way to Kylning och överklockning asks for two things: the notice comes first")
 	await _wait(2.5)
@@ -447,7 +453,7 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	_ow.start("MAP", Vector2i(38, 21), Vector2i.RIGHT)
+	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")
 	_expect(_ow._lock_sprites[rank_door].visible, "the rank barrier is still shut at Nybörjare")
@@ -467,8 +473,8 @@ func _check_session() -> void:
 	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast puts x0.8 on the overworld's encounter chance")
 	_em.use_repel()
 	_expect(is_equal_approx(_ow.chance_mult, 0.24), "Repel puts x0.24 on it")
-	await _tap(&"btn_right")
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(39, 21), "the open boss barrier is plain road")
+	await _tap(boss_near.key)
+	_expect(_ow.room.id == "MAP" and _ow.tile == boss_door, "the open boss barrier is plain road")
 	_expect(_em.repel_steps == 99 or _em.repel_steps == 98, "a step wears the Repel down (%d)" % _em.repel_steps)
 	await _wait(BANNER_WAIT)
 	_expect(not hud._banner.visible, "the banner goes away by itself")
@@ -488,9 +494,11 @@ func _check_session() -> void:
 
 	# Hazards cost HP through Profile.
 	p.heal_full()
-	_ow.start("K2", Vector2i(4, 5), Vector2i.RIGHT)
+	_ow.start("K2")
+	var vent_near := _near(_ow.room, _ow.room.tiles_of("~")[0])
+	_ow.start("K2", vent_near.tile, vent_near.facing)
 	var hp_before: int = p.hp
-	await _tap(&"btn_right")
+	await _tap(vent_near.key)
 	_expect(p.hp == hp_before - roundi(p.max_hp * 0.1), "a vent step costs 10%% of max HP (%d to %d)" % [hp_before, p.hp])
 	var lost: int = hp_before - p.hp
 	_expect(hud._notice_lines == PackedStringArray(["En ventil fräser till!", "-%d HP." % lost]) and hud._notice_left >= _game.read_sec("En ventil fräser till!\n-%d HP." % lost) - 0.1, "and the bar says so, for as long as it takes to read (%s)" % str(hud._notice_lines))
@@ -611,7 +619,7 @@ func _check_encounters(hud: Control) -> void:
 	p.heal_full()
 	p.points = 100
 	p.hp = 20
-	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
+	_ow.start("MAP", Vector2i(44, 59), Vector2i.UP)
 	var likes0: int = p.likes
 	var points0: int = p.points
 
@@ -627,7 +635,7 @@ func _check_encounters(hud: Control) -> void:
 	_expect(paid.size() == 1 and paid[0][2].likes == 8 and paid[0][2].points == 14, "a first win over a troll_bait in Startsidan pays 8 Likes and 14 Points (%s)" % str(paid[0][2] if not paid.is_empty() else {}))
 	_expect(p.likes == likes0 + 8 and p.points == points0 + 14 and p.hp == 20, "Profile got exactly that, once (%d, %d)" % [p.likes, p.points])
 	await _frames(2)
-	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(29, 39), "the HUD is back and the player is on the same tile, free to move")
+	_expect(hud.visible and not _ow.locked and _ow.tile == Vector2i(44, 59), "the HUD is back and the player is on the same tile, free to move")
 	var data := _saved()
 	_expect(data.get("likes") == float(p.likes) and data.get("points") == float(p.points), "the reward was autosaved")
 	_expect(data.get("encounters", {}).get("repeat", {}).get("S:troll_bait") == 1.0, "the win is in the encounters section of the file")
@@ -648,7 +656,7 @@ func _check_encounters(hud: Control) -> void:
 	p.likes = 100
 	p.hp = 12
 	var points1: int = p.points
-	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
+	_ow.start("MAP", Vector2i(44, 59), Vector2i.UP)
 	_em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "lose"})
 	await _until(func() -> bool: return paid.size() == 3 and not _em.running, 6.0)
 	_expect(paid.size() == 3 and paid[2][2].likes == -25 and paid[2][2].respawn, "a defeat costs 25 of 100 Likes (%s)" % str(paid[2][2] if paid.size() > 2 else {}))
@@ -688,12 +696,25 @@ func _mode_scene() -> Node:
 
 # ---- helpers ----
 
-func _door_with(room_id: String, gate: String) -> Vector2i:
+func _door_with(room_id: String, gate: String, place := "") -> Vector2i:
 	for t: Vector2i in _ow._rooms[room_id].doors:
-		if _ow._rooms[room_id].doors[t].gate == gate:
+		var door: Dictionary = _ow._rooms[room_id].doors[t]
+		if door.gate == gate and (place.is_empty() or door.place == place):
 			return t
 	_expect(false, "%s has a door with gate %s" % [room_id, gate])
 	return Vector2i.ZERO
+
+
+const KEYS := {Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right", Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down"}
+
+
+## A standable tile next to `target` and the way it faces it: {tile, facing, key}.
+func _near(room: RoomData, target: Vector2i) -> Dictionary:
+	for d: Vector2i in KEYS:
+		if ".ZIPR".contains(room.glyph(target - d)):
+			return {"tile": target - d, "facing": d, "key": KEYS[d]}
+	_expect(false, "%s %s has a floor tile beside it" % [room.id, target])
+	return {"tile": target, "facing": Vector2i.DOWN, "key": &"btn_down"}
 
 
 func _saved() -> Dictionary:

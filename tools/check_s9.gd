@@ -775,13 +775,13 @@ func _check_play() -> void:
 	_expect(p.in_game and bag.stacks.is_empty() and m.cycle == 0, "Main starts a game with an empty bag and no cycle")
 
 	# A pickup goes into the bag.
-	await _stand(Vector2i(33, 42), Vector2i.RIGHT, "MAP")
-	await _walk(&"btn_right", Vector2i(34, 42))
+	await _stand(Vector2i(46, 60), Vector2i.RIGHT, "MAP")
+	await _walk(&"btn_right", Vector2i(47, 60))
 	var boxes := await _talk_through()
 	_expect(boxes.size() == 1 and boxes[0].text == Loc.text("ui_pickup_item", {"item": "Kopp kaffe"}), "stepping on the coffee says what you took (%s)" % _texts(boxes))
 	_expect(bag.count("con_kaffe", "bra_produkt") == 1, "and the coffee is in the bag")
-	await _walk(&"btn_left", Vector2i(33, 42))
-	await _walk(&"btn_right", Vector2i(34, 42))
+	await _walk(&"btn_left", Vector2i(46, 60))
+	await _walk(&"btn_right", Vector2i(47, 60))
 	_expect(bag.count("con_kaffe") == 1 and not _dialogue.active, "walking over the empty tile takes nothing more")
 	# A collectible has its own line.
 	await _stand(Vector2i(17, 8), Vector2i.RIGHT, "S1")
@@ -1078,23 +1078,24 @@ func _check_gate() -> void:
 	p.flags.erase("crysis_open")
 	p.flags.erase("met_grindvakten")
 	_dialogue.flags.erase("met_grindvakten")
-	var grind: Vector2i = _tile_of("MAP", "grindvakten")
+	var grind: Vector2i = _tile_of("G2", "grindvakten")
 	var aside: Vector2i = grind + Vector2i.RIGHT
-	_expect(grind == Vector2i(51, 21), "Grindvakten holds the street at the doorstep of G2, at (51,21)")
-	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
+	var stairs := Vector2i(11, 1)
+	_expect(grind == stairs + Vector2i.DOWN, "Grindvakten holds the foot of the stairs of G2, at (11,2)")
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "G2")
 	# No card: the greeting, the question, and the refusal with the hint.
 	await _tap(&"btn_a")
 	var boxes := await _talk_through([1])  # Nej
 	_expect(boxes.size() == 4 and boxes[0].text == Loc.text("npc_grafikkort_grind_greet_1") and boxes[2].text == Loc.text("npc_grafikkort_grind_ask"), "the first talk is the greeting and the question (%s)" % _texts(boxes))
 	_expect(boxes[3].text == Loc.text("npc_grafikkort_grind_refuse_1") and not p.has_flag("crysis_open"), "Nej is refused at once")
 	await _frames(40)
-	# The building of G2 has a back door onto the road (the end of G3). It would walk round him, so it opens with his gate.
-	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	# The stairs of G2 lead on to G3 past him on the side, so they open with his gate.
+	await _stand(stairs + Vector2i.LEFT, Vector2i.RIGHT, "G2")
 	await _tap(&"btn_right")
 	var shut := await _talk_through()
-	_expect(_ow.room.id == "MAP" and _ow.tile == Vector2i(49, 18) and shut.size() == 1 and shut[0].speaker == Loc.text("thread_locked_title"), "the back door of G2 is shut while the gate is (%s)" % _texts(shut))
+	_expect(_ow.room.id == "G2" and _ow.tile == stairs + Vector2i.LEFT and shut.size() == 1 and shut[0].speaker == Loc.text("thread_locked_title"), "the stairs of G2 are shut while the gate is (%s)" % _texts(shut))
 	await _frames(40)
-	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "G2")
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0])  # Ja, no card
 	_expect(boxes.size() >= 3 and boxes[0].text in _variants("trade_grind_wait") and boxes[1].text == Loc.text("npc_grafikkort_grind_ask"), "later talks are a bark and the question (%s)" % _texts(boxes))
@@ -1120,19 +1121,17 @@ func _check_gate() -> void:
 	boxes = await _talk_through([0])
 	_expect(boxes[boxes.size() - 2].text == Loc.text("npc_grafikkort_grind_pass_1") and boxes[boxes.size() - 1].text == Loc.text("npc_grafikkort_grind_pass_2") and p.has_flag("crysis_open"), "the real card opens the gate (%s)" % _texts(boxes))
 	await _frames(10)
-	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(aside) and _ow.room.objects[aside].id == "grindvakten", "Grindvakten steps aside to (52,21)")
+	_expect(not _ow.room.objects.has(grind) and _ow.room.objects.has(aside) and _ow.room.objects[aside].id == "grindvakten", "Grindvakten steps aside to (12,2)")
 	await _frames(40)
 	await _walk(&"btn_right", grind)  # the tile east of it is where he stands now, so a held key stops here
-	await _tap(&"btn_up")
-	await _until(func() -> bool: return not _ow.is_moving(), 1.0)
-	_expect(_ow.tile == grind + Vector2i.UP, "and the player walks up to the doorstep of G2 (%s)" % str(_ow.tile))
-	await _stand(Vector2i(49, 18), Vector2i.RIGHT, "MAP")
+	_expect(_ow.tile == grind, "and the player walks up to the foot of the stairs (%s)" % str(_ow.tile))
+	await _stand(stairs + Vector2i.LEFT, Vector2i.RIGHT, "G2")
 	await _tap(&"btn_right")
-	_expect(await _until(func() -> bool: return _ow.room.id == "G3", 3.0) and _ow.tile == Vector2i(18, 5), "and the back door of G2 is open now: it leads to the end of G3 (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	_expect(await _until(func() -> bool: return _ow.room.id == "G3", 3.0) and _ow.tile == Vector2i(11, 2), "and the stairs of G2 are open now: they lead up to G3 (%s %s)" % [_ow.room.id, str(_ow.tile)])
 	await _frames(40)
-	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "MAP")
+	await _stand(grind + Vector2i.LEFT, Vector2i.RIGHT, "G2")
 	# He keeps standing aside after a reload of the room, and talks in barks.
-	await _stand(aside + Vector2i.DOWN, Vector2i.UP, "MAP")
+	await _stand(aside + Vector2i.DOWN, Vector2i.UP, "G2")
 	_expect(_ow.room.objects.has(aside) and not _ow.room.objects.has(grind), "he stays aside when the room is entered again")
 	# S8's rows: the dust hint at the G2 help post comes first, and the barks are what is left once that post is closed.
 	await _tap(&"btn_a")
