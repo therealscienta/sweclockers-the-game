@@ -78,7 +78,7 @@ Dates are 2026. The gates add to the plan's table: **M5 moves from Fri 20 Nov to
 
 | Gate | Date | What has to be true |
 |---|---|---|
-| G0 | Fri 23 Oct | This roadmap approved and merged. `v0.4.0` tagged on b52c5a1, the build in `s13-release/` (by Dennis: a cloud session cannot push tags). `world-1.0` opened. Leonardo batch 1 (Swec key poses) handed to Dennis. The boss battle design (V12) written. |
+| G0 | Fri 23 Oct | This roadmap approved and merged. `v0.4.0` tagged on b52c5a1, the build in `s13-release/` (done 21 Oct by Dennis: a cloud session cannot push tags). `world-1.0` opened. Leonardo batch 1 (Swec key poses) handed to Dennis. The boss battle design (V12) written. |
 | G1 | Sun 1 Nov | The 16×24 Swec is in `main` (V1, A1). Beigetornet is a boss battle in `main` (V12, with a stand-in sprite). Houses, stairs, zones and the save version are on `world-1.0` with fixtures (V2, V4, V6). Batches 2 and 3 (the NPCs and the four bosses) are back from Dennis. |
 | G2 | **Sun 8 Nov** | **The new world is playable end to end on `world-1.0`** with the base art (V3, V5, V11, A4), and the playthrough bot finishes it. V10's first pass is run. All four boss battles' cores and the Specials are in `main` (V12, V13). Vehicle go or no-go. |
 | G3 | Wed 11 Nov | Dennis has walked the new world. If it is not good enough to carry on, this is the cheap moment to fall back (section 7). If it is, `world-1.0` merges to `main`. |

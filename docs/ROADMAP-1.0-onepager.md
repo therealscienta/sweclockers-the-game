@@ -24,7 +24,7 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 
 | When | What |
 |---|---|
-| Fri 23 Oct | Roadmap approved. `v0.4.0` tagged (the fallback). First Leonardo batch with you. |
+| Fri 23 Oct | Roadmap approved. `v0.4.0` tagged (the fallback; done 21 Oct). First Leonardo batch with you. |
 | Sun 1 Nov | The 16×24 Swec is in the game, and Beigetornet is a boss battle. The house engine is on a side branch. |
 | **Sun 8 Nov** | **The new world is playable end to end.** All four boss battles and the new Specials are in. Vehicle go or no-go. |
 | Wed 11 Nov | You have walked it. Carry on or fall back. |
