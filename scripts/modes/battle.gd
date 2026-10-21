@@ -93,6 +93,8 @@ var _won := false
 var _scene: Control
 var _shake := Shake.new()
 var _backdrop: TextureRect
+var _dim: TextureRect  ## the dither over the backdrop on a boss's later pages (`BattleArt.page_dim`)
+var _page_shown := 0  ## the boss page the backdrop shows, 0 until a boss page is read
 var _enemy: TextureRect
 var _enemy_idle: AtlasTexture
 var _idle_atlas: AtlasTexture  ## the enemy's idle strip, which `_enemy_idle` is again when a boss leaves a pose
@@ -573,6 +575,7 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 	var boss: Dictionary = view.boss
 	if not boss.is_empty():
 		_enemy_level.text = String(boss.tag)
+		_show_page(int(boss.page))
 	if enemy_up and not boss.is_empty():
 		status = String(boss.status)
 		status_icon = String(boss.icon)
@@ -599,6 +602,18 @@ func _apply_view(view: Dictionary, animate: bool) -> void:
 	_enemy_status.position.x = ENEMY_STATUS_AT.x + lead + (STATUS_ICON + 2 if icon != null else 0)
 	for i in _copies.size():
 		_copies[i].visible = enemy_up and i < int(view.copies)
+
+
+## A boss's page `page` on the backdrop: its own picture when `bg_battle_<boss>_p<page>.png` is drawn, else the area's under the dither of
+## `BattleArt.page_dim`. Nothing changes when the page is the one already shown.
+func _show_page(page: int) -> void:
+	if page == _page_shown:
+		return
+	_page_shown = page
+	var own := BattleArt.page_backdrop(_enemy_id, page)
+	_backdrop.texture = own if own != null else BattleArt.backdrop(String(_ctx.get("area", "S")))
+	_dim.texture = BattleArt.page_dim(page, Game.const_int("BB_PAGE_DIM")) if own == null else null
+	_dim.visible = _dim.texture != null
 
 
 ## Draws a boss's gauge (`BossRules.gauge()`) in the status row and returns the width it takes with its gap, 0 when there is none or a cell is not
@@ -957,6 +972,12 @@ func _build() -> void:
 	add_child(_scene)
 	_backdrop = _texture_rect(BattleArt.backdrop(area), Vector2.ZERO)
 	_scene.add_child(_backdrop)
+	_dim = TextureRect.new()
+	_dim.size = Vector2(Game.VIEW_SIZE)
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dim.stretch_mode = TextureRect.STRETCH_TILE
+	_dim.visible = false
+	_scene.add_child(_dim)
 	_enemy_idle = _strip(BattleArt.foe(_enemy_id))
 	_idle_atlas = _enemy_idle
 	_enemy_size = BattleArt.frame_size(_enemy_idle)
