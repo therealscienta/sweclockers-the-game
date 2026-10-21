@@ -12,6 +12,7 @@ ui_back,Tillbaka,Back entry in menus.,16
 ui_ok,OK,Dismiss button on notices.,8
 ui_save_toast,Sparat.,Autosave toast.,16
 ui_save_corrupt,Sparfilen gick inte att läsa.\nEtt nytt spel startar.,Shown when user://save.json fails to load.,72
+ui_save_old_version,Sparfilen är från en äldre version\nav spelet och kan inte användas.\nVälj Nytt spel för att börja om.,Notice on the title when user://save.json was written by an older build (Save.Problem.OLDER). Fortsätt is not offered; older saves are not kept (GDD-tech section 30).,100
 ui_pause_title,Pausad,Pause overlay title.,16
 ui_pause_resume,Fortsätt,Pause menu: resume.,16
 ui_pause_to_title,Till titelskärmen,Pause menu: back to the title screen.,24
