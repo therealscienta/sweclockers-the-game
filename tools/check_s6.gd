@@ -481,6 +481,21 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
+	# A locked house says a line of its own under the same heading (`thread_<id>_locked`, V9).
+	var locked_checked := 0
+	for house: Dictionary in CsvTable.rows("res://data/houses.csv"):
+		if String(house["class"]) != "L":
+			continue
+		var locked_near := _near(_ow.room, Vector2i(int(house["col"]), int(house["row"])))
+		_ow.start("MAP", locked_near.tile, locked_near.facing)
+		await _tap(locked_near.key)
+		await _frames(2)
+		var own_key := "thread_%s_locked" % String(house["id"]).to_lower()
+		_expect(Loc.has(own_key) and Loc.text(own_key) != Loc.text("thread_locked_house"), "the locked house %s has a line of its own" % house["id"])
+		_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet" and _dialogue._box.get_node("%Text").text == Loc.text(own_key), "pushing the door of %s says it (%s)" % [house["id"], _dialogue._box.get_node("%Text").text])
+		await _close_dialogue()
+		locked_checked += 1
+	_expect(locked_checked == 5, "all five locked houses were pushed (%d)" % locked_checked)
 	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")
