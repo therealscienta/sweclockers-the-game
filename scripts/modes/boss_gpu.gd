@@ -6,6 +6,8 @@ extends BossRules
 ## reach 100 is shown in advance (the red "!", the Kokning, a blast a Defend halves), and the heat then resets and the boss is throttled
 ## for a round: it loses its turn and the player's damage is raised. Page 2 (half HP) heats faster and blasts harder.
 
+const HEAT_CELLS := 8  ## the cells of the meter in the enemy plate, each 100 / this Heat
+
 var heat := 0  ## 0 to 99; the boil-over resets it
 var _boil := false  ## this round the heat will reach 100 by its end
 var _throttled := false  ## this round is the throttle round
@@ -110,10 +112,13 @@ func end_round(events: Array[Dictionary]) -> void:
 func status() -> Dictionary:
 	if _throttled or _throttle_next:
 		return {"status": Loc.text("boss_gpu_status_throttle"), "icon": ""}
-	var line := Loc.text("boss_gpu_status_heat", {"n": heat})
-	if steam():
-		line += " " + Loc.text("boss_gpu_status_steam")
-	return {"status": line, "icon": ""}
+	return {"status": Loc.text("boss_gpu_status_heat", {"n": heat}), "icon": ""}  # the steam is the hot cells of the meter and the round's intent line
+
+
+## The heat meter: `HEAT_CELLS` cells for 100 Heat, the cells from the steam line on are hot, and the throttle round shows them all as throttled.
+func gauge() -> Dictionary:
+	var throttle := _throttled or _throttle_next
+	return {"kind": "heat", "full": HEAT_CELLS if throttle else ceili(float(heat * HEAT_CELLS) / 100.0), "total": HEAT_CELLS, "hot_at": ceili(float(_vent_at * HEAT_CELLS) / 100.0), "throttle": throttle}
 
 
 func pose() -> String:

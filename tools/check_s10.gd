@@ -186,13 +186,13 @@ func _check_data() -> void:
 	# The routes: every target is a row of a table, every place and mode that plays something has a row.
 	var routes: Dictionary[String, Dictionary] = {}
 	for row in CsvTable.rows("res://data/audio_routes.csv"):
-		_expect(["area", "mode", "start", "fx", "event"].has(row.kind), "route kind %s is known" % row.kind)
+		_expect(["area", "mode", "page", "start", "fx", "event"].has(row.kind), "route kind %s is known" % row.kind)
 		if not routes.has(row.kind):
 			routes[row.kind] = {}
 		_expect(not routes[row.kind].has(row.key), "route %s/%s is there once" % [row.kind, row.key])
 		routes[row.kind][row.key] = row.target
 		for id in String(row.target).split(" ", false):
-			_expect((tracks if row.kind in ["area", "mode"] else sounds).has(id), "route %s/%s names %s, a row of its table" % [row.kind, row.key, id])
+			_expect((tracks if row.kind in ["area", "mode", "page"] else sounds).has(id), "route %s/%s names %s, a row of its table" % [row.kind, row.key, id])
 	var areas := {}
 	for row in CsvTable.rows("res://data/rooms.csv"):
 		areas[row.area] = true
