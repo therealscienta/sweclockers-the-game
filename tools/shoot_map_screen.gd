@@ -1,7 +1,7 @@
 extends SceneTree
 ## Not a check: takes screenshots of the map screen (V7, docs/GDD-tech.md section 29) in the real engine, opened the way a player opens
 ## it, so the first frame can be looked at. Needs a renderer:
-##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_map.gd -- --out=<dir> [part ...]
+##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_map_screen.gd -- --out=<dir> [part ...]
 ## Parts (none = all): `house` (the player in a house, the key opens it), `outside` (on the square, the cursor moves), `far` (the cursor
 ## on a house at the other end of the map), `pause` (the pause menu's Karta row, then the map from it), `quest` (a quest marker made up for the shot), `real` (the marker the quest log gives: the guide of a new game, then the news board of Stationära datorer).
 
@@ -25,7 +25,7 @@ func _initialize() -> void:
 		parts = PARTS
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.get_node("Audio").persist = false
-	root.get_node("Save").path = "user://shoot_map.json"
+	root.get_node("Save").path = "user://shoot_map_screen.json"
 	TranslationServer.set_locale("sv")
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_main.show_title = false
@@ -37,7 +37,7 @@ func _initialize() -> void:
 	_menus = _main.get_node("Menus")
 	for part in parts:
 		await call("_shoot_" + part)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://shoot_map.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://shoot_map_screen.json"))
 	quit(0)
 
 
