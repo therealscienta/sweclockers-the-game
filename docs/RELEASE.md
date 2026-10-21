@@ -46,6 +46,19 @@ Nothing here can be done from a cloud session: it publishes under your account.
 
 With butler (optional, and faster for later builds): install it, `butler login`, then `ITCH_TARGET=<user>/<slug> tools/itch_push.sh`. It pushes the channels `web` and `windows` with the version as the build label, after checking `SHA256.txt`. Tick "played in the browser" on the web upload once, in Edit game, Uploads: butler cannot set it. The page's visibility stays as you left it.
 
+## A Cloudflare Worker (optional, the owner's account)
+
+A web zip opened from disk (`index.html` by double-click) shows a blank page, because the browser blocks the fetch of `index.wasm` and `index.pck` from `file://`, so a tester needs a link or a local web server. Cloudflare's static assets hold at most 25 MiB a file and `index.wasm` is about 38 MiB, so `tools/pack_cloudflare.py` packs a web zip (or folder) into `build/cloudflare/` with the wasm gzipped, and `tools/cloudflare/worker.js` serves it as `/index.wasm` with `Content-Encoding: gzip` (PR #148; not part of `release.sh`):
+
+```
+python3 tools/pack_cloudflare.py build/release/<web zip>
+cd build/cloudflare
+npx wrangler login      # once, in the browser, needs Node
+npx wrangler deploy     # prints the workers.dev address
+```
+
+Open the address once and check the version on the title. A new cut needs the pack and the deploy again. The PR checked it in Wrangler's local runtime only, not with a real deploy; `docs/PLAYTEST-DEV.md` has the details.
+
 ## Windows checklist (the exe has only run under Wine in the cloud)
 
 Extract the zip, then:
