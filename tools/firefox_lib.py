@@ -28,6 +28,7 @@ from selenium.webdriver.firefox.service import Service
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("BUILD_WEB", TOOLS.parent / "build" / "web")).resolve()
+FRAMES = (TOOLS / "frames_probe.js").read_text()
 PROBE = (TOOLS / "smoke_probe.js").read_text()
 TYPES = {".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".pck": "application/octet-stream"}
 failures = []
@@ -63,7 +64,7 @@ def make_handler(extra_scripts):
                 return
             body = file.read_bytes()
             if file.name == "index.html":  # the probes go first, before the page's own scripts
-                scripts = "".join(f"<script>{s}</script>" for s in [PROBE, *extra_scripts])
+                scripts = "".join(f"<script>{s}</script>" for s in [FRAMES, PROBE, *extra_scripts])
                 body = body.replace(b"<head>", b"<head>" + scripts.encode(), 1)
             self.send_response(200)
             self.send_header("Content-Type", TYPES.get(file.suffix, "application/octet-stream"))
@@ -78,7 +79,8 @@ def make_handler(extra_scripts):
 
 
 def start(extra_scripts=(), width=1280, height=720):
-    """Serves the build and opens Firefox. Returns (driver, server, base url); `driver.quit()` and `server.shutdown()` end them."""
+    """Serves the build and opens Firefox with a page area of width x height (the window is made that much bigger than that).
+    Returns (driver, server, base url); `driver.quit()` and `server.shutdown()` end them."""
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), make_handler(list(extra_scripts)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     options = Options()
@@ -87,6 +89,8 @@ def start(extra_scripts=(), width=1280, height=720):
     options.set_preference("webgl.force-enabled", True)
     driver = webdriver.Firefox(options=options, service=Service(executable_path=os.environ["GECKODRIVER"]))
     driver.set_window_size(width, height)
+    chrome_w, chrome_h = driver.execute_script("return [window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight]")
+    driver.set_window_size(width + chrome_w, height + chrome_h)
     return driver, server, f"http://127.0.0.1:{server.server_address[1]}/"
 
 
@@ -156,3 +160,19 @@ def shot(driver, path):
     """The game's canvas as a PNG, in the pixels the player sees."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     driver.find_element("css selector", "canvas").screenshot(str(path))
+
+
+def ring_start(driver, n):
+    """Starts the page's frame ring (tools/frames_probe.js): the last n pictures of the game's 320x180 viewport."""
+    js(driver, f"window.__grab.start({n})")
+
+
+def ring_end(driver):
+    """Stops the ring and returns its frames as [(performance.now() ms, PIL image)]."""
+    import base64
+    import io
+
+    from PIL import Image
+
+    js(driver, "window.__grab.stop()")
+    return [(t, Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))).convert("RGB")) for t, url in js(driver, "return window.__grab.all()")]

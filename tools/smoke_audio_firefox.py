@@ -16,10 +16,9 @@ Run, after GODOT=/path/to/godot tools/build.sh web:
 HOLD_SEC is how long the tab stays hidden in part 4 (default 6).
 """
 import os
-import sys
 import time
 
-from firefox_lib import A, count_log, expect, finish, hook, js, log_times, logs, mash, press, start, wait_log
+from firefox_lib import count_log, expect, finish, hook, js, log_times, logs, mash, press, start, wait_log
 
 HOLD_SEC = float(os.environ.get("HOLD_SEC", "6"))
 HANDOFF_SEC = 13.5  # `handoff` of the victory row in data/audio_music.csv
