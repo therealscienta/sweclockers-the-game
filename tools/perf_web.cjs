@@ -143,13 +143,14 @@ async function processMemory(browserSession) {
 	// Runs `work`, then keeps the frames and long tasks that fell inside it, and the memory after it.
 	const phase = async (name, work) => {
 		const t0 = await now();
+		const errors0 = errors.length;
 		let note = "";
 		try { note = (await work()) || ""; } catch (e) { note = `stopped: ${String(e).split("\n")[0]}`; }
 		const t1 = await now();
 		const win = await page.evaluate(([a, b]) => ({ frames: window.__perf.frames.filter((f) => f[0] >= a && f[0] <= b), longtasks: window.__perf.longtasks.filter((t) => t[0] >= a && t[0] <= b) }), [t0, t1]);
-		const entry = { phase: name, note, ...frameStats(win.frames, win.longtasks), memory: await memory() };
+		const entry = { phase: name, note, consoleErrors: errors.length - errors0, ...frameStats(win.frames, win.longtasks), memory: await memory() };
 		results.push(entry);
-		console.log(`${name.padEnd(22)} ${String(entry.fps).padStart(5)} fps  interval p50 ${String(entry.intervalP50).padStart(5)} p95 ${String(entry.intervalP95).padStart(5)} max ${String(entry.intervalMax).padStart(6)} ms  work mean ${String(entry.workMean).padStart(5)} p95 ${String(entry.workP95).padStart(5)} ms  long tasks ${entry.longtasks}  | ${memoryText(entry.memory)} ${note}`);
+		console.log(`${name.padEnd(22)} ${String(entry.fps).padStart(5)} fps  interval p50 ${String(entry.intervalP50).padStart(5)} p95 ${String(entry.intervalP95).padStart(5)} max ${String(entry.intervalMax).padStart(6)} ms  work mean ${String(entry.workMean).padStart(5)} p95 ${String(entry.workP95).padStart(5)} ms  long tasks ${entry.longtasks}  | ${memoryText(entry.memory)} ${note}${entry.consoleErrors ? ` [${entry.consoleErrors} console errors in this phase]` : ""}`);
 		return entry;
 	};
 
@@ -258,7 +259,12 @@ async function processMemory(browserSession) {
 		await sleep(2500);
 	}
 
-	// 6. Scene churn: a mode loaded and freed twenty times, to see whether memory keeps growing.
+	// 6. Scene churn: a mode loaded and freed twenty times, to see whether memory keeps growing. A stage that is still running cannot be ended
+	// from outside (the mascot only runs and jumps), and it would make every fight request here be ignored, so the churn starts on a fresh page.
+	logs.length = 0;
+	await page.goto(`${base}&new_game`);
+	await waitFor(logs, "[S2] ready", 90000);
+	await press("Shift", 600);
 	await sleep(3000);
 	const before = await memory();
 	const done = count(logs, "[S4] done");
