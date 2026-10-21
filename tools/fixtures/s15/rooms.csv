@@ -1,4 +1,4 @@
-id,area,safe,zone_scale,split_x,hazard,page,pages,tileset,zone_sprite
-MAP,S,0,1.0,0,,0,0,MAP,ov_tangle
-H1,S,1,0,0,,0,0
-H2,S,1,0,0,,0,0
+id,area,safe,zone,zone_id,zone_scale,hazard,page,pages,tileset
+MAP,S,0,visible,FIELD_A,1.0,,0,0,MAP
+H1,S,1,,,0,,0,0
+H2,S,1,,,0,,0,0

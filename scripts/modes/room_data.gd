@@ -42,6 +42,11 @@ const FRONT_BASE: Dictionary[String, int] = {"S": 64, "M": 68, "F": 72, "D": 76,
 const FRONT_COLUMNS: Dictionary[String, Array] = {"S": [0, 1, 3], "M": [0, 1, 2, 3], "L": [0, 2, 1, 2, 2, 3]}
 const FRONT_DOOR_COLUMN := 1
 const FRONT_ROWS := 3
+## The modes of a zone (rooms.csv `zone`, map_regions.csv `zone`) and the glyphs a step can roll on: floor, road, pickup, start, a lane and a hazard.
+const ZONE_HIDDEN := "hidden"
+const ZONE_VISIBLE := "visible"
+const ZONE_ALL := "all"
+const ZONE_STAND := ".ZIPR~"
 ## The `gate` of a door that never opens: the front of a locked house (class `L`), a board that says it is under construction.
 const GATE_LOCKED := "locked"
 
@@ -55,11 +60,16 @@ var houses: Dictionary[String, Dictionary] = {}
 ## The key of the tileset the room is drawn from (Art.TILESETS); the area's own unless rooms.csv names another.
 var tileset := ""
 var safe := false
-var zone_scale := 0.0  ## multiplies ENC_CHANCE_STEP on this room's Z tiles
-var split_x := 0  ## 0 = one zone; otherwise Z tiles at x <= split_x are zone "<id>w" and the rest "<id>e"
+## The room's own zone (rooms.csv `zone`, `zone_id`, `zone_scale`; docs/GDD-tech.md section 27): "" for none, `hidden` or `visible` for the
+## lanes of `Z` tiles in the grid (visible ones are drawn as cable tangles), `all` for every tile that can be stood on. `zone_scale` multiplies
+## ENC_CHANCE_STEP on its tiles and is the scale of a zone rectangle that names none.
+var zone := ""
+var zone_id := ""
+var zone_scale := 0.0
+## The zone rectangles of a room (map_regions.csv rows with a `zone`), in file order: {rect: Rect2i, mode, id, area, scale}. A zone row's `area`
+## is the area whose reward multiplier and backdrop its fights use (blank: the room's), since a map's towns are not its zones.
+var zones: Array[Dictionary] = []
 var hazard_sprite := ""
-## The sprite a Z tile is drawn as; "" keeps the zone hidden (a thread's lane), a tile id shows it (the map's cable tangles).
-var zone_sprite := ""
 ## The page of a thread that runs over several rooms (D2 and D3 are pages 1 and 2 of 2); 0 for a thread of one room.
 var page := 0
 var pages := 0
@@ -86,10 +96,10 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 		room.area = row.area
 		room.tileset = row.get("tileset", "") if row.get("tileset", "") != "" else room.area
 		room.safe = row.safe == "1"
+		room.zone = row.get("zone", "")
+		room.zone_id = row.get("zone_id", "")
 		room.zone_scale = float(row.zone_scale)
-		room.split_x = int(row.split_x)
 		room.hazard_sprite = row.hazard
-		room.zone_sprite = row.get("zone_sprite", "")
 		room.page = int(row.page)
 		room.pages = int(row.pages)
 		room.grid = FileAccess.get_file_as_string("%srooms/%s.txt" % [dir, room.id]).split("\n", false)
@@ -114,7 +124,12 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 			rooms[row.room].clerks[_tile(row)] = String(row.sprite)
 	if FileAccess.file_exists(dir + "map_regions.csv"):
 		for row in CsvTable.rows(dir + "map_regions.csv"):
-			rooms[row.room].regions.append({"rect": Rect2i(int(row.col), int(row.row), int(row.w), int(row.h)), "area": row.area})
+			var rect := Rect2i(int(row.col), int(row.row), int(row.w), int(row.h))
+			var room: RoomData = rooms[row.room]
+			if String(row.get("zone", "")) == "":  # a town
+				room.regions.append({"rect": rect, "area": row.area})
+			else:  # a zone rectangle: a blank scale is the room's
+				room.zones.append({"rect": rect, "mode": row.zone, "id": row.zone_id, "area": row.area if row.area != "" else room.area, "scale": float(row.scale) if String(row.get("scale", "")) != "" else room.zone_scale})
 	var world: RoomData = rooms.get(WORLD)
 	for house in load_houses(dir).values():
 		if world != null:
@@ -350,5 +365,31 @@ func tiles_of(g: String) -> Array[Vector2i]:
 	return found
 
 
-func zone_id(tile: Vector2i) -> String:
-	return id if split_x == 0 else id + ("w" if tile.x <= split_x else "e")
+## The zone a step onto `tile` rolls in: {id, scale, mode, area}, or {} when there is none (docs/GDD-tech.md section 27). A zone rectangle
+## holds every tile in it that can be stood on, and the last row that holds a tile wins; a room's own zone is `all` (every such tile) or
+## the `Z` lanes of its grid. A door, an object, a wall or a stairs tile is in no zone.
+func zone_at(tile: Vector2i) -> Dictionary:
+	if not ZONE_STAND.contains(glyph(tile)):
+		return {}
+	for i in range(zones.size() - 1, -1, -1):
+		if zones[i].rect.has_point(tile):
+			return {"id": zones[i].id, "scale": zones[i].scale, "mode": zones[i].mode, "area": zones[i].area}
+	if zone == ZONE_ALL or (zone != "" and glyph(tile) == "Z"):
+		return {"id": zone_id, "scale": zone_scale, "mode": zone, "area": area}
+	return {}
+
+
+## True when some zone of the room is drawn (`visible`): the room then loads the tangle sprite.
+func shows_zones() -> bool:
+	return zone == ZONE_VISIBLE or zones.any(func(z: Dictionary) -> bool: return z.mode == ZONE_VISIBLE)
+
+
+## The ids of every zone of the room, rectangles and the room's own.
+func zone_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for z in zones:
+		if not ids.has(z.id):
+			ids.append(z.id)
+	if zone != "" and not ids.has(zone_id):
+		ids.append(zone_id)
+	return ids

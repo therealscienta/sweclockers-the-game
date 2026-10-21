@@ -5,8 +5,8 @@ extends Node2D
 ## outside of the room count as solid), floors pick one of four speck variants by position. A `#` tile with a prop (props.csv)
 ## is drawn as floor with the prop over it and counts as open to the walls around it, and so does the tile a clerk stands on
 ## (clerks.csv, a person behind a counter: the sprite is the overworld's); decor is drawn over a floor tile. A road
-## tile (`R`) is drawn as the road (so is a start tile `P` that touches one), and a zone tile (`Z`) as the room's zone sprite when it has one
-## (the map's cable tangles).
+## tile (`R`) is drawn as the road (so is a start tile `P` that touches one), and a tile of a visible zone (`RoomData.zone_at`, docs/GDD-tech.md
+## section 27) as the cable tangles, over road and floor alike.
 ## Doors, objects and pickups are sprites in the Props node, not drawn here. A room bigger than the screen is drawn only
 ## where the camera sees it (`set_view`), so the web build does not draw a map of 2600 tiles every frame.
 
@@ -19,7 +19,7 @@ var room: RoomData
 var _wall: Texture2D
 var _floor: Texture2D
 var _road: Texture2D
-var _zone: Texture2D  ## null while the room's zones are hidden
+var _zone: Texture2D  ## null while the room has no visible zone
 var _sheet: Texture2D  ## the room's whole tileset, null while it is not drawn: props then stay walls and decor is left out
 ## The first tile the camera sees, and how many it takes to cover the screen and a step: a tile row or column is drawn from here
 ## to here, so a redraw is only needed when the camera crosses a tile.
@@ -35,7 +35,7 @@ func set_room(value: RoomData) -> void:
 	_wall = Art.tile("ov_wall", room.tileset)
 	_floor = Art.tile("ov_floor", room.tileset)
 	_road = Art.tile("ov_road", room.tileset)
-	_zone = Art.tile(room.zone_sprite, room.tileset) if room.zone_sprite != "" else null
+	_zone = Art.tile("ov_tangle", room.tileset) if room.shows_zones() else null
 	_sheet = Art.tileset(room.tileset)
 	_first = Vector2i.ZERO
 	queue_redraw()
@@ -74,14 +74,15 @@ func _draw() -> void:
 			var strip := _floor
 			if glyph == "R" or (glyph == "D" and room.doors.get(tile, {}).get("kind", "") == "barrier"):  # a road, and under a barrier
 				strip = _road
-			elif glyph == "Z" and _zone != null:
-				strip = _zone
 			elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
 				strip = _road
+			var zone := room.zone_at(tile)
+			if _zone != null and zone.get("mode", "") == RoomData.ZONE_VISIBLE:
+				strip = _zone
 			draw_texture_rect_region(strip, at, Rect2(_variant(strip, tile) * TILE, 0, TILE, TILE))
 			if _sheet != null and (room.props.has(tile) or room.decor.has(tile)):
 				draw_texture_rect_region(_sheet, at, Art.slot_rect(room.props.get(tile, room.decor.get(tile, 0))))
-			if show_zones and glyph == "Z":
+			if show_zones and not zone.is_empty():
 				draw_rect(at, Color(Palette.GOLD, 0.35))
 	if _sheet == null:
 		for prop in room.rect_props:
