@@ -61,6 +61,7 @@ RUNS = {
     14: ["swec_ov", "swec_side"],   # the mascot in a suit jacket
 }
 BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
+TALL_BUDGET = 6                  # a 16x24 character (docs/ART-BIBLE.md section 12.2): the 16 px rule is for 16x16
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
@@ -162,8 +163,9 @@ def asset_errors(a, row):
         errs.append(f"{a.id}: {len(used_all)} colours, backdrop budget is {BACKDROP_BUDGET}")
     if kind == "font" and sum(want.values()) > (w // 8) * (h // 8):
         errs.append(f"{a.id}: {sum(want.values())} glyphs do not fit {w}x{h}")
-    if not is_tile and kind not in ("backdrop", "ui", "font") and w in BUDGET and len(used_all) > BUDGET[w]:
-        errs.append(f"{a.id}: {len(used_all)} colours, budget for {w}x{h} is {BUDGET[w]}")
+    budget = TALL_BUDGET if (w, h) == (16, 24) else BUDGET.get(w)
+    if not is_tile and kind not in ("backdrop", "ui", "font") and budget is not None and len(used_all) > budget:
+        errs.append(f"{a.id}: {len(used_all)} colours, budget for {w}x{h} is {budget}")
     return errs, notes
 
 

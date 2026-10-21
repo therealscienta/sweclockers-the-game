@@ -1,120 +1,16 @@
 """Swec-gubben (docs/ART-BIBLE.md section 3). Own shapes, nothing traced.
 
+Only the 16x16 side view for the boss stages is drawn here. The overworld frames (`swec_ov`, 16x24) are painted: they come from Dennis's
+Leonardo picks (cells kept, repeated rows dropped, the walk by hand) and the PNGs under assets/characters/ are their source
+(`forge_art/painted.py`, docs/ASSETS.md).
+
 Colours of the 16x16 mascot: 0 ink (outline, tie), 6 sand (skin), 4 paper (shirt V, tufts, lens centres),
-2 steel (suit jacket and trousers). The 64x64 battle sprite is painted (Leonardo art, cleaned by tools/leonardo_clean.py), not drawn here.
+2 steel (suit jacket and trousers). The 64x64 battle sprite is painted too (Leonardo art, cleaned by tools/leonardo_clean.py).
 """
-from forge_art.pix import Asset, Canvas, grid
-
-# ---------------------------------------------------------------- overworld
-# Rows 0-10 are the head and never change between frames of one direction.
-HEAD_D = grid("""
-.....000000.....
-...0044666600...
-.44666666666644.
-4406666666666044
-.40600066000604.
-..060400004060..
-..060006600060..
-..066066660660..
-...0660000660...
-....06666660....
-.....000000.....
-""")
-
-HEAD_U = grid("""
-.....000000.....
-...0044666600...
-.44666666666644.
-4406666666666044
-.40666666666604.
-..066666666660..
-..066666666660..
-..066666666660..
-...0666666660...
-....06666660....
-.....000000.....
-""")
-
-HEAD_R = grid("""
-.....000000.....
-...0044666600...
-.446666666660...
-4406666666660...
-.406666666000...
-..06660000040...
-..06666666000...
-..0666666606 0...
-...066666660....
-....0666660.....
-.....00000......
-""".replace(" ", ""))
-
-
-def build(head, body):
-    rows = head + body
-    return rows + ["." * 16] * (16 - len(rows))
-
-
-# front bodies (rows 11..): a steel suit jacket over a paper shirt, an ink tie, steel trousers. The jacket opens
-# in a V under the chin, so the shirt shows as a paper collar (A), then two paper edges round the tie (B).
-JACKET_D = ["...0224444220...", "...0224004220...", "...0222002220..."]
-JACKET_U = ["...0222442220...", "...0222222220...", "...0222222220..."]
-LEGS_STAND = ["....02200220....", "....000..000...."]
-LEGS_L_DOWN = ["....0220.000....", "....000........."]
-LEGS_R_DOWN = ["....000.0220....", ".........000...."]
-LEGS_PASS_A = ["....02202220....", ".....000000....."]
-LEGS_PASS_B = ["....02220220....", ".....000000....."]
-
-
-def front(head, jacket, legs, n=3):
-    return build(head, jacket[:n] + legs)
-
-
-def walk(head, jacket):
-    # contact, passing, contact, passing; on passing frames the body rises
-    # 1 px (the jacket loses its last row and the feet leave row 15), the head stays
-    return [
-        front(head, jacket, LEGS_L_DOWN, 3),
-        front(head, jacket, LEGS_PASS_A, 2),
-        front(head, jacket, LEGS_R_DOWN, 3),
-        front(head, jacket, LEGS_PASS_B, 2),
-    ]
-
-
-# profile bodies (rows 11..): the jacket in steel, the shirt a paper edge and the ink tie at the front
-JACKET_R = ["....0222440.....", "....0222040.....", "....0222020....."]
-JACKET_R_PASS = ["....0222440.....", "....0222040....."]
-R_STAND = [".....02220......", ".....0000000...."]
-R_CONTACT_A = ["....0220.0220...", "...000..0000...."]
-R_CONTACT_B = ["....0220.0220...", "....000..0000..."]
-R_PASS = [".....022220.....", ".....000000....."]
-
-
-def prof(jacket, legs):
-    return build(HEAD_R, jacket + legs)
-
-
-def overworld():
-    return {
-        "idle_d": [front(HEAD_D, JACKET_D, LEGS_STAND)],
-        "idle_u": [front(HEAD_U, JACKET_U, LEGS_STAND)],
-        "idle_r": [prof(JACKET_R, R_STAND)],
-        "walk_d": walk(HEAD_D, JACKET_D),
-        "walk_u": walk(HEAD_U, JACKET_U),
-        "walk_r": [
-            prof(JACKET_R, R_CONTACT_A),
-            prof(JACKET_R_PASS, R_PASS),
-            prof(JACKET_R, R_CONTACT_B),
-            prof(JACKET_R_PASS, R_PASS),
-        ],
-    }
-
-
-swec_ov = Asset("swec_ov", overworld())
-
+from forge_art.pix import Asset, Canvas
 
 # ---------------------------------------------------------------- side view
-# 16x16, facing right, for the boss stages (docs/ART-BIBLE.md section 3). The overworld profile's four colours
+# 16x16, facing right, for the boss stages (docs/ART-BIBLE.md section 3). The four colours of the first overworld Swec
 # (0 ink, 2 steel, 4 paper, 6 sand) and the same head language: a bald dome, one paper tuft at the back, one round
 # lens with its arm back to the tuft, a smile and a nose to read as a profile. The head is a row shorter than the
 # overworld one so the legs have room to scissor and tuck. Each pose is drawn from shapes and outlined once.
@@ -179,4 +75,4 @@ swec_side = Asset("swec_side", {
     "stomp": [_side(STOMP, oy=1, line=True)],
     "hurt": [_side(STAND, hx=-1, mood="hurt")],
 })
-ASSETS = [swec_ov, swec_side]
+ASSETS = [swec_side]
