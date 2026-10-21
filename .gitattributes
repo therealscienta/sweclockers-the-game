@@ -1,2 +1,8 @@
 # Godot files are plain text with LF endings on every platform.
 * text=auto eol=lf
+
+# docs/LOG.md and docs/TOKENS.md only ever get rows appended at the end, and
+# every PR adds its own, so two PRs always touch the same last line. Keep both
+# sides' rows on a merge instead of reporting a conflict.
+docs/LOG.md merge=union
+docs/TOKENS.md merge=union
