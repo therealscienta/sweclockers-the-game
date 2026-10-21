@@ -848,7 +848,7 @@ Sections 25 to 32 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`
 
 The title is the text key `thread_<id>_title` and the sign is the object `sign_<id>` with `thread_sign_<id>`, as for the 11 doors today.
 
-**Fronts.** The map loader draws a house's front from the town's 4×3 front in `ts_ov_map.png` (slots 64, 68, 72, 76, 112, 116, 120) by the column lists of `docs/ART-BIBLE.md` section 12.3 (small `0,1,3`; medium `0,1,2,3`; large `0,2,1,2,2,3`; the door piece is column 1). The footprint is `#` in `MAP.txt` like today, drawn as a rectangle of tiles as a `props.csv` rectangle is. The `check_props` rule (a prop stands on `#`, decor on `.`) holds. An open plot is a lot prop pair on `.` tiles, so filling a plot is a data edit.
+**Fronts.** The map loader draws a house's front from the town's 4×3 front in `ts_ov_map.png` (slots 64, 68, 72, 76, 112, 116, 120) by the column lists of `docs/ART-BIBLE.md` section 12.3 (small `0,1,3`; medium `0,1,2,3`; large `0,2,1,2,2,3`; the door piece is column 1). The footprint is `#` in `MAP.txt` like today, drawn as a rectangle of tiles as a `props.csv` rectangle is. The `check_props` rule (a prop stands on `#`, decor on `.`) holds. An open plot is a house-sized footprint that is already `#`, drawn with the two lot props instead of a front, so filling a plot is a data edit and moves no wall.
 
 **Doors.** `data/doors.csv` keeps its columns and gains two kinds and loses one:
 
@@ -863,12 +863,12 @@ The interior grid has one `D` door tile on its bottom wall, in the centre column
 1. Every `houses.csv` row has exactly one front door on `MAP` at its `col,row` (kind `house`, or `derail` for O1 and O2), its partner in the interior, and the partner points back; a class `L` row has neither interior nor partner.
 2. No `pager` row exists, and every door row on `MAP` is a `house`, `barrier` or `derail` row.
 3. An interior's size equals its house's size; it has exactly one `D` tile; a stairs pair is symmetric and each `up` room exists.
-4. Addresses are unique: the values of all `thread_<id>_title` keys of the houses are pairwise different, compared case-insensitively, and at most 36 characters (`_max_chars`). `check_strings.py` carries the same rule for the text.
+4. Addresses are unique: the values of all `thread_<id>_title` keys of the houses, class `L` included, are pairwise different, compared case-insensitively, and at most 36 characters (`_max_chars`). `check_strings.py` carries the same rule for the text.
 5. Every house footprint lies inside its town's rectangle (`map_regions.csv`) on a terrace and never on a route, a barrier or a zone tile.
 6. Every town has a pinned thread (class `A`) with a Kaffemaskin; at most a quarter of all houses are class `L`; every boss house is reachable once its gates are open.
-7. Every tile of `MAP` that can be stood on is reachable from the start once every barrier is open, and every interior tile from its door.
+7. Every tile of `MAP` that can be stood on is reachable from the start once every barrier is open, and every interior tile from its door. No gate can be walked round: for each step of the unlock graph (`docs/WORLD-1.0.md` section 6), with only the barriers open that the step has opened, the reachable houses are exactly that step's. Two routes that cross need a gate on each arm (the SC3 and R4 junction).
 
-**Growing the world later.** A new house is one `houses.csv` row, one interior grid and `rooms.csv` row, its objects and pickups, its title and sign texts, and the plot's lot props removed from `props.csv`.
+**Growing the world later.** A new house is one `houses.csv` row, one interior grid and `rooms.csv` row, its door pair in `doors.csv` and the door's `D` on the plot's footprint, its objects and pickups, its title and sign texts, and the plot's lot props removed from `props.csv`.
 
 ## 26. Characters at 16×24 (V1, planned)
 
@@ -880,7 +880,7 @@ The interior grid has one `D` door tile on its bottom wall, in the centre column
 
 **Stages.** The stage hero and the five stage enemies are drawn 16×24 with their feet on the bottom of the body box; `ST_BODY_W` 10 and `ST_BODY_H` 14 and the enemy bodies are unchanged, so `check_s7`'s physics, rules and clears parts need no new numbers. The head draws above the body box and may overlap a one-tile ceiling; that is cosmetic.
 
-**Verify.** A part of `forge.py --check` (or a small `check_sprites.gd`) holds every file in `assets/characters/` to a width that is a multiple of 16 and a height of 16 or 24, with at least one opaque pixel on the bottom row of every idle frame (the feet). A screenshot of the first frame of every new asset on a dusk floor is looked at (`CLAUDE.md`: a headless check cannot see what is drawn).
+**Verify.** A part of `forge.py --check` (or a small `check_sprites.gd`) holds every overworld and stage character strip (`spr_player_swec_ov_*`, `spr_player_swec_side_*`, `spr_npc_*` and `assets/foes/spr_enemy_*_st_*`; not the 64x64 battle strips) to a width that is a multiple of 16 and a height of 16 or 24, with at least one opaque pixel on the bottom row of every idle frame and the first frame of every walk strip (the feet). A screenshot of the first frame of every new asset on a dusk floor is looked at (`CLAUDE.md`: a headless check cannot see what is drawn).
 
 ## 27. Spawn zones by region (V4, planned)
 
@@ -888,17 +888,17 @@ Today a zone is a glyph: a `Z` tile in a room, drawn as `ov_tangle` where the ro
 
 **`data/map_regions.csv`** gains `zone`, `zone_id` and `scale` columns beside `room,col,row,w,h,area`. A row with a `zone` is a zone rectangle on that room: `visible` (every walkable tile in it is drawn as `ov_tangle` and rolls), `hidden` (rolls, not drawn) or `all` (rolls on every walkable tile of the rectangle, nothing drawn). The last row that holds a tile wins, as for towns, and a zone row may overlap a town row, since the town sets the HUD's name and the zone sets the roll. The camps of a yard that `split_x` divided become two adjacent rectangles with two ids (`YARD_D_W`, `YARD_D_E`), so `split_x` is retired.
 
-**`data/rooms.csv`** keeps `zone_scale` for an interior. K2's two floors keep their hidden `Z` lanes and scales (0.6, 1.5); Övriga's O2 and O3 get `zone` `all` in a new column, scale 0.4. Every other interior has no zones.
+**`data/rooms.csv`** keeps `zone_scale` for an interior and gains `zone` and `zone_id`. K2's two floors keep their hidden `Z` lanes and scales (`K2`: `hidden`, `YARD_K`, 0.6; `K3`: `hidden`, `FIELD_D`, 1.5), and Övriga's O2 and O3 get `all` (`OVR` and `HALL_O`, 0.4). Every other interior has no zones.
 
 **`RoomData.zone_at(tile) -> {id, scale}`** replaces `zone_id(tile)` and the room's single `zone_scale`; `Overworld` calls it where it calls the roller today (`EncounterRoller.step(in_zone, chance)`, unchanged: grace, cooldown and pity counters are as in section 10). The existing `not chasing` guard stays, so the Moderator's chase never rolls a fight, even in an `all` town. `encounter_requested` carries the `zone_id`.
 
-**`data/encounters.csv`** keeps its rows, weights and levels and re-keys the id: `MAP` to `FIELD_A`, `M2` to `YARD_M`, `D2w`/`D2e` to `YARD_D_W`/`YARD_D_E`, `D3` to `FIELD_B`, `G2w`/`G2e` to `YARD_G_W`/`YARD_G_E`, `G3` to `FIELD_C`, `K2` to `YARD_K` and the K2 house ground floor, `K3` to `FIELD_D` and the K2 upstairs, `O2` to `OVR` and `O3` to `HALL_O` (`docs/WORLD-1.0.md` section 7). The scales there are starting values for V10.
+**`data/encounters.csv`** keeps its rows, weights and levels and re-keys the id: `MAP` to `FIELD_A`, `M2` to `YARD_M`, `D2w`/`D2e` to `YARD_D_W`/`YARD_D_E`, `D3` to `FIELD_B`, `G2w`/`G2e` to `YARD_G_W`/`YARD_G_E`, `G3` to `FIELD_C`, `K2` to `YARD_K` (which the K2 house's ground floor rolls too), `K3` to `FIELD_D` (which its upstairs rolls too), `O2` to `OVR` and `O3` to `HALL_O` (`docs/WORLD-1.0.md` section 7). The scales there are starting values for V10.
 
 **Checks.** Every zone id of the regions and rooms has at least one wild encounter row and every wild row's id is a zone id; no zone tile lies in a house footprint, on a door or on a barrier; every `visible` rectangle is walkable; `route_model.py` and `balance_sim.gd` count zone steps through `zone_at`, so the fight numbers of `docs/WORLD-1.0.md` section 7 are measured, not assumed.
 
 ## 28. Derail houses (V5, planned)
 
-The Moderator of section 23 keeps every rule and number; only the doors move. The four `derail` rows leave O1 and O2's interiors and become the front doors of O1 and O2 on `MAP` (`MAP,<col>,<row>,derail,O1,...`).
+The Moderator of section 23 keeps every rule and number; only the doors move. The four `derail` rows inside O1 and O2 go, and the two front doors of O1 and O2 on `MAP` are `derail` rows (`MAP,<col>,<row>,derail,O1,...`); their partners inside are ordinary `house` rows back to the map.
 
 - Without `mod_warned` a derail door works as a house door, and on arrival the Moderator warns, as now.
 - With the flag set the door does not take the player in: the box says the post was moved, the screen fades, and the player stands at the door's **landing tile**, a tile elsewhere in town. That house is locked (a padlock, `Låst: …` on its sign, `GATE_MODERATOR`), the Moderator appears `MOD_SPAWN_STEPS` path tiles from the landing, and the chase runs.
@@ -911,9 +911,9 @@ The Moderator of section 23 keeps every rule and number; only the doors move. Th
 
 A full-screen map of the world, generated from `MAP`'s grid, `data/map_regions.csv` and `data/houses.csv`, so it always matches the data and grows with it.
 
-**Screen.** `MapScreen` extends `MenuScreen` (CanvasLayer 30, runs while paused), joins `modal_screen` while open (the HUD hides) and is opened from a new pause-menu row and a shortcut key, a new input action `btn_map` (desktop `M`; a pad button is decided with the pad names; not B, which is the bag and ends the Konami code, so `Konami.awaiting_final()` is respected). It does not open during a dialogue, an encounter or a chase. B closes it.
+**Screen.** `MapScreen` extends `MenuScreen` (CanvasLayer 30, runs while paused), joins `modal_screen` while open (the HUD hides) and is opened from a new pause-menu row and a shortcut key, a new input action `btn_map` (desktop `M`, a proposal; a pad button is decided with the pad names; not B, which is the bag and the Konami code's last B, so `Konami.awaiting_final()` is left alone). It does not open during a dialogue, an encounter or a chase. B closes it.
 
-**Drawing.** One `ImageTexture` is built once from the grid at 4 px a tile (360×256), cached, and scrolled under a cursor; the screen is 320×180, so the map scrolls with the cursor. Walls are the dark ring, floors and roads light, each town's rectangle tinted with its accent, each house a rectangle at its footprint, and the player a blinking marker. The cursor snaps from house to house in the direction pressed, and a label at the bottom shows the selected house's **address**, its title, in the 8×8 font. Locked houses show their title, "Under uppbyggnad". Nothing shows what is inside a house: no icon for a shop, a Kaffemaskin or a boss. No fog: every house is shown from the start. No fast travel (Later).
+**Drawing.** One `ImageTexture` is built once from the grid at 4 px a tile (360×256), cached, and scrolled under a cursor; the screen is 320×180, so the map scrolls with the cursor. Walls are the dark ring, floors and roads light, each town's rectangle tinted with its accent, each house a rectangle at its footprint, and the player a blinking marker. The cursor snaps from house to house in the direction pressed, and a label at the bottom shows the selected house's **address**, its title, in the 8×8 font. Locked houses show their own title like any other house (the board on the front says Under uppbyggnad, the map does not). Nothing shows what is inside a house: no icon for a shop, a Kaffemaskin or a boss. No fog: every house is shown from the start. No fast travel (Later).
 
 **Open detail.** Whether the current quest step is marked is decided when V7 starts; the screen takes a single optional marker for it, a house id, so it is a data call.
 
@@ -930,14 +930,14 @@ A full-screen map of the world, generated from `MAP`'s grid, `data/map_regions.c
 Not designed. It is decided on Sun 8 Nov (go or no-go) and designed with Dennis if go. It replaces a run button, so nothing in `btn_*` changes. Constraints the design must meet:
 
 - It is an equipped item (the bag already has three gear slots and key items outside the stacks) and it adds an `item:` gate atom to `Profile.gate_check` for the two reserved item-gated shortcuts (`docs/WORLD-1.0.md` section 5).
-- It speeds the player up on the map only (`OW_SPEED` is 0.25 s a tile today), and the encounter counters count tiles, so the route model needs the new speed.
+- It speeds the player up on the map only (`OW_SPEED` is 64 px/s today, 0.25 s a tile), and the encounter counters count tiles, so the route model needs the new speed.
 - It must keep section 28's fairness: either it is off during a chase or the Moderator's constants are scaled with it, and `check_s16` holds on the real data in both cases.
 - It has a ride sprite set (`swec_ride`, `docs/ART-BIBLE.md` section 12.2) and a sound routed through `data/audio_sfx.csv`.
 - It is free of the Konami code's B (section 17).
 
 ## 32. Checks and tools to rewrite (V11, planned)
 
-Sixteen check files and eleven other tools and smokes name rooms by id or walk the old map (found by searching for the room ids and `MAP`). They follow the data, in the same PR as the data they test, and `tools/check_all.sh` is green at every merge to the integration branch.
+Eighteen check files and fifteen other tools and smokes name rooms by id or walk the old map (found on 21 Oct by searching `tools/` for the 19 room ids and `MAP`; `smoke_help_firefox.py` reads its tiles from `objects.csv` and follows the data on its own). They follow the data, in the same PR as the data they test, and `tools/check_all.sh` is green at every merge to the integration branch.
 
 | File | What changes |
 |---|---|
@@ -946,14 +946,16 @@ Sixteen check files and eleven other tools and smokes name rooms by id or walk t
 | `check_s14.gd` | Quest steps use `fact:house:<id>` and the boss-house addresses; a new gate step is still needed for a new gate. |
 | `check_s16.gd` | Landings and the front-door derail (section 28). |
 | `check_s4.gd`, `check_s5.gd` | Zone ids (section 27). |
-| `check_s6.gd`, `check_s11.gd` | The older save (section 30). |
+| `check_s6.gd`, `check_s11.gd` | The older save (section 30); `check_s6`'s saved rooms and tiles. |
 | `check_s8.gd`, `check_s9.gd` | Marknad and Fyndtrådar rooms and ids: M1 and M2 no longer have a pager. |
-| `check_s10.gd`, `check_s12.gd`, `check_pad.gd`, `check_boards.gd` | Room ids and start tiles. |
+| `check_s3_overworld.gd`, `check_s7.gd` | Grindvakten's post moves from the map into G2; the stage flow starts on D3's boss link, which moves if D3 is re-laid. |
+| `check_s10.gd`, `check_s12.gd`, `check_pad.gd`, `check_boards.gd` | Room ids, zone ids (`check_pad` starts a fight in `MAP`'s zone) and start tiles. |
 | `check_props.gd` | `props.csv` for the 26 interiors and the bigger `MAP`; lots and fronts. |
 | `check_playthrough.gd` | The bot's route from Nytt spel to the ending through houses and stairs; it is extended first. |
 | `route_model.py`, `balance_sim.gd` and `tools/fixtures/route_typical.json` | Zones by region, the new routes and shortcuts; the fixture is regenerated. |
-| `smoke_web.cjs`, `smoke_s3_web.cjs`, `smoke_s8_web.cjs`, `smoke_s9_web.cjs`, `smoke_s10_web.cjs`, `smoke_s15_web.cjs`, `smoke_s16_web.cjs`, `perf_web.cjs` and the Firefox scripts | Start tiles and the walks through the doors. |
-| `forge.py --check`, `check_s13.gd` | The new sprite sizes; `include_filter` for the new data files. |
+| `smoke_web.cjs`, `smoke_s6_web.cjs`, `smoke_s8_web.cjs`, `smoke_s9_web.cjs`, `smoke_s10_web.cjs`, `smoke_s14_web.cjs`, `smoke_s15_web.cjs`, `smoke_s16_web.cjs`, `perf_web.cjs`, `perf_firefox.py`, `smoke_audio_firefox.py`, `smoke_juice_firefox.py` | Start tiles, teleports and the walks through the doors. |
+| `forge.py` | Its room previews and map preview, and in `--check` the new sprite sizes (section 26). |
+| `check_s13.gd` | No change: it fails until `include_filter` of both presets lists every new data file that is read without an import. |
 
 ASSUMED (sections 25 to 32):
 

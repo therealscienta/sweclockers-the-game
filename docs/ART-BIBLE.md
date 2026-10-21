@@ -544,7 +544,7 @@ Source: Dennis's interview of 21 Oct 2026; the schedule is `docs/ROADMAP-1.0.md`
 - **Colours.** Budget **six with ink counted** (a proposal; the first cleaned frame fixes it, as it did for the battle sprite): ink, sand (skin), paper (shirt V, tufts, lens centres), steel (suit), dusk (suit shade, trousers) and one free slot for the tie or a cuff accent. The legibility rule stands (section 11 rule 3): on dusk floors the suit is carried by the outline, the sand head and the paper collar, and every frame is checked on the Startsidan and Fyndtrådar floors.
 - **Frames, overworld** (`swec_ov`, the same 15 as today): idle_d, idle_u, idle_r (1 each) and walk_d, walk_u, walk_r (4 each, 8 fps); west is the east strip flipped. Contact frames drop one foot a pixel, passing frames lift the body a pixel, the head never changes so the face does not jitter (section 3).
 - **Frames, stage** (`swec_side`, the same 9): idle, run (4, 10 fps), jump, fall, stomp, hurt, facing right. The stage body (`ST_BODY_W` 10, `ST_BODY_H` 14) is unchanged and sits at the feet; the extra rows are drawn above it.
-- **Stage enemies and NPCs.** The five stage enemies and the nine NPCs follow at 16x24 (A2 and A3). Their strips keep the names `spr_enemy_*` and `spr_npc_*_idle`; the Moderator's strips stay 16x16.
+- **Stage enemies and NPCs.** The five stage enemies and the eight NPCs (every `npc` row of `data/assets.csv` but the Moderator's) follow at 16x24 (A2 and A3). Their strips keep the names `spr_enemy_*_st_<anim>` (in `assets/foes/`) and `spr_npc_*_idle`; the Moderator's strips stay 16x16, and the 64x64 battle strips are not touched.
 - **Vehicle.** If it lands (V8) it gets a ride set (`swec_ride`, same anchor, frame width decided with the design) and no run button.
 - **Names.** `spr_player_swec_ov_<anim>.png` and `spr_player_swec_side_<anim>.png` stay; only the height of the file changes. `data/assets.csv` rows `swec_ov` and `swec_side` say 16x24.
 
@@ -584,26 +584,26 @@ Each town gets its own ground so the player can tell where they are before readi
 3. **Key poses.** Three per character: front, back and side. They go through `tools/leonardo_clean.py` (grid, snap, budget, outline) at the size above.
 4. **Frames** are built by hand in the forge from the key poses (`tools/forge_art/mascot.py` and the NPC modules), with the contact and passing rules of section 3. A walk cycle is never generated.
 5. **Check.** `python3 tools/forge.py --check` checks palette, budget and size; the first frame of every new asset is looked at in the engine on a dusk floor.
-6. **Trial and fallback.** Batch 1 (the Swec key poses) is the trial of Leonardo at this size. If the grid will not hold at 24 rows, the forge draws the 16x24 Swec on the 16x16 grid's rows and Dennis picks between versions; that keeps A1 in `main` by G1.
+6. **Trial and fallback.** Batch 1 (the Swec key poses) is the trial of Leonardo at this size. If the grid will not hold at 24 rows, the 16x24 Swec is drawn by hand in the forge, as the 16x16 one was, and Dennis picks between the two; that keeps A1 in `main` by G1.
 
 | Batch | Asks for | Prompts | Needed by |
 |---|---|---|---|
 | 1 | Swec-gubben key poses (front, back, side), overworld | 3 | Mon 26 Oct |
-| 2 | The nine existing NPCs at 16x24 | 9 | Fri 30 Oct |
+| 2 | The eight existing NPCs at 16x24 | 8 | Fri 30 Oct |
 | 3 | The five stage enemies at 16x24, and the stage Swec pose | 6 | Fri 30 Oct |
 | 4 | The four bosses (32x32, Stortrollet 48x48) and four stage backdrops | 8 | Sun 8 Nov |
 | 5 | The vehicle (if go) and the new NPCs (8 to 10) | up to 12 | Wed 11 Nov |
 
 ### 12.7 Boss stage art (all four stages)
 
-The four stage tilesets (`st_beige`, `st_gpu`, `st_psu`, `st_troll`, 256x48 each), the four bosses (`boss_beige`, `boss_gpu`, `boss_psu` at 32x32 and `boss_troll` at 48x48, with their frames), the five stage enemies, the stage hazards (spike, fire, steam jet, heat shimmer, vent) and the four backdrops are redrawn to one new look: the same palette, the area's accent row (section 1), tiles forge-drawn, bosses and enemies from Leonardo through 12.6, backdrops generated with the connector or the web app and cleaned (section 10). The stage's physics, hitboxes and layouts (`data/stages/b1.txt` to `b4.txt`) do not change, so `check_s7` stays valid. The rule for readable hazards holds: a hazard shape is never only a hue (section 11 rule 4). The stage backdrop is code today (`StageArt.draw_backdrop`); the redraw may replace it with a cleaned image per stage.
+The four stage tilesets (`st_beige`, `st_gpu`, `st_psu`, `st_troll`, 256x48 each), the four bosses (`boss_beige`, `boss_gpu`, `boss_psu` at 32x32 and `boss_troll` at 48x48, with their frames), the five stage enemies, the stage tiles and hazards (the `st_*` tile rows of `data/assets.csv`: ground, one-way, spike, checkpoint, exit, steam jet, moving platform, Undvik coin, floppy, spam wall, ruler, capacitor and lane), the `fire` and `heat_shimmer` effects and the four backdrops are redrawn to one new look: the same palette, the area's accent row (section 1), tiles forge-drawn, bosses and enemies from Leonardo through 12.6, backdrops generated with the connector or the web app and cleaned (section 10). The stage's physics, hitboxes and layouts (`data/stages/b1.txt` to `b4.txt`) do not change, so `check_s7` stays valid. The rule for readable hazards holds: a hazard shape is never only a hue (section 11 rule 4). The stage backdrop is code today (`StageArt.draw_backdrop`); the redraw may replace it with a cleaned image per stage.
 
 ### 12.8 Changes to the rules and the asset list
 
 - **Rule 3** ("carry sprites on light fills over dark floors") applies at 16x24 with the six-colour budget of 12.2.
 - **Section 2**: the sizes line gains 16x24 for overworld and stage characters; the colour budget line gains "16x24 six".
 - **Rule 6** gains "the Leonardo web app is used for 16x24 characters and boss art".
-- **`data/assets.csv`** (149 rows): `swec_ov` and `swec_side` become 16x24; the nine NPC rows and the five stage-enemy rows become 16x24; the four `st_*` rows, the four boss rows and the stage backdrop are redone; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle if they land. Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
+- **`data/assets.csv`** (149 rows): `swec_ov` and `swec_side` become 16x24; the eight NPC rows (not `ov_moderator`) and the five stage-enemy rows (`*_st`) become 16x24; the four `st_*` rows, the four boss rows and the stage backdrop are redone; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle if they land. Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
 
 ASSUMED (section 12):
 

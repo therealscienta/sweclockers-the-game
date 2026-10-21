@@ -37,8 +37,9 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 2. **By Mon 26 Oct:** Leonardo batch 1, the Swec key poses (about 1.5 hours). I write the prompts.
 3. By Fri 30 Oct: batches 2 and 3, the NPCs and the stage enemies (about 4 hours).
 4. By Sun 8 Nov: the boss art batch (about 4 hours), and a first walk of the new world.
-5. Proofread the new Swedish text on Wed 18 Nov and again on Tue 24 Nov; line up three external playtesters for the freeze.
+5. By Wed 11 Nov: batch 5, the new NPCs and the vehicle if it is go (about 1.5 hours), and your walk of the world that decides carry on or fall back.
+6. Proofread the new Swedish text on Wed 18 Nov and again on Tue 24 Nov; line up three external playtesters for the freeze.
 
 ## If time slips
 
-The Must tier is the fallback: if the new world is not playable by the freeze, we ship today's map with the new Swec and boss art. The Should tier is cut in this order: animations and signage, town ground, the vehicle, the redraw of existing NPCs, the new NPCs (their houses become locked), the map screen's extras, then interiors for the small houses.
+The Must tier is the fallback: if the new world is not playable by the freeze, we ship today's map with the new Swec and boss art. The Should tier is cut in this order: animations and signage, town ground, the vehicle, the redraw of existing NPCs, the new NPCs (their houses become locked, up to a quarter of all houses), the map screen's extras, then interiors for the small houses.

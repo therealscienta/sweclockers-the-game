@@ -11,11 +11,11 @@ Planned, nothing here is built. Draft of 21 Oct 2026 from Dennis's interview in 
 1. **One door per house.** A house has one front door on the map and no other way in. There are no back doors and no page turns.
 2. **Every room is a house.** A thread that used to be two pages is one house with stairs inside (a second floor). Every other room is a house of its own, on its own plot.
 3. **Houses differ in size, outside and inside.** Three sizes, in the same town style: small (3 tiles wide, 9×6 inside), medium (4 wide, 14×8) and large (6 wide, 20×11). A bigger front is a bigger room, and the roof, wall and door of the front repeat inside (`docs/ART-BIBLE.md` section 12).
-4. **Not every house holds something.** About a third hold something real, a third a joke or a small pickup, and some are locked with a board that says Under uppbyggnad. Walking into a house to find nothing is part of the exploring.
+4. **Not every house holds something.** Of the 28, 12 hold what the run needs and 4 a help post or a story NPC, 7 only a joke or a small pickup, and 5 are locked with a board that says Under uppbyggnad (section 3). Walking into a house to find little is part of the exploring.
 5. **Every house is a forum thread and its title is its address.** Titles are unique across the whole world. The sign beside the door shows the title and its counts, the in-game map labels the house with it, and quest steps send the player to a boss house by naming it (section 9).
 6. **Enemies are hidden, the places they live are not always.** Outdoors, the main routes cross visible fields of cable tangles. Yards inside some towns are hidden zones. Nothing spawns inside a house except the one dungeon-like house (K2) and Övriga ämnen, where enemies can spawn everywhere (section 7).
-7. **Routes are journeys.** Between towns there are routes of 24 to 29 tiles with a field to cross, and each boss opens a shortcut back (section 5). A shut barrier shows its gate, as now.
-8. **Towns keep open plots.** Every town has fenced, empty plots (13 in all, about a third of the plots of a town) so later versions add a house by filling a plot, not by moving walls. They are dressed with scenery, so they read as lots and not as holes (section 10).
+7. **Routes are journeys.** The four routes up the chain of forum sections are 24 to 29 tiles with a field to cross (Marknad and Fyndtrådar stay a short street from the hub), and each of the first three bosses opens a shortcut back (section 5). A shut barrier shows its gate, as now.
+8. **Towns keep open plots.** Every town has fenced, empty plots (13 in all, about a third of all plots) so later versions add a house by filling a plot, not by moving walls. They are dressed with scenery, so they read as lots and not as holes (section 10).
 9. **The hub stays the hub.** Startsidan is the forum index and the only town with the start square; Marknad is the separate marketplace; Fyndtrådar holds the Dagens fynd threads (`docs/CONCEPT.md`, unchanged).
 10. **The budget holds.** The world must not feel empty or oversized: 28 houses, 12 of them with something the run needs (the A houses of section 3) and 5 locked, on 90×64 tiles.
 
@@ -39,7 +39,7 @@ The towns stay named by `data/map_regions.csv` (`room,col,row,w,h,area`), which 
 
 ## 3. The houses
 
-28 houses in four classes. **A (anchor)** holds a rest stop, a shop or a boss entrance: 12 houses. **B (content)** holds a help post, a store rep or a story NPC: 4. **C (flavour)** holds a joke NPC and maybe a pickup: 7. **L (locked)** is a front with a boarded door and a board, no interior: 5. The carried-over rooms already fill 15 of the 28 houses (the 12 A houses and F2, F3 and O2), which is why the joke and locked houses are the new ones. Sizes: 9 large, 5 medium, 14 small. Interior rooms: 26 (23 houses with an interior, and 3 second floors), plus `MAP`.
+28 houses in four classes. **A (anchor)** holds a rest stop, a shop or a boss entrance: 12 houses. **B (content)** holds a help post, a store rep or a story NPC: 4. **C (flavour)** holds a joke NPC and maybe a pickup: 7. **L (locked)** is a front with a boarded door and a board that says Under uppbyggnad, no interior: 5. A locked house is still a thread, so it has a unique title like every other house (rule 5); the hooks below are suggestions. The carried-over rooms already fill 15 of the 28 houses (the 12 A houses and F2, F3 and O2), which is why the joke and locked houses are the new ones. Sizes: 9 large, 5 medium, 14 small. Interior rooms: 26 (23 houses with an interior, and 3 second floors), plus `MAP`.
 
 Addresses: a carried-over house keeps the Swedish title it has today (`thread_<id>_title`, `locale/sections/thread_titles.csv`). A new house gets a working English name here and its Swedish title from the text thread, unique across the world (rule 5). A title that two rooms share today (the two pages of one thread) becomes one title, one house. Hooks for new houses are suggestions for P-03 and P-08, not text.
 
@@ -51,7 +51,7 @@ Addresses: a carried-over house keeps the Swedish title it has today (`thread_<i
 | S2 | new: the rules and guidelines | S 9×6 | C | A joke NPC who recites the forum rules; a foreshadow of the Moderator. |
 | S3 | new: new members introduce themselves | M 14×8 | B | A story NPC with the first errand beyond S1. The first of the "more NPCs" that carry story. |
 | S4 | new: suggestions and bug reports | S 9×6 | C | A joke NPC who files bugs about the game itself, and a consumable pickup. |
-| S5 | Under uppbyggnad | S | L | Locked. |
+| S5 | new, locked: coming forum features | S | L | Locked. |
 
 Outdoors, on the square: the player's start, the help post (`help_s2`) and the Kopp kaffe pickup (p02), moved over from today's map. One open plot.
 
@@ -62,7 +62,7 @@ Outdoors, on the square: the player's start, the help post (`help_s2`) and the K
 | M1 | Klistrad: Handla säkert på Marknad | L | A | Kaffemaskin, two annonstavlor, the sell spot. |
 | M2 | Säljes: diverse prylar | M 14×8 | A | Two annonstavlor, the pickups p03 and p04. |
 | M3 | new: wanted ads (Köpes) | S | C | A joke NPC who wants junk, one consumable. |
-| M4 | Under uppbyggnad | S | L | Locked. |
+| M4 | new, locked: an auction that has not opened | S | L | Locked. |
 
 Two open plots. Marknad is a house street plus a hidden yard where the bots and scammers of the old M2 table roam.
 
@@ -84,7 +84,7 @@ Two open plots. Safe: nothing spawns here.
 | D1 | Klistrad: Läs innan du bygger | L | A | Kaffemaskin, Stammisen, the news board, the diskett (p05). |
 | D2 | Intal eller AMDÖ? | L, two floors | A | **Beigetornet's house, the prominent one:** the biggest front in town with a landmark sign. Ground floor (old D2): the help post, p06. Upstairs (old D3): p07, p08 and the boss link to stage B1. The tutorial boss house teaches the shape. |
 | D4 | new: which case should I buy? | S | C | A joke NPC and a pickup. |
-| D5 | Under uppbyggnad | S | L | Locked. |
+| D5 | new, locked: a build log not started yet | S | L | Locked. |
 
 Two open plots and the west stub gate (Processorer, moderkort och minnen).
 
@@ -95,7 +95,7 @@ Two open plots and the west stub gate (Processorer, moderkort och minnen).
 | G1 | Klistrad: Grafikkort, läs först | L | A | Kaffemaskin, the news board, the flakt (p09). |
 | G2 | Nvidja eller AMDÖ? | M, two floors | A | **GrillForce's boss door is inside this ordinary house.** Ground floor (old G2): the help post, p10, p11, and Grindvakten at the foot of the stairs. The stairs are gated by `flag:crysis_open` (a Toppklass card shown to him), so he cannot be walked round. Upstairs (old G3): p12, p13 and the boss link to B2. A quest step names the house. |
 | G4 | new: my card runs hot | S | C | A joke NPC and a pickup. |
-| G5 | Under uppbyggnad | S | L | Locked. |
+| G5 | new, locked: a review under embargo | S | L | Locked. |
 
 Two open plots.
 
@@ -106,7 +106,7 @@ Two open plots.
 | K1 | Klistrad: Kylning och säkra volt | L | A | Kaffemaskin, Överklockaren, the news board, the kylpasta (p14). |
 | K2 | Mer volt? | M, two floors | A | **Glödvolt's boss door is inside this house, and it is the one dungeon-like house:** ground floor (old K2) with vents, the help post, p15, p16; upstairs (old K3) with the pool, p17 and the boss link to B3. Both floors keep their hidden zones. A quest step names the house. |
 | K4 | new: the thermal paste thread | S | C | A joke NPC and a pickup. |
-| K5 | Under uppbyggnad | S | L | Locked. |
+| K5 | new, locked: a cooling test, results soon | S | L | Locked. |
 
 Two open plots.
 
@@ -151,12 +151,12 @@ Lengths are path tiles from gate to gate as drawn in the sketch script. At 0.25 
 | R1 | Marknad to Startsidan | 13 | none | none | A street. |
 | R2 | Startsidan to Fyndtrådar | 11 | none | none | A street. |
 | R3 | Startsidan to Stationära datorer | 24 | A, 40 tiles | `rank:GATE_RANK_STATIONARA` (Medlem), at the Stationära end | The old S2 field moved here; rank can be ground here on purpose, as now. |
-| R4 | Stationära datorer to Grafikkort | 29 | B, 32 tiles | `boss:1` | Crosses the K to S road at a junction. |
+| R4 | Stationära datorer to Grafikkort | 29 | B, 32 tiles | `boss:1`, at the Stationära end | Crosses SC3 at a junction west of field B; SC3's two gates keep the junction from being a way round. |
 | R5 | Grafikkort to Kylning | 24 | C, 40 tiles | `boss:2` and `rank:GATE_RANK_KYLNING` (Hedersmedlem) | A side road branches east to the Modifikationer stub. |
 | R6 | Kylning to Övriga ämnen | 27 | D, 30 tiles | `boss:3` | |
 | SC1 | Stationära datorer to Marknad | 22 | none | `boss:1` | Marknad is where the Toppklass card is bought, so this saves the trip through field A for the Crysis gate. |
 | SC2 | Grafikkort to Fyndtrådar | 18 | none | `boss:2` | |
-| SC3 | Kylning to Startsidan | 38 | none | `boss:3` | The long straight road down the middle, back to the hub and its Kaffemaskin. |
+| SC3 | Kylning to Startsidan | 38 | none | `boss:3`, two gates | The long straight road down the middle, back to the hub and its Kaffemaskin. It crosses R4, so it has a gate on each side of the junction: with only the north one, the hub could walk up SC3 and along R4 to Grafikkort before rank Medlem and boss 1. |
 | Stub W | Stationära datorer, west | 16 | none | closed | "Under uppbyggnad: Processorer, moderkort och minnen". |
 | Stub NE | R5, north-east | 18 | none | closed | "Under uppbyggnad: Modifikationer och egna konstruktioner". |
 
@@ -182,7 +182,9 @@ start: Startsidan square
   reserved: item gates for the vehicle (Should)
 ```
 
-Quest steps keep the facts they have (`boss:N`, `rank:...`, `fact:region:X`, `flag:crysis_open`); the facts that name a room (`fact:room:O3` in the Övriga quest) become facts that name a house (`fact:house:O3`). The two steps that sent the player to a boss link by room become steps that name the house by its address.
+Every gate on a route and a shortcut is checked against this graph on the real data: with only the gates open that a step has opened, the player reaches exactly that step's towns and houses, so no gate can be walked round (GDD-tech section 25, rule 7; the SC3 and R4 junction of section 5 is the case it catches).
+
+Quest steps keep the facts they have (`boss:N`, `rank:...`, `fact:region:X`, `fact:stage:BN`, `fact:card_toppklass`, `flag:crysis_open`); the one fact that names a room (`fact:room:O3`, the Övriga step "Ignorera sidospåren, bläddra vidare.") becomes `fact:house:O3`, and its text, which tells the player to page on, is rewritten for a house. The boss-link steps of Grafikkort and Kylning (`quest_step_link_boss`, which today name only the boss) get a text that names the boss house by its address, as Dennis asked (a quest line points to the house); their conditions stay.
 
 ## 7. Spawning and fights
 
@@ -208,13 +210,13 @@ Notes. Övriga ämnen rolls on every walkable tile outdoors and in O2 and O3, bu
 
 Today four crossed doors inside O1 and O2 are the `derail` doors. In the new world the **front doors of O1 and O2 are derail doors**: the first time, the door works and the Moderator warns inside; afterwards the player is not let in but thrown out at a **landing tile** elsewhere in town, the house they tried is locked, and the Moderator spawns 8 path tiles from the landing and gives chase. Escape is walking into any unlocked Övriga front door (during a chase that ends it before the derail rule applies) or leaving the town by the road; a catch is a ban, as now (`docs/GDD-tech.md` section 23).
 
-The fairness rule is a layout constraint, kept by `check_s16`'s `fair` part on the real data: from every landing tile, the shortest straight run to an escape beats the Moderator by `MOD_ESCAPE_MARGIN` (2 tiles), and standing still is caught in about 3 s. The landings are chosen far enough from an escape that the chase means something and near enough that it is fair; they are data (`doors.csv`, `to_col,to_row` of the derail rows). The vehicle, if it lands, must not break this (GDD-tech section 31).
+The fairness rule is a layout constraint, kept by `check_s16`'s `fair` part on the real data: from every landing tile, the shortest straight run to an escape beats the Moderator by `MOD_ESCAPE_MARGIN` (2 tiles), and standing still is caught in about 3 s. The landings are chosen far enough from an escape that the chase means something and near enough that it is fair; they are data (`data/derail_landings.csv`, one row per derail house, GDD-tech section 28). The vehicle, if it lands, must not break this (GDD-tech section 31).
 
 ## 9. Addresses, signs and the map screen
 
 Each house has one sign beside its door (an `A` tile, the existing `sign` object) that shows the title and its counts, forum style, as the eleven signs do today. The title is the **address**:
 
-- Titles are unique, compared case-insensitively over every `thread_*_title` value; a new check holds it (GDD-tech section 25).
+- Titles are unique, compared case-insensitively over the 28 houses' `thread_<id>_title` values, locked houses included (a second floor shows its house's title); a new check holds it (GDD-tech section 25).
 - The status bar and the sign read the same text key as now.
 - The map screen (a Should, V7) marks the player and each house with its address and nothing about what is inside; no icons for shops, Kaffemaskin or bosses.
 - A quest step that has to point at a boss house (G2, K2) names it by address, which the map shows, so reading the addresses on the map finds the house. How the current step is marked on the map is an open detail for when V7 is built.
@@ -222,7 +224,7 @@ Each house has one sign beside its door (an `A` tile, the existing `sign` object
 
 ## 10. Growing the world later
 
-- **Open plots** (13): a fenced plot with a sign and a bit of scenery. A later version adds a house by editing one row in `data/houses.csv`, one interior grid, one address text and the plot's props; no wall or route moves. That is the scalability requirement.
+- **Open plots** (13): a fenced plot with a sign and a bit of scenery, on a footprint that is already `#` in `MAP.txt`. A later version adds a house by adding one row in `data/houses.csv`, one interior grid, one address text and its door pair, turning one footprint tile into the door `D` and swapping the plot's props for the front; no wall or route moves. That is the scalability requirement.
 - **Stubs** (2): a later version replaces a closed gate with a gate that opens, and builds the Could area behind it on the empty space of the map (west of Stationära datorer, north-east of Grafikkort).
 - **Beyond 1.0.0** (not scheduled): minigames, a bigger story with recurring characters, side quests, fog on the map, fast travel from the map.
 
@@ -233,5 +235,5 @@ Each house has one sign beside its door (an `A` tile, the existing `sign` object
 - Grindvakten moves indoors, to the foot of G2's stairs, and the stairs take the `crysis_open` gate that G2's back door takes today.
 - The six pinned threads keep their breadcrumb sign (a jump to the square); nothing in the interview changed it.
 - The shortcuts open on boss flags and are not item-gated; item gates exist only if the vehicle lands.
-- The 5 locked houses have no interior in 1.0.0, only a front, a sign and a line when the door is pushed.
+- The 5 locked houses have no interior in 1.0.0, only a front, a sign with their own title and a line when the door is pushed.
 - The zone scales and the 12 to 15 fights are starting values for V10, not decisions.

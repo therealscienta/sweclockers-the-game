@@ -50,17 +50,17 @@ Engine and data work is done by Claude threads; the art needs Dennis's Leonardo 
 | V1 | **Characters at 16×24**, engine: frame height from the texture, a foot anchor, draw order by the feet, the interact prompt above the head, the stage hero and enemies drawn taller on unchanged hitboxes (`ST_BODY_W` 10, `ST_BODY_H` 14); mixed 16×16 and 16×24 on one screen | Must | none | A 16×24 test sprite walks behind and in front of props, the Moderator is unchanged, every check is green, and a screenshot of the first frame was looked at (GDD-tech section 26). |
 | V2 | **Houses, stairs and addresses**: `data/houses.csv`, door kinds `house` and `stairs`, front assembly by size, interiors at 9×6, 14×8 and 20×11, the one-door and unique-address checks | Must | none | A fixture with three houses and a stairs pair loads, plays and passes the new checks (GDD-tech section 25). |
 | V3 | **The world data**: `MAP` at 90×64, the 26 interior rooms, routes, barriers, shortcuts, stubs, objects, pickups, props, regions and derail landings, the quests re-pointed, 28 door signs | Must | V2, V4 | `check_playthrough.gd` plays the new data from Nytt spel to the ending, and the map and room data checks are green (`docs/WORLD-1.0.md`). |
-| V4 | **Spawn zones by region**: the modes visible, hidden and all, the encounter table re-keyed from room ids to zone ids, interiors without zones except K2 | Must | none | The nine rows of the zone table in `docs/WORLD-1.0.md` section 7 roll as written, and the route model counts them (GDD-tech section 27). |
+| V4 | **Spawn zones by region**: the modes visible, hidden and all, the encounter table re-keyed from room ids to zone ids, interiors without zones except K2's two floors and Övriga's O2 and O3 | Must | none | The nine rows of the zone table in `docs/WORLD-1.0.md` section 7 roll as written, and the route model counts them (GDD-tech section 27). |
 | V5 | **Derail houses**: the Moderator's trigger on the front doors of O1 and O2, landing tiles, fairness on the new Övriga | Must | V2, V3 | `check_s16` passes its three parts on the new data (GDD-tech section 28). |
 | V6 | **Saves**: a new `SAVE_VERSION`, an older save is told so in Swedish and replaced by a new game | Must | none | A 0.4.x save loads to the notice and a new game, and a new save round-trips (GDD-tech section 30). |
 | V7 | **The map screen** | Should | V3 | The screen opens from the pause menu and a key, shows the player and every house with its address and no contents, draws from the real grid, and passes a first-frame screenshot (GDD-tech section 29). |
 | V8 | **The vehicle** | Should | V1, V3 | Designed and decided on Sun 8 Nov (go or no-go). If go: equipped from the bag, faster on routes, the Moderator chase still fair (GDD-tech section 31). |
-| V9 | **New NPCs and the Swedish text** for the 8 new content houses, 28 unique titles and signs, the locked-door line, the re-pointed quest steps | Should (titles, signs and quest steps are Must) | V3 | Every key exists, `check_strings.py` passes, Dennis has proofread the new rows. A house with no text turns into a locked house (class C to L, one data row). |
+| V9 | **New NPCs and the Swedish text** for the 8 new content houses, 14 new titles and 17 new signs (28 unique titles in all, the 5 locked houses included), the locked-door line, the re-pointed quest steps | Should (titles, signs and quest steps are Must) | V3 | Every key exists, `check_strings.py` passes, Dennis has proofread the new rows. A flavour house whose NPC is not ready turns into a locked house (class C to L, one data row) while locked houses stay at most a quarter of all (7 of 28); past that, it keeps its pickup and loses only the NPC. |
 | V10 | **Balance, route model and playthrough** on the new world | Must | V3, V4 | `route_model.py`, `balance_sim.gd` and the playthrough bot are re-run; the typical run lands in the targets of `docs/WORLD-1.0.md` section 7, and the tuned numbers are in `data/constants.csv` and `data/encounters.csv`. |
 | V11 | **Checks and tools that hard-code the old map** are rewritten (GDD-tech section 32) | Must | V3 | `tools/check_all.sh` and the 13 per-section web smokes pass on the new data. |
 | A1 | **Swec-gubben 16×24**: key poses (front, back, side) from Leonardo, hand-built walk and idle frames for the overworld, the stage set (idle, run, jump, fall, stomp, hurt) | Must | none | The player sprites in `assets/characters/` are 16×24, within the colour budget, and read on every floor colour (`docs/ART-BIBLE.md` section 12). |
 | A2 | **Boss stage art**: the four stage tilesets, bosses, the five stage enemies at 16×24, hazards and backgrounds | Must | A1 | All four stages play with the new art, and `forge.py --check` passes. |
-| A3 | **The nine existing NPCs at 16×24** | Should | A1 | Redrawn and in place. If cut, they stay 16×16 beside a 16×24 Swec, which V1 supports. |
+| A3 | **The eight existing NPCs at 16×24** (Stammisen, Grindvakten, Överklockaren and the five store reps and clerks; not the Moderator) | Should | A1 | Redrawn and in place. If cut, they stay 16×16 beside a 16×24 Swec, which V1 supports. |
 | A4 | **World art, base**: the fronts in three sizes from the existing 4-wide fronts, two landmarks (the Stationära hall and Stortrollet's hall), the locked front and board, the open-plot lot, stairs tiles, the stub boards | Must | V2 | Every house of `docs/WORLD-1.0.md` reads as the right size and kind on the map. |
 | A5 | **World art, polish**: cast shadows and wall shade (code), town ground and signage, interiors that repeat their fronts, the small animations | Should | A4 | The mock-ups of `docs/screenshots/art-overhaul/` are matched in the game, calmly. |
 | A6 | **New NPC sprites** (8 to 10) and the vehicle sprite if V8 is go | Should | A1 | In place and logged. |
@@ -72,8 +72,8 @@ Dates are 2026. The gates add to the plan's table: **M5 moves from Fri 20 Nov to
 | Gate | Date | What has to be true |
 |---|---|---|
 | G0 | Fri 23 Oct | This roadmap approved and merged. `v0.4.0` tagged on b52c5a1, the build in `s13-release/` (by Dennis: a cloud session cannot push tags). `world-1.0` opened. Leonardo batch 1 (Swec key poses) handed to Dennis. |
-| G1 | Sun 1 Nov | The 16×24 Swec is in `main` (V1, A1). Houses, stairs, zones and the save version are on `world-1.0` with fixtures (V2, V4, V6). Batches 2 and 3 (the NPCs and the stage enemies) are with Dennis. |
-| G2 | **Sun 8 Nov** | **The new world is playable end to end on `world-1.0`** with the base art (V3, V5, V11, A4), and the playthrough bot finishes it. V10's first pass is run. The boss art batch is with Dennis. Vehicle go or no-go. |
+| G1 | Sun 1 Nov | The 16×24 Swec is in `main` (V1, A1). Houses, stairs, zones and the save version are on `world-1.0` with fixtures (V2, V4, V6). Batches 2 and 3 (the NPCs and the stage enemies) are back from Dennis. |
+| G2 | **Sun 8 Nov** | **The new world is playable end to end on `world-1.0`** with the base art (V3, V5, V11, A4), and the playthrough bot finishes it. V10's first pass is run. The boss art batch is back from Dennis. Vehicle go or no-go. |
 | G3 | Wed 11 Nov | Dennis has walked the new world. If it is not good enough to carry on, this is the cheap moment to fall back (section 7). If it is, `world-1.0` merges to `main`. |
 | G4 | Sun 15 Nov | The boss stage art is in (A2), the world polish (A5), the map screen (V7), the new NPCs and text (A3, A6, V9), and the vehicle if it was go (V8). |
 | G5 | **Wed 18 Nov** | **Feature freeze (M5).** Everything of the Must and Should tiers is merged or cut by the order in section 7. V10 is done. After this only fixes. The Contest submission pack restarts. |
@@ -87,7 +87,7 @@ Week by week, with who carries it:
 | Wed 21 to Sun 25 Oct | Roadmap and docs; V1 starts; V2 and V4 start on `world-1.0`; prompts for batch 1 | Approve the roadmap; generate batch 1 (about 1.5 h) |
 | Mon 26 Oct to Sun 1 Nov | V1 and A1 merge; V2, V4, V6 finish; V3 starts; prompts for batches 2 to 4 | Batch 1 back by Mon 26 Oct; look at the Swec frames (0.5 h); batches 2 and 3 (about 4 h) |
 | Mon 2 to Sun 8 Nov | V3, V5, V11, A4, V10 first pass; the vehicle design | Boss art batch (about 4 h); first walk of the world on Sun 8 Nov (1 h); proof the new titles and signs (1 h) |
-| Mon 9 to Sun 15 Nov | World merges (G3); A2, A3, A5, A6, V7, V9, V8 if go | Walk and decide at G3 (2 h); proofread the new text (2 h); vehicle batch if go (1.5 h) |
+| Mon 9 to Sun 15 Nov | World merges (G3); A2, A3, A5, A6, V7, V9, V8 if go | Walk and decide at G3 (2 h); proofread the new text (2 h); batch 5, the new NPCs and the vehicle if go (1.5 h) |
 | Mon 16 to Sun 22 Nov | The freeze; V10 done; fixes; the contest pack restarts | Freeze playtest (3 h); line up three external playtesters (1 h) |
 | Mon 23 to Fri 27 Nov | RC, 1.0.0 cut, playtest fixes, submission | Collect the playtest notes (2 h); last proofread (1.5 h); the entry (2 h) |
 
@@ -99,8 +99,8 @@ The contract is `docs/GDD-tech.md` sections 25 to 32. In short:
 
 - **Engine.** Variable-height sprites (V1); houses with one door, stairs and addresses (V2); zones by region (V4); derail on front doors (V5); a save version and its notice (V6); a map screen (V7); optionally the vehicle (V8). Nothing is added that the web export cannot run: no threads, no native extensions, the Compatibility renderer, saves through `user://` only.
 - **Data.** New `data/houses.csv`; `data/doors.csv` gains the kinds `house` and `stairs` and loses `pager`; `data/map_regions.csv` gains the zone mode and scale; `data/encounters.csv` is re-keyed by zone id; one grid per interior in `data/rooms/` plus the 90×64 `MAP.txt`. A CSV under `data/` needs its `importer="keep"` stub, and a file read at run time without an import goes into `include_filter` of both export presets (`tools/check_s13.gd` fails otherwise).
-- **Performance.** `RoomView` already draws only the tiles on screen (at most 252) and the camera and the HUD work for any size, so 90×64 (5,760 tiles) costs memory for the grid and nothing per frame. The target is what `tools/perf_web.cjs` measures today: 60 fps on the map at 320×180 in Chromium with software GL, and no new phase over today's battle (45 fps).
-- **Checks.** 16 check files and 11 other tools and smokes name rooms by id or walk the old map; they follow the data (V11). The playthrough bot and the route model are the largest.
+- **Performance.** `RoomView` already draws only the tiles on screen (at most 252) and the camera and the HUD work for any size, so 90×64 (5,760 tiles) costs memory for the grid and nothing per frame. The target is what `tools/perf_web.cjs` measures today in Chromium with software GL at 320×180: 60 fps on every screen (the battle was at 45 until PR #144 cached its shadows and is at 59.8 since). The bigger map, the taller sprites and the map screen must not lower it, and a shape of many pixels drawn in code goes into a cached `ImageTexture`, as the shadows did.
+- **Checks.** 18 check files and 15 other tools and smokes name rooms by id or walk the old map; they follow the data (V11). The playthrough bot and the route model are the largest.
 - **Build.** Both exports from one project, versioned `0.<milestone>.<n>` and `1.0.0` for the submitted build, cut from a clean commit by `tools/release.sh`.
 
 ## 7. Fallback, cuts and risks
@@ -113,18 +113,18 @@ The contract is `docs/GDD-tech.md` sections 25 to 32. In short:
 2. Town ground (the rest of A5), keeping shadows and wall shade.
 3. The vehicle (V8) and the item-gated shortcuts that wait for it.
 4. The redraw of the existing NPCs (A3): they stay 16×16 beside a 16×24 Swec.
-5. The new NPCs (A6, V9): a house with no text becomes a locked house.
+5. The new NPCs (A6, V9): a flavour house without its NPC becomes a locked house, up to a quarter of all houses (7 of 28); past that it keeps only its pickup.
 6. The map screen's extras (V7): the quest-step marker goes first, then the labels shrink to town names.
 7. Interiors that repeat their fronts (A5) for the small houses, then the medium ones; the large houses keep it.
 
 | Risk | Mitigation |
 |---|---|
-| The world rewrite touches 16 check files, 11 other tools and smokes, the playthrough bot and the route model. This is the largest hidden cost. | V11 is a package of its own and a done-when of V3; the bot is extended first, so the world is developed against it. |
-| Leonardo's 16×24 characters come out inconsistent at this size. | Batch 1 is the test, with the key-pose method and a hand pass; by Tue 27 Oct the method is confirmed or the fallback is used: Swec built in the forge on the 16×16 grid, which Dennis can pick between. |
+| The world rewrite touches 18 check files and 15 other tools and smokes, the playthrough bot and the route model among them. This is the largest hidden cost. | V11 is a package of its own and a done-when of V3; the bot is extended first, so the world is developed against it. |
+| Leonardo's 16×24 characters come out inconsistent at this size. | Batch 1 is the test, with the key-pose method and a hand pass; by Tue 27 Oct the method is confirmed or the fallback is used: the 16×24 Swec drawn by hand in the forge, as the 16×16 one was, and Dennis picks between the two. |
 | Dennis's 12 hours a week is on the critical path for the art. | Five batches, about 11 hours in four weeks, scheduled early; every asset has a forge fallback; the NPC redraw is first to cut. |
 | Run length and fight count move with the new routes and Övriga's everywhere zone. | V10 re-runs the model and the simulator; the zone scales are knobs, and Övriga starts at ×0.4. |
 | The Moderator chase becomes unfair on the new layout or with the vehicle. | The landing tiles are data and `check_s16`'s fairness part is the gate; the vehicle is off or the chase scaled if it breaks it. |
-| New Swedish text volume (28 titles and signs, about 8 NPCs, quest steps). | One text thread, Dennis proofreads twice (Wed 18 and Tue 24 Nov); a house with no text is locked, not empty. |
+| New Swedish text volume (14 new titles, 17 new signs, about 8 NPCs, quest steps). | One text thread, Dennis proofreads twice (Wed 18 and Tue 24 Nov); a house with no text is locked, not empty. |
 | Late merge pain on a long-lived branch. | `main` is merged into `world-1.0` at the start of each working day; the art goes to `main`; the world touches mostly data files. |
 | Old saves. | Not kept, by decision: the notice says so (V6). |
 | The contest pack is on hold. | It restarts at G5, after the new art exists to photograph. |
@@ -140,6 +140,6 @@ The contract is `docs/GDD-tech.md` sections 25 to 32. In short:
 ## 9. Open for later
 
 - **The vehicle**: what it is, where it is earned, how fast, whether it works in Övriga ämnen and in a chase, whether it changes the bag. Designed with Dennis when V8 starts (decision Sun 8 Nov).
-- **The map screen's details**: the key, the pad button, whether the current quest step is marked. Discussed when V7 starts.
+- **The map screen's details**: the pad button (the key is M, a proposal), whether the current quest step is marked. Discussed when V7 starts.
 - **Besserwissern's battle sprite**: low priority, after everything above if there is time. The Skalperare change stays on hold.
 - **The breadcrumb signs** in the pinned threads are unchanged for now; fast travel is Later and may replace them.
