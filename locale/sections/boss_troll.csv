@@ -18,4 +18,4 @@ boss_troll_bite,Betet sitter! -{hp} HP\noch en guldlike.,An Argumentera on a red
 boss_troll_bite_bare,Betet sitter! -{hp} HP.,An Argumentera on a red bait with no gold Like to lose. {hp} is the HP lost.,36
 boss_troll_bitten,"Jaha, du bet. Klassiskt.",Stortrollet's line when the player bites a red bait.,36
 boss_troll_ignored,Du ignorerar inlägget.,Any action but Argumentera on a red bait.,36
-boss_troll_status_gold,Guldlikes {n}/{need},Enemy plate status line: the gold Likes held and what a charge takes.,18
+boss_troll_status_gold,Guldlikes,Enemy plate status line after the gold pips: the gold Likes held (the pips count them and show what a charge takes).,18

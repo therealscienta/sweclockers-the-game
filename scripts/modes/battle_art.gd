@@ -114,6 +114,13 @@ static func pip(full: bool) -> Texture2D:
 	return _cache[key]
 
 
+## One 8x8 cell of a boss's gauge in the enemy plate: `pip_full` and `pip_empty` (the boss pips), or `cap`, `cool`, `hot`, `throttle` and `empty`
+## (GrillForce's heat meter). Null when it is not drawn, and the plate then keeps the words alone.
+static func gauge_cell(id: String) -> Texture2D:
+	var path := "res://assets/ui/spr_ui_boss_pips_%s.png" % id.trim_prefix("pip_") if id.begins_with("pip_") else "res://assets/ui/spr_ui_heat_meter_%s.png" % id
+	return _load(path) if ResourceLoader.exists(path) else null
+
+
 ## A status icon (8x8) by id: `tilt`, `lagg`, `overclocked`, `reflect` or `blocked`. Null when it is not drawn yet, and the
 ## plate then shows the status as text alone.
 static func status_icon(id: String) -> Texture2D:

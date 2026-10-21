@@ -162,6 +162,11 @@ func enemy_turn(events: Array[Dictionary]) -> void:
 			r.plain_hit(events, mult)
 
 
+## One pip for each gold Like he holds, of the `BB_TROLL_CHARGE_NEED` a charged Källhänvisning wants.
+func gauge() -> Dictionary:
+	return {"kind": "pips", "full": gold, "total": need()}
+
+
 func status() -> Dictionary:
 	var line := Loc.text("boss_troll_status_gold", {"n": gold, "need": need()})
 	return {"status": line, "icon": "overclocked" if r.stacks > 0 else ""}

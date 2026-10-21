@@ -138,6 +138,12 @@ func status() -> Dictionary:
 	return {"status": "", "icon": ""}
 
 
+## The gauge the enemy plate draws in front of the status words: `{kind: "pips", full, total}` for a row of pips, `{kind: "heat", full, total, hot_at,
+## throttle}` for GrillForce's meter (cells from `hot_at` on are the steam), `{}` for a boss with none.
+func gauge() -> Dictionary:
+	return {}
+
+
 ## The pose the boss rests in after this event.
 func pose() -> String:
 	return "idle"
@@ -146,7 +152,8 @@ func pose() -> String:
 ## The boss part of `BattleRules.view()`.
 func view() -> Dictionary:
 	var line := status()
-	return {"page": page_no, "pages": pages, "tag": Loc.text("boss_hud_page", {"n": page_no, "count": pages}), "status": line.status, "icon": line.icon, "pose": pose()}
+	return {"page": page_no, "pages": pages, "tag": Loc.text("boss_hud_page", {"n": page_no, "count": pages}), "status": line.status, "icon": line.icon, "pose": pose(),
+		"gauge": gauge()}
 
 
 ## Extra turn-limit result: a boss that is still up after `BB_TURN_LIMIT` rounds locks the thread.
