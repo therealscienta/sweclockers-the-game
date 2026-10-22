@@ -1,0 +1,1 @@
+| 2026-10-18 | P-06 Sprite Forge: run 4 of 5 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | fx type, HUD and battle mocks in `tools/forge.py`, `tools/forge_art/ui.py` and `fx.py`, 20 PNGs for rows 37 to 48 of `data/assets.csv` and a contact sheet |

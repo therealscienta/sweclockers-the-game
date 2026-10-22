@@ -1,0 +1,1 @@
+| 2026-10-18 | P-06 Sprite Forge: run 1 of 5 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/forge.py`, `tools/forge_art/`, 26 PNGs for rows 1 to 12 of `data/assets.csv` and a contact sheet |

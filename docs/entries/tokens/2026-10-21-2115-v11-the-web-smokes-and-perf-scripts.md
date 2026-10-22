@@ -1,0 +1,1 @@
+| 2026-10-21 | V11 the web smokes and perf scripts (world-1.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/smoke_lib.cjs`, `smoke_boss_web.cjs`, the rewritten smokes and perf scripts, GDD-tech section 32 as built; about 20 Chromium runs on local CPU (software GL), the 4.7.2 export templates downloaded, no tokens |

@@ -1,0 +1,1 @@
+| 2026-10-18 | P-09 S6 Likes, Points, rank, HUD and save | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Profile`, `Save` and `Session`, the HUD, headless check and web smoke test |

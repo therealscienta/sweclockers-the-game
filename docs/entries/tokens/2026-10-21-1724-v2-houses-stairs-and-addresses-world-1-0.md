@@ -1,0 +1,1 @@
+| 2026-10-21 | V2 houses, stairs and addresses (world-1.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `data/houses.csv` reader, the house kit in `RoomData`, `tools/check_houses.gd` and its fixture, the address rule of `check_strings.py` and GDD-tech section 25 as built |
