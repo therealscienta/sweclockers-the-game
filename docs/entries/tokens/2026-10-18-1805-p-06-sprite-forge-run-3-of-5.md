@@ -1,0 +1,1 @@
+| 2026-10-18 | P-06 Sprite Forge: run 3 of 5 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | item, ui and font support in `tools/forge.py` and `tools/forge_art/`, 13 PNGs for rows 25 to 36 of `data/assets.csv` and a contact sheet |

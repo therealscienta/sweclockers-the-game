@@ -1,0 +1,1 @@
+| 2026-10-20 | Battle sprites 64×64 (art redo job 3, PR #123): Leonardo spend | Leonardo web app (Dennis, on his own plan) | Not stated yet | 0 | 0 | no connector used for the sprites; Dennis generated the 19 images in the web app, so this thread spent no Leonardo credits | the 19 source images of the 28 battle frames |

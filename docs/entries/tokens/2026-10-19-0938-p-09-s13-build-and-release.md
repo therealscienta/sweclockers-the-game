@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S13 Build and release | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | version stamp, `tools/release.sh`, `tools/pack_release.py`, `tools/itch_push.sh`, `tools/check_s13.gd`, iframe and Wine smoke tests, `docs/RELEASE.md` |
