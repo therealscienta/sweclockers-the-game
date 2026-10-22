@@ -162,7 +162,7 @@ Lengths are path tiles from gate to gate as drawn in the sketch script. At 0.25 
 
 A shortcut gate is a barrier that opens when the boss flag is set and stays open, and the player sees the road open: the barrier tile turns to road (the existing `barrier` behaviour). Shortcuts are open roads without fields, so a return trip is quick and safe, which is the point of them.
 
-**Item-gated shortcuts** are reserved, not designed: up to two barriers with an item gate for the vehicle if it lands (the roadmap's V8). Without the vehicle they are simply not on the map. Shortcuts that depend on a key item the game already has are not planned.
+**Item-gated shortcuts** are reserved: up to two barriers with an item gate for the vehicle if it lands (the roadmap's V8). The proposal (`docs/GDD-tech.md` section 31, pending the go or no-go of Sun 8 Nov) is two cuts across bends of R4 and R6 that each save 8 to 12 path tiles, skip no field and change no step of the unlock graph. Without the vehicle they are simply not on the map. Shortcuts that depend on a key item the game already has are not planned.
 
 ## 6. The unlock graph
 
