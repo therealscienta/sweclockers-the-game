@@ -13,7 +13,7 @@ visitor --HTTPS--> Cloudflare --HTTPS (Full strict)--> nginx on the host --HTTP-
 | `docker-compose.yml` | Runs it: port on `127.0.0.1`, read-only, no privileges. |
 | `tools/docker/nginx.conf` | The container's headers, compression and cache rules. |
 | `tools/docker_build.sh` | `docker compose build` with the commit stamp set from git, for building on your own machine. |
-| `tools/docker/remote_unzip.py` | Fetches only the web templates out of Godot's 1.3 GB templates file during the build. |
+| `tools/docker/fetch_godot.py` | Installs the pinned Godot editor in the build (checksum checked) and fetches only the web templates out of Godot's 1.3 GB templates file. Python's standard library only. |
 | `tools/docker/check_headers.sh` | Checks a URL's headers with curl alone (the container or the live site). |
 | `tools/smoke_docker_web.cjs` | Plays the web build from a URL in Chromium and checks the headers and the version stamp. |
 
@@ -158,11 +158,12 @@ The first needs only curl: the page and the engine files come back, `index.wasm`
 | `COPY build/web` fails | `WEB_SOURCE=prebuilt` needs the export in `build/web`. |
 | 502 from nginx | The container is down or on another port: `docker compose ps`, `docker compose logs web`, and the `proxy_pass` port. |
 | Port 8080 is taken | Set `GAME_PORT` and point `proxy_pass` at it. |
-| A local build cannot reach github.com | The build downloads Godot from `GODOT_BASE_URL` (default GitHub's releases) and the apt packages of the base image. Behind a mirror: `--build-arg GODOT_BASE_URL=...` with the same file layout, or `--build-arg BASE_IMAGE=...` for an image that has the packages. |
+| A build cannot reach github.com | The build downloads Godot from `GODOT_BASE_URL` (default GitHub's releases, `<version>-<release>/` folders). Behind a mirror: `--build-arg GODOT_BASE_URL=...` with the same file layout. The base image (`BASE_IMAGE`, `python:3.12-slim-bookworm`) only needs Python 3 and bash. |
+| The build log shows many `ERROR: Unable to load fontconfig` lines | Harmless: the base image has no fontconfig, Godot cannot look for system fonts, and the game draws its own font. The export is the same as one made with it (checked: the same size, and two builds differ by the same few hundred bytes whichever base they use). |
 | No sound until a click | The browser's autoplay rule, not the host (`CLAUDE.md`, the audio lock). |
 
 ## Checked and not checked
 
-Checked on 22 Oct in a Linux box with Docker 29: the image builds from a clean checkout (Godot 4.7.2 exports in the build, about 20 s after the first), `WEB_SOURCE=prebuilt` packs an export without touching Godot, the container is healthy under `docker compose` with a read-only filesystem and no capabilities, the response headers above (gzip, 304, range, the HTTP/1.0 case, the client address from `CF-Connecting-IP`), nginx 1.30 and Caddy 2 in front of it over TLS, `tools/docker/check_headers.sh` against it, and Chromium booting the game from the container to a new game with the stamp equal to the commit (`tools/smoke_docker_web.cjs`). The image is 188 MB; the build cache keeps about 0.8 GB for the Godot layer, which is why a second build is quick. The workflow file passes `actionlint` and runs its build and header check on the pull request that adds it.
+Checked on 22 Oct in a Linux box with Docker 29: the image builds from a clean checkout with no cache in 38 s (Godot 4.7.2 downloads and exports in the build; about 20 s with the Godot layer cached), `WEB_SOURCE=prebuilt` packs an export without touching Godot, the container is healthy under `docker compose` with a read-only filesystem and no capabilities, the response headers above (gzip, 304, range, the HTTP/1.0 case, the client address from `CF-Connecting-IP`), nginx 1.30 and Caddy 2 in front of it over TLS, `tools/docker/check_headers.sh` against it, and Chromium booting the game from the container to a new game with the stamp equal to the commit (`tools/smoke_docker_web.cjs`). The image is 188 MB; the build cache keeps about 0.8 GB for the Godot layer, which is why a second build is quick. The workflow file passes `actionlint` and runs its build and header check on the pull request that adds it.
 
 Not checked: the push to ghcr.io (it happens for the first time on the merge to `main`), the arm64 image (CI builds it; nothing ran it, but its layers are the same files and the official arm64 nginx), a pull from a private package on your server, a real Cloudflare zone (the SSL mode, the cache rule and the `cf-cache-status` values are from Cloudflare's documentation as summarised, not run), and Docker Desktop on Windows.

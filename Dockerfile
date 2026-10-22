@@ -8,7 +8,7 @@
 # Needs BuildKit (Docker 23 or later, or buildx). The image listens on 8080 with plain HTTP, as a non-root user.
 # .github/workflows/docker.yml builds it for linux/amd64 and linux/arm64 and pushes it to ghcr.io from main.
 
-ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_IMAGE=python:3.12-slim-bookworm
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
 # export: Godot, at the version project.godot pins, exports the web preset from this checkout.
 # prebuilt: take the finished web export in build/web (tools/build.sh web, or an unzipped release zip) as it is.
@@ -17,32 +17,23 @@ ARG WEB_SOURCE=export
 
 # The Godot version is the pin in project.godot (engine_pin), so there is no second place to update. It goes
 # through a one-line file: the engine layers below are rebuilt only when the pin changes, not on every edit.
-FROM ${BASE_IMAGE} AS pin
+FROM --platform=$BUILDPLATFORM ${BASE_IMAGE} AS pin
 COPY project.godot /tmp/project.godot
 RUN sed -n 's/^engine_pin="\(.*\)"$/\1/p' /tmp/project.godot > /engine_pin && grep -q . /engine_pin
 
 
-# The editor (to export) and the web export templates (what an export is made from).
+# The editor (to export) and the web export templates (what an export is made from). Python's standard library
+# does the downloading, so the stage needs no apt packages (apt took 15 minutes on a GitHub runner). Godot logs
+# "ERROR: Unable to load fontconfig" on every import because the base image has no fontconfig: the game draws its
+# own font and the export is the same as one made with it.
 FROM --platform=$BUILDPLATFORM ${BASE_IMAGE} AS godot
 ARG BUILDARCH
 ARG GODOT_BASE_URL=https://github.com/godotengine/godot/releases/download
-RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates curl unzip python3 libfontconfig1 libx11-6 libxcursor1 libxi6 libxinerama1 libxrandr2 libgl1 \
- && rm -rf /var/lib/apt/lists/*
 COPY --from=pin /engine_pin /engine_pin
-COPY tools/docker/remote_unzip.py /usr/local/bin/remote_unzip.py
+COPY tools/docker/fetch_godot.py /usr/local/bin/fetch_godot.py
 RUN set -eux; \
-    pin="$(cat /engine_pin)"; ver="${pin%.*}"; tag="${ver}-${pin##*.}"; base="${GODOT_BASE_URL}/${tag}"; \
     case "${BUILDARCH:-amd64}" in amd64) arch=x86_64 ;; arm64) arch=arm64 ;; *) echo "no Godot build for ${BUILDARCH}" >&2; exit 1 ;; esac; \
-    zip="Godot_v${tag}_linux.${arch}.zip"; \
-    curl -fsSL -o "/tmp/${zip}" "${base}/${zip}"; \
-    curl -fsSL "${base}/SHA512-SUMS.txt" | grep " ${zip}\$" > /tmp/sum.txt; \
-    (cd /tmp && sha512sum -c sum.txt); \
-    unzip -q "/tmp/${zip}" -d /tmp/godot; \
-    install -m 0755 "/tmp/godot/Godot_v${tag}_linux.${arch}" /usr/local/bin/godot; \
-    rm -rf /tmp/godot "/tmp/${zip}" /tmp/sum.txt; \
-    python3 -I /usr/local/bin/remote_unzip.py "${base}/Godot_v${tag}_export_templates.tpz" \
-        "/root/.local/share/godot/export_templates/${pin}" version.txt web_nothreads_release.zip web_release.zip; \
+    python3 -I /usr/local/bin/fetch_godot.py "$(cat /engine_pin)" "$arch" "${GODOT_BASE_URL}" /usr/local/bin/godot; \
     godot --headless --version
 
 
