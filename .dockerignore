@@ -1,0 +1,26 @@
+# Only what the export needs goes to the build (and docs/ and the rest of tools/ stay out: they are
+# excluded from the export anyway, and docs/ holds screenshots). A new top-level folder the game reads
+# at run time has to be listed here.
+*
+!project.godot
+!export_presets.cfg
+!icon.svg
+!icon.svg.import
+!default_bus_layout.tres
+!assets
+!data
+!locale
+!scenes
+!scripts
+!tools/build.sh
+!tools/check_strings.py
+!tools/docker
+# WEB_SOURCE=prebuilt takes the finished export from here
+!build/web
+
+# Local leftovers inside the folders above
+**/__pycache__
+locale/strings.csv
+locale/*.translation
+data/build_info.cfg
+.godot

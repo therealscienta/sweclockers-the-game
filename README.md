@@ -13,7 +13,7 @@ One first playthrough is planned at 15 to 20 minutes. All in-game text is Swedis
 
 ## Play
 
-There is no hosted build yet, so this README has no play link. The M3 build (v0.3.0, 19 Oct) exists as two zips, one for the web and one for Windows. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. Where to host them is still open; [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen.
+There is no hosted build yet, so this README has no play link. The M3 build (v0.3.0, 19 Oct) exists as two zips, one for the web and one for Windows. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. The web build is to be hosted by Dennis himself, from a Docker image behind Cloudflare ([`docs/HOSTING.md`](docs/HOSTING.md)); [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen instead.
 
 ## Status
 
