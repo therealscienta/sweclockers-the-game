@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Installs the pinned Godot editor and the web export templates, with nothing but Python's standard library.
 
-Usage: python3 fetch_godot.py <engine_pin, e.g. 4.7.2.stable> <editor arch: x86_64 or arm64> <base url> <editor path>
+Usage: python3 fetch_godot.py <engine_pin, e.g. 4.7.2.stable> <editor arch: x86_64 or arm64> <base url> <editor path> [templates]
 
 Downloads the Linux editor from <base url>/<version>-<release>/ (GitHub's releases), checks it against that release's
-SHA512-SUMS.txt and installs it at <editor path>. The web export templates come out of Godot's export templates
-file, which is 1.3 GB and holds about 20 MB the web build needs, so only those members are read, with HTTP Range
-requests, into ~/.local/share/godot/export_templates/<engine_pin>/. Exits 1 on a bad checksum, a missing member or a
-server that does not do range requests. The Dockerfile uses it so that the Godot stage needs no apt packages.
+SHA512-SUMS.txt and installs it at <editor path>. The export templates come out of Godot's export templates
+file, which is 1.3 GB and holds a few tens of MB the builds need, so only those members are read, with HTTP Range
+requests, into ~/.local/share/godot/export_templates/<engine_pin>/. [templates] is a comma list of `web` (default) and
+`windows` (the release templates of the Windows preset, which asks for a console wrapper too). Exits 1 on a bad
+checksum, a missing member or a server that does not do range requests. The Dockerfile uses it so that the Godot stage
+needs no apt packages, and `.github/workflows/release.yml` uses it for the Windows exe.
 """
 import hashlib
 import io
@@ -20,7 +22,10 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-TEMPLATES = ('version.txt', 'web_nothreads_release.zip', 'web_release.zip')  # thread_support off or on in the web preset
+TEMPLATE_SETS = {
+    'web': ('web_nothreads_release.zip', 'web_release.zip'),  # thread_support off or on in the web preset
+    'windows': ('windows_release_x86_64.exe', 'windows_release_x86_64_console.exe'),  # the console wrapper is on in the Windows preset
+}
 
 
 def open_range(url: str, start: int, end: int):
@@ -97,10 +102,15 @@ def download(url: str, path: Path) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 5:
+    if len(argv) not in (5, 6):
         print(__doc__)
         return 1
     pin, arch, base_url, editor = argv[1], argv[2], argv[3].rstrip("/"), Path(argv[4])
+    sets = argv[5].split(",") if len(argv) == 6 else ["web"]
+    unknown = [t for t in sets if t not in TEMPLATE_SETS]
+    if unknown:
+        print(f"unknown template set {', '.join(unknown)}; choose from {', '.join(TEMPLATE_SETS)}")
+        return 1
     version, release = pin.rsplit(".", 1)  # 4.7.2.stable -> 4.7.2 and stable
     tag = f"{version}-{release}"
     base = f"{base_url}/{tag}"
@@ -120,7 +130,8 @@ def main(argv: list[str]) -> int:
     zip_path.unlink()
     print(f"{editor}: {editor.stat().st_size / 2**20:.0f} MiB, SHA-512 of the zip matches")
 
-    extract_members(f"{base}/Godot_v{tag}_export_templates.tpz", Path.home() / ".local/share/godot/export_templates" / pin, TEMPLATES)
+    wanted = ("version.txt",) + tuple(name for t in sets for name in TEMPLATE_SETS[t])
+    extract_members(f"{base}/Godot_v{tag}_export_templates.tpz", Path.home() / ".local/share/godot/export_templates" / pin, wanted)
     return 0
 
 
