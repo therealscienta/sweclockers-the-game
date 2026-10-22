@@ -14,7 +14,9 @@
   208-255  the open lot kit, 3 rows: 208-210 the back fence, 224-227 the side fences and the ground (224 left, 225 the sign,
            226 the scenery, 227 right), 240-242 the front fence
   256-311  A5, the town ground (`town_ground.py`): eight tiles for each town, S from 256, M 264, F 272, D 280, G 288, K 296, O 304
-  312-383  A5, free (rows 19 to 23)
+  312-339  A5, the sign of each town (`town_signs.py`): four cells for each, two frames of 2x1 tiles, S from 312, M 316, F 320, D 324, G 328,
+           K 332, O 336
+  340-383  A5, free (rows 21 to 23)
 
 Slot letters are the Startsidan area's (F dusk, S ink, W steel, R mist, A sky, H navy) because the sheet is baked for S; the new
 tiles use palette digits. A tile cell holds five colours at most, ink counted. The hedge, the road, the tangle and the fronts are
@@ -23,7 +25,7 @@ ground where they are not walls, so the town's floor shows through.
 """
 import math
 
-from forge_art import fronts, tilesets, town_ground
+from forge_art import fronts, tilesets, town_ground, town_signs
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
@@ -237,6 +239,8 @@ def sheet() -> list[list[str]]:
     out[143] = door()
     out[156:158] = [sign_door(0), sign_door(1)]
     for slot, t in town_ground.tiles().items():             # A5: the ground of each town
+        out[slot] = t
+    for slot, t in town_signs.tiles().items():              # A5: the sign of each town
         out[slot] = t
     return out
 

@@ -53,6 +53,8 @@ signal moderator_caught
 
 const TILE := RoomData.TILE
 const WALK_FPS := 8.0
+## The frames of a town's sign on the map (A5): the strip is two frames side by side, each two tiles wide.
+const SIGN_FRAMES := 2
 ## The `door_blocked` gate of a building the Moderator has locked.
 const GATE_MODERATOR := "moderator"
 ## The `door_blocked` gate of the front of a locked house (houses.csv class L): a gate that never opens.
@@ -597,6 +599,9 @@ func _build_props() -> void:
 	_view.set_cast(cast)
 	for t in room.clerks:
 		_add_actor(t, Art.npc(room.clerks[t]), 2.0, true)
+	for t in room.signs:  # a town's sign: two frames of two tiles that blink, sway or turn at 2 fps (A5)
+		var sign_sprite := _add_prop(t, Art.tile(room.signs[t], room.tileset), 2.0)
+		sign_sprite.hframes = SIGN_FRAMES
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"

@@ -93,6 +93,7 @@ var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home};
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
 var decor: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over a . or Z tile; the player walks over it
+var signs: Dictionary[Vector2i, String] = {}  ## the town signs hung on a hedge (town_signs.csv, A5): the tile of the left half -> the sprite id of its two-frame strip; they are pictures, not objects
 var clerks: Dictionary[Vector2i, String] = {}  ## the NPC sprite of a person who stands on a # tile behind a shop point (clerks.csv): drawn over the wall, never an object
 var rect_props: Array[Dictionary] = []  ## {at, w, h, slot}: the rectangles of props.csv with `w` and `h`, which a room without a tileset draws as a stand-in building
 var regions: Array[Dictionary] = []  ## {rect: Rect2i, area}: the towns of a map, in file order (map_regions.csv); the last one that holds a tile wins
@@ -133,6 +134,9 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 	if FileAccess.file_exists(dir + "clerks.csv"):
 		for row in CsvTable.rows(dir + "clerks.csv"):
 			rooms[row.room].clerks[_tile(row)] = String(row.sprite)
+	if FileAccess.file_exists(dir + "town_signs.csv"):
+		for row in CsvTable.rows(dir + "town_signs.csv"):
+			rooms[row.room].signs[_tile(row)] = String(row.sprite)
 	if FileAccess.file_exists(dir + "map_regions.csv"):
 		for row in CsvTable.rows(dir + "map_regions.csv"):
 			var rect := Rect2i(int(row.col), int(row.row), int(row.w), int(row.h))

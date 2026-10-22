@@ -29,6 +29,9 @@ const SLOTS: Dictionary[String, Array] = {
 	"ov_ground_k": [296, 8], "ov_ground_o": [304, 8],
 	# A5: the skin of an interior, in the seven interior sets (slots 80 to 99; tools/forge_art/interiors.py): the wall autotile and four floors.
 	"ov_wall_skin": [80, 16], "ov_floor_skin": [96, 4],
+	# A5: the sign of each town of the map, two frames of 2x1 tiles (four cells; tools/forge_art/town_signs.py).
+	"ov_town_sign_s": [312, 4], "ov_town_sign_m": [316, 4], "ov_town_sign_f": [320, 4], "ov_town_sign_d": [324, 4],
+	"ov_town_sign_g": [328, 4], "ov_town_sign_k": [332, 4], "ov_town_sign_o": [336, 4],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {
