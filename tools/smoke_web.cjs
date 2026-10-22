@@ -159,7 +159,12 @@ async function playBattle(page, logs, ms = 150000) {
 	expect(logs.some((l) => l.startsWith("[S5] menu round 1")), "the battle opens its menu once Z has closed the opening line");
 	await shot("s4-web-battle.png");
 	expect(await playBattle(page, logs), "the battle is played to its result screen and the EncounterManager hands control back");
-	expect(logs.some((l) => l.startsWith("[S4] rewards") && l.includes('"outcome": "win"')), "the win is rewarded");
+	// The fight is played by a masher (Attack, Defend under 45 % HP), so it is not always won: it can also be lost, or hit the turn
+	// limit and end in a timeout (on 22 Oct two runs in twelve were not won, one of them a timeout). Whatever the result, the EncounterManager has to pay it out as a
+	// battle outcome. The win's own rewards are checked by smoke_s5_web.cjs, whose fights are seeded.
+	const rewards = logs.find((l) => l.startsWith("[S4] rewards")) || "no [S4] rewards line";
+	const outcome = (rewards.match(/"outcome": "(\w+)"/) || [])[1];
+	expect(["win", "lose", "flee", "timeout"].includes(outcome), `the result of the fight is paid out as a battle outcome (${rewards})`);
 	await sleep(300);
 
 	// Back down the field to the front of Startsidan and up through its door to S1.

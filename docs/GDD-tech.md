@@ -831,9 +831,9 @@ The M6 polish item "juice" (PR #139): screen shake, a hit flash, a short hit-sto
 **Verify.** `godot --headless --fixed-fps 60 --path . --script res://tools/check_juice.gd` prints `JUICE CHECK PASS` (`check_all.sh` runs it). Six parts: the data (every shake the code asks for has its two constants, small whole pixels, short times, the text, the strips); `Shake` and `PixelBurst` on their own; the setting in its own file; a battle (what shakes and what does not, how much, the flash); a stage (stomp, hit, a boss's hit, the three blasts, the hit-stop, and the stage's dice the same with the shake on and off); and `Main` (the popup's spot, length, hold under the ink, merging and drop under a screen without a spot, the rank-up burst, the HUD hop, the settings row). `check_s5` (the layout loop looks in `_scene`) and `check_s11` (the new row) were adjusted. `tools/smoke_juice_firefox.py` (PR #150) plays the web export in Firefox and checks the +Likes popup, the rank-up burst, the hit flash, that every kick moves in whole pixels within its `FX_*` size and time, palette-exact frames (the Fade and the enemy's fade-out use alpha by design and are skipped) and the Skärmskakning setting across a reload; it is not in `check_all.sh` (`tools/firefox_lib.py` says what it needs). `tools/shoot_juice.gd` records the effects frame by frame in the real engine (`xvfb-run -a godot --path . --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/shoot_juice.gd -- --out=<dir> [take ...]`) and `tools/juice_gif.py` makes before and after GIFs; neither is in `check_all.sh`.
 
 
-## 25. Houses, stairs and addresses (V2, built on `world-1.0`)
+## 25. Houses, stairs and addresses (V2, built)
 
-Sections 25 to 33 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`, the world in `docs/WORLD-1.0.md`, the art in `docs/ART-BIBLE.md` section 12). Sections 25 and 27 (V2 and V4) and, with the world data, 28 (V3) are built on the `world-1.0` branch; section 30 is built; the others are not. Where the built game differs, the code wins and these sections are updated by the PR that differs.
+Sections 25 to 33 are the contract for the 1.0.0 overhaul (`docs/ROADMAP-1.0.md`, the world in `docs/WORLD-1.0.md`, the art in `docs/ART-BIBLE.md` section 12). Sections 25, 27, 28, 29, 30 and 32 (V2, V4, V5, V7, V6, V3 and V11) are built and in `main` since the world merged on 22 Oct (#190), and so are 26 (V1) and 33 (V12 to V14); section 31, the vehicle, is a design with Dennis's go and its build is open. Where the built game differs, the code wins and these sections are updated by the PR that differs.
 
 **Terms.** A *house* is a front door on `MAP` and one interior room, with an optional second floor. Its interior is 9×6 (small), 14×8 (medium) or 20×11 (large) tiles. The ground-floor room id is the house id (`S1`, `D2`); a second floor keeps its old id (`D3`). There is no door into a house but the front door.
 
@@ -903,7 +903,7 @@ ASSUMED (V1):
 - The band fades to 0.3 alpha instead of moving to the bottom: a band that jumped with every step along row 1 would be harder to read than one that dims, and the heads never reach the bottom row's band.
 - With today's 16 px files nothing changes on any screen: 17 first frames (S1, F1, M1, D1, G1, K1, O1, the map and the Moderator's chase) were identical byte for byte before and after.
 
-## 27. Spawn zones by region (V4, built on `world-1.0`)
+## 27. Spawn zones by region (V4, built)
 
 Before V4 a zone was a glyph: a `Z` tile in a room, drawn as `ov_tangle` where the room had a `zone_sprite`, with a room-wide `zone_scale`, and an encounter row was keyed by the room id (`D2` and `G2` split into `w` and `e` at `split_x`). The 1.0.0 world has fields, hidden yards and one everywhere town, so zones are data rectangles. `zone_sprite`, `split_x` and `RoomData.zone_id(tile)` are gone.
 
@@ -934,7 +934,7 @@ The Moderator of section 23 keeps every rule and number; only the doors move. Th
 
 **Fairness is a layout constraint.** `check_s16`'s `fair` part runs from every landing: each shortest straight run to each way out (the nearest house door, the other derail house, O3 and the road) wins by `MOD_ESCAPE_MARGIN` (2 tiles; the closest margins on the shipped data are 8 for O1 and 4 for O2), and standing still is caught in about 3 s. The first landing tried for O1, (12,14), put the door of O2 behind the Moderator; the bot found it by being caught, and the check now runs every way out instead of the nearest alone. The rule that every entry to O1 or O2 derails once warned, until a ban clears `mod_warned`, is the design of 20 Oct ("an escape keeps the warning, so the next derail starts a chase at once"): the second house is entered by escaping a chase through its door, or O3's door is the third way. The `data` part reads the landings file and the new door rows, and the `flow` part plays the chase through `Main` with real input from the front door. The vehicle must not break this (section 31).
 
-## 29. The map screen (V7, a Should, built on `world-1.0`)
+## 29. The map screen (V7, a Should, built)
 
 A full-screen map of the world, generated from `MAP`'s grid, `data/map_regions.csv` and `data/houses.csv`, so it always matches the data and grows with it. It shows where the player is and the address of every house, and nothing about what is inside one.
 
@@ -1074,7 +1074,7 @@ Nineteen check files and seventeen other tools and smokes name rooms by id, walk
 | `forge.py` | Its room previews and map preview, and in `--check` the new sprite sizes (section 26). |
 | `check_s13.gd` | No change: it fails until `include_filter` of both presets lists every new data file that is read without an import. |
 
-## 33. Boss battles, Specials and rank perks (V12 to V14, planned)
+## 33. Boss battles, Specials and rank perks (V12 to V14, built)
 
 The design of the four bosses, the Specials and the perks is `docs/GDD-bosses.md` (the V12 note); this section is the engine contract it builds on. Dennis decided on 21 Oct (evening) that the side-scroll boss stages leave 1.0.0: with the bigger world the platformer felt out of place, and the game should be one game. The bosses are fought in the turn-based battle of section 15, "RPG lite", and the progression gets two things so the run does not turn monotonous. Source: `/mnt/project-files/ideas/boss-and-progression-decisions.md`.
 
@@ -1101,7 +1101,7 @@ The design of the four bosses, the Specials and the perks is `docs/GDD-bosses.md
 
 **Verify.** `check_s5` plays each boss pattern with forced dice (phases, the signature rule, a win and a defeat), each Special against the enemy it answers and each rank perk; `balance_sim.gd` and the playthrough bot fight every boss with both policies; `smoke_s7_web.cjs` plays one boss battle in the web build; a first-frame screenshot of every boss in battle is looked at.
 
-## 34. World art polish (A5, built on `world-1.0`)
+## 34. World art polish (A5, built)
 
 The look of the mock-ups of `docs/screenshots/art-overhaul/`, kept calm (`docs/ART-BIBLE.md` sections 12.4 and 12.5). Four parts, built in this order and cut in the reverse; none changes a rule, a number the game computes, the dice or a save, and none names an autoload from `RoomView` or `CastShadow` (`check_props.gd` builds a `RoomView` before the autoloads exist).
 
