@@ -17,6 +17,7 @@ The form is one fenced text block, so it survives being pasted into a mail or a 
 A web zip opened from disk (`index.html` by double-click) does not run: the browser blocks the fetch of `index.wasm` and `index.pck` from a `file://` origin (checked in Chromium: "Cross origin requests are only supported for protocol schemes"). The zip served from any web server runs, and the title shows `v0.4.0 (b52c5a1)` with the console line `[Game] v0.4.0 (b52c5a1) Godot 4.7.2.stable`. Hosting is still open (plan section 10, Dennis decides before M7), so for the playtests the options are:
 
 - **A link** on any static host (`docs/RELEASE.md`: unzip and serve the folder; no special headers; the itch.io steps there stay ready, with the page set to Restricted). A private link is enough for three testers. This is the only option a tester without Python can use. Dennis chose this on 21 Oct and asked about a Cloudflare Worker, which works with one change (next section).
+- **Dennis's own host** (22 Oct): a Docker image behind his reverse proxy and Cloudflare, `docs/HOSTING.md`. Same as a link for a tester; the version line on the title says which build runs.
 - **The local server** in the guide (`python -m http.server`), which works for SweClockers readers who have Python and is a poor first impression for anyone else.
 - **Windows only** for the testers who cannot reach a link. The plan wants both builds tested, so at least one tester should still get the web build.
 

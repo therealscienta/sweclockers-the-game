@@ -2,7 +2,7 @@
 
 How a milestone build gets from `main` to two files: one web zip and one Windows zip. The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
 
-**Hosting is open (19 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Nothing in the pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
+**Hosting (19 Oct, updated 22 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Dennis chose on 22 Oct to host the web build himself behind Cloudflare's proxy, from a Docker image: see `docs/HOSTING.md` (the `Dockerfile` exports the game itself, or packs the web zip's contents). Nothing in the release pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
 
 ## Make a release
 
@@ -67,6 +67,10 @@ Nothing here can be done from a cloud session: it publishes under your account.
 6. **Before you share the link:** play the page once in the browser, on a different computer if you can, and run the Windows zip once (checklist below). Then set the page to Restricted or Public.
 
 With butler (optional, and faster for later builds): install it, `butler login`, then `ITCH_TARGET=<user>/<slug> tools/itch_push.sh`. It pushes the channels `web` and `windows` with the version as the build label, after checking `SHA256.txt`. Tick "played in the browser" on the web upload once, in Edit game, Uploads: butler cannot set it. The page's visibility stays as you left it.
+
+## Self-hosting with Docker
+
+`docs/HOSTING.md` has the steps. In short: `.github/workflows/docker.yml` builds an nginx image that holds the web export (Godot 4.7.2 exports it inside the build) on every merge to `main` that changes the game and pushes it to `ghcr.io/therealscienta/sweclockers-the-game`; the server runs `docker compose pull && docker compose up -d`. The same image builds on your own machine with `tools/docker_build.sh`, or `WEB_SOURCE=prebuilt docker compose build` packs the unzipped web zip in `build/web`. A new cut is a new image, then a purge of Cloudflare's cache if the zone caches the game files.
 
 ## A Cloudflare Worker (optional, the owner's account)
 
