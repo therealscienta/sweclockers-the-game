@@ -7,7 +7,7 @@ Decided with Dennis on 22 Oct 2026, in force from the PR that adds this page. It
 | Branch or tag | What it is | Who changes it |
 |---|---|---|
 | `main` | The integration branch and the next version. Every PR starts here. Its Docker image is `:main`. | PRs, merged by Dennis with a merge commit (no squash) |
-| `release/X.Y` (`release/0.4`, `release/1.0`) | One shipped line. Only fixes after the cut, never features. | Backport PRs and the release PR, merged by Dennis |
+| `release/X.Y` (`release/1.0`, later `release/1.1`) | One shipped line. Only fixes after the cut, never features. | Backport PRs and the release PR, merged by Dennis |
 | `claude/project-thread-*` and other feature branches | One branch for one piece of work, deleted after the merge. | The thread that owns it |
 | `vX.Y.Z`, `vX.Y.Z-rc.N` | A release, on the tip of its `release/X.Y`. Never moved, never deleted. | Dennis only |
 
@@ -31,11 +31,11 @@ Dennis does it, or tells a thread to (it is his call because the cut decides wha
 
 ```
 git fetch origin --tags
-git switch -c release/1.0 origin/main        # or from a tag: git switch -c release/0.4 v0.4.0
+git switch -c release/1.0 origin/main        # or from a tag, if an old version needs a fix: git switch -c release/0.4 v0.4.0
 git push -u origin release/1.0
 ```
 
-Then a small PR on `main` moves its `config/version` to the next line (`1.1.0` after `release/1.0`; nothing after `release/0.4`, which is cut from a tag). A branch that is cut from an older commit than the workflows (`release/0.4` from `v0.4.0`) has no `release.yml`, no `tools/check_release_tag.sh` and no `tools/docker/fetch_godot.py` yet: bring them in with the first backport PR (`git checkout origin/main -- .github/workflows/release.yml tools/check_release_tag.sh tools/docker/fetch_godot.py`) before the first tag. That PR also gives the branch this page and the `CLAUDE.md` rules, which a thread reads from the branch it works on. Then run the workflow by hand on the branch (Actions, Release, Run workflow, pick the branch): it builds and keeps the files as an artifact without publishing, which shows whether an older branch still builds in CI before a tag depends on it. That path is untested; the same build ran green on a runner for the pull request that added the workflow.
+Then a small PR on `main` moves its `config/version` to the next line (`1.1.0` after `release/1.0`; nothing after a branch cut from a tag). A branch that is cut from an older commit than the workflows (a `release/0.4` from `v0.4.0`, say) has no `release.yml`, no `tools/check_release_tag.sh` and no `tools/docker/fetch_godot.py` yet: bring them in with the first backport PR (`git checkout origin/main -- .github/workflows/release.yml tools/check_release_tag.sh tools/docker/fetch_godot.py`) before the first tag. That PR also gives the branch this page and the `CLAUDE.md` rules, which a thread reads from the branch it works on. Then run the workflow by hand on the branch (Actions, Release, Run workflow, pick the branch): it builds and keeps the files as an artifact without publishing, which shows whether an older branch still builds in CI before a tag depends on it. That path is untested; the same build ran green on a runner for the pull request that added the workflow.
 
 ## A fix for a released line
 
@@ -68,7 +68,7 @@ Whoever asks for a fix in a line names the line ("fix this in 1.0"). Without it 
    git push origin v1.0.0-rc.1
    ```
 
-3. `.github/workflows/release.yml` runs on the tag. `tools/check_release_tag.sh` first: the name must be `vX.Y.Z` or `vX.Y.Z-rc.N`, `project.godot` must say `X.Y.Z`, and the commit must be on `origin/release/X.Y`, or nothing is built. Then it installs the pinned Godot, exports the web and Windows presets, runs `tools/check_all.sh`, packs the zips with `tools/pack_release.py` and, in a second job that is the only one with write access, publishes the release: both zips, `SHA256.txt` and `BUILD.txt`, with the list of merged PRs added by GitHub. An `-rc.N` tag is marked as a pre-release; "Latest" goes to the highest non-candidate version, so `v0.4.1` after `v1.0.0` does not take it. The dry run on the pull request that added it took 4 min 47 s on a GitHub runner, 3 min 37 s of it the checks.
+3. `.github/workflows/release.yml` runs on the tag. `tools/check_release_tag.sh` first: the name must be `vX.Y.Z` or `vX.Y.Z-rc.N`, `project.godot` must say `X.Y.Z`, and the commit must be on `origin/release/X.Y`, or nothing is built. Then it installs the pinned Godot, exports the web and Windows presets, runs `tools/check_all.sh`, packs the zips with `tools/pack_release.py` and, in a second job that is the only one with write access, publishes the release: both zips, `SHA256.txt` and `BUILD.txt`, with the list of merged PRs added by GitHub. An `-rc.N` tag is marked as a pre-release; "Latest" goes to the highest non-candidate version, so `v0.4.1` after `v1.0.0` does not take it. The dry runs on the pull request that added it took 4 min 47 s and about 9 minutes on GitHub runners, 3 min 37 s of the first in the checks.
 4. If the workflow fails, fix what it names and run it again from the Actions tab; the tag stays. A release that already exists gets its files replaced. If the build itself was wrong, never move or delete the tag: bump the patch (`v1.0.1`) and tag again. The exception is a release nobody has used, which Dennis may delete together with its tag.
 5. A pull request that changes the release machinery, and the Actions tab's "Run workflow", run the same build and keep the files as the run's artifact for 14 days. They publish nothing.
 
@@ -93,7 +93,7 @@ Settings, General, Pull Requests: allow merge commits (the recipe above is writt
 
 ## When to cut
 
-- **`release/0.4`: now is fine, and costs nothing.** `v0.4.0` (21 Oct, `b52c5a1`) is the build the playtest kit names and the fallback in the roadmap, and `main` has since moved 155 commits (the world, the boss battles). A tester on 0.4.0 whose bug needs a fix would otherwise have no place to get it. Cut it from the tag and leave it empty until needed. Its fixes will mostly go straight to the branch ("release only"), since `main` no longer looks like it; add the workflow files with the first of them. Retire the branch after the contest.
+- **`release/0.4`: not cut (Dennis, 22 Oct).** `v0.4.0` (21 Oct, `b52c5a1`) stays a tag, the build the playtest kit names and the fallback in the roadmap. If a tester's bug on 0.4.0 ever needs a fix, cut the branch from the tag then ("Cutting a release branch" has the commands and the workflow files to bring in). Its fixes would mostly be "release only", because `main` has moved 155 commits since (the world, the boss battles).
 - **`release/1.0`: at the release candidate, Wed 25 Nov, not at the feature freeze, Wed 18 Nov.** From the freeze until the candidate `main` takes fixes only, so a branch would double every fix for a week with nothing to protect. Cut at the candidate, tag `v1.0.0-rc.1`, and `main` is free from that moment for anything that must not be in 1.0.0. Cut earlier (at the freeze) if post-1.0 work is going to be merged before 27 Nov. The submitted build is `v1.0.0` on `release/1.0` (Fri 27 Nov), with Sat 28 to Mon 30 Nov as buffer for `v1.0.1`.
 - Later lines (`release/1.1`) follow the same rule: cut when `main` needs to take work that the shipped version must not have.
 
