@@ -6,6 +6,8 @@ extends SceneTree
 ## takes the hit pose of both sides, and `fx` plays an attack so the spark and the damage number are in the frame.
 
 const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
+## The area whose room a boss's link is in, which is the area the fight reports (and so the backdrop it stands on).
+const BOSS_AREAS: Array[String] = ["D", "G", "K", "O"]
 const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "bot_spam", "bot_scalper", "fan_intal", "fan_amdo", "fan_nvidja"]
 
 var _out := "user://shots"
@@ -34,7 +36,7 @@ func _initialize() -> void:
 	for id in ids:
 		var boss := id.begins_with("boss_")
 		if boss:
-			em.start({"kind": "boss", "stage_id": "B%d" % (BOSSES.find(id) + 1), "mode": "battle", "level": 1, "enemy_id": id, "seed": 5, "area": "S"})
+			em.start({"kind": "boss", "stage_id": "B%d" % (BOSSES.find(id) + 1), "mode": "battle", "level": 1, "enemy_id": id, "seed": 5, "area": BOSS_AREAS[BOSSES.find(id)]})
 		else:
 			em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 3, "enemy_id": id, "seed": 5, "area": "S"})
 		await _wait(func() -> bool: return em.mode_node != null, 30.0)
