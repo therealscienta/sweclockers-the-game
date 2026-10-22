@@ -900,8 +900,8 @@ DECOR_O = [bubble("dots"), bubble("q"), big_q(), banana(), sock(), confetti(), c
            duck(), doodle()]
 
 ASSETS = [
-    Asset("ov_marknad", {"tiles": tileset(PROPS_M, DECOR_M)}),   # no boss link in Marknad
-    Asset("ov_grafikkort", {"tiles": tileset(PROPS_G, DECOR_G, BOSS_LINK, True)}),
-    Asset("ov_kylning", {"tiles": tileset(PROPS_K, DECOR_K, BOSS_LINK, True)}),
-    Asset("ov_ovriga", {"tiles": tileset(PROPS_O, DECOR_O, BOSS_LINK)}),
+    Asset("ov_marknad", {"tiles": tileset(PROPS_M, DECOR_M, "M")}),   # no boss link in Marknad
+    Asset("ov_grafikkort", {"tiles": tileset(PROPS_G, DECOR_G, "G", BOSS_LINK, True)}),
+    Asset("ov_kylning", {"tiles": tileset(PROPS_K, DECOR_K, "K", BOSS_LINK, True)}),
+    Asset("ov_ovriga", {"tiles": tileset(PROPS_O, DECOR_O, "O", BOSS_LINK)}),
 ]

@@ -12,7 +12,7 @@ background so the floor under them shows through.
   28     lock overlay   29-30 pickup base          Multi-tile props run TL TR BL BR.
   31-32  Kaffemaskin    33-34 news board  35-36 help board
 """
-from forge_art import area_tiles, tiles
+from forge_art import area_tiles, interiors, tiles
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
@@ -466,15 +466,18 @@ def stairs(up: bool) -> list[str]:
 STAIRS = [stairs(True), stairs(False)]                  # slots 64-65 of the D, G and K sets
 
 
-def tileset(props: list[list[str]], decor: list[list[str]], boss_link: list[list[str]] | None = None,
+def tileset(props: list[list[str]], decor: list[list[str]], skin: str, boss_link: list[list[str]] | None = None,
             with_stairs: bool = False) -> list[list[str]]:
-    """The 64 slots of a set, and for a set whose houses have a second floor (`with_stairs`) the stairs in 64 and 65, a row of 80 in all."""
+    """The 112 slots of an interior set: 0-63 as ever, the stairs in 64 and 65 for a set whose houses have a second floor (`with_stairs`),
+    and the skin of its interior (A5, `interiors.py`) in 80-95 (the wall) and 96-99 (the floors); the rest is blank."""
     assert len(props) == 12 and len(decor) == 11, (len(props), len(decor))
+    wall, floor = interiors.skin(skin)
     out = shared(boss_link) + props + decor
-    return out + STAIRS + [BLANK] * 14 if with_stairs else out
+    out += (STAIRS + [BLANK] * 14) if with_stairs else [BLANK] * 16
+    return out + wall + floor + [BLANK] * 12
 
 
 ASSETS = [
-    Asset("ov_hub", {"tiles": tileset(PROPS_HUB, DECOR_HUB)}),
-    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, BOSS_LINK, True)}),
+    Asset("ov_hub", {"tiles": tileset(PROPS_HUB, DECOR_HUB, "hub")}),
+    Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, "D", BOSS_LINK, True)}),
 ]

@@ -27,6 +27,8 @@ const SLOTS: Dictionary[String, Array] = {
 	# A5: the ground of each town of the map, eight tiles (`Art.ground`; tools/forge_art/town_ground.py).
 	"ov_ground_s": [256, 8], "ov_ground_m": [264, 8], "ov_ground_f": [272, 8], "ov_ground_d": [280, 8], "ov_ground_g": [288, 8],
 	"ov_ground_k": [296, 8], "ov_ground_o": [304, 8],
+	# A5: the skin of an interior, in the seven interior sets (slots 80 to 99; tools/forge_art/interiors.py): the wall autotile and four floors.
+	"ov_wall_skin": [80, 16], "ov_floor_skin": [96, 4],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {
@@ -63,6 +65,12 @@ static func tile(id: String, area := "") -> Texture2D:
 ## draw it (the thread tilesets have one floor and no towns).
 static func ground(town: String, area := "MAP") -> Texture2D:
 	return _from_tileset("ov_ground_" + town.to_lower(), area)
+
+
+## The skin of an interior (`id` is `ov_wall_skin` or `ov_floor_skin`): a strip from the area's tileset, or null for a set that does not draw it,
+## and the room then keeps the plain wall and floor. Only the seven interior sets have it: the map's slots 80 to 99 are the house kit.
+static func skin(id: String, area: String) -> Texture2D:
+	return _from_tileset(id, area)
 
 
 ## A board that has paid out: the last frame of its strip with the accents turned grey, one frame that stands still. Whatever the

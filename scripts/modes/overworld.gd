@@ -151,6 +151,7 @@ func _ready() -> void:
 	_view.shade_top = Game.const_int("SHADE_TOP_PX")
 	_view.shade_side = Game.const_int("SHADE_SIDE_PX")
 	_view.shadow_offset = Vector2i(Game.const_int("SHADE_PROP_DX"), Game.const_int("SHADE_PROP_DY"))
+	_view.skin_sizes = Game.const_int("SKIN_SIZES")
 	_oval_half = Vector2i(Game.const_int("SHADE_OVAL_HALF_W"), Game.const_int("SHADE_OVAL_HALF_H"))
 	_player_oval = CastShadow.attach_oval(_player, _oval_half, Palette.INK)
 

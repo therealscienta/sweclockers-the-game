@@ -42,6 +42,9 @@ var drawn := 0
 var shade_top := 3
 var shade_side := 2
 var shadow_offset := Vector2i(1, 2)
+## Interiors (A5): how many house sizes wear the skin that repeats their front (`RoomData.SIZE_RANK`, data/constants.csv `SKIN_SIZES`); the
+## overworld sets it, and a check that makes its own view leaves all three.
+var skin_sizes := 3
 ## Draws the shade of the walls and the shadows of the props and the objects; the Art Bible's calm look is on, a check turns it off to see
 ## the plain tiles.
 var shadows := true: set = _set_shadows
@@ -51,8 +54,12 @@ var _cast: Dictionary[Vector2i, Texture2D] = {}
 
 func set_room(value: RoomData) -> void:
 	room = value
-	_wall = Art.tile("ov_wall", room.tileset)
-	_floor = Art.tile("ov_floor", room.tileset)
+	var skin: bool = room.house != "" and RoomData.SIZE_RANK.get(room.house_size, RoomData.SIZE_RANK.size()) < skin_sizes
+	_wall = Art.skin("ov_wall_skin", room.tileset) if skin else null
+	_floor = Art.skin("ov_floor_skin", room.tileset) if skin else null
+	if _wall == null or _floor == null:  # the plain look: a room that is not a house, a size that is cut, or a set with no skin drawn
+		_wall = Art.tile("ov_wall", room.tileset)
+		_floor = Art.tile("ov_floor", room.tileset)
 	_road = Art.tile("ov_road", room.tileset)
 	_zone = Art.tile("ov_tangle", room.tileset) if room.shows_zones() else null
 	_sheet = Art.tileset(room.tileset)

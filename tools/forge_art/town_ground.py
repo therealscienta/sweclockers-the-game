@@ -23,7 +23,7 @@ def _rng(town: str, variant: int) -> random.Random:
     return random.Random(f"ground:{town}:{variant}")
 
 
-def _specks(c: Canvas, rng: random.Random, n: int, col: str, on: str) -> None:
+def specks(c: Canvas, rng: random.Random, n: int, col: str, on: str) -> None:
     """`n` single pixels of `col`, only on pixels that are `on` now, so a speck never breaks a joint or a feature."""
     placed = tries = 0
     while placed < n and tries < 200:
@@ -66,7 +66,7 @@ def startsidan(v: int) -> list[str]:
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, DUSK)
     _joints(c, NAVY)
-    _specks(c, rng, 4, INK, DUSK)
+    specks(c, rng, 4, INK, DUSK)
     if v == 7:
         for i in range(5, 11):
             c.px(i, 5, NAVY)
@@ -81,7 +81,7 @@ def marknad(v: int) -> list[str]:
     rng = _rng("M", v)
     c = Canvas(16, 16)
     _bricks(c, BROWN, INK, rng, SAND, 0.55 if v in FEATURED else 0.35)
-    _specks(c, rng, 2, MAROON, BROWN)
+    specks(c, rng, 2, MAROON, BROWN)
     return c.rows()
 
 
@@ -92,7 +92,7 @@ def fyndtradar(v: int) -> list[str]:
     c.rect(0, 0, 15, 15, DUSK)
     _joints(c, FOREST)
     c.px(15, 15, LIME)
-    _specks(c, rng, 4, INK, DUSK)
+    specks(c, rng, 4, INK, DUSK)
     if v in FEATURED:
         x, y = (3, 4) if v == 6 else (8, 8)
         c.rect(x, y, x + 2, y, LIME)
@@ -106,8 +106,8 @@ def stationara(v: int) -> list[str]:
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, BROWN)
     _joints(c, INK)
-    _specks(c, rng, 4, SAND, BROWN)
-    _specks(c, rng, 3, MAROON, BROWN)
+    specks(c, rng, 4, SAND, BROWN)
+    specks(c, rng, 3, MAROON, BROWN)
     if v in FEATURED:
         x, y = (4, 5) if v == 6 else (9, 8)
         c.rect(x, y, x + 1, y + 1, SAND)
@@ -153,14 +153,14 @@ def ovriga(v: int) -> list[str]:
     rng = _rng("O", v)
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, DUSK)
-    _specks(c, rng, 6, INK, DUSK)
+    specks(c, rng, 6, INK, DUSK)
     for _ in range(4 if v in FEATURED else 2):
         x, y = rng.randrange(1, 14), rng.randrange(1, 15)
         if c.get(x, y) == DUSK and c.get(x + 1, y) == DUSK:
             c.px(x, y, VIOLET)
             c.px(x + 1, y, VIOLET)
     if v in FEATURED:
-        _specks(c, rng, 1, PAPER, DUSK)
+        specks(c, rng, 1, PAPER, DUSK)
     return c.rows()
 
 

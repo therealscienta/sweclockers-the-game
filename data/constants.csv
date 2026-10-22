@@ -529,3 +529,4 @@ SHADE_TOP_PX,3,px,"Shadows: the rows of shade on the floor under a wall that sta
 SHADE_SIDE_PX,2,px,"Shadows: the columns of shade on the floor beside a wall that stands west of it"
 SHADE_OVAL_HALF_W,6,px,"Shadows: half the width of the oval under a character's feet (13 px wide)"
 SHADE_OVAL_HALF_H,2,px,"Shadows: half the height of that oval (5 px tall)"
+SKIN_SIZES,3,sizes,"Interiors (A5): how many house sizes wear the skin that repeats their front, counted L then M then S (3 all, 2 L and M, 1 L only, 0 none); the cut order of docs/ROADMAP-1.0.md section 4"
