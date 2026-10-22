@@ -24,6 +24,9 @@ const SLOTS: Dictionary[String, Array] = {
 	# A4: the boarded door of a locked house, the closed sign beside it, the notice on a stub road's gate (the map set), and the stairs
 	# of the three sets that have a second floor (D, G and K, slots 64 and 65).
 	"ov_door_boarded": [172, 1], "ov_sign_closed": [173, 2], "ov_barrier_stub": [175, 1], "ov_stairs_up": [64, 1], "ov_stairs_down": [65, 1],
+	# A5: the ground of each town of the map, eight tiles (`Art.ground`; tools/forge_art/town_ground.py).
+	"ov_ground_s": [256, 8], "ov_ground_m": [264, 8], "ov_ground_f": [272, 8], "ov_ground_d": [280, 8], "ov_ground_g": [288, 8],
+	"ov_ground_k": [296, 8], "ov_ground_o": [304, 8],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {
@@ -54,6 +57,12 @@ static var _cache: Dictionary[String, Texture2D] = {}
 static func tile(id: String, area := "") -> Texture2D:
 	var strip := _from_tileset(id, area)
 	return strip if strip != null else _load("res://assets/tiles/tile_%s.png" % id, id)
+
+
+## The paving of a town of the map (`town` is its area letter): a strip of eight tiles in the map's tileset, or null for a set that does not
+## draw it (the thread tilesets have one floor and no towns).
+static func ground(town: String, area := "MAP") -> Texture2D:
+	return _from_tileset("ov_ground_" + town.to_lower(), area)
 
 
 ## A board that has paid out: the last frame of its strip with the accents turned grey, one frame that stands still. Whatever the

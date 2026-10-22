@@ -17,6 +17,8 @@ extends Node2D
 
 const TILE := RoomData.TILE
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+## The most variants of one strip a tile picks from: the floors and the road have four, the paving of a town eight.
+const MAX_VARIANTS := 8
 ## Roofs of the stand-in buildings, picked by the prop's slot, until the map tileset has real fronts.
 const ROOFS: Array[Color] = [Palette.MAROON, Palette.NAVY, Palette.FOREST, Palette.BROWN, Palette.VIOLET, Palette.STEEL, Palette.ORANGE]
 
@@ -25,6 +27,7 @@ var _wall: Texture2D
 var _floor: Texture2D
 var _road: Texture2D
 var _zone: Texture2D  ## null while the room has no visible zone
+var _grounds: Dictionary[String, Texture2D] = {}  ## a map's paving by the letter of the town (A5); empty for a thread, which has the one floor
 var _sheet: Texture2D  ## the room's whole tileset, null while it is not drawn: props then stay walls and decor is left out
 ## The first tile the camera sees, and how many it takes to cover the screen and a step: a tile row or column is drawn from here
 ## to here, so a redraw is only needed when the camera crosses a tile.
@@ -53,6 +56,12 @@ func set_room(value: RoomData) -> void:
 	_road = Art.tile("ov_road", room.tileset)
 	_zone = Art.tile("ov_tangle", room.tileset) if room.shows_zones() else null
 	_sheet = Art.tileset(room.tileset)
+	_grounds.clear()
+	if not room.regions.is_empty():
+		for town in RoomData.AREA_KEYS:
+			var paving := Art.ground(town, room.tileset)
+			if paving != null:
+				_grounds[town] = paving
 	_first = Vector2i.ZERO
 	queue_redraw()
 
@@ -118,6 +127,8 @@ func _strip_of(tile: Vector2i, zone: Dictionary) -> Texture2D:
 		strip = _road
 	elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
 		strip = _road
+	elif not _grounds.is_empty():  # a floor tile of a town is the town's paving, the fields between them stay the plain floor
+		strip = _grounds.get(room.region_at(tile), _floor)
 	if _zone != null and zone.get("mode", "") == RoomData.ZONE_VISIBLE:
 		strip = _zone
 	return strip
@@ -182,10 +193,10 @@ func _draw_stand_in(prop: Dictionary) -> void:
 		draw_rect(Rect2(x + 1, y + 1, 6, 6), Palette.SKY)
 
 
-## Which frame of a strip a tile uses: one of the strip's variants, by position, so the speckle does not repeat in rows.
+## Which frame of a strip a tile uses: one of the strip's variants (at most eight), by position, so the speckle does not repeat in rows.
 func _variant(strip: Texture2D, tile: Vector2i) -> int:
 	var variants := maxi(strip.get_width() / TILE, 1)
-	return posmod(hash(Vector3i(tile.x, tile.y, room.id.hash())), mini(variants, 4))
+	return posmod(hash(Vector3i(tile.x, tile.y, room.id.hash())), mini(variants, MAX_VARIANTS))
 
 
 ## True when a road tile (`R`) lies next to `tile`.

@@ -1,6 +1,6 @@
 """The world map's tileset, `ts_ov_map.png` (P-06 run 15 and A4; the tile list is `docs/GDD-levels.md` section 7 and `docs/ART-BIBLE.md` 12.3).
 
-16 slots to a row, 16 rows, the same slot contract as the other overworld sets (`tilesets.py`):
+16 slots to a row, 24 rows (16 until A5), the same slot contract as the other overworld sets (`tilesets.py`):
 
   0-15     wall autotile, redrawn as a hedge of server racks (mask N=1 E=2 S=4 W=8; 15 is the quiet fill of the map)
   16-19    floor, 20-40 the hub's pickup base (29-30) and help post (35-36), the rest of the contract blank
@@ -13,6 +13,8 @@
            (Stortrollet's, 166 to 171), and between them 172 ov_door_boarded, 173-174 ov_sign_closed, 175 ov_barrier_stub
   208-255  the open lot kit, 3 rows: 208-210 the back fence, 224-227 the side fences and the ground (224 left, 225 the sign,
            226 the scenery, 227 right), 240-242 the front fence
+  256-311  A5, the town ground (`town_ground.py`): eight tiles for each town, S from 256, M 264, F 272, D 280, G 288, K 296, O 304
+  312-383  A5, free (rows 19 to 23)
 
 Slot letters are the Startsidan area's (F dusk, S ink, W steel, R mist, A sky, H navy) because the sheet is baked for S; the new
 tiles use palette digits. A tile cell holds five colours at most, ink counted. The hedge, the road, the tangle and the fronts are
@@ -21,7 +23,7 @@ ground where they are not walls, so the town's floor shows through.
 """
 import math
 
-from forge_art import fronts, tilesets
+from forge_art import fronts, tilesets, town_ground
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
@@ -210,9 +212,9 @@ LOT_SLOTS = {"tl": 208, "tm": 209, "tr": 210, "ml": 224, "ma": 225, "mb": 226, "
 
 
 def sheet() -> list[list[str]]:
-    """The 160 cells of the sheet."""
+    """The 384 cells of the sheet."""
     hub = tilesets.ASSETS[0].anims["tiles"]               # Startsidan's 64 slots
-    out = [BLANK] * 256
+    out = [BLANK] * 384
     out[0:16] = HEDGE
     out[16:20] = hub[16:20]
     out[29:31] = hub[29:31]                                # pickup base
@@ -234,6 +236,8 @@ def sheet() -> list[list[str]]:
     out[142] = barrier()
     out[143] = door()
     out[156:158] = [sign_door(0), sign_door(1)]
+    for slot, t in town_ground.tiles().items():             # A5: the ground of each town
+        out[slot] = t
     return out
 
 

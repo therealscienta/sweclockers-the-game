@@ -166,6 +166,32 @@ func _view() -> void:
 		var open := rooms[id].tiles_of(".")
 		_expect(not open.is_empty() and view.shade_at(open[0]) == want[id], "%s: the shade on its floor is %s" % [id, str(want[id])])
 		view.free()
+	# the map: a town's yard is paved in its own ground, and the shade on it is the shade of that paving
+	var map: RoomData = rooms[RoomData.WORLD]
+	var map_view := RoomView.new()
+	map_view.set_room(map)
+	var paving: Dictionary[String, Color] = {"S": Palette.INK, "M": Palette.MAROON, "F": Palette.INK, "D": Palette.MAROON, "G": Palette.INK, "K": Palette.INK, "O": Palette.INK}
+	var seen: Dictionary[String, bool] = {}
+	for town: String in paving:
+		var strip := Art.ground(town)
+		_expect(strip != null and strip.get_width() == 8 * TILE, "town %s has a strip of eight paving tiles" % town)
+		var yard := Vector2i(-1, -1)
+		for region in map.regions:
+			if region.area == town and yard == Vector2i(-1, -1):
+				for tile in map.tiles_of("."):
+					if region.rect.has_point(tile) and map.region_at(tile) == town and yard == Vector2i(-1, -1):
+						yard = tile
+		_expect(yard != Vector2i(-1, -1), "town %s has a yard tile" % town)
+		if yard != Vector2i(-1, -1):
+			_expect(map_view.shade_at(yard) == paving[town], "town %s: the shade on its paving is %s" % [town, str(paving[town])])
+	for tile in map.tiles_of("R"):
+		_expect(map_view.shade_at(tile) == Palette.DUSK, "the road is shaded dusk")
+		break
+	for town in paving:  # every town's paving is its own picture
+		var key := Art.ground(town).get_image().get_data()
+		_expect(not seen.has(str(key.hex_encode().hash())), "town %s's paving is not another town's" % town)
+		seen[str(key.hex_encode().hash())] = true
+	map_view.free()
 	# the same tiles with shadows off
 	var m1 := RoomView.new()
 	m1.set_room(rooms["M1"])
