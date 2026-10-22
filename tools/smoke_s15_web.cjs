@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -64,32 +65,42 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 		return m ? { id: m[1], x: parseInt(m[2], 10), y: parseInt(m[3], 10) } : null;
 	};
 
-	// 1. A new game, then the map: the player on Startsidan's square, the camera on them.
+	// Places of the 90 x 64 map, read from the files the game reads (tools/smoke_lib.cjs): the street in front of Startsidan's door, the
+	// street of Fyndtrådar's pinned thread, the Medlem barrier of the road north, and the cable tangles of the field A.
+	const map = lib.loadRoom("MAP");
+	const s1door = lib.doorTo(map, "S1");
+	const f1door = lib.doorTo(map, "F1");
+	const barrier = [...map.doors.entries()].map(([k, d]) => ({ x: +k.split(",")[0], y: +k.split(",")[1], ...d })).find((d) => d.kind === "barrier" && d.gate.includes("GATE_RANK_STATIONARA"));
+	const street = [s1door.x, s1door.y + 2];  // the street one tile south of the front of Startsidan
+	const tangles = lib.readCsv("map_regions.csv").find((r) => r.zone_id === "FIELD_A");
+
+	// 1. A new game, then the map: the player in front of Startsidan, the camera on them.
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	await press("Shift"); // first key press: unlocks audio, moves nothing
-	await hook("teleport", "MAP", 30, 39, 0, 1);
+	await hook("teleport", "MAP", s1door.x, s1door.y + 1, 0, 1);
 	expect(await waitFor(logs, "[S15] region S", 5000), "entering the map in Startsidan says the town");
 	await sleep(1200);
 	await shot("s15-1-map-start.png");
 
-	// 2. Walk onto the road and east: the camera follows, and the tile steps are the room's.
+	// 2. Walk onto the street and east: the camera follows, and the tile steps are the room's.
 	await walk("ArrowDown", 100);
-	expect(JSON.stringify(lastStep()) === "[30,40]", `one step down stays on the road in front of the square (${JSON.stringify(lastStep())})`);
+	expect(JSON.stringify(lastStep()) === JSON.stringify([s1door.x, s1door.y + 2]), `one step down is the street in front of the front (${JSON.stringify(lastStep())})`);
 	logs.length = 0;
 	await walk("ArrowRight", 1100);
 	let at = lastStep();
 	await hook("cameraNow");
 	await sleep(200);
 	let cam = lastCamera();
-	expect(at !== null && at[0] >= 33, `holding right walks east along the road (${JSON.stringify(at)})`);
+	expect(at !== null && at[0] >= s1door.x + 3, `holding right walks east along the street (${JSON.stringify(at)})`);
 	// The bottom of the map holds the camera back, so only the column is exact.
 	expect(cam !== null && at !== null && cam[0] === at[0] * 16 - 144 && cam[1] >= 0 && cam[1] <= at[1] * 16 - 80, `the camera follows the player: column 9 of the screen, never past row 5 (${JSON.stringify(cam)})`);
 	await shot("s15-2-road-east.png");
 
-	// 3. Fyndtrådar: the town's name when the player walks in.
+	// 3. Fyndtrådar: the town's name when the player walks in from the street.
 	logs.length = 0;
-	await hook("teleport", "MAP", 44, 40, 1, 0);
+	const f = lib.readCsv("map_regions.csv").find((r) => r.room === "MAP" && r.area === "F" && r.zone === "");
+	await hook("teleport", "MAP", +f.col - 3, s1door.y + 2, 1, 0);
 	await sleep(300);
 	logs.length = 0;
 	await walk("ArrowRight", 1000);
@@ -97,27 +108,29 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await sleep(500);
 	await shot("s15-3-town-name.png");
 
-	// 4. A building's door: the door of Fyndtrådar's pinned thread leads into the thread, and the way out puts the player on the road
-	// in front of the building, facing away from it.
+	// 4. A building's door: the front door of Fyndtrådar's pinned thread leads into the thread, one tile in from its door, and the way out
+	// puts the player on the street in front of the building, facing away from it.
 	logs.length = 0;
-	await hook("teleport", "MAP", 49, 38, 0, -1);
+	await hook("teleport", "MAP", f1door.x, f1door.y + 1, 0, -1);
 	await sleep(300);
 	logs.length = 0;
 	await walk("ArrowUp", 300);
 	await sleep(1200);
+	const f1 = lib.loadRoom("F1");
+	const f1exit = lib.doorTo(f1, "MAP");
 	const inside = lastRoom();
-	expect(inside !== null && inside.id === "F1" && inside.x === 1 && inside.y === 5, `the front door leads into the thread, one tile in from its door (${JSON.stringify(inside)})`);
+	expect(inside !== null && inside.id === "F1" && inside.x === f1exit.x && inside.y === f1exit.y - 1, `the front door leads into the thread, one tile in from its door (${JSON.stringify(inside)})`);
 	await shot("s15-4-door-inside.png");
 	logs.length = 0;
-	await walk("ArrowLeft", 300);
+	await walk("ArrowDown", 300);
 	await sleep(1200);
 	const outside = lastRoom();
-	expect(outside !== null && outside.id === "MAP" && outside.x === 49 && outside.y === 38, `the way out puts the player on the road in front of the door (${JSON.stringify(outside)})`);
+	expect(outside !== null && outside.id === "MAP" && outside.x === f1door.x && outside.y === f1door.y + 1, `the way out puts the player on the street in front of the door (${JSON.stringify(outside)})`);
 	expect(await waitFor(logs, "[S15] region F", 2000), "and the player is in Fyndtrådar");
 	await shot("s15-4-door-partner.png");
 
-	// 5. A shut barrier (Medlem, north of the square): the player stays.
-	await hook("teleport", "MAP", 31, 27, 0, -1);
+	// 5. A shut barrier (Medlem, on the road north of the town): the player stays.
+	await hook("teleport", "MAP", barrier.x, barrier.y + 1, 0, -1);
 	await sleep(400);
 	logs.length = 0;
 	await walk("ArrowUp", 350);
@@ -128,8 +141,9 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await press("z", 400);
 	await press("z", 400);
 
-	// 6. The cable tangles north of Startsidan: visible, and they fight.
-	await hook("teleport", "MAP", 31, 34, 0, -1);
+	// 6. The cable tangles of the field north of Startsidan: visible, and they fight.
+	const road = [+tangles.col + 8, +tangles.row + +tangles.h + 1];  // the road R3 where it enters the field from the south
+	await hook("teleport", "MAP", road[0], road[1], 0, -1);
 	await sleep(400);
 	logs.length = 0;
 	await walk("ArrowUp", 900);
@@ -145,7 +159,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await page.goto(`${base}&new_game`);
 	await waitFor(logs, "[S2] ready");
 	await press("Shift");
-	await hook("teleport", "MAP", 30, 38, 0, -1);
+	await hook("teleport", "MAP", s1door.x, s1door.y + 2, 0, -1);
 	await sleep(2500); // the browser copies user:// to IndexedDB after the write
 	logs = [];
 	await page.goto(`${base}&continue`);

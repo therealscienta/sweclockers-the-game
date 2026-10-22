@@ -23,7 +23,7 @@ import os
 import time
 from pathlib import Path
 
-from firefox_lib import DOWN, LEFT, RIGHT, ROOT, TOOLS, UP, count_log, hold, hook, js, logs, start, wait_log
+from firefox_lib import DOWN, LEFT, RIGHT, ROOT, TOOLS, UP, count_log, front_of, hold, hook, js, logs, start, wait_log
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
 
@@ -187,7 +187,7 @@ def run(driver, url, out_dir):
     phase("thread (Startsidan)", walk_thread)
 
     # 3. The world map: Startsidan's square, then walking its roads with the camera scrolling.
-    hook(driver, "teleport", "MAP", 30, 39, 0, 1)
+    hook(driver, "teleport", "MAP", *front_of("S1"), 0, 1)
     time.sleep(1.5)
 
     def walk_map():
@@ -211,7 +211,7 @@ def run(driver, url, out_dir):
             key("z", 0.6)
 
     phase("battle", fight)
-    hook(driver, "teleport", "MAP", 30, 39, 0, 1)
+    hook(driver, "teleport", "MAP", *front_of("S1"), 0, 1)
     time.sleep(2.5)
 
     # 5. Boss stages: B1 from its door running right and jumping, B4 in its arena.
@@ -233,7 +233,7 @@ def run(driver, url, out_dir):
             ActionChains(driver).key_up(RIGHT).perform()
 
         phase(f"stage {stage_id}{' (arena)' if origin else ''}", run_stage)
-        hook(driver, "teleport", "MAP", 30, 39, 0, 1)
+        hook(driver, "teleport", "MAP", *front_of("S1"), 0, 1)
         time.sleep(2.5)
 
     # 6. Scene churn: a mode loaded and freed twenty times, to see whether memory keeps growing.
@@ -277,7 +277,7 @@ def run(driver, url, out_dir):
     print(f"first start of {len(tunes)} tunes: call {calls[0]} to {calls[-1]} ms (median {calls[len(calls) // 2]}); worst frame gap {max(t['worstFrameGapMs'] for t in tunes)} ms")
     print("\n".join(f"  {t['id']:<14} call {str(t['callMs']):>6} ms, worst gap {str(t['worstFrameGapMs']):>6} ms" for t in tunes), flush=True)
 
-    # 8. The Moderator chase, on a page of its own (a new game, as tools/smoke_s16_web.cjs starts it): the second derail link of Övriga ämnen,
+    # 8. The Moderator chase, on a page of its own (a new game, as tools/smoke_s16_web.cjs starts it): the second entry to the derail house O1,
     # then standing still until he catches the player (3 s) and the ban notice.
     def close_box():
         key("z", 0.35)
@@ -287,14 +287,17 @@ def run(driver, url, out_dir):
     wait_log(driver, "[S2] ready", 90)
     key(Keys.SHIFT, 0.6)
     hook(driver, "addLikes", 180)
-    hook(driver, "teleport", "O1", 10, 1, 0, -1)
+    o1_front = front_of("O1")
+    hook(driver, "teleport", "MAP", *o1_front, 0, -1)
     time.sleep(0.5)
     hold(driver, UP, 0.3)
     time.sleep(0.4)
-    wait_log(driver, "[S2] room O2", 6)
+    wait_log(driver, "[S2] room O1", 6)
     time.sleep(1.5)
     close_box()
-    hold(driver, DOWN, 0.3)
+    hook(driver, "teleport", "MAP", *o1_front, 0, -1)  # back in front of the door: the second entry derails
+    time.sleep(0.5)
+    hold(driver, UP, 0.3)
     time.sleep(1.5)
 
     def chase():
