@@ -21,7 +21,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges", "status_icons", "layout"]
+const STEPS: Array[String] = ["hp_bar", "basics", "actions", "volt", "tricks", "end", "balance", "win", "defeat", "flee", "timeout", "items", "input", "badges", "status_icons", "layout", "names"]
 
 var _failures: PackedStringArray = []
 var _steps: Dictionary[String, bool] = {}
@@ -922,6 +922,7 @@ func _check_scene() -> void:
 	await _check_input()
 	await _check_badges()
 	await _check_boss_untouched()
+	await _check_names()
 
 
 ## The keys: btn_down moves the cursor, btn_a on Argumentera attacks, holding btn_b flees, the item list opens and backs out.
@@ -1077,3 +1078,41 @@ func _check_boss_untouched() -> void:
 		var row: Dictionary = _em.rows_for(id)[0]
 		rows_ok = rows_ok and row.mode == ("battle" if String(row.enemy_id).begins_with("boss_") else "stage")
 	_expect(rows_ok, "a boss row runs the battle when it names a boss_ enemy and its stage otherwise, wild rows run battle")
+
+
+## Every foe's name fits its plate and its name tab, and neither runs into the mascot's plate or the enemy's cell. GrillForce Ugn 9000 is
+## 19 characters and the plate holds 16, so the plate grows to the name and the tab moves left (the V12 walk found the name over the edge).
+func _check_names() -> void:
+	var foes: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "bot_spam", "bot_scalper", "fan_intal", "fan_amdo", "fan_nvidja", "boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
+	var host := _main.get_node("ModeHost")
+	var widest := 0.0
+	for id in foes:
+		var plan := {"kind": "wild", "zone_id": "FIELD_A", "enemy_id": id, "mode": "battle", "level": 1, "seed": 1, "fast": true}
+		if id.begins_with("boss_"):
+			plan = {"kind": "boss", "stage_id": "B%d" % (foes.find(id) - 7), "area": "SDGKO"[foes.find(id) - 7], "fast": true}
+		_em.start(plan)
+		if not await _until(func() -> bool: return host.get_child_count() == 2, 4.0):
+			_expect(false, "%s: the battle comes up" % id)
+			continue
+		var b: Node = host.get_child(1)
+		var plate: Control = b._enemy_name.get_parent()
+		var name_width: float = b._enemy_name.get_minimum_size().x
+		widest = maxf(widest, name_width)
+		_expect(b._enemy_name.position.x + name_width <= plate.size.x - 8.0, "%s: the name (%.0f px) fits its plate (%.0f px wide) with the 8 px margin" % [id, name_width, plate.size.x])
+		_expect(plate.position.x + plate.size.x <= b.ENEMY_POS.x, "%s: the plate ends at x %.0f, before the enemy's cell at %.0f" % [id, plate.position.x + plate.size.x, b.ENEMY_POS.x])
+		_expect(plate.size.x >= b.ENEMY_PLATE.size.x, "%s: the plate is never narrower than the standard one" % id)
+		b._fit_speaker(b.rules.enemy_name)
+		var tab: Control = b._speaker_tab
+		_expect(tab.position.x >= 0.0 and tab.position.x + tab.size.x <= b.PLAYER_PLATE.position.x - 2.0, "%s: the name tab (x %.0f to %.0f) clears the mascot's plate at %.0f" % [id, tab.position.x, tab.position.x + tab.size.x, b.PLAYER_PLATE.position.x])
+		_before = _resolved.size()
+		b.rules.e_hp = 1
+		var rounds := 0
+		while _resolved.size() == _before and rounds < 2000 and is_instance_valid(b):  # a miss costs a round, so keep attacking
+			if b.state == 1:
+				b.choose("attack")
+			rounds += 1
+			await process_frame
+		_expect(_resolved.size() > _before, "%s: the fight ends" % id)
+		await _until(func() -> bool: return not _em.running, 5.0)
+	_expect(widest > 136.0, "the check saw a name longer than the plate's 16 characters (%.0f px)" % widest)
+	_done("names")

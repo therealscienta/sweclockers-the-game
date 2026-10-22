@@ -29,7 +29,7 @@ const DESC_KEYS: Array[String] = ["battle_desc_attack", "battle_desc_defend", "b
 ## Art Bible section 7 puts every label's caps this far below the top of a Label (see Hud.TEXT_RISE).
 const TEXT_RISE := 3
 const ENEMY_PLATE := Rect2(4, 4, 144, 46)
-const PLAYER_PLATE := Rect2(168, 66, 144, 46)
+const PLAYER_PLATE := Rect2(172, 66, 144, 46)  ## its right edge is the menu box's (316)
 const MESSAGE_BOX := Rect2(4, 116, 154, 64)
 const MENU_BOX := Rect2(162, 116, 154, 64)
 ## The battle sprites are 64x64 (Art Bible section 2). A cell's top left. The mascot's feet are on row 100, so the oval
@@ -251,8 +251,7 @@ func cheat_spot() -> Vector2:
 func _say(text: String, speaker := "") -> void:
 	_speaker_tab.visible = not speaker.is_empty()
 	if not speaker.is_empty():
-		_speaker.text = speaker
-		_speaker_tab.size = Vector2(_speaker.get_minimum_size().x + 16, 16)
+		_fit_speaker(speaker)
 	for page in _pages(text):
 		_message.text = page
 		_message.visible_characters = 0 if not _fast else -1
@@ -260,6 +259,14 @@ func _say(text: String, speaker := "") -> void:
 		_waiting = false
 		_typing = true
 		await _line_done
+
+
+## The name tab over the message box, as wide as the name. A long name (GrillForce Ugn 9000) pulls it left until it clears the mascot's plate.
+func _fit_speaker(speaker: String) -> void:
+	_speaker.text = speaker
+	var width := _speaker.get_minimum_size().x + 16.0
+	_speaker_tab.size = Vector2(width, 16)
+	_speaker_tab.position.x = minf(MESSAGE_BOX.position.x + 4.0, PLAYER_PLATE.position.x - 2.0 - width)
 
 
 ## `text` split on its own line breaks into pages of at most PAGE_LINES wrapped lines.
@@ -1018,6 +1025,7 @@ func _build() -> void:
 func _build_plates() -> void:
 	var plate := _panel(ENEMY_PLATE, "plate")
 	_enemy_name = _label(Loc.text(EncounterManager.enemy_name_key(_enemy_id)), Vector2(8, 8), plate)
+	plate.size.x = maxf(ENEMY_PLATE.size.x, _enemy_name.get_minimum_size().x + 16.0)  # GrillForce Ugn 9000 is 19 characters, the plate holds 16
 	_enemy_level = _label(Loc.text("battle_hud_level", {"level": int(_ctx.get("level", 1))}), Vector2(8, 18), plate)
 	if rules.boss != null:
 		_enemy_level.text = String(rules.boss.view().tag)
