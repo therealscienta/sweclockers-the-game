@@ -81,7 +81,7 @@ Dates are 2026. The gates add to the plan's table: **M5 moves from Fri 20 Nov to
 | G0 | Fri 23 Oct | This roadmap approved and merged. `v0.4.0` tagged on b52c5a1, the build in `s13-release/` (done 21 Oct by Dennis: a cloud session cannot push tags). `world-1.0` opened. Leonardo batch 1 (Swec key poses) handed to Dennis. The boss battle design (V12) written. |
 | G1 | Sun 1 Nov | The 16×24 Swec is in `main` (V1, A1). Beigetornet is a boss battle in `main` (V12, with a stand-in sprite). Houses, stairs, zones and the save version are on `world-1.0` with fixtures (V2, V4, V6). Batches 2 and 3 (the NPCs and the four bosses) are back from Dennis. |
 | G2 | **Sun 8 Nov** | **The new world is playable end to end on `world-1.0`** with the base art (V3, V5, V11, A4), and the playthrough bot finishes it. V10's first pass is run. All four boss battles' cores and the Specials are in `main` (V12, V13). The vehicle's go (chosen 22 Oct) stands only if this gate passes. |
-| G3 | Wed 11 Nov | Dennis has walked the new world. If it is not good enough to carry on, this is the cheap moment to fall back (section 7). If it is, `world-1.0` merges to `main`. |
+| G3 | Wed 11 Nov | Dennis has walked the new world. If it is not good enough to carry on, this is the cheap moment to fall back (section 7). If it is, `world-1.0` merges to `main`. **Done early, 22 Oct:** Dennis walked it and `world-1.0` merged to `main` (#190). |
 | G4 | Sun 15 Nov | The boss sprites are in (A2), the boss battles' extras that made it and the rank perks (V12, V14), the world polish (A5), the map screen (V7), the new NPCs and text (A3, A6, V9), and the vehicle if it was go (V8). |
 | G5 | **Wed 18 Nov** | **Feature freeze (M5).** Everything of the Must and Should tiers is merged or cut by the order in section 7. V10 is done. After this only fixes. The Contest submission pack restarts. |
 | G6 | Wed 25 Nov | **Release candidate (M6).** Zero blockers, Swedish proofread, at least three external playtests (web and Windows), `config/version` is 1.0.0, `tools/release.sh` passes on a clean commit. |
@@ -94,7 +94,7 @@ Week by week, with who carries it:
 | Wed 21 to Sun 25 Oct | Roadmap and docs; the boss battle design; V1 starts; V2 and V4 start on `world-1.0`; prompts for batch 1 | Approve the roadmap; generate batch 1 (about 1.5 h) |
 | Mon 26 Oct to Sun 1 Nov | V1 and A1 merge; V12 starts with Beigetornet; V2, V4, V6 finish; V3 starts; prompts for batches 2 and 3 | Batch 1 back by Mon 26 Oct; look at the Swec frames (0.5 h); batches 2 and 3 (about 4.5 h) |
 | Mon 2 to Sun 8 Nov | V3, V5, V11, A4, V10 first pass; V12's other three bosses and V13; the vehicle design | Play the four boss battles (1.5 h); first walk of the world on Sun 8 Nov (1 h); proof the new titles and signs (1 h) |
-| Mon 9 to Sun 15 Nov | World merges (G3); A2, V12's extras, V14, A3, A5, A6, V7, V9, V8 if go | Walk and decide at G3 (2 h); proofread the new text (2 h); batch 5, the new NPCs and the vehicle if go (1.5 h) |
+| Mon 9 to Sun 15 Nov | World merges (G3; done early, 22 Oct, #190); A2, V12's extras, V14, A3, A5, A6, V7, V9, V8 if go | Walk and decide at G3 (2 h); proofread the new text (2 h); batch 5, the new NPCs and the vehicle if go (1.5 h) |
 | Mon 16 to Sun 22 Nov | The freeze; V10 done; fixes; the contest pack restarts | Freeze playtest (3 h); line up three external playtesters (1 h) |
 | Mon 23 to Fri 27 Nov | RC, 1.0.0 cut, playtest fixes, submission | Collect the playtest notes (2 h); last proofread (1.5 h); the entry (2 h) |
 
