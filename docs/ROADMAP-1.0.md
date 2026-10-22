@@ -151,7 +151,7 @@ The contract is `docs/GDD-tech.md` sections 25 to 33. In short:
 ## 9. Open for later
 
 - **The boss battles in detail**: each boss's numbers, phases and lines, which Special each of bosses 1 to 3 teaches (Stortrollet ends the game, so it teaches none), and the Specials' costs. Written as the V12 design note, `docs/GDD-bosses.md` (21 Oct, for G0), and played by hand at G1. The tiers of the Specials (Must) and the rank perks (Should) were the Ideas thread's proposal, and Dennis kept them on 21 Oct.
-- **The vehicle**: designed on 22 Oct in `docs/GDD-tech.md` section 31 (the Turbostolen: a key item from boss 1, switched on in the bag, twice the step speed on the map outdoors, off in houses and in a Moderator chase, two optional cuts beside the roads to Marknad and Fyndtrådar, about 5 to 6 sessions). Dennis chose go on 22 Oct; build from Mon 9 Nov, the cuts first to go if the week slips.
+- **The vehicle**: designed on 22 Oct in `docs/GDD-tech.md` section 31 (the Turbostolen: a key item from boss 2, switched on in the bag, twice the step speed on the map outdoors, off in houses and in a Moderator chase, two optional cuts beside the roads to Marknad and Fyndtrådar, about 5 to 6 sessions). Dennis chose go on 22 Oct; build from Mon 9 Nov, the cuts first to go if the week slips.
 - **The map screen's details**: the pad button (the key is M, a proposal), whether the current quest step is marked. Discussed when V7 starts.
 - **Besserwissern's battle sprite**: low priority, after everything above if there is time. The Skalperare change stays on hold.
 - **The breadcrumb signs** in the pinned threads are unchanged for now; fast travel is Later and may replace them.
