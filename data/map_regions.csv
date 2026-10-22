@@ -10,10 +10,10 @@ MAP,36,44,10,4,,visible,FIELD_A,
 MAP,50,28,8,4,D,visible,FIELD_B,
 MAP,60,17,10,4,G,visible,FIELD_C,1.2
 MAP,27,11,6,5,K,visible,FIELD_D,1.2
-MAP,4,56,17,1,M,hidden,YARD_M,0.8
-MAP,24,32,7,2,D,hidden,YARD_D_W,0.8
-MAP,31,32,7,2,D,hidden,YARD_D_E,0.8
-MAP,66,32,7,2,G,hidden,YARD_G_W,0.8
-MAP,73,32,7,2,G,hidden,YARD_G_E,0.8
-MAP,41,9,18,1,K,hidden,YARD_K,0.8
-MAP,3,3,17,12,O,all,OVR,0.4
+MAP,4,56,17,1,M,hidden,YARD_M,1.0
+MAP,24,32,7,2,D,hidden,YARD_D_W,1.0
+MAP,31,32,7,2,D,hidden,YARD_D_E,1.0
+MAP,66,32,7,2,G,hidden,YARD_G_W,1.0
+MAP,73,32,7,2,G,hidden,YARD_G_E,1.0
+MAP,41,9,18,1,K,hidden,YARD_K,1.0
+MAP,3,3,17,12,O,all,OVR,0.8

@@ -304,10 +304,11 @@ func _check_play() -> void:
 	_expect(_ow.tile == at and _ow.locked, "the overworld is locked while an encounter runs")
 	_ow.encounter_finished()
 	_events.clear()
-	for i in 6:  # 12 steps between two tangles
+	var cooldown: int = _game.const_int("ENC_COOLDOWN_STEPS")
+	for i in cooldown / 2:  # the cooldown's steps between two tangles (an even number)
 		await _tap(&"btn_left")
 		await _tap(&"btn_right")
-	_expect(_count("encounter_requested") == 0, "no roll for 12 steps after a fight")
+	_expect(cooldown % 2 == 0 and _count("encounter_requested") == 0, "no roll for %d steps after a fight" % cooldown)
 	await _tap(&"btn_left")
 	await _tap(&"btn_right")
 	_expect(_count("encounter_requested") == 1, "the roll comes back after the cooldown")
