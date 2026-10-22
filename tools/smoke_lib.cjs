@@ -26,6 +26,18 @@ function readCsv(file) {
 	});
 }
 
+// A number of data/constants.csv, the file the game reads it from.
+let constantRows = null;
+function constant(name) {
+	constantRows = constantRows || readCsv("constants.csv");
+	const row = constantRows.find((r) => r.name === name);
+	if (!row) throw new Error(`no constant ${name} in data/constants.csv`);
+	return +row.value;
+}
+
+// The Likes a new game shows after `delta` more: the `likes=` of the state line, whatever START_LIKES is.
+const likes = (delta = 0) => constant("START_LIKES") + delta;
+
 let objectRows = null;
 let doorRows = null;
 
@@ -143,4 +155,4 @@ async function goTo(page, logs, to, openBarriers = false) {
 	return walkTiles(page, logs, tiles);
 }
 
-module.exports = { readCsv, loadRoom, planPath, keysOf, doorTo, glyph, sleep, where, moves, tap, walkTiles, goTo };
+module.exports = { readCsv, constant, likes, loadRoom, planPath, keysOf, doorTo, glyph, sleep, where, moves, tap, walkTiles, goTo };

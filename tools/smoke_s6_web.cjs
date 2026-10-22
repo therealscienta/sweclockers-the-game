@@ -75,7 +75,7 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	// 1. A new game.
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
-	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `a new game: 20 Likes, 0 Points, 30 HP in S1 (${state()})`);
+	expect(state() === `[S6] state likes=${lib.likes()} points=0 hp=30 rank=0 room=S1 tile=(3, 9)`, `a new game: ${lib.likes()} Likes, 0 Points, 30 HP in S1 (${state()})`);
 	await page.keyboard.press("Shift"); // first key press: unlocks audio, moves nothing
 	await sleep(500);
 	await shot("s6-1-hud-s1.png");
@@ -86,44 +86,44 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	const front = `(${doorOnMap.x}, ${doorOnMap.y + 1})`;
 	await lib.goTo(page, logs, [doorOut.x, doorOut.y]);
 	expect(await waitFor(logs, `[S2] room MAP ${front}`, 5000), `walking out of the door lands on the map at ${front}`);
-	expect(await waitFor(logs, `[S6] state likes=20 points=0 hp=30 rank=0 room=MAP tile=${front}`, 5000), `the room change was autosaved (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes()} points=0 hp=30 rank=0 room=MAP tile=${front}`, 5000), `the room change was autosaved (${state()})`);
 	await sleep(700);
 	const tile = tileOf(logs);  // the key is held a little past the door on a slow frame, so the resting tile is read, not assumed
 	await shot("s6-2-hud-s2.png");
 
 	// 3. Likes and Points from the page: 100 Points is Medlem, which heals to the new max HP of 35.
 	await page.evaluate(() => { window.sweclockersTest.addLikes(15); window.sweclockersTest.addPoints(130); });
-	expect(await waitFor(logs, `[S6] state likes=35 points=130 hp=35 rank=1 room=MAP tile=${tile}`, 5000), `Likes and Points were saved, with a rank-up to Medlem (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(15)} points=130 hp=35 rank=1 room=MAP tile=${tile}`, 5000), `Likes and Points were saved, with a rank-up to Medlem (${state()})`);
 	await sleep(600);
 	await shot("s6-3-rank-up.png");
 
 	// 3b. A won encounter: troll_bait in Startsidan pays 8 Likes and 14 Points the first time.
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, `[S6] state likes=43 points=144 hp=35 rank=1 room=MAP tile=${tile}`, 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(23)} points=144 hp=35 rank=1 room=MAP tile=${tile}`, 20000), `the first win paid 8 Likes and 14 Points and was saved (${state()})`);
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 
 	// 4. Reload: ?continue starts from the save without the title screen.
 	logs = [];
 	await page.goto(`${base}&continue`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted again after the reload");
-	expect(state() === `[S6] state likes=43 points=144 hp=35 rank=1 room=MAP tile=${tile}`, `after a reload: 43 Likes, 144 Points, Medlem, back on the map on ${tile} (${state()})`);
+	expect(state() === `[S6] state likes=${lib.likes(23)} points=144 hp=35 rank=1 room=MAP tile=${tile}`, `after a reload: ${lib.likes(23)} Likes, 144 Points, Medlem, back on the map on ${tile} (${state()})`);
 	await sleep(500);
 	await shot("s6-4-after-reload.png");
 
 	// 4b. The same enemy again: 80% of the reward (6 Likes, 11 Points), which needs the repeat counter from the file.
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, `[S6] state likes=49 points=155 hp=35 rank=1 room=MAP tile=${tile}`, 20000), `after the reload the second win pays the decayed 6 Likes and 11 Points (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(29)} points=155 hp=35 rank=1 room=MAP tile=${tile}`, 20000), `after the reload the second win pays the decayed 6 Likes and 11 Points (${state()})`);
 
 	// 5. New game over the save.
 	logs = [];
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "the page booted with ?new_game");
-	expect(state() === "[S6] state likes=20 points=0 hp=30 rank=0 room=S1 tile=(3, 9)", `?new_game starts over (${state()})`);
+	expect(state() === `[S6] state likes=${lib.likes()} points=0 hp=30 rank=0 room=S1 tile=(3, 9)`, `?new_game starts over (${state()})`);
 	await lib.goTo(page, logs, [doorOut.x, doorOut.y]);
 	await sleep(700);
 	const tile2 = tileOf(logs);
 	await page.evaluate(() => window.sweclockersTest.fight());
-	expect(await waitFor(logs, `[S6] state likes=28 points=14 hp=30 rank=0 room=MAP tile=${tile2}`, 20000), `a new game also forgot the repeat counter: a full 8 Likes and 14 Points (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(8)} points=14 hp=30 rank=0 room=MAP tile=${tile2}`, 20000), `a new game also forgot the repeat counter: a full 8 Likes and 14 Points (${state()})`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

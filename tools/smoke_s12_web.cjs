@@ -7,6 +7,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -81,14 +82,14 @@ async function typeCode(page) {
 
 	// 1. The overworld.
 	await typeCode(page);
-	expect(await waitFor(logs, "[S12] konami first=true invincible=true likes=119 hp=30", 5000), "the first code pays 99 Likes (20 + 99), fills HP and turns invincibility on");
+	expect(await waitFor(logs, `[S12] konami first=true invincible=true likes=${lib.likes(99)} hp=30`, 5000), `the first code pays 99 Likes (${lib.likes()} + 99), fills HP and turns invincibility on`);
 	await page.keyboard.press("Escape"); // pause at once: the flash lasts a third of a second, a screenshot is slower than that
 	await sleep(500);
 	await page.screenshot({ path: path.join(outDir, "s12-1-flash.png") });
 	await page.keyboard.press("Escape");
 	await sleep(700);
 	await shot("s12-2-overworld.png");
-	expect(await waitFor(logs, "[S6] state likes=119", 8000), "the autosave has 119 Likes");
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(99)}`, 8000), `the autosave has ${lib.likes(99)} Likes`);
 	await page.keyboard.press("KeyZ"); // skips the typing
 	await sleep(300);
 	await page.keyboard.press("KeyZ"); // closes the box

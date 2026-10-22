@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "web"));
 const outDir = path.resolve(process.argv[3] || path.join(__dirname, "..", "build", "smoke"));
@@ -81,7 +82,7 @@ async function waitFor(logs, text, ms = 60000) {
 
 	// 2. The save: Likes added from the page are written to IndexedDB behind user:// and come back after a reload of the host.
 	await frame().evaluate(() => window.sweclockersTest.addLikes(5));
-	expect(await waitFor(logs, "[S6] state likes=25 ", 5000), `5 Likes were added and autosaved (${state()})`);
+	expect(await waitFor(logs, `[S6] state likes=${lib.likes(5)} `, 5000), `5 Likes were added and autosaved (${state()})`);
 	await sleep(1500); // the browser copies user:// to IndexedDB after the write
 	logs = [];
 	await page.goto(hostUrl);
@@ -90,8 +91,8 @@ async function waitFor(logs, text, ms = 60000) {
 	await sleep(300);
 	await page.keyboard.press("z");  // Fortsätt, the first row now that a save exists
 	expect(await waitFor(logs, "[S11] game continue", 8000), "the title offered Fortsätt and loaded the save");
-	await waitFor(logs, "[S6] state likes=25 ", 5000);
-	expect(/likes=25 /.test(state()), `after the reload the 25 Likes came back from the browser's storage (${state()})`);
+	await waitFor(logs, `[S6] state likes=${lib.likes(5)} `, 5000);
+	expect(state().includes(`likes=${lib.likes(5)} `), `after the reload the ${lib.likes(5)} Likes came back from the browser's storage (${state()})`);
 	await sleep(500);
 	await page.screenshot({ path: path.join(outDir, "release-2-after-reload.png") });
 

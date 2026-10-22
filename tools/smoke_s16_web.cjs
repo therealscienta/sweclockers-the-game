@@ -107,7 +107,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	await press("Shift"); // first key press: unlocks audio, moves nothing
-	await hook("addLikes", 180);
+	await hook("addLikes", 200 - lib.likes()); // 200 Likes whatever START_LIKES is: the ban takes 40 percent of them
 	await enterO1();
 	expect(await waitFor(logs, "[S2] room O1", 5000), "the first entry to O1 takes the player in");
 	await sleep(1500);
