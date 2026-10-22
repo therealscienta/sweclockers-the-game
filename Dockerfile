@@ -6,6 +6,7 @@
 #   docker build --build-arg WEB_SOURCE=prebuilt -t sweclockers-the-game .    packs the web export in build/web
 #
 # Needs BuildKit (Docker 23 or later, or buildx). The image listens on 8080 with plain HTTP, as a non-root user.
+# .github/workflows/docker.yml builds it for linux/amd64 and linux/arm64 and pushes it to ghcr.io from main.
 
 ARG BASE_IMAGE=ubuntu:24.04
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
@@ -66,7 +67,7 @@ COPY build/web/ /web/
 
 # Checks the export, then gzips what gains from it, next to the original (nginx's gzip_static sends it).
 FROM web-${WEB_SOURCE} AS web-src
-FROM ${BASE_IMAGE} AS web-packed
+FROM --platform=$BUILDPLATFORM ${BASE_IMAGE} AS web-packed
 COPY --from=web-src /web /web
 RUN set -eu; \
     for f in index.html index.js index.wasm index.pck; do \
@@ -86,10 +87,8 @@ ARG BUILD_COMMIT=unknown
 LABEL org.opencontainers.image.title="SweClockers: The Game (web build)" \
       org.opencontainers.image.source="https://github.com/therealscienta/sweclockers-the-game" \
       org.opencontainers.image.revision="${BUILD_COMMIT}"
-USER root
-RUN rm -f /etc/nginx/conf.d/default.conf
-USER 101
-COPY tools/docker/nginx.conf /etc/nginx/conf.d/game.conf
+# Replaces the image's own default.conf, so no RUN step is needed and an image for another CPU builds without emulation.
+COPY tools/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=web-packed /web/ /usr/share/nginx/html/
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

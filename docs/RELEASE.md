@@ -70,7 +70,7 @@ With butler (optional, and faster for later builds): install it, `butler login`,
 
 ## Self-hosting with Docker
 
-`docs/HOSTING.md` has the steps. In short: `tools/docker_build.sh && docker compose up -d` builds an nginx image that holds the web export (Godot 4.7.2 exports it inside the build), or `WEB_SOURCE=prebuilt docker compose build` packs the unzipped web zip in `build/web`. A new cut is a new build of the image, then a purge of Cloudflare's cache if the zone caches the game files.
+`docs/HOSTING.md` has the steps. In short: `.github/workflows/docker.yml` builds an nginx image that holds the web export (Godot 4.7.2 exports it inside the build) on every merge to `main` that changes the game and pushes it to `ghcr.io/therealscienta/sweclockers-the-game`; the server runs `docker compose pull && docker compose up -d`. The same image builds on your own machine with `tools/docker_build.sh`, or `WEB_SOURCE=prebuilt docker compose build` packs the unzipped web zip in `build/web`. A new cut is a new image, then a purge of Cloudflare's cache if the zone caches the game files.
 
 ## A Cloudflare Worker (optional, the owner's account)
 
