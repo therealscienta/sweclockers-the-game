@@ -1,0 +1,1 @@
+| 2026-10-22 | Windows build script (`tools/build_windows.ps1`) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | The script, the `.bat`, the RELEASE.md section, and test runs against Godot 4.7.2 (a 78 MB editor and the Windows template pulled from the 1.3 GB templates file) under PowerShell 7.4; no Leonardo credits |

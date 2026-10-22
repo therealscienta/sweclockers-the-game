@@ -27,6 +27,28 @@ A build from a dirty tree is refused (the stamp would name a commit that is not 
 
 A second `release.sh` run in the same checkout needs a clean tree too. Godot used to write `.import` stubs next to `docs/screenshots/level-pass/*.png`; `docs/screenshots/.gdignore` (PR #141) stops that. `tools/perf_web.cjs` measures a web build's frame pacing and memory (section 16 of `docs/GDD-tech.md`); it is not part of `release.sh`.
 
+## Build the Windows exe on your own machine
+
+For a quick Windows build with no checks, tests, web export or zip (a build to play or to hand to a tester), run on Windows:
+
+```
+tools\build_windows.bat
+tools\build_windows.bat -Godot "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe"
+tools\build_windows.bat -Run
+```
+
+It is `tools/build_windows.ps1` (PowerShell; the `.bat` starts it with the execution policy bypassed for that one run, and keeps the window open when you double-click it) and does what `tools/build.sh windows` does without needing bash: stamps `data/build_info.cfg`, assembles the game text, imports the project and exports the "Windows Desktop" preset to `build\windows\SweClockers_the_Game.exe`, one file with the PCK embedded. It ends with the size, the version stamp and the SHA-256 of the exe. Logs of each step are in `build\logs\` (git-ignored). A build takes from about 20 seconds (measured on a Linux box) to a few minutes on a slower machine; the first one in a fresh checkout is the slowest because it imports every asset.
+
+What it needs, and what it says when one is missing:
+
+- **Godot 4.7.2.stable**, the standard build (not .NET), found through `-Godot`, then the `GODOT` environment variable (set it once with `setx GODOT "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe"` and open a new terminal), then `godot.exe` on PATH. Another version is refused, because the project is pinned (`-AnyVersion` overrides, for a look and not for a build you hand out).
+- **The 4.7.2 export templates**, installed once in Godot: Editor, Manage Export Templates, Download and Install (or Install From File with `Godot_v4.7.2-stable_export_templates.tpz`). The script looks for `windows_release_x86_64.exe` in `%APPDATA%\Godot\export_templates\4.7.2.stable\` (and in `editor_data\` next to a self-contained Godot) and stops with the steps when it is not there. `-SkipTemplateCheck` skips the look if you keep them elsewhere.
+- **Python 3** (standard library only) for `tools/check_strings.py`, which assembles `locale/strings.csv`. It tries `PYTHON` (`py -3` is fine), `py -3`, `python` and `python3`.
+- **rcedit** is optional. Without it the exe works the same but has Godot's stock icon and file properties, and the script says so at the end (see "Exe icon and file properties" below).
+- **Git** is optional. Without it, or in a folder that is not a clone, the stamp says commit `unknown`.
+
+Close the game before building again: Windows will not let the script replace a running exe. `tools/release.sh` stays the way to make the files you upload (it also runs the checks and packs the zips). This script builds from the working tree, so a stamp that says "with uncommitted changes" is not a build to release.
+
 ## Version stamp
 
 `config/version` in `project.godot` is `0.<milestone>.<n>`: `0.3.0` is the M3 slice, `0.3.1` a fix to it, `0.4.0` the M4 build, and `1.0.0` the submitted build. Bump it in the change that precedes the release. `tools/build.sh` adds the commit in `data/build_info.cfg` (git-ignored, shipped through `include_filter`), and `Game.version_string()` turns the two into `v0.3.0 (1603fae)`, which shows in the Windows title bar and as the first `[Game]` line of the browser console. Ask bug reporters for that line. A run from the editor says `(dev)`. The title screen (S11) should show `Game.version_string()` too.

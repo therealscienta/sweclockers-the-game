@@ -1,2 +1,4 @@
 # Godot files are plain text with LF endings on every platform.
 * text=auto eol=lf
+# cmd.exe reads batch files with CRLF endings only.
+*.bat text eol=crlf
