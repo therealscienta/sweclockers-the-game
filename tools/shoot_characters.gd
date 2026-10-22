@@ -54,7 +54,7 @@ func _draw_order() -> void:
 	await _case("npc_in_front_of_swec", "S1", Vector2i(9, 3), Vector2i.DOWN, true)
 	await _case("swec_in_front_of_npc", "S1", Vector2i(9, 5), Vector2i.UP, true)
 	TallSprites.uninstall()
-	TallSprites.install()  # the real 16 px Stammisen beside the 24 px Swec
+	TallSprites.install([], ["stammisen"])  # a 16 px Stammisen (the real files are 24 px since A3) beside the 24 px Swec
 	await _case("swec_in_front_of_16px_npc", "S1", Vector2i(9, 5), Vector2i.UP, true)
 	await _case("swec_behind_16px_npc", "S1", Vector2i(9, 3), Vector2i.DOWN, false)
 	TallSprites.uninstall()
