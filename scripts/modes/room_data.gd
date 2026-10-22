@@ -35,6 +35,8 @@ const WAY_HERE := "here"
 ## The room the houses of `houses.csv` stand on, and the sizes of their interiors by house size.
 const WORLD := "MAP"
 const INTERIOR_SIZES: Dictionary[String, Vector2i] = {"S": Vector2i(9, 6), "M": Vector2i(14, 8), "L": Vector2i(20, 11)}
+## The order the sizes are cut in when the interiors' skin is trimmed (data/constants.csv `SKIN_SIZES`): the large houses keep it longest.
+const SIZE_RANK: Dictionary[String, int] = {"L": 0, "M": 1, "S": 2}
 ## First slot of each town's 4x3 front in ts_ov_map.png (`ts_ov_map.png` is 16 slots wide, a front reads row by row), and the
 ## columns of that front a house of each size is assembled from, left to right (docs/ART-BIBLE.md section 12.3). Column 1 is the
 ## door piece, on the bottom row of the front; the front is FRONT_ROWS tall.
@@ -62,6 +64,8 @@ var area := ""  ## S, M, F, D, G, K or O
 ## The id of the house this room is the ground floor or the second floor of (houses.csv); "" for the map and for a room that no
 ## house owns. A second floor shows its house's title.
 var house := ""
+## The size of that house (L, M or S), "" with it.
+var house_size := ""
 ## On the world map: the houses standing on it by id (houses.csv rows: {id, town, size, door, class, up, landmark}).
 var houses: Dictionary[String, Dictionary] = {}
 ## The key of the tileset the room is drawn from (Art.TILESETS); the area's own unless rooms.csv names another.
@@ -89,6 +93,7 @@ var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home};
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
 var decor: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over a . or Z tile; the player walks over it
+var signs: Dictionary[Vector2i, String] = {}  ## the town signs hung on a hedge (town_signs.csv, A5): the tile of the left half -> the sprite id of its two-frame strip; they are pictures, not objects
 var clerks: Dictionary[Vector2i, String] = {}  ## the NPC sprite of a person who stands on a # tile behind a shop point (clerks.csv): drawn over the wall, never an object
 var rect_props: Array[Dictionary] = []  ## {at, w, h, slot}: the rectangles of props.csv with `w` and `h`, which a room without a tileset draws as a stand-in building
 var regions: Array[Dictionary] = []  ## {rect: Rect2i, area}: the towns of a map, in file order (map_regions.csv); the last one that holds a tile wins
@@ -129,6 +134,9 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 	if FileAccess.file_exists(dir + "clerks.csv"):
 		for row in CsvTable.rows(dir + "clerks.csv"):
 			rooms[row.room].clerks[_tile(row)] = String(row.sprite)
+	if FileAccess.file_exists(dir + "town_signs.csv"):
+		for row in CsvTable.rows(dir + "town_signs.csv"):
+			rooms[row.room].signs[_tile(row)] = String(row.sprite)
 	if FileAccess.file_exists(dir + "map_regions.csv"):
 		for row in CsvTable.rows(dir + "map_regions.csv"):
 			var rect := Rect2i(int(row.col), int(row.row), int(row.w), int(row.h))
@@ -145,6 +153,7 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 		for room_id: String in [house.id, house.up]:
 			if rooms.has(room_id):
 				rooms[room_id].house = house.id
+				rooms[room_id].house_size = house.size
 	return rooms
 
 

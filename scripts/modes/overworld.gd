@@ -53,6 +53,8 @@ signal moderator_caught
 
 const TILE := RoomData.TILE
 const WALK_FPS := 8.0
+## The frames of a town's sign on the map (A5): the strip is two frames side by side, each two tiles wide.
+const SIGN_FRAMES := 2
 ## The `door_blocked` gate of a building the Moderator has locked.
 const GATE_MODERATOR := "moderator"
 ## The `door_blocked` gate of the front of a locked house (houses.csv class L): a gate that never opens.
@@ -124,6 +126,11 @@ var _busy := false  # fading through a door
 var _time := 0.0
 var _latest := Vector2i.ZERO
 var _fresh := false  # the held direction was pressed this frame
+var _oval_half := Vector2i(6, 2)  ## the oval under every character's feet (A5): SHADE_OVAL_HALF_W and _H
+var _player_oval: Sprite2D
+var _player_shade_at := RoomData.NO_TILE  ## the tile whose floor the player's oval was last coloured for
+var _mod_oval: Sprite2D
+var _mod_shade_at := RoomData.NO_TILE
 
 @onready var _world: Node2D = $World
 @onready var _view: RoomView = $World/View
@@ -143,6 +150,12 @@ func _ready() -> void:
 	_prompt.texture = Art.prompt()
 	_prompt.hframes = _prompt.texture.get_width() / TILE
 	_view.show_zones = show_zones
+	_view.shade_top = Game.const_int("SHADE_TOP_PX")
+	_view.shade_side = Game.const_int("SHADE_SIDE_PX")
+	_view.shadow_offset = Vector2i(Game.const_int("SHADE_PROP_DX"), Game.const_int("SHADE_PROP_DY"))
+	_view.skin_sizes = Game.const_int("SKIN_SIZES")
+	_oval_half = Vector2i(Game.const_int("SHADE_OVAL_HALF_W"), Game.const_int("SHADE_OVAL_HALF_H"))
+	_player_oval = CastShadow.attach_oval(_player, _oval_half, Palette.INK)
 
 
 ## Enters a room at a tile. With no tile it is the room's `P` start, so `start()` begins a new game in S1. A room that has moved
@@ -158,6 +171,7 @@ func start(room_id := "S1", at := RoomData.NO_TILE, face := Vector2i.DOWN) -> vo
 	facing = face
 	region = room.region_at(tile)
 	_stepping = false
+	_player_shade_at = RoomData.NO_TILE
 	_view.set_room(room)
 	_build_props()
 	_roller.enter_room()
@@ -455,8 +469,10 @@ func _begin_chase(from: String, door_tile: Vector2i) -> void:
 	_chase_id += 1
 	chase = Moderator.new()
 	_actors.add_child(chase)  # in front of the player when he stands south of him and behind when north, over him on his tile
+	_mod_shade_at = RoomData.NO_TILE
 	var town := room.region_at(tile)
 	chase.begin(room, Moderator.spawn_for(room, tile, town, Game.const_int("MOD_SPAWN_STEPS")), town)
+	_mod_oval = CastShadow.attach_oval(chase, _oval_half, _view.shade_at(chase.tile))
 	chase.closing_in.connect(chase_bark.emit)
 	chasing = true
 
@@ -466,6 +482,9 @@ func _begin_chase(from: String, door_tile: Vector2i) -> void:
 ## top speed (faster than the player's after about 18 s) is meant to do.
 func _tick_chase(delta: float) -> void:
 	chase.advance(delta, _step_to if _stepping else tile)
+	if chase.tile != _mod_shade_at:
+		_mod_shade_at = chase.tile
+		_mod_oval.texture = CastShadow.oval(_oval_half, _view.shade_at(chase.tile))
 	if chase.tile == tile and not _stepping:
 		_caught()
 
@@ -566,16 +585,23 @@ func _build_props() -> void:
 	_anim_sprites.clear()
 	_pickup_sprites.clear()
 	_lock_sprites.clear()
+	var cast: Dictionary[Vector2i, Texture2D] = {}  # the objects that throw a shadow (A5): everything but a person
 	for t in room.objects:
 		var object := room.objects[t]
 		if object.kind == "npc":
 			_add_actor(t, Art.npc(object.sprite), 2.0)
 		elif object_used.call(object):
-			_add_prop(t, Art.used(object.sprite, room.tileset), 0.0)
+			cast[t] = Art.used(object.sprite, room.tileset)
+			_add_prop(t, cast[t], 0.0)
 		else:
-			_add_prop(t, Art.tile(object.sprite, room.tileset), 2.0)
+			cast[t] = Art.tile(object.sprite, room.tileset)
+			_add_prop(t, cast[t], 2.0)
+	_view.set_cast(cast)
 	for t in room.clerks:
 		_add_actor(t, Art.npc(room.clerks[t]), 2.0, true)
+	for t in room.signs:  # a town's sign: two frames of two tiles that blink, sway or turn at 2 fps (A5)
+		var sign_sprite := _add_prop(t, Art.tile(room.signs[t], room.tileset), 2.0)
+		sign_sprite.hframes = SIGN_FRAMES
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
@@ -625,6 +651,8 @@ func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _pro
 func _add_actor(at: Vector2i, texture: Texture2D, fps: float, bust := false) -> Sprite2D:
 	var sprite := _add_prop(at, texture, fps, _actors)
 	Art.stand(sprite, texture, bust)
+	if not bust:  # the counter hides a clerk's feet
+		CastShadow.attach_oval(sprite, _oval_half, _view.shade_at(at))
 	_npc_sprites.append(sprite)
 	return sprite
 
@@ -635,6 +663,9 @@ func _update_player() -> void:
 		pos = pos.lerp(Vector2(_step_to * TILE), clampf(_step_t / _step_sec, 0.0, 1.0))
 	_player.position = pos.round()
 	_follow(Vector2i(_player.position))
+	if tile != _player_shade_at:  # the oval is the shade of the floor the player stands on
+		_player_shade_at = tile
+		_player_oval.texture = CastShadow.oval(_oval_half, _view.shade_at(tile))
 	var side := "d" if facing.y > 0 else ("u" if facing.y < 0 else "r")
 	Art.stand(_player, Art.player(("walk_" if _stepping else "idle_") + side))
 	_player.frame = int(_time * WALK_FPS) % _player.hframes if _stepping else 0

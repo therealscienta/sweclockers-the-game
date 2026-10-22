@@ -20,14 +20,16 @@ func _initialize() -> void:
 	_expect(texture != null, "%s is imported" % MAP_SHEET)
 	if texture != null:
 		_sheet = texture.get_image()
-		_expect(_sheet.get_size() == Vector2i(256, 256), "the map sheet is 16 slots by 16 (%s)" % str(_sheet.get_size()))
+		_expect(_sheet.get_size() == Vector2i(256, 384), "the map sheet is 16 slots by 24 (%s)" % str(_sheet.get_size()))
 		_fronts()
 		_marks.append("fronts")
 		_pieces()
 		_marks.append("pieces")
 		_stairs()
 		_marks.append("stairs")
-	if _marks != PackedStringArray(["fronts", "pieces", "stairs"]):
+		_ground()
+		_marks.append("ground")
+	if _marks != PackedStringArray(["fronts", "pieces", "stairs", "ground"]):
 		_failures.append("a part ended early (marks: %s)" % ", ".join(_marks))
 	if _failures.is_empty():
 		print("FRONTS CHECK PASS")
@@ -111,3 +113,31 @@ func _stairs() -> void:
 		for id in ["ov_stairs_up", "ov_stairs_down"]:
 			var texture := Art.tile(id, area)
 			_expect(texture != null and texture.get_size() == Vector2(16, 16), "%s of %s is a 16x16 tile (%s)" % [id, area, str(texture.get_size() if texture != null else Vector2.ZERO)])
+
+
+## A5: every town of the map has a strip of eight paving tiles, opaque, of at most five colours with ink counted, six plain and two featured, and no
+## two towns share a picture; the engine reads the strips by `Art.ground`.
+func _ground() -> void:
+	var seen: Dictionary[int, String] = {}
+	for town in RoomData.AREA_KEYS:
+		var strip := Art.ground(town)
+		_expect(strip != null and strip.get_size() == Vector2(8 * RoomData.TILE, RoomData.TILE), "%s: the paving is a strip of eight tiles" % town)
+		var first: int = Art.SLOTS["ov_ground_" + town.to_lower()][0]
+		var pictures: Dictionary[int, bool] = {}
+		for i in 8:
+			var slot := first + i
+			_expect(_drawn(slot) == RoomData.TILE * RoomData.TILE, "%s: paving tile %d (slot %d) is opaque" % [town, i, slot])
+			var colours: Dictionary[Color, bool] = {}
+			var picture := PackedByteArray()
+			var at := Vector2i(slot % RoomData.SHEET_COLS, slot / RoomData.SHEET_COLS) * RoomData.TILE
+			for y in RoomData.TILE:
+				for x in RoomData.TILE:
+					var c := _sheet.get_pixelv(at + Vector2i(x, y))
+					colours[c] = true
+					picture.append(Palette.ALL.find(c))
+			_expect(colours.size() <= 5, "%s: paving tile %d holds %d colours, at most five" % [town, i, colours.size()])
+			_expect(not colours.keys().any(func(c: Color) -> bool: return Palette.ALL.find(c) < 0), "%s: paving tile %d is in the 16 colours" % [town, i])
+			pictures[hash(picture)] = true
+			seen[hash(picture)] = town
+		_expect(pictures.size() == 8, "%s: the eight tiles are eight pictures (%d)" % [town, pictures.size()])
+	_expect(seen.size() == 7 * 8, "no two towns share a paving tile (%d pictures)" % seen.size())

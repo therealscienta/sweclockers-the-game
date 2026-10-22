@@ -69,7 +69,7 @@ Index = N*1 + E*2 + S*4 + W*8. A bit is set when that neighbour is solid, and a 
 
 ## Overworld tilesets
 
-`ts_ov_hub_S.png`, `ts_ov_hub_F.png` (one set, baked twice because Startsidan and Fyndtrådar share it) and `ts_ov_stationara.png` are 256x64, 16 slots to a row, no gutter. Slot = column + 16 * row. Fyndtrådar differs only by the lime accent. The Stationära, Grafikkort and Kylning sets are 256x80: a fifth row whose first two slots, 64 and 65, are `ov_stairs_up` and `ov_stairs_down` (the sets with a second floor).
+`ts_ov_hub_S.png`, `ts_ov_hub_F.png` (one set, baked twice because Startsidan and Fyndtrådar share it) and `ts_ov_stationara.png` are 256x64, 16 slots to a row, no gutter. Slot = column + 16 * row. Fyndtrådar differs only by the lime accent. The Stationära, Grafikkort and Kylning sets are 256x80: a fifth row whose first two slots, 64 and 65, are `ov_stairs_up` and `ov_stairs_down` (the sets with a second floor). Since A5 all seven interior sets are 256x112: slots 64 to 79 as above (blank where there are no stairs), the skin of the interior in 80 to 95 (the wall autotile, `ov_wall_skin`) and 96 to 99 (four floors, `ov_floor_skin`), and 100 to 111 blank (`interiors.py`; the rules are in the next section).
 
 | Slots | Holds |
 |---|---|
@@ -370,7 +370,7 @@ The contact sheet adds the stage HUD parts on the ink band and on the dark groun
 
 ## Run 15: the world map tileset
 
-The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts_ov_map.png` (256x256, 16 slots to a row, sixteen rows), named by the `tileset` column of `rooms.csv`. It keeps the slot contract above, so `Art.SLOTS` stays one table; the five tiles the map adds (`ov_road`, `ov_tangle`, `ov_barrier`, `ov_door_building`, `ov_sign_door`) are in it now, and the other sets leave those slots empty and fall back to `tile_<id>.png`. Two assets in `tilesets_map.py`: `ov_map` and `ov_sign_crumb` (a `tile_` file, because the crumb stands in the pinned threads, which draw from their own area sheets).
+The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts_ov_map.png` (256x384, 16 slots to a row, twenty-four rows since A5), named by the `tileset` column of `rooms.csv`. It keeps the slot contract above, so `Art.SLOTS` stays one table; the five tiles the map adds (`ov_road`, `ov_tangle`, `ov_barrier`, `ov_door_building`, `ov_sign_door`) are in it now, and the other sets leave those slots empty and fall back to `tile_<id>.png`. Two assets in `tilesets_map.py`: `ov_map` and `ov_sign_crumb` (a `tile_` file, because the crumb stands in the pinned threads, which draw from their own area sheets).
 
 | Slots | Holds |
 |---|---|
@@ -387,7 +387,11 @@ The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts
 | 172 | `ov_door_boarded`: planks nailed over the door tile of a locked house (laid in place of `ov_door_building`) |
 | 173-174 | `ov_sign_closed`: the closed notice beside a locked house, two frames, the board 1 px higher on the second |
 | 175 | `ov_barrier_stub`: a stub road's gate, a trestle with a notice (`locked_road`), not the boss barrier |
+| 256-311 | A5, the town ground: eight 16x16 tiles for each town, S from 256, M 264, F 272, D 280, G 288, K 296 and O 304 (`town_ground.py`). Six plain variants and two with a feature (a vent, a pipe cover, a price tag, a navy square, litter), each a function of the pixel's place modulo 16 so tiles meet without a seam; `RoomView` picks one by the tile's position and takes the strip of the town the tile lies in (`Art.ground`) |
+| 312-339 | A5, the town signs: four cells for each town, two frames of 2x1 tiles (frame 0's left and right half, then frame 1's), S from 312, M 316, F 320, D 324, G 328, K 332 and O 336 (`town_signs.py`). One detail of each moves: an unread dot blinks, pennants sway, a price tag swings, an LED blinks, fans turn, bubbles run, a question mark bobs. `data/town_signs.csv` hangs them on the north hedge; no text is drawn |
 | 208-210, 224-227, 240-242 | The open-lot kit: the back fence (left, middle, right), the middle row (left fence, ground with the sign, ground with a tuft or a rock, right fence) and the front fence; `props.csv` lays them over each plot's footprint, three or four tiles wide |
+
+**The interior skin (A5, `interiors.py`).** A house's inside repeats its front, so each interior set carries a skin beside the plain wall and floor. The wall autotile keeps the contract (mask N=1 E=2 S=4 W=8, a set bit for a solid neighbour): a wall with floor to its south (mask 11 on the north side of a room) is the FACE, the front's look seen from the inside, one tile that repeats every 16 px (Marknad's awning over a shelf, Stationära's drive bays, the hub's notice wall in the town's accent, Grafikkort's heatsink over a red board, Kylning's pipe over a radiator, Övriga ämnen's tent over cardboard); every other tile is the FILL, the town's wall material, with an ink contour and a lit lip along each open side (a north lip only where the south side is solid, because the face has its own top); so the 16 frames are 12 different pictures. The four floors are the town's ground indoors (Marknad planks, Stationära carpet, dusk slabs, plates, litter). `RoomView` wears the skin in the rooms of houses whose size `SKIN_SIZES` of `data/constants.csv` lets through (3 all, 2 large and medium, 1 large only, 0 none: the roadmap's cut order), and `Art.skin` answers null for a set that does not draw it. `tools/check_interiors.gd` checks the sheets and the engine.
 
 The fronts share a footprint: an ink ring, row 0 the roof, row 1 the windows, row 2 the wall, the door piece at column 1, row 2. A tile cell holds five colours at most (ink counted), which fixed the palettes. `tools/forge_art/fronts.py` draws all seven and the pieces below, and `tools/shoot_map.gd` shows them on the real map:
 
@@ -446,7 +450,10 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
 | `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor; `stairs(up)` draws the two stairs tiles, written to slots 64 and 65 of the Stationära, Grafikkort and Kylning sets (`with_stairs`, 256x80) |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
-| `tilesets_map.py` | `ov_map` (the world map's 256-slot sheet) and `ov_sign_crumb`; `map_preview.py` draws the whole map from it for the contact sheet |
+| `tilesets_map.py` | `ov_map` (the world map's 384-slot sheet) and `ov_sign_crumb`; `map_preview.py` draws the whole map from it for the contact sheet |
+| `interiors.py` | A5: the skin of each interior set, a wall autotile of 16 frames and four floors, written to slots 80 to 99 by `tilesets.tileset()` (the hub's in slot letters, so Startsidan and Fyndtrådar bake from one drawing) |
+| `town_ground.py` | A5: the paving of the seven towns, eight tiles each, written to slots 256 to 311 of the map sheet |
+| `town_signs.py` | A5: the seven town signs, two frames of 2x1 tiles each, written to slots 312 to 339 of the map sheet |
 | `fronts.py` | The seven town fronts in the four-column kit, the two landmark halls, the boarded door, the closed sign, the stub barrier and the open-lot kit, drawn on a `Canvas` (A4) |
 | `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool`, `ov_board_fynd` and the five `ov_shop_deal_*` posts |
 | `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32) and `boss_troll` (48x48), all facing left |
