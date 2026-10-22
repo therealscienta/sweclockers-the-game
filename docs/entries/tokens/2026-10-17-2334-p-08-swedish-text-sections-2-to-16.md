@@ -1,0 +1,1 @@
+| 2026-10-17 | P-08 Swedish text: sections 2 to 16 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | 15 more string sections and the itch.io Windows-warning how-to |

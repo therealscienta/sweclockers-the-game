@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every headless check (tools/check_*.gd), the text rules, the sprite check and the Leonardo cleanup check, and notes a stale route fixture. Prints one line each and exits 1 if any failed.
+# Runs every headless check (tools/check_*.gd), the text rules, the dev log and token ledger entries, the sprite check and the Leonardo cleanup check, and notes a stale route fixture. Prints one line each and exits 1 if any failed.
 # Usage: GODOT=/path/to/godot tools/check_all.sh     (needs the import done once: tools/build.sh does it)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -19,6 +19,7 @@ for f in tools/check_*.gd; do
 	run "$(basename "$f" .gd)" "CHECK PASS" "$GODOT" --headless --fixed-fps 60 --path . --script "res://$f"
 done
 run check_strings - "$PYTHON" tools/check_strings.py
+run assemble_logs - "$PYTHON" tools/assemble_logs.py
 run forge_check - "$PYTHON" tools/forge.py --check
 run check_leonardo "CHECK PASS" "$PYTHON" tools/check_leonardo.py
 # The balance simulator reads tools/fixtures/route_typical.json, the route model's typical run. A fixture that is out of date only

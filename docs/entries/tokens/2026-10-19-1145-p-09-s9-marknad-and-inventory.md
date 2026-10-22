@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S9 Marknad and inventory | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Items`, `Inventory`, `Market`, `Trade` and `TradeScreen`, the bag screen, pickups, Grindvakten's gate, `tools/check_s9.gd`, web smoke test and GDD-tech section 18 |

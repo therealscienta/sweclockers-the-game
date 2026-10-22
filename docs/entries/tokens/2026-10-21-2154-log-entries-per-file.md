@@ -1,0 +1,1 @@
+| 2026-10-21 | Dev log and token ledger: one file per entry | Claude (project thread "Log merge conflicts") | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/assemble_logs.py`, 154 rows moved to `docs/entries/`, the union-merge test on GitHub |

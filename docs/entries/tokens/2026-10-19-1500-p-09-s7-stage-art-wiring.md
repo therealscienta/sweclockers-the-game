@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S7 Stage art wiring | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | boss, tile, fx and HUD art loaded by asset-list name with fallbacks, `data/stage_boxes.csv`, GDD-tech section 14 Art block, `art` part of `tools/check_s7.gd` (28 mutations) and the handover with the 56 missing files |

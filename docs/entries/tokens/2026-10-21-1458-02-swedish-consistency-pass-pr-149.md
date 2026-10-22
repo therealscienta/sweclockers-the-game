@@ -1,0 +1,1 @@
+| 2026-10-21 | Swedish consistency pass (PR #149) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | the issue list for Dennis (a Claude Doc) and PR #149: 5 text lines, 4 unused keys, 9 listing descriptions, the `{a}` width and the `check_s11` word |

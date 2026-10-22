@@ -1,0 +1,1 @@
+| 2026-10-18 | P-06 Sprite Forge: run 2 of 5 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | tilesets and backdrops in `tools/forge.py` and `tools/forge_art/`, 13 PNGs for rows 13 to 24 of `data/assets.csv`, the trouser options and a contact sheet |

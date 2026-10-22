@@ -1,0 +1,1 @@
+| 2026-10-18 | P-09 S5 Turn-based battle | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `BattleRules`, `Battle`, `BattleArt` and `HpBar`, the wild rows on `battle`, headless check and web smoke test |

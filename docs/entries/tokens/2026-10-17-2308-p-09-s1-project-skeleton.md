@@ -1,0 +1,1 @@
+| 2026-10-17 | P-09 S1 Project skeleton | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Godot project skeleton with web smoke test and technical design page for M0 |
