@@ -27,7 +27,7 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 | Fri 23 Oct | Roadmap approved. `v0.4.0` tagged (the fallback; done 21 Oct). First Leonardo batch with you. |
 | Sun 1 Nov | The 16×24 Swec is in the game, and Beigetornet is a boss battle. The house engine is on a side branch. |
 | **Sun 8 Nov** | **The new world is playable end to end.** All four boss battles and the new Specials are in. Vehicle go or no-go (Dennis chose go on 22 Oct; it holds if the world is end to end here). |
-| Wed 11 Nov | You have walked it. Carry on or fall back. |
+| Wed 11 Nov | You have walked it. Carry on or fall back. (Done early, 22 Oct: you walked it and the world merged, #190.) |
 | Sun 15 Nov | Boss sprites, the boss extras that made it, rank perks, world polish and the map screen are in. |
 | **Wed 18 Nov** | **Feature freeze.** Everything is merged or cut. |
 | Wed 25 Nov | Release candidate. Three external playtests done. |
@@ -39,7 +39,7 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 2. **By Mon 26 Oct:** Leonardo batch 1, the Swec key poses (about 1.5 hours). I write the prompts.
 3. By Fri 30 Oct: batches 2 and 3, the eight NPCs and the four bosses as battle sprites (about 4.5 hours).
 4. By Sun 8 Nov: play the four boss battles (about 1.5 hours), and a first walk of the new world.
-5. By Wed 11 Nov: batch 5, the new NPCs and the vehicle, which is go (about 1.5 hours), and your walk of the world that decides carry on or fall back.
+5. By Wed 11 Nov: batch 5, the new NPCs and the vehicle, which is go (about 1.5 hours), and your walk of the world that decides carry on or fall back (the walk is done: 22 Oct, #190).
 6. Proofread the new Swedish text on Wed 18 Nov and again on Tue 24 Nov; line up three external playtesters for the freeze.
 
 ## If time slips
