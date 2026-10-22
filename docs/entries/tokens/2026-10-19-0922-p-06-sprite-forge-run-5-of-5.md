@@ -1,0 +1,1 @@
+| 2026-10-19 | P-06 Sprite Forge: run 5 of 5 | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | four effects in `tools/forge_art/fx.py`, an effects-in-context mock in `tools/forge.py`, 4 PNGs for rows 49 to 52 of `data/assets.csv` and a contact sheet |

@@ -1,0 +1,1 @@
+| 2026-10-17 | P-07 Chiptune Composer | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/chip.py`, 9 music tracks (11 files) and 21 SFX draft |

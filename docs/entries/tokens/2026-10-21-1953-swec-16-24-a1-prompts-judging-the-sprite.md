@@ -1,0 +1,1 @@
+| 2026-10-21 | Swec 16×24 (A1): prompts, judging, the sprite | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `batch-1-swec-16x24.md`, `batch-1b-swec-16x24-round-2.md`, the reference image, the 15 overworld frames and the hand-pass scripts; Dennis generated every image in the web app, so this thread spent no Leonardo credits |

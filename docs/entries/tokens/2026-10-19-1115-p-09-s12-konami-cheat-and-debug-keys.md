@@ -1,0 +1,1 @@
+| 2026-10-19 | P-09 S12 Konami cheat and debug keys | Claude (project thread) | claude-sonnet-5-5 | 0 | ≈ TBD | estimate from the usage page, method to describe | `Konami`, `Cheat`, `CheatFlash` and `DebugKeys`, optional cheat hooks on battle and stage, headless check (six parts, 40 mutations) and web smoke test |

@@ -1,0 +1,1 @@
+| 2026-10-21 | V1 Characters at 16×24 (engine) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `Art.stand`, the `Actors` node, the HUD fade, `tools/check_characters.gd`, `tools/shoot_characters.gd`, `tools/tall_sprites.gd`, GDD-tech section 26; two full `check_all.sh` runs (4 min each) and about 10 Xvfb runs of 10 to 25 s |
