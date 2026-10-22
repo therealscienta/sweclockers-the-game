@@ -179,7 +179,7 @@ Lengths are path tiles from gate to gate as drawn in the sketch script. At 0.25 
 
 A shortcut gate is a barrier that opens when the boss flag is set and stays open, and the player sees the road open: the barrier tile turns to road (the existing `barrier` behaviour). Shortcuts are open roads without fields, so a return trip is quick and safe, which is the point of them.
 
-**Item-gated shortcuts** are reserved: up to two barriers with an item gate for the vehicle if it lands (the roadmap's V8). The design (`docs/GDD-tech.md` section 31; Dennis chose go on 22 Oct) is two cuts, gaps of 1 to 3 wall tiles beside the roads to Marknad (SC1) and Fyndtrådar (SC2) that each save 8 to 10 path tiles, skip no field and change no step of the unlock graph. Without the vehicle they are simply not on the map. Shortcuts that depend on a key item the game already has are not planned.
+**Item-gated shortcuts** are two cuts for the vehicle, built in V8 on 22 Oct (`docs/GDD-tech.md` section 31, "As built"): `VS1`, a 2×2 gap at (75..76, 45..46) on the S-bend of the road to Fyndtrådar (SC2) that saves 8 path tiles, gated `boss:2+item:key_turbostol`, and `VS2`, a 2×3 gap at (19..20, 47..49) from SC1's road into Marknad's north-east corner that saves 14, gated `boss:1+item:key_turbostol`. Each is a `BARRIERS` row of `tools/build_world.py` with two `sign_ride_cut` signs, none lies in a house, none skips a field (the zone tiles on the shortest way across do not drop) and neither changes a step of the unlock graph; `tools/ride_cuts.py` is the search and `check_ride`'s `cuts` part holds the rules. Without the chair a push on a cut says what it lacks, and a walker has the long way round. Shortcuts that depend on a key item the game already has are not planned.
 
 ## 6. The unlock graph
 
@@ -192,11 +192,11 @@ start: Startsidan square
   Marknad: the Toppklass card (fact:card_toppklass)
   G2 stairs: Grindvakten, flag crysis_open (needs the card)
        G2 upstairs: boss 2 GrillForce Ugn 9000
-       sets boss_2 -> opens R5 (with rank Hedersmedlem) and SC2 (G to Fyndtrådar)
+       sets boss_2 -> opens R5 (with rank Hedersmedlem) and SC2 (G to Fyndtrådar), and hands over the Turbostolen (item:key_turbostol)
   K2 upstairs: boss 3 Glödvolt 850
        sets boss_3 -> opens R6 (to Övriga ämnen) and SC3 (K to Startsidan)
   O3 hall: boss 4 Stortrollet -> the ending
-  reserved: item gates for the vehicle (Should)
+  item gates for the vehicle (V8): VS1 on SC2 and VS2 on SC1 open with boss:2 and the Turbostolen, which boss 2 hands over
 ```
 
 Every gate on a route and a shortcut is checked against this graph on the real data: with only the gates open that a step has opened, the player reaches exactly that step's towns and houses, so no gate can be walked round (GDD-tech section 25, rule 7; the SC3 and R4 junction of section 5 is the case it catches).
@@ -227,7 +227,7 @@ Notes. Övriga ämnen rolls on every walkable tile outdoors and in O2 and O3, bu
 
 Today four crossed doors inside O1 and O2 are the `derail` doors. In the new world the **front doors of O1 and O2 are derail doors**: the first time, the door works and the Moderator warns inside; afterwards the player is not let in but thrown out at a **landing tile** elsewhere in town, the house they tried is locked, and the Moderator spawns 8 path tiles from the landing and gives chase. Escape is walking into any unlocked Övriga front door (during a chase that ends it before the derail rule applies) or leaving the town by the road; a catch is a ban, as now (`docs/GDD-tech.md` section 23). As built, O1 lands the player at (4,14) and O2 at (13,3); after the warning every entry to O1 or O2 derails until a ban, so the second house is entered by escaping through its door, and O3's front is an ordinary house door.
 
-The fairness rule is a layout constraint, kept by `check_s16`'s `fair` part on the real data: from every landing tile, the shortest straight run to an escape beats the Moderator by `MOD_ESCAPE_MARGIN` (2 tiles), and standing still is caught in about 3 s. The landings are chosen far enough from an escape that the chase means something and near enough that it is fair; they are data (`data/derail_landings.csv`, one row per derail house, GDD-tech section 28). The first landing for O1, (12,14), left O2's door behind the Moderator, so the check now runs every way out (the nearest house, the other derail house, O3 and the road) from each landing. A runner who never stops is caught after his speed-up (GDD-tech section 28, V5). The vehicle, if it lands, must not break this (GDD-tech section 31).
+The fairness rule is a layout constraint, kept by `check_s16`'s `fair` part on the real data: from every landing tile, the shortest straight run to an escape beats the Moderator by `MOD_ESCAPE_MARGIN` (2 tiles), and standing still is caught in about 3 s. The landings are chosen far enough from an escape that the chase means something and near enough that it is fair; they are data (`data/derail_landings.csv`, one row per derail house, GDD-tech section 28). The first landing for O1, (12,14), left O2's door behind the Moderator, so the check now runs every way out (the nearest house, the other derail house, O3 and the road) from each landing. A runner who never stops is caught after his speed-up (GDD-tech section 28, V5). The vehicle does not break this: a chase is always on foot (`Overworld.riding()` is false while he chases), and `check_s16` runs its fairness and its flow with the chair on (GDD-tech section 31).
 
 ## 9. Addresses, signs and the map screen
 
@@ -251,6 +251,6 @@ Each house has one sign beside its door (an `A` tile, the existing `sign` object
 - Marknad gets a hidden yard so its bots and scammers still exist now that no house spawns; Fyndtrådar and Startsidan stay fully safe.
 - Grindvakten moves indoors, to the foot of G2's stairs, and the stairs take the `crysis_open` gate that G2's back door takes today.
 - The six pinned threads keep their breadcrumb sign (a jump to the square); nothing in the interview changed it.
-- The shortcuts open on boss flags and are not item-gated; item gates exist only if the vehicle lands.
+- The shortcuts SC1 to SC3 open on boss flags and are not item-gated; the two cuts of the vehicle (VS1, VS2) are the only item gates, and the item is a gift of boss 2, so nothing can be missed.
 - The 5 locked houses have no interior in 1.0.0, only a front, a sign with their own title and a line when the door is pushed.
 - The zone scales and the 12 to 15 fights are starting values for V10, not decisions.

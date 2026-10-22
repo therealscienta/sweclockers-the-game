@@ -62,6 +62,7 @@ func begin(world: Overworld) -> void:
 		trade.npc_bought.connect(func(_npc: String, _item: String, _price: int) -> void: event(&"buy"))
 		trade.npc_gave.connect(func(_npc: String, _item: String) -> void: event(&"pickup"))
 		trade.gate_opened.connect(func() -> void: event(&"gate_open"))
+		trade.ride_toggled.connect(func(on: bool) -> void: if on: event(&"ride_on"))  # off is the menu_select of the A press itself
 	var cheat := get_node_or_null(^"../Cheat") as Cheat
 	if cheat != null:
 		cheat.activated.connect(_on_cheat)

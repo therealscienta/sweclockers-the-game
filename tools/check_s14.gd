@@ -158,6 +158,8 @@ func _check_data() -> void:
 				continue  # a guarded side door (the stairs of G2 open with Grindvakten's gate) is no padlock of the log
 			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:
 				continue  # a locked house and a closed stub road never open, so no step of the log waits for them
+			if atom.begins_with("item:"):
+				continue  # V8: the Turbostolen's two cuts are shortcuts that the walking way round does without; their boss atom is a step already
 			_expect(gate_conds.has(atom), "door gate %s (%s to %s) is a gate step of the log" % [atom, door.room, door.to])
 	_parts += 1
 

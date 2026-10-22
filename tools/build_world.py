@@ -90,7 +90,15 @@ BARRIERS = [
     ("SC3S", [(49, 46), (50, 46)], "boss:3", "K"),
     ("STUB_W", [(4, 32), (4, 33)], "locked_road", "stub_w"),
     ("STUB_NE", [(80, 11), (81, 11)], "locked_road", "stub_ne"),
+    # The two cuts of the Turbostolen (V8, docs/GDD-tech.md section 31): gaps of wall that open for the chair, closed by barriers whose gate is the road's own atom
+    # and the item. Found by `tools/ride_cuts.py` on this layout, which holds them to the four rules of the design (at most 3 thick, the ends already joined,
+    # at least 8 path tiles saved, no zone tile skipped). VS1 straightens the S-bend of SC2 into Fyndtrådar (2 thick, saves 8); VS2 drops from SC1 into the free
+    # corner of Marknad's north terrace (3 thick, saves 14 on the better of its two lanes: the design's (18,47) lands above M3's front, so it takes the two columns beside the free corner).
+    ("VS1", [(75, 45), (76, 45), (75, 46), (76, 46)], "boss:2+item:key_turbostol", "F"),
+    ("VS2", [(19, 47), (20, 47), (19, 48), (20, 48), (19, 49), (20, 49)], "boss:1+item:key_turbostol", "M"),
 ]
+# The sign `sign_ride_cut` stands on the road at each mouth of a cut, beside it, so the way along the road stays open (a road is 2 wide).
+CUT_SIGNS = [(77, 44), (77, 47), (21, 46), (21, 50)]
 # the open square of Startsidan
 HELP = (41, 59)
 START = (44, 59)
@@ -101,9 +109,9 @@ STEPS = [  # unlock graph (docs/WORLD-1.0.md section 6): step, atoms met, houses
     ("1", ["rank:GATE_RANK_STATIONARA"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5"),
     ("2", ["rank:GATE_RANK_STATIONARA", "boss:1"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G4 G5"),
     ("3", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5"),
-    ("4", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5"),
-    ("5", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "rank:GATE_RANK_KYLNING"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5"),
-    ("6", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "rank:GATE_RANK_KYLNING", "boss:3"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5 O1 O2 O3"),
+    ("4", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5"),
+    ("5", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol", "rank:GATE_RANK_KYLNING"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5"),
+    ("6", ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol", "rank:GATE_RANK_KYLNING", "boss:3"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5 G1 G2 G3 G4 G5 K1 K2 K3 K4 K5 O1 O2 O3"),
 ]
 # The open lot kit of `ts_ov_map.png` (A4, tools/forge_art/tilesets_map.py `LOT_SLOTS`): per row, the first and last tile and the tiles
 # between. Mid row: the second tile is the for-sale board and a fourth tile makes room for the scenery.
@@ -206,6 +214,8 @@ class World:
         for _, cells, gate, _ in BARRIERS:
             for x, y in cells:
                 self.put(x, y, "D")
+        for x, y in CUT_SIGNS:
+            self.put(x, y, "A")
         self.put(*START, "P")
         self.put(*HELP, "A")
         self.put(*KAFFE_PICKUP, "I")
@@ -292,7 +302,8 @@ def decor_scatter(world):
     out.append((46, 61, 58))
     out.append((48, 60, 62))
     out.append((39, 60, 63))
-    return [d for d in out if world.at(d[0], d[1]) == "." and (d[0], d[1]) not in fronts]
+    barrier_fronts = {(x, y + 1) for _, cells, _, _ in BARRIERS for x, y in cells}  # a barrier is a door too: the tile below it stays open
+    return [d for d in out if world.at(d[0], d[1]) == "." and (d[0], d[1]) not in fronts | barrier_fronts]
 
 
 def build_files(world):
@@ -366,6 +377,8 @@ def build_files(world):
         objs.append({"room": "MAP", "col": h["sign"][0], "row": h["sign"][1], "kind": "sign", "id": f"sign_{hid.lower()}",
                      "sprite": "ov_sign_closed" if HOUSES[hid][1] == "L" else "ov_sign_door"})
     objs.append({"room": "MAP", "col": HELP[0], "row": HELP[1], "kind": "help", "id": "help_s2", "sprite": "ov_board_help"})
+    for x, y in CUT_SIGNS:
+        objs.append({"room": "MAP", "col": x, "row": y, "kind": "sign", "id": "sign_ride_cut", "sprite": "ov_sign_door"})
     for rid in wr.ROOMS:
         for col, row, kind, oid, sprite in wr.ROOMS[rid]["objects"]:
             objs.append({"room": rid, "col": col, "row": row, "kind": kind, "id": oid, "sprite": sprite})

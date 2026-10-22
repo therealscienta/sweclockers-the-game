@@ -60,6 +60,10 @@ MAP,5,7,sign,sign_o1,ov_sign_door
 MAP,11,7,sign,sign_o2,ov_sign_door
 MAP,5,13,sign,sign_o3,ov_sign_door
 MAP,41,59,help,help_s2,ov_board_help
+MAP,77,44,sign,sign_ride_cut,ov_sign_door
+MAP,77,47,sign,sign_ride_cut,ov_sign_door
+MAP,21,46,sign,sign_ride_cut,ov_sign_door
+MAP,21,50,sign,sign_ride_cut,ov_sign_door
 S2,5,2,npc,joke_s2,regelvakten
 S3,6,4,npc,newbie_s3,nyamedlemmen
 S4,5,2,npc,joke_s4,buggjagaren

@@ -39,6 +39,7 @@ RUN_SIZE = 12
 # Runs 1 to 5 took 12 rows each in file order (the 52 first-priority rows). From run 6 the rows are picked by what the
 # merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
 RUNS = {
+    17: ["swec_ride", "key_turbostol"],   # the Turbostolen (V8): the Swec on the chair, 16x24, and its bag icon
     15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
@@ -62,6 +63,7 @@ RUNS = {
 }
 BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, transparent not
 TALL_BUDGET = 6                  # a 16x24 character (docs/ART-BIBLE.md section 12.2): the 16 px rule is for 16x16
+TALL_BUDGETS = {"swec_ride": 7}  # the Swec's six colours and the lime of the chair's RGB strip (V8, docs/GDD-tech.md section 31)
 TILE_BUDGET = 5                  # colours per tile cell
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
@@ -86,9 +88,9 @@ def parse_frames(spec):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, bosses, font, fx, items, mascot, moderator, npcs, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
+    from forge_art import area_tiles, awards, bosses, font, fx, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, moderator, npcs, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
+    for mod in (mascot, moderator, npcs, ride, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")
@@ -163,7 +165,7 @@ def asset_errors(a, row):
         errs.append(f"{a.id}: {len(used_all)} colours, backdrop budget is {BACKDROP_BUDGET}")
     if kind == "font" and sum(want.values()) > (w // 8) * (h // 8):
         errs.append(f"{a.id}: {sum(want.values())} glyphs do not fit {w}x{h}")
-    budget = TALL_BUDGET if (w, h) == (16, 24) else BUDGET.get(w)
+    budget = TALL_BUDGETS.get(a.id, TALL_BUDGET) if (w, h) == (16, 24) else BUDGET.get(w)
     if not is_tile and kind not in ("backdrop", "ui", "font") and budget is not None and len(used_all) > budget:
         errs.append(f"{a.id}: {len(used_all)} colours, budget for {w}x{h} is {budget}")
     return errs, notes
@@ -467,6 +469,31 @@ def mascot_block(found, scale=4):
                 t.alpha_composite(render_frame(f))
                 blk.paste(t.resize((16 * scale, 16 * scale), Image.NEAREST), (label_w + i * cell, y))
             y += cell
+    return blk
+
+
+def ride_block(found, scale=4):
+    """The Swec on the Turbostolen (V8) beside his own walk frames, on the floors he rides over: the idle and the first roll frame of each
+    side, and the second roll frame, which turns the casters and runs the strip."""
+    ov, ride = found["swec_ov"].anims, found["swec_ride"].anims
+    sets = (("on foot", [ov["idle_d"][0], ov["idle_u"][0], ov["idle_r"][0]]),
+            ("rolling", [ride["idle_d"][0], ride["roll_d"][1], ride["idle_u"][0], ride["roll_u"][1], ride["idle_r"][0], ride["roll_r"][1]]))
+    floors = (("2", "road, steel"), ("1", "Startsidan, Fyndtrådar"), ("5", "Marknad, Stationära"), ("0", "Grafikkort, Kylning, Övriga"))
+    font = load_font()
+    cell_w, cell_h = 16 * scale + 4, 24 * scale + 4
+    label_w, head = 190, 18
+    blk = Image.new("RGBA", (label_w + 6 * cell_w + 4, head + len(floors) * len(sets) * cell_h + 4), "#" + pix.PALETTE["0"])
+    d = ImageDraw.Draw(blk)
+    text(d, (4, 2), "the Swec on the Turbostolen: swec_ride (idle_d, roll_d 2, idle_u, roll_u 2, idle_r, roll_r 2) against his walk frames", font)
+    y = head
+    for fl, where in floors:
+        for name, frames in sets:
+            text(d, (4, y + 4), f"{name} on {where}", font, pix.PALETTE["3"])
+            for i, f in enumerate(frames):
+                t = Image.new("RGBA", (16, 24), "#" + pix.PALETTE[fl])
+                t.alpha_composite(render_frame(f))
+                blk.paste(t.resize((16 * scale, 24 * scale), Image.NEAREST), (label_w + i * cell_w, y))
+            y += cell_h
     return blk
 
 
@@ -1107,6 +1134,8 @@ def contact_sheet(selected, rows_by_id, found, path):
     font = load_font()
     if {"swec_ov", "swec_side"} <= ids:
         blocks.append(mascot_block(found))
+    if "swec_ride" in ids and "swec_ov" in found:
+        blocks.append(ride_block(found))
     if {"main", "dialogue_box", "nameplate", "dialogue_arrow", "cursor"} <= ids:
         blocks.append(dialogue_mock(found))
     if {"hud_panel", "hp_bar", "hud_like"} <= ids:

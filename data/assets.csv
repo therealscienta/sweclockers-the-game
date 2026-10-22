@@ -1,5 +1,6 @@
 id,type,size,frames,area,priority,description
 swec_ov,player,16x24,idle_d:1;idle_u:1;idle_r:1;walk_d:4;walk_u:4;walk_r:4,all,P0,"Swec-gubben top-down 16x24, west by flip: bald dome, white tufts, round glasses, wide smile, dark tie"
+swec_ride,player,16x24,idle_d:1;idle_u:1;idle_r:1;roll_d:2;roll_u:2;roll_r:2,all,P1,"The Swec on the Turbostolen (V8): his own head and torso on an overclocked gaming chair, a lime RGB strip, casters on the bottom row; west by flip"
 swec_battle,player,64x64,idle:2;attack:1;hurt:1,all,P0,"Swec-gubben battle sprite, three-quarter view facing the enemy, round glasses, dusk suit jacket, white shirt, dark tie, steel trousers, dry calm stance"
 stammisen,npc,16x24,idle:2,S+D+O,P0,"The Regular: grey beard, faded forum tee, cold coffee mug, weary stance"
 troll_bait,enemy,64x64,idle:2;hurt:1,S+D+O,P0,"Betestrollet: small green troll, fishing rod, speech-bubble lure, smug grin"
@@ -133,6 +134,7 @@ key_monsterkort,item,16x16,icon:1,all,P1,"huge triple-fan graphics card, gold tr
 key_kabel,item,16x16,icon:1,all,P1,coiled black cable with plug
 key_garantibevis,item,16x16,icon:1,all,P1,folded certificate with red stamp
 key_returkvitto,item,16x16,icon:1,all,P1,receipt with curved return arrow
+key_turbostol,item,16x16,icon:1,all,P1,"gaming chair with wheels, a lime RGB strip and a high backrest"
 col_flakt,item,16x16,icon:1,all,P1,cracked fan missing one blade
 col_kylpasta,item,16x16,icon:1,all,P1,flat empty tube with cap off
 col_bannhammare,item,16x16,icon:1,all,P1,small gavel with red band

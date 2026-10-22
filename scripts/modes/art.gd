@@ -138,6 +138,12 @@ static func player(anim: String) -> Texture2D:
 	return _load("res://assets/characters/spr_player_swec_ov_%s.png" % anim, "player")
 
 
+## The Swec on the Turbostolen (V8, section 31): idle_d, idle_u, idle_r (one frame) and roll_d, roll_u, roll_r (two), 16x24 like the walk
+## set, so `stand`, `rise` and the HUD fade need nothing new. West is the east frame flipped by the caller.
+static func player_ride(anim: String) -> Texture2D:
+	return _load("res://assets/characters/spr_player_swec_ride_%s.png" % anim, "player")
+
+
 ## The item icon floated over a pickup; `spr_item_<item_id>_icon.png`.
 static func item(item_id: String) -> Texture2D:
 	return _load("res://assets/items/spr_item_%s_icon.png" % item_id, "ov_pickup")

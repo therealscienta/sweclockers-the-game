@@ -9,3 +9,6 @@ trade_sell_bid,Bud: {n},"Sell list (the Lägg ut annons spot in M1): the right-h
 trade_grind_wait_1,Du igen. Vi tar frågan en gång till.,"Grindvakten bark in G1 on every talk after the first while the gate is shut, variant 1 of 3. Then Trade asks the gate question.",36
 trade_grind_wait_2,Samma regler som sist. Ingen nåd.,"Grindvakten bark in G1 while the gate is shut, variant 2 of 3.",36
 trade_grind_wait_3,Kortet avgör. Inget annat.,"Grindvakten bark in G1 while the gate is shut, variant 3 of 3.",36
+ride_gift_title,Nytt PM från Stammisen,"Name tab of the two boxes below: a forum private message (PM) from Stammisen, which pops up when boss 2 (GrillForce Ugn 9000) is beaten for the first time. V8.",24
+ride_gift_1,"Grattis till GrillForce Ugn 9000!\nJag moddade Turbostolen åt dig.\nHjul, RGB och noll garanti.","Box 1 of 2 of Stammisen's PM about the gaming chair he sends after boss 2. Weary, dry; the chair is a running gag, not a lecture.",108
+ride_gift_2,Den rullar bara utomhus. Stäng av\nden i väskan om du hellre går.,Box 2 of 2 of Stammisen's PM: where it works and how to switch it off (A on the Turbostolen in the bag).,72

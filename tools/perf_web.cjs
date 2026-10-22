@@ -1,6 +1,6 @@
 // Performance check of the web build in Chromium (the polish list of docs/PLAN.md: "performance and audio-latency check in the browser").
 // It MEASURES and asserts nothing: it plays the game through the same test hooks as the smoke tests (`?test_hooks`) and prints, for each
-// phase (boot, the title, a thread, the world map, a battle, two boss stages, the Moderator chase, scene churn), the frame pacing the
+// phase (boot, the title, a thread, the world map (on foot and on the Turbostolen), a battle, two boss stages, the Moderator chase, scene churn), the frame pacing the
 // browser saw and the memory the page holds, then how long the first start of each tune takes (the audio warm-up of S10 keeps that low
 // and costs memory).
 //   Frame pacing: a `requestAnimationFrame` wrapper times the game's own main-loop callback, so `interval` is the time between two
@@ -204,6 +204,16 @@ async function processMemory(browserSession) {
 	await hook("teleport", "MAP", front[0], front[1], 0, 1);
 	await sleep(1500);
 	await phase("world map, walking", async () => {
+		const legs = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
+		const end = Date.now() + seconds * 1000;
+		for (let i = 0; Date.now() < end; i++) { const key = legs[i % 4]; await page.keyboard.down(key); await sleep(700); await page.keyboard.up(key); }
+	});
+
+	// V8: the same laps on the Turbostolen (boss 2's first clear hands it over, switched on): twice the tiles a second, so the camera scrolls twice as fast.
+	await hook("clearBoss", 2);
+	await hook("teleport", "MAP", front[0], front[1], 0, 1);
+	await sleep(1500);
+	await phase("world map, riding the Turbostolen", async () => {
 		const legs = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"];
 		const end = Date.now() + seconds * 1000;
 		for (let i = 0; Date.now() < end; i++) { const key = legs[i % 4]; await page.keyboard.down(key); await sleep(700); await page.keyboard.up(key); }

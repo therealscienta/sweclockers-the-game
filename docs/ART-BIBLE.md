@@ -545,7 +545,7 @@ Source: Dennis's interview of 21 Oct 2026 and his boss decision of the same even
 - **Frames, overworld** (`swec_ov`, the same 15 as today): idle_d, idle_u, idle_r (1 each) and walk_d, walk_u, walk_r (4 each, 8 fps); west is the east strip flipped. Contact frames drop one foot a pixel, passing frames lift the body a pixel, the head never changes so the face does not jitter (section 3).
 - **Stage frames: none.** The side-scroll stages leave 1.0.0, so `swec_side` and the five stage enemies (`spr_enemy_*_st_<anim>`) stay 16x16 as drawn and are not redrawn.
 - **NPCs.** The eight NPCs (every `npc` row of `data/assets.csv` but the Moderator's) follow at 16x24 (A3). Their strips keep the names `spr_npc_*_idle`; the Moderator's strips stay 16x16, and the 64x64 battle strips are not touched. **Done (22 Oct):** all eight are in as two-frame idles from Leonardo picks plus a hand pass (section 12.6, `docs/ASSETS.md`). **New NPCs (A6, 22 Oct):** the eight small-house people of V9 (S2 Regelvakten, S3 Nya medlemmen, S4 Buggjägaren, M3 Köpesökaren, F4 Kvittomannen, D4 Chassifrågaren, G4 Kortägaren, K4 Pastamannen), who wore Stammisen's sprite, are drawn in the forge (`tools/forge_art/npcs.py`) on the same skeleton and the same six-colour budget, `spr_npc_<id>_idle.png`, two frames each. They are a hat, a hair colour or a hood, a body colour and one prop each, so no two houses show the same person; `docs/screenshots/a6-npcs/` has each in its house. They ship as drawn unless a Leonardo pick from batch 5 beats them.
-- **Vehicle.** If it lands (V8) it gets a ride set (`swec_ride`, same anchor, frame width decided with the design) and no run button.
+- **Vehicle.** Built in V8 (22 Oct): the ride set `swec_ride`, 16×24 a frame like the walk set and the same anchor (`idle_d`, `idle_u`, `idle_r` of one frame and `roll_d`, `roll_u`, `roll_r` of two, west by flip), and the bag icon `key_turbostol` (16×16); no run button. It is drawn by hand in `tools/forge_art/ride.py` on the Swec's painted idle frames, with a lime RGB strip as its one accent (seven colours, ink counted, `TALL_BUDGETS` in `forge.py`), not in Leonardo.
 - **Names.** `spr_player_swec_ov_<anim>.png` stays; only the height of the file changes. The `data/assets.csv` row `swec_ov` says 16x24.
 
 ### 12.3 The house kit
@@ -597,7 +597,7 @@ Each town gets its own ground so the player can tell where they are before readi
 | 2 | The eight existing NPCs at 16x24 | 8 | Fri 30 Oct |
 | 3 | The four bosses at 64x64: idle pose and wind-up or state pose each | 8 | Fri 30 Oct |
 | 4 | Only if the page phases land (a Should): one backdrop variant per boss, made with the connector by Claude, each cost shown to Dennis | up to 4 | Sun 8 Nov |
-| 5 | The vehicle (if go) and the new NPCs (8 to 10). The eight NPC prompts are written (`batch-5-npcs-16x24.md`, optional: the forge drawings ship without it); the vehicle's follow its build on 9 Nov | up to 12 | Wed 11 Nov |
+| 5 | The vehicle (if go) and the new NPCs (8 to 10). The eight NPC prompts are written (`batch-5-npcs-16x24.md`, optional: the forge drawings ship without it); the vehicle was built by hand in the forge on 22 Oct, so it has no Leonardo prompts | up to 12 | Wed 11 Nov |
 
 ### 12.7 Boss battle sprites (the four bosses)
 
@@ -615,13 +615,13 @@ The bosses are fought in the turn-based battle in 1.0.0 (Dennis, 21 Oct), so the
 - **Rule 3** ("carry sprites on light fills over dark floors") applies at 16x24 with the six-colour budget of 12.2.
 - **Section 2**: the sizes line gains 16x24 for overworld characters; the colour budget line gains "16x24 six".
 - **Rule 6** gains "the Leonardo web app is used for 16x24 characters and the boss battle sprites".
-- **`data/assets.csv`** (149 rows, 153 with the four `boss_*_battle` rows A2 added, 161 with the eight small-house NPC rows A6 added): `swec_ov` becomes 16x24; the eight NPC rows (not `ov_moderator`) become 16x24; four new 64x64 boss battle rows (`boss_*_battle`: idle, telegraph, hurt and the state frame of 12.7) and one 16x16 row for Glödvolt's battle capacitors; the stage rows (`swec_side`, the `*_st` enemies, the `st_*` tiles, the four stage bosses) stay as they are and are marked dormant; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle if they land. Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
+- **`data/assets.csv`** (149 rows, 153 with the four `boss_*_battle` rows A2 added, 161 with the eight small-house NPC rows A6 added): `swec_ov` becomes 16x24; the eight NPC rows (not `ov_moderator`) become 16x24; four new 64x64 boss battle rows (`boss_*_battle`: idle, telegraph, hurt and the state frame of 12.7) and one 16x16 row for Glödvolt's battle capacitors; the stage rows (`swec_side`, the `*_st` enemies, the `st_*` tiles, the four stage bosses) stay as they are and are marked dormant; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle (`swec_ride` and `key_turbostol`, which V8 added). Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
 
 ASSUMED (section 12):
 
 - The six-colour budget for 16x24 is a proposal; the first cleaned Swec frame may move it by one.
 - The kit's column trick (3 and 6 wide from the 4-wide front) needs the front's column 2 to be a plain wall piece; D's column 3 and G's and K's column 0 keep their back-door gaps today, and with no back doors those gaps become plain wall.
 - Light comes from the top left, as in section 2, for the new shadows.
-- The vehicle's frames and colours wait for its design.
+- The vehicle's frames and colours are decided: nine frames and the lime accent (see 12.2).
 - The four boss battle sprites take the enemy height (60 rows in the 64x64 cell) like the other foes; a bigger cell for Stortrollet, the last boss, would need a second battle layout and is not planned.
 - `boss_*_battle` is a working id for the new rows; the build thread may name them otherwise.

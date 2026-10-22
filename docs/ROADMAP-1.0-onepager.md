@@ -39,7 +39,7 @@ Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is th
 2. **By Mon 26 Oct:** Leonardo batch 1, the Swec key poses (about 1.5 hours). I write the prompts.
 3. By Fri 30 Oct: batches 2 and 3, the eight NPCs and the four bosses as battle sprites (about 4.5 hours).
 4. By Sun 8 Nov: play the four boss battles (about 1.5 hours), and a first walk of the new world.
-5. By Wed 11 Nov: batch 5, the new NPCs and the vehicle, which is go (about 1.5 hours), and your walk of the world that decides carry on or fall back (the walk is done: 22 Oct, #190).
+5. By Wed 11 Nov: batch 5, the new NPCs, and a look at the vehicle (the Turbostolen is built, 22 Oct, in a PR: about 30 minutes to look at its frames, ride a route and play one chase), and your walk of the world that decides carry on or fall back (the walk is done: 22 Oct, #190).
 6. Proofread the new Swedish text on Wed 18 Nov and again on Tue 24 Nov; line up three external playtesters for the freeze.
 
 ## If time slips

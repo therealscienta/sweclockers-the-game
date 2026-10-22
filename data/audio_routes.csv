@@ -54,3 +54,4 @@ event,cheat_on,cheat_on,
 event,cheat_off,cheat_on,Pitched down
 event,mod_chase_start,mod_alert,"The sting at the red exclamation mark when the Moderator appears. The tune `chase` has no route yet: S16 decides how a chase starts and ends it"
 event,mod_ban,ban_hammer,The hammer when the Moderator catches the player
+event,ride_on,ride_on,"The Turbostolen switched on in the bag (V8). Switched off has no route: the bag's own A press plays menu_select"

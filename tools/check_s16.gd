@@ -325,6 +325,7 @@ func _fair_world() -> void:
 	_ow.process_mode = Node.PROCESS_MODE_DISABLED
 	await process_frame
 	_ow.derail_warned = func() -> bool: return true
+	_ow.ride_check = func() -> bool: return true  # V8: the Turbostolen is on for every chase below, which must still be run on foot (`rode`)
 	_ow.chase_ended.connect(func(how: String) -> void: _ended.append(how))
 
 
@@ -339,11 +340,13 @@ func _chase(id: String, policy: Callable, seconds: float) -> Dictionary:
 	var closest := 999
 	var outside := false
 	var seen: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(-1, -1)]
+	var rode := false
 	while t < seconds and _ended.is_empty():
 		var carry: float = _ow._step_t + dt - _ow._step_sec if _ow._stepping else -1.0
 		_ow._process(dt)
 		t += dt
 		if _ow.chasing:
+			rode = rode or _ow.riding() or _ow._stepping and _ow._step_sec != 0.25
 			var m = _ow.chase
 			if m.tile != seen[0] or _ow.tile != seen[1]:
 				seen = [m.tile, _ow.tile]
@@ -355,7 +358,7 @@ func _chase(id: String, policy: Callable, seconds: float) -> Dictionary:
 			var dir: Vector2i = policy.call(_ow)
 			if dir != Vector2i.ZERO and _ow._try_step(dir) and carry >= 0.0:
 				_ow._step_t = carry
-	return {"end": _ended[0] if not _ended.is_empty() else "", "time": t, "closest": closest, "outside": outside, "player": _ow.tile, "mod": _ow.chase.tile if is_instance_valid(_ow.chase) else Vector2i(-1, -1)}
+	return {"end": _ended[0] if not _ended.is_empty() else "", "time": t, "closest": closest, "outside": outside, "rode": rode, "player": _ow.tile, "mod": _ow.chase.tile if is_instance_valid(_ow.chase) else Vector2i(-1, -1)}
 
 
 ## Puts the player on the map at the front door of the derail house `id` as if the Moderator had just moved their post, and throws
@@ -413,7 +416,7 @@ func _check_fair() -> void:
 			for path in paths:
 				var result: Dictionary = await _chase(id, _walk([landing] + path), 30.0)
 				worst = mini(worst, result.closest)
-				if result.end != way[0] or result.closest < margin or result.outside:
+				if result.end != way[0] or result.closest < margin or result.outside or result.rode:
 					bad += 1
 			_expect(bad == 0, "%s: a straight run to the %s wins by %d tiles on every walk (%d of %d failed, closest %d)" % [id, way[1], margin, bad, paths.size(), worst])
 			print("[S16] %s to the %s: %d walks played, the closest he came was %d tiles" % [id, way[1], paths.size(), worst])
@@ -422,6 +425,7 @@ func _check_fair() -> void:
 		_expect(still.end == "caught" and still.time <= 3.5, "%s: a player who stands still is caught within 3.5 s (%s after %.2f s)" % [id, still.end, still.time])
 		_expect(still.time >= _game.const_float("MOD_WAIT_SEC") + _game.const_float("MOD_STEP_SEC") * float(_game.const_int("MOD_SPAWN_STEPS") - 1), "%s: and not before he has walked there (%.2f s)" % [id, still.time])
 		_expect(not still.outside, "%s: and he stayed on floor of the town the whole way" % id)
+		_expect(not still.rode, "%s: and a player with the Turbostolen on never rolled in a chase, which is tuned against 0.25 s a tile (V8)" % id)
 		print("[S16] %s: standing still is caught after %.2f s" % [id, still.time])
 		# circling the plaza
 		var to_loop := _field(loop)
@@ -514,6 +518,8 @@ func _check_flow() -> void:
 	_expect(_ow.chase == null and not _ow.chasing, "no chase in a new game")
 	p.add_likes(200 - p.likes)  # 200 Likes whatever START_LIKES is: a ban costs 40 percent, 80
 	p.set_rest("O1", 2, 2, Vector2i.UP)  # the Kaffemaskin of O1 is the last one used
+	p.set_flag("item_key_turbostol")  # V8: the player has the Turbostolen and it is on for the whole flow; a chase is still on foot
+	p.set_flag("ride_on")
 	_expect(p.likes == 200, "200 Likes to start with (%d)" % p.likes)
 
 	var o1 := _front("O1")
@@ -540,6 +546,7 @@ func _check_flow() -> void:
 	_expect(_ow.room.id == "MAP" and _ow.tile == o1.landing and _ow.facing == o1.facing, "they stand on the map at the landing of O1, facing down (%s %s)" % [_ow.room.id, _ow.tile])
 	_expect(_ow.chasing and _ow.chase != null and _ow.chase.tile == _moderator_script.spawn_for(_map, o1.landing, "O", _game.const_int("MOD_SPAWN_STEPS")), "he is on his spawn tile (%s)" % str(_ow.chase.tile if _ow.chase != null else "-"))
 	_expect(not _ow.locked and not _dialogue.active, "and the player can move")
+	_expect(p.has_flag("ride_on") and not _ow.riding(), "with the Turbostolen on they are not riding while he chases (V8)")
 	_expect(_hud._notice_lines == PackedStringArray(Loc.text("mod_bark_1").split("\n")), "he shouts the first of his lines on the status bar (%s)" % str(_hud._notice_lines))
 	_expect(_heard("mod_chase_start"), "his sting plays when he appears (%s)" % str(_sounds))
 	_expect(_ow.sign_key("sign_o1") == "thread_o1_title_locked" and _ow.sign_key("sign_o2") == "thread_sign_o2", "the sign of the house they were in names it locked, the other sign is as before")
@@ -634,6 +641,7 @@ func _check_flow() -> void:
 	await _wait_for(func() -> bool: return _dialogue.active)
 	_expect(_ended == ["road"] and _ow.room.id == "MAP" and not _ow.chasing and _ow.chase == null, "walking out of the town ends the chase (%s)" % str(_ended))
 	_expect(_box_text() == Loc.text("mod_escape_road"), "and says he only moderates Övriga ämnen (%s)" % _box_text().replace("\n", " / "))
+	_expect(_ow.riding(), "and with the chase over the Turbostolen rolls again (V8)")
 	_expect(_audio.current_music() == _director.area_track(_ow.room.area), "and the map's tune comes back (%s)" % _audio.current_music())
 	await _close_dialogue()
 	_expect(p.points == points, "the second escape pays nothing (%d -> %d)" % [points, p.points])

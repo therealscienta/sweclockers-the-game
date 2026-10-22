@@ -87,7 +87,9 @@ func _check_data() -> void:
 			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:  # never opens: the front of a locked house, the end of a stub
 				_expect(row.room == "MAP", "door %s %s,%s: a gate that never opens is on the map" % [row.room, row.col, row.row])
 				continue
-			_expect(kind in ["boss", "rank", "flag"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
+			_expect(kind in ["boss", "rank", "flag", "item"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
+			if kind == "item":  # V8: a key item handed over, named in the notice "Krävs: Turbostolen."
+				_expect(Loc.has("item_%s_name" % arg) and not _profile.gate_need(atom).is_empty(), "gate atom '%s' names an item with a name and a notice" % atom)
 			if kind == "rank":
 				_expect(_game.constants.has(arg), "gate atom '%s' names a constant of constants.csv" % atom)
 	_expect(atoms == 1 and map_atoms > 20, "doors.csv holds its gate atoms on the map, and only the stairs of G2 has one in a house (%d, %d)" % [map_atoms, atoms])
@@ -206,6 +208,12 @@ func _check_rules() -> void:
 	_expect(p.gate_lacks("boss:2+rank:GATE_RANK_KYLNING") == ["rank:GATE_RANK_KYLNING"], "boss 2 down: only the rank is lacking")
 	_expect(p.gate_need("boss:1") == "Krävs: besegra Beigetornet." and p.gate_need("boss:2") == "Krävs: besegra GrillForce Ugn 9000." and p.gate_need("boss:4") == "Krävs: besegra Stortrollet.", "a boss gate names the boss that has to fall")
 	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Hedersmedlem." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
+	_expect(p.gate_need("item:key_turbostol") == "Krävs: Turbostolen.", "an item gate names the item (%s)" % p.gate_need("item:key_turbostol"))
+	p.new_game()
+	_expect(not p.gate_check("item:key_turbostol") and p.gate_lacks("boss:2+item:key_turbostol") == ["boss:2", "item:key_turbostol"], "the Turbostolen's gate lacks the boss and the chair")
+	p.set_flag("item_key_turbostol")
+	_expect(p.gate_check("item:key_turbostol") and p.gate_lacks("boss:2+item:key_turbostol") == ["boss:2"], "the chair's flag opens the item atom")
+	p.new_game()
 	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
 	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
 	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
