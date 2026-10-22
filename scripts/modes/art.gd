@@ -90,11 +90,18 @@ static func slot_rect(slot: int) -> Rect2:
 ## section 26). The frames are `TILE` wide and as tall as the texture, 16 or 24 px, so the node stays at the tile's top left and a
 ## taller frame reaches up into the tile north of it. Every character sprite of the overworld is placed by this, and the node's y is
 ## the sort key of its feet.
-static func stand(sprite: Sprite2D, texture: Texture2D) -> void:
+## With `bust` it shows only the top `TILE` rows of the frame, on the tile, so a person behind a counter on a room's top row has his head
+## on the screen instead of above it (the counter hides the legs it leaves out).
+static func stand(sprite: Sprite2D, texture: Texture2D, bust := false) -> void:
 	sprite.texture = texture
 	sprite.hframes = texture.get_width() / TILE
 	sprite.centered = false
-	sprite.offset = Vector2(0, -rise(texture))
+	sprite.region_enabled = bust
+	if bust:
+		sprite.region_rect = Rect2(0, 0, texture.get_width(), TILE)
+		sprite.offset = Vector2.ZERO
+	else:
+		sprite.offset = Vector2(0, -rise(texture))
 
 
 ## How many pixels a character frame reaches above its tile: 0 for a 16 px frame, 8 for a 24 px one (none for no texture).

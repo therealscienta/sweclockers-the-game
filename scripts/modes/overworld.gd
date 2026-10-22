@@ -575,7 +575,7 @@ func _build_props() -> void:
 		else:
 			_add_prop(t, Art.tile(object.sprite, room.tileset), 2.0)
 	for t in room.clerks:
-		_add_actor(t, Art.npc(room.clerks[t]), 2.0)
+		_add_actor(t, Art.npc(room.clerks[t]), 2.0, true)
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
@@ -620,10 +620,11 @@ func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _pro
 	return sprite
 
 
-## A person standing on a tile: a sprite of `Actors`, which sorts it with the player and the Moderator by the row of its feet.
-func _add_actor(at: Vector2i, texture: Texture2D, fps: float) -> Sprite2D:
+## A person standing on a tile: a sprite of `Actors`, which sorts it with the player and the Moderator by the row of its feet. A clerk
+## behind a counter (`bust`) is shown from the waist up, so a 24 px one on the top row does not lose its head above the screen.
+func _add_actor(at: Vector2i, texture: Texture2D, fps: float, bust := false) -> Sprite2D:
 	var sprite := _add_prop(at, texture, fps, _actors)
-	Art.stand(sprite, texture)
+	Art.stand(sprite, texture, bust)
 	_npc_sprites.append(sprite)
 	return sprite
 
