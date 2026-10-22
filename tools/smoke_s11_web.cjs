@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -97,7 +98,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("ArrowUp", 600);
 	expect(await waitFor("[S2] step", 8000), "the mascot steps with the arrow keys");
 	await page.evaluate(() => window.sweclockersTest.addLikes(5));
-	expect(await waitFor("[S6] state likes=25 ", 5000), `5 Likes were added and autosaved (${state()})`);
+	expect(await waitFor(`[S6] state likes=${lib.likes(5)} `, 5000), `5 Likes were added and autosaved (${state()})`);
 
 	// 5. The pause menu: the game stands still behind it, Esc closes it.
 	const steps = count("[S2] step");
@@ -117,7 +118,8 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("Escape", 500);
 	await press("ArrowDown");
 	await press("ArrowDown");
-	await press("ArrowDown");  // Fortsätt, Uppdrag (S14), Inställningar, Till titelskärmen
+	await press("ArrowDown");
+	await press("ArrowDown");  // Fortsätt, Uppdrag (S14), Karta (V7), Inställningar, Till titelskärmen
 	await press("KeyZ", 500);
 	await shot("7-leave-confirm");
 	await press("ArrowUp");
@@ -129,7 +131,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	logs = logs.filter((l) => !l.startsWith("[S6] state"));
 	await press("KeyZ");
 	expect(await waitFor("[S11] game continue", 8000), "Fortsätt loaded the save");
-	expect(await waitFor("[S6] state likes=25 ", 5000), `with the Likes the player had (${state()})`);
+	expect(await waitFor(`[S6] state likes=${lib.likes(5)} `, 5000), `with the Likes the player had (${state()})`);
 	expect(!!tile && state().endsWith(`tile=${tile}`), `on the tile they left (${tile}: ${state()})`);
 	await sleep(1500);
 
@@ -151,7 +153,7 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("ArrowUp");
 	await press("KeyZ");
 	expect(await waitFor("[S11] game new", 8000), "Ja: a new game replaced the save");
-	expect(await waitFor("[S6] state likes=20 ", 5000), `with the starting Likes (${state()})`);
+	expect(await waitFor(`[S6] state likes=${lib.likes()} `, 5000), `with the starting Likes (${state()})`);
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

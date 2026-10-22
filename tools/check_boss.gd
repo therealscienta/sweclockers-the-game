@@ -242,7 +242,7 @@ func _check_frame() -> void:
 	_expect(win.outcome == "win" and res.outcome == "clear", "a won boss battle reports clear (%s)" % res.outcome)
 	_expect(res.tier == win.boss_tier_for(win.hp) and ["toppklass", "utmarkt", "bra", "missar"].has(res.tier), "the tier is the HP share left (%s)" % res.tier)
 	var mult: float = _game.const_float(_em.TIER_MULT_KEYS[res.tier])
-	_expect(res.likes_delta == _em.round_half_up(28 * mult) and res.points_delta == _em.round_half_up(250 * mult), "the first clear pays BB1_CLEAR_LIKES and BB_CLEAR_POINTS times the tier (%d, %d at x%s)" % [res.likes_delta, res.points_delta, mult])
+	_expect(res.likes_delta == _em.round_half_up(_game.const_int("BB1_CLEAR_LIKES") * mult) and res.points_delta == _em.round_half_up(_game.const_int("BB_CLEAR_POINTS") * mult), "the first clear pays BB1_CLEAR_LIKES and BB_CLEAR_POINTS times the tier (%d, %d at x%s)" % [res.likes_delta, res.points_delta, mult])
 	_expect(res.items_lost.size() == 1 and res.items_lost[0].item_id == "con_kaffe" and res.items_gained.is_empty() and res.drop.is_empty(), "a clear loses the coffee it used and drops nothing")
 	_expect(res.hp == win.hp and res.first_clear, "a clear keeps the HP that is left")
 	var again := _rules("boss_beige", {"flags": {"boss_1": true}})

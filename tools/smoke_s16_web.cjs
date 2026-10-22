@@ -1,14 +1,16 @@
 // Web smoke test for S16, the Moderator: serves build/web, loads it in Chromium and plays the chase with the keyboard. The test hooks
-// (`?test_hooks`) put the player on a tile and hand over Likes; every step after that is a real key press. It checks the first derail
-// link (it works, and the Moderator warns), the second (the post is moved, the player stands on the map in front of the building, he
-// appears), a catch (the ban notice, 40 percent of the Likes gone, a wake-up at the Kaffemaskin, the warning cleared), the warning
-// again, and an escape through the other building (the first escape pays 30 Points). The ban notice is a new screen, so it takes a
+// (`?test_hooks`) put the player on a tile and hand over Likes; every step after that is a real key press. It checks the first entry
+// to the derail house O1 (it works, and the Moderator warns), the second (the post is moved, the player stands at the house's landing
+// tile on the map, he appears), a catch (the ban notice, 40 percent of the Likes gone, a wake-up at the Kaffemaskin, the warning
+// cleared), the warning again, and an escape through the other derail house (the first escape pays 30 Points). The walks are planned
+// from the room files and `data/derail_landings.csv` (tools/smoke_lib.cjs). The ban notice is a new screen, so it takes a
 // screenshot in its first frame, and another a moment later. Screenshots go to the output directory.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s16_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -72,7 +74,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 		await page.keyboard.down(held);
 		for (let i = 1; i < tiles.length - 1; i++) {
 			if (i > 1 && !(await arrived(i - 1))) break;
-			await sleep(130); // part-way through the step to tiles[i]
+			await sleep(40); // the held key is read at the end of the step to tiles[i], so any moment before it will do
 			const next = keyOf(i);
 			if (next !== held) { await page.keyboard.up(held); await page.keyboard.down(next); held = next; }
 		}
@@ -80,30 +82,49 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 		await page.keyboard.up(held);
 	};
 
-	// 1. A new game, 200 Likes, and the first derail link of Övriga: it works as a link, and the Moderator warns.
+	const map = lib.loadRoom("MAP");
+	const landings = Object.fromEntries(lib.readCsv("derail_landings.csv").map((r) => [r.house, { x: +r.col, y: +r.row }]));
+	const o1 = lib.doorTo(map, "O1");
+	const o2 = lib.doorTo(map, "O2");
+	// The key press that walks into the front door of O1 from the tile below it (a derail door is a front door on the map).
+	const enterO1 = async () => {
+		await hook("teleport", "MAP", o1.x, o1.y + 1, 0, -1);
+		await sleep(500);
+		logs.length = 0;
+		await walk("ArrowUp", 300);
+	};
+	// From inside O1 back out through its one door to the map, in front of the house.
+	const leaveO1 = async () => {
+		const at = lastRoom();
+		const o1room = lib.loadRoom("O1");
+		const exit = lib.doorTo(o1room, "MAP");
+		const tiles = lib.planPath(o1room, [at.x, at.y], [exit.x, exit.y]);
+		await runPath(tiles);
+		await sleep(1200);
+	};
+
+	// 1. A new game, 200 Likes, and the first entry to O1: it works as a front door, and the Moderator warns.
 	await page.goto(`${base}&new_game`);
 	expect(await waitFor(logs, "[S2] ready"), "game booted and printed [S2] ready");
 	await press("Shift"); // first key press: unlocks audio, moves nothing
-	await hook("addLikes", 180);
-	await hook("teleport", "O1", 10, 1, 0, -1);
-	await sleep(500);
-	logs.length = 0;
-	await walk("ArrowUp", 300);
-	expect(await waitFor(logs, "[S2] room O2", 5000), "the first derail link takes the player to O2");
+	await hook("addLikes", 200 - lib.likes()); // 200 Likes whatever START_LIKES is: the ban takes 40 percent of them
+	await enterO1();
+	expect(await waitFor(logs, "[S2] room O1", 5000), "the first entry to O1 takes the player in");
 	await sleep(1500);
 	await shot("s16-1-warning.png");
 	await closeBox();
 
-	// 2. The second one: the post is moved, and the player stands on the map in front of the building, with him on the screen.
+	// 2. The second one: the post is moved, and the player stands at the house's landing tile on the map, with him on the screen.
+	await leaveO1();
 	logs.length = 0;
-	await walk("ArrowDown", 300);
+	await walk("ArrowUp", 300);
 	await sleep(1500);
 	await shot("s16-2-moved.png");
-	expect(!logs.some((l) => l.startsWith("[S2] room")), "the second derail link does not take the player through");
+	expect(!logs.some((l) => l.startsWith("[S2] room")), "the second entry does not take the player through");
 	await closeBox();
 	expect(await waitFor(logs, "[S16] chase started", 6000), "the post is moved and the chase starts");
 	const front = lastRoom();
-	expect(front !== null && front.id === "MAP" && front.x === 9 && front.y === 4, `the player stands on the map in front of the building (${JSON.stringify(front)})`);
+	expect(front !== null && front.id === "MAP" && front.x === landings.O1.x && front.y === landings.O1.y, `the player stands on the map at O1's landing tile (${JSON.stringify(front)})`);
 	await sleep(300);
 	await shot("s16-3-chase.png");
 
@@ -120,27 +141,27 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	expect(woke !== null && woke.likes === 120 && woke.room === "S1", `a ban costs 40 percent of 200 Likes and wakes the player at the Kaffemaskin (${JSON.stringify(woke)})`);
 	await shot("s16-5-woke.png");
 
-	// 4. The warning again, then an escape through the other building: the first escape pays 30 Points.
-	await hook("teleport", "O1", 10, 1, 0, -1);
-	await sleep(500);
-	logs.length = 0;
-	await walk("ArrowUp", 300);
-	expect(await waitFor(logs, "[S2] room O2", 5000), "after a ban the next derail link works again");
+	// 4. The warning again, then an escape through the other derail house: the first escape pays 30 Points.
+	await enterO1();
+	expect(await waitFor(logs, "[S2] room O1", 5000), "after a ban the next entry works again");
 	await sleep(1200);
 	await closeBox();
-	await walk("ArrowDown", 300);
+	await leaveO1();
+	await walk("ArrowUp", 300);
 	await sleep(1200);
 	logs.length = 0;
 	await closeBox();
 	expect(await waitFor(logs, "[S16] chase started", 6000), "and the next one starts a chase");
 	logs.length = 0;
-	// from the landing (9,4) round the sign (6,4) to the door of the other building (4,3)
-	await runPath([[9, 4], [8, 4], [7, 4], [7, 5], [6, 5], [5, 5], [5, 4], [4, 4], [4, 3]]);
-	expect(await waitFor(logs, "[S16] chase ended building", 6000), "walking into the other building ends the chase");
+	// from the landing to the front door of O2: the plan is a shortest walk, which `check_s16` holds to win by the escape margin
+	const run = lib.planPath(map, [landings.O1.x, landings.O1.y], [o2.x, o2.y]);
+	expect(run !== null, `there is a way from O1's landing to O2's front door (${run && run.length} tiles)`);
+	await runPath(run);
+	expect(await waitFor(logs, "[S16] chase ended building", 6000), "walking into the other derail house ends the chase");
 	await sleep(1800);
 	await shot("s16-6-escape.png");
 	const inside = lastRoom();
-	expect(inside !== null && inside.id === "O1", `the player is in O1 (${JSON.stringify(inside)})`);
+	expect(inside !== null && inside.id === "O2", `the player is in O2 (${JSON.stringify(inside)})`);
 	await closeBox();
 	await sleep(1500);
 	await hook("state");

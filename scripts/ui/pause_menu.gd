@@ -5,9 +5,10 @@ extends MenuScreen
 ## S14), Inställningar and, when it is safe to leave, Till titelskärmen. `Game` pauses the tree on btn_pause (Esc or P; Enter
 ## does not, because players press it to confirm) and `Menus` opens this menu from `Game.pause_changed`; the same key closes
 ## it again, and so does btn_b. Only the row to the title is left out while a dialogue or an encounter runs: they are
-## coroutines that cannot be cut off, and the next ones would never start. Reading the log leaves nothing, so Uppdrag stays.
+## coroutines that cannot be cut off, and the next ones would never start. Reading the log leaves nothing, so Uppdrag stays. The
+## map (Karta) is for the overworld only, so its row is left out while a dialogue, an encounter or a chase runs.
 
-## A row was picked: `&"resume"`, `&"quests"`, `&"settings"` or `&"title"`.
+## A row was picked: `&"resume"`, `&"quests"`, `&"map"`, `&"settings"` or `&"title"`.
 signal chosen(action: StringName)
 
 const WIDTH := 176
@@ -37,11 +38,14 @@ func _build() -> void:
 	root.add_child(box)
 
 
-## Opens the menu; `can_leave` adds the row to the title and `has_log` the row to the quest log (Uppdrag, after Fortsätt).
-func show_pause(can_leave: bool, has_log := false) -> void:
+## Opens the menu; `can_leave` adds the row to the title, `has_log` the row to the quest log (Uppdrag, after Fortsätt) and `has_map`
+## the row to the map screen (Karta, after Uppdrag).
+func show_pause(can_leave: bool, has_log := false, has_map := false) -> void:
 	var rows: Array[Dictionary] = [{"label": Loc.text("ui_pause_resume"), "id": &"resume"}]
 	if has_log:
 		rows.append({"label": Loc.text("quest_menu_title"), "id": &"quests"})
+	if has_map:
+		rows.append({"label": Loc.text("ui_pause_map"), "id": &"map"})
 	rows.append({"label": Loc.text("ui_menu_settings"), "id": &"settings"})
 	if can_leave:
 		rows.append({"label": Loc.text("ui_pause_to_title"), "id": &"title"})

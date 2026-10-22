@@ -32,7 +32,7 @@ CARRIED_ROW = {
     "S1": ("S", 1, "", "", 0, "", 0, 0), "M1": ("M", 1, "", "", 0, "", 0, 0), "F1": ("F", 1, "", "", 0, "", 0, 0),
     "D1": ("D", 1, "", "", 0, "", 0, 0), "D2": ("D", 1, "", "", 0, "", 1, 2), "D3": ("D", 1, "", "", 0, "", 2, 2),
     "G1": ("G", 1, "", "", 0, "", 0, 0), "K1": ("K", 1, "", "", 0, "", 0, 0), "O1": ("O", 1, "", "", 0, "", 0, 0),
-    "O3": ("O", 0, "all", "HALL_O", 0.4, "", 0, 0),
+    "O3": ("O", 0, "all", "HALL_O", 0.6, "", 0, 0),
 }
 # stairs of the carried two-floor house D2/D3: (col, row), the glyph goes on the room's own tile
 CARRIED_STAIRS = {"D2": (17, 2, "U"), "D3": (17, 2, "V")}
@@ -160,7 +160,7 @@ ROOMS = {
         "####D####"],
         blocks=[(2, 2, 41)], singles=[], decor=[(1, 1, 58), (5, 1, 57), (5, 4, 62)],
         objects=[(6, 2, "npc", "joke_g4", "stammisen")], pickups=[("p27", 7, 4, "con_energi", "consumable")]),
-    "K2": dict(area="K", row=("K", 0, "hidden", "YARD_K", 0.6, "ov_vent", 1, 2), grid=[
+    "K2": dict(area="K", row=("K", 0, "hidden", "YARD_K", 0.8, "ov_vent", 1, 2), grid=[
         "##############",
         "#.##....##.U.#",
         "#.##....##...#",
@@ -192,7 +192,7 @@ ROOMS = {
         "####D####"],
         blocks=[(2, 1, 41)], singles=[], decor=[(5, 1, 61), (7, 2, 57), (6, 4, 59)],
         objects=[(6, 3, "npc", "joke_k4", "stammisen")], pickups=[("p28", 1, 4, "con_ignorelista", "consumable")]),
-    "O2": dict(area="O", row=("O", 0, "all", "OVR", 0.4, "", 0, 0), grid=[
+    "O2": dict(area="O", row=("O", 0, "all", "OVR", 0.8, "", 0, 0), grid=[
         "##############",
         "#I.........A.#",
         "#............#",

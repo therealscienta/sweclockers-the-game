@@ -51,6 +51,7 @@ PLACEHOLDER_WIDTH = {
     "title": 36,
     "a": 9, "b": 10,   # a pad button name: Kryss (A) for a, Cirkel (B) for b
     "start": 7,       # Options
+    "map": 12,        # Share/Create, the pad's name for the select button
     "special": 14,    # a Special's name: Källhänvisning
     "need": 1,        # the gold Likes that charge Stortrollet's Källhänvisning
     "first": 14, "second": 14, "third": 14,   # a battle menu row name: Källhänvisning (Glödvolt's lanes)

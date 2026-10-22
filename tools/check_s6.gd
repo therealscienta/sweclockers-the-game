@@ -125,12 +125,12 @@ func _check_rules() -> void:
 	var got := _record(p)
 	# a new game
 	p.new_game()
-	_expect(p.likes == _game.const_int("START_LIKES") and p.points == 0 and p.hp == 30 and p.rank == 0, "a new game: 20 Likes, 0 Points, 30 HP, Nybörjare")
+	_expect(p.likes == _game.const_int("START_LIKES") and p.points == 0 and p.hp == 30 and p.rank == 0, "a new game: START_LIKES, 0 Points, 30 HP, Nybörjare")
 	_expect(is_same(_dialogue.flags, p.flags), "Dialogue.flags is the profile's own dictionary")
 	# Likes
 	p.new_game()
-	_expect(p.add_likes(5) == 5 and p.likes == 25, "add_likes(5) gives 25")
-	_expect(p.add_likes(-1000) == -25 and p.likes == 0, "Likes never fall below 0, and the call reports what was taken (%d)" % p.likes)
+	_expect(p.add_likes(5) == 5 and p.likes == _game.const_int("START_LIKES") + 5, "add_likes(5) adds 5")
+	_expect(p.add_likes(-1000) == -(_game.const_int("START_LIKES") + 5) and p.likes == 0, "Likes never fall below 0, and the call reports what was taken (%d)" % p.likes)
 	_expect(p.add_likes(-3) == 0 and p.likes == 0, "taking Likes from nothing changes nothing")
 	p.likes = 10
 	_expect(not p.spend_likes(11) and p.likes == 10, "spend_likes(11) with 10 Likes takes nothing")
@@ -326,7 +326,7 @@ func _check_save() -> void:
 
 	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": "lots", "points": -5, "hp": 9999, "flags": [1, 2], "rest": 3, "position": "x", "playtime_sec": null}))
 	_expect(s.load_game(), "wrongly typed fields still load")
-	_expect(p.likes == 20 and p.points == 0 and p.hp == 30 and p.flags.is_empty() and p.rest.room == "S1" and s.position.is_empty() and p.playtime_sec == 0.0, "wrongly typed fields fall back to the new-game values (likes %d, hp %d)" % [p.likes, p.hp])
+	_expect(p.likes == _game.const_int("START_LIKES") and p.points == 0 and p.hp == 30 and p.flags.is_empty() and p.rest.room == "S1" and s.position.is_empty() and p.playtime_sec == 0.0, "wrongly typed fields fall back to the new-game values (likes %d, hp %d)" % [p.likes, p.hp])
 	_write_file(SAVE_PATH, JSON.stringify({"version": version, "likes": -50, "points": 999999, "hp": 0}))
 	s.load_game()
 	_expect(p.likes == 0 and p.rank == 5 and p.hp == 1, "a hand-edited file is clamped (Likes 0, Legend, 1 HP)")
@@ -416,7 +416,7 @@ func _check_session() -> void:
 	_expect(_ow.gate_check.get_object() == p, "the overworld asks Profile about gates")
 	_expect(s.has_save(), "the new game is saved at once")
 	_expect(hud.visible and hud._band.position == Vector2(0, 2), "the HUD band sits at the top left in S1")
-	_expect(hud._likes.text == "20" and hud._points.text == "0 poäng" and hud._hp_numbers.text == "30/30", "the HUD shows 20 Likes, 0 poäng and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
+	_expect(hud._likes.text == str(_game.const_int("START_LIKES")) and hud._points.text == "0 poäng" and hud._hp_numbers.text == "30/30", "the HUD shows the starting Likes, 0 poäng and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
 	_expect(hud._hp_bar.fill_width() == 48 and hud._hp_bar.value > 0.5, "a full HP bar fills its 48 px, in the lime state")
 	_expect(hud._band_pieces.size() == 20 and hud._band_pieces.all(func(piece: TextureRect) -> bool: return not piece.flip_v and piece.texture != null), "the band is P-06's 20 pieces (cap, 18 middles, cap), the rim at the bottom")
 	_expect(hud._points.visible and not hud._rank_label.visible and hud._rank_label.text == "Nybörjare", "the Points show first, and the rank (%s) takes their slot later" % hud._rank_label.text)
@@ -431,9 +431,9 @@ func _check_session() -> void:
 	p.add_likes(5)
 	p.add_points(30)
 	await _frames(2)
-	_expect(hud._likes.text == "25" and hud._points.text == "30 poäng", "the HUD follows Likes and Points (%s, %s)" % [hud._likes.text, hud._points.text])
+	_expect(hud._likes.text == str(_game.const_int("START_LIKES") + 5) and hud._points.text == "30 poäng", "the HUD follows Likes and Points (%s, %s)" % [hud._likes.text, hud._points.text])
 	var data := _saved()
-	_expect(data.get("likes") == 25.0 and data.get("points") == 30.0, "a Likes or Points change is autosaved")
+	_expect(data.get("likes") == float(_game.const_int("START_LIKES") + 5) and data.get("points") == 30.0, "a Likes or Points change is autosaved")
 	p.hp = 10
 	p.hp_changed.emit(10, p.max_hp)
 	_expect(hud._hp_numbers.text == "10/30" and hud._hp_bar.fill_width() == 16 and hud._hp_bar.value <= 0.5 and hud._hp_bar.value > 0.25, "10/30 HP: a 16 px bar in the gold state (%d, %s)" % [hud._hp_bar.fill_width(), hud._hp_numbers.text])
@@ -639,13 +639,13 @@ func _check_session() -> void:
 		await process_frame
 		_em.attach(_ow, root, null)
 		session2.begin(_ow, hud2, false)
-		_expect(p.likes == 20 and _ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "Continue with a %s save starts a new game" % case)
+		_expect(p.likes == _game.const_int("START_LIKES") and _ow.room.id == "S1" and _ow.tile == Vector2i(3, 9), "Continue with a %s save starts a new game" % case)
 		_expect(_em.repel_steps == 0 and _em.snapshot().repeat.is_empty() and is_equal_approx(_ow.chance_mult, 1.0), "a new game clears the wins and the Repel")
 		if case == "corrupt":
 			_expect(FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "the unreadable save was kept as .bad")
 		if case == "older":
 			_expect(s.error == s.Problem.OLDER and not FileAccess.file_exists(SAVE_PATH + s.BAD_SUFFIX), "Continue said OLDER and kept no .bad")
-			_expect(s.inspect() == s.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION") and int(_saved().get("likes", 0)) == 20, "the new game replaced the old file with a save of this build (version %s)" % str(_saved().get("version")))
+			_expect(s.inspect() == s.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION") and int(_saved().get("likes", 0)) == _game.const_int("START_LIKES"), "the new game replaced the old file with a save of this build (version %s)" % str(_saved().get("version")))
 		session2.queue_free()
 		hud2.queue_free()
 		_ow.queue_free()

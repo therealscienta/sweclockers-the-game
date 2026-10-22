@@ -17,11 +17,6 @@
    "arg": "help_s2"
   },
   {
-   "fights": {
-    "YARD_M": 0.5815
-   }
-  },
-  {
    "act": "enter_area",
    "arg": "M"
   },
@@ -46,10 +41,14 @@
    "arg": "unet"
   },
   {
+   "act": "errand",
+   "arg": "newbie_s3"
+  },
+  {
    "fights": {
-    "FIELD_A": 0.3012,
-    "YARD_D_E": 0.206,
-    "YARD_D_W": 0.1944
+    "FIELD_A": 0.7905,
+    "YARD_D_E": 0.1388,
+    "YARD_D_W": 0.3759
    }
   },
   {
@@ -82,8 +81,12 @@
   },
   {
    "fights": {
-    "YARD_D_W": 0.0748
+    "FIELD_A": 0.8276
    }
+  },
+  {
+   "act": "shop",
+   "arg": "eljatten"
   },
   {
    "act": "gpu",
@@ -91,10 +94,9 @@
   },
   {
    "fights": {
-    "YARD_D_E": 0.0085,
-    "FIELD_B": 0.4559,
-    "YARD_G_W": 0.068,
-    "YARD_D_W": 0.0014
+    "FIELD_B": 0.6682,
+    "YARD_G_W": 0.1629,
+    "YARD_D_E": 0.0153
    }
   },
   {
@@ -134,9 +136,15 @@
    "arg": "B2"
   },
   {
+   "act": "shop",
+   "arg": "unet"
+  },
+  {
    "fights": {
-    "FIELD_C": 0.4819,
-    "YARD_K": 0.3021
+    "YARD_G_E": 0.2909,
+    "YARD_G_W": 0.0797,
+    "FIELD_C": 0.6836,
+    "YARD_K": 0.53
    }
   },
   {
@@ -157,7 +165,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.0377
+    "YARD_K": 0.0868
    }
   },
   {
@@ -166,7 +174,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.2639
+    "YARD_K": 0.5186
    }
   },
   {
@@ -175,7 +183,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.1103
+    "YARD_K": 0.2315
    }
   },
   {
@@ -184,7 +192,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.0806
+    "YARD_K": 0.1584
    }
   },
   {
@@ -193,7 +201,7 @@
   },
   {
    "fights": {
-    "FIELD_D": 0.327
+    "FIELD_D": 0.5224
    }
   },
   {
@@ -201,10 +209,14 @@
    "arg": "B3"
   },
   {
+   "act": "shop",
+   "arg": "unet"
+  },
+  {
    "fights": {
-    "FIELD_D": 0.4541,
-    "OVR": 0.4194,
-    "YARD_K": 0.0026
+    "FIELD_B": 0.453,
+    "FIELD_D": 0.6683,
+    "OVR": 1.0348
    }
   },
   {
@@ -225,7 +237,7 @@
   },
   {
    "fights": {
-    "OVR": 0.7138
+    "OVR": 1.008
    }
   },
   {
@@ -234,7 +246,7 @@
   },
   {
    "fights": {
-    "OVR": 0.2688
+    "OVR": 0.5007
    }
   },
   {
@@ -243,8 +255,8 @@
   },
   {
    "fights": {
-    "OVR": 0.496,
-    "HALL_O": 0.3326
+    "OVR": 0.9562,
+    "HALL_O": 0.254
    }
   },
   {
@@ -253,7 +265,7 @@
   },
   {
    "fights": {
-    "HALL_O": 0.6033
+    "HALL_O": 0.905
    }
   },
   {
@@ -262,7 +274,7 @@
   },
   {
    "fights": {
-    "HALL_O": 0.2398
+    "HALL_O": 0.4198
    }
   },
   {
@@ -271,15 +283,16 @@
   }
  ],
  "zone_area": {
-  "YARD_M": "M",
   "FIELD_A": "S",
-  "YARD_D_E": "D",
-  "YARD_D_W": "D",
   "FIELD_B": "D",
   "FIELD_C": "G",
-  "YARD_K": "K",
   "FIELD_D": "K",
+  "HALL_O": "O",
   "OVR": "O",
-  "HALL_O": "O"
+  "YARD_D_E": "D",
+  "YARD_D_W": "D",
+  "YARD_G_E": "G",
+  "YARD_G_W": "G",
+  "YARD_K": "K"
  }
 }

@@ -122,8 +122,19 @@ class World:
 W = World()
 
 
-def dijkstra(room, start, opened=()):
-    """Cost from start to every tile; doors and boss links are end points, barriers are floor."""
+def gate_open(door, bosses):
+    """A barrier's gate (doors.csv `gate`: atoms joined by +) with the rank gates met (the typical run is a competent one) and the
+    bosses in `bosses` down. A closed road (`locked_road`) never opens."""
+    for atom in door["gate"].split("+"):
+        if atom.startswith("boss:") and int(atom[5:]) not in bosses:
+            return False
+        if atom == "locked_road":
+            return False
+    return True
+
+
+def dijkstra(room, start, opened=(), bosses=frozenset()):
+    """Cost from start to every tile; doors and boss links are end points, a barrier is floor once its gate is open."""
     dist = {start: 0}
     heap = [(0, start)]
     while heap:
@@ -138,6 +149,9 @@ def dijkstra(room, start, opened=()):
             obj = W.rooms[room]["objects"].get(n)
             if obj and n not in opened and gl in BLOCKED_OBJECTS:
                 continue
+            door = W.rooms[room]["doors"].get(n)
+            if door and door["kind"] == "barrier" and not gate_open(door, bosses):
+                continue
             if gl not in STAND + "D~B" + "UV" + (BLOCKED_OBJECTS if n in opened else ""):
                 continue
             nc = c + (HAZARD_COST if gl == "~" else 1)
@@ -147,9 +161,9 @@ def dijkstra(room, start, opened=()):
     return dist
 
 
-def path(room, a, b, opened=()):
+def path(room, a, b, opened=(), bosses=frozenset()):
     """Shortest path a -> b (tiles after a)."""
-    dist = dijkstra(room, a, opened)
+    dist = dijkstra(room, a, opened, bosses)
     if b not in dist:
         raise ValueError(f"{room}: no way from {a} to {b}")
     out = [b]
@@ -177,6 +191,7 @@ class Route:
         self.tile = None
         self.collected = set()
         self.opened = set()
+        self.bosses = set()  # the bosses down: their barriers (R4 to R6 and the shortcuts) are floor from then on
         self.legs = []  # (label, steps)
 
     def start(self, room, tile=None):
@@ -186,6 +201,8 @@ class Route:
     def act(self, kind, arg=""):
         """Marks something the player does at this point of the walk (read by --json only; the fight maths ignores it)."""
         self.events.append(("act", kind, arg))
+        if kind == "stage":
+            self.bosses.add(int(arg.lstrip("B")))
 
     def _walk(self, tiles, label="", picked=()):
         at = {n: item for n, item in picked}
@@ -205,7 +222,7 @@ class Route:
         base = [self.tile] + tiles
         hits = []
         for p in picks:
-            dist = dijkstra(room, p, self.opened)
+            dist = dijkstra(room, p, self.opened, self.bosses)
             best = min(range(len(base)), key=lambda i: dist.get(base[i], 1e9))
             if dist.get(base[best], 1e9) <= DETOUR:
                 hits.append((best, p))
@@ -213,7 +230,7 @@ class Route:
 
     def go(self, tile, label="", pickups=True):
         room = self.room
-        tiles = path(room, self.tile, tile, self.opened)
+        tiles = path(room, self.tile, tile, self.opened, self.bosses)
         if pickups:
             hits = self._pickups_along(tiles, tile)
             if hits:
@@ -221,11 +238,11 @@ class Route:
                 allt = []
                 picked = []
                 for _i, p in hits:
-                    allt += path(room, cur, p, self.opened)
+                    allt += path(room, cur, p, self.opened, self.bosses)
                     cur = p
                     self.collected.add(W.rooms[room]["pickups"][p]["id"])
                     picked.append((len(allt), W.rooms[room]["pickups"][p]["item_id"]))
-                allt += path(room, cur, tile, self.opened)
+                allt += path(room, cur, tile, self.opened, self.bosses)
                 tiles = allt
                 self._walk(tiles, label, picked)
                 return
@@ -234,7 +251,7 @@ class Route:
     def near(self, obj_tile, label="", open_it=False):
         """Walk to the closest open tile beside an object."""
         room = self.room
-        dist = dijkstra(room, self.tile, self.opened)
+        dist = dijkstra(room, self.tile, self.opened, self.bosses)
         cands = [(dist[n], n) for n in ((obj_tile[0] + dx, obj_tile[1] + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
                  if n in dist and W.glyph(room, n) in STAND]
         if not cands:
@@ -265,7 +282,7 @@ class Route:
 
     def chase(self, door_tile, label=""):
         """The run for a house's door with the Moderator behind: the walk is by the shortest way, and a chase rolls no fights."""
-        tiles = path(self.room, self.tile, door_tile, self.opened)
+        tiles = path(self.room, self.tile, door_tile, self.opened, self.bosses)
         for t in tiles:
             self.events.append(("step", self.room, t, None))
             self.tile = t
@@ -355,6 +372,10 @@ def typical_run():
     R.door(door_to("S1", "MAP"), "out")
     R.near(obj("MAP", "help_s2"), "help post")
     R.act("help", "help_s2")
+    # Nya medlemmen's errand (V9, optional, pays ERRAND_NEWBIE_*): talk in S3, step into M1 (Handla säkert på Marknad), both store reps in
+    # Fyndtrådar (Unet in F3, Webhallon in F2), then back to S3 for the report
+    leave = visit("S3", ("newbie_s3", "Nya medlemmen"))
+    leave()
     # Marknad: M1 (two boards, the sell spot), M2 (two boards, two pickups), each a house on the map
     leave = visit("M1")
     R.act("enter_area", "M")
@@ -372,6 +393,13 @@ def typical_run():
     R.near(obj("F1", "deal_unet"), "deal post")
     R.act("shop", "unet")
     leave()
+    leave = visit("F3", ("rep_unet", "Unet's rep"))
+    leave()
+    leave = visit("F2", ("rep_webhallon", "Webhallon's rep"))
+    leave()
+    leave = visit("S3", ("newbie_s3", "Nya medlemmen, report"))
+    R.act("errand", "newbie_s3")
+    leave()
     # Stationära datorer: D1 (Stammisen, news), D2 (help post), D3 up the stairs of D2 (boss link)
     leave = visit("D1")
     R.act("enter_area", "D")
@@ -384,8 +412,12 @@ def typical_run():
     R.door(door_to("D2", "D3"), "up to D3")
     R.stage([t for t, d in G["D3"]["doors"].items() if d["kind"] == "boss"][0], "boss 1")
     R.act("stage", "B1")
-    # Marknad again for the Toppklass GPU (walking back; the breadcrumb is not used)
+    # Back down and out for the gear (Eljätten's cooler waits for boss 1, check_playthrough shops here too), then Marknad again for the
+    # Toppklass GPU (walking back; the breadcrumb is not used)
     R.door(door_to("D3", "D2"), "down to D2")
+    leave()
+    leave = visit("F1", ("deal_eljatten", "Eljätten"))
+    R.act("shop", "eljatten")
     leave()
     leave = visit("M1", ("annons_m1_1", "GPU annons"))
     R.act("gpu", "annons_m1_1")
@@ -405,6 +437,10 @@ def typical_run():
     R.act("stage", "B2")
     R.door(door_to("G3", "G2"), "down to G2")
     leave()
+    # the shortcut SC2 is open: the gear shops of Fyndtrådar are a short walk and back
+    leave = visit("F1", ("deal_unet", "Unet"), ("deal_eljatten", "Eljätten"))
+    R.act("shop", "unet")
+    leave()
     # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 up the stairs (boss link)
     leave = visit("K1")
     R.act("enter_area", "K")
@@ -419,6 +455,10 @@ def typical_run():
     R.stage([t for t, d in G["K3"]["doors"].items() if d["kind"] == "boss"][0], "boss 3")
     R.act("stage", "B3")
     R.door(door_to("K3", "K2"), "down to K2")
+    leave()
+    # SC3 leads to the hub: the gear shops of Fyndtrådar once more before the last town
+    leave = visit("F1", ("deal_unet", "Unet"), ("deal_eljatten", "Eljätten"))
+    R.act("shop", "unet")
     leave()
     # Övriga ämnen: O1 (Stammisen, news; the front door works once and the Moderator warns), O2 by the chase (the post is moved,
     # the player runs for O2's door from the landing; the chase rolls no fights), O3 (boss link)
@@ -497,8 +537,11 @@ def timeline_average(build, runs=RUNS):
     first = timeline(build, 1000)
     acts = [i for i in first["timeline"] if "act" in i]
     tot = [defaultdict(float) for _ in range(len(acts) + 1)]
+    zone_area = dict(first["zone_area"])
     for k in range(runs):
-        t = timeline(build, 1000 + k)["timeline"]
+        walk = timeline(build, 1000 + k)
+        zone_area.update(walk["zone_area"])  # a walk that crosses a yard the first one did not still needs its area
+        t = walk["timeline"]
         seg = 0
         for item in t:
             if "act" in item:
@@ -523,7 +566,7 @@ def timeline_average(build, runs=RUNS):
             seg += 1
     if tot[seg]:
         merged.append({"fights": {z: round(v, 4) for z, v in tot[seg].items() if v > 1e-9}})
-    return {"timeline": merged, "zone_area": first["zone_area"]}
+    return {"timeline": merged, "zone_area": dict(sorted(zone_area.items()))}
 
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "route_typical.json")
