@@ -222,7 +222,8 @@ func clear_boss(boss: int) -> void:
 
 
 ## Answers one atom of a door's `gate` in doors.csv for `Overworld.gate_check`: `boss:N` (boss N fell),
-## `rank:GATE_RANK_*` (a constant of data/constants.csv, or a rank index) and `flag:NAME`. An atom nobody knows stays
+## `rank:GATE_RANK_*` (a constant of data/constants.csv, or a rank index), `flag:NAME` and `item:ID` (a key item that was handed over: the
+## flag `item_<ID>`, set in the call that puts it in the bag, so this stays free of `Inventory`). An atom nobody knows stays
 ## closed, so a typo in the data shows as a padlock and an error, not as an open door.
 func gate_check(atom: String) -> bool:
 	var parts := atom.split(":", true, 1)
@@ -232,6 +233,8 @@ func gate_check(atom: String) -> bool:
 				return has_boss(int(parts[1]))
 			"flag":
 				return has_flag(parts[1])
+			"item":
+				return has_flag("item_" + parts[1])
 			"rank":
 				var needed := _gate_rank(parts[1])
 				if needed >= 0:
@@ -249,7 +252,7 @@ func gate_lacks(gate: String) -> Array[String]:
 	return lacks
 
 
-## What one atom asks for, as the line of the locked-link notice: "Krävs: rangen Medlem." or "Krävs: besegra Beigetornet.".
+## What one atom asks for, as the line of the locked-link notice: "Krävs: rangen Medlem.", "Krävs: besegra Beigetornet." or "Krävs: Turbostolen.".
 ## An atom with no words (a story flag) answers "".
 func gate_need(atom: String) -> String:
 	var parts := atom.split(":", true, 1)
@@ -262,6 +265,8 @@ func gate_need(atom: String) -> String:
 		"rank":
 			var needed := _gate_rank(parts[1])
 			return Loc.text("thread_locked_need_rank", {"rank": rank_name(needed)}) if needed >= 0 else ""
+		"item":
+			return Loc.text("thread_locked_need_item", {"item": Loc.text("item_%s_name" % parts[1])})
 	return ""
 
 

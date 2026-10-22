@@ -16,6 +16,12 @@ signal changed
 const STACKS_SECTION := "inventory"
 const EQUIPMENT_SECTION := "equipment"
 const KEY_CABLE := "key_kabel"
+## The Turbostolen (V8, docs/GDD-tech.md section 31): a key item that no battle, listing or sale ever touches. Boss 2's first clear hands it over and sets
+## `FLAG_RIDE_ITEM` in the same call (the gate atom `item:key_turbostol` reads that flag, so `Profile` stays free of the bag); the bag switches
+## `FLAG_RIDE_ON`, which `Overworld.riding()` reads through `ride_check`.
+const KEY_RIDE := "key_turbostol"
+const FLAG_RIDE_ITEM := "item_key_turbostol"
+const FLAG_RIDE_ON := "ride_on"
 
 var stacks: Array[Dictionary] = []
 var keys: Array[Dictionary] = []

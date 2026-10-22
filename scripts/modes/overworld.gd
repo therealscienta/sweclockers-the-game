@@ -16,6 +16,10 @@ extends Node2D
 ## `throw_out()` the player stands at the house's landing tile (data/derail_landings.csv), the house is locked, and a `Moderator` appears
 ## `MOD_SPAWN_STEPS` path tiles away and chases them. The chase ends by a catch (`moderator_caught`) or an escape (`chase_ended`); the
 ## overworld knows nothing of Likes, flags or bans.
+##
+## V8 (section 31): with the Turbostolen switched on (`ride_check`) the player rolls on the map at OW_RIDE_SPEED, double the walk. `riding()`
+## is derived and never stored: the chair is on, the room scrolls (only the map does, so a house, a stair and a second floor are on foot)
+## and the Moderator is not chasing (his pace was tuned against 0.25 s a tile). A step takes the pace that `riding()` gave when it began.
 
 signal room_changed(room_id: String)
 ## Every finished step, with the tile the player now stands on.
@@ -53,6 +57,8 @@ signal moderator_caught
 
 const TILE := RoomData.TILE
 const WALK_FPS := 8.0
+## The frames a second of the Turbostolen's wheels (two frames a roll strip).
+const ROLL_FPS := 12.0
 ## The frames of a town's sign on the map (A5): the strip is two frames side by side, each two tiles wide.
 const SIGN_FRAMES := 2
 ## The `door_blocked` gate of a building the Moderator has locked.
@@ -75,6 +81,8 @@ var gate_check: Callable = func(_atom: String) -> bool: return true
 ## Says whether the player has had the Moderator's warning (S16: Session answers with the flag `mod_warned`). Until then a derail door is a
 ## plain link that warns on arrival; after it, it starts a chase.
 var derail_warned: Callable = func() -> bool: return false
+## Says whether the Turbostolen is switched on in the bag (S9: the flag `ride_on`). `riding()` adds where the player is.
+var ride_check: Callable = func() -> bool: return false
 ## Multiplies the zone chance: Entusiast x0.8 and Repel x0.3 (S4 and S6 set it).
 var chance_mult := 1.0
 ## Takes one pickup row ({id, item_id, class}) and says whether the player can take it (S9: there is room in the bag).
@@ -122,6 +130,8 @@ var _stepping := false
 var _step_to := Vector2i.ZERO
 var _step_t := 0.0
 var _step_sec := 0.25
+var _walk_sec := 0.25  ## the time of a step on foot (TILE / OW_SPEED) and on the chair (TILE / OW_RIDE_SPEED)
+var _ride_sec := 0.125
 var _busy := false  # fading through a door
 var _time := 0.0
 var _latest := Vector2i.ZERO
@@ -146,7 +156,9 @@ func _ready() -> void:
 	_moves = RoomData.load_moves(data_dir)
 	_landings = RoomData.load_derail_landings(data_dir)
 	_world_home = _world.position
-	_step_sec = TILE / Game.const_float("OW_SPEED")
+	_walk_sec = TILE / Game.const_float("OW_SPEED")
+	_ride_sec = TILE / Game.const_float("OW_RIDE_SPEED")
+	_step_sec = _walk_sec
 	_prompt.texture = Art.prompt()
 	_prompt.hframes = _prompt.texture.get_width() / TILE
 	_view.show_zones = show_zones
@@ -186,6 +198,13 @@ func start(room_id := "S1", at := RoomData.NO_TILE, face := Vector2i.DOWN) -> vo
 ## A room by its id (the debug warp reads where a door leads).
 func room_of(room_id: String) -> RoomData:
 	return _rooms[room_id]
+
+
+## True while the player rolls on the Turbostolen: it is switched on, the room is the map (the one room that scrolls) and no Moderator
+## chases them. Never stored, so there is nothing to dismount and nothing to go stale; a door's fade swaps the sets on the first frame
+## of the next room.
+func riding() -> bool:
+	return room != null and room.scrolls() and not chasing and ride_check.call()
 
 
 ## True while a step or a door fade is running.
@@ -258,6 +277,7 @@ func back_off() -> void:
 	facing = way
 	_step_to = tile + way
 	_step_t = 0.0
+	_step_sec = _ride_sec if riding() else _walk_sec
 	_stepping = true
 	locked = false
 
@@ -366,6 +386,7 @@ func _try_step(dir: Vector2i) -> bool:
 		return false
 	_step_to = to
 	_step_t = 0.0
+	_step_sec = _ride_sec if riding() else _walk_sec
 	_stepping = true
 	return true
 
@@ -667,8 +688,12 @@ func _update_player() -> void:
 		_player_shade_at = tile
 		_player_oval.texture = CastShadow.oval(_oval_half, _view.shade_at(tile))
 	var side := "d" if facing.y > 0 else ("u" if facing.y < 0 else "r")
-	Art.stand(_player, Art.player(("walk_" if _stepping else "idle_") + side))
-	_player.frame = int(_time * WALK_FPS) % _player.hframes if _stepping else 0
+	if riding():
+		Art.stand(_player, Art.player_ride(("roll_" if _stepping else "idle_") + side))
+		_player.frame = int(_time * ROLL_FPS) % _player.hframes if _stepping else 0
+	else:
+		Art.stand(_player, Art.player(("walk_" if _stepping else "idle_") + side))
+		_player.frame = int(_time * WALK_FPS) % _player.hframes if _stepping else 0
 	_player.flip_h = facing.x < 0
 	var target := tile + facing
 	_prompt.visible = not _stepping and not locked and not _busy and room.objects.has(target)

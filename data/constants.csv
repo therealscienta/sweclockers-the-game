@@ -1,5 +1,6 @@
 name,value,unit,notes
 OW_SPEED,64,px/s,Overworld walk speed; a 20-tile room (320 px) takes 5 s edge to edge
+OW_RIDE_SPEED,128,px/s,"The Turbostolen (V8, docs/GDD-tech.md section 31): the step speed of a player who rides, on the map only; a tile takes 0.125 s instead of 0.25. 96 (x1.5) is the milder choice, with the line item_effect_ride_on changed to match"
 BATTLE_SEC_AVG,26,s,Wild encounter from flash to results; used for pacing only
 ACTION_SEC_AVG,17,s,Community action; used for pacing only
 STAGE_SEC_MIN,60,s,Clean-run time of the shortest boss stage

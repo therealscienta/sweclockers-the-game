@@ -12,6 +12,8 @@ extends Node
 
 ## The key of the EncounterManager's repeat counters and Repel in the save file.
 const SAVE_SECTION := "encounters"
+## The boss whose first clear hands over the Turbostolen (V8, docs/GDD-tech.md section 31): boss 2, GrillForce Ugn 9000.
+const RIDE_GIFT_BOSS := 2
 
 var overworld: Overworld
 ## The bag (S9): Main adds it before the session and sets it here, so the battle gets its stacks and gives its items back.
@@ -20,6 +22,7 @@ var inventory: Inventory
 var moderation: Moderation
 var _hud: Hud
 var _loading := false
+var _ride_pm_due := false  ## the Turbostolen was handed over inside a running encounter: Stammisen's PM waits for the overworld
 
 
 func _ready() -> void:
@@ -46,12 +49,14 @@ func begin(world: Overworld, hud: Hud, fresh := false, start := true) -> void:
 	overworld = world
 	_hud = hud
 	world.gate_check = Profile.gate_check
+	world.ride_check = func() -> bool: return Profile.has_flag(Inventory.FLAG_RIDE_ON)
 	world.hazard_stepped.connect(_on_hazard)
 	world.door_blocked.connect(_on_door_blocked)
 	world.interacted.connect(_on_interacted)
 	world.room_changed.connect(_on_room_changed)
 	# Connected to this node's own methods, so they go when the session does (the autoloads outlive it).
 	Profile.standing_changed.connect(_on_standing_changed)
+	Profile.boss_cleared.connect(_on_boss_cleared)
 	Profile.likes_changed.connect(_on_counter_changed)
 	Profile.points_changed.connect(_on_counter_changed)
 	EncounterManager.player_state = _player_state
@@ -82,6 +87,9 @@ func continue_game() -> bool:
 		return false
 	Profile.in_game = true
 	_start_overworld(true)
+	if _ride_owed():  # a save made after boss 2 and before the chair existed gets it, and the PM, when the game opens
+		_grant_ride()
+		_send_ride_pm()
 	return true
 
 
@@ -139,6 +147,38 @@ func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) ->
 	if rewards.respawn:
 		wake_at_rest()
 	Save.autosave()
+	if _ride_pm_due:
+		_ride_pm_due = false
+		_send_ride_pm()
+
+
+## The first clear of boss 2 hands over the Turbostolen: the key item in the bag, the flag the gate atom `item:key_turbostol` reads, and `ride_on`
+## (it rolls from the first step, the bag turns it off). Key items sit outside the 12 stacks, so a full bag cannot refuse it and nothing sells or
+## loses it, which is why the flag cannot go stale. Every path to `Profile.boss_cleared` gets the chair, the debug keys and the cheat among them;
+## only a clear that an encounter resolves also gets the PM.
+func _on_boss_cleared(boss: int) -> void:
+	if boss == RIDE_GIFT_BOSS and _ride_owed():
+		_grant_ride()
+		_ride_pm_due = EncounterManager.running
+
+
+## True while boss 2 is down and the chair has not been handed over: a first clear, or a save from before the Turbostolen.
+func _ride_owed() -> bool:
+	return inventory != null and Profile.has_boss(RIDE_GIFT_BOSS) and not Profile.has_flag(Inventory.FLAG_RIDE_ITEM)
+
+
+func _grant_ride() -> void:
+	inventory.add(Inventory.KEY_RIDE, Items.award_of(Inventory.KEY_RIDE))
+	Profile.set_flag(Inventory.FLAG_RIDE_ITEM)
+	Profile.set_flag(Inventory.FLAG_RIDE_ON)
+
+
+## Stammisen's PM, a forum private message, once the fade is over and the overworld is the player's again.
+func _send_ride_pm() -> void:
+	while is_inside_tree() and (EncounterManager.running or overworld.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
+		await get_tree().process_frame
+	if is_inside_tree():
+		await Dialogue.say(["ride_gift_1", "ride_gift_2"], {"speaker": "ride_gift_title", "tile_row": overworld.interact_tile_row})
 
 
 func _restore_encounters(data: Variant) -> void:

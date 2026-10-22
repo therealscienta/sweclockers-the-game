@@ -303,6 +303,12 @@ SFX = {
                     + [V(f=hz(midi("E6")), dur=.5, at=.25, d=.5, dec=.3, vib=(7, .25)),
                        V(f=hz(midi("A6")), dur=.5, at=.25, d=.25, dec=.3, v=.7, vib=(7, .25)),
                        V("t", f=hz(midi("A2")), dur=.5, at=.25, dec=.35, v=.5)]),
+    # The Turbostolen switched on (V8): the servo winding up, a pulse sweep an octave and a half with a fifth under it, and a short rattle of
+    # the wheels. Off plays menu_select, so only the "on" has a voice.
+    "ride_on": X([V(f=hz(midi("C5")), f2=hz(midi("C6")), dur=.17, d=.25, dec=.13),
+                  V(f=hz(midi("G4")), f2=hz(midi("G5")), dur=.17, at=.03, d=.125, dec=.12, v=.6),
+                  V("n", f=30000, f2=9000, dur=.06, at=.02, dec=.025, v=.35),
+                  V(f=hz(midi("E6")), dur=.1, at=.17, d=.25, dec=.07, v=.7)], lvl=.75),
 }
 
 

@@ -18,6 +18,7 @@ item_key_monsterkort_name,Monsterkortet,"Item name for key_monsterkort (from dat
 item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv name_sv, kept as written).",24
 item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
 item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
+item_key_turbostol_name,Turbostolen,Item name for key_turbostol (V8): the overclocked gaming chair Stammisen sends after boss 2. Kept as written in data/items.csv name_sv.,24
 item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
 item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
 item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
@@ -43,6 +44,7 @@ item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. 
 item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72
 item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72
 item_key_returkvitto_desc,"Ett kvitto med pil. Lämna tillbaka\nett köp, en gång.","Inventory description for key_returkvitto, two lines max.",72
+item_key_turbostol_desc,Överklockad gamingstol med hjul.\nRullar inte in i trådar.,"Inventory description for key_turbostol, two lines max. The effect line above it (item_effect_ride_on) says the speed, so this one does not.",72
 item_col_forsta_gilla_desc,"Din första upp-tumme, inramad. Där\nbörjade allt.","Inventory description for col_forsta_gilla, two lines max.",72
 item_col_diskett_desc,"1,44 MB ren nostalgi. Går inte att\nläsa.","Inventory description for col_diskett, two lines max.",72
 item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory description for col_flakt, two lines max.",72
@@ -71,6 +73,7 @@ item_effect_camp_intal,Läger: Intal,Effect line: Intal chip.,24
 item_effect_camp_amdo,Läger: AMDÖ,Effect line: AMDÖ chip.,24
 item_effect_camp_nvidja,Läger: Nvidja,Effect line: Nvidja chip.,24
 item_effect_gate_crysis,Öppnar grinden i Grafikkort,Effect line: Monsterkortet opens Grindvakten's gate if its true grade is Toppklass.,36
+item_effect_ride_on,Dubbel fart ute,Effect line of the Turbostolen: it doubles the step speed on the map (OW_RIDE_SPEED against OW_SPEED). Change it with that constant.,36
 item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömkabel removes the Inkomplett power penalty.,36
 item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
 item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36

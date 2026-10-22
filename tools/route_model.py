@@ -14,7 +14,10 @@ Run from the repo root:  python3 tools/route_model.py            (report)
                                                                   the simulator reads, is out of date with the data)
 Assumptions: the player walks shortest paths that avoid `~`, collects every pickup within DETOUR steps of the path, talks and
 reads at once (the time of those actions is in GDD-systems, not here), and meets every gate when it is already open. A step on
-the map is booked to the town (data/map_regions.csv) it is in, and to "Roads" when it is in none.
+the map is booked to the town (data/map_regions.csv) it is in, and to "Roads" when it is in none. From boss 2's first clear (V8, the
+Turbostolen, docs/GDD-tech.md section 31) the player rolls: a step on the map takes STEP_SEC_RIDE, not STEP_SEC, a step in a house or in
+a chase still takes STEP_SEC, and the two cuts that ask for the chair are floor. The chair is on, since it is on from the gift and
+the bag turns it off.
 """
 import csv
 import heapq
@@ -28,6 +31,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DETOUR = 13
 HAZARD_COST = 25
 STEP_SEC = 16 / 64  # OW_SPEED
+STEP_SEC_RIDE = 16 / 128  # OW_RIDE_SPEED: the Turbostolen, on the map only
+RIDE_BOSS = 2  # the first clear of this boss hands over the chair (Session.RIDE_GIFT_BOSS)
 STAND = ".ZIPR"
 ZONE_STAND = ".ZIPR~"  # the glyphs a step can roll on (room_data.gd ZONE_STAND)
 DOORS = "DBUV"  # a door, a boss link and the two stairs: end points of a walk
@@ -128,6 +133,8 @@ def gate_open(door, bosses):
     for atom in door["gate"].split("+"):
         if atom.startswith("boss:") and int(atom[5:]) not in bosses:
             return False
+        if atom == "item:key_turbostol" and RIDE_BOSS not in bosses:
+            return False
         if atom == "locked_road":
             return False
     return True
@@ -204,10 +211,14 @@ class Route:
         if kind == "stage":
             self.bosses.add(int(arg.lstrip("B")))
 
+    def riding(self):
+        """True on the map once boss 2 is down: the chair is on from the gift and the rest of the model never turns it off."""
+        return self.room == "MAP" and RIDE_BOSS in self.bosses
+
     def _walk(self, tiles, label="", picked=()):
         at = {n: item for n, item in picked}
         for i, t in enumerate(tiles):
-            self.events.append(("step", self.room, t, W.zone_at(self.room, t)))
+            self.events.append(("step", self.room, t, W.zone_at(self.room, t), self.riding()))
             self.tile = t
             if i + 1 in at:  # the pickup's tile is the last one of its stretch
                 self.events.append(("act", "pickup", at[i + 1]))
@@ -284,7 +295,7 @@ class Route:
         """The run for a house's door with the Moderator behind: the walk is by the shortest way, and a chase rolls no fights."""
         tiles = path(self.room, self.tile, door_tile, self.opened, self.bosses)
         for t in tiles:
-            self.events.append(("step", self.room, t, None))
+            self.events.append(("step", self.room, t, None, False))  # the Moderator's chase is on foot
             self.tile = t
         self.legs.append((self.room, label, len(tiles)))
         d = W.rooms[self.room]["doors"][door_tile]
@@ -300,6 +311,7 @@ def expected_fights(events, on_fight=None, on_act=None):
     fights = defaultdict(float)
     zone_steps_by_area = defaultdict(int)
     steps_by_area = defaultdict(int)
+    ride_by_area = defaultdict(int)
     for ev in events:
         if ev[0] == "act":
             if on_act:
@@ -309,9 +321,11 @@ def expected_fights(events, on_fight=None, on_act=None):
         elif ev[0] == "stage":
             dist = remap(dist, lambda g, cd, zs: (g, COOLDOWN, 0))
         else:
-            _, room, t, zone = ev
+            _, room, t, zone, ride = ev
             area = W.area_of(room, t)
             steps_by_area[area] += 1
+            if ride:
+                ride_by_area[area] += 1
             if zone:
                 zone_steps_by_area[area] += 1
             chance = CHANCE * (zone["scale"] if zone else 0.0)
@@ -335,7 +349,7 @@ def expected_fights(events, on_fight=None, on_act=None):
                 new[(g2, COOLDOWN, 0)] += p * pf
                 new[(g2, cd2, zs2)] += p * (1 - pf)
             dist = new
-    return fights, steps_by_area, zone_steps_by_area
+    return fights, steps_by_area, zone_steps_by_area, ride_by_area
 
 
 def remap(dist, fn):
@@ -480,26 +494,34 @@ def typical_run():
 def average(build, runs=RUNS):
     """Mean over `runs` walks, each with its own random pick among equally short paths."""
     tot = defaultdict(float)
-    keys = ("steps", "zone", "fights")
     for k in range(runs):
         RNG.seed(1000 + k)
         R = build()
-        fights, steps, zsteps = expected_fights(R.events)
+        fights, steps, zsteps, rides = expected_fights(R.events)
         for a in AREAS:
             tot[("steps", a)] += steps[a] / runs
+            tot[("ride", a)] += rides[a] / runs
             tot[("zone", a)] += zsteps[a] / runs
             tot[("fights", a)] += fights[a] / runs
     return tot
 
 
+def seconds(t, a):
+    """The walking time of area `a` in the averaged table: the steps on foot at STEP_SEC and the ones on the chair at STEP_SEC_RIDE."""
+    return (t[("steps", a)] - t[("ride", a)]) * STEP_SEC + t[("ride", a)] * STEP_SEC_RIDE
+
+
 def report(build, runs=RUNS):
     t = average(build, runs)
-    print("| Area | Steps | Walking | Zone steps | Wild fights |")
-    print("|---|---|---|---|---|")
+    print("| Area | Steps | On the chair | Walking | Zone steps | Wild fights |")
+    print("|---|---|---|---|---|---|")
     for a in AREAS:
-        print(f"| {NAMES[a]} | {t[('steps', a)]:.0f} | {t[('steps', a)] * STEP_SEC:.0f} s | {t[('zone', a)]:.0f} | {t[('fights', a)]:.2f} |")
+        print(f"| {NAMES[a]} | {t[('steps', a)]:.0f} | {t[('ride', a)]:.0f} | {seconds(t, a):.0f} s | {t[('zone', a)]:.0f} | {t[('fights', a)]:.2f} |")
     steps = sum(t[("steps", a)] for a in AREAS)
-    print(f"| Total | {steps:.0f} | {steps * STEP_SEC / 60:.1f} min | {sum(t[('zone', a)] for a in AREAS):.0f} | {sum(t[('fights', a)] for a in AREAS):.2f} |")
+    rides = sum(t[("ride", a)] for a in AREAS)
+    total = sum(seconds(t, a) for a in AREAS)
+    print(f"| Total | {steps:.0f} | {rides:.0f} | {total / 60:.1f} min | {sum(t[('zone', a)] for a in AREAS):.0f} | {sum(t[('fights', a)] for a in AREAS):.2f} |")
+    print(f"\nWithout the chair the same steps would take {steps * STEP_SEC / 60:.1f} min: it saves {(steps * STEP_SEC - total) / 60:.1f} min of walking.")
     return t
 
 

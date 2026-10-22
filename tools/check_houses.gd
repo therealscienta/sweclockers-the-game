@@ -422,6 +422,20 @@ func _problems(rooms: Dictionary[String, RoomData], titles: Dictionary, steps: A
 		want.sort()
 		if got != want:
 			out.append("rule 7: with %s open the player reaches %s, and step %s says %s" % [str(step.atoms), str(got), step.step, str(want)])
+		# V8, the Turbostolen's cuts: a player who holds the chair at this step (every item atom met) reaches no house and no tile earlier, except the cut's own tiles
+		var items := _item_atoms(rooms)
+		if not items.is_empty():
+			var rolled := _flood(rooms, step.atoms + items)
+			var rolled_reach: Array = rolled.reach.keys()
+			rolled_reach.sort()
+			if rolled_reach != want:
+				out.append("rule 7: with %s open and the Turbostolen the player reaches %s, and step %s says %s" % [str(step.atoms), str(rolled_reach), step.step, str(want)])
+			for room_id: String in rolled.tiles:
+				for tile: Vector2i in rolled.tiles[room_id]:
+					var shut: bool = not flood.tiles.get(room_id, {}).has(tile)
+					var cut: bool = rooms[room_id].doors.has(tile) and String(rooms[room_id].doors[tile].get("gate", "")).contains("item:")
+					if shut and not cut:
+						out.append("rule 7: with %s open and the Turbostolen %s %s is reached that step %s does not reach without it" % [str(step.atoms), room_id, str(tile), step.step])
 	# rule 8 (the HUD, as check_s15 holds the map to): no standable tile puts the player on screen row 0 or 10
 	for room_id in rooms:
 		var room: RoomData = rooms[room_id]
@@ -493,6 +507,17 @@ func _flood(rooms: Dictionary[String, RoomData], atoms: Array) -> Dictionary:
 			elif STAND.contains(room.glyph(next)) and not room.objects.has(next):
 				queue.append([room.id, next])
 	return {"tiles": tiles, "reach": reach}
+
+
+## Every `item:` atom that a door's gate asks for.
+func _item_atoms(rooms: Dictionary[String, RoomData]) -> Array:
+	var atoms: Array = []
+	for room: RoomData in rooms.values():
+		for door: Dictionary in room.doors.values():
+			for atom in String(door.gate).split("+", false):
+				if atom.begins_with("item:") and not atoms.has(atom):
+					atoms.append(atom)
+	return atoms
 
 
 func _gate_met(gate: String, atoms: Array) -> bool:

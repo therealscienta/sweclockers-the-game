@@ -441,6 +441,26 @@ def junk_guldkabel() -> list[str]:
     return c.rows()
 
 
+def key_turbostol() -> list[str]:
+    """Turbostolen: an overclocked gaming chair seen from the front, a steel backrest with a mist headrest and a lime RGB strip down each
+    edge, a mist seat, a gas lift and a five-star base on casters. Colours: 0 ink, 2 steel, 3 mist, c lime."""
+    c = Canvas(16, 16)
+    c.rect(4, 0, 11, 8, "2")                             # the backrest
+    c.rect(5, 0, 10, 2, "3")                             # the headrest
+    c.rect(4, 3, 4, 8, "c")                              # the strip along each edge
+    c.rect(11, 3, 11, 8, "c")
+    c.rect(7, 3, 8, 8, "0")                              # the seam
+    c.rect(3, 9, 12, 10, "3")                            # the seat
+    c.rect(3, 10, 12, 10, "c")                           # its lit front edge
+    c.rect(7, 11, 8, 12, "2")                            # the gas lift
+    c.rect(2, 13, 13, 13, "2")                           # the base
+    c.outline("0")
+    for x in (1, 7, 13):                                 # the casters
+        c.rect(x, 14, x + 1, 15, "0")
+        c.px(x, 14, "3")
+    return c.rows()
+
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
@@ -463,6 +483,7 @@ ASSETS = [
     Asset("key_kabel", {"icon": [key_kabel()]}),
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
+    Asset("key_turbostol", {"icon": [key_turbostol()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

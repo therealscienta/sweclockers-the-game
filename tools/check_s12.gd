@@ -262,6 +262,27 @@ func _check_overworld() -> void:
 	await _close_dialogue()
 	await _frames(2)
 
+	# V8: with the Turbostolen on, on the map, the code is typed as before: the chair adds no press, so the last B is still the code's and the bag stays shut.
+	p.set_flag("item_key_turbostol")
+	p.set_flag("ride_on")
+	_ow.start("MAP")
+	await _frames(40)
+	var rolling := _events.size()
+	_expect(_ow.riding() and p.has_flag("invincible"), "on the map with the chair on they ride, and the cheat is on from the third code")
+	await _sequence(CODE)
+	_expect(_events.size() == rolling + 1 and _events[rolling] == [false, false] and not p.has_flag("invincible"), "the code fires on the chair as it does on foot (%s)" % str(_events))
+	_expect(not _main.get_node("Trade").screen.is_open, "and its last B did not open the bag")
+	await _close_dialogue()
+	await _frames(2)
+	await _sequence(CODE)  # on again, as the next part expects
+	await _close_dialogue()
+	await _frames(2)
+	_expect(p.has_flag("invincible"), "and the next code turns it on again")
+	p.flags.erase("ride_on")
+	p.flags.erase("item_key_turbostol")
+	_ow.start("S1", Vector2i(9, 5), Vector2i.UP)
+	await _frames(2)
+
 	# Moments when it does nothing.
 	var count := _events.size()
 	_dialogue.say(["ui_ok"])

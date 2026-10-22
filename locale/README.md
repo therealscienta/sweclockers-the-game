@@ -50,7 +50,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | battle, boss_stage | `battle_`, `boss_` |
 | ui, enemy_barks, quest_log, ending | `ui_`, `enemy_`, `quest_`, `ending_` |
 | community | `community_` |
-| trade | `trade_` |
+| trade | `trade_`, `ride_` (the Turbostolen's PM) |
 | controller | `pad_` |
 
 ## Reading the text in code (S3)

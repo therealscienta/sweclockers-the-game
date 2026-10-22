@@ -2,9 +2,10 @@
 extends SceneTree
 ## Headless check of V1, characters at 16x24 (docs/GDD-tech.md section 26). Run:
 ## godot --headless --fixed-fps 60 --path . --script res://tools/check_characters.gd   (`-- strips`, `place`, `engine` or `hud` runs one part)
-## Part `strips` holds every overworld character file (`spr_player_swec_ov_*`, `spr_npc_*`; not the 64x64 battle strips or the dormant
-## stage strips) to a width that is a multiple of 16 and a height of 16 or 24, with an opaque pixel on the bottom row, the feet, of every
-## idle frame and of the first frame of every walk strip. Part `place` is `Art.stand` and `Art.rise` on 16 and 24 px frames. Part
+## Part `strips` holds every overworld character file (`spr_player_swec_ov_*`, `spr_player_swec_ride_*`, `spr_npc_*`; not the 64x64 battle
+## strips or the dormant stage strips) to a width that is a multiple of 16 and a height of 16 or 24, with an opaque pixel on the bottom row,
+## the feet, of every idle frame, of every frame of the Turbostolen's roll strips (V8: the casters) and of the first frame of every walk
+## strip. Part `place` is `Art.stand` and `Art.rise` on 16 and 24 px frames. Part
 ## `engine` plays the real Overworld with the 16x24 stand-in Swec of tools/tall_sprites.gd: the feet of every character are on the bottom
 ## edge of their tile whatever the frame's height, the characters are sprites of the y-sorted Actors node above the props, a mixed 16 and
 ## 24 px screen holds, the A prompt sits above the head of what it points at, the effects aim at the middle of the 24 px sprite, and the
@@ -63,10 +64,14 @@ func _expect(ok: bool, what: String) -> void:
 
 func _strips() -> void:
 	var seen := 0
+	var rode := 0
 	for file in DirAccess.get_files_at(DIR):
-		if not file.ends_with(".png") or not (file.begins_with("spr_player_swec_ov_") or file.begins_with("spr_npc_")):
+		if not file.ends_with(".png") or not (file.begins_with("spr_player_swec_ov_") or file.begins_with("spr_player_swec_ride_") or file.begins_with("spr_npc_")):
 			continue
-		seen += 1
+		if file.begins_with("spr_player_swec_ride_"):
+			rode += 1
+		else:
+			seen += 1
 		var texture := load(DIR + file) as Texture2D
 		_expect(texture != null, "%s loads" % file)
 		if texture == null:
@@ -76,14 +81,15 @@ func _strips() -> void:
 		_expect(w % TILE == 0 and h in [16, 24], "%s: frames are 16 wide and 16 or 24 tall (%dx%d)" % [file, w, h])
 		var image := texture.get_image()
 		var frames := maxi(w / TILE, 1)
-		# the feet: every idle frame stands on the bottom row, a walk strip's first frame does
-		var checked := frames if file.contains("_idle") else (1 if file.contains("_walk_") else 0)
+		# the feet: every idle frame stands on the bottom row, a walk strip's first frame does, and every frame of a roll strip (the casters)
+		var checked := frames if file.contains("_idle") or file.contains("_roll_") else (1 if file.contains("_walk_") else 0)
 		for frame in checked:
 			var feet := false
 			for x in TILE:
 				feet = feet or image.get_pixel(frame * TILE + x, h - 1).a > 0.0
 			_expect(feet, "%s: frame %d has a pixel on the bottom row" % [file, frame])
 	_expect(seen == 27, "the 27 overworld strips were found: 6 of the Swec, 16 NPCs (8 painted in A3, 8 drawn in A6) and 5 of the Moderator (%d)" % seen)
+	_expect(rode == 6, "and the 6 strips of the Swec on the Turbostolen (%d)" % rode)
 
 
 # ---- part 2: the helper ----

@@ -16,6 +16,8 @@ signal npc_bought(npc_id: String, item_id: String, price: int)
 ## Something was given by a person for nothing: the free Voltpryl of Överklockaren.
 signal npc_gave(npc_id: String, item_id: String)
 signal gate_opened
+## The bag switched the Turbostolen on or off (`ride_on`), for the sound (AudioDirector).
+signal ride_toggled(on: bool)
 
 const GRIND_ID := "grindvakten"
 const OVER_ID := "overklockaren"
@@ -537,14 +539,20 @@ func _bag_rows() -> Array[Dictionary]:
 		rows.append({"label": Loc.text("item_type_key"), "selectable": false})
 		_targets.append({"kind": "heading"})
 		for key in inventory.keys:
-			rows.append({"label": Items.name_of(key.item_id), "right": "", "card": _item_card(key)})
-			_targets.append({"kind": "key"})
+			var worn: bool = key.item_id == Inventory.KEY_RIDE and Profile.has_flag(Inventory.FLAG_RIDE_ON)  # a switched-on chair is tagged like worn gear
+			rows.append({"label": Items.name_of(key.item_id), "right": Loc.text("ui_inv_equipped") if worn else "", "card": _item_card(key)})
+			_targets.append({"kind": "key", "item_id": key.item_id})
 	return rows
 
 
-## What a press on a bag row does: take a piece off, put gear on, use a consumable. Anything else only shows its card.
+## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen. Anything else only shows its card.
 func _bag_action(target: Dictionary) -> void:
 	match target.kind:
+		"key":
+			if target.item_id == Inventory.KEY_RIDE:  # no stats, no slot: A flips the flag that `Overworld.riding()` reads
+				var on := not Profile.has_flag(Inventory.FLAG_RIDE_ON)
+				Profile.set_flag(Inventory.FLAG_RIDE_ON, on)
+				ride_toggled.emit(on)
 		"slot":
 			var result := inventory.unequip(String(target.slot))
 			if not result.ok and result.reason == "full":
