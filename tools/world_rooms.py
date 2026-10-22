@@ -50,7 +50,7 @@ ROOMS = {
         "#.......#",
         "####D####"],
         blocks=[(2, 1, 41)], singles=[(7, 1, 51)], decor=[(1, 3, 58), (6, 4, 59), (1, 4, 63)],
-        objects=[(5, 2, "npc", "joke_s2", "stammisen")], pickups=[]),
+        objects=[(5, 2, "npc", "joke_s2", "regelvakten")], pickups=[]),
     "S3": dict(area="S", row=("S", 1, "", "", 0, "", 0, 0), grid=[
         "##############",
         "#.##......##.#",
@@ -61,7 +61,7 @@ ROOMS = {
         "#............#",
         "#######D######"],
         blocks=[(2, 1, 41), (10, 1, 45)], singles=[], decor=[(6, 2, 63), (3, 5, 58), (10, 5, 59), (1, 6, 62), (12, 3, 60)],
-        objects=[(6, 4, "npc", "newbie_s3", "stammisen")], pickups=[]),
+        objects=[(6, 4, "npc", "newbie_s3", "nyamedlemmen")], pickups=[]),
     "S4": dict(area="S", row=("S", 1, "", "", 0, "", 0, 0), grid=[
         "#########",
         "#.......#",
@@ -70,7 +70,7 @@ ROOMS = {
         "#......I#",
         "####D####"],
         blocks=[], singles=[(2, 2, 50)], decor=[(1, 1, 60), (3, 4, 62), (6, 1, 63)],
-        objects=[(5, 2, "npc", "joke_s4", "stammisen")], pickups=[("p23", 7, 4, "con_spamfilter", "consumable")]),
+        objects=[(5, 2, "npc", "joke_s4", "buggjagaren")], pickups=[("p23", 7, 4, "con_spamfilter", "consumable")]),
     "M2": dict(area="M", row=("M", 1, "", "", 0, "", 0, 0), grid=[
         "##############",
         "#..S......S..#",
@@ -91,7 +91,7 @@ ROOMS = {
         "#.I.....#",
         "####D####"],
         blocks=[(5, 2, 45)], singles=[], decor=[(4, 1, 61), (7, 1, 63), (6, 4, 59)],
-        objects=[(2, 2, "npc", "joke_m3", "stammisen")], pickups=[("p24", 2, 4, "con_omstart", "consumable")]),
+        objects=[(2, 2, "npc", "joke_m3", "kopesokaren")], pickups=[("p24", 2, 4, "con_omstart", "consumable")]),
     "F2": dict(area="F", row=("F", 1, "", "", 0, "", 0, 0), grid=[
         "#########",
         "#.##.##.#",
@@ -118,7 +118,7 @@ ROOMS = {
         "#.##...I#",
         "####D####"],
         blocks=[(2, 3, 41)], singles=[], decor=[(1, 1, 63), (4, 1, 59), (5, 4, 62)],
-        objects=[(6, 2, "npc", "joke_f4", "stammisen")], pickups=[("p25", 7, 4, "con_kaffe", "consumable")]),
+        objects=[(6, 2, "npc", "joke_f4", "kvittomannen")], pickups=[("p25", 7, 4, "con_kaffe", "consumable")]),
     "D4": dict(area="D", row=("D", 1, "", "", 0, "", 0, 0), grid=[
         "#########",
         "#.......#",
@@ -127,7 +127,7 @@ ROOMS = {
         "#.I.....#",
         "####D####"],
         blocks=[(5, 2, 41)], singles=[], decor=[(3, 1, 62), (6, 1, 63), (1, 4, 59), (7, 4, 60)],
-        objects=[(1, 2, "npc", "joke_d4", "stammisen")], pickups=[("p26", 2, 4, "con_pizza", "consumable")]),
+        objects=[(1, 2, "npc", "joke_d4", "chassifragaren")], pickups=[("p26", 2, 4, "con_pizza", "consumable")]),
     "G2": dict(area="G", row=("G", 1, "", "", 0, "", 1, 2), grid=[
         "##############",
         "#I.........U.#",
@@ -159,7 +159,7 @@ ROOMS = {
         "#......I#",
         "####D####"],
         blocks=[(2, 2, 41)], singles=[], decor=[(1, 1, 58), (5, 1, 57), (5, 4, 62)],
-        objects=[(6, 2, "npc", "joke_g4", "stammisen")], pickups=[("p27", 7, 4, "con_energi", "consumable")]),
+        objects=[(6, 2, "npc", "joke_g4", "kortagaren")], pickups=[("p27", 7, 4, "con_energi", "consumable")]),
     "K2": dict(area="K", row=("K", 0, "hidden", "YARD_K", 0.8, "ov_vent", 1, 2), grid=[
         "##############",
         "#.##....##.U.#",
@@ -191,7 +191,7 @@ ROOMS = {
         "#I......#",
         "####D####"],
         blocks=[(2, 1, 41)], singles=[], decor=[(5, 1, 61), (7, 2, 57), (6, 4, 59)],
-        objects=[(6, 3, "npc", "joke_k4", "stammisen")], pickups=[("p28", 1, 4, "con_ignorelista", "consumable")]),
+        objects=[(6, 3, "npc", "joke_k4", "pastamannen")], pickups=[("p28", 1, 4, "con_ignorelista", "consumable")]),
     "O2": dict(area="O", row=("O", 0, "all", "OVR", 0.8, "", 0, 0), grid=[
         "##############",
         "#I.........A.#",

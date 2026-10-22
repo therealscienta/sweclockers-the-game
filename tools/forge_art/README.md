@@ -416,6 +416,23 @@ The contact sheet adds a 1x preview of the whole map (`map_preview.py` reads `da
 
 The strips are 32x16 (16x16 for `swing`), frames side by side like every character. The hammer in `walk_d` and `walk_r` is clipped by the left edge of the tile (its head is 5 px wide there, 6 px elsewhere).
 
+## Run 17: the eight small-house NPCs (A6)
+
+`npcs.py` holds the eight people V9 put into the small houses, which wore Stammisen's sprite until A6 (`data/objects.csv` names each one's `sprite` now). Each is `spr_npc_<id>_idle.png`, 16x24 with two frames, a hand-written grid on the skeleton of the Swec and the A3 eight: head rows 0 to 11 (the dome, the face from row 4, the chin on row 10, the ink of the neck on row 11), body rows 12 to 19, legs rows 20 to 23. Six colours each with ink counted (`TALL_BUDGET`). Frame 2 is frame 1 with the head one pixel lower. The look of each follows the person's name tag and first talk in `locale/sections/`, and no two share a hat, a hair colour and a body colour, so a house is told from the next by its person.
+
+| File | House | Holds |
+|---|---|---|
+| `spr_npc_regelvakten_idle.png` | S2, Forumregler | Neat steel-blue hair, flat stern brows, a frown, a mist jacket and a red rulebook held in both hands. Colours 0 2 6 3 8 4 |
+| `spr_npc_nyamedlemmen_idle.png` | S3, Ny medlem? | Tousled brown hair, wide white eyes with the pupils turned to you, a sky bead of sweat at the temple, a sky hoodie and a paper name tag with two ink lines. Colours 0 5 6 e 4 2 |
+| `spr_npc_buggjagaren_idle.png` | S4, Förslag och buggrapporter | A lime bucket hat and vest over brown trousers, a jar with a red bug in it at the side. Colours 0 c 6 5 e 8 |
+| `spr_npc_kopesokaren_idle.png` | M3, Köpesökaren | A wide brown flat cap, two gold teeth in a grin, a gold coat, and a brown notice board with a paper note and two lines of text hung on the chest. Colours 0 5 6 a 4 2 |
+| `spr_npc_kvittomannen_idle.png` | F4, Kvittoarkivet | A green eyeshade on a bald head, an archive box with sheets sticking out of it and one very long receipt hanging down between the legs. Colours 0 6 b 4 2 5 |
+| `spr_npc_chassifragaren_idle.png` | D4, Vilket chassi? | A violet hoodie with the hood up, one eyebrow higher than the other, the mouth off to one side, and a beige case with two drive bays and a power button beside the figure. Colours 0 f 6 5 4 2 |
+| `spr_npc_kortagaren_idle.png` | G4, Mitt kort går varmt | Blond hair, a red face and red hands, two flying sweat drops, a paper tee and a mist graphics card with two ink fans held against the chest. Colours 0 a 8 4 3 2 |
+| `spr_npc_pastamannen_idle.png` | K4, Termisk pasta | A chef's toque, a small smile, a double-breasted paper jacket with a sky neckerchief and a syringe of paste (paper barrel, mist paste, steel plunger) held up at the side. Colours 0 4 6 e 3 2 |
+
+`python3 tools/forge.py --only regelvakten nyamedlemmen buggjagaren kopesokaren kvittomannen chassifragaren kortagaren pastamannen` writes the eight strips and a contact sheet (kept as `tools/forge_review/contact_a6_npcs.png`). `docs/screenshots/a6-npcs/` has each person in their house, as `tools/shoot_room.gd` draws it. If a Leonardo pick from batch 5 replaces one (`docs/ASSETS.md`), move its id to `painted.IDS` and delete its grid.
+
 ## Files
 
 | File | Holds |
@@ -423,7 +440,7 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
 | `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages); the suit jacket of run 14 is in the overworld and profile frames |
 | `moderator.py` | `ov_moderator`: the Moderator, 9 frames |
-| `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
+| `npcs.py` | The eight small-house NPCs of V9 (A6, 16x24): `regelvakten`, `nyamedlemmen`, `buggjagaren`, `kopesokaren`, `kvittomannen`, `chassifragaren`, `kortagaren`, `pastamannen`. The A3 eight (`stammisen`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`, `grindvakten`, `overklockaren`) are painted |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
