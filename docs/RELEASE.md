@@ -2,7 +2,7 @@
 
 How a milestone build gets from `main` to two files: one web zip and one Windows zip. The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
 
-**Hosting is open (19 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Nothing in the pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
+**Hosting (19 Oct, updated 22 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Dennis chose on 22 Oct to host the web build himself behind Cloudflare's proxy, from a Docker image: see `docs/HOSTING.md` (the `Dockerfile` exports the game itself, or packs the web zip's contents). Nothing in the release pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
 
 ## Make a release
 
@@ -27,6 +27,28 @@ A build from a dirty tree is refused (the stamp would name a commit that is not 
 
 A second `release.sh` run in the same checkout needs a clean tree too. Godot used to write `.import` stubs next to `docs/screenshots/level-pass/*.png`; `docs/screenshots/.gdignore` (PR #141) stops that. `tools/perf_web.cjs` measures a web build's frame pacing and memory (section 16 of `docs/GDD-tech.md`); it is not part of `release.sh`.
 
+## Build the Windows exe on your own machine
+
+For a quick Windows build with no checks, tests, web export or zip (a build to play or to hand to a tester), run on Windows:
+
+```
+tools\build_windows.bat
+tools\build_windows.bat -Godot "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe"
+tools\build_windows.bat -Run
+```
+
+It is `tools/build_windows.ps1` (PowerShell; the `.bat` starts it with the execution policy bypassed for that one run, and keeps the window open when you double-click it) and does what `tools/build.sh windows` does without needing bash: stamps `data/build_info.cfg`, assembles the game text, imports the project and exports the "Windows Desktop" preset to `build\windows\SweClockers_the_Game.exe`, one file with the PCK embedded. It ends with the size, the version stamp and the SHA-256 of the exe. Logs of each step are in `build\logs\` (git-ignored). A build takes from about 20 seconds (measured on a Linux box) to a few minutes on a slower machine; the first one in a fresh checkout is the slowest because it imports every asset.
+
+What it needs, and what it says when one is missing:
+
+- **Godot 4.7.2.stable**, the standard build (not .NET), found through `-Godot`, then the `GODOT` environment variable (set it once with `setx GODOT "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe"` and open a new terminal), then `godot.exe` on PATH. Another version is refused, because the project is pinned (`-AnyVersion` overrides, for a look and not for a build you hand out).
+- **The 4.7.2 export templates**, installed once in Godot: Editor, Manage Export Templates, Download and Install (or Install From File with `Godot_v4.7.2-stable_export_templates.tpz`). The script looks for `windows_release_x86_64.exe` in `%APPDATA%\Godot\export_templates\4.7.2.stable\` (and in `editor_data\` next to a self-contained Godot) and stops with the steps when it is not there. `-SkipTemplateCheck` skips the look if you keep them elsewhere.
+- **Python 3** (standard library only) for `tools/check_strings.py`, which assembles `locale/strings.csv`. It tries `PYTHON` (`py -3` is fine), `py -3`, `python` and `python3`.
+- **rcedit** is optional. Without it the exe works the same but has Godot's stock icon and file properties, and the script says so at the end (see "Exe icon and file properties" below).
+- **Git** is optional. Without it, or in a folder that is not a clone, the stamp says commit `unknown`.
+
+Close the game before building again: Windows will not let the script replace a running exe. `tools/release.sh` stays the way to make the files you upload (it also runs the checks and packs the zips). This script builds from the working tree, so a stamp that says "with uncommitted changes" is not a build to release.
+
 ## Version stamp
 
 `config/version` in `project.godot` is `0.<milestone>.<n>`: `0.3.0` is the M3 slice, `0.3.1` a fix to it, `0.4.0` the M4 build, and `1.0.0` the submitted build. Bump it in the change that precedes the release. `tools/build.sh` adds the commit in `data/build_info.cfg` (git-ignored, shipped through `include_filter`), and `Game.version_string()` turns the two into `v0.3.0 (1603fae)`, which shows in the Windows title bar and as the first `[Game]` line of the browser console. Ask bug reporters for that line. A run from the editor says `(dev)`. The title screen (S11) should show `Game.version_string()` too.
@@ -45,6 +67,10 @@ Nothing here can be done from a cloud session: it publishes under your account.
 6. **Before you share the link:** play the page once in the browser, on a different computer if you can, and run the Windows zip once (checklist below). Then set the page to Restricted or Public.
 
 With butler (optional, and faster for later builds): install it, `butler login`, then `ITCH_TARGET=<user>/<slug> tools/itch_push.sh`. It pushes the channels `web` and `windows` with the version as the build label, after checking `SHA256.txt`. Tick "played in the browser" on the web upload once, in Edit game, Uploads: butler cannot set it. The page's visibility stays as you left it.
+
+## Self-hosting with Docker
+
+`docs/HOSTING.md` has the steps. In short: `.github/workflows/docker.yml` builds an nginx image that holds the web export (Godot 4.7.2 exports it inside the build) on every merge to `main` that changes the game and pushes it to `ghcr.io/therealscienta/sweclockers-the-game`; the server runs `docker compose pull && docker compose up -d`. The same image builds on your own machine with `tools/docker_build.sh`, or `WEB_SOURCE=prebuilt docker compose build` packs the unzipped web zip in `build/web`. A new cut is a new image, then a purge of Cloudflare's cache if the zone caches the game files.
 
 ## A Cloudflare Worker (optional, the owner's account)
 

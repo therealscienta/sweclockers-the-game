@@ -1,0 +1,41 @@
+# SweClockers: The Game, the web build, for a reverse proxy on the host (Caddy, nginx, Traefik) that Cloudflare
+# sits in front of. Everything is explained in docs/HOSTING.md.
+#
+#   tools/docker_build.sh && docker compose up -d      build (with the commit stamp), then start
+#   docker compose ps                                  "healthy" when it is up
+#
+# Settings are read from the shell or from a .env file next to this one (all optional):
+#   GAME_PORT=8080          the port on the host
+#   GAME_BIND=127.0.0.1     only the host itself reaches it; 0.0.0.0 opens it to the network
+#   GAME_IMAGE=...          the image name to build and run (a registry name, if you push it)
+#   WEB_SOURCE=export       "prebuilt" packs the export in build/web instead of exporting inside the build
+#   BUILD_COMMIT, BUILD_DIRTY   the stamp the game shows; tools/docker_build.sh sets them from git
+name: sweclockers-the-game
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        WEB_SOURCE: ${WEB_SOURCE:-export}
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+        BUILD_DIRTY: ${BUILD_DIRTY:-false}
+    image: ${GAME_IMAGE:-sweclockers-the-game:local}
+    restart: unless-stopped
+    ports:
+      - "${GAME_BIND:-127.0.0.1}:${GAME_PORT:-8080}:8080"
+    # The server only reads its files: no write access, no privileges.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # A proxy that runs as a container can reach "web:8080" over a shared network instead of a host port.
+    # Remove "ports" above, make the network once with `docker network create proxy`, and uncomment:
+    # networks:
+    #   - proxy
+# networks:
+#   proxy:
+#     external: true

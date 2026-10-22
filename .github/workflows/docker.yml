@@ -1,0 +1,120 @@
+# Builds the web image (Dockerfile) and publishes it to GitHub's container registry, ghcr.io/<owner>/<repo>.
+# A push to main that changes something the image is made of builds and pushes it, tagged `main` (it moves with
+# main) and `sha-<commit>` (it never moves; pin this one to roll back). A pull request that changes the Docker files
+# builds and tests the image and pushes nothing. Run it by hand from the Actions tab to rebuild the latest main.
+# docs/HOSTING.md says how the server pulls it.
+name: Docker image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - project.godot
+      - export_presets.cfg
+      - icon.svg
+      - icon.svg.import
+      - default_bus_layout.tres
+      - assets/**
+      - data/**
+      - locale/**
+      - scenes/**
+      - scripts/**
+      - tools/build.sh
+      - tools/check_strings.py
+      - tools/docker/**
+      - .github/workflows/docker.yml
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - tools/build.sh
+      - tools/check_strings.py
+      - tools/docker/**
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+# A newer push to the same branch makes an older build pointless.
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Version and commit
+        id: info
+        run: |
+          echo "version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      # One build for the runner's own CPU, loaded here to be run. The Godot and nginx layers are cached between runs.
+      - name: Build for the test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: sweclockers-the-game:ci
+          build-args: |
+            BUILD_COMMIT=${{ steps.info.outputs.commit }}
+            BUILD_DIRTY=false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run it and check the headers
+        run: |
+          docker run -d --name game -p 8080:8080 --read-only --tmpfs /tmp --cap-drop ALL sweclockers-the-game:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' game)" = healthy ] && break
+            sleep 1
+          done
+          docker inspect --format 'health: {{.State.Health.Status}}' game
+          tools/docker/check_headers.sh http://127.0.0.1:8080/ || { docker logs game; exit 1; }
+
+      - name: Log in to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=branch
+            type=sha
+          labels: |
+            org.opencontainers.image.version=${{ steps.info.outputs.version }}
+
+      # The same Dockerfile for amd64 and arm64: only the nginx layers differ, the game files are the same.
+      - name: Build for amd64 and arm64${{ github.event_name != 'pull_request' && ' and push' || '' }}
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            BUILD_COMMIT=${{ steps.info.outputs.commit }}
+            BUILD_DIRTY=false
+          cache-from: type=gha

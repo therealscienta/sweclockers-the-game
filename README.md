@@ -13,7 +13,7 @@ One first playthrough is planned at 15 to 20 minutes. All in-game text is Swedis
 
 ## Play
 
-There is no hosted build yet, so this README has no play link. The M3 build (v0.3.0, 19 Oct) exists as two zips, one for the web and one for Windows. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. Where to host them is still open; [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen.
+There is no hosted build yet, so this README has no play link. The M3 build (v0.3.0, 19 Oct) exists as two zips, one for the web and one for Windows. The web export is a static site, so any web server can play it (locally: see "Run it"), and the Windows build is one exe in a zip. The web build is to be hosted by Dennis himself, from a Docker image behind Cloudflare ([`docs/HOSTING.md`](docs/HOSTING.md)); [`docs/RELEASE.md`](docs/RELEASE.md) has the steps if itch.io is chosen instead.
 
 ## Status
 
@@ -53,6 +53,8 @@ GODOT=/path/to/godot tools/build.sh web      # web only
 python -m http.server 8060 --directory build/web    # then open http://localhost:8060
 GODOT=/path/to/godot tools/release.sh        # a release: checks, both exports, the two zips and a play test, into build/release/
 ```
+
+On Windows, without bash, `tools\build_windows.bat` builds just the exe into `build\windows\` (no checks or tests; set `GODOT` or pass `-Godot <path>`). [`docs/RELEASE.md`](docs/RELEASE.md) has what it needs.
 
 [`docs/RELEASE.md`](docs/RELEASE.md) covers releases and, if wanted, an itch.io page. The title bar (Windows) and the browser console show the version stamp, such as `v0.3.0 (1603fae)`.
 
