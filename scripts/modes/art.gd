@@ -21,6 +21,17 @@ const SLOTS: Dictionary[String, Array] = {
 	"ov_board_help": [35, 2], "ov_boss_link": [37, 4],
 	# The map's own tiles (`ts_ov_map.png` only; the other sets leave these slots empty and fall back to the `tile_<id>.png` files).
 	"ov_road": [124, 4], "ov_tangle": [140, 2], "ov_barrier": [142, 1], "ov_door_building": [143, 1], "ov_sign_door": [156, 2],
+	# A4: the boarded door of a locked house, the closed sign beside it, the notice on a stub road's gate (the map set), and the stairs
+	# of the three sets that have a second floor (D, G and K, slots 64 and 65).
+	"ov_door_boarded": [172, 1], "ov_sign_closed": [173, 2], "ov_barrier_stub": [175, 1], "ov_stairs_up": [64, 1], "ov_stairs_down": [65, 1],
+	# A5: the ground of each town of the map, eight tiles (`Art.ground`; tools/forge_art/town_ground.py).
+	"ov_ground_s": [256, 8], "ov_ground_m": [264, 8], "ov_ground_f": [272, 8], "ov_ground_d": [280, 8], "ov_ground_g": [288, 8],
+	"ov_ground_k": [296, 8], "ov_ground_o": [304, 8],
+	# A5: the skin of an interior, in the seven interior sets (slots 80 to 99; tools/forge_art/interiors.py): the wall autotile and four floors.
+	"ov_wall_skin": [80, 16], "ov_floor_skin": [96, 4],
+	# A5: the sign of each town of the map, two frames of 2x1 tiles (four cells; tools/forge_art/town_signs.py).
+	"ov_town_sign_s": [312, 4], "ov_town_sign_m": [316, 4], "ov_town_sign_f": [320, 4], "ov_town_sign_d": [324, 4],
+	"ov_town_sign_g": [328, 4], "ov_town_sign_k": [332, 4], "ov_town_sign_o": [336, 4],
 }
 ## Id prefix -> [fill, accent] of the placeholder crate. Anything not listed is drawn as a person.
 const CRATES: Dictionary[String, Array] = {
@@ -36,6 +47,7 @@ const CRATES: Dictionary[String, Array] = {
 	"ov_lock": [Palette.GOLD, Palette.INK],
 	"ov_sign_crumb": [Palette.PAPER, Palette.GOLD],
 	"ov_sign_door": [Palette.PAPER, Palette.ORANGE],
+	"ov_sign_closed": [Palette.ORANGE, Palette.INK],
 	"interact_prompt": [Palette.GOLD, Palette.PAPER],
 }
 ## Palette index -> the index it turns to on a used board (`used`): the dark accents go to steel and the light ones to mist, ink,
@@ -50,6 +62,18 @@ static var _cache: Dictionary[String, Texture2D] = {}
 static func tile(id: String, area := "") -> Texture2D:
 	var strip := _from_tileset(id, area)
 	return strip if strip != null else _load("res://assets/tiles/tile_%s.png" % id, id)
+
+
+## The paving of a town of the map (`town` is its area letter): a strip of eight tiles in the map's tileset, or null for a set that does not
+## draw it (the thread tilesets have one floor and no towns).
+static func ground(town: String, area := "MAP") -> Texture2D:
+	return _from_tileset("ov_ground_" + town.to_lower(), area)
+
+
+## The skin of an interior (`id` is `ov_wall_skin` or `ov_floor_skin`): a strip from the area's tileset, or null for a set that does not draw it,
+## and the room then keeps the plain wall and floor. Only the seven interior sets have it: the map's slots 80 to 99 are the house kit.
+static func skin(id: String, area: String) -> Texture2D:
+	return _from_tileset(id, area)
 
 
 ## A board that has paid out: the last frame of its strip with the accents turned grey, one frame that stands still. Whatever the
@@ -193,6 +217,10 @@ static func _stand_in(id: String) -> Image:
 			return _barrier_strip()
 		"ov_door_building":
 			return _door_strip()
+		"ov_stairs_up":
+			return _stairs_strip(true)
+		"ov_stairs_down":
+			return _stairs_strip(false)
 	return null
 
 
@@ -239,4 +267,19 @@ static func _door_strip() -> Image:
 	image.fill_rect(Rect2i(3, 2, 10, 14), Palette.BROWN)
 	image.fill_rect(Rect2i(4, 3, 8, 5), Palette.SAND)
 	image.fill_rect(Rect2i(10, 10, 2, 2), Palette.GOLD)
+	return image
+
+
+## The stairs of a house, until the interior sets draw theirs (A4): four treads in an ink frame that narrow away from the player, so
+## the flight reads as going up (`up`) or down, with a gold chevron on the far tread.
+static func _stairs_strip(up: bool) -> Image:
+	var image := Image.create_empty(TILE, TILE, false, Image.FORMAT_RGBA8)
+	image.fill_rect(Rect2i(1, 1, 14, 14), Palette.INK)
+	for step in 4:
+		var width := 6 + 2 * (step if up else 3 - step)
+		var y := 2 + 3 * step
+		image.fill_rect(Rect2i(8 - width / 2, y, width, 2), Palette.MIST)
+		image.fill_rect(Rect2i(8 - width / 2, y + 2, width, 1), Palette.STEEL)
+	var tip := 3 if up else 11
+	image.fill_rect(Rect2i(7, tip, 2, 1), Palette.GOLD)
 	return image

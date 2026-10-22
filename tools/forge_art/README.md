@@ -69,7 +69,7 @@ Index = N*1 + E*2 + S*4 + W*8. A bit is set when that neighbour is solid, and a 
 
 ## Overworld tilesets
 
-`ts_ov_hub_S.png`, `ts_ov_hub_F.png` (one set, baked twice because Startsidan and Fyndtrådar share it) and `ts_ov_stationara.png` are 256x64, 16 slots to a row, no gutter. Slot = column + 16 * row. Fyndtrådar differs only by the lime accent.
+`ts_ov_hub_S.png`, `ts_ov_hub_F.png` (one set, baked twice because Startsidan and Fyndtrådar share it) and `ts_ov_stationara.png` are 256x64, 16 slots to a row, no gutter. Slot = column + 16 * row. Fyndtrådar differs only by the lime accent. The Stationära, Grafikkort and Kylning sets are 256x80: a fifth row whose first two slots, 64 and 65, are `ov_stairs_up` and `ov_stairs_down` (the sets with a second floor). Since A5 all seven interior sets are 256x112: slots 64 to 79 as above (blank where there are no stairs), the skin of the interior in 80 to 95 (the wall autotile, `ov_wall_skin`) and 96 to 99 (four floors, `ov_floor_skin`), and 100 to 111 blank (`interiors.py`; the rules are in the next section).
 
 | Slots | Holds |
 |---|---|
@@ -91,7 +91,7 @@ Animated slots hold their frames side by side, so a tile that animates uses two 
 
 ## Backdrops
 
-`bg_<id>.png`, 320x180, in `assets/backdrops/`: the four battle backdrops and `bg_title_screen.png`. They are **painted** (`painted.IDS`): Lucid Origin pictures from the Leonardo connector, shrunk and snapped to at most 8 colours with a 2x2 Bayer dither, and the committed PNG is the source. They carry no plinth: battle code draws the shadow under each combatant. `battle_forum.png` serves Startsidan, Marknad and Fyndtrådar, `battle_stationara.png` serves Stationära datorer, `battle_hardware.png` Grafikkort and Kylning, `battle_ovriga.png` Övriga ämnen (`BattleArt.BACKDROPS`). In battle only the top right and the left middle show (the plates and boxes cover the rest), so keep those calm.
+`bg_<id>.png`, 320x180, in `assets/backdrops/`: the four battle backdrops and `bg_title_screen.png`. They are **painted** (`painted.IDS`): Lucid Origin pictures from the Leonardo connector, shrunk and snapped to at most 8 colours with a 2x2 Bayer dither, and the committed PNG is the source. They carry no plinth: battle code draws the shadow under each combatant. `battle_forum.png` serves Startsidan, Marknad and Fyndtrådar, `battle_stationara.png` serves Stationära datorer, `battle_hardware.png` Grafikkort and Kylning, `battle_ovriga.png` Övriga ämnen (`BattleArt.BACKDROPS`). In battle only the top right, the left middle and the gap between the two fighters show (the plates and boxes cover the rest), so keep those calm: `tools/backdrop_calm.py` is the hand pass that did it for `battle_hardware.png` (run it on the painted PNG from git history, not on its own output).
 
 ```
 python3 tools/backdrop_prep.py raw.jpg prep.png --lift 0.6          # crop the letterbox, lift the levels, grow sky, darken text zones
@@ -370,21 +370,30 @@ The contact sheet adds the stage HUD parts on the ink band and on the dark groun
 
 ## Run 15: the world map tileset
 
-The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts_ov_map.png` (256x160, 16 slots to a row, ten rows), named by the `tileset` column of `rooms.csv`. It keeps the slot contract above, so `Art.SLOTS` stays one table; the five tiles the map adds (`ov_road`, `ov_tangle`, `ov_barrier`, `ov_door_building`, `ov_sign_door`) are in it now, and the other sets leave those slots empty and fall back to `tile_<id>.png`. Two assets in `tilesets_map.py`: `ov_map` and `ov_sign_crumb` (a `tile_` file, because the crumb stands in the pinned threads, which draw from their own area sheets).
+The overworld is one scrolling map, `MAP` (60x44), and it has its own sheet, `ts_ov_map.png` (256x384, 16 slots to a row, twenty-four rows since A5), named by the `tileset` column of `rooms.csv`. It keeps the slot contract above, so `Art.SLOTS` stays one table; the five tiles the map adds (`ov_road`, `ov_tangle`, `ov_barrier`, `ov_door_building`, `ov_sign_door`) are in it now, and the other sets leave those slots empty and fall back to `tile_<id>.png`. Two assets in `tilesets_map.py`: `ov_map` and `ov_sign_crumb` (a `tile_` file, because the crumb stands in the pinned threads, which draw from their own area sheets).
 
 | Slots | Holds |
 |---|---|
 | 0-15 | The wall autotile redrawn as a hedge of server racks. Mask 15, the fill of the whole interior, is ink with dusk rack tops and a lamp each, quiet on purpose. Every open side gets a band: a mist rim on the road side, a cable tray (steel with ink rungs), a rack face with sky lamps, an ink shadow. Where two sides are open the rim wins in the corner |
 | 16-19, 29-30, 35-36, 41-63 | The hub's floor, pickup base, help post and the props and decor of Startsidan, copied, so the square and the posts at G2's doorstep draw as before |
 | 20-28, 31-34, 37-40 | Blank: doors, lock, Kaffemaskin, news board and boss link are not used on the map |
-| 64-111, 112-123, 128-139, 144-155 | The building fronts, 4x3 tiles each, read row by row (`props.csv` `w` and `h`): S 64, M 68, F 72, D 76, G 112, K 116, O 120 |
+| 64-111, 112-123, 128-139, 144-155 | The town fronts, a kit of four columns by three rows each, read row by row: S 64, M 68, F 72, D 76, G 112, K 116, O 120. Column 0 is the left end, 1 the door piece, 2 a middle piece that repeats and 3 the right end; the map loader assembles a small (`0,1,3`), medium (`0,1,2,3`) or large (`0,2,1,2,2,3`) front from them (`RoomData.FRONT_COLUMNS`), so every motif is drawn to fit side by side (`fronts.py`) |
 | 124-127 | `ov_road`, four variants picked by tile position: steel with mist specks and dusk pits, no edges (the hedge draws them) |
 | 140-141 | `ov_tangle`, two variants: three forest cables with lime top lights along the tile and two across, over and under each other, on dark ground. Every cable meets the tile edge at the same rows and columns, so the 7x5 field reads as one knot |
 | 142 | `ov_barrier`: a hazard-striped bar on two steel trestle legs with an orange lamp. Each barrier tile is a whole trestle, so a pair reads as a barricade whether the road runs along or across it |
 | 143 | `ov_door_building`: a brown door with a sand window and a gold handle in an ink frame, drawn over the plain wall tile at column 1, row 2 of a front |
 | 156-157 | `ov_sign_door`: a paper signboard with an orange door icon on a brown post, the board 1 px higher on the second frame |
+| 160-171, 176-187, 192-203 | The two landmark halls, 6x3 tiles of their own read row by row, the door at the third column of the bottom row: `hall_d` (Beigetornet's hall, slots 160 to 165 on the top row, 176 to 181 and 192 to 197 below) and `hall_o` (Stortrollet's hall, 166 to 171, 182 to 187, 198 to 203). `RoomData.LANDMARK_BASE` names the first slot |
+| 172 | `ov_door_boarded`: planks nailed over the door tile of a locked house (laid in place of `ov_door_building`) |
+| 173-174 | `ov_sign_closed`: the closed notice beside a locked house, two frames, the board 1 px higher on the second |
+| 175 | `ov_barrier_stub`: a stub road's gate, a trestle with a notice (`locked_road`), not the boss barrier |
+| 256-311 | A5, the town ground: eight 16x16 tiles for each town, S from 256, M 264, F 272, D 280, G 288, K 296 and O 304 (`town_ground.py`). Six plain variants and two with a feature (a vent, a pipe cover, a price tag, a navy square, litter), each a function of the pixel's place modulo 16 so tiles meet without a seam; `RoomView` picks one by the tile's position and takes the strip of the town the tile lies in (`Art.ground`) |
+| 312-339 | A5, the town signs: four cells for each town, two frames of 2x1 tiles (frame 0's left and right half, then frame 1's), S from 312, M 316, F 320, D 324, G 328, K 332 and O 336 (`town_signs.py`). One detail of each moves: an unread dot blinks, pennants sway, a price tag swings, an LED blinks, fans turn, bubbles run, a question mark bobs. `data/town_signs.csv` hangs them on the north hedge; no text is drawn |
+| 208-210, 224-227, 240-242 | The open-lot kit: the back fence (left, middle, right), the middle row (left fence, ground with the sign, ground with a tuft or a rock, right fence) and the front fence; `props.csv` lays them over each plot's footprint, three or four tiles wide |
 
-The fronts share a footprint: an ink ring, row 0 the roof, row 1 the windows, row 2 the wall, the plain wall tile for the door at column 1, row 2. A back door is a tile on the side of D, G or K (column 3 for D, column 0 for G and K, row 1), so those three keep their windows to columns 1 and 2. A tile cell holds five colours at most, which fixed the palettes:
+**The interior skin (A5, `interiors.py`).** A house's inside repeats its front, so each interior set carries a skin beside the plain wall and floor. The wall autotile keeps the contract (mask N=1 E=2 S=4 W=8, a set bit for a solid neighbour): a wall with floor to its south (mask 11 on the north side of a room) is the FACE, the front's look seen from the inside, one tile that repeats every 16 px (Marknad's awning over a shelf, Stationära's drive bays, the hub's notice wall in the town's accent, Grafikkort's heatsink over a red board, Kylning's pipe over a radiator, Övriga ämnen's tent over cardboard); every other tile is the FILL, the town's wall material, with an ink contour and a lit lip along each open side (a north lip only where the south side is solid, because the face has its own top); so the 16 frames are 12 different pictures. The four floors are the town's ground indoors (Marknad planks, Stationära carpet, dusk slabs, plates, litter). `RoomView` wears the skin in the rooms of houses whose size `SKIN_SIZES` of `data/constants.csv` lets through (3 all, 2 large and medium, 1 large only, 0 none: the roadmap's cut order), and `Art.skin` answers null for a set that does not draw it. `tools/check_interiors.gd` checks the sheets and the engine.
+
+The fronts share a footprint: an ink ring, row 0 the roof, row 1 the windows, row 2 the wall, the door piece at column 1, row 2. A tile cell holds five colours at most (ink counted), which fixed the palettes. `tools/forge_art/fronts.py` draws all seven and the pieces below, and `tools/shoot_map.gd` shows them on the real map:
 
 | Town | Look | Colours besides ink |
 |---|---|---|
@@ -411,6 +420,23 @@ The contact sheet adds a 1x preview of the whole map (`map_preview.py` reads `da
 
 The strips are 32x16 (16x16 for `swing`), frames side by side like every character. The hammer in `walk_d` and `walk_r` is clipped by the left edge of the tile (its head is 5 px wide there, 6 px elsewhere).
 
+## Run 17: the eight small-house NPCs (A6)
+
+`npcs.py` holds the eight people V9 put into the small houses, which wore Stammisen's sprite until A6 (`data/objects.csv` names each one's `sprite` now). Each is `spr_npc_<id>_idle.png`, 16x24 with two frames, a hand-written grid on the skeleton of the Swec and the A3 eight: head rows 0 to 11 (the dome, the face from row 4, the chin on row 10, the ink of the neck on row 11), body rows 12 to 19, legs rows 20 to 23. Six colours each with ink counted (`TALL_BUDGET`). Frame 2 is frame 1 with the head one pixel lower. The look of each follows the person's name tag and first talk in `locale/sections/`, and no two share a hat, a hair colour and a body colour, so a house is told from the next by its person.
+
+| File | House | Holds |
+|---|---|---|
+| `spr_npc_regelvakten_idle.png` | S2, Forumregler | Neat steel-blue hair, flat stern brows, a frown, a mist jacket and a red rulebook held in both hands. Colours 0 2 6 3 8 4 |
+| `spr_npc_nyamedlemmen_idle.png` | S3, Ny medlem? | Tousled brown hair, wide white eyes with the pupils turned to you, a sky bead of sweat at the temple, a sky hoodie and a paper name tag with two ink lines. Colours 0 5 6 e 4 2 |
+| `spr_npc_buggjagaren_idle.png` | S4, Förslag och buggrapporter | A lime bucket hat and vest over brown trousers, a jar with a red bug in it at the side. Colours 0 c 6 5 e 8 |
+| `spr_npc_kopesokaren_idle.png` | M3, Köpesökaren | A wide brown flat cap, two gold teeth in a grin, a gold coat, and a brown notice board with a paper note and two lines of text hung on the chest. Colours 0 5 6 a 4 2 |
+| `spr_npc_kvittomannen_idle.png` | F4, Kvittoarkivet | A green eyeshade on a bald head, an archive box with sheets sticking out of it and one very long receipt hanging down between the legs. Colours 0 6 b 4 2 5 |
+| `spr_npc_chassifragaren_idle.png` | D4, Vilket chassi? | A violet hoodie with the hood up, one eyebrow higher than the other, the mouth off to one side, and a beige case with two drive bays and a power button beside the figure. Colours 0 f 6 5 4 2 |
+| `spr_npc_kortagaren_idle.png` | G4, Mitt kort går varmt | Blond hair, a red face and red hands, two flying sweat drops, a paper tee and a mist graphics card with two ink fans held against the chest. Colours 0 a 8 4 3 2 |
+| `spr_npc_pastamannen_idle.png` | K4, Termisk pasta | A chef's toque, a small smile, a double-breasted paper jacket with a sky neckerchief and a syringe of paste (paper barrel, mist paste, steel plunger) held up at the side. Colours 0 4 6 e 3 2 |
+
+`python3 tools/forge.py --only regelvakten nyamedlemmen buggjagaren kopesokaren kvittomannen chassifragaren kortagaren pastamannen` writes the eight strips and a contact sheet (kept as `tools/forge_review/contact_a6_npcs.png`). `docs/screenshots/a6-npcs/` has each person in their house, as `tools/shoot_room.gd` draws it. If a Leonardo pick from batch 5 replaces one (`docs/ASSETS.md`), move its id to `painted.IDS` and delete its grid.
+
 ## Files
 
 | File | Holds |
@@ -418,13 +444,17 @@ The strips are 32x16 (16x16 for `swing`), frames side by side like every charact
 | `pix.py` | Palette, `Asset`, grid helpers (`flip_h`, `patch`, `paste`, `shift`, `sub`, `mirror_pairs`) and `Canvas` (ellipse, poly, line, rect, stamp, outline) |
 | `mascot.py` | `swec_ov` (15 frames), `swec_battle` and `swec_side` (the profile for boss stages); the suit jacket of run 14 is in the overworld and profile frames |
 | `moderator.py` | `ov_moderator`: the Moderator, 9 frames |
-| `npcs.py` | `stammisen`, `grindvakten`, `overklockaren`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet` |
+| `npcs.py` | The eight small-house NPCs of V9 (A6, 16x24): `regelvakten`, `nyamedlemmen`, `buggjagaren`, `kopesokaren`, `kvittomannen`, `chassifragaren`, `kortagaren`, `pastamannen`. The A3 eight (`stammisen`, `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`, `grindvakten`, `overklockaren`) are painted |
 | `foes.py` | `troll_bait`, `troll_pedant`, `bot_spam`, `fan_intal`, `fan_amdo`, `troll_whiner`, `bot_scalper`, `fan_nvidja` |
 | `stage_foes.py` | The five 16x16 stage enemies: `troll_bait_st`, `troll_pedant_st`, `troll_whiner_st`, `bot_spam_st`, `bot_scalper_st` |
 | `tiles.py` | `ov_wall`, `ov_floor`, `ov_door_pager`, `ov_door_link`, `ov_lock`, `ov_pickup_base`, `ov_kaffemaskin`, `ov_board_news`, `ov_board_help` |
-| `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor |
+| `tilesets.py` | `ov_hub` and `ov_stationara`: the shared slots 0-40 from `tiles.py` (the boss link in 37-40 for Stationära) plus their own props and decor; `stairs(up)` draws the two stairs tiles, written to slots 64 and 65 of the Stationära, Grafikkort and Kylning sets (`with_stairs`, 256x80) |
 | `tilesets_areas.py` | `ov_marknad`, `ov_grafikkort`, `ov_kylning`, `ov_ovriga`: the same layout, built with `tilesets.tileset()` |
-| `tilesets_map.py` | `ov_map` (the world map's 160-slot sheet) and `ov_sign_crumb`; `map_preview.py` draws the whole map from it for the contact sheet |
+| `tilesets_map.py` | `ov_map` (the world map's 384-slot sheet) and `ov_sign_crumb`; `map_preview.py` draws the whole map from it for the contact sheet |
+| `interiors.py` | A5: the skin of each interior set, a wall autotile of 16 frames and four floors, written to slots 80 to 99 by `tilesets.tileset()` (the hub's in slot letters, so Startsidan and Fyndtrådar bake from one drawing) |
+| `town_ground.py` | A5: the paving of the seven towns, eight tiles each, written to slots 256 to 311 of the map sheet |
+| `town_signs.py` | A5: the seven town signs, two frames of 2x1 tiles each, written to slots 312 to 339 of the map sheet |
+| `fronts.py` | The seven town fronts in the four-column kit, the two landmark halls, the boarded door, the closed sign, the stub barrier and the open-lot kit, drawn on a `Canvas` (A4) |
 | `area_tiles.py` | `ov_shop_annons`, `ov_shop_sell`, `ov_boss_link`, `ov_vent`, `ov_pool`, `ov_board_fynd` and the five `ov_shop_deal_*` posts |
 | `bosses.py` | `boss_beige`, `boss_gpu`, `boss_psu` (32x32) and `boss_troll` (48x48), all facing left |
 | `stage_tiles.py` | `st_ground`, `st_oneway`, `st_spike`, `st_checkpoint`, `st_exit` (slot letters) and the four stage tilesets `st_beige`, `st_gpu`, `st_psu`, `st_troll` (256x48) built from them |

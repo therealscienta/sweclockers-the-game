@@ -33,6 +33,17 @@ PROBE = (TOOLS / "smoke_probe.js").read_text()
 TYPES = {".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".pck": "application/octet-stream"}
 failures = []
 
+
+def front_of(target, room="MAP"):
+    """The tile below the door of `room` that leads to `target` (data/doors.csv): where the player stands in front of a house's front door."""
+    import csv
+    with (TOOLS.parent / "data" / "doors.csv").open(newline="") as f:
+        for row in csv.DictReader(f):
+            if row["room"] == room and row["to"] == target:
+                return int(row["col"]), int(row["row"]) + 1
+    raise KeyError(f"no door from {room} to {target}")
+
+
 # Godot's input actions as keys: btn_a is Z or Space, btn_b X, btn_pause Escape or P, the D-pad the arrows or WASD.
 A, B = "z", "x"
 UP, DOWN, LEFT, RIGHT = Keys.ARROW_UP, Keys.ARROW_DOWN, Keys.ARROW_LEFT, Keys.ARROW_RIGHT

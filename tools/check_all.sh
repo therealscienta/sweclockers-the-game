@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every headless check (tools/check_*.gd), the text rules, the dev log and token ledger entries, the sprite check and the Leonardo cleanup check, and notes a stale route fixture. Prints one line each and exits 1 if any failed.
+# Runs every headless check (tools/check_*.gd), the text rules, the dev log and token ledger entries, the sprite check, the world generator's check and the Leonardo cleanup check, and notes a stale route fixture. Prints one line each and exits 1 if any failed.
 # Usage: GODOT=/path/to/godot tools/check_all.sh     (needs the import done once: tools/build.sh does it)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -20,7 +20,9 @@ for f in tools/check_*.gd; do
 done
 run check_strings - "$PYTHON" tools/check_strings.py
 run assemble_logs - "$PYTHON" tools/assemble_logs.py
+run check_strings_houses - "$PYTHON" tools/check_strings.py --houses=tools/fixtures/houses/houses.csv --titles=tools/fixtures/houses/titles.csv
 run forge_check - "$PYTHON" tools/forge.py --check
+run build_world_check - "$PYTHON" tools/build_world.py --check
 run check_leonardo "CHECK PASS" "$PYTHON" tools/check_leonardo.py
 # The balance simulator reads tools/fixtures/route_typical.json, the route model's typical run. A fixture that is out of date only
 # makes its numbers a little off, so it is a note and not a failure.

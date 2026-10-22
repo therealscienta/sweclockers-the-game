@@ -1,0 +1,7 @@
+room,col,row,w,h,area,zone,zone_id,scale
+MAP,1,1,22,10,S,,,
+MAP,2,4,6,3,,visible,FIELD_X,
+MAP,10,4,6,4,M,hidden,YARD_X,2.0
+MAP,13,4,4,2,,hidden,LATER,
+MAP,18,1,4,3,,all,LANE_ALL,
+MAP,5,8,3,2,D,hidden,LANE_T,0.7

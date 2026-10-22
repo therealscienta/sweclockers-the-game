@@ -9,6 +9,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
+const lib = require("./smoke_lib.cjs");
 
 const root = path.resolve(__dirname, "..", "build", "web");
 const outDir = path.resolve(process.argv[2] || path.join(__dirname, "..", "build", "smoke"));
@@ -119,8 +120,11 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await press("x", 400);
 	expect(await waitFor2(idle), "X closes the list and gives the overworld back");
 
-	// 4. The sell spot, with a Hyfsad quadcore in the bag.
+	// 4. The sell spot, with a Hyfsad quadcore and a second stack in the bag. The list only comes back after a sale while some stack is left
+	// to sell, and what the annons bought above left in the bag (nothing, if it was a scam) is not for this step to count on.
+	await hook("clearBag");
 	await hook("give", "chip_quadcore", "utmarkt", 1);
+	await hook("give", "chip_amdo", "bra_produkt", 1);
 	await hook("teleport", "M1", 9, 2, 0, -1);
 	await sleep(300);
 	const beforeSell = await likes();
@@ -153,18 +157,21 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await press("x", 400);
 	expect(await waitFor2(idle), "X closes the Unet list");
 
-	// 6. Grindvakten: boss 1 is down, the real Monsterkort opens the gate, he steps aside and the player walks up to the door of G2.
+	// 6. Grindvakten stands in G2 at the foot of the stairs up to G3: boss 1 is down, the real Monsterkort opens the gate, he steps aside
+	// and the player walks up the stairs.
 	await hook("clearBoss", 1);
 	await hook("give", "key_monsterkort", "toppklass", 1);
-	await hook("teleport", "MAP", 51, 22, 0, -1);
+	const g2 = lib.loadRoom("G2");
+	const guard = [...g2.objects.values()].find((o) => o.id === "grindvakten");
+	await hook("teleport", "G2", +guard.col, +guard.row + 1, 0, -1);
 	await sleep(300);
 	await press("z", 200);
 	expect(await readUntil((l) => l.includes("gate=true") && idle(l)) || await waitFor(logs, "[S9] gate opened", 1000), "the Toppklass card opens the gate");
 	await sleep(500);
 	await shot("s9-10-gate-open.png");
 	logs.length = 0;
-	for (let i = 0; i < 3; i++) { await page.keyboard.down("ArrowUp"); await sleep(260); await page.keyboard.up("ArrowUp"); await sleep(120); }
-	expect(await waitFor(logs, "[S2] room G2 (1, 5)", 4000), "the player walks past him, up the doorstep and into G2");
+	for (let i = 0; i < 2; i++) { await page.keyboard.down("ArrowUp"); await sleep(260); await page.keyboard.up("ArrowUp"); await sleep(120); }
+	expect(await waitFor(logs, "[S2] room G3", 4000), "the player walks past him and up the stairs into G3");
 
 	// 7. The bag screen: B opens it, A on the chip puts it on, A on the worn chip takes it off again, A on it once more.
 	await hook("clearBag");

@@ -191,6 +191,7 @@ func _check_data() -> void:
 	_check_help_rows()
 	_check_help_data()
 	_check_daily_data()
+	_check_errand_data()
 
 
 ## Each NPC who hints at a help post says the hint on every second talk until the post is closed (in between he says his
@@ -361,6 +362,25 @@ func _check_daily_data() -> void:
 	_expect(boards == 1, "one Dagens fynd board on the map (%d)" % boards)
 
 
+## data/errands.csv: each errand's flag is set by a talk of data/dialogues.csv and its pay is two rows of data/constants.csv.
+func _check_errand_data() -> void:
+	var errands := CsvTable.rows("res://data/errands.csv")
+	_expect(errands.size() == 1 and errands[0].id == "newbie_s3", "one errand, Nya medlemmen's (%d)" % errands.size())
+	var set_by := {}
+	for row in CsvTable.rows("res://data/dialogues.csv"):
+		for name in String(row.sets).split(" ", false):
+			set_by[name] = row.id
+	var pay := {}
+	for row in CsvTable.rows("res://data/constants.csv"):
+		pay[String(row.name)] = row.value
+	for errand in errands:
+		_expect(set_by.has(errand.flag) and set_by[errand.flag] == errand.id, "%s: the flag %s is set by the talk of the same id (%s)" % [errand.id, errand.flag, set_by.get(errand.flag, "none")])
+		for column in ["likes", "points"]:
+			_expect(pay.has(errand[column]) and String(pay[errand[column]]).is_valid_int() and _game.const_int(errand[column]) > 0, "%s: %s is a positive whole number in constants.csv (%s)" % [errand.id, errand[column], pay.get(errand[column], "missing")])
+	_expect(_game.const_int("ERRAND_NEWBIE_LIKES") == 30 and _game.const_int("ERRAND_NEWBIE_POINTS") == 100, "Nya medlemmen pays 30 Likes and 100 Points")
+	_expect(Loc.has("community_paid_one") and Loc.has("community_paid_other"), "the payout box has its texts")
+
+
 func _row(id: String) -> Dictionary:
 	return _dialogue._find_row(id)
 
@@ -390,7 +410,7 @@ func _check_play() -> void:
 	var hud: Control = main.get_node("Ui/Hud")
 	_rooms = (load("res://scripts/modes/room_data.gd") as GDScript).load_all()
 	_community.commented.connect(func(board: String, tone: StringName, likes: int, points: int) -> void: _events.append([board, String(tone), likes, points]))
-	_expect(p.in_game and p.likes == 20 and p.points == 0, "Main starts a game with 20 Likes and no Points")
+	_expect(p.in_game and p.likes == _game.const_int("START_LIKES") and p.points == 0, "Main starts a game with the starting Likes and no Points")
 	for board in _boards:
 		_expect(not _community.is_done(board.id), "%s starts unread" % board.id)
 
@@ -410,7 +430,7 @@ func _check_play() -> void:
 		var backed := await _play(how, true)
 		_expect(backed.size() == 4 and backed[3].text == Loc.text("ui_tone_prompt") and _options_are(backed[3].options, ["Saklig", "Syrlig", "Snäll", "Tillbaka"]), "%s: the board reads the article, then offers the tones and a way back (%d boxes)" % ["Tillbaka" if how == 3 else "btn_b", backed.size()])
 		_expect(not _community.is_done("news_s1") and not p.has_flag("news_s1_done") and _events.is_empty(), "%s: backing out leaves the board unread" % ["Tillbaka" if how == 3 else "btn_b"])
-		_expect(p.likes == 20 and p.points == 0 and not _dialogue.active and not _ow.locked, "%s: nothing was paid and the overworld is free again (%d Likes, %d Points)" % ["Tillbaka" if how == 3 else "btn_b", p.likes, p.points])
+		_expect(p.likes == _game.const_int("START_LIKES") and p.points == 0 and not _dialogue.active and not _ow.locked, "%s: nothing was paid and the overworld is free again (%d Likes, %d Points)" % ["Tillbaka" if how == 3 else "btn_b", p.likes, p.points])
 
 	# A slow reader's comment on Startsidan: Snäll is the best tone of that article.
 	_expect(not _ow.locked, "the overworld is free before the board is read")
@@ -431,20 +451,20 @@ func _check_play() -> void:
 		_expect(boxes[6].text == "+16 upp-tummar\n+60 poäng", "the payout line reads +16 upp-tummar / +60 poäng (%s)" % boxes[6].text.replace("\n", " / "))
 	_expect(took < MAX_SEC, "a slow reader finishes in %.1f s, under %d s" % [took, int(MAX_SEC)])
 	print("S8 CHECK: a reader who waits for every box took %.1f s on Startsidan" % took)
-	_expect(p.likes == 36 and p.points == 60, "the best tone paid 16 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 16 and p.points == 60, "the best tone paid 16 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
 	_expect(p.has_flag("news_s1_done") and _community.is_done("news_s1"), "the board is marked done in the profile's flags")
 	_expect(_events == [["news_s1", "snall", 16, 60]], "commented fired once with the real change (%s)" % str(_events))
 	await _frames(3)
 	_expect(not _ow.locked, "the overworld is free again once the dialogue has closed")
-	_expect(hud.visible and hud._likes.text == "36" and hud._points.text == "60 poäng", "the HUD shows 36 Likes and 60 poäng (%s, %s)" % [hud._likes.text, hud._points.text])
+	_expect(hud.visible and hud._likes.text == str(_game.const_int("START_LIKES") + 16) and hud._points.text == "60 poäng", "the HUD shows the starting Likes + 16 and 60 poäng (%s, %s)" % [hud._likes.text, hud._points.text])
 	var data := _saved()
-	_expect(data.get("likes") == 36.0 and data.get("points") == 60.0 and data.get("flags", {}).get("news_s1_done") == true, "the payout and the flag are in the autosave")
+	_expect(data.get("likes") == float(_game.const_int("START_LIKES") + 16) and data.get("points") == 60.0 and data.get("flags", {}).get("news_s1_done") == true, "the payout and the flag are in the autosave")
 
 	# The board pays once.
 	_events.clear()
 	var again := await _read_board()
 	_expect(again.size() == 1 and again[0].text == Loc.text("community_news_done"), "a second visit says the comment is posted already")
-	_expect(p.likes == 36 and p.points == 60 and _events.is_empty(), "and pays nothing")
+	_expect(p.likes == _game.const_int("START_LIKES") + 16 and p.points == 60 and _events.is_empty(), "and pays nothing")
 
 	# Stammisen after the news: the thank-you once, then his barks.
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
@@ -460,17 +480,17 @@ func _check_play() -> void:
 
 	# The other four boards, each with another tone. Syrlig on a serious article costs Likes.
 	await _comment("D1", "syrlig", -4, 0)  # best Saklig
-	_expect(p.likes == 32 and p.points == 60, "Syrlig on the D1 test cost 4 Likes and paid no Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 12 and p.points == 60, "Syrlig on the D1 test cost 4 Likes and paid no Points (%d, %d)" % [p.likes, p.points])
 	var rank_before: int = p.rank
 	await _comment("G1", "syrlig", 22, 84)  # best Syrlig: x1.4
-	_expect(p.likes == 54 and p.points == 144, "Syrlig on the G1 launch paid x1.4: 22 Likes and 84 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 34 and p.points == 144, "Syrlig on the G1 launch paid x1.4: 22 Likes and 84 Points (%d, %d)" % [p.likes, p.points])
 	_expect(rank_before == 0 and p.rank == 1, "144 Points is the rank Medlem")
 	await _until(func() -> bool: return hud._banner.visible, 5.0)
 	_expect(hud._banner.visible and hud._banner_title.text == "Ny rang!", "the rank-up banner shows once the dialogue is over")
 	await _comment("K1", "saklig", 11, 42)  # best Snäll: Saklig is x0.7
-	_expect(p.likes == 65 and p.points == 186, "Saklig on the K1 farewell paid x0.7: 11 Likes and 42 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 45 and p.points == 186, "Saklig on the K1 farewell paid x0.7: 11 Likes and 42 Points (%d, %d)" % [p.likes, p.points])
 	await _comment("O1", "snall", 8, 30)  # best Syrlig: Snäll is x0.5
-	_expect(p.likes == 73 and p.points == 216, "Snäll on the O1 thread paid x0.5: 8 Likes and 30 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 53 and p.points == 216, "Snäll on the O1 thread paid x0.5: 8 Likes and 30 Points (%d, %d)" % [p.likes, p.points])
 	var done := 0
 	for board in _boards:
 		done += 1 if _community.is_done(board.id) else 0
@@ -573,7 +593,7 @@ func _check_fynd(main: Node) -> void:
 	await _tap(&"btn_a")
 	run = await _drive([{"row": bargain, "think": 0.0}, 1, {"back": true, "think": 0.0}])
 	_expect(run.boxes.size() == 1 and run.boxes[0].text == Loc.text("community_fynd_confirm") and _options_are(run.boxes[0].options, ["Ja", "Nej"]), "a pick asks 'Gilla det här inlägget?' with Ja and Nej")
-	_expect(run.screens.size() == 2 and c.daily_state() == "open" and events.is_empty() and p.likes == 20, "Nej shows the list again and nothing is spent (%d lists)" % run.screens.size())
+	_expect(run.screens.size() == 2 and c.daily_state() == "open" and events.is_empty() and p.likes == _game.const_int("START_LIKES"), "Nej shows the list again and nothing is spent (%d lists)" % run.screens.size())
 
 	# The bargain: paid, told, held, saved. A slow reader.
 	var bargain_post: Dictionary = posts[bargain]
@@ -585,7 +605,7 @@ func _check_fynd(main: Node) -> void:
 	boxes = run.boxes
 	_expect(boxes.size() == 5 and boxes[3].text == Loc.text("npc_fynd_board_success") and boxes[4].text == "+20 upp-tummar\n+60 poäng", "the intro, the pick, the confirmation, then 'Rätt!' and +20 upp-tummar / +60 poäng (%d boxes)" % boxes.size())
 	_expect(boxes.size() == 5 and boxes[3].speaker == "Dagens fynd-lista", "and said from the Dagens fynd-lista")
-	_expect(p.likes == 40 and p.points == 60, "the bargain paid 20 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 20 and p.points == 60, "the bargain paid 20 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
 	_expect(events == [[bargain_id, "bargain", 20, 60]], "liked fired once (%s)" % str(events))
 	_expect(c.daily_count == 1 and c.daily_cycle == m.cycle and c.daily_state() == "tried", "one paid Gilla, and this cycle's try is used")
 	_expect(run.seconds < MAX_SEC, "a slow reader's Gilla takes %.1f s, under %d s" % [run.seconds, int(MAX_SEC)])
@@ -594,13 +614,13 @@ func _check_fynd(main: Node) -> void:
 	_expect(m.thread_listings(bargain_post.venue).any(func(l: Dictionary) -> bool: return l.id == bargain_id), "and it is in its retailer's thread")
 	await _frames(3)
 	var data := _saved()
-	_expect(data.get("payouts", {}) == {"daily": 1.0, "daily_cycle": 1.0} and data.get("market", {}).get("held") == bargain_id and data.get("likes") == 40.0, "the payout, the held bargain and the try are in the autosave (%s)" % str(data.get("payouts")))
+	_expect(data.get("payouts", {}) == {"daily": 1.0, "daily_cycle": 1.0} and data.get("market", {}).get("held") == bargain_id and data.get("likes") == float(_game.const_int("START_LIKES") + 20), "the payout, the held bargain and the try are in the autosave (%s)" % str(data.get("payouts")))
 
 	# One try per cycle.
 	await _tap(&"btn_a")
 	run = await _drive([])
 	_expect(run.boxes.size() == 1 and run.boxes[0].text == Loc.text("npc_fynd_board_already") and not c.screen.is_open, "a second visit in the same cycle says the try is used")
-	_expect(m.held_id == bargain_id and p.likes == 40 and events.size() == 1, "and pays and changes nothing")
+	_expect(m.held_id == bargain_id and p.likes == _game.const_int("START_LIKES") + 20 and events.size() == 1, "and pays and changes nothing")
 
 	# A new cycle: the try is back and the held bargain waits in its thread; the fresh posts carry no hold.
 	m.start_cycle()
@@ -823,17 +843,17 @@ func _check_help(main: Node) -> void:
 		var card: String = shown.get("cards", {}).get(i, "")
 		var answer := Loc.text("npc_hub_help_s2_a_" + tone)
 		_expect(card.contains(Loc.text("thread_s2_help_subject")) and card.contains(Loc.text("npc_hub_help_s2_q_1").split("\n")[0]) and card.contains(Loc.text("npc_hub_help_s2_q_2").split("\n")[0]) and card.contains(answer.split("\n")[0]), "S2: the card of %s shows the question and the answer to post" % tone)
-	_expect(p.likes == 42 and p.points == 84, "S2: paid 22 Likes and 84 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 22 and p.points == 84, "S2: paid 22 Likes and 84 Points (%d, %d)" % [p.likes, p.points])
 	_expect(p.has_flag("help_s2_done") and p.has_flag("help_s2_solved") and c.help_state("help_s2") == "solved" and c.help_tried("help_s2").is_empty(), "S2: marked done and solved in the flags")
 	_expect(events == [["help_s2", "snall", 22, 84]], "S2: helped fired once (%s)" % str(events))
 	_expect(run.seconds < MAX_SEC, "S2: a slow reader's help takes %.1f s, under %d s" % [run.seconds, int(MAX_SEC)])
 	print("S8 CHECK: a reader who thinks 5 s over the answers took %.1f s on the Startsidan help post" % run.seconds)
 	await _frames(3)
 	var data := _saved()
-	_expect(data.get("likes") == 42.0 and data.get("flags", {}).get("help_s2_solved") == true, "S2: the payout and the flags are in the autosave")
+	_expect(data.get("likes") == float(_game.const_int("START_LIKES") + 22) and data.get("flags", {}).get("help_s2_solved") == true, "S2: the payout and the flags are in the autosave")
 	await _tap(&"btn_a")
 	run = await _drive([])
-	_expect(run.boxes.size() == 1 and run.boxes[0].text == Loc.text("community_help_solved") and p.likes == 42, "S2: a second visit says it is solved and pays nothing")
+	_expect(run.boxes.size() == 1 and run.boxes[0].text == Loc.text("community_help_solved") and p.likes == _game.const_int("START_LIKES") + 22, "S2: a second visit says it is solved and pays nothing")
 	# Stammisen thanks once, then barks.
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
 	var thanks := await _talk()
@@ -852,7 +872,7 @@ func _check_help(main: Node) -> void:
 		_expect(boxes[2].text == Loc.text("npc_stationara_help_d2_a_snall") and boxes[3].text == Loc.text("npc_stationara_help_d2_wrong_1") and boxes[4].text == Loc.text("npc_stationara_help_d2_a_saklig") and boxes[5].text == Loc.text("npc_stationara_help_d2_right"), "D2: the wrong answer, the asker's 'nej', the right answer, the thanks")
 		_expect(boxes[7].text == "+11 upp-tummar\n+42 poäng", "D2: the second try pays +11 upp-tummar / +42 poäng (%s)" % boxes[7].text.replace("\n", " / "))
 	_expect(run.screens.size() == 2 and run.screens[0].labels == ["Saklig", "Syrlig", "Snäll"] and run.screens[1].labels == ["Saklig", "Syrlig"], "D2: the second list lacks the answer already given (%s)" % str(run.screens.map(func(s: Dictionary) -> Array: return s.labels)))
-	_expect(p.likes == 53 and p.points == 126, "D2: paid 11 Likes and 42 Points (%d, %d)" % [p.likes, p.points])
+	_expect(p.likes == _game.const_int("START_LIKES") + 33 and p.points == 126, "D2: paid 11 Likes and 42 Points (%d, %d)" % [p.likes, p.points])
 	_expect(c.help_state("help_d2") == "solved" and c.help_tried("help_d2") == [&"snall"] and events == [["help_d2", "saklig", 11, 42]], "D2: solved, with the wrong Snäll remembered (%s)" % str(events))
 
 	# G2: wrong twice: no pay, the asker moves on and the thread is closed for good.

@@ -1,0 +1,75 @@
+{
+	"version": 1,
+	"likes": 57,
+	"points": 260,
+	"hp": 35,
+	"playtime_sec": 0.1,
+	"flags": {
+		"met_stammisen_s1": true
+	},
+	"rest": {
+		"room": "S1",
+		"col": 2,
+		"row": 2,
+		"facing": [
+			0,
+			-1
+		]
+	},
+	"position": {
+		"room": "D2",
+		"col": 3,
+		"row": 3,
+		"facing": [
+			-1,
+			0
+		],
+		"collected": []
+	},
+	"inventory": {
+		"stacks": [
+			{
+				"item_id": "con_kaffe",
+				"grade": "bra_produkt",
+				"qty": 2
+			}
+		],
+		"keys": []
+	},
+	"equipment": {},
+	"market": {
+		"cycle": 0,
+		"cycle_playtime": 0.0,
+		"cycle_bosses": 0,
+		"return_cycle": 0,
+		"listings": [],
+		"daily": [],
+		"sellers": {},
+		"bots": {},
+		"held": ""
+	},
+	"payouts": {
+		"daily": 0,
+		"daily_cycle": 0
+	},
+	"quests": {
+		"started": [
+			"s",
+			"d"
+		],
+		"done": [],
+		"ticked": [
+			"s.talk",
+			"d.rank"
+		],
+		"facts": [
+			"room:S1",
+			"room:D2"
+		],
+		"wins": 0
+	},
+	"encounters": {
+		"repeat": {},
+		"repel_steps": 0
+	}
+}

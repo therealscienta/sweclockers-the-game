@@ -26,6 +26,8 @@ const PICKUPS_PATH := "res://data/pickups.csv"
 const SECTION := "quests"
 const COLLECTIBLE := "collectible"
 const BOSS_COUNT := 4
+## The `line` of a quest that puts a marker on the map screen (V7): Startsidan and the four forum sections. Marknad and Dagens fynd are `side`.
+const MAIN_LINE := "main"
 ## The conditions are polled this often as well as on every event: a flag the dialogue sets by itself raises no signal.
 const POLL_SEC := 1.0
 const STATUS_OPEN := &"open"
@@ -35,7 +37,7 @@ const STATUS_HIDDEN := &"hidden"
 
 var wins := 0  ## battles won, for the log's statistics
 
-var _quests: Array[Dictionary] = []  ## {id, start, steps: Array[Dictionary{id, text, vars, cond, show, gate}]}
+var _quests: Array[Dictionary] = []  ## {id, start, line, steps: Array[Dictionary{id, text, vars, cond, show, gate, where}]}
 var _facts: Dictionary[String, bool] = {}
 var _started: Dictionary[String, bool] = {}
 var _done: Dictionary[String, bool] = {}
@@ -58,7 +60,10 @@ func begin(world: Overworld, trade: Trade, community: Community) -> void:
 	_market = trade.market
 	_load_tables()
 	Save.register(SECTION, _collect, _apply)
-	world.room_changed.connect(func(room_id: String) -> void: note("room:" + room_id))
+	world.room_changed.connect(func(room_id: String) -> void:
+		note("room:" + room_id)
+		if world.room.house != "":  # a house, from either floor
+			note("house:" + world.room.house))
 	world.region_changed.connect(func(area: String) -> void: note("region:" + area))
 	world.interacted.connect(func(target_id: String, _kind: String) -> void: note("used:" + target_id))
 	world.encounter_requested.connect(_on_encounter_requested)
@@ -93,7 +98,7 @@ func _process(delta: float) -> void:
 
 # ---- facts ----
 
-## Records something the log cannot read from `Profile`: `room:M1`, `used:annons_m1_1`, `stage:B1`, `sold`, `card_toppklass`,
+## Records something the log cannot read from `Profile`: `room:M1`, `house:O3`, `used:annons_m1_1`, `stage:B1`, `sold`, `card_toppklass`,
 ## `fynd_bargain`, `bought_retail_gear`. A fact stays true for the rest of the game.
 func note(fact: String) -> void:
 	if _facts.has(fact):
@@ -210,6 +215,20 @@ func list() -> Array[Dictionary]:
 	return out
 
 
+## What the map screen marks (V7, docs/GDD-tech.md section 29): {house, text} for the first unticked step of the main line that names a
+## house in its `where` column, or {} when there is none. A quest that is not open has no say (a locked one is a gate the player cannot
+## act on yet), nor does a side quest, and a step that is not listed in the log yet is not marked either.
+func map_target() -> Dictionary:
+	for quest in _quests:
+		if quest.line != MAIN_LINE or status(quest.id) != STATUS_OPEN:
+			continue
+		for step: Dictionary in quest.steps:
+			if step.where.is_empty() or is_step_done(quest.id, step.id) or not check(step.show):
+				continue
+			return {"house": step.where, "text": step_text(step)}
+	return {}
+
+
 func step_text(step: Dictionary) -> String:
 	var vars := {}
 	for key: String in step.vars:
@@ -320,7 +339,7 @@ func _quest(quest_id: String) -> Dictionary:
 func _load_tables() -> void:
 	_quests.clear()
 	for row in CsvTable.rows(QUESTS_PATH):
-		_quests.append({"id": String(row.id), "start": String(row.start), "steps": [] as Array[Dictionary]})
+		_quests.append({"id": String(row.id), "start": String(row.start), "line": String(row.line), "steps": [] as Array[Dictionary]})
 	for row in CsvTable.rows(STEPS_PATH):
 		var quest := _quest(String(row.quest))
 		if quest.is_empty():
@@ -333,7 +352,7 @@ func _load_tables() -> void:
 				vars[parts[0]] = parts[1]
 		quest.steps.append({
 			"id": String(row.step), "text": String(row.text), "vars": vars, "cond": String(row.cond),
-			"show": String(row.show), "gate": String(row.gate) == "1",
+			"show": String(row.show), "gate": String(row.gate) == "1", "where": String(row.where),
 		})
 	_collectibles.clear()
 	for row in CsvTable.rows(PICKUPS_PATH):

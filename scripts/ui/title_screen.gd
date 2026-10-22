@@ -44,6 +44,7 @@ var _atlas: AtlasTexture
 var _frame := 32  ## the side of a frame of the mascot's strip (64, or 32 for the old art)
 var _time := 0.0
 var _armed_frame := -1
+var _old_save_pending := false
 
 
 func _build() -> void:
@@ -83,8 +84,9 @@ func _build() -> void:
 		Game.first_input.connect(Settings.apply_fullscreen, CONNECT_ONE_SHOT)  # a controller press cannot ask for it: the first key can
 
 
-## Shows the title. `has_save` adds Fortsätt as the first row and puts the cursor on it.
-func show_title(has_save: bool) -> void:
+## Shows the title. `has_save` adds Fortsätt as the first row and puts the cursor on it. `old_save` says that the file on
+## disk is from an older version (Fortsätt is not offered for it): the menu opens with a notice that says so (S11, V6).
+func show_title(has_save: bool, old_save := false) -> void:
 	var rows: Array[Dictionary] = []
 	if has_save:
 		rows.append({"label": Loc.text("ui_menu_continue"), "id": &"continue"})
@@ -93,6 +95,7 @@ func show_title(has_save: bool) -> void:
 	rows.append({"label": Loc.text("ui_menu_about"), "id": &"about"})
 	menu.set_rows(rows, MENU_WIDTH)
 	state = State.MENU if prompt_seen else State.PROMPT
+	_old_save_pending = old_save
 	open()
 	_apply_state()
 
@@ -153,6 +156,17 @@ func _apply_state() -> void:
 	_prompt.visible = state == State.PROMPT
 	menu.visible = state == State.MENU
 	menu.active = is_open and state == State.MENU
+	if _old_save_pending and menu.active:
+		_old_save_pending = false
+		_announce_old_save()
+
+
+## The one notice of an older save, once the menu is up. It waits a frame, so the key that left the prompt is not also its OK.
+func _announce_old_save() -> void:
+	suspend()
+	await get_tree().process_frame
+	await notice(Loc.text("ui_save_old_version"))
+	resume()
 
 
 func _is_gesture(event: InputEvent) -> bool:

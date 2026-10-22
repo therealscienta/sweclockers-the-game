@@ -75,3 +75,13 @@ npc_fynd_board_legit,"Ett schysst erbjudande, men inget\nfynd. Ingen belöning d
 npc_fynd_board_bot,Det var en bot! Du förlorade {n}\nupp-tummar på bluffen.,Board result: Gilla on a bot post. {n} is DAILY_FAIL_LIKES.,72
 npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
 npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
+npc_fynd_receipts_name,Kvittomannen,"Name tag: the receipt keeper in F4 (class C, the joke NPC of Kvittoarkivet: kopior finns). Keeps everything, echoes the Unet clerk's copies.",24
+npc_fynd_receipts_intro_1,"Välkommen till kvittoarkivet. Jag\nsparar allt. Kvitton, följesedlar,\nkvitton på kvitton.","F4 Kvittomannen, first talk, box 1 of 2.",108
+npc_fynd_receipts_intro_2,Behöver du en kopia? Kopior finns.\nOriginal finns också. Någonstans.,"F4 Kvittomannen, first talk, box 2 of 2.",72
+npc_fynd_receipts_1,Jag sparar alla kvitton. Alla.\nÄven kvittot på kvittoskåpet.,"F4 Kvittomannen, later talks (a rotation, one per talk, round and round). Keeps everything.",72
+npc_fynd_receipts_2,Kvitto på kvittot? Självklart.\nKopior finns.,"F4 Kvittomannen, rotation. Echoes the Unet clerk.",72
+npc_fynd_receipts_3,Garantin gäller till 2031. Kvittot\nligger i en låda. Någonstans.,"F4 Kvittomannen, rotation. Lost receipt.",72
+npc_fynd_receipts_4,Termopapper bleknar. Mitt viktigaste\nkvitto är nu ett vitt papper. Jag\nlitar på det ändå.,"F4 Kvittomannen, rotation. Thermal paper fades.",108
+npc_fynd_receipts_5,Köper du något dyrt? Ta kvitto.\nKöper du något billigt? Ta kvitto.\nDet gäller allt.,"F4 Kvittomannen, rotation. Always take a receipt.",108
+npc_fynd_receipts_6,På Marknad finns inga kvitton. Bara\nlöften. Och bilder från 2014.,"F4 Kvittomannen, rotation. Marknad is the second-hand section.",72
+npc_fynd_receipts_hint_warranty,Garantibevis från Eljätten gäller\näven på Marknad. Spara kvittot.\nOch kvittot på kvittot.,"F4 Kvittomannen hint (rotation): the Garantibevis covers a Marknad purchase, as the Unet rep says.",108

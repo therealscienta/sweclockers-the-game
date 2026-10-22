@@ -1,0 +1,10 @@
+room,col,row,kind,id,sprite
+MAP,10,6,sign,sign_d1,ov_sign_door
+MAP,18,6,sign,sign_d2,ov_sign_door
+MAP,25,6,sign,sign_d5,ov_sign_door
+MAP,35,6,sign,sign_d4,ov_sign_door
+D1,2,1,kaffe,kaffe_d1,ov_kaffemaskin
+D1,15,1,news,news_d1,ov_board_news
+D1,9,4,npc,stammisen_d1,stammisen
+D2,5,4,npc,joke_d2,stammisen
+D4,4,3,npc,joke_d4,stammisen

@@ -95,6 +95,7 @@ func _ready() -> void:
 	var title_first: bool = bool(show_title) if show_title != null else Menus.arrive_covered or _wants_title()
 	# The autosave, unless there is none or a new game is asked for; with the title first the player's pick starts the game.
 	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
+	menus.map_target = quests.map_target  # the map screen's "!" is the next step of the main line (V7)
 	menus.begin(overworld, session, _fade, title_first)
 	quests.toast.connect(func(kind: StringName, text: String) -> void: print("[S14] toast ", kind, " ", text.replace("\n", "|")))
 	quests.quest_started.connect(func(id: String) -> void: print("[S14] quest started ", id))
@@ -103,6 +104,9 @@ func _ready() -> void:
 	ending.finished.connect(func(choice: StringName) -> void: print("[S14] ending chose ", choice))
 	ending.screen.phase_changed.connect(func(phase: StringName) -> void: print("[S14] ending phase ", phase))
 	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
+	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in, " quest=", menus.map_screen.quest_house))
+	menus.map_screen.moved.connect(func() -> void: print("[V7] map cursor ", menus.map_screen.selected))
+	menus.map_screen.closed.connect(func() -> void: print("[V7] map closed"))
 	menus.started.connect(func(kind: StringName) -> void: print("[S11] game ", kind))
 	menus.settings.volume_changed.connect(func(bus: StringName, step: int) -> void: print("[S11] volume ", bus, " ", step))
 	menus.to_title_requested.connect(return_to_title)

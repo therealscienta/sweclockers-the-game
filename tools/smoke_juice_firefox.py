@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from firefox_lib import A, DOWN, ROOT, TOOLS, count_log, expect, finish, hook, js, log_times, mash, press, ring_end, ring_start, shot, start, start_game, wait_log
+from firefox_lib import A, DOWN, ROOT, TOOLS, count_log, expect, finish, front_of, hook, js, log_times, mash, press, ring_end, ring_start, shot, start, start_game, wait_log
 
 OUT = Path(os.environ.get("OUT", ROOT.parent / "juice-firefox"))
 WIDTH, HEIGHT = 320, 180
@@ -231,7 +231,7 @@ def run(driver, url):
     pics = [f for _, f in frames]
     expect(stray(pics) == 0, f"the stage's frames hold palette colours only, apart from its fades ({stray(pics)} stray pixels)")
     sheet(pics, OUT / "stage-hit.png")
-    hook(driver, "teleport", "MAP", 30, 39, 0, 1)
+    hook(driver, "teleport", "MAP", *front_of("S1"), 0, 1)
     time.sleep(1.5)
 
     # 5. Skärmskakning off, on the title screen, kept over a reload.

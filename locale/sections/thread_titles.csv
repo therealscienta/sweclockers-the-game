@@ -6,6 +6,8 @@ thread_area_stationara,Stationära datorer,"Area name: forum section, boss 1 Bei
 thread_area_grafikkort,Grafikkort,"Area name: forum section, boss 2 GrillForce Ugn 9000.",36
 thread_area_kylning,Kylning och överklockning,"Area name: forum section, boss 3 Glödvolt 850. Short form of the real section name, per Core Block.",36
 thread_area_ovriga,Övriga ämnen,"Area name: forum section, boss 4 Stortrollet.",36
+thread_area_stub_w,Processorer och moderkort,"Area name of the west stub road, a section that is under construction (shown on the closed gate's label, Låst: ...). Short form of Processorer, moderkort och minnen.",36
+thread_area_stub_ne,Modifikationer,"Area name of the north-east stub road, a section that is under construction (the closed gate's label). Short form of Modifikationer och egna konstruktioner.",36
 thread_s1_title,Klistrad: Välkommen till Sajten,"S1 title bar: Startsidan front page, the safe pinned welcome thread. Room ids follow docs/GDD-levels.md.",36
 thread_map_title,Forumöversikt,"Title of the map room (MAP): the scrolling map of Sajten, the forum index. The old S2 page. Also what a link back to the map can name.",36
 thread_m1_title,Klistrad: Handla säkert på Marknad,"M1 title bar: Marknad pinned thread, safe. Its text teaches the annons tells (npc_marknad).",36
@@ -14,17 +16,27 @@ thread_f1_title,Klistrad: Dagens fynd,F1 title bar: Fyndtrådar pinned thread wi
 thread_f2_title,Webhallon: frågor till butiken,"F2 title bar: Webhallon store subsection, friendly store rep. Also the label of the link from F1.",36
 thread_f3_title,Unet: frågor till butiken,"F3 title bar: Unet store subsection, friendly store rep. Also the label of the link from F1.",36
 thread_d1_title,Klistrad: Läs innan du bygger,"D1 title bar: Stationära datorer pinned thread, safe.",36
-thread_d2_title,Intal eller AMDÖ?,"D2 title bar, page 1 of the CPU-war thread. The page counter comes from thread_page_label.",36
-thread_d3_title,Intal eller AMDÖ?,"D3 title bar, page 2 of the same thread as D2.",36
+thread_d2_title,Intal eller AMDÖ?,"D2 title bar: the CPU-war thread, the prominent house of Stationära datorer; its second floor (D3, the boss link) shows the same title.",36
 thread_g1_title,"Klistrad: Grafikkort, läs först","G1 title bar: Grafikkort pinned thread, safe. Grindvakten stands here.",36
-thread_g2_title,Nvidja eller AMDÖ?,"G2 title bar, page 1 of the GPU-war thread.",36
-thread_g3_title,Nvidja eller AMDÖ?,"G3 title bar, page 2 of the same thread as G2.",36
+thread_g2_title,Nvidja eller AMDÖ?,"G2 title bar: the GPU-war thread, an ordinary house with the boss door upstairs; its second floor (G3) shows the same title.",36
 thread_k1_title,Klistrad: Kylning och säkra volt,"K1 title bar: Kylning och överklockning pinned thread, safe. Överklockaren stands here.",36
-thread_k2_title,Mer volt?,"K2 title bar, page 1 of the overclocking thread.",36
-thread_k3_title,Mer volt?,"K3 title bar, page 2 of the same thread as K2.",36
+thread_k2_title,Mer volt?,"K2 title bar: the overclocking thread, the dungeon-like house with the boss door upstairs; its second floor (K3) shows the same title.",36
 thread_o1_title,Klistrad: Vi håller oss till ämnet,"O1 title bar: Övriga ämnen pinned thread, safe. The title is ironic, the section is the off-topic lair.",36
-thread_o2_title,Helt random,"O2 title bar, page 1 of the off-topic thread.",36
-thread_o3_title,Helt random,"O3 title bar, page 2 of the same thread as O2.",36
+thread_o2_title,Helt random,"O2 title bar: the off-topic thread, a derail house (its front door is the Moderator's trap).",36
+thread_o3_title,Tråden som aldrig stängs,"O3 title bar: the hall of Stortrollet, boss 4, a house of its own at the far west of Övriga ämnen. The thread nobody can close.",36
+thread_s2_title,Forumregler: läs innan du postar,"S2 title bar: the rules and guidelines thread, the joke NPC of Startsidan who recites the forum rules (a foreshadow of the Moderator).",36
+thread_s3_title,Ny medlem? Presentera dig här,"S3 title bar: the introductions thread, a story NPC of Startsidan (Nya medlemmen, whose errand is the first one beyond S1: read Handla säkert på Marknad and talk to the two store reps).",36
+thread_s4_title,Förslag och buggrapporter,"S4 title bar: suggestions and bug reports, a joke NPC who files bugs about the game itself.",36
+thread_s5_title,Nya funktioner: kommer snart,"S5 title bar: a locked house of Startsidan (class L), coming forum features.",36
+thread_m3_title,"Köpes: allt gammalt, tack","M3 title bar: wanted ads, a joke NPC who wants junk.",36
+thread_m4_title,Auktion: öppnar nästa vecka,"M4 title bar: a locked house of Marknad (class L), an auction that has not opened.",36
+thread_f4_title,Kvittoarkivet: kopior finns,"F4 title bar: the receipt archive, a joke NPC (echoes the Unet clerk's copies).",36
+thread_d4_title,Vilket chassi ska jag köpa?,"D4 title bar: which case to buy, a joke NPC.",36
+thread_d5_title,Bygglogg: startar snart,"D5 title bar: a locked house of Stationära datorer (class L), a build log not started yet.",36
+thread_g4_title,Mitt kort går varmt: hjälp!,"G4 title bar: my card runs hot, a joke NPC.",36
+thread_g5_title,Recension under embargo,"G5 title bar: a locked house of Grafikkort (class L), a review under embargo.",36
+thread_k4_title,Termisk pasta: hur mycket?,"K4 title bar: the thermal paste thread, a joke NPC.",36
+thread_k5_title,Kylartest: resultat kommer,"K5 title bar: a locked house of Kylning och överklockning (class L), a cooling test with results soon.",36
 thread_page_label,Sida {page} av {pages},"Page counter shown with the title of a multi-page thread (D2/D3, G2/G3, K2/K3, O2/O3).",24
 thread_s1_headline,Sajten fyller år:\ntack för alla inlägg!,"S1 news board headline, two lines. Best tone: Snäll (a birthday thank-you). Article body and replies: npc_hub.",72
 thread_d1_headline,Test: Intal Kärna 9 mot\nAMDÖ Trådrivaren,D1 news board headline. Best tone: Saklig (a head-to-head test). Article body and replies: npc_stationara.,72
@@ -62,6 +74,23 @@ thread_sign_k1,"Klistrad: Kylning och säkra volt\nSvar: 731, visningar: 64 482"
 thread_sign_k2,"Mer volt?\nSvar: 666, visningar: 31 337",Door sign by the front door of the overclocking thread on the map (sign_k2). 666 and 31 337 are the joke.,72
 thread_sign_o1,"Klistrad: Vi håller oss till ämnet\nSvar: 18 774, varav om ämnet: 3","Door sign by the O1 door on the map (sign_o1). The joke: almost no replies are on topic, as the title promises.",72
 thread_sign_o2,"Helt random\nSvar: 99 999+, visningar: ???",Door sign by the front door of the off-topic thread on the map (sign_o2). The count has overflowed.,72
+thread_sign_s2,"Forumregler: läs innan du postar\nSvar: 3, visningar: 512 906","Door sign by the S2 door on the map (sign_s2): title, then the counts.",72
+thread_sign_s3,"Ny medlem? Presentera dig här\nSvar: 2 944, visningar: 61 770","Door sign by the S3 door (sign_s3): title, then the counts.",72
+thread_sign_s4,"Förslag och buggrapporter\nSvar: 1 809, visningar: 49 213","Door sign by the S4 door (sign_s4): title, then the counts.",72
+thread_sign_s5,Nya funktioner: kommer snart\nLåst tråd: under uppbyggnad,"Door sign of the locked house S5 (sign_s5): title, then the board's line.",72
+thread_sign_m2,"Säljes: diverse prylar\nSvar: 407, visningar: 38 591","Door sign by the M2 door (sign_m2): title, then the counts.",72
+thread_sign_m3,"Köpes: allt gammalt, tack\nSvar: 58, visningar: 4 112","Door sign by the M3 door (sign_m3): title, then the counts.",72
+thread_sign_m4,Auktion: öppnar nästa vecka\nLåst tråd: under uppbyggnad,"Door sign of the locked house M4 (sign_m4): title, then the board's line.",72
+thread_sign_f2,"Webhallon: frågor till butiken\nSvar: 2 310, visningar: 71 004","Door sign by the F2 door (sign_f2): title, then the counts.",72
+thread_sign_f3,"Unet: frågor till butiken\nSvar: 1 142, visningar: 52 380","Door sign by the F3 door (sign_f3): title, then the counts.",72
+thread_sign_f4,"Kvittoarkivet: kopior finns\nSvar: 6 612, visningar: 15 903","Door sign by the F4 door (sign_f4): title, then the counts.",72
+thread_sign_d4,"Vilket chassi ska jag köpa?\nSvar: 4 096, visningar: 178 442","Door sign by the D4 door (sign_d4): title, then the counts.",72
+thread_sign_d5,Bygglogg: startar snart\nLåst tråd: under uppbyggnad,"Door sign of the locked house D5 (sign_d5): title, then the board's line.",72
+thread_sign_g4,"Mitt kort går varmt: hjälp!\nSvar: 3 071, visningar: 119 764","Door sign by the G4 door (sign_g4): title, then the counts.",72
+thread_sign_g5,Recension under embargo\nLåst tråd: under uppbyggnad,"Door sign of the locked house G5 (sign_g5): title, then the board's line.",72
+thread_sign_k4,"Termisk pasta: hur mycket?\nSvar: 1 337, visningar: 90 210","Door sign by the K4 door (sign_k4): title, then the counts.",72
+thread_sign_k5,Kylartest: resultat kommer\nLåst tråd: under uppbyggnad,"Door sign of the locked house K5 (sign_k5): title, then the board's line.",72
+thread_sign_o3,"Tråden som aldrig stängs\nSvar: 666 666, visningar: 1",Door sign by the O3 door (sign_o3): the hall of Stortrollet. The joke: six hundred thousand replies and one view.,72
 thread_link_next_page,Nästa sida >,Door label: page turn east inside a thread.,24
 thread_link_prev_page,< Föregående sida,Door label: page turn west inside a thread.,24
 thread_link_back,Tillbaka: {place},"Door label: breadcrumb link back. {place} is an area name or a thread title. Out of a pinned thread or the first page of a thread onto the map, it names the town.",36
@@ -72,6 +101,10 @@ thread_locked_title,Ingen behörighet,Heading of the notice shown when a locked 
 thread_locked_body,Du har inte behörighet att läsa\nden här sektionen ännu.,Notice body for a locked section link or locked thread-end link. The reason lines below follow.,72
 thread_locked_need_rank,Krävs: rangen {rank}.,"Reason line under the locked notice: rank gate (Medlem for Stationära datorer, Hedersmedlem for Kylning och överklockning). {rank} is a rank name.",36
 thread_locked_need_boss,Krävs: besegra {boss}.,"Reason line under the locked notice: boss gate. An imperative, so it needs no gender agreement with the boss name. {boss} is a boss name.",36
-thread_link_derail_1,Apropå: vad äter ni till LAN?,"Door label for a derail link in O1 and O2 (crossed doors that loop between the two). Three variants, spread over the four derail doors.",36
-thread_link_derail_2,"Sidospår: kaffe, sida 47","Derail door label, variant 2 of 3.",36
-thread_link_derail_3,Se även: min nya vattenkokare,"Derail door label, variant 3 of 3.",36
+thread_locked_house,Den här tråden är under uppbyggnad.\nTitta förbi igen senare!,"Notice body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of a locked house (houses.csv class L): a front with a boarded door and a board that says Under uppbyggnad. No reason lines follow.",72
+thread_s5_locked,"Funktionerna kommer snart, sägs det.\nDet har sagts förut.","Box body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of S5, the locked house of Startsidan (the coming forum features, said before). A line of its own instead of thread_locked_house; a locked house without one falls back to that.",72
+thread_m4_locked,Auktionen öppnar nästa vecka.\nDet står samma sak varje vecka.,"Box body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of M4, the locked house of Marknad (an auction that opens next week, every week). A line of its own instead of thread_locked_house; a locked house without one falls back to that.",72
+thread_d5_locked,Bygglogg startar snart. Först ska\nchassit komma. Det är beställt.,"Box body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of D5, the locked house of Stationära datorer (a build log that waits for its case). A line of its own instead of thread_locked_house; a locked house without one falls back to that.",72
+thread_g5_locked,Recensionen ligger under embargo.\nDen släpps. Någon gång. Kanske.,"Box body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of G5, the locked house of Grafikkort (a review under embargo). A line of its own instead of thread_locked_house; a locked house without one falls back to that.",72
+thread_k5_locked,Testresultaten kommer. Kylarna\nmåste först svalna.,"Box body under the heading Ingen behörighet (thread_locked_title) when the player pushes the front door of K5, the locked house of Kylning och överklockning (a cooling test, results soon). A line of its own instead of thread_locked_house; a locked house without one falls back to that.",72
+thread_locked_road,Den här delen är under uppbyggnad.\nTitta förbi igen senare!,Notice body under the heading Ingen behörighet (thread_locked_title) when the player pushes the closed gate at the end of a stub road (docs/WORLD-1.0.md section 5). No reason lines follow.,72

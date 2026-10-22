@@ -31,7 +31,7 @@ There is no hosted build yet, so this README has no play link. The M3 build (v0.
 | Marknad and the bag (S9) | Annonstavlor with Product Award grades, buying, haggling, selling, returns, the bag and worn gear, Grindvakten's gate |
 | Title, menus and settings (S11) | Title screen, pause menu, settings (volume, fullscreen) and the About screen |
 | Konami cheat (S12) | The Konami code makes the player unhittable; Stammisen drops a hint about it |
-| Quest log and ending (S14) | Seven quests with 34 steps, a toast when one ticks, the Uppdrag and Logg screens behind the pause menu, and the ending after the last boss: epilogue, credits, statistics and the choice between roaming and the title |
+| Quest log and ending (S14) | Eight quests with 38 steps, a toast when one ticks, the Uppdrag and Logg screens behind the pause menu, and the ending after the last boss: epilogue, credits, statistics and the choice between roaming and the title |
 | Art | Art Bible and a 145-row asset list. 88 of the rows are drawn (142 PNGs, P-06 runs 1 to 8): all 52 first-priority ones and 36 more, among them the area tilesets, three bosses and the stage tiles. The rest is still to come |
 | Audio | 9 tracks (11 OGG files) and 21 SFX rendered by a script and played in the game since S10 (music by area, mode and stage, sound by event). No person has listened to it yet |
 | Text | 940 Swedish rows in 18 sections. Proofreading follows the milestones |

@@ -2,8 +2,9 @@
 extends SceneTree
 ## The balance pass's instrument (P-10, M6). It plays the typical first run of `tools/route_model.py` hundreds of times on the
 ## real rules: every wild fight is a `BattleRules` fight against a row of data/encounters.csv, paid by `EncounterManager.rewards_for`;
-## the news comments, help threads, Dagens fynd, stages, gear and the Toppklass GPU are the Likes and Points of the same
-## constants the game reads. It prints Markdown tables, so a retune can be read as a before and an after.
+## the news comments, help threads, Dagens fynd, gear and the Toppklass GPU are the Likes and Points of the same constants the game
+## reads, and each of the four bosses is a boss battle (V12) fought with the same policy and tried again after a defeat, as the game
+## does it. It prints Markdown tables, so a retune can be read as a before and an after.
 ##
 ## Run:  godot --headless --fixed-fps 60 --path . --script res://tools/balance_sim.gd -- [options]
 ##   --mode=career|compact|economy|matrix|scalper|volt|voltgrid|rules   what to print (default career; compact is one line per area for the
@@ -12,12 +13,12 @@ extends SceneTree
 ##   --seed=N         the dice (default 1)
 ##   --policy=attack|careful|volt   how the player fights (default careful: Defend under 45% HP and on the bait's "!", a Special
 ##                    with FOCUS to spare, a heal item under 30% HP; volt also throws a Voltpryl at the start of a fight it can afford)
-##   --skill=perfect|casual   news tones, help answers and stage hits: perfect always takes the best tone, the right answer and
-##                    a no-hit run; casual takes Saklig and the first answer and a run of 2 to 5 hits (default perfect)
+##   --skill=perfect|casual   news tones and help answers: perfect always takes the best tone and the right answer; casual takes
+##                    Saklig and the first answer (default perfect). A boss is fought by the policy in both.
 ##   --route=PATH     a timeline from `route_model.py --json` (default res://tools/fixtures/route_typical.json)
 ##   --set=NAME=V,NAME=V   constants.csv overrides for this run only ("what if VOLT_POWER were 4"); the files are not touched
 ##   --psu=N          the Nätagg's HP at Bra produkt for this run only
-##   --lvl=ZONE=N,ZONE=N   every encounter row of the zone at level N (MAP=2,M2=3)
+##   --lvl=ZONE=N,ZONE=N   every encounter row of the zone at level N (FIELD_A=2,YARD_M=3)
 ##   --buy=chip,psu,cooler   the order the player buys gear in when Likes allow (default chip,psu,cooler)
 ##   --volts=N        Voltpryl bought at Överklockaren on the volt policy (default 2)
 ## The player's fights follow tools/fight_policy.gd (the same policy `tools/check_playthrough.gd` plays through the real battle scene);
@@ -36,11 +37,17 @@ const POWER_KEYS: Dictionary[String, String] = {
 const SHOP: Dictionary[String, String] = {"chip": "chip_quadcore", "psu": "psu_stabil", "cooler": "cool_orkan"}
 ## The Toppklass GPU: Marknad's legit annons asks 0.9 to 1.0 of its fair value (55 x GRADE_PRICE_TOPPKLASS), the player pays the middle.
 const GPU_PRICE_SHARE := 0.95
-## The stage run of each skill: hits taken, share of the coins, and the run time as a share of the clean time.
-const STAGE_SKILL: Dictionary[String, Dictionary] = {
-	"perfect": {"hits": [0, 0, 0, 0], "coins": 0.9, "time": 1.0},
-	"casual": {"hits": [2, 3, 4, 5], "coins": 0.7, "time": 1.3},
-}
+## The boss battles of the four threads (data/encounters.csv B1 to B4), the rank the design plays each at (docs/GDD-bosses.md: Veteran, Hedersmedlem,
+## Entusiast, Legend) and how many times a player tries one before the model calls them stuck (a defeat costs nothing, so most players go on).
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
+const BOSS_NAMES: Array[String] = ["Beigetornet", "GrillForce Ugn 9000", "Glödvolt 850", "Stortrollet"]
+const BOSS_DESIGN_RANK: Array[int] = [2, 3, 4, 5]
+const BOSS_TRIES_MAX := 30
+## A player who has lost BOSS_GRIND_AFTER tries in a row goes back out and fights BOSS_GRIND_FIGHTS wild fights in the boss's own thread (Points, loot, a
+## rank-up that heals fully) (and the shop, with the Likes they brought) before the next try. The fights are booked apart (not in the fight tables, which stay the typical run) and shown per boss.
+const BOSS_GRIND_AFTER := 3
+const BOSS_GRIND_FIGHTS := 3
+const BOSS_GRIND_ZONE: Array[String] = ["FIELD_B", "FIELD_C", "FIELD_D", "OVR"]
 
 var _g: Node
 var _fight_policy: RefCounted
@@ -151,7 +158,7 @@ func _load_data() -> void:
 func _new_hero() -> Dictionary:
 	return {
 		"points": 0, "likes": _g.const_int("START_LIKES"), "hp": _g.const_int("HP_BASE"), "bag": [] as Array[Dictionary],
-		"gear": {}, "keys": {}, "boss": {}, "repeat": {}, "defeats": 0, "lost_likes": 0, "gpu_short": 0, "gates_short": [],
+		"gear": {}, "keys": {}, "boss": {}, "boss_rec": {}, "stuck": 0, "repeat": {}, "defeats": 0, "grind_defeats": 0, "lost_likes": 0, "gpu_short": 0, "gates_short": [],
 		"fights": [], "snap": {}, "earned": 0, "volts_thrown": 0, "volts_bought": 0, "heals_used": 0, "rests": 0, "stolen": 0,
 	}
 
@@ -250,7 +257,7 @@ func _play_career() -> Dictionary:
 			var zones: Array = (item.fights as Dictionary).keys()
 			_shuffle(zones)
 			for zone: String in zones:
-				var expected := float(item.fights[zone])
+				var expected := float(item.fights[zone]) * _enc_factor(h)
 				var n := floori(expected) + (1 if _rng.randf() < expected - floorf(expected) else 0)
 				for i in n:
 					_fight(h, zone)
@@ -258,6 +265,17 @@ func _play_career() -> Dictionary:
 			_act(h, String(item.act), String(item.arg))
 	h.snap["end"] = _snapshot(h)
 	return h
+
+
+## The fights the route model expects, with the Entusiast perk (a rank of 4 or more rolls at x(1 - PERK_ENTUSIAST_ENC_REDUCTION)): a zone step
+## then takes (cooldown + 1/p') steps instead of (cooldown + 1/p) per fight, where p is the roll of a zone of scale 0.9 (the mean of the
+## world's zones). The route model itself knows no rank, so this keeps the simulator's fight count honest for the late towns.
+func _enc_factor(h: Dictionary) -> float:
+	if _rank(h) < 4:
+		return 1.0
+	var p: float = _g.const_float("ENC_CHANCE_STEP") * 0.9
+	var cd: float = _g.const_float("ENC_COOLDOWN_STEPS")
+	return (cd + 1.0 / p) / (cd + 1.0 / (p * (1.0 - _g.const_float("PERK_ENTUSIAST_ENC_REDUCTION"))))
 
 
 ## The order of the zones within one stretch of the walk is not fixed; Array.shuffle() would use the global dice and not --seed.
@@ -283,12 +301,14 @@ func _act(h: Dictionary, kind: String, arg: String) -> void:
 			_news(h, arg)
 		"help":
 			_help(h, arg)
+		"errand":
+			_gain_likes(h, _g.const_int("ERRAND_NEWBIE_LIKES"))
+			_gain_points(h, _g.const_int("ERRAND_NEWBIE_POINTS"))
 		"fynd":
 			var worth := roundi(_g.const_float("DAILY_LIKES_BASE") * (1.0 + _g.const_float("DAILY_RANK_BONUS") * _rank(h)))
 			_gain_likes(h, worth)
 			_gain_points(h, _g.const_int("DAILY_POINTS_BASE"))
 		"enter_area":
-			_shop(h)  # the stop on the way to the door
 			_rest_if_low(h)
 			h.snap[arg] = _snapshot(h)
 			if arg == "D" and _rank(h) < _g.const_int("GATE_RANK_STATIONARA"):
@@ -310,7 +330,7 @@ func _act(h: Dictionary, kind: String, arg: String) -> void:
 			_gain_likes(h, -price)
 			h.keys["gpu"] = true
 		"stage":
-			_stage(h, arg)
+			_boss(h, arg)
 
 
 func _news(h: Dictionary, board: String) -> void:
@@ -375,19 +395,39 @@ func _help_area(thread: String) -> String:
 	return String(_help_areas[thread])
 
 
-func _stage(h: Dictionary, stage_id: String) -> void:
+## Boss `stage_id` the way the game plays it (docs/GDD-bosses.md section 2): the policy fights the battle with the hero as they stand, a
+## defeat costs nothing (full HP, the items of the try back) and the player tries again until it falls, and a clear pays its tier's Likes
+## and Points on the first clear. A player who has failed BOSS_TRIES_MAX times is stuck: the report counts it and the run goes on unpaid.
+func _boss(h: Dictionary, stage_id: String) -> void:
 	var n := int(stage_id.trim_prefix("B"))
-	var skill: Dictionary = STAGE_SKILL[_skill]
-	var hits := int(skill.hits[n - 1])
-	var tier := "toppklass" if hits <= _g.const_int("ST_GRADE_HITS_TOPPKLASS") else ("utmarkt" if hits <= _g.const_int("ST_GRADE_HITS_UTMARKT") else ("bra" if hits <= _g.const_int("ST_GRADE_HITS_BRA") else "missar"))
-	var mult: float = _g.const_float("RESULT_MULT_" + tier.to_upper())
-	var coins := roundi(_g.const_float("ST%d_COINS" % n) * float(skill.coins))
-	var run_time: float = _g.const_float("ST%d_CLEAN_SEC" % n) * float(skill.time)
-	var under := maxi(floori(_g.const_float("ST%d_PAR_SEC" % n) - run_time), 0)
-	var bonus := mini(under * _g.const_int("ST_TIME_POINTS_PER_SEC"), _g.const_int("ST_TIME_POINTS_MAX"))
-	_gain_likes(h, coins * _g.const_int("ST_COIN_LIKES") + roundi(_g.const_float("ST%d_CLEAR_LIKES" % n) * mult))
-	_gain_points(h, roundi(_g.const_float("ST_CLEAR_POINTS") * mult) + coins * _g.const_int("ST_COIN_POINTS") + bonus)
+	var plan := {"kind": "boss", "stage_id": stage_id}
+	h.snap["B%d_in" % n] = _snapshot(h)
+	var rec: Dictionary = {}
+	var tries := 0
+	var grinds := 0
+	while tries < BOSS_TRIES_MAX:
+		tries += 1
+		rec = _play(h, BOSSES[n - 1], 1, plan)
+		if rec.outcome == "clear":
+			break
+		if tries % BOSS_GRIND_AFTER == 0 and tries < BOSS_TRIES_MAX:
+			for i in BOSS_GRIND_FIGHTS:
+				_fight(h, BOSS_GRIND_ZONE[n - 1], true)
+			grinds += BOSS_GRIND_FIGHTS
+			_shop(h)  # and spends the Likes the trip brought on the gear it was short of
+	var stuck: bool = rec.outcome != "clear"
+	if stuck:
+		h.stuck += 1
+	else:
+		_gain_likes(h, int(rec.rewards.likes))
+		_gain_points(h, int(rec.rewards.points))
+	rec["tries"] = tries
+	rec["grinds"] = grinds
+	rec["stuck"] = stuck
+	rec["rank_in"] = int(h.snap["B%d_in" % n].rank)
+	rec["points_in"] = int(h.snap["B%d_in" % n].points)
 	h.boss[n] = true
+	(h.boss_rec as Dictionary)[n] = rec
 	h.snap["B%d" % n] = _snapshot(h)
 
 
@@ -445,7 +485,7 @@ func _pick_row(zone: String) -> Dictionary:
 	return rows.back()
 
 
-func _fight(h: Dictionary, zone: String) -> void:
+func _fight(h: Dictionary, zone: String, grind := false) -> void:
 	var area: String = _zone_area[zone]
 	var row := _pick_row(zone)
 	var key := "%s:%s" % [area, row.enemy_id]
@@ -459,23 +499,32 @@ func _fight(h: Dictionary, zone: String) -> void:
 	if int(rewards.points) > 0:
 		_gain_points(h, int(rewards.points))
 	if rec.outcome == "lose":
-		h.defeats += 1
-		h.lost_likes += -int(rewards.likes)
+		h.grind_defeats += 1 if grind else 0
+		h.defeats += 0 if grind else 1
+		h.lost_likes += 0 if grind else -int(rewards.likes)
 		h.hp = _max_hp(h)
-	rec["zone"] = zone
-	rec["area"] = area
-	rec["rank"] = _rank(h)
-	(h.fights as Array).append(rec)
+	if not grind:
+		rec["zone"] = zone
+		rec["area"] = area
+		rec["rank"] = _rank(h)
+		(h.fights as Array).append(rec)
 	_eat(h)
 
 
 ## One fight of the hero's against `enemy_id` at `level`, with the policy. Updates the hero's HP and bag; returns the record.
 func _play(h: Dictionary, enemy_id: String, level: int, plan: Dictionary) -> Dictionary:
+	var flags := {}  # the bosses down, which also teach the Specials (data/specials.csv)
+	for n: int in h.boss:
+		flags["boss_%d" % n] = true
 	var ctx := {
 		"hp": h.hp, "max_hp": _max_hp(h), "atk": _atk(h), "def": _def(h), "likes": h.likes, "rank": _rank(h), "enemy_id": enemy_id, "level": level,
-		"inventory": (h.bag as Array).duplicate(true), "flags": {}, "repeat_mult": _em.repeat_mult(plan),
+		"inventory": (h.bag as Array).duplicate(true), "flags": flags, "repeat_mult": _em.repeat_mult(plan),
 		"equipment": {"chip": (h.gear.chip.item_id if h.gear.has("chip") else "")} if h.gear.has("chip") else {},
 	}
+	var boss: bool = plan.get("kind") == "boss"
+	if boss:
+		ctx["kind"] = "boss"
+		ctx["stage_id"] = plan.stage_id
 	var r: Object = _rules_script.new()
 	r.setup(ctx)
 	r.rng.seed = _rng.randi()
@@ -490,7 +539,8 @@ func _play(h: Dictionary, enemy_id: String, level: int, plan: Dictionary) -> Dic
 	var result: Dictionary = r.result()
 	var rewards: Dictionary = _em.rewards_for(plan, ctx, result)
 	h.hp = int(result.hp)
-	h.bag = (r.inventory as Array).filter(func(s: Dictionary) -> bool: return int(s.qty) > 0)
+	if not (boss and result.outcome == "fail"):  # a lost boss try gives the items back
+		h.bag = (r.inventory as Array).filter(func(s: Dictionary) -> bool: return int(s.qty) > 0)
 	if result.outcome == "win" and not (result.items_gained as Array).is_empty():
 		var got: Dictionary = result.items_gained[0]
 		_add_item(h, String(got.item_id), String(got.grade))
@@ -523,6 +573,7 @@ func _career_report(runs: int) -> void:
 	print(_settings_line())
 	print("")
 	_table_fights(careers)
+	_table_bosses(careers)
 	_table_entry(careers)
 	_table_totals(careers)
 
@@ -594,25 +645,94 @@ func _fight_line(fights: Array, careers: int) -> String:
 	return "%.2f | %.1f%% | %.1f%% | %.1f%% | %.0f%% | %.0f%% | %.1f" % [n / careers, 100.0 * won / n, 100.0 * lost / n, 100.0 * other / n, 100.0 * lost_hp / n, 100.0 * top / maxf(won, 1), float(rounds) / maxf(won, 1)]
 
 
+func _table_bosses(careers: Array[Dictionary]) -> void:
+	print("## The four boss battles (the policy fights; a defeat is a free retry)")
+	print("")
+	print("| Boss | Rank at the door | At the rank it was tuned for | Points at the door | Tries | Cleared first try | Grind fights | Stuck | Toppklass / Utmärkt / Bra / Missar | HP left | Rounds | Likes | Points |")
+	print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	for n in range(1, 5):
+		var recs: Array = []
+		for c in careers:
+			if (c.boss_rec as Dictionary).has(n):
+				recs.append(c.boss_rec[n])
+		if recs.is_empty():
+			continue
+		var tries := 0.0
+		var first := 0
+		var stuck := 0
+		var grinds := 0.0
+		var design := 0
+		var rank_in := 0.0
+		var points_in := 0.0
+		var tiers := {"toppklass": 0, "utmarkt": 0, "bra": 0, "missar": 0}
+		var hp_left := 0.0
+		var rounds := 0.0
+		var likes := 0.0
+		var points := 0.0
+		var cleared := 0
+		for rec: Dictionary in recs:
+			tries += float(rec.tries)
+			grinds += float(rec.grinds)
+			first += 1 if int(rec.tries) == 1 else 0
+			stuck += 1 if bool(rec.stuck) else 0
+			design += 1 if int(rec.rank_in) >= BOSS_DESIGN_RANK[n - 1] else 0
+			rank_in += float(rec.rank_in)
+			points_in += float(rec.points_in)
+			if not bool(rec.stuck):
+				cleared += 1
+				tiers[rec.tier] = int(tiers[rec.tier]) + 1
+				hp_left += float(int(rec.end)) / float(rec.max)
+				rounds += float(rec.rounds)
+				likes += float(rec.rewards.likes)
+				points += float(rec.rewards.points)
+		var k := float(maxi(cleared, 1))
+		var m := float(recs.size())
+		print("| %s | %.1f | %.0f%% | %.0f | %.2f | %.0f%% | %.1f | %.1f%% | %.0f / %.0f / %.0f / %.0f%% | %.0f%% | %.1f | %.0f | %.0f |" % [BOSS_NAMES[n - 1], rank_in / m, 100.0 * design / m, points_in / m, tries / m, 100.0 * first / m, grinds / m, 100.0 * stuck / m, 100.0 * tiers.toppklass / k, 100.0 * tiers.utmarkt / k, 100.0 * tiers.bra / k, 100.0 * tiers.missar / k, 100.0 * hp_left / k, rounds / k, likes / k, points / k])
+	print("")
+	var split_rows: Array[String] = []
+	for n in range(1, 5):
+		var stuck_snaps: Array = []
+		var clear_snaps: Array = []
+		for c in careers:
+			if (c.boss_rec as Dictionary).has(n):
+				(stuck_snaps if bool(c.boss_rec[n].stuck) else clear_snaps).append(c.snap["B%d_in" % n])
+		if stuck_snaps.is_empty() or clear_snaps.is_empty():
+			continue
+		for pair: Array in [["stuck", stuck_snaps], ["cleared", clear_snaps]]:
+			var snaps: Array = pair[1]
+			split_rows.append("| %s | %s | %d | %s | %s | %s | %s | %s | %s |" % [BOSS_NAMES[n - 1], pair[0], snaps.size(), _mean(snaps, "points", 0), _mean(snaps, "max_hp", 1), _mean(snaps, "atk", 1), _mean(snaps, "def", 1), _mean(snaps, "heals", 1), _mean(snaps, "gear", 1)])
+	if not split_rows.is_empty():
+		print("Who gets stuck (the hero at the door, means):")
+		print("")
+		print("| Boss | | Careers | Points | Max HP | ATK | DEF | Heals in bag | Gear pieces |")
+		print("|---|---|---|---|---|---|---|---|---|")
+		for row in split_rows:
+			print(row)
+		print("")
+	print("The rank each boss was tuned for (`docs/GDD-bosses.md`): Veteran, Hedersmedlem, Entusiast, Legend. Rounds, HP left and the pay are of the clearing try. After %d lost tries in a row the player fights %d wild fights in the boss's thread before the next try (Grind fights, a mean over all careers); stuck is %d tries without a clear." % [BOSS_GRIND_AFTER, BOSS_GRIND_FIGHTS, BOSS_TRIES_MAX])
+	print("")
+
+
 func _table_entry(careers: Array[Dictionary]) -> void:
 	print("## The hero at each area's door (mean, with the 10th and 90th percentile of Points and Likes)")
 	print("")
 	print("| At | Points | Likes | Rank | Max HP | ATK | DEF | Heals in bag | Gear pieces |")
 	print("|---|---|---|---|---|---|---|---|---|")
-	for key in ["M", "F", "D", "G", "K", "O", "B1", "B2", "B3", "B4", "end"]:
+	for key in ["M", "F", "D", "B1_in", "B1", "G", "B2_in", "B2", "K", "B3_in", "B3", "O", "B4_in", "B4", "end"]:
 		var snaps: Array = []
 		for c in careers:
 			if (c.snap as Dictionary).has(key):
 				snaps.append(c.snap[key])
 		if snaps.is_empty():
 			continue
-		var label: String = {"M": "Marknad", "F": "Fyndtrådar", "D": "Stationära datorer", "G": "Grafikkort", "K": "Kylning och överklockning", "O": "Övriga ämnen", "end": "Slutet (efter B4)"}.get(key, "Efter " + key)
+		var label: String = {"M": "Marknad", "F": "Fyndtrådar", "D": "Stationära datorer", "G": "Grafikkort", "K": "Kylning och överklockning", "O": "Övriga ämnen", "end": "Slutet (efter B4)"}.get(key, ("Före " + key.trim_suffix("_in")) if key.ends_with("_in") else "Efter " + key)
 		print("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % [label, _spread(snaps, "points"), _spread(snaps, "likes"), _mean(snaps, "rank", 1), _mean(snaps, "max_hp", 0), _mean(snaps, "atk", 1), _mean(snaps, "def", 1), _mean(snaps, "heals", 1), _mean(snaps, "gear", 1)])
 	print("")
 
 
 func _table_totals(careers: Array[Dictionary]) -> void:
 	var defeats := 0
+	var grind_defeats := 0
 	var lost_likes := 0
 	var gpu_short := 0
 	var gpu_short_n := 0
@@ -622,8 +742,10 @@ func _table_totals(careers: Array[Dictionary]) -> void:
 	var rests := 0
 	var heals := 0
 	var fights := 0
+	var earned := 0
 	for c in careers:
 		defeats += int(c.defeats)
+		grind_defeats += int(c.grind_defeats)
 		lost_likes += int(c.lost_likes)
 		gpu_short += int(c.gpu_short)
 		gpu_short_n += 1 if int(c.gpu_short) > 0 else 0
@@ -634,12 +756,13 @@ func _table_totals(careers: Array[Dictionary]) -> void:
 		rests += int(c.rests)
 		heals += int(c.heals_used)
 		fights += (c.fights as Array).size()
+		earned += int(c.snap.end.earned)
 	var n := float(careers.size())
 	print("## Per run")
 	print("")
-	print("| Wild fights | Defeats | Likes lost to defeats | Skalpbotten got away | Heal items eaten | Kaffemaskin stops | Voltpryl thrown | Runs short of Likes for the GPU | Mean shortfall then | Runs below the Medlem gate at D | Runs below the Hedersmedlem gate at K |")
-	print("|---|---|---|---|---|---|---|---|---|---|---|")
-	print("| %.2f | %.2f | %.1f | %.2f | %.2f | %.2f | %.2f | %.1f%% | %.0f | %.1f%% | %.1f%% |" % [fights / n, defeats / n, lost_likes / n, stolen / n, heals / n, rests / n, volts / n, 100.0 * gpu_short_n / n, float(gpu_short) / maxf(gpu_short_n, 1), 100.0 * gates.D / n, 100.0 * gates.K / n])
+	print("| Wild fights | Likes earned | Defeats | Defeats while stuck at a boss | Likes lost to defeats | Skalpbotten got away | Heal items eaten | Kaffemaskin stops | Voltpryl thrown | Runs short of Likes for the GPU | Mean shortfall then | Runs below the Medlem gate at D | Runs below the Hedersmedlem gate at K |")
+	print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	print("| %.2f | %.0f | %.2f | %.2f | %.1f | %.2f | %.2f | %.2f | %.2f | %.1f%% | %.0f | %.1f%% | %.1f%% |" % [fights / n, earned / n, defeats / n, grind_defeats / n, lost_likes / n, stolen / n, heals / n, rests / n, volts / n, 100.0 * gpu_short_n / n, float(gpu_short) / maxf(gpu_short_n, 1), 100.0 * gates.D / n, 100.0 * gates.K / n])
 	print("")
 
 

@@ -15,6 +15,7 @@ var _failures: PackedStringArray = []
 var _dialogue: Node
 var _box: Control
 var _poller: APoller
+var _house_npcs_done := false  ## set by the last line of `_check_house_npcs`, so a part that stopped on a script error fails
 
 
 ## Polls btn_a in _process like the S2 overworld does, but only while it is not locked. `seen` counts the presses it saw.
@@ -66,7 +67,78 @@ func _initialize() -> void:
 	_check_text(rows)
 	_check_table()
 	await _check_flows()
+	_check_house_npcs()
+	_expect(_house_npcs_done, "the NPC part of the houses ran to its end")
 	_finish()
+
+
+## The NPCs of the eight new houses (V9): a first talk that sets its flag, then a rotation that always has something to say, each
+## entry behind a flag playing only while the flag holds, and Nya medlemmen's errand from the first talk to the report.
+func _check_house_npcs() -> void:
+	var d := _dialogue
+	var firsts := {"joke_s2": "met_rules_s2", "newbie_s3": "met_newbie_s3", "joke_s4": "met_bugs_s4", "joke_m3": "met_wanted_m3",
+		"joke_f4": "met_receipts_f4", "joke_d4": "met_chassis_d4", "joke_g4": "met_hotcard_g4", "joke_k4": "met_paste_k4"}
+	for id: String in firsts:
+		d.flags.clear()
+		var row: Dictionary = d._find_row(id)
+		_expect(String(row.get("kind", "")) == "boxes" and String(row.get("sets", "")) == firsts[id], "%s: the first talk is boxes that set %s" % [id, firsts[id]])
+		d.flags[firsts[id]] = true
+		_expect(String(d._find_row(id).get("kind", "")) == "rotate", "%s: later talks are a rotation" % id)
+	# Which entries a rotation plays under a set of flags: [id, flags, keys that play, keys that do not].
+	var cases: Array[Array] = [
+		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_1", "npc_hub_rules_7"], ["npc_hub_rules_warned", "npc_hub_rules_escaped", "npc_hub_rules_saved"]],
+		["joke_s2", ["met_rules_s2", "mod_warned", "mod_escaped", "boss_4"], ["npc_hub_rules_warned", "npc_hub_rules_escaped", "npc_hub_rules_saved"], []],
+		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_1", "npc_hub_bugs_6"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"]],
+		["joke_s4", ["met_bugs_s4", "cheat_konami", "boss_4"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"], []],
+		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_1", "npc_marknad_wanted_hint_tells"], ["npc_marknad_wanted_beige"]],
+		["joke_m3", ["met_wanted_m3", "boss_1"], ["npc_marknad_wanted_beige"], []],
+		["joke_f4", ["met_receipts_f4"], ["npc_fynd_receipts_1", "npc_fynd_receipts_hint_warranty"], []],
+		["joke_d4", ["met_chassis_d4"], ["npc_stationara_chassis_hint_stairs"], ["npc_stationara_chassis_beige"]],
+		["joke_d4", ["met_chassis_d4", "boss_1"], ["npc_stationara_chassis_beige"], ["npc_stationara_chassis_hint_stairs"]],
+		["joke_g4", ["met_hotcard_g4"], ["npc_grafikkort_hotcard_hint_curve"], ["npc_grafikkort_hotcard_gpu"]],
+		["joke_g4", ["met_hotcard_g4", "help_g2_done", "boss_2"], ["npc_grafikkort_hotcard_gpu"], ["npc_grafikkort_hotcard_hint_curve"]],
+		["joke_k4", ["met_paste_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu"]],
+		["joke_k4", ["met_paste_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
+		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
+		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
+		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules", "met_rep_webhallon"], ["npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_webhallon"]],
+		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules", "met_rep_unet"], ["npc_hub_newbie_wait_webhallon", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet"]],
+		["newbie_s3", ["met_newbie_s3", "newbie_s3_done"], ["npc_hub_newbie_after_1", "npc_hub_newbie_after_2"], ["npc_hub_newbie_react_beige", "npc_hub_newbie_react_troll", "npc_hub_newbie_wait_1"]],
+		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_1", "boss_2", "boss_3", "boss_4"], ["npc_hub_newbie_react_beige", "npc_hub_newbie_react_gpu", "npc_hub_newbie_react_psu", "npc_hub_newbie_react_troll"], []],
+	]
+	for case in cases:
+		var id: String = case[0]
+		d.flags.clear()
+		for flag: String in case[1]:
+			d.flags[flag] = true
+		var row: Dictionary = d._find_row(id)
+		var played := {}
+		var empty := false
+		for talk in 40:
+			var keys: Array[String] = d._next_rotation(id, String(row.get("text", "")))
+			empty = empty or keys.is_empty()
+			for key in keys:
+				played[key] = true
+		var where := "%s with %s" % [id, ", ".join(case[1])]
+		_expect(String(row.get("kind", "")) == "rotate" and not empty, "%s: every talk has something to say" % where)
+		for key: String in case[2]:
+			_expect(played.has(key), "%s: %s plays" % [where, key])
+		for key: String in case[3]:
+			_expect(not played.has(key), "%s: %s does not play" % [where, key])
+	# The errand: the report comes once Marknad is read and both store reps are talked to, sets the flag, and the after-talk takes over.
+	d.flags.clear()
+	d.flags["met_newbie_s3"] = true
+	d.flags["seen_marknad_rules"] = true
+	d.flags["met_rep_unet"] = true
+	_expect(String(d._find_row("newbie_s3")["kind"]) == "rotate", "newbie_s3: one store rep short, the errand is still a reminder")
+	d.flags["met_rep_webhallon"] = true
+	var report: Dictionary = d._find_row("newbie_s3")
+	_expect(String(report["kind"]) == "boxes" and String(report["sets"]) == "newbie_s3_done" and Loc.series(String(report["text"])).size() == 5, "newbie_s3: with all three done the report is five boxes that set newbie_s3_done")
+	d.flags["newbie_s3_done"] = true
+	_expect(String(d._find_row("newbie_s3")["kind"]) == "rotate" and String(d._find_row("newbie_s3")["text"]).contains("npc_hub_newbie_after_1"), "newbie_s3: after the report the after-talk takes over for good")
+	d.flags.clear()
+	_house_npcs_done = true
 
 
 func _check_text(rows: Array[PackedStringArray]) -> void:

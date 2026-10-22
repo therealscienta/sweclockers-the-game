@@ -7,6 +7,8 @@ extends SceneTree
 ## The seed (default SEED) is the dice of the walk, the fights (their flavour dice too) and the market, so a seed plays the same
 ## game every time; the policy is how the bot fights (tools/fight_policy.gd); `--set` replaces constants of data/constants.csv for the
 ## run (a what-if: `--set=NEWS_LIKES_BASE=0,HELP_LIKES_BASE=0` leaves the bot short of Likes for the GPU, so that it grinds).
+## Since the boss battles (V12 to V14) the Attack-only policy does not finish the game: it stops at boss 3 (and boss 4 cannot be won by
+## hitting, docs/GDD-bosses.md), so `--policy=attack` fails on purpose at "B3 is cleared"; the Attack-only career is `balance_sim.gd`'s.
 ##
 ## What is real: the title (Nytt spel with the keys), the overworld (the bot walks every step on shortest paths over the real rooms
 ## and doors, through the gates that the Profile answers for), the encounters (the overworld's roller rolls them on the zone tiles
@@ -52,6 +54,8 @@ const GRIND_CAP := 12
 const MAX_FIGHTS := 45
 const MAX_DEFEATS := 6
 const MAX_STEPS := 4000
+## The houses whose front doors the Moderator watches.
+const DERAIL_HOUSES: Array[String] = ["O1", "O2"]
 const MIN_RANK := 4
 ## Gear the player shops for, by retailer: the staples of Unet (chip, PSU) and of Eljätten (cooler).
 const GEAR: Dictionary[String, String] = {"chip": "chip_quadcore", "psu": "psu_stabil", "cooler": "cool_orkan"}
@@ -76,7 +80,7 @@ const ROUTE: Array[Dictionary] = [
 	{"do": "stage", "room": "D3", "id": "B1"},
 	{"do": "shop", "room": "F1", "id": "deal_eljatten", "buy": ["cooler", "chip", "psu"]},
 	{"do": "gpu", "room": "M1"},
-	{"do": "gate", "room": "MAP", "id": "grindvakten"},
+	{"do": "gate", "room": "G2", "id": "grindvakten"},
 	{"do": "area", "room": "G1", "label": "G"},
 	{"do": "news", "room": "G1", "id": "news_g1"},
 	{"do": "help", "room": "G2", "id": "help_g2"},
@@ -124,7 +128,7 @@ var _help: Dictionary = {}
 var _started: Array[StringName] = []
 var _phases: Array[StringName] = []
 var _resolved: Array[Array] = []
-var _stats := {"zone_steps": 0, "steps": 0, "fights": 0, "wins": 0, "defeats": 0, "away": 0, "fled": 0, "grinds": 0, "rests": 0, "heals": 0, "toppklass": 0, "bought": 0}
+var _stats := {"zone_steps": 0, "steps": 0, "fights": 0, "wins": 0, "defeats": 0, "away": 0, "fled": 0, "grinds": 0, "rests": 0, "heals": 0, "toppklass": 0, "bought": 0, "chases": 0}
 var _marks: Array[Dictionary] = []
 var _parts: Dictionary[String, bool] = {}
 var _seeded: Dictionary[int, bool] = {}
@@ -328,7 +332,8 @@ func _key_of(room_id: String, tile: Vector2i) -> String:
 
 ## Where a step in `dir` from a tile leads, as {room, tile, door}, or {} when something stands in the way. This is the overworld's
 ## `_try_step` and `_take_door`: a wall, an object or a shut gate stops it; a door takes the player to the arrival tile of the other
-## room (a boss link is an end of the search, the encounter starts there; derail doors and crumbs are not used).
+## room (a boss link is an end of the search, the encounter starts there; a crumb is not used, and a derail door only before the
+## Moderator has warned the player: after that the way into O1 and O2 is `_enter_by_chase`).
 func _neighbour(room_id: String, tile: Vector2i, dir: Vector2i, hazards := false) -> Dictionary:
 	var room: Object = _ow.room_of(room_id)
 	var to := tile + dir
@@ -344,7 +349,10 @@ func _neighbour(room_id: String, tile: Vector2i, dir: Vector2i, hazards := false
 				return {"room": room_id, "tile": to, "door": false}
 			"boss":
 				return {"room": "boss:" + String(door.to), "tile": to, "door": true}
-			"derail", "crumb":
+			"derail":
+				if _profile.has_flag("mod_warned"):
+					return {}
+			"crumb":
 				return {}
 		var arrival: Dictionary = _ow.room_of(door.to).arrival(door.to_tile, door.way)
 		return {"room": String(door.to), "tile": arrival.tile, "door": true}
@@ -419,6 +427,9 @@ func _travel(room_id: String, tiles: Array[Vector2i]) -> bool:
 				continue
 			continue
 		var steps: Variant = _search(func(room: String, _tile: Vector2i) -> bool: return room == room_id)
+		if steps == null and room_id in DERAIL_HOUSES and _profile.has_flag("mod_warned"):
+			await _enter_by_chase(room_id)
+			continue
 		if steps == null:
 			_expect(false, "there is a way to %s from %s %s (a gate is shut: rank %d, %d Points)" % [room_id, _ow.room.id, str(_ow.tile), _profile.rank, _profile.points])
 			return false
@@ -434,6 +445,35 @@ func _travel(room_id: String, tiles: Array[Vector2i]) -> bool:
 		await _step(door_step.dir)
 	_expect(false, "travel to %s ended (the guard) at %s %s" % [room_id, _ow.room.id, str(_ow.tile)])
 	return false
+
+
+## After the warning the front doors of O1 and O2 throw the player out (docs/GDD-tech.md section 28). The way into one of them is the
+## chase: try the other's front door, let the Moderator move the post, and run for the door of the house wanted, which any door
+## ends the chase at. The first such escape pays MOD_ESCAPE_POINTS.
+func _enter_by_chase(target: String) -> void:
+	var other: String = DERAIL_HOUSES[1] if target == DERAIL_HOUSES[0] else DERAIL_HOUSES[0]
+	var map: Object = _ow.room_of("MAP")
+	var front_of := func(house: String) -> Vector2i:
+		for at: Vector2i in map.doors:
+			if map.doors[at].kind == "derail" and map.doors[at].to == house:
+				return at + Vector2i.DOWN
+		return Vector2i(-1, -1)
+	if not await _travel("MAP", [front_of.call(other)]):
+		return
+	await _step(Vector2i.UP)  # the Moderator moves the post and throws the player out, the chase begins
+	_stats.chases += 1
+	if not _ow.chasing:
+		return  # not a chase after all (a refusal, or a catch in the box): the caller searches again
+	var door: Vector2i = front_of.call(target)
+	var guard := 0
+	while _ow.chasing and _ow.room.id == "MAP" and guard < 40:
+		guard += 1
+		if _ow.tile == door:
+			await _step(Vector2i.UP)
+			break
+		if not await _walk_in_room("MAP", door):
+			break
+	await _settle()
 
 
 func _nearest(tiles: Array[Vector2i]) -> Vector2i:
@@ -813,7 +853,10 @@ func _play_encounter() -> void:
 			else:
 				await process_frame
 			continue
-		if mode.has_method(&"choose"):
+		if mode.scene_file_path.ends_with("ban.tscn"):  # the hammer came down: read the notice
+			await _frames(40)
+			await _press(&"btn_a")
+		elif mode.has_method(&"choose"):
 			await _fight(mode)
 		elif mode.has_method(&"rewards"):
 			await _stage(mode)

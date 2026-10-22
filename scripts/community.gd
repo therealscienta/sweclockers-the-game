@@ -18,6 +18,10 @@ extends Node
 ## pays by the area, more if its tone fits the asker; a wrong one gives a second try at half. The flags
 ## `<thread id>_done`, `_solved` and `_tried_<tone>` are the record, and the NPC table asks them.
 ##
+## An errand (data/errands.csv, V9) is a talk that sets a flag once its report is given: the report of Nya medlemmen sets
+## `newbie_s3_done`. When the talk has closed, the errand pays its Likes and Points once (the flag `<errand id>_paid`), also
+## for a save that finished it before the errand paid.
+##
 ## Like the EncounterManager and Session this is a listener on the overworld's `interacted(target_id, kind)`; the
 ## overworld knows nothing of Likes. Main adds one next to Trade. Dialogue is the UI, plus the list screen of the markets
 ## (`TradeScreen`) where the player has to read and compare.
@@ -28,9 +32,12 @@ signal commented(board_id: String, tone: StringName, likes: int, points: int)
 signal liked(post_id: String, flag: String, likes: int, points: int)
 ## A help thread closed, answered right or not (`help_state` says which). `tone` is the last answer given.
 signal helped(thread_id: String, tone: StringName, likes: int, points: int)
+## An errand's report was given and paid. `likes` and `points` are the real change.
+signal errand_paid(errand_id: String, likes: int, points: int)
 
 const NEWS_TABLE_PATH := "res://data/news.csv"
 const HELP_TABLE_PATH := "res://data/help.csv"
+const ERRAND_TABLE_PATH := "res://data/errands.csv"
 const SECTION := "payouts"
 const SPEAKER_BOARD := "thread_obj_news"
 const SPEAKER_DAILY := "thread_obj_daily"
@@ -38,6 +45,7 @@ const SPEAKER_HELP := "thread_obj_help"
 const SPEAKER_PLAYER := "ui_player_name"
 const DONE_SUFFIX := "_done"
 const SOLVED_SUFFIX := "_solved"
+const PAID_SUFFIX := "_paid"
 const TRIED_INFIX := "_tried_"
 ## The answers are listed in the order of the tone prompt (Dialogue.TONES: Saklig, Syrlig, Snäll).
 const TONES: Array[StringName] = [&"saklig", &"syrlig", &"snall"]
@@ -50,6 +58,7 @@ var daily_cycle := 0
 
 var _boards: Dictionary[String, Dictionary] = {}
 var _threads: Dictionary[String, Dictionary] = {}
+var _errands: Dictionary[String, Dictionary] = {}
 var _help_area: Dictionary[String, String] = {}  ## help thread id -> the area letter of its room
 var _overworld: Overworld
 var _busy := false
@@ -66,11 +75,15 @@ func begin(world: Overworld, shop: Market) -> void:
 	_threads.clear()
 	for row in CsvTable.rows(HELP_TABLE_PATH):
 		_threads[String(row.id)] = row
+	_errands.clear()
+	for row in CsvTable.rows(ERRAND_TABLE_PATH):
+		_errands[String(row.id)] = row
 	_load_help_areas()
 	screen = TradeScreen.new()
 	add_child(screen)
 	Save.register(SECTION, _collect, _apply)
 	Dialogue.finished.connect(_relock)
+	Dialogue.finished.connect(_pay_errands)
 	world.interacted.connect(_on_interacted)
 	world.object_used = is_used
 	commented.connect(_refresh_boards.unbind(4))
@@ -83,6 +96,8 @@ func _exit_tree() -> void:
 	Save.unregister(SECTION)
 	if Dialogue.finished.is_connected(_relock):
 		Dialogue.finished.disconnect(_relock)
+	if Dialogue.finished.is_connected(_pay_errands):
+		Dialogue.finished.disconnect(_pay_errands)
 
 
 ## Each help post's area letter: the room of its object row in data/objects.csv, and that room's area in data/rooms.csv.
@@ -412,6 +427,40 @@ func _post_answer(thread_id: String, thread: Dictionary, tone: StringName, secon
 		print("[S8] closed ", thread_id)
 		helped.emit(thread_id, tone, likes, points)
 	return over
+
+
+# ---- the errands ----
+
+## True when the errand's report has been given and its payout is still owed.
+func errand_owed(errand_id: String) -> bool:
+	return _errands.has(errand_id) and Profile.has_flag(String(_errands[errand_id].flag)) and not Profile.has_flag(errand_id + PAID_SUFFIX)
+
+
+## Pays the errand once and returns the real change as `Vector2i(likes, points)`. Pays nothing when it is not owed.
+func pay_errand(errand_id: String) -> Vector2i:
+	if not errand_owed(errand_id):
+		return Vector2i.ZERO
+	var row: Dictionary = _errands[errand_id]
+	Profile.set_flag(errand_id + PAID_SUFFIX)
+	var points := Profile.add_points(Game.const_int(String(row.points)))
+	var likes := Profile.add_likes(Game.const_int(String(row.likes)))
+	Save.autosave()
+	print("[S8] errand ", errand_id, " likes ", likes, " points ", points)
+	errand_paid.emit(errand_id, likes, points)
+	return Vector2i(likes, points)
+
+
+## A dialogue has closed: an errand whose report it gave pays now, with the payout box the other actions show.
+func _pay_errands() -> void:
+	if not is_instance_valid(_overworld):
+		return
+	for errand_id in _errands:
+		if not errand_owed(errand_id) or not _enter():
+			continue
+		var paid := pay_errand(errand_id)
+		await Dialogue.say([Loc.plural("community_paid", paid.x, {"points": paid.y})], _opts())
+		_leave()
+		return
 
 
 # ---- a flow's frame ----

@@ -20,41 +20,7 @@ S1,17,4,58,smiley,,
 S1,8,6,59,bullets,,
 S1,7,8,60,vote arrows,,
 S1,5,9,57,avatar outline,,
-S1,10,9,62,text caret,,
 S1,17,5,56,quote chevrons,,
-MAP,25,35,64,Startsidan building front (S1),4,3
-MAP,6,35,68,Marknad building front (M1),4,3
-MAP,48,35,72,Fyndtradar building front (F1),4,3
-MAP,22,17,76,Stationara building front (D1),4,3
-MAP,29,17,76,Stationara building front (D2),4,3
-MAP,55,17,112,Grafikkort building front (G1),4,3
-MAP,50,17,112,Grafikkort building front (G2),4,3
-MAP,35,1,116,Kylning building front (K1),4,3
-MAP,29,1,116,Kylning building front (K2),4,3
-MAP,3,1,120,Ovriga building front (O1),4,3
-MAP,8,1,120,Ovriga building front (O2),4,3
-MAP,23,36,49,avatar slot,,
-MAP,23,37,50,reply box,,
-MAP,36,36,51,pinned note,,
-MAP,36,37,52,scrollbar,,
-MAP,24,42,54,divider left end,,
-MAP,25,42,53,divider,,
-MAP,26,42,53,divider,,
-MAP,27,42,53,divider,,
-MAP,28,42,53,divider,,
-MAP,29,42,53,divider,,
-MAP,30,42,53,divider,,
-MAP,31,42,55,divider right end,,
-MAP,25,41,59,bullets,,
-MAP,27,41,59,bullets,,
-MAP,29,41,59,bullets,,
-MAP,34,41,58,smiley,,
-MAP,35,41,62,text caret,,
-MAP,33,41,61,reply arrow,,
-MAP,24,41,63,push pin,,
-MAP,30,41,60,vote arrows,,
-MAP,50,20,52,scrollbar post by the doorstep of G2,,
-MAP,52,20,52,scrollbar post by the doorstep of G2,,
 M1,8,1,49,brass scale,,
 M1,10,1,50,cash box,,
 M1,5,7,41,market stall,,
@@ -82,36 +48,6 @@ M1,5,5,61,flyer,,
 M1,15,6,62,bubble wrap,,
 M1,2,9,63,cardboard scrap,,
 M1,12,9,57,coin,,
-M2,3,1,51,price-tag flag,,
-M2,5,1,52,parcels,,
-M2,14,1,52,parcels,,
-M2,16,1,51,price-tag flag,,
-M2,2,6,54,bunting post left,,
-M2,3,6,53,bunting,,
-M2,4,6,53,bunting,,
-M2,5,6,53,bunting,,
-M2,6,6,53,bunting,,
-M2,7,6,53,bunting,,
-M2,8,6,53,bunting,,
-M2,9,6,53,bunting,,
-M2,10,6,53,bunting,,
-M2,11,6,53,bunting,,
-M2,12,6,53,bunting,,
-M2,13,6,53,bunting,,
-M2,14,6,53,bunting,,
-M2,15,6,53,bunting,,
-M2,16,6,53,bunting,,
-M2,17,6,55,bunting post right,,
-M2,6,2,57,coin,,
-M2,12,3,58,receipt,,
-M2,9,9,59,tape roll,,
-M2,3,7,56,price tag,,
-M2,16,7,60,sold sticker,,
-M2,10,7,61,flyer,,
-M2,5,8,62,bubble wrap,,
-M2,14,8,63,cardboard scrap,,
-M2,2,3,56,price tag,,
-M2,13,5,57,coin,,
 F1,7,4,41,post block,,
 F1,9,4,45,quote block,,
 F1,11,4,41,post block,,
@@ -137,21 +73,6 @@ F1,2,8,62,text caret,,
 F1,13,8,57,avatar outline,,
 F1,6,6,59,bullets,,
 F1,14,6,63,push pin,,
-F2,6,2,41,post block,,
-F2,12,2,45,quote block,,
-F2,7,1,63,push pin,,
-F2,7,5,59,bullets,,
-F2,13,5,58,smiley,,
-F2,9,6,62,text caret,,
-F2,12,6,60,vote arrows,,
-F3,6,4,45,quote block,,
-F3,12,4,41,post block,,
-F3,13,1,63,push pin,,
-F3,7,2,58,smiley,,
-F3,12,2,62,text caret,,
-F3,6,6,57,avatar outline,,
-F3,9,6,61,reply arrow,,
-F3,13,6,59,bullets,,
 D1,4,3,41,beige tower,,
 D1,4,5,49,floppy stack,,
 D1,5,5,52,modem,,
@@ -249,65 +170,6 @@ G1,13,1,62,thermal paste,,
 G1,18,2,57,heat shimmer,,
 G1,14,9,60,screw,,
 G1,2,3,62,thermal paste,,
-G2,9,2,41,graphics card,,
-G2,9,7,45,heatsink tower,,
-G2,4,3,53,PCB trace E-W,,
-G2,5,3,53,PCB trace E-W,,
-G2,6,3,53,PCB trace E-W,,
-G2,7,3,53,PCB trace E-W,,
-G2,8,3,53,PCB trace E-W,,
-G2,3,3,56,PCB trace S-W,,
-G2,3,4,54,PCB trace N-S,,
-G2,3,5,54,PCB trace N-S,,
-G2,3,6,54,PCB trace N-S,,
-G2,3,7,55,PCB trace N-E,,
-G2,4,7,53,PCB trace E-W,,
-G2,5,7,53,PCB trace E-W,,
-G2,6,7,53,PCB trace E-W,,
-G2,7,7,53,PCB trace E-W,,
-G2,8,7,53,PCB trace E-W,,
-G2,11,8,53,PCB trace E-W,,
-G2,12,8,53,PCB trace E-W,,
-G2,13,8,53,PCB trace E-W,,
-G2,14,8,53,PCB trace E-W,,
-G2,15,8,53,PCB trace E-W,,
-G2,16,8,53,PCB trace E-W,,
-G2,4,1,63,RGB strip,,
-G2,13,2,60,screw,,
-G2,2,9,58,scorch mark,,
-G2,15,9,59,solder blobs,,
-G2,12,4,61,spark,,
-G2,8,6,57,heat shimmer,,
-G2,14,5,62,thermal paste,,
-G2,16,6,58,scorch mark,,
-G3,4,2,41,graphics card,,
-G3,14,2,45,heatsink tower,,
-G3,4,7,45,heatsink tower,,
-G3,14,7,41,graphics card,,
-G3,6,2,53,PCB trace E-W,,
-G3,7,2,53,PCB trace E-W,,
-G3,8,2,53,PCB trace E-W,,
-G3,9,2,53,PCB trace E-W,,
-G3,10,2,53,PCB trace E-W,,
-G3,11,2,53,PCB trace E-W,,
-G3,12,2,53,PCB trace E-W,,
-G3,13,2,53,PCB trace E-W,,
-G3,6,8,53,PCB trace E-W,,
-G3,7,8,53,PCB trace E-W,,
-G3,8,8,53,PCB trace E-W,,
-G3,9,8,53,PCB trace E-W,,
-G3,10,8,53,PCB trace E-W,,
-G3,11,8,53,PCB trace E-W,,
-G3,12,8,53,PCB trace E-W,,
-G3,13,8,53,PCB trace E-W,,
-G3,2,4,63,RGB strip,,
-G3,2,6,60,screw,,
-G3,12,5,61,spark,,
-G3,16,5,57,heat shimmer,,
-G3,6,5,58,scorch mark,,
-G3,17,1,62,thermal paste,,
-G3,8,9,59,solder blobs,,
-G3,16,9,60,screw,,
 K1,4,3,41,radiator,,
 K1,14,3,45,coolant reservoir,,
 K1,4,7,45,coolant reservoir,,
@@ -332,55 +194,6 @@ K1,16,6,58,frost,,
 K1,7,9,61,drips,,
 K1,13,9,63,temperature probe,,
 K1,17,3,61,drips,,
-K2,11,3,50,pump,,
-K2,11,4,51,voltage sign,,
-K2,5,6,51,voltage sign,,
-K2,5,7,49,fan,,
-K2,15,6,51,voltage sign,,
-K2,15,7,52,tube coil,,
-K2,2,3,54,coolant tube N-S,,
-K2,2,4,54,coolant tube N-S,,
-K2,2,5,54,coolant tube N-S,,
-K2,2,6,54,coolant tube N-S,,
-K2,2,7,54,coolant tube N-S,,
-K2,2,8,55,coolant tube N-E,,
-K2,3,8,53,coolant tube E-W,,
-K2,4,8,53,coolant tube E-W,,
-K2,5,8,53,coolant tube E-W,,
-K2,2,2,62,fitting,,
-K2,10,5,59,warning tape,,
-K2,14,5,59,warning tape,,
-K2,8,3,63,temperature probe,,
-K2,13,2,60,zip tie,,
-K2,17,5,58,frost,,
-K2,7,1,57,coolant puddle,,
-K2,13,7,61,drips,,
-K2,9,8,61,drips,,
-K2,17,8,57,coolant puddle,,
-K3,5,2,41,radiator,,
-K3,9,2,45,coolant reservoir,,
-K3,7,2,53,coolant tube E-W,,
-K3,8,2,53,coolant tube E-W,,
-K3,5,4,54,coolant tube N-S,,
-K3,5,5,54,coolant tube N-S,,
-K3,5,6,54,coolant tube N-S,,
-K3,5,7,55,coolant tube N-E,,
-K3,6,7,53,coolant tube E-W,,
-K3,7,7,53,coolant tube E-W,,
-K3,8,7,53,coolant tube E-W,,
-K3,9,7,53,coolant tube E-W,,
-K3,10,7,53,coolant tube E-W,,
-K3,11,7,53,coolant tube E-W,,
-K3,12,7,53,coolant tube E-W,,
-K3,13,7,56,coolant tube S-W,,
-K3,7,3,62,fitting,,
-K3,2,1,63,temperature probe,,
-K3,12,1,58,frost,,
-K3,3,6,59,warning tape,,
-K3,16,7,60,zip tie,,
-K3,17,6,57,coolant puddle,,
-K3,10,5,61,drips,,
-K3,13,4,62,fitting,,
 O1,14,3,41,crossed-out doors,,
 O1,14,6,45,junk bin,,
 O1,1,1,60,cobweb NW,,
@@ -393,19 +206,6 @@ O1,17,6,62,rubber duck,,
 O1,17,3,63,doodle,,
 O1,12,6,54,question bubble,,
 O1,2,9,55,big question mark,,
-O2,1,1,60,cobweb NW,,
-O2,18,9,61,cobweb SE,,
-O2,4,3,53,typing bubble,,
-O2,14,1,54,question bubble,,
-O2,3,7,56,banana peel,,
-O2,16,8,57,sock,,
-O2,9,7,58,confetti,,
-O2,12,5,59,floor crack,,
-O2,8,6,58,confetti,,
-O2,14,8,63,doodle,,
-O2,5,2,63,doodle,,
-O2,17,3,62,rubber duck,,
-O2,2,6,56,banana peel,,
 O3,4,2,45,junk bin,,
 O3,12,2,41,crossed-out doors,,
 O3,4,7,41,crossed-out doors,,
@@ -425,3 +225,312 @@ O3,16,2,63,doodle,,
 O3,9,8,62,rubber duck,,
 O3,7,9,55,big question mark,,
 O3,17,7,57,sock,,
+MAP,51,51,208,open plot lot piece,1,1
+MAP,52,51,209,open plot lot piece,1,1
+MAP,53,51,209,open plot lot piece,1,1
+MAP,54,51,210,open plot lot piece,1,1
+MAP,51,52,224,open plot lot piece,1,1
+MAP,52,52,225,open plot lot piece,1,1
+MAP,53,52,226,open plot lot piece,1,1
+MAP,54,52,227,open plot lot piece,1,1
+MAP,51,53,240,open plot lot piece,1,1
+MAP,52,53,241,open plot lot piece,1,1
+MAP,53,53,241,open plot lot piece,1,1
+MAP,54,53,242,open plot lot piece,1,1
+MAP,8,57,208,open plot lot piece,1,1
+MAP,9,57,209,open plot lot piece,1,1
+MAP,10,57,209,open plot lot piece,1,1
+MAP,11,57,210,open plot lot piece,1,1
+MAP,8,58,224,open plot lot piece,1,1
+MAP,9,58,225,open plot lot piece,1,1
+MAP,10,58,226,open plot lot piece,1,1
+MAP,11,58,227,open plot lot piece,1,1
+MAP,8,59,240,open plot lot piece,1,1
+MAP,9,59,241,open plot lot piece,1,1
+MAP,10,59,241,open plot lot piece,1,1
+MAP,11,59,242,open plot lot piece,1,1
+MAP,13,57,208,open plot lot piece,1,1
+MAP,14,57,209,open plot lot piece,1,1
+MAP,15,57,209,open plot lot piece,1,1
+MAP,16,57,210,open plot lot piece,1,1
+MAP,13,58,224,open plot lot piece,1,1
+MAP,14,58,225,open plot lot piece,1,1
+MAP,15,58,226,open plot lot piece,1,1
+MAP,16,58,227,open plot lot piece,1,1
+MAP,13,59,240,open plot lot piece,1,1
+MAP,14,59,241,open plot lot piece,1,1
+MAP,15,59,241,open plot lot piece,1,1
+MAP,16,59,242,open plot lot piece,1,1
+MAP,82,51,208,open plot lot piece,1,1
+MAP,83,51,209,open plot lot piece,1,1
+MAP,84,51,210,open plot lot piece,1,1
+MAP,82,52,224,open plot lot piece,1,1
+MAP,83,52,225,open plot lot piece,1,1
+MAP,84,52,227,open plot lot piece,1,1
+MAP,82,53,240,open plot lot piece,1,1
+MAP,83,53,241,open plot lot piece,1,1
+MAP,84,53,242,open plot lot piece,1,1
+MAP,71,57,208,open plot lot piece,1,1
+MAP,72,57,209,open plot lot piece,1,1
+MAP,73,57,209,open plot lot piece,1,1
+MAP,74,57,210,open plot lot piece,1,1
+MAP,71,58,224,open plot lot piece,1,1
+MAP,72,58,225,open plot lot piece,1,1
+MAP,73,58,226,open plot lot piece,1,1
+MAP,74,58,227,open plot lot piece,1,1
+MAP,71,59,240,open plot lot piece,1,1
+MAP,72,59,241,open plot lot piece,1,1
+MAP,73,59,241,open plot lot piece,1,1
+MAP,74,59,242,open plot lot piece,1,1
+MAP,27,34,208,open plot lot piece,1,1
+MAP,28,34,209,open plot lot piece,1,1
+MAP,29,34,209,open plot lot piece,1,1
+MAP,30,34,210,open plot lot piece,1,1
+MAP,27,35,224,open plot lot piece,1,1
+MAP,28,35,225,open plot lot piece,1,1
+MAP,29,35,226,open plot lot piece,1,1
+MAP,30,35,227,open plot lot piece,1,1
+MAP,27,36,240,open plot lot piece,1,1
+MAP,28,36,241,open plot lot piece,1,1
+MAP,29,36,241,open plot lot piece,1,1
+MAP,30,36,242,open plot lot piece,1,1
+MAP,32,34,208,open plot lot piece,1,1
+MAP,33,34,209,open plot lot piece,1,1
+MAP,34,34,209,open plot lot piece,1,1
+MAP,35,34,210,open plot lot piece,1,1
+MAP,32,35,224,open plot lot piece,1,1
+MAP,33,35,225,open plot lot piece,1,1
+MAP,34,35,226,open plot lot piece,1,1
+MAP,35,35,227,open plot lot piece,1,1
+MAP,32,36,240,open plot lot piece,1,1
+MAP,33,36,241,open plot lot piece,1,1
+MAP,34,36,241,open plot lot piece,1,1
+MAP,35,36,242,open plot lot piece,1,1
+MAP,81,27,208,open plot lot piece,1,1
+MAP,82,27,209,open plot lot piece,1,1
+MAP,83,27,209,open plot lot piece,1,1
+MAP,84,27,210,open plot lot piece,1,1
+MAP,81,28,224,open plot lot piece,1,1
+MAP,82,28,225,open plot lot piece,1,1
+MAP,83,28,226,open plot lot piece,1,1
+MAP,84,28,227,open plot lot piece,1,1
+MAP,81,29,240,open plot lot piece,1,1
+MAP,82,29,241,open plot lot piece,1,1
+MAP,83,29,241,open plot lot piece,1,1
+MAP,84,29,242,open plot lot piece,1,1
+MAP,69,34,208,open plot lot piece,1,1
+MAP,70,34,209,open plot lot piece,1,1
+MAP,71,34,209,open plot lot piece,1,1
+MAP,72,34,210,open plot lot piece,1,1
+MAP,69,35,224,open plot lot piece,1,1
+MAP,70,35,225,open plot lot piece,1,1
+MAP,71,35,226,open plot lot piece,1,1
+MAP,72,35,227,open plot lot piece,1,1
+MAP,69,36,240,open plot lot piece,1,1
+MAP,70,36,241,open plot lot piece,1,1
+MAP,71,36,241,open plot lot piece,1,1
+MAP,72,36,242,open plot lot piece,1,1
+MAP,45,10,208,open plot lot piece,1,1
+MAP,46,10,209,open plot lot piece,1,1
+MAP,47,10,209,open plot lot piece,1,1
+MAP,48,10,210,open plot lot piece,1,1
+MAP,45,11,224,open plot lot piece,1,1
+MAP,46,11,225,open plot lot piece,1,1
+MAP,47,11,226,open plot lot piece,1,1
+MAP,48,11,227,open plot lot piece,1,1
+MAP,45,12,240,open plot lot piece,1,1
+MAP,46,12,241,open plot lot piece,1,1
+MAP,47,12,241,open plot lot piece,1,1
+MAP,48,12,242,open plot lot piece,1,1
+MAP,50,10,208,open plot lot piece,1,1
+MAP,51,10,209,open plot lot piece,1,1
+MAP,52,10,209,open plot lot piece,1,1
+MAP,53,10,210,open plot lot piece,1,1
+MAP,50,11,224,open plot lot piece,1,1
+MAP,51,11,225,open plot lot piece,1,1
+MAP,52,11,226,open plot lot piece,1,1
+MAP,53,11,227,open plot lot piece,1,1
+MAP,50,12,240,open plot lot piece,1,1
+MAP,51,12,241,open plot lot piece,1,1
+MAP,52,12,241,open plot lot piece,1,1
+MAP,53,12,242,open plot lot piece,1,1
+MAP,16,4,208,open plot lot piece,1,1
+MAP,17,4,209,open plot lot piece,1,1
+MAP,18,4,210,open plot lot piece,1,1
+MAP,16,5,224,open plot lot piece,1,1
+MAP,17,5,225,open plot lot piece,1,1
+MAP,18,5,227,open plot lot piece,1,1
+MAP,16,6,240,open plot lot piece,1,1
+MAP,17,6,241,open plot lot piece,1,1
+MAP,18,6,242,open plot lot piece,1,1
+MAP,11,10,208,open plot lot piece,1,1
+MAP,12,10,209,open plot lot piece,1,1
+MAP,13,10,210,open plot lot piece,1,1
+MAP,11,11,224,open plot lot piece,1,1
+MAP,12,11,225,open plot lot piece,1,1
+MAP,13,11,227,open plot lot piece,1,1
+MAP,11,12,240,open plot lot piece,1,1
+MAP,12,12,241,open plot lot piece,1,1
+MAP,13,12,242,open plot lot piece,1,1
+MAP,36,50,58,smiley,,
+MAP,41,50,59,bullets,,
+MAP,46,50,60,vote arrows,,
+MAP,36,56,61,reply arrow,,
+MAP,41,56,62,text caret,,
+MAP,46,56,63,push pin,,
+MAP,51,56,57,avatar outline,,
+MAP,5,50,56,quote chevrons,,
+MAP,10,50,58,smiley,,
+MAP,15,50,59,bullets,,
+MAP,20,50,60,vote arrows,,
+MAP,5,56,61,reply arrow,,
+MAP,10,56,62,text caret,,
+MAP,15,56,63,push pin,,
+MAP,68,50,57,avatar outline,,
+MAP,73,50,56,quote chevrons,,
+MAP,78,50,58,smiley,,
+MAP,83,50,59,bullets,,
+MAP,68,56,60,vote arrows,,
+MAP,73,56,61,reply arrow,,
+MAP,78,56,62,text caret,,
+MAP,83,56,63,push pin,,
+MAP,24,26,57,avatar outline,,
+MAP,29,26,56,quote chevrons,,
+MAP,34,26,58,smiley,,
+MAP,39,26,59,bullets,,
+MAP,24,32,60,vote arrows,,
+MAP,29,32,61,reply arrow,,
+MAP,34,32,62,text caret,,
+MAP,39,32,63,push pin,,
+MAP,24,33,57,avatar outline,,
+MAP,29,33,56,quote chevrons,,
+MAP,34,33,58,smiley,,
+MAP,39,33,59,bullets,,
+MAP,66,26,60,vote arrows,,
+MAP,76,26,61,reply arrow,,
+MAP,81,26,62,text caret,,
+MAP,66,32,63,push pin,,
+MAP,71,32,57,avatar outline,,
+MAP,76,32,56,quote chevrons,,
+MAP,81,32,58,smiley,,
+MAP,66,33,59,bullets,,
+MAP,71,33,60,vote arrows,,
+MAP,76,33,61,reply arrow,,
+MAP,81,33,62,text caret,,
+MAP,42,3,63,push pin,,
+MAP,47,3,57,avatar outline,,
+MAP,52,3,56,quote chevrons,,
+MAP,57,3,58,smiley,,
+MAP,42,9,59,bullets,,
+MAP,47,9,60,vote arrows,,
+MAP,52,9,61,reply arrow,,
+MAP,57,9,62,text caret,,
+MAP,5,3,63,push pin,,
+MAP,10,3,57,avatar outline,,
+MAP,15,3,56,quote chevrons,,
+MAP,5,9,58,smiley,,
+MAP,10,9,59,bullets,,
+MAP,15,9,60,vote arrows,,
+MAP,40,58,54,divider left end,,
+MAP,41,58,53,divider,,
+MAP,42,58,53,divider,,
+MAP,43,58,53,divider,,
+MAP,44,58,53,divider,,
+MAP,45,58,53,divider,,
+MAP,46,58,53,divider,,
+MAP,47,58,55,divider right end,,
+S2,2,1,41,post block,,
+S2,7,1,51,pinned note,,
+S2,1,3,58,smiley,,
+S2,6,4,59,bullets,,
+S2,1,4,63,push pin,,
+S3,2,1,41,post block,,
+S3,10,1,45,quote block,,
+S3,6,2,63,push pin,,
+S3,3,5,58,smiley,,
+S3,10,5,59,bullets,,
+S3,1,6,62,text caret,,
+S3,12,3,60,vote arrows,,
+S4,2,2,50,reply box,,
+S4,1,1,60,vote arrows,,
+S4,3,4,62,text caret,,
+S4,6,1,63,push pin,,
+M2,3,3,41,market stall,,
+M2,9,3,45,crate stack,,
+M2,6,2,61,flyer,,
+M2,7,5,57,coin,,
+M2,2,5,62,bubble wrap,,
+M2,11,5,60,sold sticker,,
+M2,6,5,58,receipt,,
+M3,5,2,45,crate stack,,
+M3,4,1,61,flyer,,
+M3,7,1,63,cardboard scrap,,
+M3,6,4,59,tape roll,,
+F2,2,1,41,post block,,
+F2,5,1,45,quote block,,
+F2,1,3,63,push pin,,
+F2,7,3,58,smiley,,
+F2,1,4,59,bullets,,
+F2,7,4,60,vote arrows,,
+F2,4,1,62,text caret,,
+F3,2,3,45,quote block,,
+F3,5,3,41,post block,,
+F3,1,1,63,push pin,,
+F3,7,1,58,smiley,,
+F3,4,1,59,bullets,,
+F3,1,2,57,avatar outline,,
+F3,7,2,61,reply arrow,,
+F4,2,3,41,post block,,
+F4,1,1,63,push pin,,
+F4,4,1,59,bullets,,
+F4,5,4,62,text caret,,
+D4,5,2,41,beige tower,,
+D4,3,1,62,coffee ring,,
+D4,6,1,63,sticky note,,
+D4,1,4,59,loose floppy,,
+D4,7,4,60,printout,,
+G2,3,3,41,graphics card,,
+G2,9,3,45,heatsink tower,,
+G2,5,2,63,RGB strip,,
+G2,5,5,58,scorch mark,,
+G2,9,5,59,solder blobs,,
+G2,2,2,60,screw,,
+G2,12,4,57,heat shimmer,,
+G3,3,3,41,graphics card,,
+G3,9,3,45,heatsink tower,,
+G3,5,2,61,spark,,
+G3,6,5,58,scorch mark,,
+G3,10,5,59,solder blobs,,
+G3,1,4,62,thermal paste,,
+G3,12,3,60,screw,,
+G4,2,2,41,graphics card,,
+G4,1,1,58,scorch mark,,
+G4,5,1,57,heat shimmer,,
+G4,5,4,62,thermal paste,,
+K2,2,1,41,radiator,,
+K2,8,1,45,coolant reservoir,,
+K2,3,4,58,frost,,
+K2,10,5,61,drips,,
+K2,9,4,60,zip tie,,
+K2,4,5,62,fitting,,
+K2,6,3,63,temperature probe,,
+K2,12,3,59,warning tape,,
+K3,3,2,41,radiator,,
+K3,9,2,45,coolant reservoir,,
+K3,4,4,58,frost,,
+K3,8,5,61,drips,,
+K3,6,4,60,zip tie,,
+K3,1,3,62,fitting,,
+K3,12,4,63,temperature probe,,
+K3,5,6,59,warning tape,,
+K4,2,1,41,radiator,,
+K4,5,1,61,drips,,
+K4,7,2,57,coolant puddle,,
+K4,6,4,59,warning tape,,
+O2,3,3,41,crossed-out doors,,
+O2,9,3,45,junk bin,,
+O2,5,2,62,rubber duck,,
+O2,6,5,58,confetti,,
+O2,11,5,57,sock,,
+O2,1,4,63,doodle,,
+O2,12,3,59,floor crack,,

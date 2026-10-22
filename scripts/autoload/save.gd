@@ -11,7 +11,7 @@ signal saved
 ## Emitted after `load_game()` has put everything back, before the caller restores the overworld from `position`.
 signal loaded
 
-enum Problem { NONE, MISSING, CORRUPT, NEWER }
+enum Problem { NONE, MISSING, CORRUPT, NEWER, OLDER }
 
 const TMP_SUFFIX := ".tmp"
 const BAD_SUFFIX := ".bad"
@@ -93,21 +93,23 @@ func to_dict() -> Dictionary:
 	return ordered
 
 
+## What `load_game()` would say about the file, without loading it or moving it: NONE for a save this build reads, MISSING,
+## CORRUPT, NEWER (written by a newer build) or OLDER (written by an older one). The title asks it before it offers Fortsätt.
+func inspect() -> Problem:
+	return _read().problem as Problem
+
+
 ## Reads the save into `Profile` and the registered sections. False with `error` set when there is no usable file; a
-## file that cannot be read is moved to `.bad` so the next autosave does not overwrite it.
+## file that cannot be read is moved to `.bad` so the next autosave does not overwrite it. A save from another version
+## is refused and kept: the caller starts a new game, which replaces the file (`Session.new_game` deletes it).
 func load_game() -> bool:
-	error = Problem.NONE
-	if not has_save():
-		error = Problem.MISSING
-		return false
-	var json := JSON.new()  # not parse_string: that logs an engine error for text that is not JSON
-	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary or not (json.data as Dictionary).get("version") is float:
+	var read := _read()
+	error = read.problem as Problem
+	if error == Problem.CORRUPT:
 		return _reject(Problem.CORRUPT)
-	var data: Dictionary = json.data
-	if int(data["version"]) > Game.const_int("SAVE_VERSION"):
-		error = Problem.NEWER  # a newer build wrote it: load nothing; the caller starts a new game, which replaces the file (Session.new_game deletes it)
+	if error != Problem.NONE:
 		return false
-	data = _migrate(data)
+	var data: Dictionary = read.data
 	# The sections come first: the bag sets the gear bonus, and Profile clamps the saved HP to a maximum that includes it.
 	for section in _sections:
 		_sections[section].apply.call(data.get(section))
@@ -131,10 +133,21 @@ func new_game() -> void:
 		_sections[section].apply.call(null)
 
 
-## Brings an older save up to SAVE_VERSION. Version 1 is the first, so there is nothing to do yet; the day
-## SAVE_VERSION is bumped, each step goes here (`if version < 2: ...`).
-func _migrate(data: Dictionary) -> Dictionary:
-	return data
+## The file's problem and, for a save this build reads, its data: {problem, data}. An older save is not migrated (Dennis,
+## 21 Oct: older saves are not kept, docs/GDD-tech.md section 30), so it is refused like a newer one.
+func _read() -> Dictionary:
+	if not has_save():
+		return {"problem": Problem.MISSING}
+	var json := JSON.new()  # not parse_string: that logs an engine error for text that is not JSON
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary or not (json.data as Dictionary).get("version") is float:
+		return {"problem": Problem.CORRUPT}
+	var data: Dictionary = json.data
+	var version := int(data["version"])
+	if version > Game.const_int("SAVE_VERSION"):
+		return {"problem": Problem.NEWER}
+	if version < Game.const_int("SAVE_VERSION"):
+		return {"problem": Problem.OLDER}
+	return {"problem": Problem.NONE, "data": data}
 
 
 func _flush() -> void:

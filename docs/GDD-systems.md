@@ -33,20 +33,30 @@ A typical first playthrough takes 19 min (15 fast).
 
 Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
 
-**Measured on the build (M6 balance pass, PR #143).** The tables above are P-02's design model. `tools/balance_sim.gd` plays the real battle rules and rewards over the typical run of `tools/route_model.py` (4,000 careers), and the PR reports the real game paying about 20% more Points than the design model, almost all of it from the boss stages: a stage run is worth 42 to 75 Likes and 360 to 390 Points in the playthrough check, against 32 Likes and 154 Points for the whole stage share above. "Competent" is careful play with the best news tone, the right help answer and a no-hit stage run; "masher" is Attack-only with Saklig, the first help answer and 2 to 5 hits a stage. Points are the mean (10th to 90th percentile).
+**Measured on the build (V10, the 1.0.0 world, 21 Oct).** The tables above are P-02's design model for the old world. `tools/balance_sim.gd` plays the real battle rules, the four boss battles and the rewards over the typical run of `tools/route_model.py` (2,000 careers; 1,640 steps, 12.3 expected wild fights, Nya medlemmen's errand included), and the numbers below replace the M6 pass (PR #143: 1,021 steps, 8.7 fights, boss stages). Three players: **competent** (careful: Defend on the bait's "!", heal items, a Special when FOCUS allows; the best news tone and the right help answer), **average** (the same fighting, but Saklig and the first help answer) and **masher** (Attack-only, Saklig, the first help answer). A boss is tried again after a defeat; after three lost tries the simulated player fights three wild fights in the boss's thread and shops before the next try. Points are the mean at the door of each boss (10th to 90th percentile).
 
-| After | Competent: Points | Rank | Likes earned | Masher: Points | Rank | Likes earned |
+| At the door of | Competent: Points | Rank | Average: Points | Rank | Masher: Points | Rank |
 |---|---|---|---|---|---|---|
-| Stationära datorer (B1) | 753 (715 to 794) | Veteran | 191 | 512 | Veteran | 140 |
-| Grafikkort (B2) | 1,301 (1,248 to 1,356) | Hedersmedlem | 319 | 883 | Hedersmedlem | 238 |
-| Kylning och överklockning (B3) | 1,846 (1,781 to 1,912) | Entusiast | 458 | 1,153 | Hedersmedlem | 318 |
-| Övriga ämnen (B4) | 2,448 (2,374 to 2,526) | Legend | 625 | 1,441 (1,378 to 1,503) | Entusiast | 410 |
+| Boss 1, Stationära datorer | 478 (448 to 499) | Veteran | 376 (346 to 396) | Veteran | 372 (346 to 389) | Veteran |
+| Boss 2, Grafikkort | 1,056 (992 to 1,108) | Hedersmedlem | 920 (881 to 982) | Hedersmedlem | 819 (727 to 897) | Veteran (2.7) |
+| Boss 3, Kylning och överklockning | 1,691 (1,582 to 1,793) | Entusiast | 1,485 (1,369 to 1,598) | Entusiast (3.8) | 1,267 (1,151 to 1,385) | Hedersmedlem |
+| Boss 4, Övriga ämnen | 2,406 (2,276 to 2,535) | Legend | 2,069 (1,932 to 2,208) | Entusiast (4.1) | 1,807 (1,623 to 1,985) | Entusiast |
+| After boss 4 | 2,748 | Legend | 2,390 | Legend (4.9) | 2,148 | Entusiast (4.3) |
 
-So a clean run reaches Legend at the last boss, not with optional content. `RANK_POINTS_LEGEND` stays 2,200 until the M7 play test counts the optional Points (Dennis, 21 Oct). The Hedersmedlem gate of Kylning och överklockning is passed by every competent run and by 98.7% of masher runs. `tools/check_playthrough.gd`, a bot that plays the real game from Nytt spel to the ending, finished 16 of 16 seeds (8 careful, 8 Attack-only) at Legend with 2,510 to 2,650 Points and 4 to 9 wild fights, the PR reports.
+What the table says. A competent player meets every boss at the rank it was tuned for (`docs/GDD-bosses.md` section 5) and reaches Legend before the last boss, with 76 Points to spare at the 10th percentile; without the errand's 100 Points the mean is 2,304 at the last door and 83% of competent runs are Legend there (the rest Entusiast), which is why the pay was not set lower. An average player is at the tuned rank for bosses 1 and 2, mostly at it for boss 3 (83%) and one rank below for the last. The competent and average players win every boss on the first try (average: 1.05 tries at boss 3, 1.24 at boss 4). The masher clears boss 1 in 1.6 tries and boss 2 in 4.2, and stops at boss 3 (73% never clear it, 26 tries with the grind) and boss 4 (all of them, as designed: Stortrollet cannot be argued down by hitting). Rewards that got there: `BB_CLEAR_POINTS` 300 (it was 250 and left a competent player a rank short at bosses 3 and 4), `START_LIKES` 30 (20 left the average player 9 Likes short of the Decent Quad-Core at the first Unet shop, and an Attack-only player then needed 8.8 tries for boss 1; with the chip it needs 1.6), and the errand's 30 Likes and 100 Points. `RANK_POINTS_LEGEND` stays 2,200 (Dennis, 21 Oct), `RANK_POINTS_ENTUSIAST` 1,400.
+
+| Per run | Competent | Average | Masher |
+|---|---|---|---|
+| Wild fights | 11.4 | 11.5 | 11.6 |
+| Lost, of the wild fights | 0.6% | 1.1% | 25.8% |
+| Runs short of Likes for the Toppklass GPU | 0% | 1.8% (by 2 Likes) | 30.8% (by 25 Likes) |
+| Likes earned over the run (gross) | 632 | 532 | not comparable (it grinds at the bosses it cannot clear) |
+
+The masher's wild-fight losses are the one number that moved the wrong way (12.7% in the old world): the roads are longer and a rest is only in the first thread of a town, so an Attack-only player with no heal items meets two or three fights on 60% HP; a defeat costs 25% of Likes (at most 60) and wakes the player at the last Kaffemaskin, never progress. `LVL_HP_STEP` and `LVL_ATK_STEP` stay 0.2 (Dennis, 21 Oct); 0.17 would give 19% and 0.15 16%, and moves nothing at the bosses. `tools/check_playthrough.gd` finishes with the careful policy (6 of 6 seeds, 6 to 10 wild fights because the bot avoids zone tiles, 1,426 to 1,480 steps, no boss lost, Legend with 2,380 to 2,772 Points); with `--policy=attack` it stops at boss 3 like the masher above, which is expected.
 
 ## 2. Likes, Points, ranks, health
 
-**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)), and the Moderator's ban (S16: `MOD_BAN_LIKES_PCT` (40%), capped at `MOD_BAN_LIKES_CAP` (120); never Points or rank). A new save has `START_LIKES` (20). "Gilla" is the interact verb on boards: you Gilla the post you back.
+**Likes** are spendable. *Earned:* battle wins, community actions, stage coins (paid at stage exit on the first clear only), one-time overworld pickups, selling items. *Spent:* Marknad annonser, Dagens fynd posts, Garantibevis. *Lost:* Gnällspiken (1 per undefended hit, returned on a win), Skalpbotten (an item, or `TRICK_SCALPER_LIKES_PCT` (8%) of Likes if you hold none; returned on a win), scam and bot purchases, battle defeat (`DEFEAT_LIKES_PCT` (25%), capped at `DEFEAT_LIKES_CAP` (60)), and the Moderator's ban (S16: `MOD_BAN_LIKES_PCT` (40%), capped at `MOD_BAN_LIKES_CAP` (120); never Points or rank). A new save has `START_LIKES` (30). "Gilla" is the interact verb on boards: you Gilla the post you back.
 
 **Points** only rise and come from the same sources as Likes.
 
@@ -65,7 +75,7 @@ Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and 
 
 ## 3. Encounter flow
 
-1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (8%); a zone may scale it 0.5 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (12) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. P-03 makes about `ENC_ZONE_SHARE` (25%) of floor tiles zones in non-safe rooms, which gives about 10 fights per playthrough. Enemies are never drawn on the overworld.
+1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (14%); a zone may scale it 0.4 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (10) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. The 1.0.0 map's zones (`docs/WORLD-1.0.md` section 7) give about 12 fights on the typical run. Enemies are never drawn on the overworld.
 2. **Transition.** Input lock, flash and "A wild {enemy} appears!" (`ENC_TRANSITION_SEC` (1.2s)). Enemy and level come from the zone's weighted table.
 3. **Mode.** `EncounterManager` loads the scene named in the encounter data and passes `{hp, max_hp, likes, points, rank, inventory, equipment, flags}` plus `{mode, enemy_id, level, area}`.
 4. **Result.** The mode returns `{outcome, hp, likes_delta, points_delta, items_gained, items_lost, tier}`. Outcomes: win, lose, flee, timeout (battle); clear, fail (stage).
@@ -213,7 +223,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 
 | Key | Contents |
 |---|---|
-| version, playtime_sec | `SAVE_VERSION` (1); seconds of play |
+| version, playtime_sec | `SAVE_VERSION` (2 since the 1.0.0 world; a save of another version is not kept, GDD-tech section 30); seconds of play |
 | likes, points, hp | ints; rank is derived from Points |
 | flags | bosses cleared (`boss_<n>`), gates (`crysis_open`), community payouts (`<board id>_done`, `<id>_solved`, `<id>_tried_<tone>`), the Moderator (`mod_warned`, `mod_escaped`), `cheat_konami`, `invincible` |
 | rest | the last Kaffemaskin: room, tile and facing |

@@ -41,18 +41,20 @@ class FakeAudio extends Node:
 
 const SAVE_PATH := "user://check_s11.json"
 const SETTINGS_PATH := "user://check_s11.cfg"
+## A real save of the v0.4.0 build (SAVE_VERSION 1), which the 1.0.0 build refuses with a notice (V6, GDD-tech section 30).
+const SAVE_040 := "res://tools/fixtures/save_0.4.0.json"
 ## Where the stand-in audio manager starts: the music slider at step 3 and the sound effects at step 8.
 const START_MUSIC := 3
 const START_SFX := 8
 const TEXT_KEYS: Array[String] = [
 	"ui_title", "ui_title_press", "ui_menu_continue", "ui_menu_new", "ui_menu_settings", "ui_menu_about", "ui_new_confirm",
-	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
+	"ui_yes", "ui_no", "ui_back", "ui_ok", "ui_save_corrupt", "ui_save_old_version", "ui_pause_title", "ui_pause_resume", "ui_pause_to_title",
 	"ui_pause_quit_confirm", "ui_settings_title", "ui_settings_music", "ui_settings_sfx", "ui_settings_fullscreen", "ui_settings_shake",
 	"ui_settings_on", "ui_settings_off", "ui_settings_controls", "ui_controls_move", "ui_controls_a", "ui_controls_jump",
 	"ui_controls_b", "ui_controls_flee", "ui_controls_pause", "ui_about_title", "ui_about_fan", "ui_about_contest", "ui_about_parody", "ui_about_credits",
 	"ui_about_engine", "ui_about_code_label", "ui_about_code_none",
 ]
-const PARTS := 5
+const PARTS := 6
 const WAIT := 6.0
 
 var _failures: PackedStringArray = []
@@ -101,6 +103,7 @@ func _initialize() -> void:
 	await _check_title()
 	await _check_pause_and_leave()
 	await _check_corrupt_save()
+	await _check_old_save()
 	_expect(_parts == PARTS, "all %d parts ran to their end (%d)" % [PARTS, _parts])
 	if _real_audio != null:
 		_real_audio.name = "Audio"
@@ -361,7 +364,7 @@ func _check_pause_and_leave() -> void:
 	_expect(not paused and not pause.is_open, "and resumes")
 	await _key(KEY_ESCAPE)
 	_expect(paused and pause.is_open and pause.menu.active, "Esc pauses and opens the pause menu")
-	_expect(_labels(pause.menu) == ["Fortsätt", "Uppdrag", "Inställningar", "Till titelskärmen"], "Fortsätt, Uppdrag, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
+	_expect(_labels(pause.menu) == ["Fortsätt", "Uppdrag", "Karta", "Inställningar", "Till titelskärmen"], "Fortsätt, Uppdrag, Karta, Inställningar, Till titelskärmen (%s)" % str(_labels(pause.menu)))
 	_expect(_hud_visible(), "the HUD stays up beside the pause menu (HP and Likes stay readable)")
 	_expect(not _main.get_node("Cheat").available(), "the Konami cheat is off while paused")
 	await _key(KEY_ESCAPE)
@@ -378,6 +381,7 @@ func _check_pause_and_leave() -> void:
 
 	# Settings over the pause menu; Esc closes both.
 	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
@@ -407,18 +411,21 @@ func _check_pause_and_leave() -> void:
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(pause.box.is_asking() and not pause.menu.active, "Till titelskärmen asks first")
 	_expect(pause.box._list.index == 1 and _labels(pause.box._list) == ["Ja", "Nej"], "with the cursor on Nej (%d)" % pause.box._list.index)
 	await _key(KEY_X)
 	_expect(not pause.box.is_asking() and pause.menu.active and paused and pause.menu.visible, "X answers Nej: the pause menu is back")
-	_expect(pause.menu.index == 3, "with the cursor where it was (%d)" % pause.menu.index)
+	_expect(pause.menu.index == 4, "with the cursor where it was (%d)" % pause.menu.index)
+	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await _key(KEY_UP)
 	await _key(KEY_Z)
 	_expect(await _until(func() -> bool: return not paused, WAIT), "and Fortsätt still works after it")
 	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
@@ -442,6 +449,7 @@ func _check_pause_and_leave() -> void:
 	_expect(_saved().get("likes") != float(likes), "the Likes are not on disk yet")
 	var old_main := _main.get_instance_id()
 	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
@@ -486,6 +494,7 @@ func _check_pause_and_leave() -> void:
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
 	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	await _key(KEY_UP)
 	await _key(KEY_Z)
@@ -513,7 +522,7 @@ func _check_pause_and_leave() -> void:
 	await _frames(2)
 	var likes0: int = _profile.likes
 	_ow.start("MAP", Vector2i(29, 39), Vector2i.UP)
-	em.start({"kind": "wild", "zone_id": "MAP", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
+	em.start({"kind": "wild", "zone_id": "FIELD_A", "mode": "stub_battle", "enemy_id": "troll_bait", "level": 1, "stub_outcome": "win", "stub_tier": "bra"})
 	_expect(await _until(func() -> bool: return em.running, 3.0), "an encounter starts in the third game")
 	_expect(await _until(func() -> bool: return not em.running, 8.0), "and ends")
 	await _frames(2)
@@ -542,6 +551,45 @@ func _check_corrupt_save() -> void:
 	_expect(_started == [&"new"] and _profile.in_game and _ow.room.id == "S1" and _profile.likes == _game.const_int("START_LIKES"), "a fresh game in S1 (%s)" % str(_started))
 	_expect(_save.has_save(), "with a new save on disk")
 	_parts += 1
+	_main.queue_free()
+	await _frames(3)
+
+
+# ---- part 6: a save from an older version ----
+
+func _check_old_save() -> void:
+	_title_script.prompt_seen = false
+	DirAccess.remove_absolute(SAVE_PATH + ".bad")  # part 5 left its broken file here
+	_write(SAVE_PATH, FileAccess.get_file_as_string(SAVE_040))
+	_expect(_save.inspect() == _save.Problem.OLDER, "the v0.4.0 save reads as OLDER")
+	await _boot(true)
+	var title: Node = _menus.title
+	var notice := Loc.text("ui_save_old_version")
+	_expect(title.state == 0 and not title.box.is_asking(), "the title waits on its prompt first, with no notice over it")
+	await _key(KEY_Z)  # the key that leaves the prompt is not also the notice's OK
+	_expect(await _until(func() -> bool: return title.box.is_asking(), WAIT), "the menu opens with the notice")
+	await _frames(5)
+	_expect(title.box.is_asking() and _has_label(title.box, notice), "which stays up and says the save is from an older version (%s)" % notice.replace("\n", " "))
+	_expect(_labels(title.menu) == ["Nytt spel", "Inställningar", "Om spelet"], "there is no Fortsätt row (%s)" % str(_labels(title.menu)))
+	_expect(not title.menu.active, "the menu waits behind the notice")
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return not title.box.is_asking() and title.menu.active, WAIT), "OK gives the menu back")
+	_expect(title.menu.index == 0 and _save.inspect() == _save.Problem.OLDER and not _profile.in_game, "on Nytt spel, the old file still there and no game started")
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return _started.size() == 1, WAIT), "Nytt spel starts at once, with no question about the old file")
+	_expect(_started == [&"new"] and _profile.in_game and _ow.room.id == "S1" and _profile.likes == _game.const_int("START_LIKES"), "a fresh game in S1 (%s, %d Likes)" % [str(_started), _profile.likes])
+	_expect(_save.inspect() == _save.Problem.NONE and int(_saved().get("version", 0)) == _game.const_int("SAVE_VERSION"), "the old file is replaced by a save of this build (version %s)" % str(_saved().get("version")))
+	_expect(not FileAccess.file_exists(SAVE_PATH + ".bad"), "and nothing of it is kept as .bad")
+	_parts += 1
+	_main.queue_free()
+	await _frames(3)
+
+	# Back on the title with the new save: Fortsätt is there and no notice.
+	_title_script.prompt_seen = true
+	await _boot(true)
+	title = _menus.title
+	await _frames(5)
+	_expect(not title.box.is_asking() and _labels(title.menu)[0] == "Fortsätt", "with a save of this build the title offers Fortsätt and no notice (%s)" % str(_labels(title.menu)))
 	_main.queue_free()
 	await _frames(3)
 

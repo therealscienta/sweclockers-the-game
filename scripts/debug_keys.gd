@@ -6,7 +6,7 @@ extends Node
 ## named action; every action prints a `[S12] debug ...` line, and `run(id)` answers whether it did anything.
 ##
 ##   F2  zones   shows or hides the encounter lanes of the room
-##   F3  fight   a wild battle with the next enemy of this room's zone (or the next of its half in D2 and G2)
+##   F3  fight   a wild battle with the next enemy of the zone under the player (a tile in no zone takes the room's first zone)
 ##   F4  stage   the next boss, B1 to B4: its battle where it has one (V12), else its stage (Shift+F4: the dormant side-scroll
 ##               stage, from the arena checkpoint)
 ##   F6  rank    the Points for the next rank
@@ -92,9 +92,13 @@ func _god() -> bool:
 	return true
 
 
-## The rows of the zone the player stands in, one enemy after the other, so that every enemy of a zone can be reached.
+## The rows of the zone the player stands in, one enemy after the other, so that every enemy of a zone can be reached. A tile in no
+## zone takes the room's first, so the shortcut works anywhere in a room that has one.
 func _fight() -> bool:
-	var zone := overworld.room.zone_id(overworld.tile)
+	var zone: String = overworld.room.zone_at(overworld.tile).get("id", "")
+	if zone == "":
+		var ids := overworld.room.zone_ids()
+		zone = ids[0] if not ids.is_empty() else ""
 	var rows := EncounterManager.rows_for(zone)
 	if rows.is_empty():
 		return false

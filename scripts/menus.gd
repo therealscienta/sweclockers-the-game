@@ -8,8 +8,8 @@ extends Node
 ## At boot the title comes first (`Main` skips it when asked to start at once). Continue loads the autosave and puts the
 ## player back on their tile; Nytt spel asks first when a save exists, and a save that cannot be read is reported and
 ## replaced by a new game. In a game, `Game` pauses the tree on btn_pause and this opens the pause menu from
-## `Game.pause_changed`: Fortsätt, Uppdrag (the quest log, S14), Inställningar and, when it is safe, Till titelskärmen, which
-## saves, fades out and asks `Main` to start over (`to_title_requested`).
+## `Game.pause_changed`: Fortsätt, Uppdrag (the quest log, S14), Karta (the map screen, V7), Inställningar and, when it is safe,
+## Till titelskärmen, which saves, fades out and asks `Main` to start over (`to_title_requested`). The map also opens on `btn_map`.
 ##
 ## The title and its screens run with `Profile.in_game` false (the Konami cheat and the autosave rely on that), and the
 ## overworld stays locked until a game has started.
@@ -37,11 +37,17 @@ var about: AboutScreen
 ## The quest log (S14): `Main` sets `quests` before `begin`, and the log screen and the pause menu's Uppdrag row follow.
 var quests: Quests
 var quest_screen: QuestScreen
+## The map screen (V7, docs/GDD-tech.md section 29).
+var map_screen: MapScreen
+## Where the quest log points on the map, `{house, text}` or empty: set by whoever knows (`Main`), read each time the map opens.
+var map_target: Callable = func() -> Dictionary: return {}
 
 var _overworld: Overworld
 var _session: Session
 var _fade: Fade
 var _busy := false
+## btn_map paused the game to open the map, so `_on_pause_changed` shows the map and not the pause menu.
+var _map_pending := false
 
 
 ## `show_title` false starts at once (the game is already running when this is called).
@@ -56,6 +62,7 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	if quests != null:
 		quest_screen = _add(QuestScreen.new(), "QuestLog") as QuestScreen
 		quest_screen.quests = quests
+	map_screen = _add(MapScreen.new(), "Map") as MapScreen
 	title.chosen.connect(_on_title_chosen)
 	pause_menu.chosen.connect(_on_pause_chosen)
 	Game.pause_changed.connect(_on_pause_changed)
@@ -70,13 +77,16 @@ func begin(world: Overworld, session: Session, fade: Fade, show_title: bool) -> 
 	for list: MenuList in lists:
 		list.moved.connect(moved.emit)
 		list.activated.connect(func(_i: int) -> void: picked.emit())
+	map_screen.moved.connect(moved.emit)
+	map_screen.closed.connect(_on_map_closed)
 	for box: PromptBox in [title.box, pause_menu.box]:
 		box.moved.connect(moved.emit)
 		box.answered.connect(func(_i: int) -> void: picked.emit())
 	if show_title:
 		_overworld.locked = true
 		_music(&"title")
-		title.show_title(Save.has_save())
+		var old_save := Save.inspect() == Save.Problem.OLDER  # an older save cannot be continued: no Fortsätt row, a notice instead
+		title.show_title(Save.has_save() and not old_save, old_save)
 		if arrive_covered:
 			arrive_covered = false
 			_fade.cover()
@@ -88,9 +98,9 @@ func _exit_tree() -> void:
 		Game.pause_changed.disconnect(_on_pause_changed)
 
 
-## True while a screen of this node is up (the title, the settings, the About screen, the quest log or the pause menu).
+## True while a screen of this node is up (the title, the settings, the About screen, the quest log, the map or the pause menu).
 func is_open() -> bool:
-	return title.is_open or pause_menu.is_open or settings.is_open or about.is_open or (quest_screen != null and quest_screen.is_open)
+	return title.is_open or pause_menu.is_open or settings.is_open or about.is_open or map_screen.is_open or (quest_screen != null and quest_screen.is_open)
 
 
 # ---- the title ----
@@ -132,7 +142,8 @@ func _continue() -> void:
 
 
 func _new_game() -> void:
-	if Save.has_save() and not await title.confirm(Loc.text("ui_new_confirm")):
+	var asks_first := Save.has_save() and Save.inspect() != Save.Problem.OLDER  # the notice has told an older save's owner already
+	if asks_first and not await title.confirm(Loc.text("ui_new_confirm")):
 		title.resume()
 		return
 	await get_tree().process_frame  # after the pick's own sound, which `new_game` cuts
@@ -160,14 +171,19 @@ func _on_pause_changed(is_paused: bool) -> void:
 		pause_menu.close()
 		settings.close()
 		about.close()
+		map_screen.close()
 		if quest_screen != null:
 			quest_screen.close()
 		return
 	if not Profile.in_game or _busy or title.is_open or get_tree().get_first_node_in_group(NO_PAUSE_GROUP) != null:
 		Game.set_paused(false)  # nothing to pause on the title, while a game starts or ends, or in the ending (S14)
 		return
+	if _map_pending:  # btn_map paused the game for the map: no pause menu under it
+		_map_pending = false
+		_show_map()
+		return
 	var can_leave := not EncounterManager.running and not Dialogue.active  # only the way to the title cuts a coroutine off
-	pause_menu.show_pause(can_leave, quest_screen != null)  # reading the log leaves nothing, so it is there during a dialogue too
+	pause_menu.show_pause(can_leave, quest_screen != null, _map_allowed())  # reading the log leaves nothing, so it is there during a dialogue too
 
 
 func _on_pause_chosen(action: StringName) -> void:
@@ -179,6 +195,11 @@ func _on_pause_chosen(action: StringName) -> void:
 			quest_screen.open()
 			await quest_screen.closed
 			pause_menu.resume()
+		&"map":
+			pause_menu.suspend()
+			_show_map()
+			await map_screen.closed
+			pause_menu.resume()
 		&"settings":
 			pause_menu.suspend()
 			settings.open()
@@ -187,6 +208,44 @@ func _on_pause_chosen(action: StringName) -> void:
 		&"title":
 			if await pause_menu.confirm_leave():
 				await _leave_to_title()
+
+
+# ---- the map ----
+
+## btn_map opens the map from the overworld: the game is paused first, so the world stands still under it, and the map takes the place
+## of the pause menu. The press that closes the map is read by the map itself (`MapScreen`), before this node sees it.
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"btn_map") or not _map_key_allowed():
+		return
+	_map_pending = true
+	get_viewport().set_input_as_handled()
+	Game.set_paused(true)
+	_map_pending = false  # still set when the pause was refused (a game that is starting or ending): nothing opens
+	if map_screen.is_open:
+		picked.emit()  # the menu sound, as when the row opens it
+
+
+## True when the player is free on the overworld: no dialogue, encounter, chase or door fade, and no screen of its own (the bag, a market) on top.
+func _map_allowed() -> bool:
+	return (Profile.in_game and not EncounterManager.running and not Dialogue.active and not _overworld.chasing
+			and not _overworld.locked and not _overworld.is_fading() and _overworld.room != null)
+
+
+func _map_key_allowed() -> bool:
+	return (_map_allowed() and not _busy and not get_tree().paused and not is_open()
+			and get_tree().get_first_node_in_group(&"modal_screen") == null
+			and get_tree().get_first_node_in_group(NO_PAUSE_GROUP) == null)
+
+
+## The map was closed. Opened by the key it stood alone on a paused game, which resumes; opened from the pause menu it hands back to it.
+func _on_map_closed() -> void:
+	if get_tree().paused and not pause_menu.is_open:
+		_resume()
+
+
+func _show_map() -> void:
+	var target: Dictionary = map_target.call()
+	map_screen.show_map(_overworld.room_of(RoomData.WORLD), _overworld.room, _overworld.tile, String(target.get("house", "")), String(target.get("text", "")))
 
 
 ## The pause ends a few frames after the key: the press that picked Fortsätt (or cancelled) must not also be read by the

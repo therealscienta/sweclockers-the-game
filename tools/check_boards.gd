@@ -108,16 +108,16 @@ func _play() -> void:
 	_expect(_sprite_at(Vector2i(17, 1)).texture == Art.tile("ov_board_news", "D"), "D1: its news board is untouched")
 
 	# The help post: open, then solved or closed (the same grey), and a wrong first answer leaves it open.
-	_ow.start("MAP", Vector2i(31, 42))
-	var help := _sprite_at(Vector2i(32, 41))
+	_ow.start("MAP", Vector2i(41, 60))
+	var help := _sprite_at(Vector2i(41, 59))
 	_expect(help != null and help.texture == Art.tile("ov_board_help", "MAP"), "MAP: the help post is open")
 	profile.set_flag("help_s2_tried_saklig")
 	_community.helped.emit("help_s2", &"saklig", 0, 0)
-	_expect(_sprite_at(Vector2i(32, 41)).texture == Art.tile("ov_board_help", "MAP"), "MAP: one wrong answer leaves the help post open")
+	_expect(_sprite_at(Vector2i(41, 59)).texture == Art.tile("ov_board_help", "MAP"), "MAP: one wrong answer leaves the help post open")
 	profile.set_flag("help_s2_done")
 	profile.set_flag("help_s2_solved")
 	_community.helped.emit("help_s2", &"snall", 0, 0)
-	_expect(_sprite_at(Vector2i(32, 41)).texture == Art.used("ov_board_help", "MAP"), "MAP: a solved help post is used")
+	_expect(_sprite_at(Vector2i(41, 59)).texture == Art.used("ov_board_help", "MAP"), "MAP: a solved help post is used")
 	profile.flags.erase("help_s2_solved")
 	_expect(_community.help_state("help_s2") == "closed" and _community.is_used({"kind": "help", "id": "help_s2"}), "a closed help post (both answers wrong) is used too")
 

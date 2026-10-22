@@ -1,7 +1,7 @@
 # res://scripts/modes/moderator.gd
 class_name Moderator
 extends Sprite2D
-## S16: the forum Moderator, who chases the player through the town of Övriga ämnen on the map after a second derail link
+## S16: the forum Moderator, who chases the player through the town of Övriga ämnen on the map after a second derail door
 ## (docs/GDD-tech.md section 23). The overworld owns him: it makes him with `begin`, lets him walk with `advance` while it is not
 ## locked, and tests for a catch and an escape, so he knows nothing of Likes, bans or the player's sprite.
 ##
@@ -149,7 +149,36 @@ func distance(a: Vector2i, b: Vector2i) -> int:
 
 ## True for a tile he may stand on: floor of his own town with nothing on it. A door is never open, whoever's it is.
 func is_open(at: Vector2i) -> bool:
-	return STAND.contains(room.glyph(at)) and room.region_at(at) == area and not room.objects.has(at) and not room.doors.has(at)
+	return can_stand(room, area, at)
+
+
+## The same rule for any map: the tiles of the town `town` where a Moderator can stand.
+static func can_stand(world: RoomData, town: String, at: Vector2i) -> bool:
+	return STAND.contains(world.glyph(at)) and world.region_at(at) == town and not world.objects.has(at) and not world.doors.has(at)
+
+
+## Where he appears for a player who lands on `landing`: a tile of the town `steps` tiles from it on his paths, the first one in reading order
+## (row by row, left to right), so the same landing always gives the same chase. When no tile is that far, the farthest one there is.
+static func spawn_for(world: RoomData, landing: Vector2i, town: String, steps: int) -> Vector2i:
+	var dist: Dictionary[Vector2i, int] = {landing: 0}
+	var queue: Array[Vector2i] = [landing]
+	var head := 0
+	while head < queue.size():
+		var at := queue[head]
+		head += 1
+		for dir in DIRS:
+			var near := at + dir
+			if not dist.has(near) and can_stand(world, town, near):
+				dist[near] = dist[at] + 1
+				queue.append(near)
+	var best := landing
+	for tile_at: Vector2i in dist:
+		var d := dist[tile_at]
+		if d > steps:
+			continue
+		if d > dist[best] or (d == dist[best] and (tile_at.y < best.y or (tile_at.y == best.y and tile_at.x < best.x))):
+			best = tile_at
+	return best
 
 
 ## The hammer comes down for the catch; he stands still from now on.

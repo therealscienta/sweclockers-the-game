@@ -18,6 +18,8 @@ Door pairs, thread side – map side: S1(19,5)–MAP(26,37) · M1(10,10)–MAP(7
 
 ## 2. Overworld (A)
 
+> **Replaced on `world-1.0`.** The map, the 19 rooms and the pager pages below are the layout of the game that runs on `main`. On the `world-1.0` branch (V3) they are replaced by `docs/WORLD-1.0.md` and `docs/GDD-tech.md` sections 25 to 28: a 90×64 map, 28 houses with 26 interior rooms, zones by region. This section stays as the record of the old layout until `world-1.0` merges.
+
 The areas sum to 19:20 on the P-02 route. The roads of the map add about one minute of walking (section 6), so the typical run is about 20 minutes, and it meets 8.7 wild fights by the route model of section 6 (the old index met 8.4 by the same model). A pickup in a safe room is a collectible and in any other room a consumable (P-04 picks the ids). Page names are working English and the thread titles are Swedish proposals.
 
 ### The map (MAP)
@@ -513,22 +515,22 @@ Stage numbers, coins, par and boss hits come from `GDD-systems.md` section 5 and
 
 ## 4. Wild encounter table (C)
 
-Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. The map's rows are level 2, the level of Marknad's M2: the M6 balance pass (PR #143) raised them from 1 because the first road fights were the easiest Toppklass in the game. Zone ids are room ids; D2 and G2 split into west and east halves at x 12/13 and x 11/12, and the 35 tiles of the map are one zone, `MAP`. On the map the tiles are drawn as cable tangles; in a thread they stay hidden.
+Enemies are never drawn. Each zone tile rolls `ENC_CHANCE_STEP` (8%) times the zone scale; Entusiast takes ×0.8 (typically from K3 on) and a Repel ×0.3. The level is fixed per zone: page 1 uses the low end of the area range and page 2 the high end. Weights are relative. The map's rows are level 2, the level of Marknad's M2: the M6 balance pass (PR #143) raised them from 1 because the first road fights were the easiest Toppklass in the game. Zone ids are the names of the zones in `data/map_regions.csv` and `data/rooms.csv` (docs/GDD-tech.md section 27): D2 and G2 split into a west and an east zone (`YARD_D_W` and `YARD_D_E` at x 12/13, `YARD_G_W` and `YARD_G_E` at x 11/12), the map's field of 35 tiles is `FIELD_A`, and every other thread is one zone named for its yard or field (the old room ids `MAP`, `M2`, `D3`, `G3`, `K2`, `K3`, `O2` and `O3` became `FIELD_A`, `YARD_M`, `FIELD_B`, `FIELD_C`, `YARD_K`, `FIELD_D`, `OVR` and `HALL_O`). On the map the tiles are drawn as cable tangles; in a thread they stay hidden.
 
 | Zone | Z tiles | Chance per step | Level | Enemy (weight) |
 |---|---|---|---|---|
-| MAP | 35 | 8% | 2 | Betestrollet 6, Intal-fanboy 4 |
-| M2 | 38 | 8% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
-| D2w | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Besserwissern 2 |
-| D2e | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Besserwissern 2 |
-| D3 | 39 | 12% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Besserwissern 2, Betestrollet 1, Spambotten 1 |
-| G2w | 17 | 12% | 5 | Nvidja-fanboy 5, Skalpbotten 3, Gnällspiken 2 |
-| G2e | 18 | 12% | 5 | AMDÖ-fanboy 5, Gnällspiken 3, Skalpbotten 2 |
-| G3 | 39 | 12% | 6 | Nvidja-fanboy 3, AMDÖ-fanboy 3, Gnällspiken 2, Skalpbotten 2 |
-| K2 | 33 | 4.8% | 7 | Besserwissern 4, Skalpbotten 3, Intal-fanboy 3 |
-| K3 | 39 | 12% | 8 | Nvidja-fanboy 4, Besserwissern 3, Intal-fanboy 2, Skalpbotten 1 |
-| O2 | 43 | 12% | 9 | Betestrollet 3, Besserwissern 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
-| O3 | 39 | 12% | 10 | Betestrollet 2, Besserwissern 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
+| FIELD_A | 35 | 8% | 2 | Betestrollet 6, Intal-fanboy 4 |
+| YARD_M | 38 | 8% | 2–3 | Spambotten 4, Skalpbotten 3, AMDÖ-fanboy 3 |
+| YARD_D_W | 18 | 12% | 3 | Intal-fanboy 5, Betestrollet 3, Besserwissern 2 |
+| YARD_D_E | 19 | 12% | 3 | AMDÖ-fanboy 5, Spambotten 3, Besserwissern 2 |
+| FIELD_B | 39 | 12% | 4 | Intal-fanboy 3, AMDÖ-fanboy 3, Besserwissern 2, Betestrollet 1, Spambotten 1 |
+| YARD_G_W | 17 | 12% | 5 | Nvidja-fanboy 5, Skalpbotten 3, Gnällspiken 2 |
+| YARD_G_E | 18 | 12% | 5 | AMDÖ-fanboy 5, Gnällspiken 3, Skalpbotten 2 |
+| FIELD_C | 39 | 12% | 6 | Nvidja-fanboy 3, AMDÖ-fanboy 3, Gnällspiken 2, Skalpbotten 2 |
+| YARD_K | 33 | 4.8% | 7 | Besserwissern 4, Skalpbotten 3, Intal-fanboy 3 |
+| FIELD_D | 39 | 12% | 8 | Nvidja-fanboy 4, Besserwissern 3, Intal-fanboy 2, Skalpbotten 1 |
+| OVR | 43 | 12% | 9 | Betestrollet 3, Besserwissern 2, Gnällspiken 2, Spambotten 2, Intal-fanboy 1, AMDÖ-fanboy 1, Nvidja-fanboy 1 |
+| HALL_O | 39 | 12% | 10 | Betestrollet 2, Besserwissern 2, Gnällspiken 2, Spambotten 1, Intal-fanboy 2, AMDÖ-fanboy 2, Nvidja-fanboy 2 |
 
 Reward at Bra produkt on a first win, Likes/Points, from `E_*_LIKES` and `E_*_POINTS` times `AREA_MULT_*`, rounded half up. Other tiers multiply by `RESULT_MULT_*`, repeats decay (`REPEAT_DECAY`), and a win drops a consumable at `DROP_CHANCE` (15%).
 
@@ -614,7 +616,7 @@ Sensitivity, by the present model: with no `ENC_COOLDOWN_STEPS` it gives 15.4 fi
 - **P-04:** Marknad has four annonstavlor (M1 (4,1), (14,1); M2 (4,1), (15,1)) and a sell spot (M1 (9,1)); the legit Toppklass GPU annons and its Undvik decoy sit in Marknad after boss 1 and Grindvakten checks the true grade. Fyndtrådar has five deal posts in F1, one per retailer thread, in the order Unet (4,1), Webhallon (7,1), Eljätten (10,1), Inkomplett (13,1), NetOffNet (16,1), and the Webhallon and Unet reps in F2 and F3 (hint NPCs, no items). The 22 pickups are unchanged: no `I` tile was added, and one moved, p02 (the Kopp kaffe) from S2 (18,2) to the south-east of Startsidan's square, MAP (34,42).
 - **P-05 and P-06 (the map tileset):** the map is drawn from `ts_ov_map.png` (16 slots wide), which keeps the slot contract of the other overworld sets (slots 0 to 63: the wall autotile redrawn as a hedge, the floor, the help post and pickup, and a copy of the Startsidan props and decor) and adds seven building fronts of 4×3 tiles (S 64, M 68, F 72, D 76 in rows 4 to 6, G 112, K 116, O 120 in rows 7 to 9) and the single tiles `ov_road` (124–127), `ov_tangle` (140–141), `ov_barrier` (142), `ov_door_building` (143) and `ov_sign_door` (156–157). `ov_sign_crumb` stays a file because it stands in the pinned threads. Until the sheet exists the engine draws stand-ins, and the art is on hold until Dennis has connected Leonardo (2026-10-20). The full list is in `/mnt/project-files/world-map/tile-list.md`. New tiles for the stages are unchanged. The two rep NPCs reuse the Webhallon and Unet clerk sprites.
 - **P-08:** the Swedish thread titles in section 2 are proposals to polish. Written for the map: the town names on the band, `Låst: …` for a barrier, `Startsidan >` for the breadcrumb sign, eleven door signs (`thread_sign_*`), and the new Stammisen lines (S1 after the news, the tangles hint, O1's greeting). Board headlines, help-post questions and the rep hints are unchanged.
-- **Map engine (S15):** the formats are in `docs/GDD-tech.md` section 22. This chapter relies on `way` for the arrivals, the `barrier` and `crumb` kinds, the `sign` object kind, `map_regions.csv`, rectangular props, `zone_sprite` and the `fact:region:X` quest facts.
+- **Map engine (S15):** the formats are in `docs/GDD-tech.md` section 22. This chapter relies on `way` for the arrivals, the `barrier` and `crumb` kinds, the `sign` object kind, `map_regions.csv`, rectangular props, zone rectangles (since V4, instead of `zone_sprite`) and the `fact:region:X` quest facts.
 
 ASSUMED:
 - File `docs/GDD-levels.md`; one new constant, `OW_HAZARD_PCT` (10% of max HP per step onto a `~` tile, never below 1 HP).

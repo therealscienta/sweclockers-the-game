@@ -1,0 +1,1 @@
+| 2026-10-21 | V4 spawn zones by region (world-1.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | the zone model in `RoomData`, `Overworld` and `RoomView`, the re-keyed data, `tools/route_model.py` and its fixture, `tools/check_zones.gd` and its fixture, the updated checks, GDD-tech section 27 as built |
