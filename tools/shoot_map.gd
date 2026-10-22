@@ -30,7 +30,7 @@ func _initialize() -> void:
 	await process_frame
 	ow.start(RoomData.WORLD, Vector2i(9, 5), Vector2i.UP)
 	await process_frame
-	ow.get_node("World/Player").visible = false
+	ow.get_node("World/Actors/Player").visible = false
 	ow.get_node("World/Prompt").visible = false
 	var size: Vector2i = ow.room.pixel_size()
 	var whole := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
