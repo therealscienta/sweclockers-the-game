@@ -1,0 +1,126 @@
+# Builds a release and publishes it as a GitHub Release with the Windows exe (docs/GIT-STRATEGY.md, docs/RELEASE.md).
+# A tag vX.Y.Z (or vX.Y.Z-rc.N, published as a pre-release) on release/X.Y exports the web and Windows builds from the
+# pinned Godot, runs every check, packs the zips the way tools/release.sh does and attaches them to the release.
+# tools/check_release_tag.sh refuses a tag that is not on its release branch or whose project.godot version differs.
+# A pull request that changes the release machinery, and the Actions tab, run the same build and keep the files as an
+# artifact of the run (14 days) without publishing anything.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - tools/check_release_tag.sh
+      - tools/docker/fetch_godot.py
+      - tools/pack_release.py
+  workflow_dispatch:
+
+# A release is never cancelled half way; a newer push to a pull request makes its older dry run pointless.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      # Full history: the tag check needs to know which release branch holds the commit.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        run: tools/check_release_tag.sh "$GITHUB_REF_NAME"
+
+      # The pinned editor and only the web and Windows templates (a few tens of MB out of the 1.3 GB file). Godot 4.7.2 writes
+      # the exe's icon and file properties itself, so neither rcedit nor Wine is needed.
+      - name: Install Godot
+        run: |
+          pin="$(sed -n 's/^engine_pin="\(.*\)"$/\1/p' project.godot)"
+          mkdir -p "$HOME/.local/bin"
+          python3 -I tools/docker/fetch_godot.py "$pin" x86_64 https://github.com/godotengine/godot/releases/download "$HOME/.local/bin/godot" web,windows
+          echo "GODOT=$HOME/.local/bin/godot" >> "$GITHUB_ENV"
+
+      # tools/forge.py and tools/check_leonardo.py (run by check_all.sh) need Pillow and numpy.
+      - name: Install Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil python3-numpy
+
+      - name: Export web and Windows
+        run: tools/build.sh all
+
+      - name: Run the checks
+        run: tools/check_all.sh
+
+      - name: Pack the zips
+        run: python3 tools/pack_release.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: build/release/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files
+          path: release-files
+
+      # The newest tag of the highest version is the release GitHub shows as Latest; a fix to an older line (v0.4.1 after
+      # v1.0.0) and a release candidate are not.
+      - name: Publish the release
+        run: |
+          prerelease=()
+          latest=false
+          if [[ "$TAG" == *-rc.* ]]; then
+            prerelease=(--prerelease)
+          elif [ "$TAG" = "$(git tag -l 'v[0-9]*' | grep -v -- '-rc\.' | sort -V | tail -1)" ]; then
+            latest=true
+          fi
+          {
+            echo "**SweClockers: The Game $TAG**, commit ${GITHUB_SHA::7}."
+            cat <<'EOF'
+
+          - **Windows:** unpack `SweClockers_the_Game_windows_*.zip` and run the exe. The exe is not code-signed, so Windows asks first ("Mer information", then "Kör ändå").
+          - **Web:** `SweClockers_the_Game_web_*.zip` is a static site: unpack it and serve the folder from a web server (it does not run from `file://`).
+          - `SHA256.txt` checks the zips (`sha256sum -c SHA256.txt`); `BUILD.txt` has the sizes and the exe's own hash.
+
+          SHA-256:
+          ```
+          EOF
+            cat release-files/SHA256.txt
+            echo '```'
+          } > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists: replacing its files."
+            gh release upload "$TAG" release-files/* --clobber
+          else
+            gh release create "$TAG" release-files/* --verify-tag --title "SweClockers: The Game $TAG" \
+              --notes-file notes.md --generate-notes "${prerelease[@]}" --latest="$latest"
+          fi

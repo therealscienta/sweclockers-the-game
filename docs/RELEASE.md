@@ -1,12 +1,24 @@
 # Release guide (S13)
 
-How a milestone build gets from `main` to two files: one web zip and one Windows zip. The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
+How a build gets from a release branch (`docs/GIT-STRATEGY.md`) to two files: one web zip and one Windows zip. The plan's rule is that every milestone has a playable URL and a Windows zip. The technical side is in `docs/GDD-tech.md` (section 16).
 
 **Hosting (19 Oct, updated 22 Oct).** The contest does not require a playable link or any hosting (plan section 1, finding 11), and itch.io is on hold. Dennis chose on 22 Oct to host the web build himself behind Cloudflare's proxy, from a Docker image: see `docs/HOSTING.md` (the `Dockerfile` exports the game itself, or packs the web zip's contents). Nothing in the release pipeline depends on it: the web zip is a static site (unzip it and serve the folder from any web server; no special headers are needed because the build is single-threaded) and the Windows zip is a file you hand out. The itch.io steps below stay ready for when, or if, that is chosen.
 
-## Make a release
+## Release on GitHub (the usual way)
 
-From a clean, committed tree on the commit you want to ship:
+A release is a version tag on a release branch (`docs/GIT-STRATEGY.md` has the branches, the backport recipe and the settings). Once the release PR that sets `config/version` is merged into `release/X.Y`, Dennis tags its tip and pushes the tag:
+
+```
+git fetch origin
+git tag -a v1.0.0 -m "SweClockers: The Game 1.0.0" origin/release/1.0     # v1.0.0-rc.1 for a candidate
+git push origin v1.0.0
+```
+
+`.github/workflows/release.yml` does the rest in about 10 minutes: `tools/check_release_tag.sh` (right name, matching `config/version`, commit on `release/X.Y`), the pinned Godot and its web and Windows templates from `tools/docker/fetch_godot.py`, `tools/build.sh all`, `tools/check_all.sh`, `tools/pack_release.py`, then a GitHub Release named after the tag with the Windows zip (the exe inside), the web zip, `SHA256.txt` and `BUILD.txt`. A `-rc.N` tag is a pre-release. The same build runs without publishing for a pull request that changes the workflow and from the Actions tab (Release, Run workflow, any branch), and keeps its files as the run's artifact for 14 days. It does not run the Wine and browser smoke tests of `tools/release.sh`; run those on the downloaded zips when a release is for testers. A private repository's release files can only be downloaded by people with access to it.
+
+## Make a release by hand
+
+The same pipeline on your own machine, from a clean, committed tree on the commit you want to ship:
 
 ```
 GODOT=/path/to/godot tools/release.sh        # Windows Git Bash: PYTHON=python GODOT=... tools/release.sh
@@ -44,7 +56,7 @@ What it needs, and what it says when one is missing:
 - **Godot 4.7.2.stable**, the standard build (not .NET), found through `-Godot`, then the `GODOT` environment variable (set it once with `setx GODOT "C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe"` and open a new terminal), then `godot.exe` on PATH. Another version is refused, because the project is pinned (`-AnyVersion` overrides, for a look and not for a build you hand out).
 - **The 4.7.2 export templates**, installed once in Godot: Editor, Manage Export Templates, Download and Install (or Install From File with `Godot_v4.7.2-stable_export_templates.tpz`). The script looks for `windows_release_x86_64.exe` in `%APPDATA%\Godot\export_templates\4.7.2.stable\` (and in `editor_data\` next to a self-contained Godot) and stops with the steps when it is not there. `-SkipTemplateCheck` skips the look if you keep them elsewhere.
 - **Python 3** (standard library only) for `tools/check_strings.py`, which assembles `locale/strings.csv`. It tries `PYTHON` (`py -3` is fine), `py -3`, `python` and `python3`.
-- **rcedit** is optional. Without it the exe works the same but has Godot's stock icon and file properties, and the script says so at the end (see "Exe icon and file properties" below).
+- **rcedit** is optional. Without it the exe works the same but has Godot's stock icon and file properties, and the script says so at the end (see "Exe icon and file properties" below; Godot 4.7.2 sets them itself).
 - **Git** is optional. Without it, or in a folder that is not a clone, the stamp says commit `unknown`.
 
 Close the game before building again: Windows will not let the script replace a running exe. `tools/release.sh` stays the way to make the files you upload (it also runs the checks and packs the zips). This script builds from the working tree, so a stamp that says "with uncommitted changes" is not a build to release.
@@ -98,7 +110,7 @@ Extract the zip, then:
 
 ## Exe icon and file properties
 
-The Windows preset sets `application/modify_resources=true` and `application/icon="res://icon.svg"` (the pixel-art clock), so the exe shows it in Explorer and the taskbar, and its Properties say product name, description and version (`config/version`). Godot does this with `rcedit`, which only runs on Windows or under Wine, so the machine that exports needs it once:
+The Windows preset sets `application/modify_resources=true` and `application/icon="res://icon.svg"` (the pixel-art clock), so the exe shows it in Explorer and the taskbar, and its Properties say product name, description and version (`config/version`). Godot used to do this with `rcedit`, which only runs on Windows or under Wine, so the exporting machine needed it once. **Godot 4.7.2 writes the icon and the version resource itself** (checked 22 Oct on a Linux box with no rcedit setting, no Wine and no `rcedit` file: the exe's six `RT_ICON` images differ from the template's, and its version resource says `SweClockers: The Game`, `0.4.0.0`), which is why the release workflow installs neither. The steps below still work and are only needed for a Godot that does not:
 
 - **Windows:** download `rcedit-x64.exe` from https://github.com/electron/rcedit/releases (v2.0.0, MIT), then Editor, Editor Settings, Export, Windows, Rcedit.
 - **Linux or macOS:** the same file plus Wine (`apt install wine64`). Set Rcedit to the exe and Wine to `/usr/lib/wine/wine64`. A headless machine without the editor adds two lines under `[resource]` in `~/.config/godot/editor_settings-4.7.tres`: `export/windows/rcedit = "/path/to/rcedit-x64.exe"` and `export/windows/wine = "/usr/lib/wine/wine64"`. Make the Wine prefix once (`wineboot --init` under `xvfb-run`) before the first export.
@@ -107,7 +119,7 @@ Checked on 19 Oct with rcedit 2.0.0 (sha256 `3e7801db1a5edbec91b49a24a094aad776c
 
 ## Known limits
 
-- The exe's icon and file properties need `rcedit` set up on the machine that exports (next section). Without it the export still works and the exe keeps Godot's stock icon; `tools/pack_release.py` prints a notice and `BUILD.txt` says which it is.
+- On a Godot older than 4.7.2 the exe's icon and file properties may need `rcedit` set up on the machine that exports (the section above). Without it the export still works and the exe keeps Godot's stock icon; `tools/pack_release.py` prints a notice and `BUILD.txt` says which it is.
 - The exe is unsigned. The page explains the warning; the web build is the front door.
 - A browser visitor with a save starts over with Nytt spel on the title (it asks first). `?new_game` and `?continue` in the page's URL skip the title; the play tests use them.
 - The web build is about 45 MB unpacked (15 MB as a zip, mostly the engine's `index.wasm`), so a first load on a slow connection takes a while and shows Godot's loading bar. Browsers cache it after that.
