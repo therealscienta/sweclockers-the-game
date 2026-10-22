@@ -1,7 +1,7 @@
 # res://tools/shoot_battle.gd
 extends SceneTree
 ## Not a check: takes screenshots of the battle screen in the real engine, one per enemy, so a layout or a sprite can be seen
-## in place. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_battle.gd -- <outdir> [enemy ...]
+## in place. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_battle.gd -- --out=<dir> [enemy ...]
 ## (no enemy ids = all eight; a boss_ id fights its boss battle and shoots its poses too). The enemy plays its first line, then the shot is taken once the intro typed out; `hurt` also
 ## takes the hit pose of both sides, and `fx` plays an attack so the spark and the damage number are in the frame.
 

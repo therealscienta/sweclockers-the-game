@@ -102,6 +102,10 @@ func _place() -> void:
 	_expect(sprite.position == Vector2(5 * TILE, 7 * TILE), "the node stays at the tile's top left, the sort key of its row")
 	Art.stand(sprite, low)
 	_expect(sprite.offset == Vector2.ZERO, "going back to a 16 px strip takes the rise away")
+	Art.stand(sprite, tall, true)
+	_expect(sprite.region_enabled and sprite.region_rect == Rect2(0, 0, TILE * 4, TILE) and sprite.offset == Vector2.ZERO and sprite.hframes == 4, "a bust shows the top 16 rows of every frame, on the tile")
+	Art.stand(sprite, tall)
+	_expect(not sprite.region_enabled and sprite.offset == Vector2(0, -8), "and a whole 24 px frame after it is whole again")
 	sprite.free()
 	var stand_in := TallSprites.player_strips()
 	_expect(stand_in.size() == 6 and (stand_in["walk_d"] as Texture2D).get_size() == Vector2(TILE * 4, 24) and (stand_in["idle_r"] as Texture2D).get_size() == Vector2(TILE, 24), "the stand-in Swec has the six strips at 16x24")
@@ -183,9 +187,9 @@ func _engine() -> void:
 	Input.action_release(&"btn_right")
 	for i in 40:
 		await process_frame
-	# a mixed screen: the 16 px Stammisen of the real files beside the 24 px Swec
+	# a mixed screen: a 16 px Stammisen (a stand-in: the real files are 24 px since A3) beside the 24 px Swec
 	TallSprites.uninstall()
-	TallSprites.install()
+	TallSprites.install([], ["stammisen"])
 	await _world()
 	_ow.start("S1", Vector2i(9, 5), Vector2i.UP)
 	await process_frame
@@ -199,6 +203,9 @@ func _engine() -> void:
 	_ow.start("F1")
 	await process_frame
 	_expect(_actor_on(Vector2i(10, 0)) != null and _actor_on(Vector2i(13, 0)) != null and _actor_on(Vector2i(16, 0)) != null, "the three clerks of F1 are characters of Actors")
+	var clerk := _actor_on(Vector2i(10, 0))
+	_expect(clerk != null and clerk.region_enabled and clerk.region_rect.size == Vector2(clerk.texture.get_width(), TILE) and clerk.offset == Vector2.ZERO and clerk.hframes == 2, "a clerk behind a counter is shown from the waist up (%s)" % str(clerk.region_rect if clerk != null else "-"))
+	_expect(clerk != null and clerk.global_position.y >= 0.0, "so his head is on the screen on the top row, where a 24 px frame would put it above it")
 	_ow.start("S1")
 	await process_frame
 	_ow.start("S1")
@@ -207,14 +214,14 @@ func _engine() -> void:
 	for child in _ow.get_node("World/Actors").get_children():
 		people += 1 if child is Sprite2D else 0
 	_expect(people == 2, "a room entered twice holds the player and its one NPC, no leftovers (%d)" % people)
-	# the real 16 px Swec: nothing moves
+	# the real Swec files (A1), 16x24 like the stand-in
 	TallSprites.uninstall()
 	await _world()
 	_ow.start("S1", Vector2i(9, 5), Vector2i.UP)
 	await process_frame
 	player = _ow.get_node("World/Actors/Player")
-	_expect(player.texture.get_height() == 16 and player.offset == Vector2.ZERO and player.position == Vector2(9 * TILE, 5 * TILE), "the redrawn files are not here yet: the 16 px Swec stands where he stood")
-	_expect(_ow.player_center() == player.global_position + Vector2(8, 8), "and the effects aim at the middle of the tile")
+	_expect(player.texture.get_height() == 24 and player.offset == Vector2(0, -8) and player.position == Vector2(9 * TILE, 5 * TILE), "the redrawn files are 24 px tall: the real Swec stands at his tile's top left, 8 px into the tile above")
+	_expect(_ow.player_center() == player.global_position + Vector2(8, 4), "and the effects aim at the middle of the sprite")
 	# the Moderator: his 16x16 strips are not touched, and he is sorted with the rest
 	TallSprites.install()
 	_ow.derail_warned = func() -> bool: return true
@@ -285,11 +292,11 @@ func _hud() -> void:
 	_expect(is_equal_approx(hud._status.modulate.a, low) and is_equal_approx(hud._band.modulate.a, 1.0), "the plate fades and the band, at the bottom, does not (%f, %f)" % [hud._status.modulate.a, hud._band.modulate.a])
 	ow.room.grid[0] = top
 	hud.place_for(ow.room)
-	# the 16 px Swec of today's files: nothing fades
+	# the real Swec files, 16x24 like the stand-in: the band fades the same
 	TallSprites.uninstall()
 	ow.start("S1", Vector2i(5, 1), Vector2i.DOWN)
 	await _frames(30)
-	_expect(ow.player_rect() == Rect2(80, 18, 16, 16) and is_equal_approx(hud._band.modulate.a, 1.0), "a 16 px Swec on row 1 only touches the band: it stays as it was (%s)" % str(ow.player_rect()))
+	_expect(ow.player_rect() == Rect2(80, 10, 16, 24) and is_equal_approx(hud._band.modulate.a, low), "the real Swec on row 1 reaches under the band and fades it (%s)" % str(ow.player_rect()))
 	_remove_saves()
 	main.queue_free()
 	await process_frame
