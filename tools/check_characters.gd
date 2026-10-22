@@ -102,6 +102,10 @@ func _place() -> void:
 	_expect(sprite.position == Vector2(5 * TILE, 7 * TILE), "the node stays at the tile's top left, the sort key of its row")
 	Art.stand(sprite, low)
 	_expect(sprite.offset == Vector2.ZERO, "going back to a 16 px strip takes the rise away")
+	Art.stand(sprite, tall, true)
+	_expect(sprite.region_enabled and sprite.region_rect == Rect2(0, 0, TILE * 4, TILE) and sprite.offset == Vector2.ZERO and sprite.hframes == 4, "a bust shows the top 16 rows of every frame, on the tile")
+	Art.stand(sprite, tall)
+	_expect(not sprite.region_enabled and sprite.offset == Vector2(0, -8), "and a whole 24 px frame after it is whole again")
 	sprite.free()
 	var stand_in := TallSprites.player_strips()
 	_expect(stand_in.size() == 6 and (stand_in["walk_d"] as Texture2D).get_size() == Vector2(TILE * 4, 24) and (stand_in["idle_r"] as Texture2D).get_size() == Vector2(TILE, 24), "the stand-in Swec has the six strips at 16x24")
@@ -183,9 +187,9 @@ func _engine() -> void:
 	Input.action_release(&"btn_right")
 	for i in 40:
 		await process_frame
-	# a mixed screen: the 16 px Stammisen of the real files beside the 24 px Swec
+	# a mixed screen: a 16 px Stammisen (a stand-in: the real files are 24 px since A3) beside the 24 px Swec
 	TallSprites.uninstall()
-	TallSprites.install()
+	TallSprites.install([], ["stammisen"])
 	await _world()
 	_ow.start("S1", Vector2i(9, 5), Vector2i.UP)
 	await process_frame
@@ -199,6 +203,9 @@ func _engine() -> void:
 	_ow.start("F1")
 	await process_frame
 	_expect(_actor_on(Vector2i(10, 0)) != null and _actor_on(Vector2i(13, 0)) != null and _actor_on(Vector2i(16, 0)) != null, "the three clerks of F1 are characters of Actors")
+	var clerk := _actor_on(Vector2i(10, 0))
+	_expect(clerk != null and clerk.region_enabled and clerk.region_rect.size == Vector2(clerk.texture.get_width(), TILE) and clerk.offset == Vector2.ZERO and clerk.hframes == 2, "a clerk behind a counter is shown from the waist up (%s)" % str(clerk.region_rect if clerk != null else "-"))
+	_expect(clerk != null and clerk.global_position.y >= 0.0, "so his head is on the screen on the top row, where a 24 px frame would put it above it")
 	_ow.start("S1")
 	await process_frame
 	_ow.start("S1")

@@ -28,15 +28,37 @@ static func npc_strip(jacket: Color) -> Texture2D:
 	return _strip("d", 2, false, jacket, Palette.PAPER, true)
 
 
-## Puts the stand-in Swec, and a 24 px strip for each id of `npcs` (an NPC id of data/objects.csv or data/clerks.csv), where `Art`
-## finds them.
-static func install(npcs: Array = []) -> void:
+## A two-frame idle strip of a 16 px person, for the mixed screens: the real NPC files are 24 px since A3 (22 Oct), so a 16 px one has
+## to be made. The head sinks a pixel on the second frame and the feet stay on the bottom row.
+static func low_npc_strip(jacket: Color) -> Texture2D:
+	var image := Image.create_empty(W * 2, 16, false, Image.FORMAT_RGBA8)
+	for frame in 2:
+		var x := frame * W
+		var sink := frame
+		image.fill_rect(Rect2i(x + 4, 12, 4, 4), Palette.INK)
+		image.fill_rect(Rect2i(x + 8, 12, 4, 4), Palette.INK)
+		image.fill_rect(Rect2i(x + 5, 12, 2, 3), Palette.STEEL)
+		image.fill_rect(Rect2i(x + 9, 12, 2, 3), Palette.STEEL)
+		image.fill_rect(Rect2i(x + 3, 7 + sink, 10, 6 - sink), Palette.INK)
+		image.fill_rect(Rect2i(x + 4, 8 + sink, 8, 4 - sink), jacket)
+		image.fill_rect(Rect2i(x + 4, 0 + sink, 8, 8), Palette.INK)
+		image.fill_rect(Rect2i(x + 5, 1 + sink, 6, 6), Palette.PAPER)
+		image.fill_rect(Rect2i(x + 6, 3 + sink, 1, 1), Palette.INK)
+		image.fill_rect(Rect2i(x + 9, 3 + sink, 1, 1), Palette.INK)
+	return ImageTexture.create_from_image(image)
+
+
+## Puts the stand-in Swec, a 24 px strip for each id of `npcs` and a 16 px strip for each id of `low` (an NPC id of data/objects.csv
+## or data/clerks.csv), where `Art` finds them.
+static func install(npcs: Array = [], low: Array = []) -> void:
 	var strips := player_strips()
 	for anim: String in strips:
 		Art._cache[PLAYER_PATH % anim] = strips[anim]
 	var jackets: Array[Color] = [Palette.VIOLET, Palette.FOREST, Palette.MAROON]
 	for i in npcs.size():
 		Art._cache[NPC_PATH % npcs[i]] = npc_strip(jackets[i % jackets.size()])
+	for i in low.size():
+		Art._cache[NPC_PATH % low[i]] = low_npc_strip(jackets[i % jackets.size()])
 
 
 ## Forgets every stand-in: `Art` loads the real files again the next time it is asked.
