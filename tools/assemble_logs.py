@@ -107,7 +107,10 @@ def introduced_at():
 
     All three come from the history, so the same row gets the same file name on main and on world-1.0."""
     legacy = [str(out.relative_to(ROOT)) for out, _ in LEDGERS.values()]
-    run = subprocess.run(["git", "log", "--reverse", "--no-merges", "--format=%x00%ct", "-p", "-U0", "--"] + legacy,
+    refs = ["HEAD"]
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], cwd=ROOT, capture_output=True).returncode == 0:
+        refs.append("MERGE_HEAD")  # in the middle of a merge the rows may come from the side that is merged in
+    run = subprocess.run(["git", "log", "--reverse", "--no-merges", "--format=%x00%ct", "-p", "-U0"] + refs + ["--"] + legacy,
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False)
     added, stamp, path, commit = {}, None, None, 0
     for line in run.stdout.split("\n"):
