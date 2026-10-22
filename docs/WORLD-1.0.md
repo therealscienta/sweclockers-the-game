@@ -122,7 +122,7 @@ Two open plots.
 
 ### The people of the new houses (V9)
 
-Each of the eight new content houses has a person with a first talk and a rotation of seven to ten lines; the tables of `docs/GDD-tech.md` section 25 ("As built, V9") say how they are wired. Their sprites are the Stammisen stand-in until batch 5 (A6).
+Each of the eight new content houses has a person with a first talk and a rotation of seven to ten lines; the tables of `docs/GDD-tech.md` section 25 ("As built, V9") say how they are wired. Their sprites are the eight 16×24 figures of A6 (`tools/forge_art/npcs.py`), drawn in the forge; they wore the Stammisen stand-in until then.
 
 | House | Name tag | What they are about | Reacts to |
 |---|---|---|---|

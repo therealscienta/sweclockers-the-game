@@ -83,7 +83,7 @@ func _strips() -> void:
 			for x in TILE:
 				feet = feet or image.get_pixel(frame * TILE + x, h - 1).a > 0.0
 			_expect(feet, "%s: frame %d has a pixel on the bottom row" % [file, frame])
-	_expect(seen == 19, "the 19 overworld strips were found: 6 of the Swec, 8 NPCs and 5 of the Moderator (%d)" % seen)
+	_expect(seen == 27, "the 27 overworld strips were found: 6 of the Swec, 16 NPCs (8 painted in A3, 8 drawn in A6) and 5 of the Moderator (%d)" % seen)
 
 
 # ---- part 2: the helper ----
