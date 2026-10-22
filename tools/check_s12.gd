@@ -75,6 +75,11 @@ func _initialize() -> void:
 		quit(1)
 
 
+## The Likes of a new save (data/constants.csv START_LIKES), so the check follows a retune.
+func _start() -> int:
+	return _game.const_int("START_LIKES")
+
+
 func _expect(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
@@ -205,7 +210,7 @@ func _setup_game() -> void:
 func _check_overworld() -> void:
 	var p := _profile
 	_expect(_main.get_child(_main.get_child_count() - 1) == _session and _session != null, "Main holds the Cheat and the Session, the Session last")
-	_expect(p.in_game and p.likes == 20 and p.hp == p.max_hp and p.flags.is_empty(), "a new game: 20 Likes, full HP, no flags")
+	_expect(p.in_game and p.likes == _start() and p.hp == p.max_hp and p.flags.is_empty(), "a new game: START_LIKES, full HP, no flags")
 	_expect(_cheat.available(), "the cheat is available in a quiet overworld")
 	_expect(not _cheat.flash.playing(), "no flash before the code")
 
@@ -223,7 +228,7 @@ func _check_overworld() -> void:
 	_expect(_talked.is_empty(), "the final A did not talk to Stammisen in front of the player (%s)" % str(_talked))
 	_expect(_dialogue.active and _ow.locked, "the joke line is a dialogue and locks the overworld")
 	_expect(_box_text() == Loc.text("ui_konami_first", {"n": 99}), "the line reads: Konami-koden! ... +99 upp-tummar, full HP (%s)" % _box_text().replace("\n", " / "))
-	_expect(p.likes == 20 + 99, "the first code pays 99 Likes (%d)" % p.likes)
+	_expect(p.likes == _start() + 99, "the first code pays 99 Likes (%d)" % p.likes)
 	_expect(p.hp == p.max_hp, "and fills HP (%d/%d)" % [p.hp, p.max_hp])
 	_expect(p.has_flag("cheat_konami") and p.has_flag("invincible"), "and sets cheat_konami and invincible")
 	_expect(_cheat.buffer.size() == 0, "the buffer is empty after the code")
@@ -236,7 +241,7 @@ func _check_overworld() -> void:
 	await _wait(0.5)
 	_expect(not _cheat.flash.playing(), "the flash is over after its four frames")
 	var saved := _saved()
-	_expect(saved.get("flags", {}).get("cheat_konami") == true and saved.get("flags", {}).get("invincible") == true and saved.get("likes") == 119.0, "the flags and the Likes are in the autosave")
+	_expect(saved.get("flags", {}).get("cheat_konami") == true and saved.get("flags", {}).get("invincible") == true and saved.get("likes") == float(_start() + 99), "the flags and the Likes are in the autosave")
 
 	# Invincible in the overworld: a hazard step costs nothing.
 	_expect(p.hazard(0.5) == 0 and p.damage(7) == 0, "invincible: damage and hazards are 0")
@@ -246,14 +251,14 @@ func _check_overworld() -> void:
 	await _sequence(CODE)
 	_expect(_events.size() == 2 and _events[1] == [false, false], "the second code is not a first one and turns invincibility off (%s)" % str(_events))
 	_expect(_box_text() == Loc.text("ui_konami_off"), "the line says Odödlighet: av (%s)" % _box_text())
-	_expect(p.likes == 119 and p.hp == p.max_hp and not p.has_flag("invincible") and p.has_flag("cheat_konami"), "no Likes again, HP full, invincibility off (%d, %d)" % [p.likes, p.hp])
+	_expect(p.likes == _start() + 99 and p.hp == p.max_hp and not p.has_flag("invincible") and p.has_flag("cheat_konami"), "no Likes again, HP full, invincibility off (%d, %d)" % [p.likes, p.hp])
 	await _close_dialogue()
 	await _frames(2)
 	_expect(_hud._hp_numbers.text == "%d/%d" % [p.max_hp, p.max_hp], "the HUD shows the HP again (%s)" % _hud._hp_numbers.text)
 	_expect(p.damage(4) == 4, "the player can be hurt again")
 	await _sequence(CODE)
 	_expect(_events.size() == 3 and _events[2] == [false, true] and _box_text() == Loc.text("ui_konami_on"), "the third code turns it on again (%s)" % str(_events))
-	_expect(p.likes == 119 and p.hp == p.max_hp, "still 119 Likes and full HP")
+	_expect(p.likes == _start() + 99 and p.hp == p.max_hp, "still the same Likes and full HP")
 	await _close_dialogue()
 	await _frames(2)
 
@@ -351,9 +356,9 @@ func _check_overworld() -> void:
 	# A new game is a new save: the code pays again.
 	_session.new_game()
 	await _frames(2)
-	_expect(_profile.likes == 20 and not _profile.has_flag("cheat_konami") and not _profile.has_flag("invincible"), "a new game forgets the cheat")
+	_expect(_profile.likes == _start() and not _profile.has_flag("cheat_konami") and not _profile.has_flag("invincible"), "a new game forgets the cheat")
 	await _sequence(CODE)
-	_expect(_events.size() == count + 1 and _events[count] == [true, true] and _profile.likes == 119, "and the code pays 99 Likes again (%d)" % _profile.likes)
+	_expect(_events.size() == count + 1 and _events[count] == [true, true] and _profile.likes == _start() + 99, "and the code pays 99 Likes again (%d)" % _profile.likes)
 	await _close_dialogue()
 	await _frames(2)
 	_marks.append("overworld")
@@ -395,7 +400,7 @@ func _check_battle() -> void:
 	_expect(battle._player_numbers.text == "%d/%d" % [battle.rules.max_hp, battle.rules.max_hp], "the plate shows the full HP (%s)" % battle._player_numbers.text)
 	_expect(battle.state == 1 and battle.rules.round_no == 1 and battle.rules.last_action == "", "the final A chose nothing in the menu")
 	_expect(battle.cursor == 0, "the arrows walked the cursor back to the first row (%d)" % battle.cursor)
-	_expect(p.likes == 119 and p.hp == p.max_hp, "no Likes again, the profile is full too")
+	_expect(p.likes == _start() + 99 and p.hp == p.max_hp, "no Likes again, the profile is full too")
 	await _close_dialogue()
 	await _frames(2)
 	_expect(battle.state == 1 and battle.rules.round_no == 1 and battle.rules.last_action == "", "closing the line chose nothing either")
@@ -512,7 +517,7 @@ func _check_debug() -> void:
 		_expect(dbg.run(&"rank") and p.rank == rank and p.points == p.threshold(rank), "F6 lifts the rank to %d (rank %d, %d points)" % [rank, p.rank, p.points])
 	_expect(not dbg.run(&"rank") and p.rank == 5, "and does nothing at Legend")
 	p.set_hp(3)
-	_expect(dbg.run(&"god") and p.has_flag("invincible") and p.hp == p.max_hp and not p.has_flag("cheat_konami") and p.likes == 20, "F8 turns invincibility on and fills HP without the Konami payout or flag")
+	_expect(dbg.run(&"god") and p.has_flag("invincible") and p.hp == p.max_hp and not p.has_flag("cheat_konami") and p.likes == _start(), "F8 turns invincibility on and fills HP without the Konami payout or flag")
 	_expect(dbg.run(&"god") and not p.has_flag("invincible"), "and off again")
 	# warp: every room in the order of rooms.csv, on a floor tile
 	var ids: Array[String] = []

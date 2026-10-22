@@ -5,7 +5,7 @@ ACTION_SEC_AVG,17,s,Community action; used for pacing only
 STAGE_SEC_MIN,60,s,Clean-run time of the shortest boss stage
 STAGE_SEC_MAX,90,s,Clean-run time of the longest boss stage
 STAGE_TILES_MAX,100,tiles,Widest boss stage
-START_LIKES,20,likes,Likes in a new save
+START_LIKES,30,likes,"Likes in a new save (V10: 20 left the average player at 51 Likes at the first Unet shop, 9 short of the Decent Quad-Core, and the Attack-only player then needed 8.8 tries for boss 1; 30 makes it 1.6)"
 HP_BASE,30,hp,Max HP at Nybörjare
 HP_PER_RANK,5,hp,Added per rank index 0 to 5; Legend has 55
 ATK_BASE,8,atk,ATK at Nybörjare
@@ -28,8 +28,8 @@ DEFEAT_LIKES_PCT,0.25,ratio,Share of Likes lost on a battle defeat
 DEFEAT_LIKES_CAP,60,likes,Maximum Likes lost on a defeat
 INV_SLOTS,12,slots,Inventory stacks
 STACK_MAX,9,items,Per stack
-ENC_CHANCE_STEP,0.08,ratio,Roll per tile stepped onto in a zone; zones may scale it by 0.5 to 1.5
-ENC_COOLDOWN_STEPS,12,steps,No rolls after a fight
+ENC_CHANCE_STEP,0.14,ratio,Roll per tile stepped onto in a zone; zones may scale it by 0.4 to 1.5 (V10: 0.08 gave 7 fights on the typical run of the 1.0.0 world; 0.14 gives 12.4)
+ENC_COOLDOWN_STEPS,10,steps,No rolls after a fight
 ENC_PITY_STEPS,40,steps,Zone steps without a fight before one is forced
 ENC_ROOM_GRACE_STEPS,5,steps,No rolls after entering a room
 ENC_TRANSITION_SEC,1.2,s,"Input lock, flash and the 'A wild X appears!' line: the line takes half of it at least and stays as long as Game.read_sec(line) when that is longer; btn_a ends it early"
@@ -459,7 +459,7 @@ BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteent
 BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"
 BB_TIER_UTMARKT_HP,0.45,ratio,"Boss clear tier: HP share left for Utmärkt"
 BB_TIER_BRA_HP,0.2,ratio,"Boss clear tier: HP share left for Bra produkt; less is Missar målet"
-BB_CLEAR_POINTS,250,points,"Boss clear: Points on the first clear, times the tier (the stages paid ST_CLEAR_POINTS plus time and coins, 360 to 390 at Toppklass); V10 retunes the rank pace"
+BB_CLEAR_POINTS,300,points,"Boss clear: Points on the first clear, times the tier (the stages paid ST_CLEAR_POINTS plus time and coins, 360 to 390 at Toppklass); V10: a competent player reaches Entusiast before boss 3 and Legend before boss 4 (also without the Nya medlemmen errand), an average one is a rank below at boss 4"
 BB1_CLEAR_LIKES,28,likes,"Boss 1 clear: Likes on the first clear, times the tier (the stage's clear Likes plus its coins, rounded)"
 BB2_CLEAR_LIKES,34,likes,"Boss 2 clear: Likes on the first clear, times the tier"
 BB3_CLEAR_LIKES,42,likes,"Boss 3 clear: Likes on the first clear, times the tier"
