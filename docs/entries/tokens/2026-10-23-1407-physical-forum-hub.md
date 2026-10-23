@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum, Startsidan and Fyndtrådar (the hub's skin and kit, the Dagens fynd board and the five deal counters) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, six single Godot checks, six engine screenshot runs and about ten Pillow previews in the container CPU; no Leonardo credits |
