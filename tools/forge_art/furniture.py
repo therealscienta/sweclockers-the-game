@@ -297,7 +297,7 @@ def papers() -> Canvas:
 STAIRS_TOP_SLOT = 142
 
 
-def stairs_top_piece(material: str) -> Canvas:
+def stairs_top_piece(material) -> Canvas:
     """The hanging above the stairs (`interiors.stairs_top`) as a kit piece, in the set's stair material."""
     from forge_art import interiors           # interiors imports the looks, which import this module; the import is local to keep it acyclic
     c = Canvas(TILE, TILE)
