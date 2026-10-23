@@ -2,7 +2,8 @@
 
 Tiles are drawn once in slot letters and baked per area by `forge.py`:
 F floor, S speck, W wall, R rim, A accent, H accent shade. Digits are literal
-palette colours (0 ink, 4 paper). Budget: five colours per tile.
+palette colours (0 ink, 4 paper). Budget: five colours per tile, eight for the
+interactables (the coffee corner and the boards), which are things in the room.
 
 Wall autotile index = N*1 + E*2 + S*4 + W*8, where a bit is set when that
 neighbour is solid (wall, door, or outside the room). Slot order in the
@@ -151,68 +152,80 @@ def pickup_base(frame: int) -> list[str]:
     return c.rows()
 
 
+# The interactables of a thread (23 Oct, the physical forum, docs/ART-BIBLE.md section 12.9): things that stand on the floor in the same
+# 3/4 view, light and ink outline as the furniture kit, in fixed colours (no slot letters, so they look the same in every area), eight
+# colours a frame like a kit cell (`forge.py`, OBJECT_BUDGET). The pickup base and the padlock above are left as they were.
+
 def kaffemaskin(frame: int) -> list[str]:
-    """Drip coffee maker: mist tower and head, a glass pot of coffee on the
-    base with a lime ready light, and a steam curl that sways between frames."""
+    """A coffee corner: an oak cabinet with a steel drip machine on it, its glass pot of coffee, a lime ready light, a paper mug and a
+    steam curl (no outline) that sways between the two frames."""
     c = Canvas(16, 16)
-    c.rect(2, 2, 10, 4, "3")                             # head
-    c.rect(2, 2, 10, 2, "4")
-    c.rect(2, 5, 5, 12, "3")                             # tower
-    c.rect(2, 3, 2, 12, "4")
-    c.rect(8, 5, 9, 5, "0")                              # nozzle
-    c.rect(2, 13, 14, 14, "0")                           # base
-    c.rect(2, 13, 14, 13, "3")
-    c.pts("c", (4, 14), (5, 14))                         # ready light
-    c.rect(8, 7, 13, 12, "0")                            # pot
-    c.rect(9, 8, 12, 9, "4")
-    c.rect(9, 10, 12, 11, "5")
-    c.pts("0", (14, 8), (14, 9), (14, 10))               # handle
-    steam = [(11, 5), (12, 4), (11, 3), (12, 2), (11, 1)] if frame == 0 else \
-            [(12, 5), (11, 4), (12, 3), (11, 2), (12, 1)]
+    c.rect(1, 10, 14, 15, "5")                           # cabinet: oak top, brown front, a door line and two knobs
+    c.rect(1, 10, 14, 11, "k")
+    c.rect(1, 10, 14, 10, "l")
+    c.rect(7, 12, 7, 15, "0")
+    c.pts("k", (5, 13), (9, 13))
+    c.rect(2, 1, 9, 9, "2")                              # machine: steel, lit top and left edge
+    c.rect(2, 1, 9, 2, "i")
+    c.rect(2, 3, 2, 9, "i")
+    c.rect(4, 4, 8, 4, "0")                              # the brew head
+    c.rect(4, 5, 8, 9, "i")                              # the glass pot
+    c.rect(4, 7, 8, 9, "5")                              # coffee in it
+    c.px(5, 6, "4")
+    c.px(3, 6, "c")                                      # ready light
+    c.rect(11, 7, 13, 9, "4")                            # a mug
+    c.px(14, 8, "4")
+    c.outline("0")
+    steam = [(12, 5), (11, 4), (12, 3), (13, 2)] if frame == 0 else [(12, 5), (13, 4), (12, 3), (11, 2)]
     c.pts("4", *steam)
     return c.rows()
 
 
 def board_news(frame: int) -> list[str]:
-    """News board: a framed article card with a picture, headline bars and a
-    new-post dot that blinks (red, on in frame 0)."""
+    """The news board: a notice board on two legs, an oak frame round the paper, a red masthead with a title line, a picture (a sky with
+    a cloud) and the lines of two articles, and a new-post dot that blinks (gold, on in frame 0)."""
     c = Canvas(16, 16)
-    c.rect(1, 1, 14, 14, "R")
-    c.rect(2, 2, 14, 14, "A")
-    c.rect(3, 3, 13, 13, "4")
-    c.rect(4, 4, 7, 7, "0")                              # picture
-    c.pts("4", (5, 5))
-    c.rect(9, 4, 12, 4, "0")                             # headline
-    c.rect(9, 6, 12, 6, "0")
-    c.rect(4, 9, 12, 9, "0")                             # body copy
-    c.rect(4, 11, 10, 11, "0")
+    c.rect(3, 12, 3, 15, "5")                            # legs
+    c.rect(12, 12, 12, 15, "5")
+    c.rect(1, 1, 14, 12, "k")                            # frame
+    c.rect(2, 2, 13, 11, "4")                            # paper
+    c.rect(2, 2, 13, 3, "8")                             # masthead
+    c.rect(4, 3, 9, 3, "4")
+    c.rect(3, 5, 6, 8, "e")                              # picture
+    c.pts("4", (4, 6), (5, 6), (5, 5))
+    for y in (5, 7, 9):
+        c.rect(8, y, 12, y, "2")
+    c.rect(3, 10, 7, 10, "2")
     if frame == 0:
-        c.rect(11, 11, 12, 12, "8")
+        c.px(12, 3, "a")
+    c.outline("0")
     return c.rows()
 
 
 QMARK = grid("""
-000
-..0
-.0.
-...
-.0.
+.ddd.
+d...d
+....d
+..dd.
+..d..
+.....
+..d..
 """)
 
 
 def board_help(frame: int) -> list[str]:
-    """Help post: a post card with a gold question bubble that bobs 1 px."""
+    """The help post: a flip chart on a walnut easel, a big navy question mark on its paper, the sheet's curl in cloud; the mark nudges
+    up 1 px in frame 1."""
     c = Canvas(16, 16)
-    c.rect(1, 9, 14, 15, "R")
-    c.rect(2, 10, 14, 15, "A")
-    c.rect(3, 11, 13, 14, "4")
-    c.rect(4, 12, 12, 12, "0")
-    c.rect(4, 14, 9, 14, "0")
-    y = frame
-    c.rect(4, 0 + y, 10, 8 + y, "0")                     # bubble
-    c.rect(5, 1 + y, 9, 7 + y, "a")
-    c.pts("0", (6, 9 + y), (7, 9 + y))                   # tail
-    c.stamp(QMARK, 6, 2 + y)
+    c.rect(3, 11, 3, 15, "j")                            # easel legs
+    c.rect(12, 11, 12, 15, "j")
+    c.rect(7, 12, 8, 14, "j")
+    c.rect(2, 1, 13, 11, "4")                            # the pad
+    c.rect(2, 1, 13, 1, "2")                             # its clip
+    c.rect(11, 2, 13, 11, "i")                           # the curl of the sheet
+    c.rect(2, 11, 13, 11, "i")
+    c.stamp(QMARK, 5, 2 - frame)
+    c.outline("0")
     return c.rows()
 
 

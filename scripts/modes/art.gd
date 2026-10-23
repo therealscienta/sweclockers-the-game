@@ -51,8 +51,9 @@ const CRATES: Dictionary[String, Array] = {
 	"interact_prompt": [Palette.GOLD, Palette.PAPER],
 }
 ## Palette index -> the index it turns to on a used board (`used`): the dark accents go to steel and the light ones to mist, ink,
-## dusk, steel, mist and paper stay, so the board keeps its shape and reads as switched off in every area.
-const USED_GREY: Array[int] = [0, 1, 2, 3, 4, 2, 3, 2, 2, 2, 3, 2, 3, 2, 3, 2]
+## dusk, steel, mist and paper stay, so the board keeps its shape and reads as switched off in every area. The world's mid-tones do the
+## same by their lightness (under L* 50 to steel, from 50 up to mist), the neutral ones too, so a used board is in the five greys.
+const USED_GREY: Array[int] = [0, 1, 2, 3, 4, 2, 3, 2, 2, 2, 3, 2, 3, 2, 3, 2, 2, 3, 3, 2, 2, 3, 2, 3, 2, 3, 2, 3, 3, 3, 2, 3]
 const PEOPLE: Array[Color] = [Palette.RED, Palette.ORANGE, Palette.NAVY, Palette.FOREST, Palette.VIOLET, Palette.STEEL]
 
 static var _cache: Dictionary[String, Texture2D] = {}
@@ -77,7 +78,7 @@ static func skin(id: String, area: String) -> Texture2D:
 
 
 ## A board that has paid out: the last frame of its strip with the accents turned grey, one frame that stands still. Whatever the
-## area drew the board in, it stays in the 16 colours (`USED_GREY`). `id` is the board's tile id, as `tile` takes it.
+## area drew the board in, it stays in the palette (`USED_GREY`). `id` is the board's tile id, as `tile` takes it.
 static func used(id: String, area := "") -> Texture2D:
 	var key := "used:%s:%s" % [id, area]
 	if not _cache.has(key):

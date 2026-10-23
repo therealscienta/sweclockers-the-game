@@ -5,7 +5,8 @@ extends RefCounted
 ## pickups.csv. Legend (docs/GDD-levels.md section 1): # wall, . floor, R road, D door, B boss link, N NPC, A board or help
 ## post, S shop point, K Kaffemaskin, I pickup, Z encounter zone, ~ hazard, P new-game start. The area props and
 ## decor of the tileset (slots 41 to 63) are placed by data/props.csv, not by a glyph: a prop stands on a `#` tile and keeps
-## it solid, decor lies over a `.` or `Z` tile and is only drawn.
+## it solid, decor lies over a `.` or `Z` tile and is only drawn, and a hanging (a window, a pinboard, the top of a flight of stairs) is
+## decor on the face of a wall, drawn over it, and the wall stays solid.
 ## A room is as big as its grid. A thread is one screen (COLS x ROWS); a bigger room, the map, scrolls (docs/GDD-tech.md section 22).
 
 ## The size of the screen in tiles: a thread is one screen, and a room of this size has a fixed view.
@@ -18,6 +19,9 @@ const NO_TILE := Vector2i(-1, -1)
 const BLOCK_SLOTS: Array[int] = [41, 45]
 const FIRST_SINGLE_SLOT := 49
 const FIRST_DECOR_SLOT := 53
+## The interior sets' furniture and hangings start here, the rows under the skin (the physical forum of 23 Oct, docs/ART-BIBLE.md
+## section 12.9): a piece of furniture is a rectangle of props.csv, a hanging a single slot on a wall's face.
+const FIRST_KIT_SLOT := 112
 ## The tile of the screen the player stands on in a room that scrolls: 9 tiles to the left of them, 10 to the right, and the
 ## middle of the 11 rows.
 const FOLLOW_COL := 9
@@ -93,6 +97,7 @@ var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home};
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
 var decor: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over a . or Z tile; the player walks over it
+var hangings: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over the face of a # wall tile (a window, a board on the wall); the wall stays solid
 var signs: Dictionary[Vector2i, String] = {}  ## the town signs hung on a hedge (town_signs.csv, A5): the tile of the left half -> the sprite id of its two-frame strip; they are pictures, not objects
 var clerks: Dictionary[Vector2i, String] = {}  ## the NPC sprite of a person who stands on a # tile behind a shop point (clerks.csv): drawn over the wall, never an object
 var rect_props: Array[Dictionary] = []  ## {at, w, h, slot}: the rectangles of props.csv with `w` and `h`, which a room without a tileset draws as a stand-in building
@@ -342,9 +347,9 @@ func arrival(door_tile: Vector2i, way := "") -> Dictionary:
 	return {"tile": door_tile + facing, "facing": facing}
 
 
-## One row of props.csv: a block anchored at its top left tile, a single prop, a piece of decor, or (with `w` and `h`) a
-## rectangle read from the tileset row by row, such as the front of a building. A rectangle's tiles that are `#` or `D` are props
-## and the rest decor.
+## One row of props.csv: a block anchored at its top left tile, a single prop, a piece of decor (a hanging when its tile is a wall), or
+## (with `w` and `h`) a rectangle read from the tileset row by row, such as the front of a building or a piece of furniture. A
+## rectangle's tiles that are `#` or `D` are props and the rest decor.
 func _place_prop(at: Vector2i, slot: int, w := 0, h := 0) -> void:
 	if w > 0 and h > 0:
 		rect_props.append({"at": at, "w": w, "h": h, "slot": slot})
@@ -356,6 +361,8 @@ func _place_prop(at: Vector2i, slot: int, w := 0, h := 0) -> void:
 					props[tile] = piece
 				else:
 					decor[tile] = piece
+	elif slot >= FIRST_DECOR_SLOT and glyph(at) == "#":
+		hangings[at] = slot
 	elif slot >= FIRST_DECOR_SLOT:
 		decor[at] = slot
 	elif slot in BLOCK_SLOTS:

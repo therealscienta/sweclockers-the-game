@@ -4,8 +4,9 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "PROPS CHECK PASS" when all checks hold.
 ## Props stand on `#` tiles and decor lies on `.` or `Z` tiles, so no grid, no floor count and no path changes: this check holds the
 ## table to that, to the tileset (every slot it names is drawn) and to the hidden zones (decor must not outline them). A row with
-## `w` and `h` is a rectangle of the tileset (a building front on the map), which may cover `#` and `D` tiles and, until the room's
-## tileset is drawn, is a stand-in.
+## `w` and `h` is a rectangle of the tileset (a building front on the map, a piece of furniture in a thread), which may cover `#` and
+## `D` tiles and, until the room's tileset is drawn, is a stand-in. Decor on a `#` tile is a hanging (a window, a pinboard, the top of
+## a flight of stairs), which is only allowed on the face of a wall: a wall tile with a tile that is not wall south of it.
 
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 ## Decor on a zone tile has to be at least this share of the decor density on plain floor, or the lane shows up as a bare patch.
@@ -49,7 +50,7 @@ func _expect(ok: bool, what: String) -> void:
 
 
 func _valid_slot(slot: int) -> bool:
-	return slot in RoomData.BLOCK_SLOTS or (slot >= RoomData.FIRST_SINGLE_SLOT and slot <= 63)
+	return slot in RoomData.BLOCK_SLOTS or (slot >= RoomData.FIRST_SINGLE_SLOT and slot <= 63) or slot >= RoomData.FIRST_KIT_SLOT
 
 
 ## The rows themselves: a known room, a slot of the table, a tile of the room, and nothing on a tile twice.
@@ -63,7 +64,7 @@ func _table(rows: Array[Dictionary]) -> void:
 			continue
 		var slot := int(row.slot)
 		var rect := _is_rect(row)
-		_expect(rect or _valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52) or decor (53 to 63)" % [where, slot])
+		_expect(rect or _valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52), decor (53 to 63) or a kit piece (from %d)" % [where, slot, RoomData.FIRST_KIT_SLOT])
 		_expect(row.what != "", "%s: says what it is" % where)
 		var at := Vector2i(int(row.col), int(row.row))
 		var cells: Array[Vector2i] = [at]
@@ -78,6 +79,9 @@ func _table(rows: Array[Dictionary]) -> void:
 			if rect:
 				_expect(room.glyph(cell) in ["#", "D", ".", "Z", "R"], "%s: a rectangle lies on wall, door or floor tiles (%s)" % [where, room.glyph(cell)])
 				_expect(cell.x >= 0 and cell.y >= 0 and cell.x < room.cols and cell.y < room.rows, "%s: a rectangle is inside the room" % where)
+			elif slot >= RoomData.FIRST_DECOR_SLOT and room.glyph(cell) == "#":
+				_expect(room.glyph(cell + Vector2i.DOWN) != "#", "%s: a hanging is on the face of a wall (a tile that is not wall south of it)" % where)
+				_expect(room.hangings.get(cell, -1) == slot, "%s: RoomData reads the row as a hanging" % where)
 			elif slot >= RoomData.FIRST_DECOR_SLOT:
 				_expect(room.glyph(cell) in [".", "Z"], "%s: decor lies on a . or Z tile (%s)" % [where, room.glyph(cell)])
 				_expect(not _in_front_of_door(room, cell), "%s: decor leaves the tile in front of a door open" % where)
@@ -169,18 +173,22 @@ func _tilesets(rows: Array[Dictionary]) -> void:
 			_expect(not drawn[area].get_region(Rect2i(Art.slot_rect(slot))).is_invisible(), "%s (%s, %s): slot %d of the %s tileset is drawn" % [row.room, row.col, row.row, slot, area])
 
 
-## The room view reads the table: a wall next to a prop is open on that side, and a block's four tiles carry four slots.
+## The room view reads the table: a piece of furniture is a rectangle read row by row from its slot, a rug the same on floor tiles,
+## a hanging hangs on the wall's face, and a wall next to a prop is open on that side. Stationära is the area in the look of the physical
+## forum that this pins down; the other areas are redrawn by several hands, so none of them is named here.
 func _view() -> void:
-	var m1 := _rooms["M1"]
-	_expect(m1.props.get(Vector2i(8, 1), 0) == 49, "M1 (8, 1) is the brass scale")
-	_expect([m1.props.get(Vector2i(5, 7), 0), m1.props.get(Vector2i(6, 7), 0), m1.props.get(Vector2i(5, 8), 0), m1.props.get(Vector2i(6, 8), 0)] == [41, 42, 43, 44], "M1's market stall reads slots 41 to 44")
-	_expect([m1.props.get(Vector2i(13, 7), 0), m1.props.get(Vector2i(14, 7), 0), m1.props.get(Vector2i(13, 8), 0), m1.props.get(Vector2i(14, 8), 0)] == [45, 46, 47, 48], "M1's crate stack reads slots 45 to 48")
-	var s1 := _rooms["S1"]
-	_expect([s1.props[Vector2i(4, 3)], s1.props[Vector2i(5, 3)], s1.props[Vector2i(4, 4)], s1.props[Vector2i(5, 4)]] == [41, 42, 43, 44], "S1's first block reads TL TR BL BR as slots 41 to 44")
+	var d1 := _rooms["D1"]
+	_expect([d1.props.get(Vector2i(4, 3), 0), d1.props.get(Vector2i(5, 3), 0), d1.props.get(Vector2i(4, 5), 0), d1.props.get(Vector2i(5, 5), 0)] == [112, 113, 144, 145], "D1's first workstation reads its rectangle row by row from slot 112")
+	# no room lays a rug for now (Dennis, 23 Oct: he places them himself), so the rule is pinned on a spare copy of D1
+	var spare: RoomData = RoomData.load_all()["D1"]
+	spare._place_prop(Vector2i(8, 4), 148, 4, 2)
+	_expect(spare.decor.get(Vector2i(8, 4), 0) == 148 and spare.decor.get(Vector2i(11, 5), 0) == 148 + 3 + RoomData.SHEET_COLS and not spare.props.has(Vector2i(8, 4)), "a rug on floor tiles is decor, read the same way")
+	_expect(not d1.decor.values().has(148), "D1 lays no rug")
+	_expect(d1.hangings.get(Vector2i(15, 0), 0) == 124 and not d1.props.has(Vector2i(15, 0)), "D1's window hangs on the north wall and is no prop")
 	var view := RoomView.new()
-	view.set_room(m1)
-	# (8, 0) is outer wall with a prop below it: open to the south, solid to the other three sides.
-	_expect(view._wall_mask(Vector2i(8, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(8, 0)))
+	view.set_room(_rooms["D2"])
+	# (2, 0) is outer wall with a desk below it: open to the south, solid to the other three sides.
+	_expect(view._wall_mask(Vector2i(2, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(2, 0)))
 	_expect(view._wall_mask(Vector2i(0, 0)) == 15, "a plain corner keeps its mask (%d)" % view._wall_mask(Vector2i(0, 0)))
 	view.free()
 

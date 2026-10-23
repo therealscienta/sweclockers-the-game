@@ -2,8 +2,9 @@
 
 A frame is a list of equal-length strings, one character per pixel.
 Characters: `.` transparent, 0-9 a-f the palette index (docs/ART-BIBLE.md
-section 1), and for tile masters the slot letters F S W R A H that
-`bake` swaps for the area's colours.
+section 1), g-v the world's mid-tones (tiles and tilesets only), and for
+tile masters the slot letters F S W R A H that `bake` swaps for the
+area's colours.
 """
 from __future__ import annotations
 
@@ -16,13 +17,23 @@ PALETTE = {
     "4": "f1efe6", "5": "6a4332", "6": "d9a877", "7": "7d1f3a",
     "8": "d6334a", "9": "f08a24", "a": "f6c93b", "b": "1f6b4a",
     "c": "a0e860", "d": "274bb0", "e": "5cb7ee", "f": "8a4fc0",
+    # The world's mid-tones (23 Oct, docs/ART-BIBLE.md section 1): wood, plaster, glass, leaves and the in-betweens of the neutral
+    # ramp, for tiles and tilesets only (`WORLD_ONLY`); a character, an item, a battle sprite or a UI part keeps the 16 above.
+    "g": "42476a", "h": "7e87a7", "i": "d3d9e7", "j": "45291f",
+    "k": "9a6a44", "l": "efd8ad", "m": "a8472f", "n": "c08d2c",
+    "o": "163f33", "p": "4f9a3e", "q": "237876", "r": "6cc5b8",
+    "s": "3b7fd8", "t": "bfe5f7", "u": "4b2a6b", "v": "c29ae6",
 }
 KEY = {
     "ink": "0", "dusk": "1", "steel": "2", "mist": "3", "paper": "4",
     "brown": "5", "sand": "6", "maroon": "7", "red": "8", "orange": "9",
     "gold": "a", "forest": "b", "lime": "c", "navy": "d", "sky": "e",
-    "violet": "f",
+    "violet": "f", "slate": "g", "pewter": "h", "cloud": "i", "walnut": "j",
+    "oak": "k", "cream": "l", "rust": "m", "ochre": "n", "pine": "o", "leaf": "p", "teal": "q", "aqua": "r",
+    "azure": "s", "ice": "t", "plum": "u", "lilac": "v",
 }
+BASE = "0123456789abcdef"            # the 16 every asset may use
+WORLD_ONLY = "ghijklmnopqrstuv"      # the mid-tones: tiles and tilesets only
 SLOTS = "FSWRAH"  # floor, speck, wall, rim, accent, accent shade
 
 # Accent shift per area (ART-BIBLE section 1). Boss stages reuse their region:

@@ -6,6 +6,7 @@ become wall, a ground floor gets its one door in the middle of the bottom wall, 
 zones moved out onto the map) become floor.
 Glyphs as docs/GDD-levels.md section 1, plus `U` and `V` (stairs up and down).
 """
+from forge_art.looks import AREA_SKIN, LOOKS
 
 # slot -> what, per tileset (the words of the existing rows of data/props.csv)
 _HUB = {41: "post block", 45: "quote block", 49: "avatar slot", 50: "reply box", 51: "pinned note", 52: "scrollbar post", 53: "divider",
@@ -26,6 +27,10 @@ WHAT = {
           61: "cobweb SE", 62: "rubber duck", 63: "doodle"},
 }
 
+# kit slot -> what, per area (each set's look module, `tools/forge_art/look_<area>.py`): the furniture, hangings and rugs of the physical
+# forum, by the words props.csv uses
+KIT_WHAT = {area: LOOKS[skin].KIT_WHAT for area, skin in AREA_SKIN.items()}
+
 CARRIED = ["S1", "M1", "F1", "D1", "D2", "D3", "G1", "K1", "O1", "O3"]
 # the carried rooms' own attributes in rooms.csv: id: (area, safe, zone, zone_id, zone_scale, hazard, page, pages)
 CARRIED_ROW = {
@@ -34,13 +39,16 @@ CARRIED_ROW = {
     "G1": ("G", 1, "", "", 0, "", 0, 0), "K1": ("K", 1, "", "", 0, "", 0, 0), "O1": ("O", 1, "", "", 0, "", 0, 0),
     "O3": ("O", 0, "all", "HALL_O", 0.6, "", 0, 0),
 }
-# stairs of the carried two-floor house D2/D3: (col, row), the glyph goes on the room's own tile
-CARRIED_STAIRS = {"D2": (17, 2, "U"), "D3": (17, 2, "V")}
+# stairs of the carried two-floor house D2/D3: (col, row), the glyph goes on the room's own tile. Against the north wall since the
+# physical forum (23 Oct), as G2's and K2's are, so the flight climbs into the wall above it (the hanging `stairs_top`).
+CARRIED_STAIRS = {"D2": (17, 1, "U"), "D3": (17, 1, "V")}
 # the boss link of a second floor, and a pinned thread's breadcrumb sign (the sign's tile): room: tile
 BOSS_LINKS = {"D3": (16, 0, "B1"), "G3": (7, 0, "B2"), "K3": (7, 0, "B3"), "O3": (16, 0, "B4")}
 CRUMBS = {"M1": (8, 9), "F1": (1, 7), "D1": (8, 9), "G1": (6, 9), "K1": (8, 9), "O1": (6, 9)}
 
-# id: area, safe, zone, zone_id, zone_scale, hazard, page, pages, grid, blocks (2x2 at the top left), singles, decor, objects, pickups
+# id: area, safe, zone, zone_id, zone_scale, hazard, page, pages, grid, blocks (2x2 at the top left), singles, decor, objects, pickups,
+# and `kit`: pieces of the set's kit rows as (col, row, slot, w, h), a piece of furniture or a rug a rectangle of w x h tiles at its top
+# left, one tile w = h = 0 (on a wall a hanging on its face, on the floor decor; KIT_WHAT names them)
 ROOMS = {
     "S2": dict(area="S", row=("S", 1, "", "", 0, "", 0, 0), grid=[
         "#########",
@@ -126,7 +134,8 @@ ROOMS = {
         "#....##.#",
         "#.I.....#",
         "####D####"],
-        blocks=[(5, 2, 41)], singles=[], decor=[(3, 1, 62), (6, 1, 63), (1, 4, 59), (7, 4, 60)],
+        blocks=[], singles=[], decor=[],
+        kit=[(5, 2, 116, 2, 2), (2, 0, 124, 0, 0), (4, 0, 141, 0, 0), (6, 0, 140, 0, 0), (7, 4, 143, 0, 0)],
         objects=[(1, 2, "npc", "joke_d4", "chassifragaren")], pickups=[("p26", 2, 4, "con_pizza", "consumable")]),
     "G2": dict(area="G", row=("G", 1, "", "", 0, "", 1, 2), grid=[
         "##############",
@@ -138,6 +147,7 @@ ROOMS = {
         "#...........I#",
         "#######D######"],
         blocks=[(3, 3, 41), (9, 3, 45)], singles=[], decor=[(5, 2, 63), (5, 5, 58), (9, 5, 59), (2, 2, 60), (12, 4, 57)],
+        kit=[(11, 0, 142, 0, 0)],
         objects=[(7, 4, "help", "help_g2", "ov_board_help"), (11, 2, "npc", "grindvakten", "grindvakten")],
         pickups=[("p10", 1, 1, "con_pizza", "consumable"), ("p11", 12, 6, "con_energi", "consumable")]),
     "G3": dict(area="G", row=("G", 1, "", "", 0, "", 2, 2), grid=[
@@ -170,6 +180,7 @@ ROOMS = {
         "#I..~~....~~I#",
         "#######D######"],
         blocks=[(2, 1, 41), (8, 1, 45)], singles=[], decor=[(3, 4, 58), (10, 5, 61), (9, 4, 60), (4, 5, 62), (6, 3, 63), (12, 3, 59)],
+        kit=[(11, 0, 142, 0, 0)],
         objects=[(7, 4, "help", "help_k2", "ov_board_help")],
         pickups=[("p15", 12, 6, "con_ignorelista", "consumable"), ("p16", 1, 6, "con_kaffe", "consumable")]),
     "K3": dict(area="K", row=("K", 0, "hidden", "FIELD_D", 1.5, "ov_pool", 2, 2), grid=[
@@ -208,4 +219,4 @@ ROOMS = {
 ROOM_ORDER = ["S1", "S2", "S3", "S4", "MAP", "M1", "M2", "M3", "F1", "F2", "F3", "F4", "D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4",
               "K1", "K2", "K3", "K4", "O1", "O2", "O3"]
 # stairs of the three new two-floor houses: ground (col, row), the second floor's, and the gate of the ground floor's stairs
-STAIRS = {"D2": ((17, 2), (17, 2), ""), "G2": ((11, 1), (11, 1), "flag:crysis_open"), "K2": ((11, 1), (11, 1), "")}
+STAIRS = {"D2": ((17, 1), (17, 1), ""), "G2": ((11, 1), (11, 1), "flag:crysis_open"), "K2": ((11, 1), (11, 1), "")}

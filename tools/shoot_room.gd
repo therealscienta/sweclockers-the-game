@@ -4,13 +4,15 @@ extends SceneTree
 ## the game). Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_room.gd -- --out=<dir> <room[@col,row]> ...
 ## Each room is entered at its start, or at `col,row`, faces down and is shot once the objects have drawn. A room can carry flags
 ## to look at a later state: `S1+news_s1_done` sets the flag first (the board then shows the look of a used one), and
-## `F1+fynd_used` spends this cycle's Gilla.
+## `F1+fynd_used` spends this cycle's Gilla. `--wait=<sec>` waits longer before each shot: 11 s lets the first quest's toast go too,
+## which a shot of a room's art wants.
 
-## Long enough for the room's title banner, the "Sparat." toast and a quest toast to go.
+## Long enough for the room's title banner and the "Sparat." toast to go.
 const WAIT_SEC := 5.0
 const SAVE_PATH := "user://shoot_room.json"
 
 var _out := "user://shots"
+var _wait_sec := WAIT_SEC
 
 
 func _initialize() -> void:
@@ -19,6 +21,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)
+		elif a.begins_with("--wait="):
+			_wait_sec = float(a.substr(7))
 		else:
 			specs.append(a)
 	if specs.is_empty():
@@ -52,7 +56,7 @@ func _initialize() -> void:
 				root.get_node("Profile").set_flag(flags[i])
 		world.start(where[0], at)
 		world.refresh_objects()
-		await _wait(WAIT_SEC)
+		await _wait(_wait_sec)
 		await _shot(spec.replace("@", "_").replace(",", "_").replace("+", "_"))
 	for path in [SAVE_PATH, SAVE_PATH + ".bad", SAVE_PATH + ".tmp"]:
 		DirAccess.remove_absolute(path)

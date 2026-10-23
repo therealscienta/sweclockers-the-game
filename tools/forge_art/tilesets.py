@@ -12,7 +12,8 @@ background so the floor under them shows through.
   28     lock overlay   29-30 pickup base          Multi-tile props run TL TR BL BR.
   31-32  Kaffemaskin    33-34 news board  35-36 help board
 """
-from forge_art import area_tiles, interiors, tiles
+from forge_art import area_tiles, furniture, interiors, tiles
+from forge_art.looks import LOOKS
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
@@ -430,51 +431,25 @@ DECOR_D = [ribbon("WE"), ribbon("NS"), ribbon("NE"), ribbon("NW"), ribbon("SE"),
            loose_floppy(), printout(), cable_tangle(), coffee_ring(), sticky_note()]
 
 
-def stairs(up: bool) -> list[str]:
-    """The stairs of a house (`U` leads up, `V` down), for the sets that have a second floor (D, G, K): a flight of six treads between two
-    rails in an ink well, in the set's rim and wall colours, with a gold arrow. Up is lit all the way; down fades into the dark at the far
-    end (the top of the tile)."""
-    c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, "0")
-    c.rect(1, 1, 2, 14, "W")
-    c.rect(13, 1, 14, 14, "W")
-    c.rect(2, 1, 2, 14, "R")
-    c.rect(13, 1, 13, 14, "R")
-    shade = {0: ("1", "0"), 1: ("1", "1"), 2: ("W", "1")}
-    for k in range(6):
-        y = 2 + 2 * k
-        top, riser = ("R", "W") if up or k > 2 else shade[k]
-        c.rect(3, y, 12, y, top)
-        c.rect(3, y + 1, 12, y + 1, riser)
-    arrow = ["...aa...", "..aaaa..", ".aaaaaa.", "...aa...", "...aa...", "...aa..."]
-    if not up:
-        arrow = arrow[::-1]
-    x0, y0 = 4, 3 if up else 8
-    for dy, row in enumerate(arrow):                    # an ink halo first, so the arrow reads over the treads
-        for dx, ch in enumerate(row):
-            if ch == "a":
-                for hy in (-1, 0, 1):
-                    for hx in (-1, 0, 1):
-                        c.px(x0 + dx + hx, y0 + dy + hy, "0")
-    for dy, row in enumerate(arrow):
-        for dx, ch in enumerate(row):
-            if ch == "a":
-                c.px(x0 + dx, y0 + dy, "a")
-    return c.rows()
-
-
-STAIRS = [stairs(True), stairs(False)]                  # slots 64-65 of the D, G and K sets
-
-
 def tileset(props: list[list[str]], decor: list[list[str]], skin: str, boss_link: list[list[str]] | None = None,
             with_stairs: bool = False) -> list[list[str]]:
-    """The 112 slots of an interior set: 0-63 as ever, the stairs in 64 and 65 for a set whose houses have a second floor (`with_stairs`),
-    and the skin of its interior (A5, `interiors.py`) in 80-95 (the wall) and 96-99 (the floors); the rest is blank."""
+    """The 176 slots of an interior set: 0-63 as ever, the stairs in 64 and 65 for a set whose houses have a second floor (`with_stairs`),
+    the skin of its interior (A5, `interiors.py`) in 80-95 (the wall) and 96-99 (the floors), 100-111 blank, and the kit rows of the
+    physical forum (23 Oct, the look module's `kit()`) in 112-175. A set drawn in the new look also takes its exit door and boss door
+    from its skin (`interiors.doors`), and the stairs are drawn in the set's material (its look module's `STAIRS`)."""
     assert len(props) == 12 and len(decor) == 11, (len(props), len(decor))
     wall, floor = interiors.skin(skin)
     out = shared(boss_link) + props + decor
-    out += (STAIRS + [BLANK] * 14) if with_stairs else [BLANK] * 16
-    return out + wall + floor + [BLANK] * 12
+    for slot, frame in interiors.doors(skin).items():
+        if slot < 37 or boss_link is not None:
+            out[slot] = frame
+    if with_stairs:
+        material = LOOKS[skin].STAIRS
+        out += [interiors.stairs_up(material), interiors.stairs_down(material)] + [BLANK] * 14
+    else:
+        out += [BLANK] * 16
+    out += wall + floor + [BLANK] * 12
+    return out + furniture.kit(LOOKS[skin].kit())
 
 
 ASSETS = [

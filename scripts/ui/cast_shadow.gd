@@ -11,8 +11,11 @@ extends RefCounted
 
 ## The palette index of the shade of each palette colour, by the ramps of the Art Bible's section 1 (shade, base, light): ink and dusk
 ## shade to ink, steel to dusk, mist to steel, paper to mist, sand to brown, and a brown floor to maroon (the warm shade the mock-ups
-## lay under props on Marknad's and Stationära's planks); the colours of a camp to the dark end of their ramp.
-const SHADE_OF: Array[int] = [0, 0, 1, 2, 3, 7, 5, 0, 7, 8, 9, 0, 11, 1, 13, 1]
+## lay under props on Marknad's and Stationära's planks); the colours of a camp to the dark end of their ramp. The world's mid-tones
+## (16 to 31) shade one step down the world's ramps: slate to dusk, pewter to steel, cloud to mist, walnut to ink, oak to brown, cream to
+## sand, rust to maroon, ochre to oak, pine to ink, leaf to forest, teal to pine, aqua to teal, azure to navy, ice to sky, plum to ink and
+## lilac to violet.
+const SHADE_OF: Array[int] = [0, 0, 1, 2, 3, 7, 5, 0, 7, 8, 9, 0, 11, 1, 13, 1, 1, 2, 3, 0, 5, 6, 7, 20, 0, 11, 24, 26, 13, 14, 0, 15]
 const TILE := RoomData.TILE
 const OPAQUE := 0.5
 

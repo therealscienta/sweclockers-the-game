@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum, Stationära (32 colours, furniture kit, hangings, stairs, interactables) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, about fifteen single checks, eight engine screenshot runs and about twenty Pillow mocks and previews in the container CPU; no Leonardo credits |
