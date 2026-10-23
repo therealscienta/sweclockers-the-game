@@ -1,8 +1,10 @@
-"""Kylning och överklockning (`ts_ov_kylning.png`): the cold lab, in the look of the physical forum (23 Oct, docs/ART-BIBLE.md section
-12.9). A floor of aqua tiles with teal grout, the north wall's face as white tiles over a teal coolant pipe, the wall's top the same slate
-as Stationära's so the building reads as one, and the things of the room as cooling hardware that stands on it: the overclocker's record
-bench with a pot of liquid nitrogen, a coolant station, a chest freezer, an external radiator, a shelf of cooling parts and Pastamannen's
-paste desk. The two hazards of K2 and K3 (`area_tiles.vent`, `area_tiles.pool`) are things on that floor too.
+"""Kylning och överklockning (`ts_ov_kylning.png`): the ice moon colony of the sci-fi map, inside (23 Oct, docs/ART-BIBLE.md section
+12.9). The wall's top is the frosted crater rock of the map's walls round the colony, the north wall's face the habitat's white hull with
+its teal band, the floor a pewter deck with the moon's dust tracked in, and the things of the room are cooling hardware in the habitat's
+colours: the overclocker's record bench with a pot of liquid nitrogen, a coolant station, a cryo chest, an external radiator, a rack of
+cooling parts and Pastamannen's paste console. The two hazards of K2 and K3 (`area_tiles.vent`, `area_tiles.pool`) are things in that deck
+too. The rock, the hull and the round window follow the map's drawing (`map_looks.ice_rock_top`, `fronts.habitat`), redrawn here in the
+interior's budgets rather than imported.
 
 The contract every look module keeps (`looks.py` collects them; `interiors.py` and `tilesets.py` read them):
 
@@ -10,7 +12,8 @@ The contract every look module keeps (`looks.py` collects them; `interiors.py` a
 - `LIT`, `INK_LINE`: the colours of a wall frame's lit lip and its contour.
 - `NEW_LOOK`: True once the set is drawn in the look of the physical forum (docs/ART-BIBLE.md section 12.9): its exit and boss doors
   are drawn from the skin, with `DOORMAT` the field and stripe colours of the mat in the exit, and a face's ends carry no lit lip.
-- `STAIRS`: "wood" or "metal" in a set whose houses have a second floor, else None.
+- `STAIRS`: "wood", "metal" or the look's own ramp of six palette letters (nosing, tread, riser, stringer, the dark a flight goes
+  into, ink; `interiors.ramp_of`) in a set whose houses have a second floor, else None.
 - `kit()`: the pieces of the kit rows, slot -> `Canvas` (slots 112 to 175, `furniture.kit` slices them; a piece's slot is its top left
   tile), and `KIT_WHAT`: slot -> the words `props.csv` and `tools/world_rooms.py` use for it. Keep a slot once a row points at it.
 """
