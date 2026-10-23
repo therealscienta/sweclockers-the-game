@@ -97,14 +97,14 @@ def boss_link(frame: int) -> list[str]:
 
 
 def vent(frame: int) -> list[str]:
-    """Hazard vent (K2), a thing in the floor of the cold lab (23 Oct, docs/ART-BIBLE.md section 12.9): a steel grate set in the tiles
-    inside a frame of orange and ink warning tape, an icy glow under its slats, and freezing vapour that rises higher over three frames.
-    Colours: 0 ink, 9 orange, 2 steel, h pewter, t ice, 3 mist, i cloud, 4 paper."""
+    """Hazard vent (K2), a thing in the deck of the ice moon colony (23 Oct, docs/ART-BIBLE.md section 12.9): a steel grate set in the
+    plates inside a frame of gold and ink hazard stripes, as round the colony's hatches on the map, an icy glow under its slats, and
+    freezing vapour that rises higher over three frames. Colours: 0 ink, a gold, 2 steel, h pewter, t ice, 3 mist, i cloud, 4 paper."""
     c = Canvas(16, 16)
-    for y in range(5, 16):                              # the warning tape round the grate, striped on the diagonal
+    for y in range(5, 16):                              # the hazard stripes round the grate, on the diagonal
         for x in range(1, 15):
             if x < 3 or x > 12 or y < 7 or y > 13:
-                c.px(x, y, "9" if (x + y) // 2 % 2 == 0 else "0")
+                c.px(x, y, "a" if (x + y) // 2 % 2 == 0 else "0")
     c.rect(3, 7, 12, 13, "t")                           # the glow under the grate
     for y in (7, 9, 11, 13):                            # the slats: steel, lit on top
         c.rect(3, y, 12, y, "2")
@@ -130,10 +130,10 @@ POOL_RIGHT = (4, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 2, 4)
 
 
 def pool(frame: int) -> list[str]:
-    """Hazard pool (K3), a spill of coolant on the floor of the cold lab (23 Oct): azure that runs out to the edges of its cell in places
-    (`POOL_*`), so the cells of a room's `~` block join into one spill with a ragged rim. Navy where the rim holds it on the lower right,
-    sky on the upper left, streaks of light that shift on the surface, a drop that rings out over three frames and a spark that jumps
-    from place to place: the coolant is live. Colours: d navy, s azure, e sky, t ice, 9 orange, 4 paper."""
+    """Hazard pool (K3), a spill of coolant on the deck of the ice moon colony (23 Oct): azure that runs out to the edges of its cell in
+    places (`POOL_*`), so the cells of a room's `~` block join into one spill with a ragged rim. Navy where the rim holds it on the lower
+    right, sky on the upper left, streaks of light that shift on the surface, a drop that rings out over three frames and a spark that
+    jumps from place to place: the coolant is live. Colours: d navy, s azure, e sky, t ice, 9 orange, 4 paper."""
     c = Canvas(16, 16)
     for y in range(16):
         for x in range(16):
