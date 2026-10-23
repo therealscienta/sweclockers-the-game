@@ -17,7 +17,7 @@ ov_pickup_base,tile,16x16,bob:2,all,P0,"Oval shadow under a floating pickup icon
 ov_kaffemaskin,tile,16x16,idle:2,all,P0,"Kaffemaskin: coffee machine, steam curl, green ready light, one per pinned thread"
 ov_board_news,tile,16x16,idle:2,S+D+G+K+O,P0,"News board: article card with headline lines, blinking new-post dot"
 ov_board_help,tile,16x16,idle:2,all,P0,"Help post: question bubble on a post frame, nudging bob"
-ov_hub,tileset,256x176,tiles:176,S+F,P0,"Startsidan and Fyndtrådar: forum index with post frames, quote boxes, avatar slots"
+ov_hub,tileset,256x176,S:176;F:176,S+F,P0,"Startsidan and Fyndtrådar, one sheet each: the white hologram city (white blocks with aqua light seams, holo screens, archive shelves, a white lounge sofa) and the space station port (hull plates, cabin walls with portholes, deck plates, a display counter and shop shelving with lime lights)"
 ov_stationara,tileset,256x176,tiles:176,D,P0,"Stationära datorer: beige cases, CRTs, floppy stacks, retro cable runs"
 battle_forum,backdrop,320x180,bg:1,S+M,P0,"Battle backdrop: thread view with post frames and quote boxes, steel and mist"
 battle_stationara,backdrop,320x180,bg:1,D,P0,"Battle backdrop: beige case interior, drive bays, dithered shadow, neutral colours"
@@ -87,11 +87,11 @@ boss_troll_battle,enemy,64x64,idle:2;telegraph:1;hurt:1,O,P1,"Stortrollet battle
 ov_board_fynd,tile,16x16,idle:2,F,P1,Dagens fynd board: pinned deal list with gold price tags
 ov_shop_annons,tile,16x16,idle:2,M,P1,Annonstavla: a cork board on two legs under a neon strip with pinned ads and orange price tags
 ov_shop_sell,tile,16x16,idle:2,M,P1,Sell spot: the middle of the night sell counter with a brass scale and a gold coin
-ov_shop_deal_unet,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: clipboard and parcel stack"
-ov_shop_deal_webhallon,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: megaphone and flashing price tags"
-ov_shop_deal_eljatten,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: brochure rack and warranty banner"
-ov_shop_deal_inkomplett,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: cash register and loose cable"
-ov_shop_deal_netoffnet,tile,16x16,idle:2,F,P1,"Deal post, retailer motif: headset and tangled cable"
+ov_shop_deal_unet,tile,16x16,idle:2,F,P1,"Deal counter in paper and orange, a parcel on it whose flap lifts"
+ov_shop_deal_webhallon,tile,16x16,idle:2,F,P1,"Deal counter in red, a gold megaphone on it that jumps as it shouts"
+ov_shop_deal_eljatten,tile,16x16,idle:2,F,P1,"Deal counter in forest and lime, a television on it with a glinting gold warranty seal"
+ov_shop_deal_inkomplett,tile,16x16,idle:2,F,P1,"Deal counter in orange, a till on it with ticking digits and a loose cable over the edge"
+ov_shop_deal_netoffnet,tile,16x16,idle:2,F,P1,"Deal counter in navy and sky, a headset on a stand with a blinking light"
 ov_boss_link,tile,16x16,idle:4,D+G+K+O,P1,"Boss link: red hyperlink portal on a thread's last page, pulsing"
 ov_vent,tile,16x16,idle:3,K,P1,"Hazard vent: slatted floor grille, orange glow, steam puff cycle"
 ov_pool,tile,16x16,idle:3,K,P1,"Hazard pool: coolant cell with ripple, sparks and a dashed orange warning edge"
