@@ -29,6 +29,7 @@ var _floor: Texture2D
 var _road: Texture2D
 var _zone: Texture2D  ## null while the room has no visible zone
 var _grounds: Dictionary[String, Texture2D] = {}  ## a map's paving by the letter of the town (A5); empty for a thread, which has the one floor
+var _town_walls: Dictionary[String, Texture2D] = {}  ## a map's walls by the letter of the town (the sci-fi map); empty for a thread, which has the one wall
 var _sheet: Texture2D  ## the room's whole tileset, null while it is not drawn: props then stay walls and decor is left out
 ## The first tile the camera sees, and how many it takes to cover the screen and a step: a tile row or column is drawn from here
 ## to here, so a redraw is only needed when the camera crosses a tile.
@@ -65,11 +66,15 @@ func set_room(value: RoomData) -> void:
 	_zone = Art.tile("ov_tangle", room.tileset) if room.shows_zones() else null
 	_sheet = Art.tileset(room.tileset)
 	_grounds.clear()
+	_town_walls.clear()
 	if not room.regions.is_empty():
 		for town in RoomData.AREA_KEYS:
 			var paving := Art.ground(town, room.tileset)
 			if paving != null:
 				_grounds[town] = paving
+			var walls := Art.town_wall(town, room.tileset)
+			if walls != null:
+				_town_walls[town] = walls
 	_first = Vector2i.ZERO
 	queue_redraw()
 
@@ -118,7 +123,8 @@ func _draw() -> void:
 			var tile := Vector2i(x, y)
 			var at := Rect2(Vector2(tile * TILE), Vector2(TILE, TILE))
 			if _is_wall(tile):
-				draw_texture_rect_region(_wall, at, Rect2(_wall_mask(tile) * TILE, 0, TILE, TILE))
+				var wall: Texture2D = _wall if _town_walls.is_empty() else _town_walls.get(room.wall_town_at(tile), _wall)
+				draw_texture_rect_region(wall, at, Rect2(_wall_mask(tile) * TILE, 0, TILE, TILE))
 				if _sheet != null and room.hangings.has(tile):  # a window or a board on the wall's face
 					draw_texture_rect_region(_sheet, at, Art.slot_rect(room.hangings[tile]))
 			elif _sheet != null and room.props.has(tile):
@@ -136,6 +142,8 @@ func _strip_of(tile: Vector2i, zone: Dictionary) -> Texture2D:
 	if glyph == "R" or (glyph == "D" and room.doors.get(tile, {}).get("kind", "") == "barrier"):  # a road, and under a barrier
 		strip = _road
 	elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
+		strip = _road
+	elif glyph == "A" and _in_street(tile):  # a door sign stands in the street in front of its house
 		strip = _road
 	elif not _grounds.is_empty():  # a floor tile of a town is the town's paving, the fields between them stay the plain floor
 		strip = _grounds.get(room.region_at(tile), _floor)
@@ -207,6 +215,11 @@ func _draw_stand_in(prop: Dictionary) -> void:
 func _variant(strip: Texture2D, tile: Vector2i) -> int:
 	var variants := maxi(strip.get_width() / TILE, 1)
 	return posmod(hash(Vector3i(tile.x, tile.y, room.id.hash())), mini(variants, MAX_VARIANTS))
+
+
+## True when the tiles left and right of `tile` are road (`R`): a sign that stands in a street, drawn on the road, not on a square of paving.
+func _in_street(tile: Vector2i) -> bool:
+	return room.glyph(tile + Vector2i.LEFT) == "R" and room.glyph(tile + Vector2i.RIGHT) == "R"
 
 
 ## True when a road tile (`R`) lies next to `tile`.

@@ -1,0 +1,1 @@
+| 2026-10-23 | Grafikkort's interiors in the town's sci-fi look (dark industrial station) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | About a dozen single checks, three engine screenshot runs and a few Pillow previews in the container CPU; no Leonardo credits |
