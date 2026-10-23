@@ -147,27 +147,27 @@ def pool(frame: int) -> list[str]:
 
 
 # --------------------------------------------------------------------------- Fyndtrådar
-# The physical forum (23 Oct, docs/ART-BIBLE.md section 12.9): the Dagens fynd board and the five deal posts stand in F1 among the hub
-# set's furniture as things in the room, in 3/4 view, lit from the top left, with a 1 px ink outline and eight colours a frame
-# (`OBJECT_TILES` in tools/forge.py). A deal post is a shop counter in its retailer's colours, no logo and no words, with the thing it
-# sells on its top; the clerks of three of them stand behind it on the wall row (data/clerks.csv).
+# The space station port (23 Oct, docs/ART-BIBLE.md section 12.9, "Startsidan and Fyndtrådar"): the Dagens fynd board and the five deal
+# posts stand in F1 among the station's fittings as things in the room, in 3/4 view, lit from the top left, with a 1 px ink outline and
+# eight colours a frame (`OBJECT_TILES` in tools/forge.py). A deal post is a kiosk on the deck: a pewter top, a front in its retailer's
+# colours, no logo and no words, a slate kick plate, and the thing it sells on its top; the clerks of three of them stand behind it on
+# the wall row (data/clerks.csv).
 
 
 def fynd_board(frame: int) -> list[str]:
-    """Dagens fynd-tavlan: a notice board on walnut legs, a forest frame with a lime header strip, and three paper deal slips pinned on
-    its cloud board, each with a line of steel print and a gold price tag at its foot. The tags take turns to glint (the first on frame
-    0, the last on frame 1), so it reads as new deals coming in. It is not the news board (an oak frame round a paper with a red
-    masthead) nor Marknad's cork board of ads.
-    Colours: 0 ink, j walnut, b forest, c lime, i cloud, 4 paper, 2 steel, a gold."""
+    """Dagens fynd-tavlan: a deal screen on a steel stand, a steel frame with a lime header strip round a navy screen, three cloud deal
+    cards on it, each with a line of slate print and a gold price tag at its foot. The tags take turns to glint (the first on frame 0, the
+    last on frame 1), so it reads as new deals coming in. It is not the news board nor Marknad's board of ads.
+    Colours: 0 ink, 2 steel, c lime, d navy, i cloud, g slate, a gold, 4 paper."""
     c = Canvas(16, 16)
-    c.rect(3, 12, 3, 15, "j")                           # the legs
-    c.rect(12, 12, 12, 15, "j")
-    c.rect(1, 1, 14, 12, "b")                           # the frame
+    c.rect(7, 12, 8, 14, "2")                           # the stand and its foot
+    c.rect(4, 15, 11, 15, "2")
+    c.rect(1, 1, 14, 12, "2")                           # the frame
     c.rect(2, 2, 13, 3, "c")                            # the header
-    c.rect(2, 4, 13, 11, "i")                           # the board
+    c.rect(2, 4, 13, 11, "d")                           # the screen
     for k, x in enumerate((3, 7, 11)):
-        c.rect(x, 5, x + 2, 10, "4")                    # a slip
-        c.rect(x, 6, x + 1, 6, "2")
+        c.rect(x, 5, x + 2, 10, "i")                    # a card
+        c.rect(x, 6, x + 1, 6, "g")
         c.rect(x + 1, 9, x + 2, 10, "a")                # its price tag
         if k == (0 if frame == 0 else 2):
             c.px(x + 2, 9, "4")                         # the glint
@@ -175,9 +175,9 @@ def fynd_board(frame: int) -> list[str]:
     return c.rows()
 
 
-def counter(c: Canvas, front: str, lit: str, kick: str, top: str = "i", edge: str = "4") -> None:
-    """The counter of a deal post, on the tile's last rows: a top seen from above (rows 7 to 9, its back edge lit), a front in the
-    retailer's colour under a lit lip, and a kick strip in its shade."""
+def counter(c: Canvas, front: str, lit: str, kick: str = "g", top: str = "h", edge: str = "i") -> None:
+    """The kiosk of a deal post, on the tile's last rows: a pewter top seen from above (rows 7 to 9, its back edge lit cloud), a front in
+    the retailer's colour under a lit lip, and a slate kick plate."""
     c.rect(1, 7, 14, 9, top)
     c.rect(1, 7, 14, 7, edge)
     c.rect(1, 10, 14, 14, front)
@@ -186,17 +186,17 @@ def counter(c: Canvas, front: str, lit: str, kick: str, top: str = "i", edge: st
 
 
 def deal_unet(frame: int) -> list[str]:
-    """Unet's deal post: a paper counter with an orange lip and a cloud kick under an oak top, and a sand parcel on it with an oak tape
-    line and a paper address label, its lid flap lifting on the second frame (the parcels Unet ships).
-    Colours: 0 ink, 4 paper, 9 orange, i cloud, k oak, l cream, 6 sand."""
+    """Unet's deal post: a paper kiosk with an orange lip, and a sand parcel on it with a paper lid, an oak tape line and a paper address
+    label, its lid flap lifting on the second frame (the parcels Unet ships).
+    Colours: 0 ink, 4 paper, 9 orange, g slate, h pewter, i cloud, 6 sand, k oak."""
     c = Canvas(16, 16)
-    counter(c, "4", "9", "i", top="k", edge="l")
-    c.rect(4, 3, 11, 4, "l")                            # the parcel: lid, front, tape and label
+    counter(c, "4", "9")
+    c.rect(4, 3, 11, 4, "4")                            # the parcel: lid, front, tape and label
     c.rect(4, 5, 11, 8, "6")
     c.rect(7, 3, 8, 8, "k")
     c.rect(9, 6, 10, 7, "4")
     if frame:
-        c.rect(4, 1, 7, 2, "l")                         # the flap, lifted
+        c.rect(4, 1, 7, 2, "4")                         # the flap, lifted
     c.outline("0")
     return c.rows()
 
@@ -213,11 +213,11 @@ aaaaaaaan
 
 
 def deal_webhallon(frame: int) -> list[str]:
-    """Webhallon's deal post: a red counter with a paper lip and a maroon kick under a cloud top, and a gold megaphone on it that jumps
-    1 px as it shouts on the second frame, two paper shout lines at its mouth.
-    Colours: 0 ink, 8 red, 4 paper, 7 maroon, i cloud, a gold, n ochre."""
+    """Webhallon's deal post: a red kiosk with a paper lip, and a gold megaphone on it that jumps 1 px as it shouts on the second frame,
+    paper shout lines at its mouth.
+    Colours: 0 ink, 8 red, 4 paper, g slate, h pewter, i cloud, a gold, n ochre."""
     c = Canvas(16, 16)
-    counter(c, "8", "4", "7")
+    counter(c, "8", "4")
     c.stamp(MEGAPHONE, 3, 0 if frame else 1)
     c.outline("0")
     if frame:
@@ -226,28 +226,27 @@ def deal_webhallon(frame: int) -> list[str]:
 
 
 def deal_eljatten(frame: int) -> list[str]:
-    """Eljätten's deal post: a forest counter with a lime lip and a pine kick under a cloud top, and a small television on it with a
-    gold warranty seal on its screen that glints on the second frame.
-    Colours: 0 ink, b forest, c lime, o pine, i cloud, 4 paper, 1 dusk, a gold."""
+    """Eljätten's deal post: a forest kiosk with a lime lip, and a small screen on it, a slate case round a pine screen with a gold
+    warranty seal that glints on the second frame.
+    Colours: 0 ink, b forest, c lime, g slate, h pewter, i cloud, o pine, a gold."""
     c = Canvas(16, 16)
-    counter(c, "b", "c", "o")
-    c.rect(3, 1, 12, 7, "1")                            # the set: a dusk case round its screen, on a foot
+    counter(c, "b", "c")
+    c.rect(3, 1, 12, 7, "g")                            # the set: a slate case round its screen
     c.rect(4, 2, 11, 6, "o")
     c.ellipse(7.5, 4, 2.0, 2.0, "a")                    # the seal
-    c.px(7, 4, "1" if not frame else "4")
+    c.px(7, 4, "o" if not frame else "i")
     c.outline("0")
     return c.rows()
 
 
 def deal_inkomplett(frame: int) -> list[str]:
-    """Inkomplett's deal post: an orange counter with a sand lip and a rust kick under a cloud top, a mist till on it with a lit
-    orange display whose digits tick over, and a steel cable hanging loose over the counter's edge, its plug off, that twitches on the
-    second frame.
-    Colours: 0 ink, 9 orange, 6 sand, m rust, i cloud, 4 paper, 3 mist, 2 steel."""
+    """Inkomplett's deal post: an orange kiosk with a sand lip, a mist till on it with a lit orange display whose digits tick over, and a
+    steel cable hanging loose over the kiosk's edge, its plug off, that twitches on the second frame.
+    Colours: 0 ink, 9 orange, 6 sand, g slate, h pewter, i cloud, 3 mist, 2 steel."""
     c = Canvas(16, 16)
-    counter(c, "9", "6", "m")
+    counter(c, "9", "6")
     c.rect(2, 2, 9, 7, "3")                             # the till
-    c.rect(2, 2, 9, 2, "4")
+    c.rect(2, 2, 9, 2, "i")
     c.rect(3, 3, 8, 4, "9")                             # its display
     c.pts("0", *([(4, 4), (6, 4), (7, 4)] if frame == 0 else [(4, 4), (5, 4), (7, 4)]))
     c.pts("0", (3, 6), (5, 6), (7, 6))                  # keys
@@ -272,11 +271,11 @@ HEADSET = grid("""
 
 
 def deal_netoffnet(frame: int) -> list[str]:
-    """NetOffNet's deal post: a navy counter with a sky lip and a dusk kick under a cloud top, and a headset on a steel stand on it, its
-    mist ear cups and a sky light on one of them that blinks (on in frame 0).
-    Colours: 0 ink, d navy, e sky, 1 dusk, i cloud, 4 paper, 2 steel, 3 mist."""
+    """NetOffNet's deal post: a navy kiosk with a sky lip, and a headset on a steel stand on it, its mist ear cups and a sky light on one
+    of them that blinks (on in frame 0).
+    Colours: 0 ink, d navy, e sky, g slate, h pewter, i cloud, 2 steel, 3 mist."""
     c = Canvas(16, 16)
-    counter(c, "d", "e", "1")
+    counter(c, "d", "e")
     c.stamp(HEADSET, 3, 0)
     if frame == 0:
         c.px(11, 4, "e")

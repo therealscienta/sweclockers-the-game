@@ -17,7 +17,7 @@ ov_pickup_base,tile,16x16,bob:2,all,P0,"Oval shadow under a floating pickup icon
 ov_kaffemaskin,tile,16x16,idle:2,all,P0,"Kaffemaskin: coffee machine, steam curl, green ready light, one per pinned thread"
 ov_board_news,tile,16x16,idle:2,S+D+G+K+O,P0,"News board: article card with headline lines, blinking new-post dot"
 ov_board_help,tile,16x16,idle:2,all,P0,"Help post: question bubble on a post frame, nudging bob"
-ov_hub,tileset,256x176,tiles:176,S+F,P0,"Startsidan and Fyndtrådar: a reading room of light stone and plaster with reading desks, binders and a sofa; a deal arcade with a display table and shop shelves"
+ov_hub,tileset,256x176,S:176;F:176,S+F,P0,"Startsidan and Fyndtrådar, one sheet each: the white hologram city (white blocks with aqua light seams, holo screens, archive shelves, a white lounge sofa) and the space station port (hull plates, cabin walls with portholes, deck plates, a display counter and shop shelving with lime lights)"
 ov_stationara,tileset,256x176,tiles:176,D,P0,"Stationära datorer: beige cases, CRTs, floppy stacks, retro cable runs"
 battle_forum,backdrop,320x180,bg:1,S+M,P0,"Battle backdrop: thread view with post frames and quote boxes, steel and mist"
 battle_stationara,backdrop,320x180,bg:1,D,P0,"Battle backdrop: beige case interior, drive bays, dithered shadow, neutral colours"
