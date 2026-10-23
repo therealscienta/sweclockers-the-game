@@ -85,8 +85,8 @@ boss_gpu_battle,enemy,64x64,idle:2;telegraph:1;hurt:1;throttle:1,G,P1,"GrillForc
 boss_psu_battle,enemy,64x64,idle:2;telegraph:1;hurt:1;core:1,K,P1,"Glödvolt battle sprite: scorched supply, cable tentacles, one eye; core frame has the fan dropped"
 boss_troll_battle,enemy,64x64,idle:2;telegraph:1;hurt:1,O,P1,"Stortrollet battle sprite: smug troll, cracked gold crown, gaming chair; telegraph has open arms"
 ov_board_fynd,tile,16x16,idle:2,F,P1,Dagens fynd board: pinned deal list with gold price tags
-ov_shop_annons,tile,16x16,idle:2,M,P1,Annonstavla: classifieds board of pinned ads with orange price tags
-ov_shop_sell,tile,16x16,idle:2,M,P1,"Sell spot: member desk with small scale, open crate and gold coin"
+ov_shop_annons,tile,16x16,idle:2,M,P1,Annonstavla: a cork board on two legs under a neon strip with pinned ads and orange price tags
+ov_shop_sell,tile,16x16,idle:2,M,P1,Sell spot: the middle of the night sell counter with a brass scale and a gold coin
 ov_shop_deal_unet,tile,16x16,idle:2,F,P1,"Deal counter in paper and orange, a parcel on it whose flap lifts"
 ov_shop_deal_webhallon,tile,16x16,idle:2,F,P1,"Deal counter in red, a gold megaphone on it that jumps as it shouts"
 ov_shop_deal_eljatten,tile,16x16,idle:2,F,P1,"Deal counter in forest and lime, a television on it with a glinting gold warranty seal"
