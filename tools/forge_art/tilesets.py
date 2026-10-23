@@ -13,6 +13,7 @@ background so the floor under them shows through.
   31-32  Kaffemaskin    33-34 news board  35-36 help board
 """
 from forge_art import area_tiles, furniture, interiors, tiles
+from forge_art.looks import LOOKS
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
@@ -434,8 +435,8 @@ def tileset(props: list[list[str]], decor: list[list[str]], skin: str, boss_link
             with_stairs: bool = False) -> list[list[str]]:
     """The 176 slots of an interior set: 0-63 as ever, the stairs in 64 and 65 for a set whose houses have a second floor (`with_stairs`),
     the skin of its interior (A5, `interiors.py`) in 80-95 (the wall) and 96-99 (the floors), 100-111 blank, and the kit rows of the
-    physical forum (23 Oct, `furniture.py`) in 112-175. A set drawn in the new look also takes its exit door and boss door from its
-    skin (`interiors.doors`), and the stairs are drawn in the set's material (`interiors.STAIR_MATERIAL`)."""
+    physical forum (23 Oct, the look module's `kit()`) in 112-175. A set drawn in the new look also takes its exit door and boss door
+    from its skin (`interiors.doors`), and the stairs are drawn in the set's material (its look module's `STAIRS`)."""
     assert len(props) == 12 and len(decor) == 11, (len(props), len(decor))
     wall, floor = interiors.skin(skin)
     out = shared(boss_link) + props + decor
@@ -443,12 +444,12 @@ def tileset(props: list[list[str]], decor: list[list[str]], skin: str, boss_link
         if slot < 37 or boss_link is not None:
             out[slot] = frame
     if with_stairs:
-        material = interiors.STAIR_MATERIAL[skin]
+        material = LOOKS[skin].STAIRS
         out += [interiors.stairs_up(material), interiors.stairs_down(material)] + [BLANK] * 14
     else:
         out += [BLANK] * 16
     out += wall + floor + [BLANK] * 12
-    return out + furniture.kit(furniture.kits().get(skin, []))
+    return out + furniture.kit(LOOKS[skin].kit())
 
 
 ASSETS = [

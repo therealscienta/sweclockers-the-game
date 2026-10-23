@@ -173,18 +173,18 @@ func _tilesets(rows: Array[Dictionary]) -> void:
 			_expect(not drawn[area].get_region(Rect2i(Art.slot_rect(slot))).is_invisible(), "%s (%s, %s): slot %d of the %s tileset is drawn" % [row.room, row.col, row.row, slot, area])
 
 
-## The room view reads the table: a wall next to a prop is open on that side, and a block's four tiles carry four slots.
+## The room view reads the table: a piece of furniture is a rectangle read row by row from its slot, a rug the same on floor tiles,
+## a hanging hangs on the wall's face, and a wall next to a prop is open on that side. Stationära is the area in the look of the physical
+## forum that this pins down; the other areas are redrawn by several hands, so none of them is named here.
 func _view() -> void:
-	var m1 := _rooms["M1"]
-	_expect(m1.props.get(Vector2i(8, 1), 0) == 49, "M1 (8, 1) is the brass scale")
-	_expect([m1.props.get(Vector2i(5, 7), 0), m1.props.get(Vector2i(6, 7), 0), m1.props.get(Vector2i(5, 8), 0), m1.props.get(Vector2i(6, 8), 0)] == [41, 42, 43, 44], "M1's market stall reads slots 41 to 44")
-	_expect([m1.props.get(Vector2i(13, 7), 0), m1.props.get(Vector2i(14, 7), 0), m1.props.get(Vector2i(13, 8), 0), m1.props.get(Vector2i(14, 8), 0)] == [45, 46, 47, 48], "M1's crate stack reads slots 45 to 48")
-	var s1 := _rooms["S1"]
-	_expect([s1.props[Vector2i(4, 3)], s1.props[Vector2i(5, 3)], s1.props[Vector2i(4, 4)], s1.props[Vector2i(5, 4)]] == [41, 42, 43, 44], "S1's first block reads TL TR BL BR as slots 41 to 44")
+	var d1 := _rooms["D1"]
+	_expect([d1.props.get(Vector2i(4, 3), 0), d1.props.get(Vector2i(5, 3), 0), d1.props.get(Vector2i(4, 5), 0), d1.props.get(Vector2i(5, 5), 0)] == [112, 113, 144, 145], "D1's first workstation reads its rectangle row by row from slot 112")
+	_expect(d1.decor.get(Vector2i(8, 4), 0) == 148 and d1.decor.get(Vector2i(11, 5), 0) == 148 + 3 + RoomData.SHEET_COLS, "D1's rug is decor, read the same way")
+	_expect(d1.hangings.get(Vector2i(15, 0), 0) == 124 and not d1.props.has(Vector2i(15, 0)), "D1's window hangs on the north wall and is no prop")
 	var view := RoomView.new()
-	view.set_room(m1)
-	# (8, 0) is outer wall with a prop below it: open to the south, solid to the other three sides.
-	_expect(view._wall_mask(Vector2i(8, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(8, 0)))
+	view.set_room(_rooms["D2"])
+	# (2, 0) is outer wall with a desk below it: open to the south, solid to the other three sides.
+	_expect(view._wall_mask(Vector2i(2, 0)) == 1 | 2 | 8, "a wall above a prop is open on its south side (mask %d)" % view._wall_mask(Vector2i(2, 0)))
 	_expect(view._wall_mask(Vector2i(0, 0)) == 15, "a plain corner keeps its mask (%d)" % view._wall_mask(Vector2i(0, 0)))
 	view.free()
 

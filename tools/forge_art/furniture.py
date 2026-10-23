@@ -5,7 +5,9 @@ A piece is a picture of whole tiles that stands on a block of `#` tiles of the r
 its chair on a 2x3); `props.csv` places it as a rectangle (`w`, `h`) whose top left slot is the piece's, and the engine reads the
 tiles row by row (`RoomData._place_prop`). A hanging is one tile drawn over the face of a wall (a window, a pinboard, the top of a
 flight of stairs); a rug is a rectangle of decor on floor tiles. All of them live in the rows under the skin of an interior set,
-from slot 112 (`FIRST_KIT_SLOT`, `KIT_ROWS` rows), at the slots each set's table names, so a new piece never moves an old one.
+from slot 112 (`FIRST_KIT_SLOT`, `KIT_ROWS` rows), at the slots each set's look module names (`look_<area>.py`, `kit()`), so a new
+piece never moves an old one. This module holds the parts every area may use (a desk, a CRT, a tower, a chair, a fan, a plant, a box,
+a shelf, a window, a pinboard, a clock, a rug); an area's own pieces are built from them in its look module.
 
 Rules (the Art Bible's section 12.9): light from the top left; a 1 px ink outline round every piece; at most three tones a material
 and one highlight; a piece stays inside its block (it never reaches into the tile north of it, so a person standing there is never
@@ -219,62 +221,6 @@ def metal_shelf(w: int = 30, h: int = 29) -> Canvas:
     return s
 
 
-# ------------------------------------------------------------------------------------------------- Stationära: the PC workshop
-def d_workstation(plant: bool = False) -> Canvas:
-    """2x3: a desk with a beige CRT, a keyboard and the tower (or a plant), its chair pulled in, and a box fan (or a bin) beside the
-    chair. The 2x3 blocks of D1."""
-    c = Canvas(32, 48)
-    place(c, desk(30), 0, 31)
-    if plant:
-        place(c, potted_plant(), 1, 17)
-        place(c, crt(), 14, 17)
-        place(c, keyboard(), 16, 20)
-        place(c, waste_bin(), 2, 46)
-        place(c, chair_back(), 15, 47)
-    else:
-        place(c, crt(), 1, 17)
-        place(c, tower(17), 19, 17)
-        place(c, keyboard(), 3, 20)
-        place(c, chair_back(), 2, 47)
-        place(c, floor_fan(), 16, 47)
-    return c
-
-
-def d_bench() -> Canvas:
-    """2x2: the repair bench, a PC case open on it and a small carton beside it."""
-    c = Canvas(32, 32)
-    place(c, desk(30), 0, 31)
-    place(c, open_case(), 1, 18)
-    place(c, carton(8, 6), 21, 19)
-    return c
-
-
-def d_shelf() -> Canvas:
-    """2x2: a shelf of spare parts."""
-    c = Canvas(32, 32)
-    place(c, metal_shelf(30, 29), 0, 31)
-    return c
-
-
-def d_desk() -> Canvas:
-    """2x2: a desk with a CRT and a tower, no chair (the 2x2 blocks that have no room for one)."""
-    c = Canvas(32, 32)
-    place(c, desk(30), 0, 31)
-    place(c, crt(), 1, 17)
-    place(c, tower(17), 19, 17)
-    place(c, keyboard(), 3, 20)
-    return c
-
-
-def d_cartons() -> Canvas:
-    """2x2: a stack of computer boxes, a big one at the back, two in front, each with its maker's coloured mark."""
-    c = Canvas(32, 32)
-    place(c, carton(26, 13, "d"), 2, 18)
-    place(c, carton(14, 11, "8"), 0, 31)
-    place(c, carton(12, 9, "c"), 17, 31)
-    return c
-
-
 # hangings: one tile each, drawn over the wall's face (rows 3 to 11 are the plaster; keep inside them)
 def window() -> Canvas:
     """A window: an oak frame round two ice panes, a sky reflection at the top and a paper glint."""
@@ -312,30 +258,6 @@ def clock() -> Canvas:
     return c
 
 
-def poster_tower() -> Canvas:
-    """A framed poster of a beige tower on azure, no words."""
-    p = Canvas(16, 16)
-    p.rect(3, 3, 12, 11, "1")
-    p.rect(4, 4, 11, 10, "s")
-    p.rect(6, 5, 9, 10, "l")
-    p.rect(8, 5, 9, 10, "6")
-    p.px(7, 8, "c")
-    p.rect(6, 6, 7, 6, "k")
-    return p
-
-
-def floppy_shelf() -> Canvas:
-    """A wall shelf with three boxes of floppies standing on it, navy, red and gold."""
-    s = Canvas(16, 16)
-    s.rect(1, 10, 14, 11, "k")
-    s.rect(1, 11, 14, 11, "5")
-    for x, col in ((2, "d"), (6, "8"), (10, "a")):
-        s.rect(x, 5, x + 3, 9, col)
-        s.rect(x, 5, x + 3, 5, "4")
-    s.outline(INK)
-    return s
-
-
 # floor decor: lies on `.` tiles, the player walks over it
 def rug(w: int, h: int, edge: str = "j", field: str = "7", line: str = "m", fringe: str = "l") -> Canvas:
     """A rug of `w` x `h` tiles with a 2 px margin: a dark edge, a field, an inner border, a row of diamonds and a cream fringe at the
@@ -370,29 +292,14 @@ def papers() -> Canvas:
     return c
 
 
-# ------------------------------------------------------------------------------------------------- the kit rows of each set
-# Slot -> piece. A piece's slot is its top left tile; props.csv names it with the piece's `w` and `h`. Keep a slot once it is used:
-# props.csv rows point at it. The top of the stairs sits in 142 in every set that has stairs.
+# ------------------------------------------------------------------------------------------------- stairs
+# The top of a flight of stairs is a hanging on the wall tile above `U`, at the same slot in every set that has stairs.
 STAIRS_TOP_SLOT = 142
 
 
-def _stairs_top(material: str) -> Canvas:
-    from forge_art import interiors           # interiors imports nothing from here; the import is local to keep the modules apart
+def stairs_top_piece(material: str) -> Canvas:
+    """The hanging above the stairs (`interiors.stairs_top`) as a kit piece, in the set's stair material."""
+    from forge_art import interiors           # interiors imports the looks, which import this module; the import is local to keep it acyclic
     c = Canvas(TILE, TILE)
     c.stamp(interiors.stairs_top(material), 0, 0)
     return c
-
-
-def kits() -> dict[str, list[tuple[int, Canvas]]]:
-    """The pieces of each interior set's kit rows, by skin key (`hub`, `M`, `D`, `G`, `K`, `O`)."""
-    return {
-        "D": [
-            (112, d_workstation()), (114, d_workstation(plant=True)), (116, d_bench()), (118, d_shelf()), (120, d_desk()),
-            (122, d_cartons()),
-            (124, window()), (125, pinboard("l")), (126, pinboard("r")), (127, clock()), (140, poster_tower()), (141, floppy_shelf()),
-            (STAIRS_TOP_SLOT, _stairs_top("wood")), (143, papers()),
-            (148, rug(4, 2)),
-        ],
-        "G": [(STAIRS_TOP_SLOT, _stairs_top("metal"))],
-        "K": [(STAIRS_TOP_SLOT, _stairs_top("metal"))],
-    }

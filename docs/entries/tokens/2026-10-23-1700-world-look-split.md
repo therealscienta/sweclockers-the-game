@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum split into one look module an area | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh` and a few `forge.py --check` runs in the container CPU; no Leonardo credits |

@@ -68,7 +68,13 @@ TILE_BUDGET = 5                  # colours per tile cell
 KIT_BUDGET = 8                   # a cell of an interior set's kit rows (furniture, hangings, rugs: docs/ART-BIBLE.md section 12.9)
 KIT_SETS = ("ov_hub", "ov_stationara", "ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga")
 OBJECT_BUDGET = KIT_BUDGET       # an interactable that stands in a thread among the furniture, and its cells in every tileset (slots 31-36)
-OBJECT_TILES = ("ov_kaffemaskin", "ov_board_news", "ov_board_help", "ov_sign_crumb")
+OBJECT_TILES = (
+    "ov_kaffemaskin", "ov_board_news", "ov_board_help", "ov_sign_crumb",                     # every area (redrawn 23 Oct)
+    "ov_board_fynd", "ov_shop_deal_unet", "ov_shop_deal_webhallon", "ov_shop_deal_eljatten",  # Fyndtrådar
+    "ov_shop_deal_inkomplett", "ov_shop_deal_netoffnet",
+    "ov_shop_annons", "ov_shop_sell",                                                          # Marknad
+    "ov_vent", "ov_pool",                                                                      # Kylning's hazards
+)
 OBJECT_SLOTS = range(31, 37)
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")

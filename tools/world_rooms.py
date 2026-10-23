@@ -6,6 +6,7 @@ become wall, a ground floor gets its one door in the middle of the bottom wall, 
 zones moved out onto the map) become floor.
 Glyphs as docs/GDD-levels.md section 1, plus `U` and `V` (stairs up and down).
 """
+from forge_art.looks import AREA_SKIN, LOOKS
 
 # slot -> what, per tileset (the words of the existing rows of data/props.csv)
 _HUB = {41: "post block", 45: "quote block", 49: "avatar slot", 50: "reply box", 51: "pinned note", 52: "scrollbar post", 53: "divider",
@@ -26,14 +27,9 @@ WHAT = {
           61: "cobweb SE", 62: "rubber duck", 63: "doodle"},
 }
 
-# kit slot -> what, per interior set (tools/forge_art/furniture.py `kits`): the furniture, hangings and rugs of the physical forum
-KIT_WHAT = {
-    "D": {112: "workstation (CRT and tower)", 114: "workstation (plant and CRT)", 116: "repair bench (open case)",
-          118: "parts shelf", 120: "desk (CRT and tower)", 122: "computer boxes", 124: "window", 125: "pinboard (left)", 126: "pinboard (right)",
-          127: "clock", 140: "poster (tower)", 141: "floppy shelf", 142: "top of the stairs", 143: "printouts", 148: "rug"},
-    "G": {142: "top of the stairs"},
-    "K": {142: "top of the stairs"},
-}
+# kit slot -> what, per area (each set's look module, `tools/forge_art/look_<area>.py`): the furniture, hangings and rugs of the physical
+# forum, by the words props.csv uses
+KIT_WHAT = {area: LOOKS[skin].KIT_WHAT for area, skin in AREA_SKIN.items()}
 
 CARRIED = ["S1", "M1", "F1", "D1", "D2", "D3", "G1", "K1", "O1", "O3"]
 # the carried rooms' own attributes in rooms.csv: id: (area, safe, zone, zone_id, zone_scale, hazard, page, pages)
