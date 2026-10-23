@@ -181,7 +181,11 @@ func _tilesets(rows: Array[Dictionary]) -> void:
 func _view() -> void:
 	var d1 := _rooms["D1"]
 	_expect([d1.props.get(Vector2i(4, 3), 0), d1.props.get(Vector2i(5, 3), 0), d1.props.get(Vector2i(4, 5), 0), d1.props.get(Vector2i(5, 5), 0)] == [112, 113, 144, 145], "D1's first workstation reads its rectangle row by row from slot 112")
-	_expect(d1.decor.get(Vector2i(8, 4), 0) == 148 and d1.decor.get(Vector2i(11, 5), 0) == 148 + 3 + RoomData.SHEET_COLS, "D1's rug is decor, read the same way")
+	# no room lays a rug for now (Dennis, 23 Oct: he places them himself), so the rule is pinned on a spare copy of D1
+	var spare: RoomData = RoomData.load_all()["D1"]
+	spare._place_prop(Vector2i(8, 4), 148, 4, 2)
+	_expect(spare.decor.get(Vector2i(8, 4), 0) == 148 and spare.decor.get(Vector2i(11, 5), 0) == 148 + 3 + RoomData.SHEET_COLS and not spare.props.has(Vector2i(8, 4)), "a rug on floor tiles is decor, read the same way")
+	_expect(not d1.decor.values().has(148), "D1 lays no rug")
 	_expect(d1.hangings.get(Vector2i(15, 0), 0) == 124 and not d1.props.has(Vector2i(15, 0)), "D1's window hangs on the north wall and is no prop")
 	var view := RoomView.new()
 	view.set_room(_rooms["D2"])
