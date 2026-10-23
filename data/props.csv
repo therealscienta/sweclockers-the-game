@@ -163,7 +163,6 @@ O1,3,4,112,sofa,3,2
 O1,13,4,115,TV bench (TV and console),3,2
 O1,3,7,171,coffee table (pizza boxes),3,1
 O1,13,7,174,beanbags,2,1
-O1,8,5,144,rug,4,2
 O1,6,0,155,clock,,
 O1,11,0,126,window,,
 O1,13,0,127,cat poster,,
@@ -173,7 +172,6 @@ O3,12,2,122,throne (gaming chair),2,2
 O3,6,2,154,RGB tower,1,2
 O3,4,7,118,arcade cabinet,2,2
 O3,14,7,152,drinks cooler,2,2
-O3,11,4,148,rug (throne room),4,2
 O3,6,0,155,clock,,
 O3,11,0,126,window,,
 O3,15,0,156,banner,,
@@ -483,7 +481,6 @@ K4,7,2,57,coolant puddle,,
 K4,6,4,59,warning tape,,
 O2,3,3,118,arcade cabinet,2,2
 O2,9,3,120,chess table,2,2
-O2,5,4,144,rug,4,2
 O2,3,0,157,film poster,,
 O2,6,0,126,window,,
 O2,9,0,155,clock,,
