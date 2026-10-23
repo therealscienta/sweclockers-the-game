@@ -139,7 +139,6 @@ K1,4,3,112,record bench (LN2 pot and CRT),2,2
 K1,14,3,114,coolant station,2,2
 K1,4,7,116,chest freezer,2,2
 K1,14,7,118,external radiator,2,2
-K1,8,5,144,lab mat,4,2
 K1,5,0,140,poster (snowflake),,
 K1,11,0,124,frosted window,,
 K1,13,0,125,records board (left),,
@@ -461,19 +460,25 @@ G4,5,1,57,heat shimmer,,
 G4,5,4,62,thermal paste,,
 K2,2,1,120,cooling shelf,2,2
 K2,8,1,116,chest freezer,2,2
-K2,8,3,144,lab mat,4,2
 K2,5,0,124,frosted window,,
 K2,7,0,127,thermometer,,
 K2,10,0,141,wall fan,,
 K2,11,0,142,top of the stairs,,
 K2,12,0,143,clock,,
+K2,3,4,154,cracked tile,,
+K2,10,5,155,cracked tile (short),,
+K2,5,2,155,cracked tile (short),,
+K2,12,3,154,cracked tile,,
 K3,3,2,118,external radiator,2,2
 K3,9,2,114,coolant station,2,2
-K3,5,3,144,lab mat,4,2
 K3,4,0,124,frosted window,,
 K3,8,0,153,warning sign (high voltage),,
 K3,10,0,124,frosted window,,
 K3,12,0,127,thermometer,,
+K3,4,4,154,cracked tile,,
+K3,7,5,155,cracked tile (short),,
+K3,12,2,154,cracked tile,,
+K3,2,6,155,cracked tile (short),,
 K4,2,1,122,paste desk (tower cooler),2,2
 K4,5,0,140,poster (snowflake),,
 K4,7,0,124,frosted window,,

@@ -366,9 +366,21 @@ def warning_sign() -> Canvas:
     return w
 
 
-# floor decor: lies on `.` tiles, the player walks over it
+# floor decor: lies on `.` and `Z` tiles, the player walks over it
+def cracked_tile(kind: str) -> Canvas:
+    """A floor tile with a hairline crack in teal, the grout's colour, run in from one of its edges: `a` long with a branch, `b` short.
+    A few lie in K2 and K3, on the hidden zone and off it alike, so the zone tiles carry decor and nothing outlines the zone."""
+    c = Canvas(16, 16)
+    if kind == "a":
+        c.pts(TEAL, (0, 4), (1, 4), (2, 5), (3, 5), (4, 6), (5, 7), (6, 7), (7, 8), (8, 9), (5, 8), (5, 9), (4, 10))
+    else:
+        c.pts(TEAL, (14, 10), (13, 10), (12, 11), (11, 11), (10, 12), (9, 13))
+    return c
+
+
 def lab_mat(w: int, h: int) -> Canvas:
-    """A rubber floor mat of `w` x `h` tiles, a slate field with rows of dusk studs and a dusk rim, 2 px in from the tiles' edges."""
+    """A rubber floor mat of `w` x `h` tiles, a slate field with rows of dusk studs and a dusk rim, 2 px in from the tiles' edges. Drawn and
+    placed in no room: Dennis takes the rugs out of every house for now and will put them where they feel right after a playthrough."""
     c = Canvas(w * fu.TILE, h * fu.TILE)
     x0, y0, x1, y1 = 1, 2, w * fu.TILE - 2, h * fu.TILE - 3
     c.rect(x0, y0, x1, y1, DUSK)
@@ -385,7 +397,7 @@ def kit() -> list[tuple[int, Canvas]]:
         (112, k_bench()), (114, k_coolant()), (116, k_freezer()), (118, k_radiator()), (120, k_shelf()), (122, k_paste()),
         (124, frost_window()), (125, records("l")), (126, records("r")), (127, gauge()), (140, snow_poster()), (141, wall_fan()),
         (fu.STAIRS_TOP_SLOT, fu.stairs_top_piece(STAIRS)), (143, clock()),
-        (144, lab_mat(4, 2)), (153, warning_sign()),
+        (144, lab_mat(4, 2)), (153, warning_sign()), (154, cracked_tile("a")), (155, cracked_tile("b")),
     ]
 
 
@@ -393,5 +405,5 @@ KIT_WHAT: dict[int, str] = {
     112: "record bench (LN2 pot and CRT)", 114: "coolant station", 116: "chest freezer", 118: "external radiator", 120: "cooling shelf",
     122: "paste desk (tower cooler)", 124: "frosted window", 125: "records board (left)", 126: "records board (right)", 127: "thermometer",
     140: "poster (snowflake)", 141: "wall fan", 142: "top of the stairs", 143: "clock", 144: "lab mat",
-    153: "warning sign (high voltage)",
+    153: "warning sign (high voltage)", 154: "cracked tile", 155: "cracked tile (short)",
 }
