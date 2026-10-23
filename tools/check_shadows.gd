@@ -159,7 +159,15 @@ func _rooms() -> Dictionary[String, RoomData]:
 
 func _view() -> void:
 	var rooms := _rooms()
-	var want := {"M1": Palette.MAROON, "M2": Palette.MAROON, "D1": Palette.BROWN, "S1": Palette.INK, "F1": Palette.INK, "G1": Palette.STEEL}
+	# one row a room, so each area's redraw (docs/ART-BIBLE.md section 12.9) changes its own line
+	var want := {
+		"S1": Palette.INK,
+		"F1": Palette.INK,
+		"M1": Palette.MAROON,
+		"M2": Palette.MAROON,
+		"D1": Palette.BROWN,
+		"G1": Palette.STEEL,
+	}
 	for id: String in want:
 		var view := RoomView.new()
 		view.set_room(rooms[id])
