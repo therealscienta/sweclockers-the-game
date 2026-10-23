@@ -6,7 +6,8 @@ The contract every look module keeps (`looks.py` collects them; `interiors.py` a
 - `LIT`, `INK_LINE`: the colours of a wall frame's lit lip and its contour.
 - `NEW_LOOK`: True once the set is drawn in the look of the physical forum (docs/ART-BIBLE.md section 12.9): its exit and boss doors
   are drawn from the skin, with `DOORMAT` the field and stripe colours of the mat in the exit, and a face's ends carry no lit lip.
-- `STAIRS`: "wood" or "metal" in a set whose houses have a second floor, else None.
+- `STAIRS`: "wood", "metal" or the look's own ramp of six palette letters (nosing, tread, riser, stringer, the dark a flight goes
+  into, ink; `interiors.ramp_of`) in a set whose houses have a second floor, else None.
 - `kit()`: the pieces of the kit rows, slot -> `Canvas` (slots 112 to 175, `furniture.kit` slices them; a piece's slot is its top left
   tile), and `KIT_WHAT`: slot -> the words `props.csv` and `tools/world_rooms.py` use for it. Keep a slot once a row points at it.
 """
