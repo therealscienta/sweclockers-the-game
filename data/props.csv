@@ -110,7 +110,6 @@ G1,8,4,114,test bench (card and monitor),2,2
 G1,12,1,116,card rack,2,2
 G1,17,1,118,burn-in cabinet,2,2
 G1,14,6,120,card boxes,2,2
-G1,4,4,148,anti-static mat,4,2
 G1,8,6,143,temperature log,,
 G1,4,0,140,poster (card),,
 G1,10,0,125,heat warning,,
@@ -438,7 +437,6 @@ D4,6,0,140,poster (tower),,
 D4,7,4,143,printouts,,
 G2,3,3,120,card boxes,2,2
 G2,9,3,116,card rack,2,2
-G2,5,5,148,anti-static mat,4,2
 G2,11,0,142,top of the stairs,,
 G2,3,0,126,temperature screen (left),,
 G2,4,0,127,temperature screen (right),,
@@ -446,7 +444,6 @@ G2,6,0,141,clock,,
 G2,9,0,139,vent,,
 G3,3,3,118,burn-in cabinet,2,2
 G3,9,3,116,card rack,2,2
-G3,5,3,148,anti-static mat,4,2
 G3,2,0,139,vent,,
 G3,5,0,125,heat warning,,
 G3,9,0,125,heat warning,,

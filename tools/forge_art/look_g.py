@@ -5,7 +5,8 @@ set in the new look shares, and the north wall's face is dark steel panels over 
 heat is kept in orange, maroon and red, and only on what is hot: the cards, the graphs on the screens, the warning signs, the vent. The
 pieces are lab benches with a card on a test rig, a workstation with a fan aimed at its tower, a rack of cards, a burn-in cabinet and a
 stack of card boxes; the hangings are an extinguisher, a heat warning, a thermometer, a temperature screen in two halves, a vent, a
-poster of a card and a clock; the rug is an anti-static mat, and a temperature log lies beside a bench.
+poster of a card and a clock; a temperature log lies beside a bench. The kit's rug, an anti-static mat, is placed in no room for
+now: Dennis (23 Oct) wants rugs in some houses, not all, and picks where on a playthrough.
 
 The contract every look module keeps (`looks.py` collects them; `interiors.py` and `tilesets.py` read them):
 
