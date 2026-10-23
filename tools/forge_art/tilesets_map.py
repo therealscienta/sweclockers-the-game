@@ -33,38 +33,85 @@ INK, DUSK, STEEL, MIST, PAPER, BROWN, SAND, MAROON, RED, ORANGE, GOLD, FOREST, L
 
 
 # ------------------------------------------------------------------- the hedge (slots 0-15)
-_fill = fronts.rack_fill
+# The physical forum (23 Oct, docs/ART-BIBLE.md section 12.9): the hedge is a real one, a box hedge in the 3/4 view of the threads. Its
+# top, seen from above, is a canopy of leaf clumps (forest, lit leaf on the top left of each, pine in the gaps); where the hedge has the
+# town or the road south of it, its front shows below the top as a wall of leaves in the shade, on an ink line where it meets the
+# ground (the engine lays the wall shade on the ground under it). The other open sides are a lip: an ink contour, lit on the north and
+# west (the light comes from the top left) and in the shade on the east. Five colours a frame, ink counted, and every pattern is a
+# function of the pixel's place modulo 16, so a field of hedge has no seams.
+PINE, LEAF = "o", "p"
+FACE_TOP = 6          # the first row of a hedge's front; the clumps of the top's last row hang over it
 
 
-# One open edge seen from the road, north side, outer row first: a mist rim, a cable tray (steel with ink rungs), a rack
-# face with its lamps, and an ink shadow where it meets the fill. The other three sides are this turned.
-BAND_N = [
-    "3333333333333333",
-    "2220222022202220",
-    "2e222222e2222222",
-    "0000000000000000",
-]
+# The clumps of the hedge's top, (centre x, centre y, half width, half height), placed by hand so the field does not read as a lattice;
+# each wraps round the tile's edges, so the top repeats without a seam. The top rows' clumps of the face are the first two.
+CLUMPS = ((3, 3, 4.2, 3.6), (11, 2, 4.0, 3.4), (7, 8, 4.4, 3.8), (15, 9, 4.0, 3.6), (3, 13, 4.0, 3.5), (11, 14, 4.3, 3.6))
 
 
-def _band(side: str) -> list[list[str]]:
-    """A 16x16 layer with the band of one side, transparent elsewhere."""
-    layer = [["."] * 16 for _ in range(16)]
-    for d, row in enumerate(BAND_N):
-        for i, ch in enumerate(row):
-            x, y = {"N": (i, d), "S": (i, 15 - d), "W": (d, i), "E": (15 - d, i)}[side]
-            layer[y][x] = ch
-    return layer
+def _clump(c: Canvas, cx: float, cy: float, rx: float, ry: float, wrap: bool = True) -> None:
+    """One clump of leaves, forest, lit leaf on its top left and a pine rim at its foot, drawn over what is there (a lower clump
+    overlaps an upper one). With `wrap` it comes round the tile's edges."""
+    span = range(-16, 32) if wrap else range(16)
+    for y in span:
+        for x in span:
+            nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            r = nx * nx + ny * ny
+            if r > 1.0:
+                continue
+            col = FOREST
+            if nx + 1.2 * ny < -0.6 and r > 0.2:
+                col = LEAF
+            if ny > 0.5 and r > 0.6:
+                col = PINE
+            if wrap:
+                c.px(x % 16, y % 16, col)
+            elif 0 <= x < 16 and 0 <= y < 16:
+                c.px(x, y, col)
+
+
+def hedge_fill() -> list[str]:
+    """The top of the hedge seen from above: the clumps on pine."""
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, PINE)
+    for clump in sorted(CLUMPS, key=lambda k: k[1]):
+        _clump(c, *clump)
+    return c.rows()
+
+
+def hedge_face() -> list[str]:
+    """The front of the hedge under its top, in the shade: the top's last clumps hang over its first rows, then pine with forest leaf
+    clusters in a staggered rhythm and a lit fleck now and then, and an ink line on the ground."""
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, PINE)
+    for cy, off in ((9, 0), (12, 4)):              # the leaf clusters of the face: a small cup of forest, 3 wide, lit on its left
+        for x0 in range(off - 8, 16, 8):
+            for x, y in ((x0, cy), (x0 + 1, cy + 1), (x0 + 2, cy + 1), (x0 + 3, cy + 1), (x0 + 4, cy), (x0 + 1, cy), (x0 + 2, cy),
+                         (x0 + 3, cy)):
+                c.px(x % 16, y, FOREST)
+            c.px((x0 + 1) % 16, cy, LEAF)
+    for cx in (-1, 7, 15):                          # the top's last row of clumps, hanging over the face
+        _clump(c, cx + 2, 2.4, 4.4, 3.6)
+    c.rect(0, 15, 15, 15, INK)
+    return c.rows()
 
 
 def hedge(mask: int) -> list[str]:
-    """One wall tile by mask. Every open side shows its band; where two bands meet, the rim wins so the corner stays lit."""
-    c = _fill()
-    layers = [_band(s) for s, bit in (("N", 1), ("E", 2), ("S", 4), ("W", 8)) if not mask & bit]
-    for y in range(16):
+    """One wall tile by mask (N 1, E 2, S 4, W 8, a set bit for a solid neighbour): the face where the south is open, else the top; an
+    ink contour on every other open side, lit leaf inside it on the north and west, pine on the east."""
+    c = Canvas(16, 16, hedge_face() if not mask & 4 else hedge_fill())
+    if not mask & 1:
+        c.rect(0, 0, 15, 0, INK)
         for x in range(16):
-            cells = [layer[y][x] for layer in layers if layer[y][x] != "."]
-            if cells:
-                c.px(x, y, MIST if MIST in cells else cells[0])
+            if c.get(x, 1) != INK:
+                c.px(x, 1, LEAF if x % 8 not in (6, 7) else FOREST)
+    if not mask & 8:
+        c.rect(0, 0, 0, 15, INK)
+        for y in range(1 if not mask & 1 else 0, 15 if not mask & 4 else 16):
+            c.px(1, y, LEAF if mask & 4 or y < FACE_TOP else FOREST)
+    if not mask & 2:
+        c.rect(15, 0, 15, 15, INK)
+        for y in range(1 if not mask & 1 else 0, 15 if not mask & 4 else 16):
+            c.px(14, y, PINE)
     return c.rows()
 
 
@@ -77,16 +124,30 @@ def _wave(x: int, phase: int, amp: float = 2.0) -> int:
     return round(amp * math.sin(2 * math.pi * (x + phase) / 16))
 
 
+SLATE, PEWTER, CLOUD, WALNUT, OAK, CREAM = "g", "h", "i", "j", "k", "l"
+# The road's setts: four courses of three rows and a slate joint row; the x of each course's joints, staggered so no joint lines up
+# with the course above it. The same on every variant, so road tiles meet without a seam whichever variant each one is.
+COURSE_JOINTS = ((0, 5, 11), (3, 8, 13), (1, 6, 11), (4, 9, 14))
+
+
 def road(variant: int) -> list[str]:
-    """Plain road: steel with mist specks and a few dusk pits, a different scatter on each variant, no edges (the hedge draws them)."""
+    """Plain road: grey setts in courses, pewter with a mist glint on the top left and steel on the foot's right, slate joints and rounded
+    corners. A variant turns one sett darker, so a long road does not repeat; no edges (the hedge draws them)."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, STEEL)
-    specks = (((2, 3), (9, 1), (13, 6), (5, 10), (11, 13), (1, 14)),
-              ((6, 2), (14, 4), (3, 7), (9, 9), (12, 12), (0, 11)),
-              ((1, 1), (8, 5), (4, 12), (13, 10), (10, 14), (7, 8)),
-              ((11, 2), (3, 5), (7, 11), (14, 8), (2, 13), (9, 6)))[variant]
-    for i, (x, y) in enumerate(specks):
-        c.px(x, y, MIST if i % 3 != 2 else DUSK)
+    c.rect(0, 0, 15, 15, SLATE)
+    dark = ((1, 1), (2, 0), (0, 2), (3, 1))[variant]          # (course, sett) drawn in steel
+    for k, joints in enumerate(COURSE_JOINTS):
+        y0 = 4 * k
+        for n in range(3):
+            x0, x1 = joints[n] + 1, joints[(n + 1) % 3] - 1 + (16 if n == 2 else 0)
+            body = STEEL if (k, n) == dark else PEWTER
+            for y in range(y0, y0 + 3):
+                for x in range(x0, x1 + 1):
+                    c.px(x % 16, y, body)
+            c.px((x0 + 1) % 16, y0, MIST if body == PEWTER else PEWTER)
+            c.rect(x1 - 1, y0 + 2, x1, y0 + 2, STEEL if body == PEWTER else SLATE)
+            for x, y in ((x0, y0), (x1, y0), (x0, y0 + 2), (x1, y0 + 2)):   # rounded corners: the joint shows through
+                c.px(x % 16, y, SLATE)
     return c.rows()
 
 
@@ -143,48 +204,39 @@ def barrier() -> list[str]:
 
 
 def door() -> list[str]:
-    """A building's front door on the plain wall tile: an ink frame, a brown door with a sand window and a gold handle, a step."""
+    """The overlay of a house's door tile (`ov_door_building`). The door itself is drawn in its town's front (every front has its door
+    at x 3 to 12 of the door column, to row 46), so this is the stone step in front of it: a cloud tread with a pewter edge, over the
+    front's ink foot."""
     c = Canvas(16, 16)
-    c.rect(2, 1, 13, 15, INK)
-    c.rect(3, 2, 12, 14, BROWN)
-    c.rect(4, 3, 11, 7, SAND)
-    c.rect(4, 8, 11, 8, INK)
-    c.rect(4, 10, 6, 13, SAND)
-    c.rect(9, 10, 11, 13, SAND)
-    c.px(10, 9, GOLD)
-    c.px(11, 9, GOLD)
-    c.rect(1, 15, 14, 15, STEEL)
+    c.rect(2, 14, 13, 14, CLOUD)
+    c.rect(2, 15, 13, 15, PEWTER)
+    c.px(1, 15, INK)
+    c.px(14, 15, INK)
     return c.rows()
 
 
-def _post_sign(face: list[str], lift: int) -> list[str]:
-    """A small signboard on a post, standing in the road; `lift` raises the board 1 px for the bob."""
+def signpost(board: Canvas) -> list[str]:
+    """A signboard on an oak post standing in the road, in the look of the threads' furniture: the post 2 px wide with its shade on
+    the right, the board's picture (`board`, 12 x 8) over it, an ink contour round the whole."""
     c = Canvas(16, 16)
-    c.rect(7, 9, 8, 15, BROWN)
-    c.rect(6, 15, 9, 15, INK)
-    c.rect(2, 2 - lift, 13, 9 - lift, INK)
-    c.rect(3, 3 - lift, 12, 8 - lift, PAPER)
-    c.stamp(face, 4, 4 - lift)
+    c.rect(7, 9, 8, 14, OAK)
+    c.rect(8, 9, 8, 14, BROWN)
+    c.stamp(board.rows(), 2, 2)
+    c.outline(INK)
     return c.rows()
-
-
-DOOR_FACE = grid("""
-.0000...
-.0990..9
-.0990.99
-.0990..9
-""")
-CRUMB_FACE = grid("""
-..a.....
-...a....
-....a...
-...a....
-..a.....
-""")
 
 
 def sign_door(frame: int) -> list[str]:
-    return _post_sign(DOOR_FACE, frame)
+    """The sign beside a house's door (`ov_sign_door`, its text is the thread's title): an oak-framed plate of paper with the title as a
+    blue link and two lines of grey print under it. It stands still; both frames are the same."""
+    b = Canvas(12, 8)
+    b.rect(0, 0, 11, 7, OAK)
+    b.rect(0, 0, 11, 0, CREAM)
+    b.rect(1, 1, 10, 6, PAPER)
+    b.rect(2, 2, 8, 2, "s")
+    b.rect(2, 4, 9, 4, STEEL)
+    b.rect(2, 5, 6, 5, STEEL)
+    return signpost(b)
 
 
 def sign_crumb(frame: int) -> list[str]:
@@ -200,6 +252,36 @@ def sign_crumb(frame: int) -> list[str]:
         c.rect(x + frame, y, x + frame + 1, y, "a")
     c.outline(INK)
     return c.rows()
+
+
+# ------------------------------------------------------------------- street lamps (the physical forum, 23 Oct)
+# A lamp stands in front of a town's north hedge, so it takes no tile of the yard: two hangings (props.csv decor on `#` tiles, drawn
+# over the hedge in the last pass), the post on the hedge's face (the tile with the yard south of it) and the lantern on the tile
+# above. Static: a town's one moving detail is its sign. Eight colours a piece (the map's pieces, `forge.py`).
+LAMP_SLOTS = (340, 356)          # the lantern (top) and the post (bottom), one under the other in the sheet
+OCHRE = "n"
+
+
+def street_lamp() -> Canvas:
+    """A 16x32 street lamp: a lantern of four lit panes (gold, ochre on the right, a paper core) under a slate cap with a finial, on a
+    slate post with a steel light on its left, a collar under the lantern and a stepped foot on the ground row."""
+    c = Canvas(16, 32)
+    c.rect(7, 12, 8, 29, SLATE)                    # the post
+    c.rect(7, 12, 7, 29, STEEL)
+    c.rect(6, 12, 9, 12, SLATE)                    # the collar under the lantern
+    c.rect(5, 29, 10, 30, SLATE)                   # the foot
+    c.rect(5, 29, 10, 29, STEEL)
+    c.rect(7, 1, 8, 1, SLATE)                      # the finial and the cap
+    c.rect(5, 2, 10, 3, SLATE)
+    c.rect(4, 3, 11, 3, SLATE)
+    c.rect(5, 2, 7, 2, STEEL)
+    c.rect(5, 4, 10, 10, SLATE)                    # the lantern's frame and its panes
+    c.rect(6, 5, 9, 9, GOLD)
+    c.rect(9, 5, 9, 9, OCHRE)
+    c.rect(7, 6, 7, 7, PAPER)
+    c.rect(5, 11, 10, 11, SLATE)
+    c.outline(INK)
+    return c
 
 
 # ------------------------------------------------------------------- building fronts (4x3) and the pieces of A4
@@ -249,6 +331,8 @@ def sheet() -> list[list[str]]:
     out[142] = barrier()
     out[143] = door()
     out[156:158] = [sign_door(0), sign_door(1)]
+    lamp = street_lamp().rows()
+    out[LAMP_SLOTS[0]], out[LAMP_SLOTS[1]] = sub(lamp, 0, 0, 16, 16), sub(lamp, 0, 16, 16, 16)
     for slot, t in town_ground.tiles().items():             # A5: the ground of each town
         out[slot] = t
     for slot, t in town_signs.tiles().items():              # A5: the sign of each town

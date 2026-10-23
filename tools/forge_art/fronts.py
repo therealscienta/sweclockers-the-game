@@ -43,6 +43,93 @@ def framed(c: Canvas, x0: int, y0: int, x1: int, y1: int, fill: str, edge: str =
     c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill)
 
 
+# ------------------------------------------------------------------- the physical forum (23 Oct): the parts of a building in 3/4 view
+# The fronts are houses now, in the light, outline and palette of the threads (docs/ART-BIBLE.md section 12.9): a roof seen from the
+# south over the wall's face, light from the top left, a 1 px ink contour, three tones a material. The roof runs the full width at
+# periods that divide 16 and its ends are hipped (the corner cut, so the town's paving shows), the wall's bands (plaster, rail,
+# wainscot, plinth) run the full width, and what a column holds (a window, the door) is inset from its edges, so a size assembled from
+# the columns never cuts a motif. A cell holds eight colours at most, ink counted (`forge.py`, the map's front slots).
+SLATE, PEWTER, CLOUD, WALNUT, OAK, CREAM, RUST, OCHRE, PINE, LEAF, TEAL, AQUA, AZURE, ICE, PLUM, LILAC = "ghijklmnopqrstuv"
+EAVE = 15          # the last row of the roof; the wall starts under it
+
+
+def roof(c: Canvas, w: int, top: int, tiles: str, joint: str, lit: str, hip: int = 6, course: int = 3, eave: int = EAVE,
+         lit_eave: bool = True) -> None:
+    """A roof seen from the south: an ink ridge on row `top`, a lit ridge cap, tiles in courses `course` rows tall with staggered
+    joints, a lit eave on the row over the ink line at `eave` (unless `lit_eave` is false). Each end is hipped: the roof narrows by one
+    pixel a row over `hip` rows."""
+    for y in range(top, eave + 1):
+        cut = max(0, hip - (y - top))
+        x0, x1 = cut, w - 1 - cut
+        c.rect(x0, y, x1, y, INK)
+        if y in (top, eave):
+            continue
+        k = (y - top - 1) // course
+        for x in range(x0 + 1, x1):
+            col = tiles
+            if y == top + 1 or (y == eave - 1 and lit_eave):
+                col = lit
+            elif (y - top - 1) % course == course - 1:
+                col = joint
+            elif (x + 4 * (k % 2)) % 8 == 0:
+                col = joint
+            c.px(x, y, col)
+
+
+def chimney(c: Canvas, x: int, top: int, h: int = 8, brick: str = RUST, joint: str = MAROON, cap: str = STEEL) -> None:
+    """A brick chimney standing on the roof from row `top`, 5 wide inside its ink contour: courses of brick with a joint every 2 rows,
+    a cap on top."""
+    c.rect(x, top, x + 6, top + h, INK)
+    c.rect(x + 1, top + 2, x + 5, top + h - 1, brick)
+    for y in range(top + 3, top + h, 2):
+        c.rect(x + 1, y, x + 5, y, joint)
+    c.rect(x + 5, top + 2, x + 5, top + h - 1, joint)
+    c.rect(x + 1, top + 1, x + 5, top + 1, cap)
+
+
+def plaster(c: Canvas, x0: int, x1: int, y0: int, y1: int, base: str, shade: str) -> None:
+    """A wall's face from `y0` to `y1`: the shade the eave throws on its first two rows, then the base."""
+    c.rect(x0, y0, x1, y1, base)
+    c.rect(x0, y0, x1, y0 + 1, shade)
+
+
+def window(c: Canvas, x0: int, y0: int, w: int = 10, h: int = 11, frame: str = PAPER, glass: str = ICE, glint: str = AZURE,
+           sill: str | None = PAPER) -> None:
+    """A window in an ink frame: a light frame round two panes of glass split by a mullion, the glass darker at the foot (the room
+    behind it), a sill under it."""
+    c.rect(x0, y0, x0 + w - 1, y0 + h - 1, INK)
+    c.rect(x0 + 1, y0 + 1, x0 + w - 2, y0 + h - 2, frame)
+    c.rect(x0 + 2, y0 + 2, x0 + w - 3, y0 + h - 3, glass)
+    c.rect(x0 + 2, y0 + h - 5, x0 + w - 3, y0 + h - 3, glint)
+    c.rect(x0 + w // 2, y0 + 1, x0 + w // 2, y0 + h - 2, frame)
+    if sill:
+        c.rect(x0 - 1, y0 + h, x0 + w, y0 + h, sill)
+        c.rect(x0 - 1, y0 + h + 1, x0 + w, y0 + h + 1, INK)
+
+
+def front_door(c: Canvas, x0: int, y0: int, wood: str, panel: str, lit: str, glass: str = ICE, knob: str = GOLD, w: int = 10) -> None:
+    """A front door to the bottom of the front: an ink frame, a wooden leaf with a lit left edge, a glass pane at the top and a panel
+    below it, a knob on the right."""
+    y1 = 46
+    c.rect(x0, y0, x0 + w - 1, y1, INK)
+    c.rect(x0 + 1, y0 + 1, x0 + w - 2, y1, wood)
+    c.rect(x0 + 1, y0 + 1, x0 + 1, y1, lit)
+    c.rect(x0 + 3, y0 + 3, x0 + w - 4, y0 + 7, INK)
+    c.rect(x0 + 4, y0 + 4, x0 + w - 5, y0 + 6, glass)
+    c.rect(x0 + 3, y0 + 10, x0 + w - 4, y1 - 3, panel)
+    c.rect(x0 + 4, y0 + 11, x0 + w - 4, y1 - 3, wood)
+    c.px(x0 + w - 3, y0 + 9 + (y1 - y0 - 9) // 2, knob)
+
+
+def lantern(c: Canvas, x: int, y: int, light: str = GOLD, metal: str = INK) -> None:
+    """A wall lantern on a bracket, its glass lit: 5 wide and 7 tall from (x, y), the bracket on its left."""
+    c.rect(x, y + 1, x + 1, y + 1, metal)
+    c.rect(x + 1, y, x + 4, y, metal)
+    c.rect(x + 1, y + 1, x + 4, y + 5, metal)
+    c.rect(x + 2, y + 2, x + 3, y + 4, light)
+    c.rect(x + 2, y + 6, x + 3, y + 6, metal)
+
+
 # ------------------------------------------------------------------- Startsidan: the forum index as a page
 def front_s() -> Canvas:
     """The roof is the page's header bar (navy, a logo at the left end, a sky tab per column), the windows are a nav column at the
@@ -165,51 +252,27 @@ def front_f() -> Canvas:
 
 # ------------------------------------------------------------------- Stationära datorer: a beige tower case on its side
 def front_d() -> Canvas:
-    """The roof is the case's top with vent slits, the windows are its drive bays, the wall a mesh grille, screws, a badge and
-    the power button."""
-    c = box(wall=SAND)
-    c.rect(1, 12, 62, 14, BROWN)
-    c.rect(0, 15, 63, 15, INK)
-    c.rect(1, 12, 62, 12, SAND)
-    c.rect(1, 44, 62, 46, BROWN)
-    c.rect(1, 44, 62, 44, SAND)
-    for y in (3, 6, 9):                                # vent slits, two to a column
-        for x0 in (L, D, M, R):
-            c.rect(x0 + 2, y, x0 + 5, y, BROWN)
-            c.rect(x0 + 10, y, x0 + 13, y, BROWN)
-    for x0 in (L, D, M, R):                            # case screws
-        for x, y in ((x0 + 2, 18), (x0 + 13, 18), (x0 + 2, 29), (x0 + 13, 29)):
-            c.px(x, y, BROWN)
-    # L: the mesh grille and the power LED
-    for y in range(34, 42, 2):
-        for x in range(L + 4, L + 14, 2):
-            c.px(x + (y // 2) % 2, y, BROWN)
-    framed(c, L + 5, 20, L + 12, 24, PAPER)
-    c.rect(L + 6, 22, L + 8, 22, BROWN)
-    c.px(L + 11, 22, LIME)
-    # D: a floppy drive over the door
-    framed(c, D + 3, 20, D + 12, 28, BROWN)
-    c.rect(D + 5, 23, D + 10, 23, INK)
-    c.rect(D + 10, 25, D + 11, 27, SAND)
-    # M: the optical drive and a floppy drive
-    framed(c, M + 2, 18, M + 13, 24, PAPER)
-    c.rect(M + 2, 23, M + 13, 23, BROWN)
-    c.rect(M + 4, 21, M + 9, 21, INK)
-    c.rect(M + 11, 20, M + 12, 21, LIME)
-    framed(c, M + 2, 26, M + 13, 30, BROWN)
-    c.rect(M + 5, 28, M + 10, 28, INK)
-    c.rect(M + 11, 27, M + 12, 29, SAND)
-    framed(c, M + 5, 34, M + 10, 39, INK)              # the power button
-    c.rect(M + 6, 35, M + 9, 38, GOLD)
-    c.rect(M + 7, 36, M + 8, 37, BROWN)
-    # R: the badge and a small LED row
-    framed(c, R + 2, 18, R + 9, 27, PAPER)
-    dashes(c, R + 3, 21, [5], INK, 0)
-    dashes(c, R + 3, 23, [4], MIST, 0)
-    dashes(c, R + 3, 25, [3], MIST, 0)
-    for x in (R + 4, R + 7, R + 10):
-        c.rect(x, 36, x + 1, 37, INK)
-        c.px(x, 36, GOLD)
+    """Stationära datorer, the PC workshop: the thread's own walls outside, a slate roof over cream plaster with an oak wainscot under a
+    brown rail. A shop window at each end and in the middle, a beige CRT behind the glass of the end ones, an oak door with a lantern."""
+    c = Canvas(64, 48)
+    roof(c, 64, 0, SLATE, DUSK, STEEL)
+    chimney(c, R + 3, 1)
+    c.rect(0, 16, 63, 47, INK)
+    plaster(c, 1, 62, 16, 37, CREAM, SAND)
+    c.rect(1, 38, 62, 38, BROWN)                       # the rail, the wainscot with its panel joints, the plinth
+    c.rect(1, 39, 62, 44, OAK)
+    for x in range(3, 62, 8):
+        c.rect(x, 39, x, 44, BROWN)
+    c.rect(1, 45, 62, 46, WALNUT)
+    c.rect(62, 18, 62, 37, SAND)                       # the right end in the shade
+    for x0, crt in ((L, True), (M, False), (R, True)):
+        window(c, x0 + 3, 18, 10, 11)
+        if crt:                                        # a beige CRT on the shop's desk, its screen to the street
+            c.rect(x0 + 5, 23, x0 + 10, 27, INK)
+            c.rect(x0 + 6, 24, x0 + 9, 26, CREAM)
+            c.rect(x0 + 7, 24, x0 + 8, 25, PINE)
+    front_door(c, D + 3, 25, OAK, WALNUT, CREAM)
+    lantern(c, D + 11, 22)
     return c
 
 
@@ -367,79 +430,52 @@ def front_o() -> Canvas:
 
 # ------------------------------------------------------------------- the two landmark halls (96x48, six tiles, the door is the third)
 def hall_d() -> Canvas:
-    """Beigetornet's hall in Stationära datorer: a beige case seen from the front, lower at the wings, with a tall navy sign over the
-    middle (a diskette) that stands above the roof. Over the door the floppy drive that is the boss's face: two angry red LEDs."""
+    """Beigetornet's hall in Stationära datorer: two wings in the town's look (a slate roof over cream plaster and an oak wainscot, a
+    window a column) on either side of the boss himself, a beige tower case that stands to the top of the front. The tower's drive bays
+    are its upper windows, its floppy drive over the door is the angry face (two red LEDs under ink brows), the power button and a
+    grille are on its right half. The door is the third column's, as on every front."""
     c = Canvas(96, 48)
-    c.rect(0, 8, 95, 47, INK)
-    c.rect(1, 9, 94, 46, SAND)
-    for x in range(1, 95):                              # the wings' roof: vent slits under the roof line
-        if not 32 <= x < 64 and x % 8 in (2, 3, 4, 5):
-            c.px(x, 10, BROWN)
-    c.rect(1, 12, 94, 14, BROWN)
-    c.rect(1, 12, 94, 12, SAND)
-    c.rect(0, 15, 95, 15, INK)
-    c.rect(1, 44, 94, 46, BROWN)
-    c.rect(1, 44, 94, 44, SAND)
-    # the sign: a navy board on the two middle columns, from the top of the front down to the eave
-    c.rect(32, 0, 63, 14, INK)
-    c.rect(33, 1, 62, 13, NAVY)
-    c.rect(33, 12, 62, 12, GOLD)
-    framed(c, 36, 3, 48, 11, MIST)                      # the diskette: shutter, label
-    c.rect(39, 3, 45, 6, INK)
-    c.rect(43, 4, 44, 5, MIST)
-    c.rect(38, 8, 46, 10, PAPER)
-    c.rect(39, 9, 45, 9, MIST)
-    dashes(c, 51, 4, [9], PAPER, 0)
-    dashes(c, 51, 7, [7], MIST, 0)
-    for x in (51, 54, 57):
-        c.rect(x, 9, x + 1, 10, GOLD)
-    for x0 in range(0, 96, 16):                         # case screws
-        for x, y in ((x0 + 2, 18), (x0 + 13, 18), (x0 + 2, 29), (x0 + 13, 29)):
-            c.px(x, y, BROWN)
-    # H0: grille and LED
-    for y in range(34, 42, 2):
-        for x in range(4, 14, 2):
+    for x0, x1 in ((0, 32), (64, 96)):                  # the wings: roof, wall, rail, wainscot, plinth, windows
+        w = Canvas(x1 - x0, 48)
+        roof(w, x1 - x0, 5, SLATE, DUSK, STEEL, hip=6 if x0 == 0 else 0, eave=19, lit_eave=False)
+        if x0 == 64:                                    # the right wing's roof is hipped at its right end only
+            for y in range(5, 11):
+                for x in range(32 - (11 - y), 32):
+                    w.px(x, y, ".")
+                w.px(32 - (11 - y) - 1, y, INK)
+        c.stamp(w.rows(), x0, 0)
+    c.rect(0, 20, 95, 47, INK)
+    plaster(c, 1, 94, 20, 37, CREAM, SAND)
+    c.rect(1, 38, 94, 38, BROWN)
+    c.rect(1, 39, 94, 44, OAK)
+    for x in range(3, 95, 8):
+        c.rect(x, 39, x, 44, BROWN)
+    c.rect(1, 45, 94, 46, WALNUT)
+    c.rect(94, 22, 94, 37, SAND)
+    for x in (3, 19, 67, 83):
+        window(c, x, 22, 10, 11)
+    # the tower: a beige case from the top of the front to the ground
+    c.rect(32, 0, 63, 47, INK)
+    c.rect(33, 1, 62, 46, CREAM)
+    c.rect(33, 1, 62, 1, PAPER)
+    c.rect(60, 2, 62, 46, SAND)
+    for y in (4, 9):                                    # two 5.25" bays: a sand bezel round an ink slot, an eject button
+        c.rect(35, y, 58, y + 3, SAND)
+        c.rect(36, y + 1, 57, y + 2, INK)
+        c.rect(54, y + 1, 56, y + 1, STEEL)
+    c.rect(37, 16, 47, 21, SAND)                        # the floppy drive over the door: its slot is the mouth
+    c.rect(38, 19, 46, 19, INK)
+    for x, brow in ((38, ((37, 13), (38, 13), (39, 14))), (44, ((47, 13), (46, 13), (45, 14)))):
+        c.rect(x, 15, x + 1, 16, RED)                   # the LEDs, angry
+        for bx, by in brow:
+            c.px(bx, by, INK)
+    c.rect(52, 26, 56, 30, INK)                         # the power button
+    c.rect(53, 27, 55, 29, GOLD)
+    c.px(54, 28, OCHRE)
+    for y in range(34, 44, 2):                          # the grille
+        for x in range(51, 59, 2):
             c.px(x + (y // 2) % 2, y, BROWN)
-    framed(c, 5, 20, 12, 24, PAPER)
-    c.rect(6, 22, 8, 22, BROWN)
-    c.px(11, 22, LIME)
-    # H1: the optical drive
-    framed(c, 18, 18, 29, 24, PAPER)
-    c.rect(18, 23, 29, 23, BROWN)
-    c.rect(20, 21, 25, 21, INK)
-    c.rect(27, 20, 28, 21, LIME)
-    framed(c, 18, 26, 29, 30, BROWN)
-    c.rect(21, 28, 26, 28, INK)
-    c.rect(27, 27, 28, 29, SAND)
-    # H2: over the door, the floppy drive with its angry eyes
-    framed(c, 35, 24, 44, 30, BROWN)
-    c.rect(37, 27, 42, 27, INK)
-    c.rect(43, 28, 43, 29, SAND)
-    for x, dx in ((36, 1), (42, -1)):
-        c.rect(x, 18, x + 2, 20, INK)
-        c.rect(x + 1, 19, x + 1, 19, RED)
-        c.line(x + (0 if dx > 0 else 2), 17, x + (2 if dx > 0 else 0), 18, INK)
-    # H3: the optical drive and the power button
-    framed(c, 50, 18, 61, 24, PAPER)
-    c.rect(50, 23, 61, 23, BROWN)
-    c.rect(52, 21, 57, 21, INK)
-    c.rect(59, 20, 60, 21, LIME)
-    framed(c, 53, 34, 58, 39, INK)
-    c.rect(54, 35, 57, 38, GOLD)
-    c.rect(55, 36, 56, 37, BROWN)
-    # H4: a drive pair
-    framed(c, 66, 18, 77, 22, BROWN)
-    c.rect(69, 20, 74, 20, INK)
-    framed(c, 66, 24, 77, 28, BROWN)
-    c.rect(69, 26, 74, 26, INK)
-    for x in (68, 71, 74):
-        c.rect(x, 36, x + 1, 37, INK)
-        c.px(x, 36, GOLD)
-    # H5: the badge
-    framed(c, 82, 18, 89, 27, PAPER)
-    dashes(c, 83, 21, [5], INK, 0)
-    dashes(c, 83, 23, [4], MIST, 0)
-    dashes(c, 83, 25, [3], MIST, 0)
+    front_door(c, 35, 25, OAK, WALNUT, CREAM)
     return c
 
 
@@ -488,36 +524,42 @@ def hall_o() -> Canvas:
 
 # ------------------------------------------------------------------- the locked front: a boarded door and a closed sign
 def door_boarded() -> list[str]:
-    """The overlay of a locked house's door tile, in the place of `ov_door_building`: a dark door frame with three planks nailed across
-    it, a little past the frame, and a notice hung on them, orange stripes over a line of print."""
+    """The overlay of a locked house's door tile, in the place of `ov_door_building`: three oak planks nailed across the door (which every
+    front draws at x 3 to 12), a little past its frame, and a notice pinned on them, orange stripes over a line of print."""
     c = Canvas(16, 16)
-    c.rect(2, 1, 13, 15, INK)
-    for y, x0, x1 in ((3, 1, 14), (7, 2, 14), (11, 1, 13)):
-        c.rect(x0, y, x1, y + 1, SAND)
-        c.rect(x0, y + 2, x1, y + 2, BROWN)
-        c.px(x0 + 1, y, INK)
-        c.px(x1 - 1, y, INK)
-    framed(c, 5, 4, 10, 11, PAPER)                      # the notice
-    c.rect(6, 5, 9, 5, ORANGE)
-    c.rect(6, 7, 9, 7, ORANGE)
-    c.rect(6, 9, 8, 9, INK)
+    for y in (1, 6, 11):
+        p = Canvas(14, 3)
+        p.rect(0, 0, 13, 2, OAK)
+        p.rect(0, 0, 13, 0, CREAM)
+        p.rect(0, 2, 13, 2, BROWN)
+        c.stamp(p.rows(), 1, y)
+        c.px(2, y + 1, STEEL)
+        c.px(13, y + 1, STEEL)
+    n = Canvas(6, 7)                                    # the notice
+    n.rect(0, 0, 5, 6, PAPER)
+    n.rect(1, 1, 4, 1, ORANGE)
+    n.rect(1, 3, 4, 3, ORANGE)
+    n.rect(1, 5, 3, 5, STEEL)
+    c.stamp(n.rows(), 5, 4)
+    c.outline(INK)
     return c.rows()
 
 
 def sign_closed(lift: int) -> list[str]:
-    """The sign beside a locked house's door, on the post of `ov_sign_door`: a board of hazard stripes over a line of print."""
-    c = Canvas(16, 16)
-    c.rect(7, 9, 8, 15, BROWN)
-    c.rect(6, 15, 9, 15, INK)
-    c.rect(2, 2 - lift, 13, 9 - lift, INK)
-    c.rect(3, 3 - lift, 12, 8 - lift, ORANGE)
-    for x in range(3, 13):                              # the hazard stripes, slanting
-        for y in range(3 - lift, 7 - lift):
+    """The sign beside a locked house's door (`ov_sign_closed`), on the post of `ov_sign_door`: a board of hazard stripes over a line of
+    print, Under uppbyggnad. It stands still; both frames are the same."""
+    from forge_art.tilesets_map import signpost
+    b = Canvas(12, 8)
+    b.rect(0, 0, 11, 7, OAK)
+    b.rect(1, 1, 10, 4, ORANGE)
+    for x in range(1, 11):                              # the hazard stripes, slanting
+        for y in range(1, 5):
             if (x + y) % 4 < 2:
-                c.px(x, y, INK)
-    c.rect(3, 7 - lift, 12, 8 - lift, PAPER)
-    dashes(c, 4, 7 - lift, [3, 2], INK, 1)
-    return c.rows()
+                b.px(x, y, INK)
+    b.rect(1, 5, 10, 6, PAPER)
+    b.rect(2, 5, 4, 5, STEEL)
+    b.rect(6, 5, 8, 5, STEEL)
+    return signpost(b)
 
 
 def barrier_stub() -> list[str]:
@@ -540,98 +582,110 @@ def barrier_stub() -> list[str]:
 
 
 # ------------------------------------------------------------------- the open lot: a fenced plot with a sign and a bit of scenery
-# Three rows by three or four tiles, ground of packed earth inside a sand fence, the town's floor showing outside it. The fence is
-# a rail pair with a post every 8 px, drawn so a seam never cuts a post: a middle tile has its post at x 7 to 8.
-def _post(c: Canvas, x: int, y0: int, y1: int) -> None:
-    c.rect(x, y0, x + 1, y1, SAND)
-    c.rect(x + 1, y0, x + 1, y1, BROWN)
-    c.rect(x - 1, y0, x - 1, y1, INK)
-    c.rect(x + 2, y0, x + 2, y1, INK)
-    c.rect(x, y0 - 1, x + 1, y0 - 1, INK)
+# Three rows by three or four tiles: a plot of bare earth inside an oak post-and-rail fence, the town's paving showing outside it (the
+# pieces are transparent there). The fence stands in the 3/4 view of the houses: the back fence's posts stand on the earth's far edge,
+# the front fence's on the near edge, and the side fences are a line of posts with their rails running north; a post is every 8 px
+# and a middle tile has its post at x 7 to 8, so a seam never cuts one. The mid row holds a for-sale board and, on a four-wide lot,
+# a stack of two crates. Eight colours a piece at most (`forge.py`, the map's pieces).
+def _fence_post(c: Canvas, x: int, y0: int, y1: int) -> None:
+    """A post 2 wide from `y0` to `y1` in its ink contour: oak with its shade on the right and a cream cap."""
+    p = Canvas(4, y1 - y0 + 3)
+    p.rect(1, 1, 2, y1 - y0 + 1, OAK)
+    p.rect(2, 2, 2, y1 - y0 + 1, BROWN)
+    p.rect(1, 1, 2, 1, CREAM)
+    p.outline(INK)
+    c.stamp(p.rows(), x - 1, y0 - 1)
 
 
-def _rails(c: Canvas, x0: int, x1: int, y: int) -> None:
+def _fence_rails(c: Canvas, x0: int, x1: int, y: int) -> None:
+    """Two rails across, at `y` and 4 rows under it, in their ink contour: oak with a brown underside."""
     for yy in (y, y + 4):
         c.rect(x0, yy - 1, x1, yy + 2, INK)
-        c.rect(x0, yy, x1, yy + 1, SAND)
+        c.rect(x0, yy, x1, yy, OAK)
         c.rect(x0, yy + 1, x1, yy + 1, BROWN)
 
 
-def _earth(c: Canvas, x0: int, y0: int, x1: int, y1: int, seed: int, light: str = SAND) -> None:
-    """Packed earth: brown with a scatter of dark and light specks (`light` is the second colour of the scatter)."""
+def _dirt(c: Canvas, x0: int, y0: int, x1: int, y1: int, seed: int) -> None:
+    """Bare earth: brown with a few walnut and oak specks."""
     c.rect(x0, y0, x1, y1, BROWN)
-    for i in range(6):
+    for i in range(5):
         h = ((seed + 1) * 2654435761 + i * 40503) & 0xFFFFFF
         x, y = x0 + h % (x1 - x0 + 1), y0 + (h >> 8) % (y1 - y0 + 1)
-        c.px(x, y, INK if i % 2 else light)
+        c.px(x, y, WALNUT if i % 2 else OAK)
 
 
 def _tuft(c: Canvas, x: int, y: int) -> None:
-    c.pts(FOREST, (x, y), (x + 2, y), (x + 1, y - 1), (x + 1, y - 2))
-    c.pts(LIME, (x + 1, y), (x + 1, y - 3), (x + 2, y - 1))
+    c.pts(FOREST, (x, y), (x + 2, y), (x + 1, y - 1))
+    c.pts(LEAF, (x + 1, y), (x + 1, y - 2))
+
+
+def _crate(w: int, h: int) -> Canvas:
+    """A wooden crate in 3/4 view: a cream lid, oak sides with a brown slat across and the right side in the shade, in its ink contour."""
+    k = Canvas(w + 2, h + 2)
+    k.rect(1, 1, w, h, OAK)
+    k.rect(1, 1, w, 2, CREAM)
+    k.rect(w, 3, w, h, BROWN)
+    k.rect(2, 3 + (h - 3) // 2, w - 1, 3 + (h - 3) // 2, BROWN)
+    k.outline(INK)
+    return k
+
+
+def _lot_cell(part: str) -> Canvas:
+    """One piece by its row (`t`, `m`, `b`) and place (`l`, `m`, `r`, and `a` the board, `b` the crates in the mid row)."""
+    row, place = part[0], part[1]
+    c = Canvas(16, 16)
+    left, right = place == "l", place == "r"
+    ex0, ex1 = (3, 15) if left else (0, 12) if right else (0, 15)     # the earth inside the side fences
+    if row == "t":
+        _dirt(c, ex0, 9, ex1, 15, {"l": 1, "m": 2, "r": 3}[place])
+        _fence_rails(c, ex0 - (1 if left else 0), ex1 + (1 if right else 0), 4)
+        if left or right:                                   # the corner post, and the side fence running on south from it
+            _fence_post(c, 2 if left else 12, 2, 15)
+        else:
+            _fence_post(c, 7, 2, 11)
+    elif row == "m":
+        _dirt(c, ex0, 0, ex1, 15, {"l": 4, "a": 5, "b": 6, "r": 7}[place])
+        if left or right:
+            x = 2 if left else 12
+            _fence_post(c, x, 0, 15)
+            _tuft(c, 6 if left else 7, 12)
+        elif place == "a":                                  # the for-sale board: a house on paper, on a post
+            b = Canvas(14, 15)
+            b.rect(6, 8, 7, 13, OAK)
+            b.rect(7, 8, 7, 13, BROWN)
+            b.rect(1, 1, 12, 8, OAK)
+            b.rect(2, 2, 11, 7, PAPER)
+            b.rect(5, 4, 8, 6, ORANGE)
+            b.pts(ORANGE, (6, 3), (7, 3))
+            b.px(6, 6, BROWN)
+            b.outline(INK)
+            c.stamp(b.rows(), 1, 0)
+        else:                                               # two crates, one on the other
+            c.stamp(_crate(11, 7).rows(), 1, 7)
+            c.stamp(_crate(7, 5).rows(), 3, 1)
+    else:
+        _dirt(c, ex0, 0, ex1, 6, {"l": 8, "m": 9, "r": 10}[place])
+        _fence_rails(c, ex0 - (1 if left else 0), ex1 + (1 if right else 0), 6)
+        if left or right:
+            _fence_post(c, 2 if left else 12, 0, 13)
+        else:
+            _fence_post(c, 7, 4, 13)
+    return c
 
 
 def lot_top(part: str) -> list[str]:
     """The back fence: part is `l`, `m` or `r`."""
-    c = Canvas(16, 16)
-    _earth(c, 0, 12, 15, 15, 1)
-    x0, x1 = (3, 15) if part == "l" else (0, 12) if part == "r" else (0, 15)
-    _rails(c, x0, x1, 5)
-    if part == "l":
-        _post(c, 1, 3, 15)
-    elif part == "r":
-        _post(c, 13, 3, 15)
-    else:
-        _post(c, 7, 4, 13)
-    return c.rows()
+    return _lot_cell("t" + part).rows()
 
 
-def lot_mid(part: str, scene: str = "") -> list[str]:
-    """The ground between the fences. `l` and `r` are the side fences, `a` (the sign) and `b` (the scenery) the ground."""
-    c = Canvas(16, 16)
-    if part in "lr":
-        _earth(c, 0, 0, 15, 15, 2 if part == "l" else 3)
-        x = 1 if part == "l" else 13
-        c.rect(x - 1, 0, x + 2, 15, INK)
-        c.rect(x, 0, x + 1, 15, SAND)
-        c.rect(x + (0 if part == "r" else 1), 0, x + (0 if part == "r" else 1), 15, BROWN)
-        for y in (3, 11):
-            c.rect(x - 1, y, x + 2, y + 1, INK)
-        _tuft(c, 6 if part == "l" else 9, 12)
-        return c.rows()
-    _earth(c, 0, 0, 15, 15, 4 if part == "a" else 5, SAND if part == "a" else INK)
-    if part == "a":                                     # a for-sale board: a house in a paper frame on a post
-        c.rect(7, 9, 8, 15, SAND)
-        c.rect(8, 9, 8, 15, BROWN)
-        framed(c, 2, 2, 13, 9, PAPER)
-        c.rect(6, 5, 9, 7, ORANGE)
-        c.rect(7, 4, 8, 4, ORANGE)
-        c.px(7, 6, INK)
-        c.px(2, 8, INK)
-    else:
-        _tuft(c, 3, 8)
-        _tuft(c, 10, 12)
-        c.rect(7, 3, 11, 5, MIST)
-        c.rect(8, 6, 11, 6, INK)
-        c.rect(6, 4, 6, 5, INK)
-        c.rect(12, 4, 12, 5, INK)
-        c.rect(7, 2, 10, 2, INK)
-    return c.rows()
+def lot_mid(part: str) -> list[str]:
+    """The ground between the fences. `l` and `r` are the side fences, `a` (the sign) and `b` (the crates) the ground."""
+    return _lot_cell("m" + part).rows()
 
 
 def lot_bottom(part: str) -> list[str]:
-    """The front fence: rails across with the ground behind them."""
-    c = Canvas(16, 16)
-    _earth(c, 0, 0, 15, 4, 6)
-    x0, x1 = (3, 15) if part == "l" else (0, 12) if part == "r" else (0, 15)
-    _rails(c, x0, x1, 6)
-    if part == "l":
-        _post(c, 1, 0, 14)
-    elif part == "r":
-        _post(c, 13, 0, 14)
-    else:
-        _post(c, 7, 5, 14)
-    return c.rows()
+    """The front fence: rails across with the earth behind them."""
+    return _lot_cell("b" + part).rows()
 
 
 LOT = {"tl": lot_top("l"), "tm": lot_top("m"), "tr": lot_top("r"),

@@ -137,6 +137,8 @@ func _strip_of(tile: Vector2i, zone: Dictionary) -> Texture2D:
 		strip = _road
 	elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
 		strip = _road
+	elif glyph == "A" and _in_street(tile):  # a door sign stands in the street in front of its house
+		strip = _road
 	elif not _grounds.is_empty():  # a floor tile of a town is the town's paving, the fields between them stay the plain floor
 		strip = _grounds.get(room.region_at(tile), _floor)
 	if _zone != null and zone.get("mode", "") == RoomData.ZONE_VISIBLE:
@@ -207,6 +209,11 @@ func _draw_stand_in(prop: Dictionary) -> void:
 func _variant(strip: Texture2D, tile: Vector2i) -> int:
 	var variants := maxi(strip.get_width() / TILE, 1)
 	return posmod(hash(Vector3i(tile.x, tile.y, room.id.hash())), mini(variants, MAX_VARIANTS))
+
+
+## True when the tiles left and right of `tile` are road (`R`): a sign that stands in a street, drawn on the road, not on a square of paving.
+func _in_street(tile: Vector2i) -> bool:
+	return room.glyph(tile + Vector2i.LEFT) == "R" and room.glyph(tile + Vector2i.RIGHT) == "R"
 
 
 ## True when a road tile (`R`) lies next to `tile`.

@@ -19,14 +19,22 @@ SIGN_SLOTS = {"S": 312, "M": 316, "F": 320, "D": 324, "G": 328, "K": 332, "O": 3
 FRAMES = 2
 
 
+OAK, CREAM, WALNUT = "k", "l", "j"
+
+
 def plate(fill: str, rim: str) -> Canvas:
-    """The board: two hooks, an ink outline, the town's fill and a lit lip along the top."""
+    """The board on its two posts, standing in front of the hedge (the physical forum, 23 Oct): an oak frame with a cream lip on top
+    round the town's fill (rows 3 to 10, columns 3 to 28, where the picture goes), the posts under it to the ground on row 15. `rim` is
+    kept for the picture's own use. The ink contour is laid round the whole in `tiles`."""
     c = Canvas(32, 16)
-    c.rect(1, 2, 30, 14, INK)
-    c.rect(2, 3, 29, 13, fill)
-    c.rect(2, 3, 29, 3, rim)
-    c.rect(6, 0, 6, 1, INK)
-    c.rect(25, 0, 25, 1, INK)
+    for x in (5, 25):
+        c.rect(x, 12, x + 1, 15, OAK)
+        c.rect(x + 1, 12, x + 1, 15, BROWN)
+    c.rect(1, 1, 30, 12, OAK)
+    c.rect(1, 1, 30, 1, CREAM)
+    c.rect(30, 2, 30, 12, BROWN)
+    c.rect(2, 2, 29, 11, INK)
+    c.rect(3, 3, 28, 10, fill)
     return c
 
 
@@ -70,15 +78,16 @@ def sign_f(frame: int) -> Canvas:
 
 
 def sign_d(frame: int) -> Canvas:
-    c = plate(SAND, PAPER)
-    c.rect(15, 5, 15, 12, BROWN)
-    c.rect(4, 5, 13, 8, BROWN)
-    c.rect(5, 6, 12, 7, INK)
-    c.rect(4, 10, 13, 12, BROWN)
-    c.rect(5, 11, 12, 11, INK)
-    c.rect(18, 6, 27, 8, BROWN)
-    c.rect(19, 7, 26, 7, INK)
-    c.rect(24, 10, 26, 11, LIME if frame == 0 else BROWN)  # the LED that blinks
+    """A beige PC's front: two drive bays with their slots, a floppy drive and the power LED that blinks."""
+    c = plate(CREAM, PAPER)
+    c.rect(5, 4, 14, 6, SAND)
+    c.rect(6, 5, 13, 5, INK)
+    c.rect(5, 8, 14, 9, SAND)
+    c.rect(6, 9, 11, 9, INK)
+    c.rect(17, 4, 26, 6, SAND)
+    c.rect(18, 5, 23, 5, INK)
+    c.rect(24, 8, 26, 9, LIME if frame == 0 else "o")       # the LED that blinks
+    c.rect(18, 8, 21, 9, SAND)
     return c
 
 
@@ -150,7 +159,9 @@ def tiles() -> dict[int, list[str]]:
     out = {}
     for town, draw in SIGNS.items():
         for frame in range(FRAMES):
-            rows = draw(frame).rows()
+            c = draw(frame)
+            c.outline(INK)
+            rows = c.rows()
             for half in range(2):
                 out[SIGN_SLOTS[town] + frame * 2 + half] = sub(rows, half * 16, 0, 16, 16)
     return out

@@ -19,7 +19,7 @@ def _rows(path: Path) -> list[dict]:
 
 def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
     """`frames` are the 256 cells of the map sheet; `sprites` is a list of (frame, (col, row)) drawn on top."""
-    from forge_art import fronts, tilesets_map
+    from forge_art import fronts, tilesets_map, town_ground
     grid = [r for r in (root / "data" / "rooms" / "MAP.txt").read_text().split("\n") if r]
     nr, nc = len(grid), len(grid[0])
     stuck = {}
@@ -42,11 +42,13 @@ def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
                 locked.add((int(h["col"]), int(h["row"])))
     gates = {(int(d["col"]), int(d["row"])): d["gate"] for d in _rows(root / "data" / "doors.csv")}
     signs = {(int(o["col"]), int(o["row"])): o["sprite"] for o in _rows(root / "data" / "objects.csv") if o["kind"] == "sign"}
-    fields = []
+    fields, towns = [], []
     with open(root / "data" / "map_regions.csv", newline="", encoding="utf-8") as f:
         for z in csv.DictReader(f):
             if z["room"] == "MAP" and z.get("zone") == "visible":
                 fields.append((int(z["col"]), int(z["row"]), int(z["w"]), int(z["h"])))
+            elif z["room"] == "MAP" and not z.get("zone"):
+                towns.append((int(z["col"]), int(z["row"]), int(z["w"]), int(z["h"]), z["area"]))
     img = Image.new("RGBA", (nc * 16, nr * 16), (0, 0, 0, 255))
 
     def at(x, y):
@@ -68,7 +70,10 @@ def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
                 continue
             barrier = g == "D" and (x, y) not in stuck
             in_field = g in ".ZIPR~" and any(fx <= x < fx + fw and fy <= y < fy + fh for fx, fy, fw, fh in fields)
-            base = (124 + pick(x, y, 4)) if g == "R" or barrier else (140 + pick(x, y, 2)) if g == "Z" or in_field else 16 + pick(x, y, 4)
+            town = next((t for tx, ty, tw, th, t in towns if tx <= x < tx + tw and ty <= y < ty + th), "")
+            ground = town_ground.GROUND_SLOTS[town] + pick(x, y, town_ground.VARIANTS) if town else 16 + pick(x, y, 4)
+            street = g == "A" and at(x - 1, y) == "R" and at(x + 1, y) == "R"     # a sign in a street stands on the road
+            base = (124 + pick(x, y, 4)) if g == "R" or barrier or street else (140 + pick(x, y, 2)) if g == "Z" or in_field else ground
             if in_field:
                 base = 140 + pick(x, y, 2)
             img.alpha_composite(rf(frames[base]), (x * 16, y * 16))

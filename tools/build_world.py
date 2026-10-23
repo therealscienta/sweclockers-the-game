@@ -99,6 +99,11 @@ BARRIERS = [
 ]
 # The sign `sign_ride_cut` stands on the road at each mouth of a cut, beside it, so the way along the road stays open (a road is 2 wide).
 CUT_SIGNS = [(77, 44), (77, 47), (21, 46), (21, 50)]
+# Street lamps (the physical forum, 23 Oct): the columns, in each town, of a lamp standing in front of the town's north hedge (the row
+# above its yard), the post on the hedge's face and the lantern on the tile above (`tilesets_map.LAMP_SLOTS`, two hangings). They keep
+# off the two tiles of the town's sign (`data/town_signs.csv`).
+LAMPS = {"D": (30, 38)}
+LAMP_TOP, LAMP_POST = 340, 356
 # the open square of Startsidan
 HELP = (41, 59)
 START = (44, 59)
@@ -394,8 +399,11 @@ def build_files(world):
         for dy, row in enumerate((lot_row(LOT_BACK, wd), lot_row(LOT_SIDES, wd), lot_row(LOT_FRONT, wd))):
             for dx in range(wd):
                 props.append({"room": "MAP", "col": tx + dx, "row": ty + dy, "slot": row[dx], "what": "open plot lot piece", "w": 1, "h": 1})
-    for x, y, slot in decor_scatter(world):
-        props.append({"room": "MAP", "col": x, "row": y, "slot": slot, "what": wr.WHAT["S"][slot], "w": "", "h": ""})
+    for t, cols in LAMPS.items():
+        _, y0, _, _ = world.towns[t]
+        for x in cols:
+            props.append({"room": "MAP", "col": x, "row": y0 - 2, "slot": LAMP_TOP, "what": "street lamp lantern", "w": "", "h": ""})
+            props.append({"room": "MAP", "col": x, "row": y0 - 1, "slot": LAMP_POST, "what": "street lamp post", "w": "", "h": ""})
     for rid, spec in wr.ROOMS.items():
         for x, y, slot in spec["blocks"] + spec["singles"] + spec["decor"]:
             props.append({"room": rid, "col": x, "row": y, "slot": slot, "what": wr.WHAT[spec["area"]][slot], "w": "", "h": ""})

@@ -101,17 +101,26 @@ def fyndtradar(v: int) -> list[str]:
 
 
 def stationara(v: int) -> list[str]:
-    """Brown slabs with dashed ink joints (a cable duct's cover plates), sand and maroon specks; the featured tiles have a rivet."""
-    rng = _rng("D", v)
+    """Oak brick pavers in a basket weave (the physical forum, 23 Oct): blocks of 8 by 8, two bricks across beside two bricks down,
+    brown joints, no specks. One brick of each tile is darker (brown), a different one on each variant."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, BROWN)
-    _joints(c, INK)
-    specks(c, rng, 4, SAND, BROWN)
-    specks(c, rng, 3, MAROON, BROWN)
-    if v in FEATURED:
-        x, y = (4, 5) if v == 6 else (9, 8)
-        c.rect(x, y, x + 1, y + 1, SAND)
-        c.px(x + 1, y + 1, BROWN)
+    c.rect(0, 0, 15, 15, "k")
+    for by in (0, 8):
+        for bx in (0, 8):
+            across = ((bx + by) // 8) % 2 == 0
+            for i in (0, 4):
+                if across:                               # two bricks lying across: a joint under each
+                    c.rect(bx, by + i + 3, bx + 7, by + i + 3, BROWN)
+                    c.rect(bx + 7, by + i, bx + 7, by + i + 2, BROWN)
+                else:                                    # two bricks standing: a joint right of each
+                    c.rect(bx + i + 3, by, bx + i + 3, by + 7, BROWN)
+                    c.rect(bx + i, by + 7, bx + i + 2, by + 7, BROWN)
+    bx, by, i = ((0, 0, 0), (8, 0, 4), (0, 8, 4), (8, 8, 0), (0, 0, 4), (8, 8, 4), (8, 0, 0), (0, 8, 0))[v]
+    across = ((bx + by) // 8) % 2 == 0                 # one brick of each tile a shade darker, a different one on each variant
+    if across:
+        c.rect(bx, by + i, bx + 6, by + i + 2, BROWN)
+    else:
+        c.rect(bx + i, by, bx + i + 2, by + 6, BROWN)
     return c.rows()
 
 
