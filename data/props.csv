@@ -3,7 +3,6 @@ S1,4,3,112,reading desk (screen and binders),2,2
 S1,14,3,116,bookcase of binders,2,2
 S1,4,6,118,sofa,2,2
 S1,14,6,114,reading desk (plant and screen),2,2
-S1,8,5,152,rug,4,2
 S1,10,0,156,window,,
 S1,12,0,158,forum index (left),,
 S1,13,0,159,forum index (right),,
@@ -37,7 +36,6 @@ M1,15,6,62,bubble wrap,,
 M1,2,9,63,cardboard scrap,,
 M1,12,9,57,coin,,
 F1,7,4,120,display table of boxed hardware,6,2
-F1,8,7,152,rug,4,2
 F1,13,5,174,shopping basket,,
 F1,11,0,156,window,,
 F1,12,0,173,deal poster,,
@@ -380,7 +378,6 @@ S2,5,0,157,clock,,
 S2,6,0,156,window,,
 S3,2,1,118,sofa,2,2
 S3,10,1,112,reading desk (screen and binders),2,2
-S3,5,5,152,rug,4,2
 S3,5,0,156,window,,
 S3,7,0,158,forum index (left),,
 S3,8,0,159,forum index (right),,
