@@ -1,12 +1,14 @@
-"""Grafikkort (`ts_ov_grafikkort.png`): an overheating GPU lab, in the look of the physical forum (docs/ART-BIBLE.md section 12.9).
+"""Grafikkort (`ts_ov_grafikkort.png`): an overheating GPU lab in a dark industrial station, the town's sci-fi look (Dennis, 23 Oct:
+each area's interiors take their town's look; docs/ART-BIBLE.md section 12.9).
 
-The floor is a server room's raised floor, pewter panels with steel seams, some of them perforated; the walls are the slate top every
-set in the new look shares, and the north wall's face is dark steel panels over a heat-warning stripe and the tops of heatsink fins. The
-heat is kept in orange, maroon and red, and only on what is hot: the cards, the graphs on the screens, the warning signs, the vent. The
-pieces are lab benches with a card on a test rig, a workstation with a fan aimed at its tower, a rack of cards, a burn-in cabinet and a
-stack of card boxes; the hangings are an extinguisher, a heat warning, a thermometer, a temperature screen in two halves, a vent, a
-poster of a card and a clock; a temperature log lies beside a bench. The kit's rug, an anti-static mat, is placed in no room for
-now: Dennis (23 Oct) wants rugs in some houses, not all, and picks where on a playthrough.
+The floor is the station's deck, steel plates with slate seams, some riveted, some a grating; the walls are the hull, slate plates with
+dusk seams and steel rivets, and the north wall's face is gunmetal panels over a hot pipe that runs the length of the room and a hazard
+stripe of orange and ink along the floor. The stairs are steel with a gold hazard nosing. The heat is kept in orange, maroon and red,
+and only on what is hot or lit: the cards, the graphs, the pipe, the warning signs, the vent, the lamps. The pieces are console benches
+with hazard kick plates, a card on a test rig, a workstation with a fan aimed at its tower, a rack of cards with status lights, a burn-in
+cabinet and a stack of card boxes; the hangings are an extinguisher, a heat warning, a pressure gauge on a riser off the pipe, a
+temperature screen in two halves, a vent, an orange tube light and a station clock; a temperature log lies beside a bench. The kit's rug,
+an anti-static mat, is placed in no room for now: Dennis (23 Oct) wants rugs in some houses, not all, and picks where on a playthrough.
 
 The contract every look module keeps (`looks.py` collects them; `interiors.py` and `tilesets.py` read them):
 
@@ -21,80 +23,101 @@ The contract every look module keeps (`looks.py` collects them; `interiors.py` a
 import math
 
 from forge_art import furniture as fu
-from forge_art.furniture import INK, TILE, chair_back, clock, keyboard, place
+from forge_art.furniture import INK, TILE, chair_back, keyboard, place
 from forge_art.pix import Canvas
 
 DUSK, STEEL, MIST, PAPER, MAROON, RED, ORANGE, GOLD, LIME = "1", "2", "3", "4", "7", "8", "9", "a", "c"
 SLATE, PEWTER, CLOUD, RUST, PINE = "g", "h", "i", "m", "o"
 
 NEW_LOOK = True
-DOORMAT = (DUSK, STEEL)                         # a rubber mat with steel ribs: the floor's own steel, so the exit keeps five colours
-STAIRS = "metal"
+DOORMAT = (DUSK, SLATE)                         # a rubber mat with slate ribs: the deck's own shade, so the exit keeps five colours
+STAIRS = (GOLD, PEWTER, STEEL, SLATE, DUSK, INK)   # steel steps with a gold hazard nosing
 LIT, INK_LINE = STEEL, INK
+HAZARD = GOLD                                   # hazard stripes are gold and ink, as on the town's fronts; orange is kept for heat and light
 
 
 # ------------------------------------------------------------------------------------------------- the skin
 def fill() -> list[str]:
-    """The top of a wall seen from above: slate with dusk joints, courses 8 tall, the joints staggered (Stationära's, so the building
-    reads as one)."""
+    """The top of a wall seen from above: the town's iron hull (`map_looks.iron_top`), slate plates 8 square with ink seams and a steel
+    rivet in each plate's corner. The map's hull has a hot pipe across every tile; indoors the pipe runs along the face instead."""
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, SLATE)
-    c.rect(0, 7, 15, 7, DUSK)
-    c.rect(0, 15, 15, 15, DUSK)
-    c.rect(0, 0, 0, 6, DUSK)
-    c.rect(8, 8, 8, 14, DUSK)
+    for k in (0, 8):
+        c.rect(k + 7, 0, k + 7, 15, INK)
+        c.rect(0, k + 7, 15, k + 7, INK)
+        c.px(k + 1, 1, STEEL)
+        c.px(k + 1, 9, STEEL)
     return c.rows()
 
 
 def face() -> list[str]:
-    """The north wall from inside: the slate top (2 rows and an ink line where it meets the face), dark steel panels a tile wide with a
-    slate seam (rows 3 to 10, where the hangings go), an ink rule, the heat-warning stripe of orange and ink (rows 12 and 13) and the
-    tops of heatsink fins, pewter and slate (rows 14 and 15)."""
+    """The north wall from inside, the town's works seen from within (`map_looks.iron_face`, `fronts.works`): the hull's slate top (2
+    rows and an ink line where it meets the face), slate panels 8 wide with ink seams (rows 3 to 9, where the hangings go), a hot pipe
+    the length of the wall (its lit top orange, its body rust, its underside in ink, a slate clamp a tile), the town's hazard stripe of
+    gold and ink and an ink foot."""
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 1, SLATE)
     c.rect(0, 2, 15, 2, INK)
-    c.rect(0, 3, 15, 10, STEEL)
-    c.rect(15, 3, 15, 10, SLATE)
-    c.rect(0, 11, 15, 11, INK)
+    c.rect(0, 3, 15, 9, SLATE)
+    for x in (7, 15):
+        c.rect(x, 3, x, 9, INK)
+    c.rect(0, 10, 15, 10, ORANGE)
+    c.rect(0, 11, 15, 11, RUST)
+    c.rect(0, 12, 15, 12, INK)
+    c.rect(3, 10, 4, 12, SLATE)
     for x in range(16):
-        for y in (12, 13):
-            c.px(x, y, ORANGE if (x + y) % 4 < 2 else INK)
-        c.rect(x, 14, x, 15, PEWTER if x % 2 == 0 else SLATE)
+        c.px(x, 13, HAZARD if x % 4 < 2 else INK)
+        c.px(x, 14, HAZARD if (x + 1) % 4 < 2 else INK)
+    c.rect(0, 15, 15, 15, INK)
     return c.rows()
 
 
+def _diamond(c: Canvas) -> None:
+    """The town's diamond plate (`town_ground.grafikkort`) one step lighter, so Swec's dusk jacket reads on it: a pewter ridge and its
+    slate shade every 4 px on steel, the rows staggered."""
+    c.rect(0, 0, 15, 15, STEEL)
+    for y in range(0, 16, 4):
+        for x in range(0, 16, 4):
+            o = 2 if (y // 4) % 2 else 0
+            c.px((x + o) % 16, y + 1, PEWTER)
+            c.px((x + o + 1) % 16, y + 2, SLATE)
+
+
 def floor(v: int) -> list[str]:
-    """A raised floor of pewter panels, one a tile, with a steel seam on the right and the bottom. The first panel is plain, the second
-    has a screw in each corner, the third is perforated (a grid of steel holes) and the fourth has a cable cut-out near its corner. Two
-    colours, so the exit door keeps its five."""
+    """The works' deck, steel diamond plate. The first tile is plain, the second has the seam of a plate on its right and bottom, the
+    third a drain grate (slate slots in a slate frame) and the fourth a weld line across its middle. Three colours, so the exit door keeps
+    its five."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, PEWTER)
-    c.rect(15, 0, 15, 15, STEEL)
-    c.rect(0, 15, 15, 15, STEEL)
+    _diamond(c)
     if v == 1:
-        c.pts(STEEL, (2, 2), (12, 2), (2, 12), (12, 12))
+        c.rect(15, 0, 15, 15, SLATE)
+        c.rect(0, 15, 15, 15, SLATE)
     elif v == 2:
-        for y in range(3, 13, 2):
-            for x in range(3, 13, 2):
-                c.px(x, y, STEEL)
+        c.rect(4, 5, 11, 10, SLATE)
+        c.rect(5, 6, 10, 9, STEEL)
+        for y in (6, 8):
+            c.rect(5, y, 10, y, SLATE)
     elif v == 3:
-        c.rect(9, 10, 12, 11, STEEL)
+        c.rect(2, 8, 13, 8, SLATE)
+        c.rect(2, 7, 13, 7, PEWTER)
     return c.rows()
 
 
 # ------------------------------------------------------------------------------------------------- parts
 def bench(w: int = 30) -> Canvas:
-    """A dark steel lab bench `w` wide inside its outline: a steel top (7 rows) with a pewter back and left edge, a slate front with a
-    drawer, dusk legs. Five colours, ink counted."""
+    """A gunmetal console bench `w` wide inside its outline: a pewter top (7 rows) with a cloud back and left edge, a slate front with a
+    dusk panel of status lights, a gold and ink hazard stripe along its kick plate and dusk legs."""
     d = Canvas(w + 2, 20)
-    d.rect(1, 1, w, 7, STEEL)
-    d.rect(1, 1, w, 1, PEWTER)
-    d.rect(1, 1, 1, 7, PEWTER)
+    d.rect(1, 1, w, 7, PEWTER)
+    d.rect(1, 1, w, 1, CLOUD)
+    d.rect(1, 1, 1, 7, CLOUD)
     d.rect(1, 8, w, 13, SLATE)
-    d.rect(1, 8, w, 8, PEWTER)
+    d.rect(1, 8, w, 8, STEEL)
     d.rect(1, 9, w, 9, DUSK)
-    d.rect(w - 11, 10, w - 3, 12, DUSK)
-    d.rect(w - 8, 11, w - 6, 11, STEEL)
+    d.rect(w - 11, 10, w - 3, 11, DUSK)
+    d.pts(ORANGE, (w - 10, 10), (w - 7, 10), (w - 4, 10))
+    for x in range(1, w + 1):
+        d.px(x, 13, HAZARD if x % 4 < 2 else INK)
     d.rect(2, 14, 3, 18, DUSK)
     d.rect(w - 2, 14, w - 1, 18, DUSK)
     d.outline(INK)
@@ -230,7 +253,8 @@ def test_bench() -> Canvas:
 
 
 def card_rack() -> Canvas:
-    """2x2: an open steel rack of three shelves, a card standing on its edge on each, the top two hot."""
+    """2x2: an open gunmetal rack of three shelves, a card standing on its edge on each, the top two hot, and an orange status light on
+    the upright beside each hot one."""
     c = Canvas(32, 32)
     c.rect(1, 1, 2, 30, STEEL)
     c.rect(1, 1, 1, 30, PEWTER)
@@ -243,26 +267,31 @@ def card_rack() -> Canvas:
     place(c, card_side(24, True), 3, 10)
     place(c, card_side(24, True), 3, 19)
     place(c, card_side(24, False), 3, 28)
+    c.pts(ORANGE, (29, 5), (29, 14))
+    c.px(29, 23, LIME)
     return c
 
 
 def burn_cabinet() -> Canvas:
     """2x2: a burn-in cabinet, a slate box with a glass door and the red glow of the cards cooking inside, a red read-out and a
-    handle on the side."""
+    handle on the side, a hazard stripe along its foot."""
     c = Canvas(32, 32)
     c.rect(1, 1, 30, 30, SLATE)
     c.rect(1, 1, 30, 2, PEWTER)
-    c.rect(25, 3, 30, 30, DUSK)
-    c.rect(3, 5, 23, 27, INK)
-    for y in (9, 15, 21):
+    c.rect(25, 3, 30, 27, DUSK)
+    c.rect(3, 5, 23, 26, INK)
+    for y in (8, 14, 20):
         c.rect(4, y, 22, y + 2, MAROON)
         c.rect(4, y, 22, y, RED)
         c.rect(6, y + 1, 9, y + 1, ORANGE)
         c.rect(14, y + 1, 17, y + 1, ORANGE)
-    c.rect(4, 6, 4, 26, STEEL)
+    c.rect(4, 6, 4, 25, STEEL)
     c.rect(26, 6, 29, 8, INK)
     c.rect(27, 7, 28, 7, RED)
     c.rect(27, 13, 27, 18, PEWTER)
+    for x in range(1, 31):
+        c.px(x, 28, HAZARD if x % 4 < 2 else INK)
+        c.px(x, 29, HAZARD if (x + 1) % 4 < 2 else INK)
     c.outline(INK)
     return c
 
@@ -301,17 +330,18 @@ def heat_warning() -> Canvas:
     return s
 
 
-def thermometer() -> Canvas:
-    """A wall thermometer on a cloud board, its red column almost at the top."""
-    t = Canvas(16, 16)
-    t.rect(5, 3, 10, 13, CLOUD)
-    t.rect(7, 4, 8, 11, PAPER)
-    t.rect(7, 5, 8, 11, RED)
-    t.ellipse(7.9, 12, 1.8, 1.6, RED)
-    for y in (5, 7, 9):
-        t.px(9, y, STEEL)
-    t.outline(INK)
-    return t
+def gauge() -> Canvas:
+    """A pressure gauge on a riser off the hot pipe along the wall: a pewter rim round a paper dial, its red needle past the top, the
+    riser rust with an orange lit side running down into the pipe."""
+    g = Canvas(16, 16)
+    g.rect(7, 8, 8, 10, RUST)
+    g.rect(7, 8, 7, 10, ORANGE)
+    g.ellipse(7.5, 5.5, 3.6, 3.6, PEWTER)
+    g.ellipse(7.5, 5.5, 2.6, 2.6, PAPER)
+    g.pts(INK, (7, 5), (8, 5))
+    g.pts(RED, (9, 4), (10, 3))
+    g.outline(INK)
+    return g
 
 
 def temp_screen(half: str) -> Canvas:
@@ -346,16 +376,29 @@ def vent() -> Canvas:
     return v
 
 
-def poster_card() -> Canvas:
-    """A framed poster of a graphics card on maroon, the glow along its edge and its two fans, no words."""
-    p = Canvas(16, 16)
-    p.rect(2, 3, 13, 10, INK)
-    p.rect(3, 4, 12, 9, MAROON)
-    p.rect(4, 5, 11, 8, DUSK)
-    p.rect(4, 5, 11, 5, ORANGE)
-    for cx in (5, 9):
-        p.rect(cx, 7, cx + 1, 7, SLATE)
-    return p
+def wall_lamp() -> Canvas:
+    """The town's orange work light (`map_looks.lamp_cage`) on the wall: orange glass with a gold glint in an ink cage, on a slate
+    bracket."""
+    l = Canvas(16, 16)
+    l.rect(7, 2, 8, 3, SLATE)
+    l.rect(4, 4, 11, 10, INK)
+    l.rect(5, 5, 10, 9, ORANGE)
+    l.rect(5, 7, 10, 7, INK)
+    l.rect(7, 5, 7, 9, INK)
+    l.rect(5, 5, 6, 5, GOLD)
+    l.outline(INK)
+    return l
+
+
+def station_clock() -> Canvas:
+    """A station clock: a pewter rim round an ink face with orange hands and a red mark at twelve."""
+    k = Canvas(16, 16)
+    k.ellipse(8, 7.5, 4.0, 4.0, PEWTER)
+    k.ellipse(8, 7.5, 3.0, 3.0, INK)
+    k.pts(ORANGE, (8, 5), (8, 6), (8, 7), (9, 7), (10, 7))
+    k.px(8, 4, RED)
+    k.outline(INK)
+    return k
 
 
 # ------------------------------------------------------------------------------------------------- floor decor
@@ -395,8 +438,8 @@ def temp_log() -> Canvas:
 def kit() -> list[tuple[int, Canvas]]:
     return [
         (112, workstation()), (114, test_bench()), (116, card_rack()), (118, burn_cabinet()), (120, card_boxes()),
-        (124, extinguisher()), (125, heat_warning()), (126, temp_screen("l")), (127, temp_screen("r")), (138, thermometer()),
-        (139, vent()), (140, poster_card()), (141, clock()),
+        (124, extinguisher()), (125, heat_warning()), (126, temp_screen("l")), (127, temp_screen("r")), (138, gauge()),
+        (139, vent()), (140, wall_lamp()), (141, station_clock()),
         (fu.STAIRS_TOP_SLOT, fu.stairs_top_piece(STAIRS)), (143, temp_log()),
         (148, esd_mat(4, 2)),
     ]
@@ -405,6 +448,6 @@ def kit() -> list[tuple[int, Canvas]]:
 KIT_WHAT: dict[int, str] = {
     112: "workstation (glass tower and fan)", 114: "test bench (card and monitor)", 116: "card rack", 118: "burn-in cabinet",
     120: "card boxes", 124: "extinguisher", 125: "heat warning", 126: "temperature screen (left)", 127: "temperature screen (right)",
-    138: "thermometer", 139: "vent", 140: "poster (card)", 141: "clock", 142: "top of the stairs", 143: "temperature log",
+    138: "pressure gauge", 139: "vent", 140: "wall lamp", 141: "clock", 142: "top of the stairs", 143: "temperature log",
     148: "anti-static mat",
 }

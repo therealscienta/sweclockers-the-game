@@ -166,7 +166,7 @@ func _view() -> void:
 		"M1": Palette.MAROON,
 		"M2": Palette.MAROON,
 		"D1": Palette.BROWN,
-		"G1": Palette.STEEL,
+		"G1": Palette.DUSK,
 	}
 	for id: String in want:
 		var view := RoomView.new()
