@@ -80,7 +80,9 @@ func _table(rows: Array[Dictionary]) -> void:
 				_expect(room.glyph(cell) in ["#", "D", ".", "Z", "R"], "%s: a rectangle lies on wall, door or floor tiles (%s)" % [where, room.glyph(cell)])
 				_expect(cell.x >= 0 and cell.y >= 0 and cell.x < room.cols and cell.y < room.rows, "%s: a rectangle is inside the room" % where)
 			elif slot >= RoomData.FIRST_DECOR_SLOT and room.glyph(cell) == "#":
-				_expect(room.glyph(cell + Vector2i.DOWN) != "#", "%s: a hanging is on the face of a wall (a tile that is not wall south of it)" % where)
+				var face := room.glyph(cell + Vector2i.DOWN) != "#"
+				var above_face := room.hangings.has(cell + Vector2i.DOWN) and room.glyph(cell + Vector2i.DOWN * 2) != "#"  # the top of a tall one, such as a street lamp
+				_expect(face or above_face, "%s: a hanging is on the face of a wall (a tile that is not wall south of it) or right above one that is" % where)
 				_expect(room.hangings.get(cell, -1) == slot, "%s: RoomData reads the row as a hanging" % where)
 			elif slot >= RoomData.FIRST_DECOR_SLOT:
 				_expect(room.glyph(cell) in [".", "Z"], "%s: decor lies on a . or Z tile (%s)" % [where, room.glyph(cell)])
