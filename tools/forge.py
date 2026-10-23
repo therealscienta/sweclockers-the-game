@@ -101,6 +101,12 @@ def parse_frames(spec):
     return {a: int(n) for a, n in (p.split(":") for p in spec.split(";"))}
 
 
+def area_sheet(a, area):
+    """The frames of a tileset baked for `area`: a set shared by two areas that look different (the hub since the sci-fi towns, 23 Oct)
+    has one sheet an area, its animation named by the area; any other set has its one sheet."""
+    return a.anims[area] if area in a.anims else next(iter(a.anims.values()))
+
+
 def load_assets():
     from forge_art import area_tiles, awards, bosses, font, fx, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
@@ -150,8 +156,9 @@ def asset_errors(a, row):
         errs.append(f"{a.id}: frames {got} but assets.csv says {want}")
     is_tile = kind in ("tile", "tileset")
     cw, ch = (16, 16) if kind == "tileset" else (8, 8) if kind == "font" else (w, h)   # sheets of 16x16 or 8x8 cells
-    if kind == "tileset" and sum(want.values()) != (w // 16) * (h // 16):
-        errs.append(f"{a.id}: {sum(want.values())} cells do not fill {w}x{h}")
+    per_area = kind == "tileset" and len(want) > 1 and set(want) == set(row["area"].split("+"))   # one sheet an area
+    if kind == "tileset" and any(n != (w // 16) * (h // 16) for n in (want.values() if per_area else [sum(want.values())])):
+        errs.append(f"{a.id}: {want} cells do not fill {w}x{h}")
     allowed = set(".#") if kind == "font" else set("." + pix.BASE) | (set(pix.SLOTS + pix.WORLD_ONLY) if is_tile else set())
     used_all = set()
     for anim, frames in a.anims.items():
@@ -236,11 +243,10 @@ def outputs(a, row):
     """[(path, image)] for one asset."""
     t = row["type"]
     if t == "tileset":
-        (frames,) = a.anims.values()
         areas = row["area"].split("+")
         cols = int(row["size"].split("x")[0]) // 16
         return [(OUT / GROUPS[t] / (f"ts_{a.id}.png" if len(areas) == 1 else f"ts_{a.id}_{ar}.png"),
-                 render_sheet(frames, cols, ar)) for ar in areas]
+                 render_sheet(area_sheet(a, ar), cols, ar)) for ar in areas]
     if t == "backdrop":
         (frames,) = a.anims.values()
         return [(OUT / GROUPS[t] / f"bg_{a.id}.png", render_frame(frames[0]))]
@@ -362,7 +368,7 @@ STAGE_LEGEND = ["slots  0-15 ground (mask N1 E2 S4 W8)   16-18 one-way plate l m
 def tileset_block(a, row, area, scale=3):
     """One baked tileset on its floor colour (a stage set on the stage's steel), 16 slots to a row, with the slot legend under it."""
     font = load_font()
-    (frames,) = a.anims.values()
+    frames = area_sheet(a, area)
     stage = a.id.startswith("st_")
     legend = STAGE_LEGEND if stage else SLOT_LEGEND
     h = (len(frames) // 16) * 16
@@ -966,7 +972,7 @@ def fynd_room_block(found, font):
     layout's A is, the five deal posts along the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its clerk
     in front, and the Kaffemaskin. The clerks stand there for the preview only: the game puts none in F1."""
     layout = (ROOT / "data" / "rooms" / "F1.txt").read_text(encoding="utf-8").strip("\n")
-    (frames,) = found["ov_hub"].anims.values()
+    frames = area_sheet(found["ov_hub"], "F")
     posts = {4: "unet", 7: "webhallon", 10: "eljatten", 13: "inkomplett", 16: "netoffnet"}
     objects = {"A": found["ov_board_fynd"].anims["idle"][0],
                "S": lambda x, y: found["ov_shop_deal_" + posts[x]].anims["idle"][0]}
@@ -1192,10 +1198,10 @@ def contact_sheet(selected, rows_by_id, found, path):
         if tsid in ids and tsid in found:
             blocks.append(area_room_block(found, tsid, area, room, npc, font))
     sprites = [(found["swec_ov"].anims["idle_d"][0], (3, 9)), (found["stammisen"].anims["idle"][0], (9, 4))]
-    for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "the hub tileset baked for Fyndtrådar, in the S1 layout"),
+    for tsid, room, area, note in (("ov_hub", "S1", "S", "Startsidan S1"), ("ov_hub", "S1", "F", "Fyndtrådar's sheet of the hub tileset, in the S1 layout"),
                                    ("ov_stationara", "D1", "D", "Stationära datorer D1")):
         if tsid in ids and tsid in found:
-            (frames,) = found[tsid].anims.values()
+            frames = area_sheet(found[tsid], area)
             pic = room_from_tileset(frames, ROOMS[room], area, sprites)
             blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])
             text(ImageDraw.Draw(blk), (4, 2), f"{note}: GDD layout, doors, lock on the east door, props, Kaffemaskin, news board", font)

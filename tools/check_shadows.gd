@@ -161,8 +161,8 @@ func _view() -> void:
 	var rooms := _rooms()
 	# one row a room, so each area's redraw (docs/ART-BIBLE.md section 12.9) changes its own line
 	var want := {
-		"S1": Palette.INK,
-		"F1": Palette.INK,
+		"S1": Palette.MIST,
+		"F1": Palette.STEEL,
 		"M1": Palette.MAROON,
 		"M2": Palette.MAROON,
 		"D1": Palette.BROWN,
@@ -251,7 +251,7 @@ func _engine() -> void:
 	var oval := _oval(player)
 	_expect(oval != null and oval.show_behind_parent and oval.texture.get_size() == Vector2(13, 5), "the player stands on a 13x5 oval drawn behind him")
 	_expect(oval != null and oval.get_parent() == player and oval.position == Vector2(8.5, 13.5), "under his feet, in the tile (%s)" % str(oval.position if oval != null else null))
-	# M1 (planks): maroon, S1 (dusk): ink
+	# M1 (planks): maroon, S1 (white slabs): mist
 	_ow.start("M1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
@@ -259,7 +259,7 @@ func _engine() -> void:
 	_ow.start("S1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
-	_expect(_tint(_oval(player)) == Palette.INK, "on Startsidan's dusk it is ink")
+	_expect(_tint(_oval(player)) == Palette.MIST, "on Startsidan's white slabs it is mist")
 	# objects cast, people do not: the view's cast is every object of the room that is not an NPC
 	var room: RoomData = _ow.room
 	var cast: Array = view._cast.keys()
