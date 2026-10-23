@@ -165,7 +165,7 @@ func _view() -> void:
 		"F1": Palette.INK,
 		"M1": Palette.MAROON,
 		"M2": Palette.MAROON,
-		"D1": Palette.BROWN,
+		"D1": Palette.INK,
 		"G1": Palette.INK,
 	}
 	for id: String in want:
