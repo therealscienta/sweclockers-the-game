@@ -2,8 +2,9 @@
 extends SceneTree
 ## Headless check of A5's interior skins (docs/GDD-tech.md section 34, docs/ART-BIBLE.md section 12.5). Run:
 ## godot --headless --fixed-fps 60 --path . --script res://tools/check_interiors.gd   (`-- sheets` or `view` runs one part)
-## Part `sheets` is the art: each of the seven interior tilesets is 16 slots wide and 7 rows tall, with a wall autotile of 16 frames
-## in slots 80 to 95 and four different floors in 96 to 99, all in the 16 colours with no half-transparent pixel, a face (the
+## Part `sheets` is the art: each of the seven interior tilesets is 16 slots wide and 11 rows tall (the last four are the furniture kit
+## of the physical forum, from slot 112), with a wall autotile of 16 frames in slots 80 to 95 and four different floors in 96 to 99, all
+## in the 32 colours with no half-transparent pixel, a face (the
 ## wall seen from inside, mask 11) that is not the fill (mask 15), 12 different pictures among the wall frames (the face has its own top, so a
 ## north lip is drawn only where the south side is solid), and the plain wall and floor of slots 0 to 19 still drawn. Part `view` is
 ## the engine: the skin is worn by the rooms of the houses whose size `skin_sizes` lets through (large, then medium, then small, the cut order of
@@ -63,7 +64,7 @@ func _frame(strip: Image, i: int) -> PackedByteArray:
 func _sheets() -> void:
 	for area in SETS:
 		var sheet := Art.tileset(area)
-		_expect(sheet != null and sheet.get_width() == 16 * TILE and sheet.get_height() == 7 * TILE, "%s: the tileset is 16 slots wide and 7 rows tall" % area)
+		_expect(sheet != null and sheet.get_width() == 16 * TILE and sheet.get_height() == 11 * TILE, "%s: the tileset is 16 slots wide and 11 rows tall" % area)
 		var wall := Art.skin("ov_wall_skin", area)
 		var floors := Art.skin("ov_floor_skin", area)
 		_expect(wall != null and wall.get_width() == 16 * TILE and wall.get_height() == TILE, "%s: the wall skin is 16 frames" % area)
@@ -87,7 +88,7 @@ func _sheets() -> void:
 			for y in TILE:
 				for x in image.get_width():
 					var at: Color = image.get_pixel(x, y)
-					_expect(at.a == 1.0 and _in_palette(at), "%s: a skin pixel is opaque and one of the 16 colours" % area)
+					_expect(at.a == 1.0 and _in_palette(at), "%s: a skin pixel is opaque and one of the 32 colours" % area)
 					if at.a != 1.0 or not _in_palette(at):
 						break
 		_expect(Art.tile("ov_wall", area).get_width() == 16 * TILE and Art.tile("ov_floor", area).get_width() == 4 * TILE, "%s: the plain wall and floor are still drawn" % area)

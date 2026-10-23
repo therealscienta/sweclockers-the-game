@@ -188,7 +188,18 @@ def sign_door(frame: int) -> list[str]:
 
 
 def sign_crumb(frame: int) -> list[str]:
-    return _post_sign(CRUMB_FACE, frame)
+    """The breadcrumb sign by the door of a pinned thread (an interior's object, not the map's): an oak signboard on a post in the look
+    of the thread's furniture, a gold chevron on its paper that steps 1 px right in frame 1, pointing the way out. Eight colours at most,
+    as the interactables (`forge.py`, OBJECT_BUDGET)."""
+    c = Canvas(16, 16)
+    c.rect(7, 10, 8, 15, BROWN)
+    c.rect(2, 2, 13, 9, "k")
+    c.rect(2, 2, 13, 2, "l")
+    c.rect(3, 3, 12, 8, PAPER)
+    for x, y in ((5, 3), (6, 4), (7, 5), (6, 6), (5, 7)):
+        c.rect(x + frame, y, x + frame + 1, y, "a")
+    c.outline(INK)
+    return c.rows()
 
 
 # ------------------------------------------------------------------- building fronts (4x3) and the pieces of A4

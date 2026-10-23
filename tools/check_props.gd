@@ -4,8 +4,9 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "PROPS CHECK PASS" when all checks hold.
 ## Props stand on `#` tiles and decor lies on `.` or `Z` tiles, so no grid, no floor count and no path changes: this check holds the
 ## table to that, to the tileset (every slot it names is drawn) and to the hidden zones (decor must not outline them). A row with
-## `w` and `h` is a rectangle of the tileset (a building front on the map), which may cover `#` and `D` tiles and, until the room's
-## tileset is drawn, is a stand-in.
+## `w` and `h` is a rectangle of the tileset (a building front on the map, a piece of furniture in a thread), which may cover `#` and
+## `D` tiles and, until the room's tileset is drawn, is a stand-in. Decor on a `#` tile is a hanging (a window, a pinboard, the top of
+## a flight of stairs), which is only allowed on the face of a wall: a wall tile with a tile that is not wall south of it.
 
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 ## Decor on a zone tile has to be at least this share of the decor density on plain floor, or the lane shows up as a bare patch.
@@ -49,7 +50,7 @@ func _expect(ok: bool, what: String) -> void:
 
 
 func _valid_slot(slot: int) -> bool:
-	return slot in RoomData.BLOCK_SLOTS or (slot >= RoomData.FIRST_SINGLE_SLOT and slot <= 63)
+	return slot in RoomData.BLOCK_SLOTS or (slot >= RoomData.FIRST_SINGLE_SLOT and slot <= 63) or slot >= RoomData.FIRST_KIT_SLOT
 
 
 ## The rows themselves: a known room, a slot of the table, a tile of the room, and nothing on a tile twice.
@@ -63,7 +64,7 @@ func _table(rows: Array[Dictionary]) -> void:
 			continue
 		var slot := int(row.slot)
 		var rect := _is_rect(row)
-		_expect(rect or _valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52) or decor (53 to 63)" % [where, slot])
+		_expect(rect or _valid_slot(slot), "%s: slot %d is a block (41, 45), a single prop (49 to 52), decor (53 to 63) or a kit piece (from %d)" % [where, slot, RoomData.FIRST_KIT_SLOT])
 		_expect(row.what != "", "%s: says what it is" % where)
 		var at := Vector2i(int(row.col), int(row.row))
 		var cells: Array[Vector2i] = [at]
@@ -78,6 +79,9 @@ func _table(rows: Array[Dictionary]) -> void:
 			if rect:
 				_expect(room.glyph(cell) in ["#", "D", ".", "Z", "R"], "%s: a rectangle lies on wall, door or floor tiles (%s)" % [where, room.glyph(cell)])
 				_expect(cell.x >= 0 and cell.y >= 0 and cell.x < room.cols and cell.y < room.rows, "%s: a rectangle is inside the room" % where)
+			elif slot >= RoomData.FIRST_DECOR_SLOT and room.glyph(cell) == "#":
+				_expect(room.glyph(cell + Vector2i.DOWN) != "#", "%s: a hanging is on the face of a wall (a tile that is not wall south of it)" % where)
+				_expect(room.hangings.get(cell, -1) == slot, "%s: RoomData reads the row as a hanging" % where)
 			elif slot >= RoomData.FIRST_DECOR_SLOT:
 				_expect(room.glyph(cell) in [".", "Z"], "%s: decor lies on a . or Z tile (%s)" % [where, room.glyph(cell)])
 				_expect(not _in_front_of_door(room, cell), "%s: decor leaves the tile in front of a door open" % where)

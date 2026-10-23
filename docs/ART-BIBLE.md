@@ -8,7 +8,9 @@ Planned 2026-10-21 (Art and world overhaul, Dennis's interview, section 12): ove
 
 ## 1. Palette
 
-16 colours, index = hex digit. The digit is P-06's character map and `.` is transparent. No other colour exists. Sprites are never blended, tinted or alpha-faded; the only alpha is the screen fade to ink.
+32 colours: the 16 of P-05 (index = hex digit, `0` to `f`) and, since 23 Oct, 16 mid-tones for the world (`g` to `v`). The character is P-06's character map and `.` is transparent. No other colour exists. Sprites are never blended, tinted or alpha-faded; the only alpha is the screen fade to ink.
+
+The mid-tones are for the world only: tiles and tilesets (floors, walls, furniture, the interactables of a room, later the map). A character, an item icon, a battle sprite, a UI part and a painted sprite keep the first 16, and `forge.py` holds that (a world colour is not a legal character outside a tile or tileset). Dennis's call of 23 Oct: the 8-bit look is a style, not a technical limit, and what matters is that everything is coherent; the world needed wood, plaster, glass and leaves in three tones each, which 16 colours could not give (section 12.9).
 
 | # | Key | Hex | Role |
 |---|---|---|---|
@@ -28,8 +30,26 @@ Planned 2026-10-21 (Art and world overhaul, Dennis's interview, section 12): ove
 | d | navy | #274bb0 | Intal camp, Utmärkt, link blue |
 | e | sky | #5cb7ee | Intal light, coolant, info |
 | f | violet | #8a4fc0 | Besserwissern, troll lair |
+| g | slate | #42476a | Between dusk and steel: wall tops, chairs, dark metal |
+| h | pewter | #7e87a7 | Between steel and mist: desk fronts, shelving, cases |
+| i | cloud | #d3d9e7 | Between mist and paper: desk tops, tiles, lit metal |
+| j | walnut | #45291f | Under brown: dark wood, skirting, the shade on brown |
+| k | oak | #9a6a44 | Between brown and sand: wooden floors, wainscot, crates |
+| l | cream | #efd8ad | Between sand and paper: plaster, beige cases, card |
+| m | rust | #a8472f | Brick, terracotta, clay pots |
+| n | ochre | #c08d2c | Brass, mustard, the shade on gold |
+| o | pine | #163f33 | Under forest: screens, circuit boards, deep leaves |
+| p | leaf | #4f9a3e | Between forest and lime: plants, felt, board traces |
+| q | teal | #237876 | Coolant pipes, tiles, a cool accent |
+| r | aqua | #6cc5b8 | Teal's light: coolant, glass edges |
+| s | azure | #3b7fd8 | Between navy and sky: screens, posters, rugs |
+| t | ice | #bfe5f7 | Glass, window panes, screen glare |
+| u | plum | #4b2a6b | Under violet: Övriga's shade, velvet |
+| v | lilac | #c29ae6 | Violet's light: Övriga's lit edge, notes |
 
 Ramps (shade, base, light): neutral ink, dusk, steel, mist, paper. Skin brown, sand, paper. Red maroon, red, orange. Gold orange, gold, paper. Green forest, lime, paper. Blue dusk, navy, sky. Violet dusk, violet, mist.
+
+The world's ramps (shade, base, light, highlight), with the mid-tones: neutral ink, dusk, slate, steel, pewter, mist, cloud, paper. Wood walnut, brown, oak, sand, cream. Brick maroon, rust, orange. Brass brown, ochre, gold. Green pine, forest, leaf, lime. Teal pine, teal, aqua, ice. Blue navy, azure, sky, ice. Violet plum, violet, lilac. Closest pairs by CIEDE2000 with the mid-tones: dusk-slate 8.7, steel-slate 9.0, brown-walnut 10.0, mist-cloud 10.5, cloud-ice 10.7 (the old closest, ink-dusk, is 10.8); slate was moved from #3c405f (6.2 from dusk) to sit halfway.
 
 Colour language: hazard is orange, red, maroon; reward is gold and lime; info is sky and navy; UI text is paper, secondary text mist. Camps are Intal navy, AMDÖ red, Nvidja lime, and each also has a shape (square flag, pennant with two dots, swallowtail), so no camp depends on hue.
 
@@ -67,8 +87,8 @@ Run by script: WCAG contrast, CIEDE2000 (ΔE) and Machado 2009 colour-blind simu
 - Sizes: tiles, overworld sprites, stage sprites, items, awards and small FX 16x16. Battle sprites (Swec-gubben and the 8 enemy types) 64x64 (section 8). Bosses and large FX 32x32; Stortrollet 48x48. UI parts in multiples of 8. Backdrops 320x180; `title_logo` 160x48.
 - Outline: 1 px ink outside the silhouette of every sprite. Inside, use shade and light colours; ink only for eyes, lenses, mouth, the tie edge and the 16x16 mascot's tie. Tiles have no outline except wall rims.
 - Shading: at most 3 tones per material (shade, base, light), light from the top left, no dither in sprites. Backdrops and heat shimmer may use a 2x2 Bayer dither.
-- No anti-aliasing anywhere, whatever tool made the image. Every asset, forge-drawn or from Leonardo, uses only the 16 colours.
-- Colour budget per image, ink counted, transparent not: 16x16 four, 32x32 six, 48x48 eight, 64x64 eight to ten (suggested; section 8), tiles five, backdrops eight.
+- No anti-aliasing anywhere, whatever tool made the image. Every asset, forge-drawn or from Leonardo, uses only the palette: the 16 colours, and the world's mid-tones in tiles and tilesets (section 1).
+- Colour budget per image, ink counted, transparent not: 16x16 four, 32x32 six, 48x48 eight, 64x64 eight to ten (suggested; section 8), tiles five, backdrops eight; since 23 Oct a cell of an interior set's furniture kit and an interactable that stands in a thread (the coffee corner, the boards, the breadcrumb sign) eight (section 12.9).
 
 | Animation | Frames | fps |
 |---|---|---|
@@ -563,7 +583,7 @@ Every town has one front design (section 9: a forum page, a bazaar stall, a shop
 - **Landmarks** have their own front: Beigetornet's hall in Stationära datorer (a large front with a tall sign, the biggest in town) and Stortrollet's hall in Övriga ämnen (a large front of its own). Two new fronts, drawn in the forge. *Drawn (A4):* each is a 6 x 3 block of tiles of its own (`ts_ov_map.png` slots 160 and 166, six columns by three rows) with the door in the third column; `hall_d` is a beige case seen from the front, lower at the wings, with a tall navy diskette sign over its two middle columns that stands above the roof; `hall_o` is the cardboard-tent front scaled up to six tiles with a gold crown banner over the door.
 - **Locked houses** use the town's front with the door tile replaced by a boarded door and a small board that says Under uppbyggnad. One new tile and one new prop per town set (the board), drawn once. *Drawn (A4):* one boarded door (slot 172, laid over the door tile instead of `ov_door_building`; it replaces the padlock, which stays for gated doors) and one closed sign of two frames (slots 173 and 174, the `ov_sign_closed` that `sign_<id>` shows beside a locked house), common to every town, so the town's own front stays untouched.
 - **Open plots** are a fenced lot with a sign and a bit of scenery (two props), so a plot reads as a lot and not as a hole. Two props in the map set. *Drawn (A4):* a lot kit of ten tiles in the map set (slots 208 to 210 the back fence, left, middle and right; 224 to 227 the middle row, the left fence, the ground with the sign, the ground with a tuft or a rock and the right fence; 240 to 242 the front fence), which `tools/build_world.py` lays in `props.csv` over each plot's footprint, three or four tiles wide (a four-wide row repeats the middle piece), so a plot reads as a fenced lot. A stub road's gate (`locked_road`) is the stub barrier (slot 175), a trestle with a notice, not the boss barrier.
-- **Stairs** inside a house are two tiles, up and down, in each of the three interior sets that have a second floor (Stationära, Grafikkort, Kylning). *Drawn (A4):* `ov_stairs_up` and `ov_stairs_down` are slots 64 and 65 of the three interior sets, which are now 256 x 80 (the first four rows are the room tiles, the props and the decor as before): a railed flight on an ink well with a big gold arrow, flipped for down.
+- **Stairs** inside a house are two tiles, up and down, in each of the three interior sets that have a second floor (Stationära, Grafikkort, Kylning). *Drawn (A4):* `ov_stairs_up` and `ov_stairs_down` are slots 64 and 65 of the three interior sets, which are now 256 x 80 (the first four rows are the room tiles, the props and the decor as before): a railed flight on an ink well with a big gold arrow, flipped for down. *Redrawn (23 Oct, section 12.9):* a flight of broad steps in wood or metal against the north wall with its top on the wall above, and a stairwell going down; no arrow.
 - **Door signs**: the existing `ov_sign_door` stands beside every house; its text is the thread title (`docs/WORLD-1.0.md` section 9).
 - The accent colours and rim of each front follow the area's accent row (section 1).
 
@@ -617,6 +637,21 @@ The bosses are fought in the turn-based battle in 1.0.0 (Dennis, 21 Oct), so the
 - **Section 2**: the sizes line gains 16x24 for overworld characters; the colour budget line gains "16x24 six".
 - **Rule 6** gains "the Leonardo web app is used for 16x24 characters and the boss battle sprites".
 - **`data/assets.csv`** (149 rows, 153 with the four `boss_*_battle` rows A2 added, 161 with the eight small-house NPC rows A6 added): `swec_ov` becomes 16x24; the eight NPC rows (not `ov_moderator`) become 16x24; four new 64x64 boss battle rows (`boss_*_battle`: idle, telegraph, hurt and the state frame of 12.7) and one 16x16 row for Glödvolt's battle capacitors; the stage rows (`swec_side`, the `*_st` enemies, the `st_*` tiles, the four stage bosses) stay as they are and are marked dormant; new rows for the two landmark fronts, the locked front and its board, the lot, the stairs, the town signs and the town grounds, and for the new NPCs and the vehicle (`swec_ride` and `key_turbostol`, which V8 added). Each Leonardo asset is logged in `docs/ASSETS.md` with tool, model, prompt and cleanup step, and the Leonardo spend beside `docs/TOKENS.md`.
+
+### 12.9 The physical forum (23 Oct)
+
+Dennis's review of A5 (23 Oct): the world did not match the characters, it was too cluttered, and it had no physical objects: the rooms were floors covered in icons (ribbon cables, sticky notes, coffee rings) round 2x2 blocks that were pictures of things lying flat. The answer, from his interview the same day: up to 32 colours if everything is coherent (section 1), the interiors first and the map after, the forum carried by walls, screens and boards with physical things such as computers and fans instead of floor icons, the interactables unchanged in what they do, about a week and a half. His reference pictures (a paid pixel-art pack) are a mood board only and are never traced, sampled or shipped. Stationära datorer is the first area done; the mock he approved is `/mnt/project-files/world-look/D1-before-after.png`, and his note on it was that the stairs must look like stairs.
+
+- **Things, not icons.** A room is furnished with pieces at the characters' scale in the same 3/4 view (`tools/forge_art/furniture.py`): Stationära's are a workstation (a desk with a beige CRT, a tower, a keyboard, the chair pulled in and a box fan or a bin beside it, 2x3 tiles), a workstation with a plant, the repair bench with a PC case open on it, a shelf of spare parts, a desk without a chair and a stack of computer boxes (2x2 each). A piece stands on a block of `#` tiles of the grid, which is how the rooms always had furniture, so no path changes; it never reaches into the tile north of its block, and its feet are on the block's last rows.
+- **Hangings.** The forum is carried on the north wall: windows, a pinboard of notes in two halves (the pinned threads), a clock, a framed poster, a shelf of floppy boxes, and the top of a flight of stairs. A hanging is one tile drawn over the face of the wall (the wall tile with floor south of it). In a 20-wide room the HUD band covers the wall's columns 0 to 9 until a head is under it, so most of what hangs there is right of the band.
+- **The floor is quiet.** No decor on it but a rug in the middle of a room and, at most, one sheet of printouts beside a bench. The floor is oak planks (Stationära), the walls a slate top with a lit rim and dusk joints, and the face of the north wall cream plaster over an oak wainscot under an ink line. The face's ends carry no lit lip (`face_lit`), which keeps a face cell at five colours.
+- **Stairs** are a flight against the north wall, of broad treads (2 rows), a lit nosing and a thin riser in shade under it, four steps to the tile; the hanging above (`stairs_top`) carries the flight on up through an opening in the wall under a slate lintel, each step a tone darker. Down is a stairwell in the floor whose treads go darker as they go down. Wood in Stationära, metal in Grafikkort and Kylning. Broad treads and thin risers are what make it stairs from above; thin treads between dark gaps read as a ladder (the first try). D2's and D3's stairs moved from row 2 to row 1, against the wall, like G2's and K2's.
+- **The doors** are drawn from the skin in a set in the new look (`interiors.NEW_LOOK`): the exit is the floor running through a gap in the bottom wall with a doormat in it, the boss link a heavy dusk double door in an ink frame with a red lamp over it, lit for two frames and dim for two.
+- **The interactables** stand among the furniture as things too (`tools/forge_art/tiles.py`): the Kaffemaskin is a coffee corner, a steel drip machine with its glass pot on an oak cabinet, a mug and a curl of steam (no outline); the news board is a notice board on two legs with a red masthead, a picture and the lines of two articles, and a gold new-post dot that blinks; the help post is a flip chart on an easel with a big navy question mark that nudges up a pixel; the breadcrumb sign is an oak signboard on a post with a gold chevron that steps a pixel towards the way out. They are drawn in fixed colours, not slot letters, so they look the same in every area. The pickup base, the padlock and the item icons stay as they were.
+- **Budgets.** A tile cell keeps five colours. A kit cell (slot 112 on) and an interactable, as a tile and in slots 31 to 36 of every set, hold eight, ink counted (`forge.py`, `KIT_BUDGET`, `OBJECT_BUDGET`): a piece is several materials of three tones each.
+- **Rules**: light from the top left, a 1 px ink outline round every piece and interactable (a hanging that lies flat on the wall and a rug have none; the floppy shelf, which stands out from it, has one), at most three tones a material and one highlight, and the shadow is the engine's (section 12.5), never drawn.
+
+The slots of the kit rows and the `props.csv` rows that place them are in `tools/forge_art/README.md` ("Overworld tilesets") and `docs/GDD-tech.md` section 34.
 
 ASSUMED (section 12):
 

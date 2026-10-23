@@ -399,6 +399,8 @@ def build_files(world):
     for rid, spec in wr.ROOMS.items():
         for x, y, slot in spec["blocks"] + spec["singles"] + spec["decor"]:
             props.append({"room": rid, "col": x, "row": y, "slot": slot, "what": wr.WHAT[spec["area"]][slot], "w": "", "h": ""})
+        for x, y, slot, w, h in spec.get("kit", []):
+            props.append({"room": rid, "col": x, "row": y, "slot": slot, "what": wr.KIT_WHAT[spec["area"]][slot], "w": w or "", "h": h or ""})
     files["data/props.csv"] = merged("data/props.csv", lambda r: r["room"] in owned, props)
     # ---- grids
     for rid, spec in wr.ROOMS.items():
@@ -409,7 +411,7 @@ def build_files(world):
         files[f"data/rooms/{rid}.txt"] = "\n".join(grid) + "\n"
     for rid in wr.CARRIED:
         old = (ROOT / f"data/rooms/{rid}.txt").read_text(encoding="utf-8").split("\n")
-        grid = [list(r.replace("D", "#").replace("Z", ".")) for r in old if r]
+        grid = [list(r.replace("D", "#").replace("Z", ".").replace("U", ".").replace("V", ".")) for r in old if r]
         if rid in wr.CARRIED_STAIRS:
             x, y, g = wr.CARRIED_STAIRS[rid]
             grid[y][x] = g
@@ -440,6 +442,20 @@ def check_room(rid, spec):
         cells.append(((x, y), "."))
         if (x, y) in {(cols // 2, rows - 2)}:
             out.append(f"{rid}: decor {x},{y} is in front of the door")
+    for x, y, slot, w, h in spec.get("kit", []):
+        if w == 0:  # one tile: on a wall a hanging, which needs the wall's face, else decor on the floor
+            if glyph(x, y) == "#" and y + 1 < rows and glyph(x, y + 1) == "#":
+                out.append(f"{rid}: the hanging {x},{y} is not on the face of a wall")
+            elif glyph(x, y) not in "#.Z":
+                out.append(f"{rid}: the kit decor {x},{y} is on {glyph(x, y)!r}")
+            continue
+        rect = [(x + dx, y + dy) for dy in range(h) for dx in range(w)]
+        if any(not (0 < cx < cols - 1 and 0 < cy < rows - 1) for cx, cy in rect):
+            out.append(f"{rid}: the kit piece {x},{y} reaches the outer wall")
+            continue
+        on_block = glyph(x, y) == "#"
+        if any((glyph(cx, cy) == "#") != on_block for cx, cy in rect):
+            out.append(f"{rid}: the kit piece {x},{y} is half on a block and half on the floor")
     for (x, y), want in cells:
         got = glyph(x, y)
         if got != want and not (want == "." and got == "Z"):

@@ -136,7 +136,7 @@ func _check_data() -> void:
 	_expect(Loc.text(_rooms["D2"].title_key()) == Loc.text(_rooms["D3"].title_key()), "both floors of a thread carry its title")
 	var derails := _all["MAP"].doors.values().filter(func(d: Dictionary) -> bool: return d.kind == "derail")
 	_expect(derails.size() == 2 and derails.all(func(d: Dictionary) -> bool: return d.to in ["O1", "O2"]), "the fronts of O1 and O2 are the derail doors of the map")
-	_expect(RoomData.door_label(_rooms["D2"].doors[Vector2i(17, 2)]) == "Nästa sida >" and RoomData.door_label(_rooms["D3"].doors[Vector2i(17, 2)]) == "< Föregående sida", "the stairs of a two-floor thread read as page turns")
+	_expect(RoomData.door_label(_rooms["D2"].doors[Vector2i(17, 1)]) == "Nästa sida >" and RoomData.door_label(_rooms["D3"].doors[Vector2i(17, 1)]) == "< Föregående sida", "the stairs of a two-floor thread read as page turns")
 	_expect(RoomData.door_label(_rooms["G1"].doors[Vector2i(10, 10)]) == "Tillbaka: Grafikkort" and RoomData.door_label(_rooms["S1"].doors[Vector2i(10, 10)]) == "Tillbaka: Startsidan", "the way out of a pinned thread names its section")
 	_expect(RoomData.object_label_key({}) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(9, 4)]) == "" and RoomData.object_label_key(_rooms["S1"].objects[Vector2i(2, 1)]) == "thread_obj_coffee" and RoomData.object_label_key(_rooms["F1"].objects[Vector2i(4, 1)]) == "thread_f1_post_unet", "boards, the Kaffemaskin and deal posts have a name; an NPC does not")
 
@@ -274,11 +274,11 @@ func _check_play() -> void:
 	await _tap(&"btn_down")
 	_expect(_ow.room.id == "MAP" and _ow.tile == d1_front + Vector2i.DOWN and _ow.facing == Vector2i.DOWN, "and the thread's door leads out in front of the building")
 	# the stairs of a two-floor thread: up the U and down the V, one tile off the stairs
-	_ow.start("D2", Vector2i(17, 3), Vector2i.UP)
+	_ow.start("D2", Vector2i(17, 2), Vector2i.UP)
 	await _tap(&"btn_up")
-	_expect(_ow.room.id == "D3" and _ow.tile == Vector2i(17, 3) and _ow.facing == Vector2i.DOWN, "the stairs of D2 lead to D3, one tile off the stairs (%s %s)" % [_ow.room.id, str(_ow.tile)])
+	_expect(_ow.room.id == "D3" and _ow.tile == Vector2i(17, 2) and _ow.facing == Vector2i.DOWN, "the stairs of D2 lead to D3, one tile off the stairs (%s %s)" % [_ow.room.id, str(_ow.tile)])
 	await _tap(&"btn_up")
-	_expect(_ow.room.id == "D2" and _ow.tile == Vector2i(17, 3), "and the stairs of D3 lead back to D2")
+	_expect(_ow.room.id == "D2" and _ow.tile == Vector2i(17, 2), "and the stairs of D3 lead back to D2")
 
 	# hazards
 	_events.clear()

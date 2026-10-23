@@ -67,7 +67,7 @@ func _in_palette(c: Color) -> bool:
 # ---- part 1: the ramp ----
 
 func _ramp() -> void:
-	_expect(CastShadow.SHADE_OF.size() == Palette.ALL.size(), "the ramp has a shade for each of the 16 colours")
+	_expect(CastShadow.SHADE_OF.size() == Palette.ALL.size(), "the ramp has a shade for each of the 32 colours")
 	for i in Palette.ALL.size():
 		var shade: Color = Palette.ALL[CastShadow.SHADE_OF[i]]
 		_expect(_luma(shade) <= _luma(Palette.ALL[i]) + 0.0001, "the shade of palette colour %d is no lighter than it" % i)
@@ -159,7 +159,7 @@ func _rooms() -> Dictionary[String, RoomData]:
 
 func _view() -> void:
 	var rooms := _rooms()
-	var want := {"M1": Palette.MAROON, "M2": Palette.MAROON, "D1": Palette.MAROON, "S1": Palette.INK, "F1": Palette.INK, "G1": Palette.INK}
+	var want := {"M1": Palette.MAROON, "M2": Palette.MAROON, "D1": Palette.BROWN, "S1": Palette.INK, "F1": Palette.INK, "G1": Palette.INK}
 	for id: String in want:
 		var view := RoomView.new()
 		view.set_room(rooms[id])

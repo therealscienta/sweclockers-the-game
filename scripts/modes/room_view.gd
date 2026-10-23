@@ -13,7 +13,8 @@ extends Node2D
 ## A5 (docs/GDD-tech.md section 34): the picture is laid in three passes, so a shadow lies on the floor and under everything that stands on
 ## it. First the ground with the shade a wall leaves on it and the decor over that, then the shadows the props and the objects cast
 ## (down and to the right, light from the top left), then the walls and the props. A wall is drawn after the shadows, so no shadow
-## falls on a wall, and the whole is a handful of quads from textures that `CastShadow` makes once.
+## falls on a wall, and the whole is a handful of quads from textures that `CastShadow` makes once. A hanging (props.csv decor on a wall
+## tile: a window, a pinboard, the top of a flight of stairs) is drawn over its wall in the last pass and casts no shadow.
 
 const TILE := RoomData.TILE
 const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -118,6 +119,8 @@ func _draw() -> void:
 			var at := Rect2(Vector2(tile * TILE), Vector2(TILE, TILE))
 			if _is_wall(tile):
 				draw_texture_rect_region(_wall, at, Rect2(_wall_mask(tile) * TILE, 0, TILE, TILE))
+				if _sheet != null and room.hangings.has(tile):  # a window or a board on the wall's face
+					draw_texture_rect_region(_sheet, at, Art.slot_rect(room.hangings[tile]))
 			elif _sheet != null and room.props.has(tile):
 				draw_texture_rect_region(_sheet, at, Art.slot_rect(room.props[tile]))
 	if _sheet == null:

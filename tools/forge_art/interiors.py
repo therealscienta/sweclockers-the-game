@@ -27,21 +27,26 @@ FLOOR_SLOT = 96
 VARIANTS = 4
 
 
-def walls(fill: list[str], face: list[str], lit: str, ink: str = INK) -> list[list[str]]:
+def walls(fill: list[str], face: list[str], lit: str, ink: str = INK, face_lit: bool = True) -> list[list[str]]:
     """The 16 frames of the wall autotile from the town's fill, its face, the colour of the lit lip and the ink of the contour (the hub's is
-    its slot letter S, so a frame does not count the same ink twice)."""
+    its slot letter S, so a frame does not count the same ink twice). With `face_lit` false, the side of a face (the end of a wall stub
+    in the room) has the ink contour alone, so a face keeps its own five colours."""
     out = []
     for mask in range(16):
-        c = Canvas(16, 16, face if not mask & 4 else fill)
+        is_face = not mask & 4
+        c = Canvas(16, 16, face if is_face else fill)
+        side_lit = lit if face_lit or not is_face else None
         if not mask & 1 and mask & 4:      # the north lip, except where the face has its own top
             c.rect(0, 0, 15, 0, ink)
             c.rect(0, 1, 15, 1, lit)
         if not mask & 2:
             c.rect(15, 0, 15, 15, ink)
-            c.rect(14, 0, 14, 15, lit)
+            if side_lit:
+                c.rect(14, 0, 14, 15, side_lit)
         if not mask & 8:
             c.rect(0, 0, 0, 15, ink)
-            c.rect(1, 0, 1, 15, lit)
+            if side_lit:
+                c.rect(1, 0, 1, 15, side_lit)
         out.append(c.rows())
     return out
 
@@ -147,45 +152,46 @@ def m_floor(v: int) -> list[str]:
     return c.rows()
 
 
-# ---------------------------------------------------------------- Stationära: drive bays on a beige case
+# ---------------------------------------------------------------- Stationära: the PC workshop (the physical forum, 23 Oct)
+# The first set in the look of docs/ART-BIBLE.md section 12.9: a quiet floor, walls seen from above as a slate top with a lit rim,
+# the north wall's face as plaster over a wainscot, and the things of the room as furniture (`furniture.py`), not as icons.
+SLATE, PEWTER, CLOUD, WALNUT, OAK, CREAM = "g", "h", "i", "j", "k", "l"
+
+
 def d_fill() -> list[str]:
-    """A beige case panel: sand, a brown joint every 8, a paper light on its left edge."""
+    """The top of a wall seen from above: slate with dusk joints, courses 8 tall, the joints staggered."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, SAND)
-    for x in (7, 15):
-        c.rect(x, 0, x, 15, BROWN)
-    for x in (0, 8):
-        c.rect(x, 2, x, 13, PAPER)
+    c.rect(0, 0, 15, 15, SLATE)
+    c.rect(0, 7, 15, 7, DUSK)
+    c.rect(0, 15, 15, 15, DUSK)
+    c.rect(0, 0, 0, 6, DUSK)
+    c.rect(8, 8, 8, 14, DUSK)
     return c.rows()
 
 
 def d_face() -> list[str]:
-    """Two drive bays a tile: a wide one with a lime light and a narrow one, brown lips round an ink slot, over a row of vent dots and the
-    case's plinth."""
+    """The north wall from inside: the slate top (2 rows and an ink line where it meets the face), cream plaster (rows 3 to 11, where the
+    hangings go), a brown rail, an oak wainscot with brown panel joints, a brown skirting."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, SAND)
-    c.rect(0, 0, 15, 0, PAPER)
-    for y0, h in ((2, 4), (8, 3)):
-        c.rect(2, y0, 13, y0 + h - 1, BROWN)
-        c.rect(3, y0 + 1, 12, y0 + h - 2, INK)
-    c.px(12, 4, LIME)
-    c.px(11, 9, LIME)
-    for x in range(3, 13, 2):
-        c.px(x, 12, INK)
-    c.rect(0, 14, 15, 14, BROWN)
-    c.rect(0, 15, 15, 15, INK)
+    c.rect(0, 0, 15, 1, SLATE)
+    c.rect(0, 2, 15, 2, INK)
+    c.rect(0, 3, 15, 11, CREAM)
+    c.rect(0, 12, 15, 12, BROWN)
+    c.rect(0, 13, 15, 14, OAK)
+    c.rect(7, 13, 7, 14, BROWN)
+    c.rect(15, 13, 15, 14, BROWN)
+    c.rect(0, 15, 15, 15, BROWN)
     return c.rows()
 
 
 def d_floor(v: int) -> list[str]:
-    """Carpet: brown, thick with ink and maroon specks, a sand fleck now and then."""
-    rng = _rng("D", v)
+    """Oak planks 4 rows tall with a brown seam, one end joint a board, staggered and different on each variant; no specks."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, BROWN)
-    specks(c, rng, 6, INK, BROWN)
-    specks(c, rng, 4, MAROON, BROWN)
-    if v % 2:
-        specks(c, rng, 1, SAND, BROWN)
+    c.rect(0, 0, 15, 15, OAK)
+    for row in range(4):
+        c.rect(0, row * 4 + 3, 15, row * 4 + 3, BROWN)
+        x = (row * 7 + v * 5 + (3 if row % 2 else 11)) % 16
+        c.rect(x, row * 4, x, row * 4 + 2, BROWN)
     return c.rows()
 
 
@@ -322,19 +328,128 @@ def o_floor(v: int) -> list[str]:
     return c.rows()
 
 
+# ---------------------------------------------------------------- doors and stairs in the new look (23 Oct)
+# A ramp of a stair material from light to dark: nosing, tread, riser, stringer, then the dark a flight goes into. Wood for Stationära,
+# metal for Grafikkort and Kylning.
+STAIR_RAMPS = {"wood": ("l", "k", BROWN, "j", DUSK, INK), "metal": ("i", "h", STEEL, "g", DUSK, INK)}
+
+
+def stairs_up(material: str) -> list[str]:
+    """`U`, a flight going up against the north wall (the wall tile above it carries `stairs_top`): two stringers with an ink edge,
+    four steps, each a broad tread (2 rows), the lit nosing at its front edge and a thin riser in shade under it, the lowest riser on
+    the tile's bottom row, standing on the floor. Broad treads and thin risers are what make it stairs seen from above, not a ladder."""
+    nose, tread, riser, stringer, _, _ = STAIR_RAMPS[material]
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, INK)
+    c.rect(1, 0, 2, 15, stringer)
+    c.rect(13, 0, 14, 15, stringer)
+    for k in range(4):
+        y = 12 - 4 * k
+        c.rect(3, y, 12, y + 1, tread)
+        c.rect(3, y + 2, 12, y + 2, nose)
+        c.rect(3, y + 3, 12, y + 3, riser)
+    c.rect(1, 0, 1, 15, nose)                   # the lit edge of the left stringer
+    return c.rows()
+
+
+def stairs_top(material: str) -> list[str]:
+    """The hanging on the wall above `U`: the flight goes on up through an opening in the face under a slate lintel, each step a tone
+    darker than the one below it, so the stairs read as climbing out of the room."""
+    nose, tread, riser, stringer, dark, ink = STAIR_RAMPS[material]
+    ramp = [nose, tread, riser, stringer, dark, ink]
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, INK)
+    c.rect(1, 3, 2, 15, stringer)
+    c.rect(13, 3, 14, 15, stringer)
+    for k in range(3):
+        y = 12 - 4 * k
+        c.rect(3, y, 12, y + 1, ramp[k + 1])
+        c.rect(3, y + 2, 12, y + 2, ramp[k])
+        c.rect(3, y + 3, 12, y + 3, ramp[k + 2])
+    c.rect(0, 0, 15, 1, "g")                     # the lintel: the wall's top runs on over the opening
+    c.rect(0, 2, 15, 2, DUSK)
+    return c.rows()
+
+
+def stairs_down(material: str) -> list[str]:
+    """`V`, a stairwell going down against the north wall: two stringers, and treads that step down away from the player, each a tone
+    darker, the deepest lost in ink."""
+    ramp = STAIR_RAMPS[material]
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 15, INK)
+    c.rect(1, 0, 2, 15, ramp[3])
+    c.rect(13, 0, 14, 15, ramp[3])
+    c.rect(1, 0, 1, 15, ramp[1])
+    for k in range(4):
+        y = 12 - 4 * k
+        c.rect(3, y, 12, y, ramp[k])
+        c.rect(3, y + 1, 12, y + 2, ramp[min(k + 1, 5)] if k < 3 else INK)
+    return c.rows()
+
+
+def door_south(fill: list[str], floor: list[str], mat: str) -> list[str]:
+    """The way out in the bottom wall (`ov_door_link_s`): the floor runs through a gap in the wall, the wall's top on three columns each
+    side with an ink jamb, and a doormat in the gap."""
+    c = Canvas(16, 16, floor)
+    top = fill[3][0]                             # the wall's own colour, without its joints, so the door keeps the cell's five colours
+    c.rect(0, 0, 2, 15, top)
+    c.rect(13, 0, 15, 15, top)
+    c.rect(3, 0, 3, 15, INK)
+    c.rect(12, 0, 12, 15, INK)
+    c.rect(5, 3, 10, 13, mat)
+    c.rect(6, 4, 9, 12, INK)
+    c.rect(6, 4, 9, 12, mat)
+    for y in range(5, 12, 2):
+        c.rect(6, y, 9, y, BROWN)
+    return c.rows()
+
+
+def door_boss(frame: int) -> list[str]:
+    """The boss link in the north wall (`ov_boss_link`, four frames): a heavy double door of dusk panels in an ink frame, the wall's slate
+    top over it and a red lamp that is lit for two frames and dim for two."""
+    c = Canvas(16, 16)
+    c.rect(0, 0, 15, 1, "g")
+    c.rect(0, 2, 15, 2, DUSK)
+    c.rect(0, 3, 15, 15, INK)
+    c.rect(2, 5, 6, 15, DUSK)
+    c.rect(9, 5, 13, 15, DUSK)
+    c.rect(2, 5, 2, 15, "g")
+    c.rect(9, 5, 9, 15, "g")
+    c.pts("g", (5, 10), (10, 10))                # the handles
+    c.rect(6, 3, 9, 3, RED if frame < 2 else MAROON)
+    return c.rows()
+
+
 # ---------------------------------------------------------------- the skin of each interior set
 # area -> (fill, face, the lit lip, the ink, floor). The hub's drawings are in slot letters and serve both of its areas.
 SKINS = {
     "hub": (hub_fill, hub_face, "A", "S", hub_floor),
     "M": (m_fill, m_face, ORANGE, INK, m_floor),
-    "D": (d_fill, d_face, PAPER, INK, d_floor),
+    "D": (d_fill, d_face, STEEL, INK, d_floor),
     "G": (g_fill, g_face, ORANGE, INK, g_floor),
     "K": (k_fill, k_face, SKY, INK, k_floor),
     "O": (o_fill, o_face, VIOLET, INK, o_floor),
 }
 
 
+# The sets drawn in the new look so far, with the colour of their doormat: their exit door and boss door are drawn from their skin.
+NEW_LOOK = {"D": "m"}
+# The stair material of each set that has a second floor.
+STAIR_MATERIAL = {"D": "wood", "G": "metal", "K": "metal"}
+
+
+def doors(key: str) -> dict[int, list[str]]:
+    """Slot -> frame for the doors of a set in the new look (the exit door in 26 and 27, the boss door in 37 to 40), empty otherwise."""
+    if key not in NEW_LOOK:
+        return {}
+    fill, face, lit, ink, floor = SKINS[key]
+    out = {26: door_south(fill(), floor(0), NEW_LOOK[key]), 27: door_south(fill(), floor(0), NEW_LOOK[key])}
+    for i in range(4):
+        out[37 + i] = door_boss(i)
+    return out
+
+
 def skin(key: str) -> tuple[list[list[str]], list[list[str]]]:
     """The 16 wall frames and the 4 floors of one interior set (`hub`, `M`, `D`, `G`, `K`, `O`)."""
     fill, face, lit, ink, floor = SKINS[key]
-    return walls(fill(), face(), lit, ink), [floor(v) for v in range(VARIANTS)]
+    return walls(fill(), face(), lit, ink, face_lit=key not in NEW_LOOK), [floor(v) for v in range(VARIANTS)]

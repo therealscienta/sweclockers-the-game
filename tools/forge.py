@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from forge_art import painted, pix  # noqa: E402
+from forge_art import furniture, painted, pix  # noqa: E402
 MASK_BITS = (1, 2, 4, 8)   # a ground tile's neighbour bits N, E, S, W (stage_tiles.py)
 
 ASSETS_CSV = ROOT / "data" / "assets.csv"
@@ -65,6 +65,11 @@ BUDGET = {16: 4, 32: 6, 48: 8, 64: 10}   # colours per sprite, ink counted, tran
 TALL_BUDGET = 6                  # a 16x24 character (docs/ART-BIBLE.md section 12.2): the 16 px rule is for 16x16
 TALL_BUDGETS = {"swec_ride": 7}  # the Swec's six colours and the lime of the chair's RGB strip (V8, docs/GDD-tech.md section 31)
 TILE_BUDGET = 5                  # colours per tile cell
+KIT_BUDGET = 8                   # a cell of an interior set's kit rows (furniture, hangings, rugs: docs/ART-BIBLE.md section 12.9)
+KIT_SETS = ("ov_hub", "ov_stationara", "ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga")
+OBJECT_BUDGET = KIT_BUDGET       # an interactable that stands in a thread among the furniture, and its cells in every tileset (slots 31-36)
+OBJECT_TILES = ("ov_kaffemaskin", "ov_board_news", "ov_board_help", "ov_sign_crumb")
+OBJECT_SLOTS = range(31, 37)
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
 UI_BUDGET = 5                    # colours per UI part, ink counted
@@ -115,7 +120,7 @@ def check_palette():
     """The palette in pix.py must equal the table in docs/ART-BIBLE.md."""
     text = BIBLE.read_text(encoding="utf-8")
     doc = {m.group(1): m.group(3).lower()
-           for m in re.finditer(r"^\| ([0-9a-f]) \| (\w+) \| #([0-9a-fA-F]{6}) \|", text, re.M)}
+           for m in re.finditer(r"^\| ([0-9a-v]) \| (\w+) \| #([0-9a-fA-F]{6}) \|", text, re.M)}
     if doc != pix.PALETTE:
         sys.exit("palette in tools/forge_art/pix.py differs from docs/ART-BIBLE.md section 1")
 
@@ -138,7 +143,7 @@ def asset_errors(a, row):
     cw, ch = (16, 16) if kind == "tileset" else (8, 8) if kind == "font" else (w, h)   # sheets of 16x16 or 8x8 cells
     if kind == "tileset" and sum(want.values()) != (w // 16) * (h // 16):
         errs.append(f"{a.id}: {sum(want.values())} cells do not fill {w}x{h}")
-    allowed = set(".#") if kind == "font" else set(".0123456789abcdef") | (set(pix.SLOTS) if is_tile else set())
+    allowed = set(".#") if kind == "font" else set("." + pix.BASE) | (set(pix.SLOTS + pix.WORLD_ONLY) if is_tile else set())
     used_all = set()
     for anim, frames in a.anims.items():
         for i, f in enumerate(frames):
@@ -150,8 +155,10 @@ def asset_errors(a, row):
             if bad:
                 errs.append(f"{a.id}/{anim}[{i}]: characters {sorted(bad)} not allowed")
             used_all |= chars
-            if is_tile and len(chars) > TILE_BUDGET:
-                errs.append(f"{a.id}/{anim}[{i}]: {len(chars)} colours, tile budget is {TILE_BUDGET}")
+            cell_budget = (KIT_BUDGET if a.id in KIT_SETS and i >= furniture.FIRST_KIT_SLOT
+                           else OBJECT_BUDGET if a.id in OBJECT_TILES or (kind == "tileset" and i in OBJECT_SLOTS) else TILE_BUDGET)
+            if is_tile and len(chars) > cell_budget:
+                errs.append(f"{a.id}/{anim}[{i}]: {len(chars)} colours, {'kit or object' if cell_budget == KIT_BUDGET else 'tile'} budget is {cell_budget}")
             if kind == "ui" and len(chars) > UI_BUDGET:      # every UI frame is its own part, so each one gets the budget
                 errs.append(f"{a.id}/{anim}[{i}]: {len(chars)} colours, UI budget is {UI_BUDGET}")
             if kind in ("player", "npc", "enemy", "boss") and w >= 32:

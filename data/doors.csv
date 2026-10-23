@@ -60,8 +60,8 @@ D1,8,9,crumb,MAP,44,59,,thread_link_crumb,,here
 G1,6,9,crumb,MAP,44,59,,thread_link_crumb,,here
 K1,8,9,crumb,MAP,44,59,,thread_link_crumb,,here
 O1,6,9,crumb,MAP,44,59,,thread_link_crumb,,here
-D2,17,2,stairs,D3,17,2,,thread_link_next_page,,s
-D3,17,2,stairs,D2,17,2,,thread_link_prev_page,,s
+D2,17,1,stairs,D3,17,1,,thread_link_next_page,,s
+D3,17,1,stairs,D2,17,1,,thread_link_prev_page,,s
 G2,11,1,stairs,G3,11,1,flag:crysis_open,thread_link_next_page,,s
 G3,11,1,stairs,G2,11,1,,thread_link_prev_page,,s
 K2,11,1,stairs,K3,11,1,,thread_link_next_page,,s
