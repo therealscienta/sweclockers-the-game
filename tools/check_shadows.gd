@@ -161,8 +161,8 @@ func _view() -> void:
 	var rooms := _rooms()
 	# one row a room, so each area's redraw (docs/ART-BIBLE.md section 12.9) changes its own line
 	var want := {
-		"S1": Palette.INK,
-		"F1": Palette.INK,
+		"S1": Palette.MIST,
+		"F1": Palette.STEEL,
 		"M1": Palette.MAROON,
 		"M2": Palette.MAROON,
 		"D1": Palette.BROWN,
@@ -178,7 +178,9 @@ func _view() -> void:
 	var map: RoomData = rooms[RoomData.WORLD]
 	var map_view := RoomView.new()
 	map_view.set_room(map)
-	var paving: Dictionary[String, Color] = {"S": Palette.INK, "M": Palette.MAROON, "F": Palette.INK, "D": Palette.MAROON, "G": Palette.INK, "K": Palette.INK, "O": Palette.INK}
+	# the pavings of the sci-fi map (23 Oct): white tiles shade mist, brick at night maroon, the mist deck steel, the motherboard ink,
+	# slate diamond plate dusk, moon dust steel, the neon grid ink
+	var paving: Dictionary[String, Color] = {"S": Palette.MIST, "M": Palette.MAROON, "F": Palette.STEEL, "D": Palette.INK, "G": Palette.DUSK, "K": Palette.STEEL, "O": Palette.INK}
 	var seen: Dictionary[String, bool] = {}
 	for town: String in paving:
 		var strip := Art.ground(town)
@@ -193,7 +195,7 @@ func _view() -> void:
 		if yard != Vector2i(-1, -1):
 			_expect(map_view.shade_at(yard) == paving[town], "town %s: the shade on its paving is %s" % [town, str(paving[town])])
 	for tile in map.tiles_of("R"):
-		_expect(map_view.shade_at(tile) == Palette.DUSK, "the road is shaded dusk")
+		_expect(map_view.shade_at(tile) == Palette.INK, "the road, the dusk data lane, is shaded ink")
 		break
 	for town in paving:  # every town's paving is its own picture
 		var key := Art.ground(town).get_image().get_data()
@@ -249,7 +251,7 @@ func _engine() -> void:
 	var oval := _oval(player)
 	_expect(oval != null and oval.show_behind_parent and oval.texture.get_size() == Vector2(13, 5), "the player stands on a 13x5 oval drawn behind him")
 	_expect(oval != null and oval.get_parent() == player and oval.position == Vector2(8.5, 13.5), "under his feet, in the tile (%s)" % str(oval.position if oval != null else null))
-	# M1 (planks): maroon, S1 (dusk): ink
+	# M1 (planks): maroon, S1 (white slabs): mist
 	_ow.start("M1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
@@ -257,7 +259,7 @@ func _engine() -> void:
 	_ow.start("S1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
-	_expect(_tint(_oval(player)) == Palette.INK, "on Startsidan's dusk it is ink")
+	_expect(_tint(_oval(player)) == Palette.MIST, "on Startsidan's white slabs it is mist")
 	# objects cast, people do not: the view's cast is every object of the room that is not an NPC
 	var room: RoomData = _ow.room
 	var cast: Array = view._cast.keys()

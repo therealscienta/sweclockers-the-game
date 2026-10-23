@@ -4,7 +4,8 @@ extends SceneTree
 ## Exits 1 and lists every failure; prints "FRONTS CHECK PASS" when all checks hold.
 ## Every house of data/houses.csv reads as its size and kind on the map: each tile of its front (the town's kit in three sizes, or a
 ## landmark's own six columns) is drawn in `ts_ov_map.png`, a locked house wears the boarded door and a closed sign, a stub road's
-## gate its own barrier, the open plots their lot pieces, and the stairs of the interior sets are drawn.
+## gate its own barrier, the open plots their lot pieces, and the stairs of the interior sets are drawn. Since the sci-fi map (23 Oct) each town
+## also has walls of its own look round it, and the walls between the towns are the map's.
 
 const MAP_SHEET := "res://assets/tiles/ts_ov_map.png"
 const LOT_SLOTS: Array[int] = [208, 209, 210, 224, 225, 226, 227, 240, 241, 242]
@@ -20,7 +21,7 @@ func _initialize() -> void:
 	_expect(texture != null, "%s is imported" % MAP_SHEET)
 	if texture != null:
 		_sheet = texture.get_image()
-		_expect(_sheet.get_size() == Vector2i(256, 384), "the map sheet is 16 slots by 24 (%s)" % str(_sheet.get_size()))
+		_expect(_sheet.get_size() == Vector2i(256, 512), "the map sheet is 16 slots by 32 (%s)" % str(_sheet.get_size()))
 		_fronts()
 		_marks.append("fronts")
 		_pieces()
@@ -29,7 +30,9 @@ func _initialize() -> void:
 		_marks.append("stairs")
 		_ground()
 		_marks.append("ground")
-	if _marks != PackedStringArray(["fronts", "pieces", "stairs", "ground"]):
+		_walls()
+		_marks.append("walls")
+	if _marks != PackedStringArray(["fronts", "pieces", "stairs", "ground", "walls"]):
 		_failures.append("a part ended early (marks: %s)" % ", ".join(_marks))
 	if _failures.is_empty():
 		print("FRONTS CHECK PASS")
@@ -141,3 +144,37 @@ func _ground() -> void:
 			seen[hash(picture)] = town
 		_expect(pictures.size() == 8, "%s: the eight tiles are eight pictures (%d)" % [town, pictures.size()])
 	_expect(seen.size() == 7 * 8, "no two towns share a paving tile (%d pictures)" % seen.size())
+
+
+## The sci-fi map: every town has a strip of the 16 wall frames, opaque, whose fill (the frame with every neighbour solid) is its own picture
+## and not the map's (slot 15); the map gives a wall tile next to a town that town's walls and a wall tile far from every town its own.
+func _walls() -> void:
+	var fills: Dictionary[int, String] = {_picture(15): ""}
+	for town in RoomData.AREA_KEYS:
+		var strip := Art.town_wall(town)
+		_expect(strip != null and strip.get_size() == Vector2(16 * RoomData.TILE, RoomData.TILE), "%s: the walls are a strip of 16 frames" % town)
+		var first: int = Art.SLOTS["ov_wall_" + town.to_lower()][0]
+		for mask in 16:
+			_expect(_drawn(first + mask) == RoomData.TILE * RoomData.TILE, "%s: wall frame %d (slot %d) is opaque" % [town, mask, first + mask])
+		var fill := _picture(first + 15)
+		_expect(not fills.has(fill), "%s: the fill of its walls is its own picture (the same as %s's)" % [town, fills.get(fill, "")])
+		fills[fill] = town
+	var map: RoomData = RoomData.load_all()["MAP"]
+	for region in map.regions:
+		var corner: Vector2i = region.rect.position - Vector2i.ONE
+		_expect(map.wall_town_at(corner) == region.area, "the tile left of and above %s's corner wears %s's walls (%s)" % [region.area, region.area, map.wall_town_at(corner)])
+	var far := 0
+	for tile in map.tiles_of("#"):
+		if map.wall_town_at(tile) == "":
+			far += 1
+	_expect(far > 0, "the walls between the towns wear the map's own (%d tiles)" % far)
+
+
+## A slot's pixels as palette indices, hashed.
+func _picture(slot: int) -> int:
+	var picture := PackedByteArray()
+	var at := Vector2i(slot % RoomData.SHEET_COLS, slot / RoomData.SHEET_COLS) * RoomData.TILE
+	for y in RoomData.TILE:
+		for x in RoomData.TILE:
+			picture.append(Palette.ALL.find(_sheet.get_pixelv(at + Vector2i(x, y))))
+	return hash(picture)

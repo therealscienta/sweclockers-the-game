@@ -3,7 +3,7 @@
 Slots 0-40 are the shared tiles, assembled here from `tiles.py`; 41-63 are
 drawn per set. Everything is written in slot letters (F floor, S speck, W wall,
 R rim, A accent, H accent shade) and baked per area by `forge.py`. A set shared
-by two areas (the hub) bakes twice. Props and decor keep a transparent
+by two areas (the hub) bakes twice, from one sheet an area since the sci-fi towns (23 Oct). Props and decor keep a transparent
 background so the floor under them shows through.
 
   0-15   wall autotile (mask N=1 E=2 S=4 W=8)      37-40  boss link (row 81), D G K O only
@@ -453,6 +453,6 @@ def tileset(props: list[list[str]], decor: list[list[str]], skin: str, boss_link
 
 
 ASSETS = [
-    Asset("ov_hub", {"tiles": tileset(PROPS_HUB, DECOR_HUB, "hub")}),
+    Asset("ov_hub", {"S": tileset(PROPS_HUB, DECOR_HUB, "S"), "F": tileset(PROPS_HUB, DECOR_HUB, "F")}),   # one sheet an area
     Asset("ov_stationara", {"tiles": tileset(PROPS_D, DECOR_D, "D", BOSS_LINK, True)}),
 ]
