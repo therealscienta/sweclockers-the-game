@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum, Grafikkort (skin, kit, G1 to G4) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, about ten single checks, seven engine screenshot runs and a few Pillow previews in the container CPU; no Leonardo credits |

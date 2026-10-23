@@ -136,15 +136,22 @@
    "arg": "B2"
   },
   {
+   "fights": {
+    "YARD_G_E": 0.0013,
+    "FIELD_C": 0.003,
+    "YARD_K": 0.0013
+   }
+  },
+  {
    "act": "shop",
    "arg": "unet"
   },
   {
    "fights": {
-    "YARD_G_E": 0.2949,
-    "FIELD_C": 0.6826,
-    "YARD_K": 0.5213,
-    "YARD_G_W": 0.0832
+    "YARD_G_E": 0.2944,
+    "FIELD_C": 0.6806,
+    "YARD_K": 0.521,
+    "YARD_G_W": 0.0819
    }
   },
   {
@@ -160,12 +167,17 @@
    "arg": "news_k1"
   },
   {
+   "fights": {
+    "YARD_K": 0.0006
+   }
+  },
+  {
    "act": "shop",
    "arg": "overklockaren"
   },
   {
    "fights": {
-    "YARD_K": 0.093
+    "YARD_K": 0.0943
    }
   },
   {
@@ -174,7 +186,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.5161
+    "YARD_K": 0.514
    }
   },
   {
@@ -183,7 +195,7 @@
   },
   {
    "fights": {
-    "YARD_K": 0.2312
+    "YARD_K": 0.2307
    }
   },
   {
@@ -192,7 +204,8 @@
   },
   {
    "fights": {
-    "YARD_K": 0.1375
+    "YARD_K": 0.1366,
+    "FIELD_D": 0.0025
    }
   },
   {
@@ -201,7 +214,7 @@
   },
   {
    "fights": {
-    "FIELD_D": 0.5171
+    "FIELD_D": 0.5146
    }
   },
   {
@@ -209,14 +222,21 @@
    "arg": "B3"
   },
   {
+   "fights": {
+    "FIELD_B": 0.0023,
+    "FIELD_D": 0.0033,
+    "OVR": 0.0052
+   }
+  },
+  {
    "act": "shop",
    "arg": "unet"
   },
   {
    "fights": {
-    "FIELD_B": 0.4503,
-    "FIELD_D": 0.6683,
-    "OVR": 1.0348
+    "FIELD_B": 0.4485,
+    "FIELD_D": 0.665,
+    "OVR": 1.0296
    }
   },
   {
@@ -232,12 +252,17 @@
    "arg": "news_o1"
   },
   {
+   "fights": {
+    "OVR": 0.005
+   }
+  },
+  {
    "act": "pickup",
    "arg": "con_pizza"
   },
   {
    "fights": {
-    "OVR": 1.0084
+    "OVR": 1.0058
    }
   },
   {
@@ -246,7 +271,8 @@
   },
   {
    "fights": {
-    "OVR": 0.5005
+    "OVR": 0.5028,
+    "HALL_O": 0.0013
    }
   },
   {
@@ -255,8 +281,8 @@
   },
   {
    "fights": {
-    "OVR": 0.9563,
-    "HALL_O": 0.254
+    "OVR": 0.9515,
+    "HALL_O": 0.2572
    }
   },
   {
@@ -265,7 +291,7 @@
   },
   {
    "fights": {
-    "HALL_O": 0.905
+    "HALL_O": 0.9026
    }
   },
   {
@@ -274,7 +300,7 @@
   },
   {
    "fights": {
-    "HALL_O": 0.4198
+    "HALL_O": 0.4177
    }
   },
   {
