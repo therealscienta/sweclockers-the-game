@@ -3,13 +3,14 @@
 its look before the name banner is up. It has no words (all text is in `locale/`): a picture says what the town is, and one detail of it
 moves, two frames at 2 fps (`Overworld` steps every animated sprite; a town's sign has two frames, 32x16 each).
 
-  S  navy plate, a paper card and a sky "unread" dot that blinks      M  an awning over a string of pennants that sway
-  F  a lime banner and a gold price tag that swings                  D  two drive bays and a lime LED that blinks
+  S  navy, a paper post and a sky "unread" dot that blinks           M  an awning over a string of pennants that sway
+  F  forest, a lime banner and a gold price tag that swings          D  two drive bays and a lime LED that blinks
   G  two heatsink fans on a maroon board that turn                   K  a steel pipe with sky bubbles that run along it
   O  cardboard with a paper note and a question mark that bobs
 
-Each sign is four cells in `ts_ov_map.png` from `SIGN_SLOTS`: frame 0's left and right half, then frame 1's. A cell holds five colours at most,
-ink counted (`forge.py` checks it).
+Since the physical forum (23 Oct) the picture sits on a board on two posts (`plate`), the same oak board for every town, inside rows 3 to
+10 and columns 3 to 28. Each sign is four cells in `ts_ov_map.png` from `SIGN_SLOTS`: frame 0's left and right half, then frame 1's. A
+cell holds eight colours at most, ink counted, as the map's other kit (`forge.py` checks it).
 """
 from forge_art.pix import Canvas, sub
 
@@ -39,41 +40,46 @@ def plate(fill: str, rim: str) -> Canvas:
 
 
 def sign_s(frame: int) -> Canvas:
+    """The forum index: a paper post with a sky header and two lines of ink, the sky "unread" dot that blinks, two lines of the list."""
     c = plate(NAVY, SKY)
-    c.rect(4, 5, 13, 12, PAPER)
-    c.rect(4, 5, 13, 5, SKY)
-    c.rect(6, 8, 11, 8, INK)
-    c.rect(6, 10, 10, 10, INK)
-    c.rect(17, 7, 19, 9, SKY if frame == 0 else NAVY)       # the dot that blinks
-    c.rect(22, 7, 28, 7, PAPER)
-    c.rect(22, 10, 27, 10, PAPER)
+    c.rect(5, 4, 13, 9, PAPER)
+    c.rect(5, 4, 13, 4, SKY)
+    c.rect(7, 6, 11, 6, INK)
+    c.rect(7, 8, 10, 8, INK)
+    c.rect(16, 5, 18, 7, SKY if frame == 0 else DUSK)       # the dot that blinks
+    c.rect(21, 5, 26, 5, PAPER)
+    c.rect(21, 8, 25, 8, PAPER)
     return c
 
 
 def sign_m(frame: int) -> Canvas:
+    """The market: an orange and paper awning with a scalloped edge and a string of pennants under it that sway."""
     c = plate(BROWN, ORANGE)
-    for x in range(2, 30):
-        c.rect(x, 4, x, 6, ORANGE if (x // 4) % 2 else PAPER)
-    c.rect(2, 7, 29, 7, INK)
-    for i, x in enumerate((5, 11, 17, 23)):                  # pennants on a string, swaying a pixel
+    for x in range(3, 29):
+        col = ORANGE if (x - 3) // 4 % 2 == 0 else PAPER
+        c.rect(x, 3, x, 4, col)
+        c.px(x, 5, col if (x - 3) % 4 in (1, 2) else BROWN)
+    c.rect(3, 6, 28, 6, INK)                                 # the string
+    for i, x in enumerate((5, 11, 17, 23)):                  # pennants on it, swaying a pixel
         dx = frame if i % 2 == 0 else 1 - frame
         colour = (ORANGE, GOLD, PAPER, ORANGE)[i]
-        c.rect(x + dx, 8, x + dx + 3, 8, colour)
-        c.rect(x + dx, 9, x + dx + 2, 9, colour)
-        c.rect(x + dx + 1, 10, x + dx + 1, 10, colour)
+        c.rect(x + dx, 7, x + dx + 3, 7, colour)
+        c.rect(x + dx, 8, x + dx + 2, 8, colour)
+        c.rect(x + dx + 1, 9, x + dx + 1, 9, colour)
     return c
 
 
 def sign_f(frame: int) -> Canvas:
-    c = plate(DUSK, LIME)
-    c.rect(4, 5, 17, 8, LIME)
-    c.rect(6, 6, 15, 6, FOREST)
-    c.rect(6, 8, 12, 8, FOREST)
-    x = 21 + frame                                           # the price tag swings
-    c.rect(x, 5, x, 6, GOLD)                                 # its string
-    c.rect(x - 2, 7, x + 3, 12, GOLD)
-    c.rect(x, 8, x + 1, 8, INK)
-    c.rect(x - 1, 10, x + 2, 10, INK)
+    """The deals: a lime banner with two forest lines and a gold price tag on a string that swings."""
+    c = plate(FOREST, LIME)
+    c.rect(5, 4, 16, 9, LIME)
+    c.rect(7, 6, 14, 6, FOREST)
+    c.rect(7, 8, 12, 8, FOREST)
+    x = 22 + frame                                           # the price tag swings
+    c.rect(x, 3, x, 4, GOLD)                                 # its string
+    c.rect(x - 2, 5, x + 3, 10, GOLD)
+    c.rect(x, 6, x + 1, 6, INK)
+    c.rect(x - 1, 8, x + 2, 8, INK)
     return c
 
 
@@ -92,36 +98,36 @@ def sign_d(frame: int) -> Canvas:
 
 
 def fan(c: Canvas, cx: int, cy: int, frame: int) -> None:
-    """A fan of the heatsink: an ink disc with two steel blades, a plus and then a cross, and an orange hub."""
-    c.ellipse(cx, cy, 5.0, 5.0, INK)
+    """A fan of the heatsink: an ink disc 8 across with two steel blades, a plus and then a cross, and an orange hub."""
+    c.ellipse(cx, cy, 4.0, 4.0, INK)
     if frame == 0:
-        c.rect(cx - 4, cy - 1, cx + 3, cy, STEEL)
-        c.rect(cx - 1, cy - 4, cx, cy + 3, STEEL)
+        c.rect(cx - 3, cy - 1, cx + 2, cy, STEEL)
+        c.rect(cx - 1, cy - 3, cx, cy + 2, STEEL)
     else:
         c.line(cx - 3, cy - 3, cx + 2, cy + 2, STEEL)
-        c.line(cx - 2, cy - 3, cx + 3, cy + 2, STEEL)
         c.line(cx + 2, cy - 3, cx - 3, cy + 2, STEEL)
-        c.line(cx + 3, cy - 3, cx - 2, cy + 2, STEEL)
     c.rect(cx - 1, cy - 1, cx, cy, ORANGE)
 
 
 def sign_g(frame: int) -> Canvas:
+    """The GPUs: two heatsink fans on a maroon board, turning."""
     c = plate(MAROON, ORANGE)
-    fan(c, 10, 9, frame)
-    fan(c, 22, 9, frame)
+    fan(c, 11, 7, frame)
+    fan(c, 21, 7, frame)
     return c
 
 
 def sign_k(frame: int) -> Canvas:
+    """The cooling: a steel pipe between two flanges with sky bubbles that run along it."""
     c = plate(NAVY, SKY)
-    c.rect(3, 5, 4, 12, INK)                                 # the flanges
-    c.rect(27, 5, 28, 12, INK)
-    c.rect(5, 6, 26, 6, INK)
-    c.rect(5, 7, 26, 9, STEEL)
-    c.rect(5, 7, 26, 7, MIST)
-    c.rect(5, 10, 26, 10, INK)
-    for x in (6, 18) if frame == 0 else (10, 22):            # the bubbles that run along it
-        c.rect(x, 8, x + 1, 9, SKY)
+    c.rect(4, 4, 5, 9, INK)                                  # the flanges
+    c.rect(26, 4, 27, 9, INK)
+    c.rect(6, 5, 25, 5, INK)
+    c.rect(6, 6, 25, 7, STEEL)
+    c.rect(6, 6, 25, 6, MIST)
+    c.rect(6, 8, 25, 8, INK)
+    for x in (8, 18) if frame == 0 else (12, 22):            # the bubbles that run along it
+        c.rect(x, 6, x + 1, 7, SKY)
     return c
 
 
@@ -137,17 +143,17 @@ QUESTION = [
 
 
 def sign_o(frame: int) -> Canvas:
+    """The off-topic den: cardboard with a violet question mark that bobs and a paper note, violet packing tape across its foot."""
     c = plate(SAND, VIOLET)
-    c.rect(15, 5, 15, 13, BROWN)
-    c.rect(2, 12, 29, 12, VIOLET)                            # the packing tape
-    y = 6 - frame                                            # the question mark bobs
+    c.rect(15, 10, 28, 10, VIOLET)                           # the packing tape, clear of the question mark
+    y = 4 - frame                                            # the question mark bobs
     for j, row in enumerate(QUESTION):
         for i, ch in enumerate(row):
             if ch == "0":
                 c.px(7 + i, y + j, VIOLET)
-    c.rect(19, 5, 27, 10, PAPER)
-    c.rect(21, 7, 25, 7, INK)
-    c.rect(21, 9, 24, 9, INK)
+    c.rect(18, 4, 26, 9, PAPER)
+    c.rect(20, 6, 24, 6, INK)
+    c.rect(20, 8, 23, 8, INK)
     return c
 
 

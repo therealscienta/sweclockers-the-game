@@ -170,7 +170,9 @@ func _view() -> void:
 	var map: RoomData = rooms[RoomData.WORLD]
 	var map_view := RoomView.new()
 	map_view.set_room(map)
-	var paving: Dictionary[String, Color] = {"S": Palette.INK, "M": Palette.MAROON, "F": Palette.INK, "D": Palette.MAROON, "G": Palette.INK, "K": Palette.INK, "O": Palette.INK}
+	# the pavings of the physical forum (23 Oct): cream slabs shade sand, ochre herringbone oak, the mist and cloud checker steel, oak
+	# basket weave brown, asphalt ink, teal tiles pine, plum flagstones ink
+	var paving: Dictionary[String, Color] = {"S": Palette.SAND, "M": Palette.OAK, "F": Palette.STEEL, "D": Palette.BROWN, "G": Palette.INK, "K": Palette.PINE, "O": Palette.INK}
 	var seen: Dictionary[String, bool] = {}
 	for town: String in paving:
 		var strip := Art.ground(town)

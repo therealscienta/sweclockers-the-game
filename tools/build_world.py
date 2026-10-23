@@ -101,8 +101,8 @@ BARRIERS = [
 CUT_SIGNS = [(77, 44), (77, 47), (21, 46), (21, 50)]
 # Street lamps (the physical forum, 23 Oct): the columns, in each town, of a lamp standing in front of the town's north hedge (the row
 # above its yard), the post on the hedge's face and the lantern on the tile above (`tilesets_map.LAMP_SLOTS`, two hangings). They keep
-# off the two tiles of the town's sign (`data/town_signs.csv`).
-LAMPS = {"D": (30, 38)}
+# off the two tiles of the town's sign (`data/town_signs.csv`) and the roads that come in through the hedge; Startsidan, the square, has three.
+LAMPS = {"S": (41, 47, 54), "M": (10, 16), "F": (73, 83), "D": (30, 38), "G": (74, 82), "K": (47, 55), "O": (10, 16)}
 LAMP_TOP, LAMP_POST = 340, 356
 # the open square of Startsidan
 HELP = (41, 59)
@@ -278,37 +278,6 @@ def merged(rel, drop, new):
 
 def fmt(v):
     return str(v)
-
-
-def decor_scatter(world):
-    """Decor of the hub set on the open floor of every town: a few tiles on the margin rows and the plaza, away from doors."""
-    slots = [58, 59, 60, 61, 62, 63, 57, 56]
-    out = []
-    taken = set()
-    fronts = {(h["door"][0], h["door"][1] + 1) for h in world.houses.values()}
-    i = 0
-    for t, (x0, y0, w, h) in world.towns.items():
-        rows = [y0, y0 + 6] if h == 12 else [y0, y0 + 6, y0 + 7]
-        for y in rows:
-            for x in range(x0 + 2, x0 + w - 1, 5):
-                if world.at(x, y) == "." and (x, y) not in fronts and (x, y) not in taken:
-                    out.append((x, y, slots[i % len(slots)]))
-                    taken.add((x, y))
-                    i += 1
-    # the square of Startsidan: a divider across the top, bullets and a smiley below
-    px, py, pw = 40, 58, 8
-    out = [d for d in out if (d[0], d[1]) not in {(px + k, py) for k in range(pw)}]
-    out.append((px, py, 54))
-    for k in range(1, pw - 1):
-        out.append((px + k, py, 53))
-    out.append((px + pw - 1, py, 55))
-    out.append((41, 61, 59))
-    out.append((43, 61, 59))
-    out.append((46, 61, 58))
-    out.append((48, 60, 62))
-    out.append((39, 60, 63))
-    barrier_fronts = {(x, y + 1) for _, cells, _, _ in BARRIERS for x, y in cells}  # a barrier is a door too: the tile below it stays open
-    return [d for d in out if world.at(d[0], d[1]) == "." and (d[0], d[1]) not in fronts | barrier_fronts]
 
 
 def build_files(world):
