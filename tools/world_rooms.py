@@ -90,7 +90,7 @@ ROOMS = {
         "#######D######"],
         blocks=[], singles=[], decor=[],
         kit=[(3, 3, 112, 2, 2), (9, 3, 116, 2, 2), (1, 0, 122, 0, 0), (2, 0, 122, 0, 0), (5, 0, 124, 0, 0),
-             (8, 0, 123, 0, 0), (11, 0, 122, 0, 0), (12, 0, 122, 0, 0)],
+             (8, 0, 126, 0, 0), (11, 0, 122, 0, 0), (12, 0, 122, 0, 0)],
         objects=[(3, 1, "annons", "annons_m2_1", "ov_shop_annons"), (10, 1, "annons", "annons_m2_2", "ov_shop_annons")],
         pickups=[("p03", 1, 6, "con_spamfilter", "consumable"), ("p04", 12, 6, "con_omstart", "consumable")]),
     "M3": dict(area="M", row=("M", 1, "", "", 0, "", 0, 0), grid=[
@@ -101,7 +101,7 @@ ROOMS = {
         "#.I.....#",
         "####D####"],
         blocks=[], singles=[], decor=[],
-        kit=[(5, 2, 114, 2, 2), (2, 0, 124, 0, 0), (4, 0, 122, 0, 0), (6, 0, 125, 0, 0)],
+        kit=[(5, 2, 114, 2, 2), (2, 0, 124, 0, 0), (4, 0, 122, 0, 0), (6, 0, 123, 0, 0)],
         objects=[(2, 2, "npc", "joke_m3", "kopesokaren")], pickups=[("p24", 2, 4, "con_omstart", "consumable")]),
     "F2": dict(area="F", row=("F", 1, "", "", 0, "", 0, 0), grid=[
         "#########",

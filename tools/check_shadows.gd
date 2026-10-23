@@ -163,8 +163,8 @@ func _view() -> void:
 	var want := {
 		"S1": Palette.INK,
 		"F1": Palette.INK,
-		"M1": Palette.STEEL,
-		"M2": Palette.STEEL,
+		"M1": Palette.MAROON,
+		"M2": Palette.MAROON,
 		"D1": Palette.BROWN,
 		"G1": Palette.INK,
 	}
@@ -251,11 +251,11 @@ func _engine() -> void:
 	var oval := _oval(player)
 	_expect(oval != null and oval.show_behind_parent and oval.texture.get_size() == Vector2(13, 5), "the player stands on a 13x5 oval drawn behind him")
 	_expect(oval != null and oval.get_parent() == player and oval.position == Vector2(8.5, 13.5), "under his feet, in the tile (%s)" % str(oval.position if oval != null else null))
-	# M1 (stone slabs): steel, S1 (dusk): ink
+	# M1 (brown brick): maroon, S1 (dusk): ink
 	_ow.start("M1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
-	_expect(_tint(_oval(player)) == Palette.STEEL, "on Marknad's stone slabs the oval is steel")
+	_expect(_tint(_oval(player)) == Palette.MAROON, "on Marknad's brick the oval is maroon")
 	_ow.start("S1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame

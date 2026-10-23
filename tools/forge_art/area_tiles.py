@@ -12,22 +12,23 @@ from forge_art.pix import Asset, Canvas, grid
 
 
 def annons(frame: int) -> list[str]:
-    """Annonstavla, redrawn as a thing that stands in the market (23 Oct, docs/ART-BIBLE.md section 12.9): a cork board on two brown
-    legs in an oak frame with a cream lit top, three paper ads with steel text lines, two orange price tags that swing 1 px on the
-    second frame. An object, so eight colours a frame (`forge.py`, `OBJECT_TILES`): ink, steel, paper, brown, sand, orange, oak, cream."""
+    """Annonstavla in the neon night market (23 Oct, docs/ART-BIBLE.md section 12.9): a cork board on two walnut legs in a brown frame
+    with a strip of sky neon along its top, lighting three paper ads with slate text lines, and two orange price tags that swing 1 px on
+    the second frame. An object, so eight colours a frame (`forge.py`, `OBJECT_TILES`): ink, slate, paper, walnut, brown, oak, orange,
+    sky."""
     c = Canvas(16, 16)
-    c.rect(3, 12, 3, 15, "5")                           # the legs
-    c.rect(12, 12, 12, 15, "5")
-    c.rect(1, 1, 14, 12, "k")                           # the frame
-    c.rect(1, 1, 14, 1, "l")
-    c.rect(2, 2, 13, 11, "6")                           # the cork
+    c.rect(3, 12, 3, 15, "j")                           # the legs
+    c.rect(12, 12, 12, 15, "j")
+    c.rect(1, 1, 14, 12, "5")                           # the frame
+    c.rect(1, 1, 14, 1, "e")                            # the neon strip
+    c.rect(2, 2, 13, 11, "k")                           # the cork
     c.rect(3, 3, 6, 10, "4")                            # ad 1: tall, a photo block and a text line
-    c.rect(4, 4, 5, 5, "2")
-    c.rect(4, 7, 5, 7, "2")
+    c.rect(4, 4, 5, 5, "g")
+    c.rect(4, 7, 5, 7, "g")
     c.rect(8, 3, 12, 6, "4")                            # ad 2
-    c.rect(9, 4, 11, 4, "2")
+    c.rect(9, 4, 11, 4, "g")
     c.rect(8, 8, 12, 10, "4")                           # ad 3
-    c.rect(9, 9, 10, 9, "2")
+    c.rect(9, 9, 10, 9, "g")
     t = frame                                           # the price tags, tied on the corners, swing
     c.rect(5, 9 + t, 7, 10 + t, "9")
     c.rect(11, 5 - t, 13, 6 - t, "9")
@@ -36,9 +37,9 @@ def annons(frame: int) -> list[str]:
 
 
 def sell_spot(frame: int) -> list[str]:
-    """The sell spot, redrawn as the middle of the sell counter (23 Oct): the counter of `look_m.counter`, whose ends are Marknad's kit
+    """The sell spot, the middle of the sell counter (23 Oct): the night counter of `look_m.counter`, whose ends are Marknad's kit
     pieces 120 and 121 on each side, with a brass scale on it and a gold coin that glints on the first frame. An object, so eight
-    colours a frame: ink, paper, brown, gold, walnut, oak, cream, ochre."""
+    colours a frame: ink, paper, brown, sand, gold, sky, walnut, ochre."""
     c = Canvas(16, 16)
     place(c, counter(), 0, 15)
     s = Canvas(12, 10)                                  # the scale: two pans on a beam on a post
