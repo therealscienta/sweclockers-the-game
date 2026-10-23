@@ -56,13 +56,19 @@ def walls(fill: list[str], face: list[str], lit: str, ink: str = INK, face_lit: 
 # A ramp of a stair material from light to dark: nosing, tread, riser, stringer, then the dark a flight goes into. Wood for Stationära,
 # metal for Grafikkort and Kylning.
 STAIR_RAMPS = {"wood": ("l", "k", BROWN, "j", DUSK, INK), "metal": ("i", "h", STEEL, "g", DUSK, INK)}
+Ramp = tuple[str, str, str, str, str, str]
 
 
-def stairs_up(material: str) -> list[str]:
+def ramp_of(material: str | Ramp) -> Ramp:
+    """A stair material by name ("wood", "metal"), or a look module's own ramp of six palette letters in that order (a town's own steps)."""
+    return STAIR_RAMPS[material] if isinstance(material, str) else material
+
+
+def stairs_up(material: str | Ramp) -> list[str]:
     """`U`, a flight going up against the north wall (the wall tile above it carries `stairs_top`): two stringers with an ink edge,
     four steps, each a broad tread (2 rows), the lit nosing at its front edge and a thin riser in shade under it, the lowest riser on
     the tile's bottom row, standing on the floor. Broad treads and thin risers are what make it stairs seen from above, not a ladder."""
-    nose, tread, riser, stringer, _, _ = STAIR_RAMPS[material]
+    nose, tread, riser, stringer, _, _ = ramp_of(material)
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, INK)
     c.rect(1, 0, 2, 15, stringer)
@@ -76,10 +82,10 @@ def stairs_up(material: str) -> list[str]:
     return c.rows()
 
 
-def stairs_top(material: str) -> list[str]:
+def stairs_top(material: str | Ramp) -> list[str]:
     """The hanging on the wall above `U`: the flight goes on up through an opening in the face under a slate lintel, each step a tone
     darker than the one below it, so the stairs read as climbing out of the room."""
-    nose, tread, riser, stringer, dark, ink = STAIR_RAMPS[material]
+    nose, tread, riser, stringer, dark, ink = ramp_of(material)
     ramp = [nose, tread, riser, stringer, dark, ink]
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, INK)
@@ -95,10 +101,10 @@ def stairs_top(material: str) -> list[str]:
     return c.rows()
 
 
-def stairs_down(material: str) -> list[str]:
+def stairs_down(material: str | Ramp) -> list[str]:
     """`V`, a stairwell going down against the north wall: two stringers, and treads that step down away from the player, each a tone
     darker, the deepest lost in ink."""
-    ramp = STAIR_RAMPS[material]
+    ramp = ramp_of(material)
     c = Canvas(16, 16)
     c.rect(0, 0, 15, 15, INK)
     c.rect(1, 0, 2, 15, ramp[3])
