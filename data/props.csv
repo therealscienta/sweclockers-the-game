@@ -29,32 +29,32 @@ F1,18,0,173,deal poster,,
 D1,4,3,112,workstation (CRT and tower),2,3
 D1,14,3,114,workstation (plant and CRT),2,3
 D1,4,7,116,repair bench (open case),2,2
-D1,14,7,118,parts shelf,2,2
-D1,5,0,124,window,,
+D1,14,7,118,parts rack,2,2
+D1,5,0,124,holo screen,,
 D1,7,0,141,floppy shelf,,
-D1,10,0,125,pinboard (left),,
-D1,11,0,126,pinboard (right),,
+D1,10,0,125,pinned threads (left),,
+D1,11,0,126,pinned threads (right),,
 D1,13,0,127,clock,,
-D1,15,0,124,window,,
-D2,2,1,120,desk (CRT and tower),2,2
+D1,15,0,124,holo screen,,
+D2,2,1,120,console (CRT and tower),2,2
 D2,6,1,112,workstation (CRT and tower),2,3
 D2,2,6,122,computer boxes,2,2
-D2,4,0,124,window,,
+D2,4,0,124,holo screen,,
 D2,10,0,127,clock,,
-D2,11,0,124,window,,
+D2,11,0,124,holo screen,,
 D2,15,0,141,floppy shelf,,
-D2,13,6,140,poster (tower),,
+D2,13,6,140,framed post,,
 D2,17,0,142,top of the stairs,,
-D3,3,2,120,desk (CRT and tower),2,2
+D3,3,2,120,console (CRT and tower),2,2
 D3,8,2,116,repair bench (open case),2,2
 D3,3,7,122,computer boxes,2,2
-D3,12,7,118,parts shelf,2,2
+D3,12,7,118,parts rack,2,2
 D3,10,3,143,printouts,,
-D3,4,0,124,window,,
+D3,4,0,124,holo screen,,
 D3,7,0,127,clock,,
-D3,10,0,125,pinboard (left),,
-D3,11,0,126,pinboard (right),,
-D3,13,0,140,poster (tower),,
+D3,10,0,125,pinned threads (left),,
+D3,11,0,126,pinned threads (right),,
+D3,13,0,140,framed post,,
 G1,2,4,112,workstation (glass tower and fan),2,3
 G1,8,4,114,test bench (card and monitor),2,2
 G1,12,1,116,card rack,2,2
@@ -312,9 +312,9 @@ F4,2,0,156,window,,
 F4,4,0,157,clock,,
 F4,6,0,173,deal poster,,
 D4,5,2,116,repair bench (open case),2,2
-D4,2,0,124,window,,
+D4,2,0,124,holo screen,,
 D4,4,0,141,floppy shelf,,
-D4,6,0,140,poster (tower),,
+D4,6,0,140,framed post,,
 D4,7,4,143,printouts,,
 G2,3,3,120,card boxes,2,2
 G2,9,3,116,card rack,2,2

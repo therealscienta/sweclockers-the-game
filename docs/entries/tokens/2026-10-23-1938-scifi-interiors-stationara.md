@@ -1,0 +1,1 @@
+| 2026-10-23 | Stationära's data city interiors and the shared sci-fi interactables | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, six single Godot checks, about six engine screenshot runs and about fifteen Pillow previews in the container CPU; no Leonardo credits |

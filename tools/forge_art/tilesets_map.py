@@ -246,18 +246,15 @@ def sign_door(frame: int) -> list[str]:
 
 
 def sign_crumb(frame: int) -> list[str]:
-    """The breadcrumb sign by the door of a pinned thread (an interior's object, not the map's): an oak signboard on a post in the look
-    of the thread's furniture, a gold chevron on its paper that steps 1 px right in frame 1, pointing the way out. Eight colours at most,
-    as the interactables (`forge.py`, OBJECT_BUDGET)."""
-    c = Canvas(16, 16)
-    c.rect(7, 10, 8, 15, BROWN)
-    c.rect(2, 2, 13, 9, "k")
-    c.rect(2, 2, 13, 2, "l")
-    c.rect(3, 3, 12, 8, PAPER)
-    for x, y in ((5, 3), (6, 4), (7, 5), (6, 6), (5, 7)):
-        c.rect(x + frame, y, x + frame + 1, y, "a")
-    c.outline(INK)
-    return c.rows()
+    """The breadcrumb sign by the door of a pinned thread (an interior's object, not the map's): a small holo sign on a slate pole, the
+    door sign's family (an azure frame round a navy screen), with a gold chevron that steps 1 px right in frame 1, pointing the way out.
+    Eight colours at most, as the interactables (`forge.py`, OBJECT_BUDGET)."""
+    b = Canvas(12, 8)
+    b.rect(0, 0, 11, 7, AZURE)
+    b.rect(1, 1, 10, 6, NAVY)
+    for x, y in ((4, 1), (5, 2), (6, 3), (6, 4), (5, 5), (4, 6)):
+        b.rect(x + frame, y, x + frame + 1, y, GOLD)
+    return signpost(b)
 
 
 # ------------------------------------------------------------------- the street lamp of the physical forum (Marknad's lamp)
