@@ -97,52 +97,72 @@ def boss_link(frame: int) -> list[str]:
 
 
 def vent(frame: int) -> list[str]:
-    """Hazard vent: a slatted floor grille with an orange glow between the slats and steam that rises higher over three
-    frames. Colours: 0 ink, 2 steel, 9 orange, 3 mist, 4 paper."""
+    """Hazard vent (K2), a thing in the deck of the ice moon colony (23 Oct, docs/ART-BIBLE.md section 12.9): a steel grate set in the
+    plates inside a frame of gold and ink hazard stripes, as round the colony's hatches on the map, an icy glow under its slats, and
+    freezing vapour that rises higher over three frames. Colours: 0 ink, a gold, 2 steel, h pewter, t ice, 3 mist, i cloud, 4 paper."""
     c = Canvas(16, 16)
-    c.rect(1, 8, 14, 15, "2")                           # the plate
-    c.rect(1, 8, 14, 8, "3")
-    for y in (10, 12, 14):                              # slats: glow between ink bars
-        c.rect(3, y, 12, y, "9")
-    for y in (9, 11, 13):
-        c.rect(3, y, 12, y, "0")
-    c.outline("0")
+    for y in range(5, 16):                              # the hazard stripes round the grate, on the diagonal
+        for x in range(1, 15):
+            if x < 3 or x > 12 or y < 7 or y > 13:
+                c.px(x, y, "a" if (x + y) // 2 % 2 == 0 else "0")
+    c.rect(3, 7, 12, 13, "t")                           # the glow under the grate
+    for y in (7, 9, 11, 13):                            # the slats: steel, lit on top
+        c.rect(3, y, 12, y, "2")
+    c.rect(3, 7, 12, 7, "h")
+    c.rect(3, 8, 3, 13, "2")
+    c.rect(12, 8, 12, 13, "2")
     puffs = [
-        [(7, 5, 2.0)],
-        [(7, 5, 2.4), (8, 2, 1.9)],
-        [(7, 5, 2.6), (8, 2.5, 2.2), (7, 0.5, 1.6)],
+        [(8.0, 6.5, 3.0), (5.5, 4.5, 2.0)],
+        [(8.0, 6.0, 3.4), (5.0, 3.5, 2.4), (10.0, 2.5, 2.2)],
+        [(8.0, 6.0, 3.6), (5.0, 3.0, 2.8), (10.5, 2.0, 2.6), (7.5, 0.8, 2.0)],
     ][frame]
-    for cx, cy, r in puffs:                             # steam has no outline: it floats over the floor
-        c.ellipse(cx + 0.5, cy + 0.5, r, r, "3", shade=lambda nx, ny: "4" if nx + ny < -0.6 else None)
+    for cx, cy, r in puffs:                             # vapour has no outline: it floats over the floor, mist under, paper on top
+        c.ellipse(cx, cy, r, r * 0.85, "i", shade=lambda nx, ny: "4" if nx + ny < -0.5 else "3" if ny > 0.55 else None)
     return c.rows()
 
 
+# How far the spill stays in from each side of its cell, at each pixel along the side: 0 runs to the edge and meets the spill of the
+# next cell, so the cells of a `~` block read as one spill; the corners stay dry.
+POOL_TOP = (4, 2, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 2, 4)
+POOL_BOTTOM = (4, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 2, 4)
+POOL_LEFT = (4, 2, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 2, 4)
+POOL_RIGHT = (4, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 2, 4)
+
+
 def pool(frame: int) -> list[str]:
-    """Hazard pool: a sheet of coolant that fills the whole cell, so the cells of a room's `~` block read as one pool, under a dashed
-    orange and ink warning edge on every side (a cell is a hazard tile, whatever its neighbours are). A drip makes a ripple: a small
-    ring, then a wider ring, then a navy ring that has faded, and a spark jumps from corner to corner. The ring is lit paper on its
-    upper left and navy on its lower right. Colours: 0 ink, 9 orange, d navy, e sky, 4 paper."""
+    """Hazard pool (K3), a spill of coolant on the deck of the ice moon colony (23 Oct): azure that runs out to the edges of its cell in
+    places (`POOL_*`), so the cells of a room's `~` block join into one spill with a ragged rim. Navy where the rim holds it on the lower
+    right, sky on the upper left, streaks of light that shift on the surface, a drop that rings out over three frames and a spark that
+    jumps from place to place: the coolant is live. Colours: d navy, s azure, e sky, t ice, 9 orange, 4 paper."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, "e")
-    for i in range(1, 15):                              # the coolant sits below the rim: a navy bevel on the lower right
-        c.px(i, 14, "d")
-        c.px(14, i, "d")
-    rx, lit = ((3.2, "4"), (4.8, "4"), (6.2, "d"))[frame]
-    if frame == 0:
-        c.rect(7, 7, 8, 8, "4")                         # the drip
-    for y in range(2, 14):                              # the ripple: a 1 px ring, lit from the top left
-        for x in range(2, 14):
-            nx, ny = (x + 0.5 - 7.5) / rx, (y + 0.5 - 7.5) / (rx * 0.62)
-            if abs((nx * nx + ny * ny) ** 0.5 - 1.0) * rx <= 0.5:
-                c.px(x, y, lit if (nx * -0.6 + ny * -0.8) > -0.05 else "d")
-    sx, sy = [(3, 3), (11, 4), (4, 10)][frame]          # the spark: an orange cross with a paper heart
+    for y in range(16):
+        for x in range(16):
+            if POOL_TOP[x] <= y <= 15 - POOL_BOTTOM[x] and POOL_LEFT[y] <= x <= 15 - POOL_RIGHT[y]:
+                c.px(x, y, "s")
+    src = [r[:] for r in c.p]
+
+    def dry(x: int, y: int) -> bool:
+        return 0 <= x < 16 and 0 <= y < 16 and src[y][x] == "."
+
+    for y in range(16):                                 # the rim, where the spill ends inside the cell
+        for x in range(16):
+            if src[y][x] == "s" and (dry(x + 1, y) or dry(x, y + 1) or dry(x + 1, y + 1)):
+                c.px(x, y, "d")
+            elif src[y][x] == "s" and (dry(x - 1, y) or dry(x, y - 1) or dry(x - 1, y - 1)):
+                c.px(x, y, "e")
+    streaks = (((3, 4, 4), (9, 9, 3), (5, 12, 2)), ((4, 4, 4), (8, 9, 3), (6, 12, 2)), ((3, 4, 3), (9, 9, 4), (5, 12, 3)))[frame]
+    for x0, y, n in streaks:
+        c.rect(x0, y, x0 + n - 1, y, "e")
+    c.px(streaks[0][0], streaks[0][1], "t")
+    if frame == 0:                                      # the drop, then its ring
+        c.px(11, 5, "t")
+    elif frame == 1:
+        c.pts("e", (10, 5), (12, 5), (11, 4), (11, 6))
+    else:
+        c.pts("e", (9, 5), (13, 5), (10, 4), (12, 4), (10, 6), (12, 6))
+    sx, sy = ((4, 10), (12, 12), (7, 7))[frame]         # the spark: an orange cross with a paper heart
     c.pts("9", (sx - 1, sy), (sx + 1, sy), (sx, sy - 1), (sx, sy + 1))
     c.px(sx, sy, "4")
-    for i in range(16):                                 # the dashed hazard edge: orange and ink in turn, orange corners
-        for x, y in ((i, 0), (i, 15), (0, i), (15, i)):
-            c.px(x, y, "9" if i % 2 == 0 else "0")
-    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
-        c.px(x, y, "9")
     return c.rows()
 
 
