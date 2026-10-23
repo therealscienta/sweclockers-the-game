@@ -221,9 +221,9 @@ func _update_visual() -> void:
 	var anim := "swing"
 	if not _swinging:
 		anim = "walk_d" if facing.y > 0 else ("walk_u" if facing.y < 0 else ("walk_l" if facing.x < 0 else "walk_r"))
-	texture = Art.moderator(anim)
-	hframes = texture.get_width() / TILE
+	Art.stand(self, Art.moderator(anim))  # 16x24 since the cohesion pass: the offset lifts the cowl into the tile above
 	frame = 0 if _swinging or not _stepping else int(time * WALK_FPS) % hframes
 	if _marker != null:
+		_marker.position = Vector2(4, -9 - Art.rise(texture))  # over the cowl, whatever the strip's height
 		_marker.visible = alert
 		_marker.frame = int(time * 4.0) % _marker.hframes

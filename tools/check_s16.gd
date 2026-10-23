@@ -276,11 +276,11 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "the text %s exists" % key)
 	_expect(Loc.text("mod_name") == "Moderatorn", "the speaker is Moderatorn")
 	_expect(Loc.text("npc_ovriga_stammisen_hint_derail").contains("Moderatorn"), "Stammisen's derail hint names the Moderator")
-	# the sprite: four walks of two frames and a swing of one, 16x16
+	# the sprite: four walks of two frames and a swing of one, 16x24 (the cohesion pass of 23 Oct)
 	for anim in ["walk_d", "walk_u", "walk_l", "walk_r", "swing"]:
 		var frames := 1 if anim == "swing" else 2
 		var texture := Art.moderator(anim)
-		_expect(texture != null and texture.get_height() == 16 and texture.get_width() == 16 * frames, "%s of the Moderator is 16x16 with %d frame(s)" % [anim, frames])
+		_expect(texture != null and texture.get_height() == 24 and texture.get_width() == 16 * frames, "%s of the Moderator is 16x24 with %d frame(s)" % [anim, frames])
 	# his pace
 	_expect(is_equal_approx(_moderator_script.step_sec_at(0.0), 0.30) and is_equal_approx(_moderator_script.step_sec_at(2.9), 0.30) and is_equal_approx(_moderator_script.step_sec_at(3.0), 0.29), "he starts at 0.30 s a tile and gets 0.01 s faster every 3 s")
 	_expect(_moderator_script.step_sec_at(14.9) > 0.25 and _moderator_script.step_sec_at(18.0) < 0.25 and is_equal_approx(_moderator_script.step_sec_at(15.0), 0.25), "he is slower than the player until about 15 s and faster after 18 s")

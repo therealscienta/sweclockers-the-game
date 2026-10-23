@@ -9,7 +9,7 @@ extends SceneTree
 ## `engine` plays the real Overworld with the 16x24 stand-in Swec of tools/tall_sprites.gd: the feet of every character are on the bottom
 ## edge of their tile whatever the frame's height, the characters are sprites of the y-sorted Actors node above the props, a mixed 16 and
 ## 24 px screen holds, the A prompt sits above the head of what it points at, the effects aim at the middle of the 24 px sprite, and the
-## Moderator is the same 16x16 sprite as before. Part `hud` plays `Main`: the band and the status plate fade while a 24 px head is under
+## Moderator stands like the rest, 16x24 since the cohesion pass of 23 Oct. Part `hud` plays `Main`: the band and the status plate fade while a 24 px head is under
 ## them and not for a 16 px frame (a first-frame screenshot showed the band hiding the head on the top row). What is drawn, and in which
 ## order, is shoot_characters.gd's to say (it needs a display).
 ## Prints "CHARACTERS CHECK PASS" (exit 0), or every failure (exit 1).
@@ -228,7 +228,7 @@ func _engine() -> void:
 	player = _ow.get_node("World/Actors/Player")
 	_expect(player.texture.get_height() == 24 and player.offset == Vector2(0, -8) and player.position == Vector2(9 * TILE, 5 * TILE), "the redrawn files are 24 px tall: the real Swec stands at his tile's top left, 8 px into the tile above")
 	_expect(_ow.player_center() == player.global_position + Vector2(8, 4), "and the effects aim at the middle of the sprite")
-	# the Moderator: his 16x16 strips are not touched, and he is sorted with the rest
+	# the Moderator: 16x24 like every other character since the cohesion pass, and sorted with the rest
 	TallSprites.install()
 	_ow.derail_warned = func() -> bool: return true
 	var map_doors: Dictionary = RoomData.load_all()["MAP"].doors
@@ -244,10 +244,10 @@ func _engine() -> void:
 	_expect(him != null and _ow.chasing, "the Moderator chases (the throw-out works with the 24 px Swec)")
 	if him != null:
 		_expect(him.get_parent() == _ow.get_node("World/Actors"), "he is a character of Actors")
-		_expect(him.texture.get_height() == 16 and him.offset == Vector2.ZERO and him.position == Vector2(him.get("tile") * TILE), "he is 16x16 on his tile as before")
+		_expect(him.texture.get_height() == 24 and him.offset == Vector2(0, -8) and him.position == Vector2(him.get("tile") * TILE), "he is 16x24 at his tile's top left, 8 px into the tile above, like the Swec")
 		_expect(him.get_index() > _ow.get_node("World/Actors/Player").get_index(), "and on the player's own tile he is drawn over them, as he was")
 		for anim in ["walk_d", "walk_u", "walk_l", "walk_r", "swing"]:
-			_expect(Art.moderator(anim).get_height() == 16, "his %s strip is 16 px tall" % anim)
+			_expect(Art.moderator(anim).get_height() == 24, "his %s strip is 24 px tall" % anim)
 	TallSprites.uninstall()
 	_ow.queue_free()
 	await process_frame

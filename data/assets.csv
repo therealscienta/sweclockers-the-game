@@ -161,4 +161,4 @@ explosion,fx,32x32,boom:6,all,P2,"Boss explosion: orange and paper blast, six fr
 con_voltpryl,item,16x16,icon:1,all,P1,"battery pack with bare wires, a spark and a scorch mark"
 ov_map,tileset,256x384,tiles:384,S,P0,"World map tileset, 16 slots wide: hedge of server racks as the wall autotile, the hub floor and props, seven house kits of four columns (left end, door, middle, right end), road, cable tangle, barrier, building door, door signs, the two landmark halls, the boarded door, the closed sign and stub gate, the open lot kit, the ground of each town (A5)"
 ov_sign_crumb,tile,16x16,idle:2,all,P0,"Breadcrumb sign in the pinned threads: a gold chevron on a paper board, bobs 1 px"
-ov_moderator,npc,16x16,walk_d:2;walk_u:2;walk_r:2;walk_l:2;swing:1,all,P1,"The Moderator, the chaser of Övriga ämnen on the map: a dark hooded figure with red eyes and a ban hammer, walk in four directions and one hammer swing"
+ov_moderator,npc,16x24,walk_d:2;walk_u:2;walk_r:2;walk_l:2;swing:1,all,P1,"The Moderator, the chaser of Övriga ämnen on the map: a dark hooded figure with red eyes and a ban hammer, walk in four directions and one hammer swing"
