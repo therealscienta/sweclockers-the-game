@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum, the outdoor map | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, about fifteen single checks, about twenty engine screenshot runs and about forty Pillow previews in the container CPU; no Leonardo credits |

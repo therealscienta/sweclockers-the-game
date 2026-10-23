@@ -22,6 +22,8 @@ const FIRST_DECOR_SLOT := 53
 ## The interior sets' furniture and hangings start here, the rows under the skin (the physical forum of 23 Oct, docs/ART-BIBLE.md
 ## section 12.9): a piece of furniture is a rectangle of props.csv, a hanging a single slot on a wall's face.
 const FIRST_KIT_SLOT := 112
+## How far round a town's rectangle its own walls reach (`wall_town_at`): the ring of wall round its yard and the top of its north wall.
+const WALL_REACH := 2
 ## The tile of the screen the player stands on in a room that scrolls: 9 tiles to the left of them, 10 to the right, and the
 ## middle of the 11 rows.
 const FOLLOW_COL := 9
@@ -327,6 +329,16 @@ func scrolls() -> bool:
 ## The size of the room in pixels.
 func pixel_size() -> Vector2i:
 	return Vector2i(cols, rows) * TILE
+
+
+## The letter of the town whose walls a wall tile of the map wears (the sci-fi map, 23 Oct): the first town whose rectangle, grown by
+## `WALL_REACH` tiles each way, holds the tile, so the hedge ring round a town and the top of its north wall are the town's; "" for a wall
+## between the towns, which wears the map's own.
+func wall_town_at(tile: Vector2i) -> String:
+	for region in regions:
+		if region.rect.grow(WALL_REACH).has_point(tile):
+			return region.area
+	return ""
 
 
 ## The letter of the town (a map_regions.csv rectangle) that holds a tile; "" for a tile in none, which is a road.

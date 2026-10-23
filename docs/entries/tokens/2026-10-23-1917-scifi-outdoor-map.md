@@ -1,0 +1,1 @@
+| 2026-10-23 | The sci-fi map, a look a section | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Seven mock takes, one `check_all.sh`, about ten single checks, about thirty engine screenshot runs and about twenty Pillow previews in the container CPU; no Leonardo credits |
