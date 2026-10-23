@@ -155,47 +155,49 @@ def pickup_base(frame: int) -> list[str]:
 # The interactables of a thread (23 Oct, the physical forum, docs/ART-BIBLE.md section 12.9): things that stand on the floor in the same
 # 3/4 view, light and ink outline as the furniture kit, in fixed colours (no slot letters, so they look the same in every area), eight
 # colours a frame like a kit cell (`forge.py`, OBJECT_BUDGET). The pickup base and the padlock above are left as they were.
+# Since the sci-fi towns (23 Oct, Dennis: each area's interiors take their town's look) they are drawn in a neutral sci-fi look that
+# stands in every town: slate housings lit pewter, with the azure frame, navy screen and sky and ice light of the map's door sign
+# (`tilesets_map.sign_door`), so a terminal in a thread and the sign at its door are one family.
 
 def kaffemaskin(frame: int) -> list[str]:
-    """A coffee corner: an oak cabinet with a steel drip machine on it, its glass pot of coffee, a lime ready light, a paper mug and a
-    steam curl (no outline) that sways between the two frames."""
+    """The coffee station: a steel dispenser pod lit cloud on its top and left and shaded slate on its right, an azure light strip under
+    its crown, a lime ready light, an ink niche with a paper mug of coffee on the drip grate and a curl of steam (no outline) that
+    sways in the niche between the two frames."""
     c = Canvas(16, 16)
-    c.rect(1, 10, 14, 15, "5")                           # cabinet: oak top, brown front, a door line and two knobs
-    c.rect(1, 10, 14, 11, "k")
-    c.rect(1, 10, 14, 10, "l")
-    c.rect(7, 12, 7, 15, "0")
-    c.pts("k", (5, 13), (9, 13))
-    c.rect(2, 1, 9, 9, "2")                              # machine: steel, lit top and left edge
-    c.rect(2, 1, 9, 2, "i")
-    c.rect(2, 3, 2, 9, "i")
-    c.rect(4, 4, 8, 4, "0")                              # the brew head
-    c.rect(4, 5, 8, 9, "i")                              # the glass pot
-    c.rect(4, 7, 8, 9, "5")                              # coffee in it
-    c.px(5, 6, "4")
-    c.px(3, 6, "c")                                      # ready light
-    c.rect(11, 7, 13, 9, "4")                            # a mug
-    c.px(14, 8, "4")
+    c.rect(2, 1, 13, 15, "2")                            # the pod: steel, lit top and left, a slate side on the right
+    c.rect(2, 1, 13, 2, "i")
+    c.rect(2, 1, 2, 15, "i")
+    c.rect(12, 3, 13, 15, "g")
+    c.rect(3, 4, 11, 4, "s")                             # the light strip
+    c.px(11, 6, "c")                                     # ready light
+    c.rect(4, 6, 10, 13, "0")                            # the niche
+    c.rect(4, 13, 10, 13, "g")                           # its drip grate
+    c.rect(5, 9, 8, 12, "4")                             # the mug, the coffee in it, its handle
+    c.rect(6, 9, 7, 9, "5")
+    c.pts("4", (9, 10), (9, 11))
+    c.rect(3, 15, 13, 15, "g")                           # the foot
     c.outline("0")
-    steam = [(12, 5), (11, 4), (12, 3), (13, 2)] if frame == 0 else [(12, 5), (13, 4), (12, 3), (11, 2)]
+    steam = [(6, 8), (7, 7), (6, 6)] if frame == 0 else [(7, 8), (6, 7), (7, 6)]
     c.pts("4", *steam)
     return c.rows()
 
 
 def board_news(frame: int) -> list[str]:
-    """The news board: a notice board on two legs, an oak frame round the paper, a red masthead with a title line, a picture (a sky with
-    a cloud) and the lines of two articles, and a new-post dot that blinks (gold, on in frame 0)."""
+    """The news board: a holo screen on a slate stand, an azure frame round a navy screen with a red masthead and its paper title, a
+    picture (a sky panel with a paper cloud) and the lines of two articles in sky, and a new-post dot that blinks (gold, on in
+    frame 0)."""
     c = Canvas(16, 16)
-    c.rect(3, 12, 3, 15, "5")                            # legs
-    c.rect(12, 12, 12, 15, "5")
-    c.rect(1, 1, 14, 12, "k")                            # frame
-    c.rect(2, 2, 13, 11, "4")                            # paper
+    c.rect(7, 12, 8, 14, "g")                            # the stand and its foot
+    c.rect(5, 14, 10, 15, "g")
+    c.rect(1, 1, 14, 11, "s")                            # frame
+    c.rect(2, 2, 13, 10, "d")                            # screen
     c.rect(2, 2, 13, 3, "8")                             # masthead
-    c.rect(4, 3, 9, 3, "4")
+    c.rect(3, 3, 8, 3, "4")
     c.rect(3, 5, 6, 8, "e")                              # picture
     c.pts("4", (4, 6), (5, 6), (5, 5))
     for y in (5, 7, 9):
-        c.rect(8, y, 12, y, "2")
-    c.rect(3, 10, 7, 10, "2")
+        c.rect(8, y, 12, y, "e")
+    c.rect(3, 10, 7, 10, "e")
     if frame == 0:
         c.px(12, 3, "a")
     c.outline("0")
@@ -214,17 +216,16 @@ d...d
 
 
 def board_help(frame: int) -> list[str]:
-    """The help post: a flip chart on a walnut easel, a big navy question mark on its paper, the sheet's curl in cloud; the mark nudges
-    up 1 px in frame 1."""
+    """The help post: a holo speech bubble over a slate post, an azure rim round a navy screen with a big paper question mark that
+    nudges up 1 px in frame 1, the bubble's tail pointing down to the post."""
     c = Canvas(16, 16)
-    c.rect(3, 11, 3, 15, "j")                            # easel legs
-    c.rect(12, 11, 12, 15, "j")
-    c.rect(7, 12, 8, 14, "j")
-    c.rect(2, 1, 13, 11, "4")                            # the pad
-    c.rect(2, 1, 13, 1, "2")                             # its clip
-    c.rect(11, 2, 13, 11, "i")                           # the curl of the sheet
-    c.rect(2, 11, 13, 11, "i")
-    c.stamp(QMARK, 5, 2 - frame)
+    c.rect(7, 12, 8, 14, "g")                            # the post and its foot
+    c.rect(5, 14, 10, 15, "g")
+    c.rect(7, 12, 7, 14, "h")
+    c.rect(2, 1, 13, 10, "s")                            # the bubble
+    c.rect(3, 2, 12, 9, "d")
+    c.pts("s", (5, 11), (6, 11), (5, 12))                # its tail
+    c.stamp([r.replace("d", "4") for r in QMARK], 5, 2 - frame)
     c.outline("0")
     return c.rows()
 
