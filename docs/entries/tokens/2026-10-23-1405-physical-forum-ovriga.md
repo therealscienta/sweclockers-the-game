@@ -1,0 +1,1 @@
+| 2026-10-23 | The physical forum, Övriga ämnen (skin, furniture kit, O1 to O3) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, the six area checks, seven engine screenshot runs and a few Pillow previews in the container CPU; no Leonardo credits |
