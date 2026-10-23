@@ -27,6 +27,9 @@ const SLOTS: Dictionary[String, Array] = {
 	# A5: the ground of each town of the map, eight tiles (`Art.ground`; tools/forge_art/town_ground.py).
 	"ov_ground_s": [256, 8], "ov_ground_m": [264, 8], "ov_ground_f": [272, 8], "ov_ground_d": [280, 8], "ov_ground_g": [288, 8],
 	"ov_ground_k": [296, 8], "ov_ground_o": [304, 8],
+	# The sci-fi map (23 Oct): the wall autotile of each town (`Art.town_wall`, tools/forge_art/map_looks.py); slots 0 to 15 are the walls between them.
+	"ov_wall_s": [384, 16], "ov_wall_m": [400, 16], "ov_wall_f": [416, 16], "ov_wall_d": [432, 16], "ov_wall_g": [448, 16],
+	"ov_wall_k": [464, 16], "ov_wall_o": [480, 16],
 	# A5: the skin of an interior, in the seven interior sets (slots 80 to 99; tools/forge_art/interiors.py): the wall autotile and four floors.
 	"ov_wall_skin": [80, 16], "ov_floor_skin": [96, 4],
 	# A5: the sign of each town of the map, two frames of 2x1 tiles (four cells; tools/forge_art/town_signs.py).
@@ -69,6 +72,12 @@ static func tile(id: String, area := "") -> Texture2D:
 ## draw it (the thread tilesets have one floor and no towns).
 static func ground(town: String, area := "MAP") -> Texture2D:
 	return _from_tileset("ov_ground_" + town.to_lower(), area)
+
+
+## The walls of a town of the map (`town` is its area letter): a strip of the 16 frames of the wall autotile in the map's tileset, or null
+## for a set that does not draw it, which keeps its one wall.
+static func town_wall(town: String, area := "MAP") -> Texture2D:
+	return _from_tileset("ov_wall_" + town.to_lower(), area)
 
 
 ## The skin of an interior (`id` is `ov_wall_skin` or `ov_floor_skin`): a strip from the area's tileset, or null for a set that does not draw it,

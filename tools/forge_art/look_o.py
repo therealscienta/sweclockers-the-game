@@ -20,6 +20,7 @@ The contract every look module keeps (`looks.py` collects them; `interiors.py` a
   tile), and `KIT_WHAT`: slot -> the words `props.csv` and `tools/world_rooms.py` use for it. Keep a slot once a row points at it.
 """
 from forge_art.furniture import INK, place, rug
+from forge_art.map_looks import grid_top
 from forge_art.pix import Canvas
 
 DUSK, STEEL, MIST, PAPER, BROWN, SAND, MAROON, RED, ORANGE, GOLD = "123456789a"
@@ -36,13 +37,7 @@ LIT, INK_LINE = VIOLET, INK
 def fill() -> list[str]:
     """The top of a wall seen from above, the town's black blocks (`map_looks.grid_top`): ink, a dusk square in each quarter and a
     plum glint on two of them. The lit lip `interiors.walls` draws on an open side is violet, the town's light."""
-    c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, INK)
-    for k in (0, 8):
-        c.rect(k + 1, 1, k + 6, 6, DUSK)
-        c.rect(k + 1, 9, k + 6, 14, DUSK)
-    c.pts(PLUM, (3, 3), (12, 11))
-    return c.rows()
+    return grid_top()
 
 
 def face() -> list[str]:
