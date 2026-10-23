@@ -103,7 +103,8 @@ CUT_SIGNS = [(77, 44), (77, 47), (21, 46), (21, 50)]
 # above its yard), the post on the hedge's face and the lantern on the tile above (`tilesets_map.LAMP_SLOTS`, two hangings). They keep
 # off the two tiles of the town's sign (`data/town_signs.csv`) and the roads that come in through the hedge; Startsidan, the square, has three.
 LAMPS = {"S": (41, 47, 54), "M": (10, 16), "F": (73, 83), "D": (30, 38), "G": (74, 82), "K": (47, 55), "O": (10, 16)}
-LAMP_TOP, LAMP_POST = 340, 356
+# Each town has a lamp of its own look (the sci-fi map, 23 Oct): the lantern's slot, the post's is 16 more (`tilesets_map.LAMP_SLOTS`).
+LAMP_TOP = {"S": 340, "M": 341, "F": 342, "D": 343, "G": 344, "K": 345, "O": 346}
 # the open square of Startsidan
 HELP = (41, 59)
 START = (44, 59)
@@ -371,8 +372,8 @@ def build_files(world):
     for t, cols in LAMPS.items():
         _, y0, _, _ = world.towns[t]
         for x in cols:
-            props.append({"room": "MAP", "col": x, "row": y0 - 2, "slot": LAMP_TOP, "what": "street lamp lantern", "w": "", "h": ""})
-            props.append({"room": "MAP", "col": x, "row": y0 - 1, "slot": LAMP_POST, "what": "street lamp post", "w": "", "h": ""})
+            props.append({"room": "MAP", "col": x, "row": y0 - 2, "slot": LAMP_TOP[t], "what": "street lamp lantern", "w": "", "h": ""})
+            props.append({"room": "MAP", "col": x, "row": y0 - 1, "slot": LAMP_TOP[t] + 16, "what": "street lamp post", "w": "", "h": ""})
     for rid, spec in wr.ROOMS.items():
         for x, y, slot in spec["blocks"] + spec["singles"] + spec["decor"]:
             props.append({"room": rid, "col": x, "row": y, "slot": slot, "what": wr.WHAT[spec["area"]][slot], "w": "", "h": ""})

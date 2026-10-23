@@ -1,16 +1,18 @@
 """The sign of each town of the world map (A5, docs/ART-BIBLE.md section 12.4, the mock-ups `3-exterior-marknad.png` and
-`4-exteriors-three-towns.png`): a plate of 2x1 tiles that hangs on the town's north hedge, so a player who walks in can tell the town by
-its look before the name banner is up. It has no words (all text is in `locale/`): a picture says what the town is, and one detail of it
-moves, two frames at 2 fps (`Overworld` steps every animated sprite; a town's sign has two frames, 32x16 each).
+`4-exteriors-three-towns.png`): a plate of 2x1 tiles that stands before the town's north wall, so a player who walks in can tell the town
+by its look before the name banner is up. It has no words (all text is in `locale/`): a picture says what the town is, and one detail
+of it moves, two frames at 2 fps (`Overworld` steps every animated sprite; a town's sign has two frames, 32x16 each).
 
   S  navy, a paper post and a sky "unread" dot that blinks           M  an awning over a string of pennants that sway
-  F  forest, a lime banner and a gold price tag that swings          D  two drive bays and a lime LED that blinks
+  F  forest, a lime banner and a gold price tag that swings          D  a beige tower's bays and a lime LED that blinks
   G  two heatsink fans on a maroon board that turn                   K  a steel pipe with sky bubbles that run along it
-  O  cardboard with a paper note and a question mark that bobs
+  O  a question mark that bobs and a note, in violet light
 
-Since the physical forum (23 Oct) the picture sits on a board on two posts (`plate`), the same oak board for every town, inside rows 3 to
-10 and columns 3 to 28. Each sign is four cells in `ts_ov_map.png` from `SIGN_SLOTS`: frame 0's left and right half, then frame 1's. A
-cell holds eight colours at most, ink counted, as the map's other kit (`forge.py` checks it).
+Since the sci-fi map (23 Oct) the picture sits on a plate on two posts (`plate`) in its town's family of look (`LOOKS`): a holo screen
+in a frame of light on slim emitters (Startsidan, Stationära, Övriga ämnen), a steel panel with bolts on steel legs (Fyndtrådar,
+Grafikkort, Kylning) or the market's board at night with a neon tube round it (Marknad). The picture fills rows 3 to 10 and columns 3 to
+28. Each sign is four cells in `ts_ov_map.png` from `SIGN_SLOTS`: frame 0's left and right half, then frame 1's. A cell holds eight
+colours at most, ink counted, as the map's other kit (`forge.py` checks it).
 """
 from forge_art.pix import Canvas, sub
 
@@ -20,28 +22,41 @@ SIGN_SLOTS = {"S": 312, "M": 316, "F": 320, "D": 324, "G": 328, "K": 332, "O": 3
 FRAMES = 2
 
 
-OAK, CREAM, WALNUT = "k", "l", "j"
+SLATE, PEWTER, WALNUT, OAK, CREAM, PINE, PLUM, LILAC, TEAL, AQUA, AZURE, ICE = "g", "h", "j", "k", "l", "o", "u", "v", "q", "r", "s", "t"
+# The plate of each family of look: its frame, the frame's lit top, the frame's shade on the right, and the posts and their lit side.
+LOOKS = {
+    "holo": None,                                            # a holo plate's frame is the town's own light (`plate`'s `rim`)
+    "metal": (STEEL, PEWTER, SLATE, SLATE, PEWTER),
+    "neon": (WALNUT, BROWN, INK, WALNUT, BROWN),
+}
 
 
-def plate(fill: str, rim: str) -> Canvas:
-    """The board on its two posts, standing in front of the hedge (the physical forum, 23 Oct): an oak frame with a cream lip on top
-    round the town's fill (rows 3 to 10, columns 3 to 28, where the picture goes), the posts under it to the ground on row 15. `rim` is
-    kept for the picture's own use. The ink contour is laid round the whole in `tiles`."""
+def plate(fill: str, rim: str, look: str = "metal") -> Canvas:
+    """The plate on its two posts, standing before the wall: a frame round the town's fill (rows 3 to 10, columns 3 to 28, where the
+    picture goes), the posts under it to the ground on row 15. A holo plate's frame is `rim`, a line of light with no lit top or shade,
+    on slate emitters lit in `rim`; a metal one is steel with bolts in its corners; a neon one is the night's walnut board with a tube of
+    `rim` round the picture. The ink contour is laid round the whole in `tiles`."""
     c = Canvas(32, 16)
+    if look == "holo":
+        frame, lit, shade, post, post_lit = rim, rim, rim, SLATE, rim
+    else:
+        frame, lit, shade, post, post_lit = LOOKS[look]
     for x in (5, 25):
-        c.rect(x, 12, x + 1, 15, OAK)
-        c.rect(x + 1, 12, x + 1, 15, BROWN)
-    c.rect(1, 1, 30, 12, OAK)
-    c.rect(1, 1, 30, 1, CREAM)
-    c.rect(30, 2, 30, 12, BROWN)
-    c.rect(2, 2, 29, 11, INK)
+        c.rect(x, 12, x + 1, 15, post)
+        c.rect(x, 12, x, 15, post_lit)
+    c.rect(1, 1, 30, 12, frame)
+    c.rect(1, 1, 30, 1, lit)
+    c.rect(30, 2, 30, 12, shade)
+    c.rect(2, 2, 29, 11, rim if look == "neon" else INK)
     c.rect(3, 3, 28, 10, fill)
+    if look == "metal":
+        c.pts(SLATE, (2, 2), (29, 2), (2, 11), (29, 11))
     return c
 
 
 def sign_s(frame: int) -> Canvas:
     """The forum index: a paper post with a sky header and two lines of ink, the sky "unread" dot that blinks, two lines of the list."""
-    c = plate(NAVY, SKY)
+    c = plate(NAVY, AQUA, "holo")
     c.rect(5, 4, 13, 9, PAPER)
     c.rect(5, 4, 13, 4, SKY)
     c.rect(7, 6, 11, 6, INK)
@@ -54,7 +69,7 @@ def sign_s(frame: int) -> Canvas:
 
 def sign_m(frame: int) -> Canvas:
     """The market: an orange and paper awning with a scalloped edge and a string of pennants under it that sway."""
-    c = plate(BROWN, ORANGE)
+    c = plate(BROWN, RED, "neon")
     for x in range(3, 29):
         col = ORANGE if (x - 3) // 4 % 2 == 0 else PAPER
         c.rect(x, 3, x, 4, col)
@@ -84,16 +99,17 @@ def sign_f(frame: int) -> Canvas:
 
 
 def sign_d(frame: int) -> Canvas:
-    """A beige PC's front: two drive bays with their slots, a floppy drive and the power LED that blinks."""
-    c = plate(CREAM, PAPER)
-    c.rect(5, 4, 14, 6, SAND)
-    c.rect(6, 5, 13, 5, INK)
-    c.rect(5, 8, 14, 9, SAND)
-    c.rect(6, 9, 11, 9, INK)
-    c.rect(17, 4, 26, 6, SAND)
-    c.rect(18, 5, 23, 5, INK)
-    c.rect(24, 8, 26, 9, LIME if frame == 0 else "o")       # the LED that blinks
-    c.rect(18, 8, 21, 9, SAND)
+    """A beige tower on a navy holo screen, in sky light: two drive bays, a floppy drive and the power LED that blinks, and two lines of
+    the post beside it."""
+    c = plate(NAVY, AZURE, "holo")
+    c.rect(5, 3, 11, 10, SKY)
+    c.rect(6, 4, 10, 4, NAVY)
+    c.rect(6, 6, 10, 6, NAVY)
+    c.rect(7, 8, 9, 8, NAVY)
+    c.px(10, 9, LIME if frame == 0 else NAVY)              # the LED that blinks
+    c.rect(14, 4, 26, 4, ICE)
+    c.rect(14, 7, 23, 7, SKY)
+    c.rect(14, 9, 20, 9, SKY)
     return c
 
 
@@ -143,17 +159,16 @@ QUESTION = [
 
 
 def sign_o(frame: int) -> Canvas:
-    """The off-topic den: cardboard with a violet question mark that bobs and a paper note, violet packing tape across its foot."""
-    c = plate(SAND, VIOLET)
-    c.rect(15, 10, 28, 10, VIOLET)                           # the packing tape, clear of the question mark
+    """The off-topic den on an ink holo screen in violet light: a lilac question mark that bobs and a plum note with lilac lines."""
+    c = plate(INK, VIOLET, "holo")
     y = 4 - frame                                            # the question mark bobs
     for j, row in enumerate(QUESTION):
         for i, ch in enumerate(row):
             if ch == "0":
-                c.px(7 + i, y + j, VIOLET)
-    c.rect(18, 4, 26, 9, PAPER)
-    c.rect(20, 6, 24, 6, INK)
-    c.rect(20, 8, 23, 8, INK)
+                c.px(7 + i, y + j, LILAC)
+    c.rect(18, 4, 26, 9, PLUM)
+    c.rect(20, 6, 24, 6, LILAC)
+    c.rect(20, 8, 23, 8, LILAC)
     return c
 
 

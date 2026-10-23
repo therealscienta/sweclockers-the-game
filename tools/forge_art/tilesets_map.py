@@ -1,47 +1,51 @@
 """The world map's tileset, `ts_ov_map.png` (P-06 run 15 and A4; the tile list is `docs/GDD-levels.md` section 7 and `docs/ART-BIBLE.md` 12.3).
 
-16 slots to a row, 24 rows (16 until A5), the same slot contract as the other overworld sets (`tilesets.py`):
+16 slots to a row, 32 rows (24 until the sci-fi map, 16 until A5), the same slot contract as the other overworld sets (`tilesets.py`):
 
-  0-15     wall autotile, a box hedge (mask N=1 E=2 S=4 W=8; 15 is the quiet fill of the map)
-  16-19    floor, short grass; 20-40 the pickup base (29-30) and help post (35-36) of `tiles.py`, the rest of the contract blank
-  41-63    blank since the physical forum (23 Oct): the map no longer copies the hub set's props and decor
+  0-15     wall autotile between the towns, dark server racks (mask N=1 E=2 S=4 W=8; 15 is the quiet fill of the map)
+  16-19    floor, the dark grid of the network; 20-40 the pickup base (29-30) and help post (35-36) of `tiles.py`, the rest of the
+           contract blank
+  41-63    blank since the physical forum (23 Oct): the map does not copy the hub set's props and decor
   64-111   the house kit of S, M, F and D (4x3 tiles, row-major, 16 slots to a row: columns left end, door, middle, right end)
   112-155  the house kit of G, K and O, and between them the single tiles: 124-127 ov_road, 140-141 ov_tangle,
            142 ov_barrier, 143 ov_door_building, 156-157 ov_sign_door
   158-159  free
   160-207  the two landmark halls, 6x3 tiles each, row-major: hall_d (Beigetornet's, 160 to 165 on the first row) and hall_o
            (Stortrollet's, 166 to 171), and between them 172 ov_door_boarded, 173-174 ov_sign_closed, 175 ov_barrier_stub
-  208-255  the open lot kit, 3 rows: 208-210 the back fence, 224-227 the side fences and the ground (224 left, 225 the sign,
-           226 the scenery, 227 right), 240-242 the front fence
+  208-255  the open lot kit, 3 rows: 208-210 the back fence, 224-227 the side fences and the deck (224 left, 225 the board,
+           226 the boxes, 227 right), 240-242 the front fence
   256-311  A5, the town ground (`town_ground.py`): eight tiles for each town, S from 256, M 264, F 272, D 280, G 288, K 296, O 304
   312-339  A5, the sign of each town (`town_signs.py`): four cells for each, two frames of 2x1 tiles, S from 312, M 316, F 320, D 324, G 328,
            K 332, O 336
-  340, 356 the street lamp (23 Oct): the lantern and the post, two hangings on a town's north hedge; 341-355 and 357-383 free
+  340-346  the lantern of each town's street lamp, S M F D G K O (`map_looks.LAMP_SLOTS`), and 356-362 its post, the slot under it;
+           the rest of rows 21 to 23 free
+  384-495  the walls of each town, 16 frames each in the mask order of slots 0-15: S from 384, M 400, F 416, D 432, G 448, K 464, O 480
+           (`map_looks.WALL_SLOTS`); a wall tile wears a town's walls within `map_looks.WALL_REACH` of the town (`RoomData.wall_town_at`)
 
-Since the physical forum (23 Oct, docs/ART-BIBLE.md section 12.9, "The outdoor map") every tile is drawn in its look: light from the
-top left, an ink contour, three tones a material, the world's mid-tones. Slot letters are the Startsidan area's (F dusk, S ink, W steel,
-R mist, A sky, H navy) because the sheet is baked for S; the map's own tiles use palette digits. A ground cell (the hedge, the floor,
-the road, the tall grass, the paving: `forge.MAP_GROUND_SLOTS`) holds five colours at most, ink counted, and every other cell eight.
-The hedge, the road, the tangle and the fronts are opaque; the barrier, the door step, the lamp and the signs are overlays with a
-transparent ground, and the halls and lots keep a transparent ground where they are not walls, so the town's floor shows through.
+Since the sci-fi map (23 Oct, docs/ART-BIBLE.md section 12.9, "The outdoor map") every town is a section of the forum in a look of its
+own (`map_looks.py`) and what lies between them is the network: dark racks for walls, a data lane for the road, cables for the tangle.
+Every tile is drawn in the threads' light and outline: light from the top left, an ink contour, three tones a material. Slot letters
+are the Startsidan area's (F dusk, S ink, W steel, R mist, A sky, H navy) because the sheet is baked for S; the map's own tiles use
+palette digits. A ground cell (the floor, the road, the tangle, the paving: `forge.MAP_GROUND_SLOTS`) holds five colours at most, ink
+counted, and every other cell eight. The walls, the road, the tangle and the fronts are opaque; the barrier, the door step, the lamps
+and the signs are overlays with a transparent ground, and the halls and lots keep a transparent ground where they are not walls, so the
+town's floor shows through.
 """
 import math
 import random
 
-from forge_art import fronts, tiles, town_ground, town_signs
+from forge_art import fronts, map_looks, tiles, town_ground, town_signs
 from forge_art.pix import Asset, Canvas, blank, grid, sub
 
 BLANK = blank(16, 16)
 INK, DUSK, STEEL, MIST, PAPER, BROWN, SAND, MAROON, RED, ORANGE, GOLD, FOREST, LIME, NAVY, SKY, VIOLET = "0123456789abcdef"
 
 
-# ------------------------------------------------------------------- the hedge (slots 0-15)
-# The physical forum (23 Oct, docs/ART-BIBLE.md section 12.9): the hedge is a real one, a box hedge in the 3/4 view of the threads. Its
-# top, seen from above, is a canopy of leaf clumps (forest, lit leaf on the top left of each, pine in the gaps); where the hedge has the
-# town or the road south of it, its front shows below the top as a wall of leaves in the shade, on an ink line where it meets the
-# ground (the engine lays the wall shade on the ground under it). The other open sides are a lip: an ink contour, lit on the north and
-# west (the light comes from the top left) and in the shade on the east. Five colours a frame, ink counted, and every pattern is a
-# function of the pixel's place modulo 16, so a field of hedge has no seams.
+# ------------------------------------------------------------------- the box hedge (Marknad's walls, at night)
+# From the physical forum (23 Oct): a box hedge in the 3/4 view of the threads. Its top, seen from above, is a canopy of leaf clumps
+# (forest, lit leaf on the top left of each, pine in the gaps); its front, where the south is open, a wall of leaves in the shade on an
+# ink line. Since the sci-fi map Marknad's walls are this hedge at night (`map_looks.WALLS`). Every pattern is a function of the
+# pixel's place modulo 16, so a field of hedge has no seams.
 PINE, LEAF = "o", "p"
 FACE_TOP = 6          # the first row of a hedge's front; the clumps of the top's last row hang over it
 
@@ -98,140 +102,97 @@ def hedge_face() -> list[str]:
     return c.rows()
 
 
-def hedge(mask: int) -> list[str]:
-    """One wall tile by mask (N 1, E 2, S 4, W 8, a set bit for a solid neighbour): the face where the south is open, else the top; an
-    ink contour on every other open side, lit leaf inside it on the north and west, pine on the east."""
-    c = Canvas(16, 16, hedge_face() if not mask & 4 else hedge_fill())
-    if not mask & 1:
-        c.rect(0, 0, 15, 0, INK)
-        for x in range(16):
-            if c.get(x, 1) != INK:
-                c.px(x, 1, LEAF if x % 8 not in (6, 7) else FOREST)
-    if not mask & 8:
-        c.rect(0, 0, 0, 15, INK)
-        for y in range(1 if not mask & 1 else 0, 15 if not mask & 4 else 16):
-            c.px(1, y, LEAF if mask & 4 or y < FACE_TOP else FOREST)
-    if not mask & 2:
-        c.rect(15, 0, 15, 15, INK)
-        for y in range(1 if not mask & 1 else 0, 15 if not mask & 4 else 16):
-            c.px(14, y, PINE)
-    return c.rows()
-
-
-HEDGE = [hedge(m) for m in range(16)]
-
-
-# ------------------------------------------------------------------- single tiles
+# ------------------------------------------------------------------- single tiles: the network between the towns
 def _wave(x: int, phase: int, amp: float = 2.0) -> int:
     """A cable's height at column x: whole periods across the tile, so it meets the next tile at the same row."""
     return round(amp * math.sin(2 * math.pi * (x + phase) / 16))
 
 
 SLATE, PEWTER, CLOUD, WALNUT, OAK, CREAM = "g", "h", "i", "j", "k", "l"
-# The road's setts: four courses of three rows and a slate joint row; the x of each course's joints, staggered so no joint lines up
-# with the course above it. The same on every variant, so road tiles meet without a seam whichever variant each one is.
-COURSE_JOINTS = ((0, 5, 11), (3, 8, 13), (1, 6, 11), (4, 9, 14))
+AZURE, ICE = "s", "t"
+# The bits on the road, (x, y) of each one's left end, a different few on each variant so a long road does not repeat.
+BITS = (((3, 4), (10, 11), (6, 13)), ((11, 3), (4, 9)), ((4, 10), (12, 6), (8, 2)), ((7, 7), (12, 13)))
 
 
 def road(variant: int) -> list[str]:
-    """Plain road: grey setts in courses, pewter with a mist glint on the top left and steel on the foot's right, slate joints and rounded
-    corners. A variant turns one sett darker, so a long road does not repeat; no edges (the hedge draws them)."""
+    """The data lane (the sci-fi map, 23 Oct): dusk plates, darker than the racks it runs between, with a navy joint on the tile's top
+    and left, and on each a few bits of data going by, an azure dash with a sky head. Dusk is shaded ink (`check_shadows.gd`). No edges
+    (the walls draw them)."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, SLATE)
-    dark = ((1, 1), (2, 0), (0, 2), (3, 1))[variant]          # (course, sett) drawn in steel
-    for k, joints in enumerate(COURSE_JOINTS):
-        y0 = 4 * k
-        for n in range(3):
-            x0, x1 = joints[n] + 1, joints[(n + 1) % 3] - 1 + (16 if n == 2 else 0)
-            body = STEEL if (k, n) == dark else PEWTER
-            for y in range(y0, y0 + 3):
-                for x in range(x0, x1 + 1):
-                    c.px(x % 16, y, body)
-            c.px((x0 + 1) % 16, y0, MIST if body == PEWTER else PEWTER)
-            c.rect(x1 - 1, y0 + 2, x1, y0 + 2, STEEL if body == PEWTER else SLATE)
-            for x, y in ((x0, y0), (x1, y0), (x0, y0 + 2), (x1, y0 + 2)):   # rounded corners: the joint shows through
-                c.px(x % 16, y, SLATE)
+    c.rect(0, 0, 15, 15, DUSK)
+    c.rect(0, 0, 15, 0, NAVY)
+    c.rect(0, 0, 0, 15, NAVY)
+    for x, y in BITS[variant]:
+        c.rect(x, y, x + 1, y, AZURE)
+        c.px(x + 2, y, SKY)
     return c.rows()
 
 
 ROAD = [road(v) for v in range(4)]
+# The cables of the tangle: (along, base row or column, colour), each with an ink side; the ones along stay inside the tile, so a field
+# has no seam top to bottom, and every cable meets the tile's sides at its base on both variants.
+CABLES = ((True, 4, SKY), (True, 11, LIME), (False, 8, RED))
 
 
-# The tufts of the tall grass, (x, y) of each tuft's top left, placed by hand so a field does not read as a lattice; the same on every
-# variant, wrapping at 16.
-TUFTS = ((1, 1), (9, 0), (5, 6), (13, 7), (0, 11), (8, 12))
-TUFT = (
-    "p...p.",
-    "b.p.bp",
-    "bpb.bb",
-    "bbbpbb",
-    "obbbbo",
-)
-
-
-def _cable(c: Canvas, along: bool, base: int, phase: int, rows: range | None = None) -> None:
-    """A network cable through the grass, sky with an ink side (its foot when it runs along, its right when it runs across), meandering
+def _cable(c: Canvas, along: bool, base: int, phase: int, col: str, rows: range | None = None) -> None:
+    """A cable through the tangle in `col` with an ink side (its foot when it runs along, its right when it runs across), meandering
     by `_wave`. With `rows`, only the part whose place along the cable is in it."""
     for t in range(16):
         if rows is not None and t not in rows:
             continue
         d = base + _wave(t, phase, 2.4)
         if along:
-            c.px(t, d % 16, SKY)
+            c.px(t, d % 16, col)
             c.px(t, (d + 1) % 16, INK)
         else:
-            c.px(d % 16, t, SKY)
+            c.px(d % 16, t, col)
             c.px((d + 1) % 16, t, INK)
 
 
 def tangle(variant: int) -> list[str]:
-    """The map's one zone, the cable tangle, as tall grass with cables in it (the physical forum, 23 Oct): six tufts of blades (forest,
-    a leaf tip on each) over dark pine, and two blue network cables, one along and one across, that go
-    under the tufts and over them now and then. The tufts are the same on both variants and each cable meets the tile's edges at
-    the same row or column on both (the variants bend them the other way), so a field of it has no seam. Five colours, ink counted."""
+    """The map's one zone, the cable tangle (the sci-fi map, 23 Oct): a snarl of network cables on ink, sky and lime along and red
+    across, each over the others now and then. Each cable meets the tile's edges at its base on both variants
+    (the second bends them the other way), so a field of it has no seam. Five colours, ink counted."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, PINE)
+    c.rect(0, 0, 15, 15, INK)
     phase = 8 * variant
-    _cable(c, True, 7, phase)
-    _cable(c, False, 11, phase)
-    for tx, ty in TUFTS:
-        for j, row in enumerate(TUFT):
-            for i, ch in enumerate(row):
-                if ch != ".":
-                    c.px((tx + i) % 16, (ty + j) % 16, {"p": LEAF, "b": FOREST, "o": PINE}[ch])
-    _cable(c, False, 11, phase, range(2 + 8 * variant, 6 + 8 * variant))   # the cable across comes over a tuft
+    for along, base, col in CABLES:
+        _cable(c, along, base, phase if along else 8 - phase, col)
+    _cable(c, True, 4, phase, SKY, range(3 + 6 * variant, 8 + 6 * variant))   # the first one along comes back over the ones across
     return c.rows()
 
 
 TANGLE = [tangle(0), tangle(1)]
 
 
-def meadow(variant: int) -> list[str]:
-    """The map's plain floor (slots 16 to 19), where a field is not a town's paving: short grass, forest with a few blades in leaf and
-    a pine speck or two, seeded per variant; nothing touches the edge, so the tiles meet without a seam."""
-    rng = random.Random(f"meadow:{variant}")
+def floor(variant: int) -> list[str]:
+    """The map's plain floor (slots 16 to 19), where a field is not a town's paving: the dark grid of the network, dusk with a slate
+    line on the tile's foot and right and a slate node where they cross, a navy bit of data on a variant or two; nothing else touches
+    the edge, so the tiles meet without a seam."""
     c = Canvas(16, 16)
-    c.rect(0, 0, 15, 15, FOREST)
-    for _ in range(4):
-        x, y = rng.randrange(1, 14), rng.randrange(1, 14)
-        c.pts(LEAF, (x, y), (x + 2, y), (x + 1, y + 1))
-    for _ in range(3):
-        c.px(rng.randrange(1, 15), rng.randrange(1, 15), PINE)
+    c.rect(0, 0, 15, 15, DUSK)
+    for i in range(16):
+        if i % 4 != 1:
+            c.px(15, i, SLATE)
+            c.px(i, 15, SLATE)
+    c.px(15, 15, STEEL)
+    for x, y in (((), ((5, 6),), ((10, 3), (3, 10)), ((8, 9),))[variant]):
+        c.rect(x, y, x + 1, y, NAVY)
     return c.rows()
 
 
-MEADOW = [meadow(v) for v in range(4)]
+FLOOR = [floor(v) for v in range(4)]
 
 
 def trestle(bar: tuple[str, str], shade: tuple[str, str], lamp: str, top: int) -> Canvas:
-    """A road barrier (the physical forum, 23 Oct): a striped bar from row `top` (four rows, the lower one in the stripes' shade) on two
-    oak legs that splay out to the ground, a lamp on top, all in an ink contour; light from the top left."""
+    """A road barrier: a striped bar from row `top` (four rows, the lower one in the stripes' shade) on two metal legs that splay out
+    to the ground, a lamp on top, all in an ink contour; light from the top left."""
     c = Canvas(16, 16)
-    for x, dx in ((3, -1), (11, 1)):                       # the legs, lit oak with a brown side
+    for x, dx in ((3, -1), (11, 1)):                       # the legs, lit pewter with a slate side
         for y in range(top + 4, 16):
             lx = x + dx * (y - top - 4) // 3
-            c.px(lx, y, OAK)
-            c.px(lx + 1, y, BROWN)
+            c.px(lx, y, PEWTER)
+            c.px(lx + 1, y, SLATE)
     for x in range(1, 15):
         for y in range(top, top + 4):
             k = (x + y) % 6 < 3
@@ -246,44 +207,41 @@ def trestle(bar: tuple[str, str], shade: tuple[str, str], lamp: str, top: int) -
 
 
 def barrier() -> list[str]:
-    """A closed road (`ov_barrier`): red and paper stripes on oak legs, an orange lamp. Each of the barrier's two tiles is one whole
+    """A closed road (`ov_barrier`): red and paper stripes on metal legs, an orange lamp. Each of the barrier's two tiles is one whole
     trestle, so a pair reads as a barricade across the road whether the road runs along or across the tile pair."""
     return trestle((RED, PAPER), (MAROON, MIST), ORANGE, 6).rows()
 
 
 def door() -> list[str]:
     """The overlay of a house's door tile (`ov_door_building`). The door itself is drawn in its town's front (every front has its door
-    at x 3 to 12 of the door column, to row 46), so this is the stone step in front of it: a cloud tread with a pewter edge, over the
+    at x 3 to 12 of the door column, to row 46), so this is the light in the ground before it: a sky line with azure under it, over the
     front's ink foot."""
     c = Canvas(16, 16)
-    c.rect(2, 14, 13, 14, CLOUD)
-    c.rect(2, 15, 13, 15, PEWTER)
-    c.px(1, 15, INK)
-    c.px(14, 15, INK)
+    c.rect(2, 14, 13, 14, SKY)
+    c.rect(2, 15, 13, 15, AZURE)
     return c.rows()
 
 
 def signpost(board: Canvas) -> list[str]:
-    """A signboard on an oak post standing in the road, in the look of the threads' furniture: the post 2 px wide with its shade on
-    the right, the board's picture (`board`, 12 x 8) over it, an ink contour round the whole."""
+    """A board on a slate pole standing in the road: the pole 2 px wide with a pewter light on its left, the board's picture (`board`,
+    12 x 8) over it, an ink contour round the whole."""
     c = Canvas(16, 16)
-    c.rect(7, 9, 8, 14, OAK)
-    c.rect(8, 9, 8, 14, BROWN)
+    c.rect(7, 9, 8, 14, SLATE)
+    c.rect(7, 9, 7, 14, PEWTER)
     c.stamp(board.rows(), 2, 2)
     c.outline(INK)
     return c.rows()
 
 
 def sign_door(frame: int) -> list[str]:
-    """The sign beside a house's door (`ov_sign_door`, its text is the thread's title): an oak-framed plate of paper with the title as a
-    blue link and two lines of grey print under it. It stands still; both frames are the same."""
+    """The sign beside a house's door (`ov_sign_door`, its text is the thread's title): a holo terminal, an azure frame round a navy
+    screen with the title as an ice line and a line of sky print under it. It stands still; both frames are the same."""
     b = Canvas(12, 8)
-    b.rect(0, 0, 11, 7, OAK)
-    b.rect(0, 0, 11, 0, CREAM)
-    b.rect(1, 1, 10, 6, PAPER)
-    b.rect(2, 2, 8, 2, "s")
-    b.rect(2, 4, 9, 4, STEEL)
-    b.rect(2, 5, 6, 5, STEEL)
+    b.rect(0, 0, 11, 7, AZURE)
+    b.rect(1, 1, 10, 6, NAVY)
+    b.rect(2, 2, 8, 2, ICE)
+    b.rect(2, 4, 9, 4, SKY)
+    b.rect(2, 5, 6, 5, SKY)
     return signpost(b)
 
 
@@ -302,11 +260,8 @@ def sign_crumb(frame: int) -> list[str]:
     return c.rows()
 
 
-# ------------------------------------------------------------------- street lamps (the physical forum, 23 Oct)
-# A lamp stands in front of a town's north hedge, so it takes no tile of the yard: two hangings (props.csv decor on `#` tiles, drawn
-# over the hedge in the last pass), the post on the hedge's face (the tile with the yard south of it) and the lantern on the tile
-# above. Static: a town's one moving detail is its sign. Eight colours a piece (the map's pieces, `forge.py`).
-LAMP_SLOTS = (340, 356)          # the lantern (top) and the post (bottom), one under the other in the sheet
+# ------------------------------------------------------------------- the street lamp of the physical forum (Marknad's lamp)
+# Each town has a lamp of its own look (`map_looks.LAMPS`); this lantern on its post is Marknad's. Eight colours a piece (the map's pieces).
 OCHRE = "n"
 
 
@@ -355,10 +310,9 @@ LOT_SLOTS = {"tl": 208, "tm": 209, "tr": 210, "ml": 224, "ma": 225, "mb": 226, "
 
 
 def sheet() -> list[list[str]]:
-    """The 384 cells of the sheet."""
-    out = [BLANK] * 384
-    out[0:16] = HEDGE
-    out[16:20] = MEADOW
+    """The 512 cells of the sheet."""
+    out = [BLANK] * 512
+    out[16:20] = FLOOR
     by_id = {a.id: a for a in tiles.ASSETS}                # the pickup base and the help post, from the shared tiles as every set has them
     for slot, tile_id in ((29, "ov_pickup_base"), (35, "ov_board_help")):
         (frames,) = by_id[tile_id].anims.values()
@@ -379,11 +333,11 @@ def sheet() -> list[list[str]]:
     out[142] = barrier()
     out[143] = door()
     out[156:158] = [sign_door(0), sign_door(1)]
-    lamp = street_lamp().rows()
-    out[LAMP_SLOTS[0]], out[LAMP_SLOTS[1]] = sub(lamp, 0, 0, 16, 16), sub(lamp, 0, 16, 16, 16)
     for slot, t in town_ground.tiles().items():             # A5: the ground of each town
         out[slot] = t
     for slot, t in town_signs.tiles().items():              # A5: the sign of each town
+        out[slot] = t
+    for slot, t in map_looks.tiles().items():               # the sci-fi map: the walls between the towns and of each, each town's lamp
         out[slot] = t
     return out
 

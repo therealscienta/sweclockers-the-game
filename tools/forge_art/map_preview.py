@@ -1,7 +1,7 @@
 """A preview of the whole world map drawn from its tileset, the way `RoomView` draws it (contact sheet only, not shipped).
 
 Reads `data/rooms/MAP.txt`, `data/houses.csv` and the `MAP` rows of `props.csv`, `doors.csv` and `objects.csv`, so it shows whatever
-layout is in the repo: walls by neighbour mask, floors and roads and the tangle field picked by position, each house's front assembled
+layout is in the repo: walls by neighbour mask (a town's own within `WALL_REACH` of its yard, the hangings over them), floors and roads and the tangle field picked by position, each house's front assembled
 by its size as `RoomData.front_tiles` does (a landmark from its own tiles, a locked house with its boarded door), the open lots and
 decor of `props.csv`, a trestle on every other `D` (a stub road's gate with its notice), a sign on every `A` that has a `sign`
 object. `rf` turns a frame (rows of palette digits) into a PIL image.
@@ -19,12 +19,15 @@ def _rows(path: Path) -> list[dict]:
 
 def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
     """`frames` are the 256 cells of the map sheet; `sprites` is a list of (frame, (col, row)) drawn on top."""
-    from forge_art import fronts, tilesets_map, town_ground
+    from forge_art import fronts, map_looks, tilesets_map, town_ground
     grid = [r for r in (root / "data" / "rooms" / "MAP.txt").read_text().split("\n") if r]
     nr, nc = len(grid), len(grid[0])
-    stuck = {}
+    stuck, hung = {}, {}
     for p in _rows(root / "data" / "props.csv"):
         slot, w, h = int(p["slot"]), int(p["w"] or 1), int(p["h"] or 1)
+        if not p["w"] and slot >= 53 and grid[int(p["row"])][int(p["col"])] == "#":   # a hanging: the wall stays, the slot over it
+            hung[(int(p["col"]), int(p["row"]))] = slot
+            continue
         for j in range(h):
             for i in range(w):
                 stuck[(int(p["col"]) + i, int(p["row"]) + j)] = slot + 16 * j + i
@@ -66,7 +69,11 @@ def render(frames, rf, root: Path, sprites=(), scale: int = 1) -> Image.Image:
             if wall(x, y):
                 mask = sum(bit for bit, (dx, dy) in zip((1, 2, 4, 8), ((0, -1), (1, 0), (0, 1), (-1, 0)))
                            if not (0 <= x + dx < nc and 0 <= y + dy < nr) or wall(x + dx, y + dy) or at(x + dx, y + dy) in "DB")
-                img.alpha_composite(rf(frames[mask]), (x * 16, y * 16))
+                reach = map_looks.WALL_REACH
+                town = next((t for tx, ty, tw, th, t in towns if tx - reach <= x < tx + tw + reach and ty - reach <= y < ty + th + reach), "")
+                img.alpha_composite(rf(frames[map_looks.WALL_SLOTS[town] + mask if town else mask]), (x * 16, y * 16))
+                if (x, y) in hung:
+                    img.alpha_composite(rf(frames[hung[(x, y)]]), (x * 16, y * 16))
                 continue
             barrier = g == "D" and (x, y) not in stuck
             in_field = g in ".ZIPR~" and any(fx <= x < fx + fw and fy <= y < fy + fh for fx, fy, fw, fh in fields)

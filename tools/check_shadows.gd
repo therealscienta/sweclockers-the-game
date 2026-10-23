@@ -178,9 +178,9 @@ func _view() -> void:
 	var map: RoomData = rooms[RoomData.WORLD]
 	var map_view := RoomView.new()
 	map_view.set_room(map)
-	# the pavings of the physical forum (23 Oct): cream slabs shade sand, ochre herringbone oak, the mist and cloud checker steel, oak
-	# basket weave brown, asphalt ink, teal tiles pine, plum flagstones ink
-	var paving: Dictionary[String, Color] = {"S": Palette.SAND, "M": Palette.OAK, "F": Palette.STEEL, "D": Palette.BROWN, "G": Palette.INK, "K": Palette.PINE, "O": Palette.INK}
+	# the pavings of the sci-fi map (23 Oct): white tiles shade mist, brick at night maroon, the mist deck steel, the motherboard ink,
+	# slate diamond plate dusk, moon dust steel, the neon grid ink
+	var paving: Dictionary[String, Color] = {"S": Palette.MIST, "M": Palette.MAROON, "F": Palette.STEEL, "D": Palette.INK, "G": Palette.DUSK, "K": Palette.STEEL, "O": Palette.INK}
 	var seen: Dictionary[String, bool] = {}
 	for town: String in paving:
 		var strip := Art.ground(town)
@@ -195,7 +195,7 @@ func _view() -> void:
 		if yard != Vector2i(-1, -1):
 			_expect(map_view.shade_at(yard) == paving[town], "town %s: the shade on its paving is %s" % [town, str(paving[town])])
 	for tile in map.tiles_of("R"):
-		_expect(map_view.shade_at(tile) == Palette.DUSK, "the road is shaded dusk")
+		_expect(map_view.shade_at(tile) == Palette.INK, "the road, the dusk data lane, is shaded ink")
 		break
 	for town in paving:  # every town's paving is its own picture
 		var key := Art.ground(town).get_image().get_data()

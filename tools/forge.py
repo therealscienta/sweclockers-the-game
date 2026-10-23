@@ -76,9 +76,9 @@ OBJECT_TILES = (
     "ov_vent", "ov_pool",                                                                      # Kylning's hazards
 )
 OBJECT_SLOTS = range(31, 37)
-# The world map (`ov_map`): the ground (hedge, floor, road, tangle and the towns' paving) keeps the tile budget, and every other cell (the
+# The world map (`ov_map`): the ground (floor, road, tangle and the towns' paving) keeps the tile budget, and every other cell (the walls,
 # house fronts and halls, the door step, the signs, the lots, the barriers, the town signs) is a piece in the kit's eight (section 12.9).
-MAP_GROUND_SLOTS = set(range(0, 20)) | set(range(124, 128)) | {140, 141} | set(range(256, 312))
+MAP_GROUND_SLOTS = set(range(16, 20)) | set(range(124, 128)) | {140, 141} | set(range(256, 312))
 BACKDROP_BUDGET = 8              # colours per backdrop, ink counted
 HANDLED = ("tile", "tileset", "backdrop", "award", "like", "item", "ui", "font", "fx", "player", "npc", "enemy", "boss")
 UI_BUDGET = 5                    # colours per UI part, ink counted
