@@ -4,60 +4,59 @@ the Dagens fynd board and the five deal posts of the Fyndtrådar. They are looke
 name (`tile_<id>.png`, no slot letters except in the boss link, which also sits in slots 37 to 40 of the D, G, K
 and O tilesets), so every one is drawn with literal palette digits. Budget: five colours per frame, ink counted.
 """
+from forge_art.furniture import place
+from forge_art.look_m import counter
 from forge_art.pix import Asset, Canvas, grid
 
 # --------------------------------------------------------------------------- Marknad
 
 
 def annons(frame: int) -> list[str]:
-    """Annonstavla: a brown frame round a sand cork board with three pinned ads, a tall one on the left and two small
-    ones stacked on the right, each with an orange price tag. The tags flutter 1 px on the second frame.
-    Colours: 0 ink, 5 brown, 6 sand, 4 paper, 9 orange."""
+    """Annonstavla, redrawn as a thing that stands in the market (23 Oct, docs/ART-BIBLE.md section 12.9): a cork board on two brown
+    legs in an oak frame with a cream lit top, three paper ads with steel text lines, two orange price tags that swing 1 px on the
+    second frame. An object, so eight colours a frame (`forge.py`, `OBJECT_TILES`): ink, steel, paper, brown, sand, orange, oak, cream."""
     c = Canvas(16, 16)
-    c.rect(1, 1, 14, 14, "5")
-    c.rect(2, 2, 13, 13, "6")
-    c.rect(1, 1, 14, 1, "6")                            # the lit top edge of the frame
-    c.rect(1, 14, 14, 14, "0")
-    c.rect(3, 3, 7, 12, "4")                            # ad 1: tall, a photo block and text lines
-    c.rect(4, 4, 6, 6, "0")
-    c.rect(4, 8, 6, 8, "0")
-    c.rect(4, 10, 5, 10, "0")
-    c.rect(9, 3, 12, 7, "4")                            # ad 2
-    c.rect(10, 4, 11, 4, "0")
-    c.rect(10, 6, 11, 6, "0")
-    c.rect(9, 9, 12, 12, "4")                           # ad 3
-    c.rect(10, 10, 11, 10, "0")
-    t = frame                                           # the price tags: tied on the corners, they swing
-    c.rect(6, 11 + t, 8, 12 + t, "9")
-    c.rect(11, 6 + t, 13, 7 + t, "9")
-    c.rect(11, 11 - t, 13, 12 - t, "9")
-    c.pts("0", (7, 11 + t), (12, 6 + t), (12, 11 - t))  # the tag holes
+    c.rect(3, 12, 3, 15, "5")                           # the legs
+    c.rect(12, 12, 12, 15, "5")
+    c.rect(1, 1, 14, 12, "k")                           # the frame
+    c.rect(1, 1, 14, 1, "l")
+    c.rect(2, 2, 13, 11, "6")                           # the cork
+    c.rect(3, 3, 6, 10, "4")                            # ad 1: tall, a photo block and a text line
+    c.rect(4, 4, 5, 5, "2")
+    c.rect(4, 7, 5, 7, "2")
+    c.rect(8, 3, 12, 6, "4")                            # ad 2
+    c.rect(9, 4, 11, 4, "2")
+    c.rect(8, 8, 12, 10, "4")                           # ad 3
+    c.rect(9, 9, 10, 9, "2")
+    t = frame                                           # the price tags, tied on the corners, swing
+    c.rect(5, 9 + t, 7, 10 + t, "9")
+    c.rect(11, 5 - t, 13, 6 - t, "9")
+    c.outline("0")
     return c.rows()
 
 
 def sell_spot(frame: int) -> list[str]:
-    """The sell spot: a member's desk with a small scale on the left, an open crate of coins on the right and a gold
-    coin that hops 1 px above it. Colours: 0 ink, 5 brown, 6 sand, 3 mist, a gold."""
+    """The sell spot, redrawn as the middle of the sell counter (23 Oct): the counter of `look_m.counter`, whose ends are Marknad's kit
+    pieces 120 and 121 on each side, with a brass scale on it and a gold coin that glints on the first frame. An object, so eight
+    colours a frame: ink, paper, brown, gold, walnut, oak, cream, ochre."""
     c = Canvas(16, 16)
-    c.rect(0, 9, 15, 15, "6")                           # the desk: a mist front edge on the top, a brown front
-    c.rect(0, 9, 15, 9, "3")
-    c.rect(0, 12, 15, 15, "5")
-    c.rect(0, 12, 15, 12, "0")
-    c.rect(6, 13, 9, 14, "0")                           # a drawer
-    c.rect(7, 13, 8, 13, "6")
-    c.rect(3, 4, 3, 8, "3")                             # the scale: a post on a foot, a beam, two hanging pans
-    c.rect(2, 8, 4, 8, "3")
-    c.rect(0, 3, 6, 3, "3")
-    c.pts("0", (0, 4), (0, 5), (6, 4), (6, 5))          # chains
-    c.rect(0, 6, 1, 6, "3")
-    c.rect(5, 6, 6, 6, "3")
-    c.rect(9, 5, 15, 9, "6")                            # the crate: sand slats, coins inside
-    c.rect(9, 5, 15, 5, "0")
-    c.rect(10, 6, 14, 7, "a")
-    c.rect(9, 8, 15, 8, "5")
-    c.rect(11, 1 - frame, 13, 3 - frame, "a")           # the coin that hops
-    c.pts("0", (12, 2 - frame))
-    c.outline("0")
+    place(c, counter(), 0, 15)
+    s = Canvas(12, 10)                                  # the scale: two pans on a beam on a post
+    s.rect(5, 2, 6, 7, "n")
+    s.rect(1, 2, 10, 2, "n")
+    s.rect(1, 5, 3, 5, "n")
+    s.rect(8, 5, 10, 5, "n")
+    s.rect(1, 3, 1, 4, "n")
+    s.rect(10, 3, 10, 4, "n")
+    s.rect(3, 8, 8, 8, "n")
+    s.outline("0")
+    place(c, s, 1, 9)
+    coin = Canvas(5, 5)
+    coin.rect(1, 1, 3, 3, "a")
+    coin.outline("0")
+    place(c, coin, 11, 8)
+    if frame == 0:
+        c.px(12, 5, "4")
     return c.rows()
 
 

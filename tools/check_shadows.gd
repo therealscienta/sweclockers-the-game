@@ -71,7 +71,7 @@ func _ramp() -> void:
 	for i in Palette.ALL.size():
 		var shade: Color = Palette.ALL[CastShadow.SHADE_OF[i]]
 		_expect(_luma(shade) <= _luma(Palette.ALL[i]) + 0.0001, "the shade of palette colour %d is no lighter than it" % i)
-	_expect(Palette.ALL[CastShadow.SHADE_OF[5]] == Palette.MAROON, "a brown floor (Marknad's, Stationära's) is shaded maroon, the warm shade of the mock-ups")
+	_expect(Palette.ALL[CastShadow.SHADE_OF[5]] == Palette.MAROON, "a brown floor is shaded maroon, the warm shade of the mock-ups")
 	_expect(Palette.ALL[CastShadow.SHADE_OF[1]] == Palette.INK and Palette.ALL[CastShadow.SHADE_OF[0]] == Palette.INK, "dusk and ink floors are shaded ink")
 	_expect(Palette.ALL[CastShadow.SHADE_OF[2]] == Palette.DUSK, "a steel road is shaded dusk")
 
@@ -163,8 +163,8 @@ func _view() -> void:
 	var want := {
 		"S1": Palette.INK,
 		"F1": Palette.INK,
-		"M1": Palette.MAROON,
-		"M2": Palette.MAROON,
+		"M1": Palette.STEEL,
+		"M2": Palette.STEEL,
 		"D1": Palette.BROWN,
 		"G1": Palette.INK,
 	}
@@ -249,11 +249,11 @@ func _engine() -> void:
 	var oval := _oval(player)
 	_expect(oval != null and oval.show_behind_parent and oval.texture.get_size() == Vector2(13, 5), "the player stands on a 13x5 oval drawn behind him")
 	_expect(oval != null and oval.get_parent() == player and oval.position == Vector2(8.5, 13.5), "under his feet, in the tile (%s)" % str(oval.position if oval != null else null))
-	# M1 (planks): maroon, S1 (dusk): ink
+	# M1 (stone slabs): steel, S1 (dusk): ink
 	_ow.start("M1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame
-	_expect(_tint(_oval(player)) == Palette.MAROON, "on Marknad's planks the oval is maroon")
+	_expect(_tint(_oval(player)) == Palette.STEEL, "on Marknad's stone slabs the oval is steel")
 	_ow.start("S1", Vector2i(9, 5), Vector2i.DOWN)
 	await process_frame
 	await process_frame

@@ -653,6 +653,10 @@ Dennis's review of A5 (23 Oct): the world did not match the characters, it was t
 
 The slots of the kit rows and the `props.csv` rows that place them are in `tools/forge_art/README.md` ("Overworld tilesets") and `docs/GDD-tech.md` section 34.
 
+#### Marknad
+
+The second-hand market as a market hall (`look_m.py`, 23 Oct). The floor is pewter stone slabs with steel joints, two slabs a course, the courses staggered; the wall top is the slate of every set in the new look; the face of the north wall is rust brick in running bond with brown mortar over a walnut skirting. The furniture: a market stall (a striped orange and cream awning on two posts over a trestle table with a used graphics card, a boxed part and a price tag), crates of used hardware (a beige case and a cable sticking out of the big one), a glass case of used CPUs and RAM on navy cloth, and a pegboard stand of four used graphics cards, each 2x2; the two ends of the sell counter, 1x1, a cash register on the left and paper bags on the right. On the wall: bunting that runs on from tile to tile, a chalkboard of prices, windows and a framed poster of a graphics card (a round red sold sign was tried first and read as the Omstart pickup). Its rug, ochre with a rust border, is drawn but laid in no room, like every area's for now. The annonstavla is a cork board on two legs with three paper ads and two swinging orange tags, and the sell spot is the middle of the counter with a brass scale and a gold coin that glints, so the counter reads as one across its three tiles. The doormat is ochre with steel stripes, the floor's own joint colour, so the exit keeps five colours. M1 gained two 2x2 blocks for the glass case and the pegboard.
+
 ASSUMED (section 12):
 
 - The six-colour budget for 16x24 is a proposal; the first cleaned Swec frame may move it by one.
