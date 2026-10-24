@@ -49,14 +49,14 @@ npc_fynd_netoffnet_return_done_other,Returnerat. Du får {n} upp-tummar\ntillbak
 npc_fynd_netoffnet_return_used,Du har redan returnerat något nu.\nVänta tills nya fynd lagts ut.,NetOffNet clerk when the one return per cycle is used up.,72
 npc_fynd_netoffnet_return_none,"Inget kvitto, ingen retur.\nSå är det.","NetOffNet clerk when no usable Returkvitto is left at the moment of the return. The desk only offers a return while a receipt is held, so this is a fallback.",72
 npc_fynd_netoffnet_return_stale,Kvittot gäller {item}.\nVaran är borta. Ska jag riva det?,"NetOffNet clerk when a Returkvitto is held but its purchase was sold, used or lost, and no other receipt is good. Asked with Ja / Nej; Ja tears the receipt up. {item} is the covered item.",72
-npc_fynd_netoffnet_return_torn,Rivet. Ingen retur på ingenting.,"NetOffNet clerk after the player had a dead Returkvitto torn up (Ja to the line above).",36
+npc_fynd_netoffnet_return_torn,Rivet. Ingen retur på ingenting.,NetOffNet clerk after the player had a dead Returkvitto torn up (Ja to the line above).,36
 npc_fynd_rep_webhallon_greet,Hallå! Välkommen till frågetråden!\nFråga på. Jag svarar snabbt!,"F2 Webhallon rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72
 npc_fynd_rep_webhallon_idle_1,Är det något du undrar över? Jag\nsvarar. Högt.,"F2 Webhallon rep bark, variant 1 of 3.",72
 npc_fynd_rep_webhallon_idle_2,Frågor är gratis! Svaren också!\nMegafonen går på batterier.,"F2 Webhallon rep bark, variant 2 of 3.",72
 npc_fynd_rep_webhallon_idle_3,Hallå! Läs trådens första inlägg\ninnan du frågar! Det vet alla!,"F2 Webhallon rep bark, variant 3 of 3.",72
 npc_fynd_rep_webhallon_hint_awards,"Betyget säger allt om en vara!\nToppklass är bäst. Undvik är... ja,\nundvik!",F2 Webhallon rep hint: Awards as grades.,108
 npc_fynd_rep_webhallon_hint_tells,Ser du ett pris på Marknad som är\nför bra? Då är det en bluff! Hallå!,F2 Webhallon rep hint: a price far below the shown grade is a scam tell.,72
-npc_fynd_rep_webhallon_hint_bots,Konton som skriker KLICKA HÄR är\ninte våra. Vi skriker om priser.,F2 Webhallon rep hint: spam accounts are not the store. Bots are the bot posts in the deal threads.,72
+npc_fynd_rep_webhallon_hint_rea,Hallå! REA betyder inte alltid\nbilligt! Jämför med vanligt pris!,"F2 Webhallon rep hint: a fake sale (a REA priced above the same item's normal post) is the trap of Dagens fynd. Loud but helpful, even about its own SUPERREA.",72
 npc_fynd_rep_webhallon_hint_flash,Varje gång vi lägger ut fynd finns\nen blixtdeal med riktigt bra rabatt!,F2 Webhallon rep hint: one flash deal per cycle.,72
 npc_fynd_rep_unet_greet,Välkommen till frågetråden. Frågor\nbesvaras i ordning. Du är först.,"F3 Unet rep, first talk. Same sprite and name tag as the F1 clerk, helpful instead of selling.",72
 npc_fynd_rep_unet_idle_1,Jag har svarat på 212 frågor.\n211 var samma fråga.,"F3 Unet rep bark, variant 1 of 3.",72
@@ -65,14 +65,14 @@ npc_fynd_rep_unet_idle_3,Svar finns. Frågan är bara var.\nJag vet var.,"F3 Une
 npc_fynd_rep_unet_hint_cable,"Prylar från Inkomplett kommer utan\nkabel. Köp en Strömkabel, annars\ngår de på lägre effekt.",F3 Unet rep hint: the Inkomplett cable penalty and the Strömkabel.,108
 npc_fynd_rep_unet_hint_warranty,Garantibevis från Eljätten täcker\nett köp på Marknad. Kan löna sig.,F3 Unet rep hint: the Garantibevis.,72
 npc_fynd_rep_unet_hint_return,Ett Returkvitto låter dig lämna\ntillbaka ett köp. NetOffNet har dem.,F3 Unet rep hint: the Returkvitto.,72
-npc_fynd_rep_unet_hint_nobots,Hos Unet finns inga spamkonton.\nJag har kontrollerat. Flera gånger.,"F3 Unet rep hint: Unet posts are always real, never a bot post.",72
+npc_fynd_rep_unet_hint_honest,Hos Unet är en rea alltid en rea.\nJag har jämfört. Flera gånger.,F3 Unet rep hint: Unet never posts a fake sale.,72
 npc_fynd_rep_unet_hint_marknad,Marknad är billigare men riskablare.\nHos oss är priset fast. Och rätt.,F3 Unet rep hint: the trade-off between Marknad and the retailers.,72
-npc_fynd_board_intro,"Fyra inlägg från butikerna. Gilla\ndet som är ett riktigt fynd, om\nnågot.","F1 Dagens fynd board, first screen. Shows 4 of the cycle's deal posts: 1 bargain, 1 bot, 2 legit.",108
+npc_fynd_board_intro,"Fyra inlägg från butikerna. Gilla\ndet som är ett riktigt fynd, om\nnågot.","F1 Dagens fynd board, first screen. Shows 4 of the cycle's deal posts, all from the shops: 1 bargain, 1 fake sale, 2 legit.",108
 npc_fynd_board_pick,Vilket inlägg vill du gilla?,F1 Dagens fynd board prompt.,36
 npc_fynd_board_skip,Hoppa över,F1 Dagens fynd board option: skip this cycle.,24
 npc_fynd_board_success,Rätt! Det var ett riktigt fynd. Det\nväntar på dig till fast pris.,Board result: Gilla on the bargain. It is held for the player at its price; payout of Likes and Points follows from the UI.,72
 npc_fynd_board_legit,"Ett schysst erbjudande, men inget\nfynd. Ingen belöning den här gången.",Board result: Gilla on a legit full-price post. Pays nothing.,72
-npc_fynd_board_bot,Det var en bot! Du förlorade {n}\nupp-tummar på bluffen.,Board result: Gilla on a bot post. {n} is DAILY_FAIL_LIKES.,72
+npc_fynd_board_hype,Bluffrea! Priset höjdes före rean.\nDu förlorade {n} upp-tummar.,"Board result: Gilla on the fake sale, a REA priced above the normal post. {n} is DAILY_FAIL_LIKES.",72
 npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
 npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
 npc_fynd_receipts_name,Kvittomannen,"Name tag: the receipt keeper in F4 (class C, the joke NPC of Kvittoarkivet: kopior finns). Keeps everything, echoes the Unet clerk's copies.",24

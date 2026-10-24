@@ -1,19 +1,19 @@
 id,name_en,name_sv,type,effect,fair_value_likes,award,rarity,source,icon_description
-con_kaffe,Coffee,Kopp kaffe,consumable,heal:HEAL_SMALL,12,bra_produkt,common,staple:unet;pickup;drop,white coffee mug with steam curl
-con_pizza,LAN Pizza,LAN-pizza,consumable,heal:HEAL_BIG,24,bra_produkt,common,staple:eljatten;marknad;pickup;drop,pizza box with one slice missing
-con_ignorelista,Ignore List,Ignoreringslista,consumable,repel:REPEL_STEPS,15,bra_produkt,uncommon,staple:webhallon;pickup;drop,"scroll of blocked names, red cross"
+con_kaffe,Coffee,Kopp kaffe,consumable,heal:HEAL_SMALL,12,bra_produkt,common,staple:eljatten;pickup;drop,white coffee mug with steam curl
+con_pizza,LAN Pizza,LAN-pizza,consumable,heal:HEAL_BIG,24,bra_produkt,common,staple:webhallon;marknad;pickup;drop,pizza box with one slice missing
+con_ignorelista,Ignore List,Ignoreringslista,consumable,repel:REPEL_STEPS,15,bra_produkt,uncommon,staple:netoffnet;pickup;drop,"scroll of blocked names, red cross"
 con_omstart,Reboot Button,Omstartsknapp,consumable,cure:tilt+lagg,8,bra_produkt,common,staple:netoffnet;pickup;drop,round red button with circular arrow
-con_energi,Energy Drink,Energidryck,consumable,focus:B_SPECIAL_COST,10,bra_produkt,uncommon,deal;pickup;drop,tall can with lightning bolt
-con_spamfilter,Spam Filter,Spamfilter,consumable,clear_copies,9,bra_produkt,uncommon,deal;pickup;drop,envelope dropping into a funnel
+con_energi,Energy Drink,Energidryck,consumable,focus:B_SPECIAL_COST,10,bra_produkt,uncommon,deal:webhallon;pickup;drop,tall can with lightning bolt
+con_spamfilter,Spam Filter,Spamfilter,consumable,clear_copies,9,bra_produkt,uncommon,deal:netoffnet;pickup;drop,envelope dropping into a funnel
 con_voltpryl,Volt Gizmo,Voltpryl,consumable,volt:VOLT_POWER;backfire:VOLT_BACKFIRE_CHANCE,20,bra_produkt,uncommon,npc:overklockaren,"battery pack with bare wires, a spark and a scorch mark"
 chip_dualcore,Overclocked Dual-Core,Överklockad dualcore,gear,slot:chip;atk:5;camp:none,40,missar_malet,common,marknad,scorched square chip with two cores
-chip_quadcore,Decent Quad-Core,Hyfsad quadcore,gear,slot:chip;atk:4;camp:none,60,bra_produkt,common,staple:unet;deal;marknad,square chip with four tidy dots
-chip_karnkraft,Core Power 8,Kärnkraft 8,gear,slot:chip;atk:5;camp:none,100,utmarkt,rare,deal;marknad,large chip with eight glowing cores
-chip_intal,Intal Core 9,Intal Kärna 9,gear,slot:chip;atk:4;camp:intal,80,bra_produkt,uncommon,deal;marknad,blue-capped chip with tiny flag
-chip_amdo,AMDÖ Thread Shredder,AMDÖ Trådrivaren,gear,slot:chip;atk:4;camp:amdo,65,bra_produkt,uncommon,deal;marknad,red-capped chip with coupon corner
-chip_nvidja,GrillForce Stove 60,GrillForce Spis 60,gear,slot:chip;atk:5;camp:nvidja,110,bra_produkt,rare,deal;marknad,green graphics card shaped like a stove
+chip_quadcore,Decent Quad-Core,Hyfsad quadcore,gear,slot:chip;atk:4;camp:none,60,bra_produkt,common,staple:unet;marknad,square chip with four tidy dots
+chip_karnkraft,Core Power 8,Kärnkraft 8,gear,slot:chip;atk:5;camp:none,100,utmarkt,rare,deal:unet;marknad,large chip with eight glowing cores
+chip_intal,Intal Core 9,Intal Kärna 9,gear,slot:chip;atk:4;camp:intal,80,bra_produkt,uncommon,deal:unet;marknad,blue-capped chip with tiny flag
+chip_amdo,AMDÖ Thread Shredder,AMDÖ Trådrivaren,gear,slot:chip;atk:4;camp:amdo,65,bra_produkt,uncommon,deal:unet;marknad,red-capped chip with coupon corner
+chip_nvidja,GrillForce Stove 60,GrillForce Spis 60,gear,slot:chip;atk:5;camp:nvidja,110,bra_produkt,rare,deal:webhallon;marknad,green graphics card shaped like a stove
 cool_orkan,Hurricane Air Cooler,Luftkylare Orkan,gear,slot:cooler;def:2,60,bra_produkt,uncommon,staple:eljatten;marknad,tower cooler with large spinning fan
-psu_stabil,Stable PSU 750,Nätagg Stabil 750,gear,slot:psu;hp:14,75,bra_produkt,uncommon,staple:unet;marknad,grey power supply box with cable bundle
+psu_stabil,Stable PSU 750,Nätagg Stabil 750,gear,slot:psu;hp:14,75,bra_produkt,uncommon,staple:inkomplett;marknad,grey power supply box with cable bundle
 key_monsterkort,Monster Card,Monsterkortet,key,gate:crysis,55,toppklass,unique,marknad,"huge triple-fan graphics card, gold trim"
 key_kabel,Power Cable,Strömkabel,key,fix:cable,6,bra_produkt,common,staple:inkomplett,coiled black cable with plug
 key_garantibevis,Warranty Certificate,Garantibevis,key,claim:warranty,12,bra_produkt,uncommon,staple:eljatten,folded certificate with red stamp
@@ -24,4 +24,4 @@ col_diskett,Floppy Disk,"Diskett 1,44 MB",collectible,none,6,bra_produkt,common,
 col_flakt,Broken Fan,Trasig fläkt,collectible,none,10,missar_malet,common,pickup,cracked fan missing one blade
 col_kylpasta,Empty Paste Tube,Tom tub kylpasta,collectible,none,10,undvik,common,pickup,flat empty tube with cap off
 col_bannhammare,Ban Hammer,Bannhammaren,collectible,none,14,utmarkt,rare,pickup,small gavel with red band
-junk_guldkabel,Gold Cable Wolverine 3000,Guldkabeln Järv 3000,collectible,none,30,missar_malet,rare,deal,"gold-plated cable with price tag, sparkle"
+junk_guldkabel,Gold Cable Wolverine 3000,Guldkabeln Järv 3000,collectible,none,30,missar_malet,rare,deal:inkomplett,"gold-plated cable with price tag, sparkle"

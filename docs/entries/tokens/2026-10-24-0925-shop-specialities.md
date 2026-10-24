@@ -1,0 +1,1 @@
+| 2026-10-24 | The shops sell only their own goods, and Dagens fynd's trap is a fake sale | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh` run, single Godot checks and seven playthrough seeds in the container CPU; no Leonardo credits |

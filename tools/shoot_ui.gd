@@ -3,8 +3,8 @@ extends SceneTree
 ## Not a check: takes screenshots of the market screens, the answer buttons and the 32 px awards in the real engine, so a layout
 ## can be seen in place. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_ui.gd -- --out=<dir> [part ...]
 ## `--before` draws the market lists as text rows and the question as the dialogue box's column, the look before P-06's row strip and buttons were wired.
-## Parts (none = all): `board` (Marknad's list, the cursor on each row of a long list), `thread` (a retailer's thread), `fynd` (the
-## Dagens fynd board, text rows), `buttons` (the Köp, Pruta and Tillbaka question), `reveal` (what a bought annons really was) and `clear` (the stage's clear card).
+## Parts (none = all): `board` (Marknad's list, the cursor on each row of a long list), `thread` (each retailer's thread), `fynd` (the
+## Dagens fynd board, the cursor on the first row and on the fake sale), `buttons` (the Köp, Pruta and Tillbaka question), `reveal` (what a bought annons really was) and `clear` (the stage's clear card).
 
 const PARTS: Array[String] = ["board", "thread", "fynd", "buttons", "reveal", "clear"]
 
@@ -68,20 +68,28 @@ func _shoot_board() -> void:
 
 
 func _shoot_thread() -> void:
-	var entries: Array[Dictionary] = _market.thread_listings("unet")
-	_trade._enter()
-	_trade.screen.open("Unet", _trade._listing_rows(entries), 4, 0, true, not _before)
-	await _wait(0.2)
-	await _shot("thread_unet")
-	_trade._leave()
+	for retailer: String in _market.RETAILERS:
+		var entries: Array[Dictionary] = _market.thread_listings(retailer)
+		_trade._enter()
+		_trade.screen.open(Loc.text("npc_fynd_%s_name" % retailer), _trade._listing_rows(entries), 4, 0, true, not _before)
+		await _wait(0.2)
+		await _shot("thread_" + retailer)
+		_trade._leave()
 
 
 func _shoot_fynd() -> void:
 	var community := _main.get_node("Community")
 	_trade._enter()
-	_trade.screen.open("Dagens fynd", community._fynd_rows(_market.daily_posts()), 5, 0, true)
+	var posts: Array[Dictionary] = _market.daily_posts()
+	_trade.screen.open("Dagens fynd", community._fynd_rows(posts), 5, 0, true)
 	await _wait(0.2)
 	await _shot("fynd_board")
+	for i in posts.size():
+		if posts[i].flag == "hype":
+			for step in i:
+				_trade.screen.move(1)
+			await _wait(0.1)
+			await _shot("fynd_board_hype")
 	_trade._leave()
 
 

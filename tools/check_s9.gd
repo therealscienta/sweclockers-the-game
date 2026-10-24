@@ -5,8 +5,9 @@ extends SceneTree
 ## their text keys, the price bands against MIN_BUY_RATIO and SELL_RATE (no buy-and-sell loop pays), the pickups, the
 ## annonstavlor and deal posts of data/objects.csv. Part 2 runs the rules on the real `Inventory` and `Market` nodes of
 ## `Main`: the 12 stacks, gear and the cable, use, the cycle (8 annonser, two per item, one cheap scam in cycle 1, the Crysis
-## pair), buying a legit, a scam and a bot annons (the scam penalises), the Garantibevis, haggling, selling, the Returkvitto,
-## the Daily find, and the save. Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
+## pair), the threads (each shop's own posts, one bargain and one fake sale a cycle), buying a legit, a scam and a bot annons
+## (the scam penalises), the Garantibevis, haggling, selling, the Returkvitto, the Daily find, and the save (an old save's
+## posts that no longer fit their templates are dropped and draw a new cycle). Part 3 plays the real overworld with real key presses: a pickup into the bag and one that
 ## stays when the bag is full, the Marknad rules popup, an annonstavla (buy, haggle), the sell spot, the five deal threads,
 ## Grindvakten's gate, the bag screen (equip, use) and a battle's items. Part 6 is Överklockaren's Voltpryl: its row and card,
 ## the offer after every talk, a sale, the Likes, a poor player, a full bag, and the free sample after the K2 help post.
@@ -25,7 +26,7 @@ const SAVE_PATH := "user://check_s9.json"
 const GRADES: Array[String] = ["toppklass", "utmarkt", "bra_produkt", "missar_malet", "undvik"]
 const RETAILERS: Array[String] = ["unet", "webhallon", "eljatten", "inkomplett", "netoffnet"]
 const SLOTS: Array[String] = ["chip", "cooler", "psu"]
-const FLAGS: Array[String] = ["legit", "bargain", "scam", "bot"]
+const FLAGS: Array[String] = ["legit", "bargain", "scam", "bot", "hype"]
 const ARCHETYPES: Array[String] = ["veteran", "lowstar", "fakefive", "botacct", "clerk"]
 const TYPES: Array[String] = ["consumable", "gear", "key", "collectible"]
 
@@ -135,6 +136,7 @@ func _check_data() -> void:
 	var marknad := 0
 	var scams_cheap := 0
 	var templates: Dictionary = {}
+	var shop_of: Dictionary = {}  # item id -> the one retailer that sells it
 	for row in CsvTable.rows("res://data/listings.csv"):
 		var id: String = row.id
 		templates[id] = row
@@ -143,6 +145,7 @@ func _check_data() -> void:
 		_expect(row.flag in FLAGS and row.seller_archetype in ARCHETYPES, "%s: flag and seller archetype are known" % id)
 		_expect(row.seller_archetype == "clerk" or archetypes.has(row.seller_archetype), "%s: sellers.csv has a %s" % [id, row.seller_archetype])
 		_expect((row.flag == "scam") == (row.hidden_award == "undvik") and (row.flag == "bot") == (row.hidden_award == "none"), "%s: the hidden award follows the flag (%s, %s)" % [id, row.flag, row.hidden_award])
+		_expect(row.flag != "hype" or row.hidden_award == item_ids[row.item_id].award, "%s: a fake sale delivers the item as shown (%s)" % [id, row.hidden_award])
 		_expect((row.flag == "bot") == (row.seller_archetype == "botacct"), "%s: bots are the bot accounts" % id)
 		var lo := float(row.price_multiplier_min)
 		var hi := float(row.price_multiplier_max)
@@ -150,15 +153,26 @@ func _check_data() -> void:
 		if row.venue == "marknad":
 			marknad += 1
 			_expect(row.seller_archetype != "clerk", "%s: Marknad is sold by members" % id)
+			_expect(row.flag != "hype", "%s: a fake sale is a shop's, never a member's" % id)
 			if row.flag == "scam":
 				var top: int = roundi(_items.fair(row.item_id, item_ids[row.item_id].award) * hi)
 				scams_cheap += 1 if top <= g.const_int("MARKET_FIRST_SCAM_MAX_ASK") else 0
 		else:
-			_expect(row.venue in RETAILERS and row.seller_archetype in ["clerk", "botacct"], "%s: a retailer post is a clerk's or a bot's" % id)
+			# The shops sell only their own new goods (Dennis, 24 Oct): no member, no bot, no scam in Fyndtrådar.
+			_expect(row.venue in RETAILERS and row.seller_archetype == "clerk", "%s: a retailer post is its clerk's" % id)
+			_expect(row.flag in ["legit", "bargain", "hype"], "%s: a shop posts legit goods, a bargain or a fake sale, never a bot or a scam (%s)" % [id, row.flag])
 			if row.venue in RETAILERS:
 				var staple: bool = row.flag == "legit" and is_equal_approx(lo, 1.0) and is_equal_approx(hi, 1.0)
 				stock[row.venue]["staples" if staple else "others"] += 1
-				_expect(row.venue != "unet" or row.flag != "bot", "%s: Unet never posts a bot" % id)
+				stock[row.venue][row.flag] = int(stock[row.venue].get(row.flag, 0)) + 1
+				_expect(row.venue != "unet" or row.flag != "hype", "%s: Unet never posts a fake sale" % id)
+				# Each shop has its speciality: an item is sold by one shop, and items.csv names it (staple:<shop> or deal:<shop>).
+				_expect(shop_of.get(row.item_id, row.venue) == row.venue, "%s: %s is sold by %s only, not also by %s" % [id, row.item_id, shop_of.get(row.item_id, ""), row.venue])
+				shop_of[row.item_id] = row.venue
+				var source: PackedStringArray = String(item_ids[row.item_id].source).split(";")
+				_expect(source.has("staple:" + row.venue) if staple else (source.has("deal:" + row.venue) or source.has("staple:" + row.venue)), "%s: items.csv names %s as the shop of %s (%s)" % [id, row.venue, row.item_id, item_ids[row.item_id].source])
+			if row.flag == "hype":
+				_expect(lo >= g.const_float("ASK_HYPE_MIN") - 0.0001 and hi <= g.const_float("ASK_HYPE_MAX") + 0.0001, "%s: a fake sale asks ASK_HYPE_MIN to ASK_HYPE_MAX of fair (%.2f to %.2f)" % [id, lo, hi])
 		# No buy-and-sell loop: the lowest price a player can pay for the shown grade stays above what a member offers.
 		if row.flag == "legit" or row.flag == "bargain":
 			var discount := 0.95 if row.venue == "marknad" else 1.0
@@ -167,9 +181,18 @@ func _check_data() -> void:
 			_expect(lo * discount >= min_buy - 0.0001, "%s: the cheapest price %.3f of fair is not under MIN_BUY_RATIO %.2f" % [id, lo * discount, min_buy])
 	_expect(marknad >= 20, "Marknad has a pool of annonser to draw from (%d)" % marknad)
 	_expect(scams_cheap >= 1, "a cheap scam exists for cycle 1")
+	var bargains := 0
+	var hypes := 0
 	for retailer in RETAILERS:
 		_expect(stock[retailer].staples >= 1, "%s has a staple" % retailer)
 		_expect(stock[retailer].staples + stock[retailer].others >= 3, "%s has posts to draw from" % retailer)
+		bargains += int(stock[retailer].get("bargain", 0))
+		hypes += int(stock[retailer].get("hype", 0))
+	_expect(bargains >= 2 and hypes >= 2, "the cycle's one bargain and one fake sale have shops to land in (%d, %d)" % [bargains, hypes])
+	for item_id in item_ids:
+		for part in String(item_ids[item_id].get("source", "")).split(";"):
+			if part.begins_with("staple:") or part.begins_with("deal:"):
+				_expect(shop_of.get(item_id, "") == part.get_slice(":", 1), "%s: items.csv says %s sells it, and listings.csv agrees (%s)" % [item_id, part, shop_of.get(item_id, "nobody")])
 	_expect(templates.has("M01"), "the Monsterkortet annons M01 exists")
 
 	var pickups := CsvTable.rows("res://data/pickups.csv")
@@ -409,19 +432,27 @@ func _check_market_cycle() -> void:
 						fair_ask = maxi(roundi(fair_ask * _game.const_float("FLASH_DEAL_MULT")), 1)
 					_expect(l.flag == "legit" and l.ask == fair_ask and l.seller == "clerk_" + retailer, "seed %d: the %s staple %s costs its fair value (%d against %d)" % [seed_value, retailer, l.item_id, l.ask, fair_ask])
 			_expect(staples >= 1 and thread.size() >= staples, "seed %d: %s keeps a staple (%d of %d posts)" % [seed_value, retailer, staples, thread.size()])
+			for l in thread:
+				_expect(l.seller == "clerk_" + retailer and l.flag in ["legit", "bargain", "hype"], "seed %d: %s's thread holds only its own posts (%s, %s)" % [seed_value, retailer, l.seller, l.flag])
 			_expect(thread.size() <= staples + _game.const_int("DEAL_POSTS_PER_THREAD"), "seed %d: %s has at most %d posts" % [seed_value, retailer, staples + _game.const_int("DEAL_POSTS_PER_THREAD")])
 		# Webhallon's flash deal: exactly one legit post, at 0.75 of what it would ask.
 		var flashes := 0
 		for l in m.thread_listings("webhallon"):
 			flashes += 1 if l.flash else 0
 		_expect(flashes == 1, "seed %d: one Webhallon flash deal (%d)" % [seed_value, flashes])
-		# The Daily find: 1 bargain, 1 bot, 2 legit, from the retailer posts.
+		# One bargain and one fake sale a cycle, across the five threads.
+		var thread_flags: Dictionary = {}
+		for l in m.listings:
+			if l.venue != "marknad":
+				thread_flags[l.flag] = int(thread_flags.get(l.flag, 0)) + 1
+		_expect(thread_flags.get("bargain", 0) == 1 and thread_flags.get("hype", 0) == 1, "seed %d: the threads hold one bargain and one fake sale (%s)" % [seed_value, str(thread_flags)])
+		# The Daily find: 1 bargain, 1 fake sale, 2 legit, from the retailer posts.
 		var flags: Array = []
 		for l in m.daily_posts():
 			flags.append(l.flag)
 			_expect(l.venue != "marknad", "seed %d: the Daily find is a retailer post" % seed_value)
 		flags.sort()
-		_expect(flags == ["bargain", "bot", "legit", "legit"], "seed %d: the Daily find is 1 bargain, 1 bot and 2 legit (%s)" % [seed_value, str(flags)])
+		_expect(flags == ["bargain", "hype", "legit", "legit"], "seed %d: the Daily find is 1 bargain, 1 fake sale and 2 legit (%s)" % [seed_value, str(flags)])
 	_expect(by_item_max <= 2, "no item hangs more than twice in a cycle (%d)" % by_item_max)
 
 	# The Crysis pair: after boss 1, side by side, until the gate is open or a Toppklass card is held.
@@ -754,9 +785,22 @@ func _check_save() -> void:
 			same = same and before[i][key] == m.listings[i][key]
 	_expect(same and is_equal_approx(m.listings[0].haggle, 0.05), "each listing and a haggle come back exactly")
 	_expect(not m.is_due(), "and no new cycle is due just because of a load")
-	m._apply({"cycle": "x", "listings": [{"template": "nope", "item_id": "con_kaffe"}, 5, {"template": "L01", "item_id": "nope"}, {"template": "L01", "item_id": "con_kaffe", "id": "g1", "ask": -5, "haggle": 7.0, "venue": "unet", "seller": "clerk_unet", "state": "open", "flag": "legit", "shown": "bra_produkt", "true_award": "bra_produkt"}], "daily": ["g1", "zz"], "sellers": {"s01": {"stars": 99, "sales": -4}, "zz": 4}, "bots": 5})
+	_expect(not m.stale, "a load of this game's own save is not stale")
+	m._apply({"cycle": "x", "listings": [{"template": "nope", "item_id": "con_kaffe"}, 5, {"template": "L01", "item_id": "nope"}, {"template": "L01", "item_id": "chip_quadcore", "id": "g1", "ask": -5, "haggle": 7.0, "venue": "unet", "seller": "clerk_unet", "state": "open", "flag": "legit", "shown": "bra_produkt", "true_award": "bra_produkt"}], "daily": ["g1", "zz"], "sellers": {"s01": {"stars": 99, "sales": -4}, "zz": 4}, "bots": 5})
 	_expect(m.listings.size() == 1 and m.listings[0].ask >= 1 and m.listings[0].haggle <= 0.5 and m.daily_ids == ["g1"], "a hand-edited market keeps the rules: unknown items and templates dropped, ask and haggle clamped")
+	_expect(not m.stale, "and a post that fits its template does not make the market stale")
 	_expect(m.sellers.size() == 1 and m.sellers.s01.stars <= 5 and m.sellers.s01.sales >= 0, "and the sellers' stars stay between 0 and 5")
+	# A save from before the shops kept to their own goods: a bot post in a thread and a coffee where L01 now sells the quadcore.
+	m._apply({"cycle": 3, "cycle_playtime": _profile.playtime_sec, "cycle_bosses": m.bosses_cleared(), "listings": [
+		{"template": "L01", "item_id": "chip_quadcore", "id": "c3_L01", "ask": 60, "venue": "unet", "seller": "clerk_unet", "state": "open", "flag": "legit", "shown": "bra_produkt", "true_award": "bra_produkt", "staple": true},
+		{"template": "L09", "item_id": "chip_quadcore", "id": "c3_L09", "ask": 54, "venue": "webhallon", "seller": "s18", "state": "open", "flag": "bot", "shown": "bra_produkt", "true_award": "none"},
+		{"template": "L12", "item_id": "chip_karnkraft", "id": "c3_L12", "ask": 110, "venue": "eljatten", "seller": "clerk_eljatten", "state": "open", "flag": "legit", "shown": "utmarkt", "true_award": "utmarkt"},
+	], "daily": ["c3_L09", "c3_L01"], "held": "c3_L09"})
+	_expect(m.listings.size() == 1 and m.daily_ids == ["c3_L01"] and m.held_id == "", "an old save's posts that no longer fit their templates are dropped (%d left)" % m.listings.size())
+	_expect(m.stale and m.is_due(), "and the next visit draws a new cycle")
+	_expect(bool(m._collect().stale), "which a save before that visit keeps")
+	m.start_cycle()
+	_expect(not m.stale and m.cycle == 4, "a new cycle clears it")
 	m._apply(null)
 	_fresh_game()
 	p.likes = 20
@@ -1031,19 +1075,19 @@ func _check_threads() -> void:
 	await _frames(40)
 
 	# Inkomplett: gear comes without a cable; the cashier explains and offers one.
-	m.listings.append({"id": "play_gear", "template": "L15", "item_id": "chip_quadcore", "venue": "inkomplett", "seller": "clerk_inkomplett", "shown": "bra_produkt", "true_award": "bra_produkt", "flag": "legit", "ask": 40, "board": -1, "state": "open", "haggle": 0.0, "flash": false, "staple": true})
 	await _stand(_tile_of("F1", "deal_inkomplett") + Vector2i.DOWN, Vector2i.UP, "F1")
 	await _tap(&"btn_a")
 	await _talk_through()
 	await _wait_screen()
-	var gear_row := _row_of("inkomplett", "chip_quadcore")
+	var gear_row := _row_of("inkomplett", "psu_stabil")
+	_expect(gear_row >= 0, "Inkomplett sells the Nätagg")
 	for i in gear_row:
 		await _tap(&"btn_down")
 	await _tap(&"btn_a")
 	boxes = await _talk_through([0, 0])  # Köp, then Ja to the cable
 	var cableless := false
 	for stack in bag.stacks:
-		cableless = cableless or (stack.item_id == "chip_quadcore" and stack.get("nocable", false))
+		cableless = cableless or (stack.item_id == "psu_stabil" and stack.get("nocable", false))
 	_expect(cableless, "the gear comes in the bag marked as cableless (%s)" % _texts(boxes))
 	_expect(bag.has_cable(), "and the cashier's offer buys the Strömkabel (%s)" % _texts(boxes))
 	await _wait_screen()

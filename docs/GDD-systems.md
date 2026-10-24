@@ -154,33 +154,34 @@ Each takes 15 to 30s. Payouts are capped per save.
 | | News comment | Dagens fynd | Forum help |
 |---|---|---|---|
 | Trigger | A news board with one article, in Startsidan and each forum region (`NEWS_MAX_PAYOUTS` (5)) | A Dagens fynd thread in Fyndtrådar; one Gilla per Market cycle, whatever it was on (B and the skip row spend nothing); `DAILY_MAX_PAYOUTS` (6) counts the Gillas that paid Likes, per save | A help thread: one per forum region plus one in Startsidan (`HELP_MAX_REQUESTS` (5)) |
-| Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) of the cycle's deal posts (1 bargain, 1 bot, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
+| Choices | A tone: Saklig, Snäll or Syrlig. Each article has one best tone, hinted by its headline | Gilla one of `BOARD_LISTINGS` (4) of the cycle's deal posts, all the shops' own (1 bargain, 1 fake sale, 2 legit), or skip | One of 3 answers; hints come from NPCs and the room |
 | Success | Best tone x1 (Syrlig x1.4); other tone: Saklig x0.7, Snäll x0.5 | Gilla the bargain; it is held for you at its price in its thread until you buy it or the next Gilla replaces it | The correct answer |
-| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla a bot post: lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5), offering the two tones not yet answered. A tone answered wrong stays tried (it is saved) |
+| Fail | Syrlig on the wrong article: x0 and lose `NEWS_FAIL_LIKES` (4) | Gilla the fake sale (a REA above the normal price): lose `DAILY_FAIL_LIKES` (6). A legit post pays nothing | Wrong: one more try at `HELP_SECOND_TRY_MULT` (x0.5), offering the two tones not yet answered. A tone answered wrong stays tried (it is saved) |
 | Reward | `NEWS_LIKES_BASE` (16) Likes and `NEWS_POINTS_BASE` (60) Points x tone | `DAILY_LIKES_BASE` (20) Likes x (1 + `DAILY_RANK_BONUS` (10%) x rank); `DAILY_POINTS_BASE` (60) Points | `HELP_LIKES_BASE` (18) Likes and `HELP_POINTS_BASE` (70) Points x area multiplier; `HELP_TONE_MATCH_MULT` (x1.2) if your tone fits the asker |
 
 A news board pays once, whatever the tone, so the wrong tone's penalty is final (S8). Likes and Points are rounded to whole numbers (16 x 1.4 = 22, 60 x 1.4 = 84, x0.7 = 11 and 42, x0.5 = 8 and 30). In three of the five help threads (S2, D2, O2) the right tone is the asker's, so the x1.2 is paid there; in G2 (asker Syrlig, right Saklig) and K2 (asker Snäll, right Syrlig) it is not, and the answer in the asker's own tone is a wrong one (S8).
 
 ## 7. Marknad and Dagens fynd
 
-**Marknad** is the site's second-hand marketplace, an area off the hub: members list used hardware as *annonser*, with seller stars, scams, bots and haggling. **Dagens fynd** are threads in the forum subsection Fyndtrådar, one per parody retailer, where the retailer's clerk posts new-product deals at fixed prices. A retailer never scams. Both use `listings.csv`; its `venue` is `marknad` or a retailer id.
+**Marknad** is the site's second-hand marketplace, an area off the hub: members list used hardware as *annonser*, with seller stars, scams, bots and haggling. **Dagens fynd** are threads in the forum subsection Fyndtrådar, one per parody retailer, where the retailer's clerk posts new-product deals at fixed prices. A retailer sells only its own new goods, each its speciality (Dennis, 24 Oct: processors at Unet, graphics and gaming at Webhallon, cooling and warranties at Eljätten, power and cables at Inkomplett, software and fixes at NetOffNet), never scams and has no bots or members in its thread; no retailer sells in Marknad. Both use `listings.csv`; its `venue` is `marknad` or a retailer id.
 
 **Fair value** of an item instance = the item's base value x `GRADE_PRICE_*` of its true grade: Toppklass x2, Utmärkt x1.5, Bra produkt x1, Missar målet x0.5, Undvik x0.2. `fair_value_likes` in `items.csv` is the grade-neutral base (the price at Bra produkt); its `award` column is the item's grade.
 
-**Listing** (an instance of a `listings.csv` template): `id, template_id, item_id, venue, seller_id, shown_award, true_award, flag, ask, cycle, state`. Ask = fair value x a random draw in the flag's band, rounded. The seller is a `sellers.csv` name in Marknad and on bot posts, otherwise the retailer's clerk.
+**Listing** (an instance of a `listings.csv` template): `id, template_id, item_id, venue, seller_id, shown_award, true_award, flag, ask, cycle, state`. Ask = fair value x a random draw in the flag's band, rounded. The seller is a `sellers.csv` name in Marknad, otherwise the retailer's clerk.
 
 | Flag | Ask band | Truth | Where |
 |---|---|---|---|
 | legit | `ASK_LEGIT_MIN` (x0.9) to `ASK_LEGIT_MAX` (x1.15) of fair | as shown | both |
 | bargain | `ASK_BARGAIN_MIN` (x0.6) to `ASK_BARGAIN_MAX` (x0.75) | as shown; fixed price | both |
 | scam | `ASK_SCAM_MIN` (x0.35) to `ASK_SCAM_MAX` (x0.6) of the shown grade's fair | arrives as Undvik | Marknad |
-| bot | `ASK_BOT_RATIO` (x0.9) of the shown grade's fair | nothing ever arrives | both |
+| bot | `ASK_BOT_RATIO` (x0.9) of the shown grade's fair | nothing ever arrives | Marknad |
+| hype (fake sale) | `ASK_HYPE_MIN` (x1.3) to `ASK_HYPE_MAX` (x1.5) of fair | as shown; stays in stock | Dagens fynd |
 
-**Tells:** in Marknad, a price far under the shown grade; a seller with 1 to 2 stars, or 5 stars and 2 sales or fewer; a bot seller with 0 sales and the same name on 3 annonser; text tells in `desc_sv` (P-04). Stars rise `REP_GAIN_PURCHASE` (1) after a delivered purchase; at 5 stars the seller asks `REP_DISCOUNT_5STAR` (5%) less. In Dagens fynd, a spam account instead of the clerk; a clerk's own post is always real.
+**Tells:** in Marknad, a price far under the shown grade; a seller with 1 to 2 stars, or 5 stars and 2 sales or fewer; a bot seller with 0 sales and the same name on 3 annonser; text tells in `desc_sv` (P-04). Stars rise `REP_GAIN_PURCHASE` (1) after a delivered purchase; at 5 stars the seller asks `REP_DISCOUNT_5STAR` (5%) less. In Dagens fynd every post is the clerk's and delivers; the trap is the fake sale, a REA or kampanj that costs more than the shop's normal post of the same item, and its text gives it away.
 
 | Retailer | Quirk (staples at 1.0 x fair, plus `DEAL_POSTS_PER_THREAD` (2) other posts per cycle) |
 |---|---|
-| Unet | Legit posts only at 1.0 x fair; never a bot post |
+| Unet | Legit posts at 1.0 to 1.15 x fair and the lagerrensning bargain; never a fake sale |
 | Webhallon | One legit post per cycle is a flash deal at `FLASH_DEAL_MULT` (x0.75) of its ask. It is drawn among all the thread's legit posts, staples included, so a staple can cost less than its fair value for one cycle |
 | Eljätten | Sells the Garantibevis (`WARRANTY_FAIR_VALUE` (12)), a key item. While one is held, every Marknad purchase asks whether to use it; a yes uses it up whatever arrives, and if the item arrives Undvik or never arrives it refunds `WARRANTY_REFUND` (80%) of the price |
 | Inkomplett | Every gear piece bought here, bargains included, arrives without its cable and runs at `CABLE_PENALTY` (x0.8) until a Strömkabel is held (fair `CABLE_FAIR_VALUE` (6)); the cashier offers one after the purchase |
@@ -188,7 +189,7 @@ A news board pays once, whatever the tone, so the wrong tone's penalty is final 
 
 **Store reps:** Unet and Webhallon each have a small subsection with a friendly rep NPC (hints on Awards, tells and the Kabel; no shop, no fights), as their real counterparts have official accounts. The other three retailers appear through deal posts only.
 
-**Cycle** (one counter): starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad or Fyndtrådar. Marknad shows `MARKET_LISTINGS_PER_CYCLE` (8) annonser, at most 2 per item; cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam; every cycle has a legit consumable; after boss 1 it adds the legit Toppklass GPU and the Undvik decoy for the Crysis gate, both annonser because only members scam. Each retailer thread shows its staples and the other posts; a cycle always includes one bargain and one bot post for the daily action.
+**Cycle** (one counter): starts after each boss and after `MARKET_REFRESH_SEC` (300s) of play when you enter Marknad or Fyndtrådar. Marknad shows `MARKET_LISTINGS_PER_CYCLE` (8) annonser, at most 2 per item; cycle 1 always has `MARKET_FIRST_CYCLE_SCAM` (1) Undvik scam; every cycle has a legit consumable; after boss 1 it adds the legit Toppklass GPU and the Undvik decoy for the Crysis gate, both annonser because only members scam. Each retailer thread shows its staples and `DEAL_POSTS_PER_THREAD` other posts: one bargain and one fake sale a cycle, each in a random shop's thread, and the shop's legit posts for the rest. The daily action picks from them.
 
 **Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try, spent once a tone is chosen. A haggle that succeeds keeps the annons at the new price, and the player can still walk away from it; a refused one withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
 
@@ -230,7 +231,7 @@ One slot, `user://save.json`, autosaved after room changes, battles, stage clear
 | position | room id, tile, facing and the ids of the pickups collected |
 | inventory | `{stacks, keys}`: at most `INV_SLOTS` (12) stacks `{item_id, grade, qty}` of up to `STACK_MAX` (9), with `nocable` on Inkomplett gear; `keys` is the key items outside the stacks (the Monsterkort, Strömkabel, Garantibevis, and the Returkvitto with `covers`, the purchase it takes back) |
 | equipment | `{chip, cooler, psu}`, each `{item_id, grade}` plus `nocable` when it came from Inkomplett |
-| market | the cycle and the play seconds and bosses it started at, the cycle of the last return, the cycle's annonser and deal posts, the Dagens fynd ids (`daily`), the sellers' stars and sales, the bot accounts and `held`, the Dagens fynd bargain held for you |
+| market | the cycle and the play seconds and bosses it started at, the cycle of the last return, the cycle's annonser and deal posts, the Dagens fynd ids (`daily`), the sellers' stars and sales, Marknad's bot account, `held` (the Dagens fynd bargain held for you) and `stale` (an old save's deal posts were dropped, so the next visit draws a new cycle) |
 | payouts | `{daily, daily_cycle}`: the Dagens fynd Gillas that paid and the cycle of the last Gilla (S8) |
 | encounters | the win counter per `area:enemy` (`repeat`) and the Repel steps left |
 | quests | the quest log: steps started, done and ticked, the facts and the wins |
