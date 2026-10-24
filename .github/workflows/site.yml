@@ -1,8 +1,10 @@
-# Builds the release sites image (tools/site/, docs/HOSTING.md "The release sites") and publishes it publicly on Docker
-# Hub as therealscienta/swecthegame-site. A push to main that changes tools/site/ tests it, builds it, runs it and
-# pushes `sha-<commit>`, plus `<VERSION>` (tools/site/VERSION) when that tag does not exist yet: bump VERSION to
+# Builds the release sites image (tools/site/, docs/HOSTING.md "The release sites") and publishes it to the PRIVATE
+# Docker Hub repository therealscienta/swecthegame. A push to main that changes tools/site/ tests it, builds it, runs
+# it and pushes `sha-<commit>`, plus `<VERSION>` (tools/site/VERSION) when that tag does not exist yet: bump VERSION to
 # publish a new version, which the server's compose file then pins. A pull request does the same without pushing.
-# The build context is tools/site/ alone, so nothing else of this private repository goes into the public image.
+# Before a push it checks that the repository exists and is private, so a push can never create it public (Docker Hub
+# makes a missing repository public by default). The build context is tools/site/ alone, so nothing else of this
+# repository goes into the image even so.
 # Needs the repository secrets DOCKERHUB_USER and DOCKERHUB_PAT (a Docker Hub access token with Read & Write).
 name: Release sites image
 
@@ -26,7 +28,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: docker.io/therealscienta/swecthegame-site
+  IMAGE: docker.io/therealscienta/swecthegame
 
 jobs:
   image:
@@ -82,6 +84,34 @@ jobs:
           set +e
           docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --user 10001:10001 swecthegame-site:ci python3 /app/sync.py --once
           [ $? -eq 2 ] || { echo "sync without settings should stop with exit 2"; exit 1; }
+
+      - name: Check that the Docker Hub repository is private
+        if: github.event_name != 'pull_request'
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USER }}
+          DH_PAT: ${{ secrets.DOCKERHUB_PAT }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+          repo = os.environ["IMAGE"].removeprefix("docker.io/")
+          namespace, name = repo.split("/")
+          def call(url, body=None, token=None):
+              headers = {"Content-Type": "application/json"} | ({"Authorization": "Bearer " + token} if token else {})
+              req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.load(resp)
+          try:
+              token = call("https://hub.docker.com/v2/users/login", {"username": os.environ["DH_USER"], "password": os.environ["DH_PAT"]})["token"]
+          except Exception as e:
+              sys.exit(f"::error::Could not log in to the Docker Hub API with DOCKERHUB_USER and DOCKERHUB_PAT ({e})")
+          try:
+              state = "private" if call(f"https://hub.docker.com/v2/namespaces/{namespace}/repositories/{name}", token=token).get("is_private") is True else "public"
+          except urllib.error.HTTPError as e:
+              state = "missing" if e.code == 404 else f"unreadable (HTTP {e.code})"
+          if state != "private":
+              sys.exit(f"::error::Docker Hub repository {repo} is {state}: create it as a private repository first, so a push cannot make the image public")
+          print(f"{repo} exists and is private")
+          PY
 
       - name: Is this version new?
         id: new

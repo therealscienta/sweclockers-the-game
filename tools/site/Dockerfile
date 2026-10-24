@@ -2,8 +2,8 @@
 #   web   nginx (the default command): /srv/game/current on 8080, /srv/downloads on 8081
 #   sync  python3 /app/sync.py: fills those folders from the repository's GitHub releases
 # The build context is this folder alone, so the image holds these files and nothing else of the repo: no game
-# files and no secrets (the tokens come from the environment at run time). It is published publicly on Docker Hub
-# by .github/workflows/site.yml. Both roles run as non-root, without capabilities, on a read-only filesystem with
+# files and no secrets (the tokens come from the environment at run time). .github/workflows/site.yml pushes it to
+# the private Docker Hub repository therealscienta/swecthegame. Both roles run as non-root, without capabilities, on a read-only filesystem with
 # a tmpfs on /tmp.
 
 ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
