@@ -1,0 +1,1 @@
+| 2026-10-24 | The battle Swec's shading pass | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | One `check_all.sh`, two engine screenshot runs of the battle and about ten Pillow previews in the container CPU; no Leonardo credits |
