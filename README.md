@@ -91,6 +91,7 @@ python3 tools/forge.py --check                                # sprites on disk 
 | [`docs/GDD-systems.md`](docs/GDD-systems.md), [`GDD-levels.md`](docs/GDD-levels.md), [`GDD-items.md`](docs/GDD-items.md) | Rules and numbers, the 19 rooms and 4 boss stages, items and the Marknad market |
 | [`docs/GDD-tech.md`](docs/GDD-tech.md) | Technical design: folders, display, input, autoloads, the `EncounterManager` contract, data formats |
 | [`docs/ART-BIBLE.md`](docs/ART-BIBLE.md) | The 16-colour palette and the sprite, tileset and UI spec |
+| [`docs/VISUAL-PROFILE.md`](docs/VISUAL-PROFILE.md) | The look of 1.0 on one page, drawn from the game's own art: frame, palette, the seven towns, people, UI, do and don't |
 | [`docs/CULTURE.md`](docs/CULTURE.md) | The site culture sheet that every joke and name is checked against |
 | [`docs/RELEASE.md`](docs/RELEASE.md) | How to make a release, and how to put it on itch.io if that is chosen |
 | [`docs/STORE-PAGE-SV.md`](docs/STORE-PAGE-SV.md) | Draft Swedish itch.io page text, including the Windows warning how-to |
