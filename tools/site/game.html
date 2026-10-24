@@ -19,7 +19,14 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 /* 16:9 like the game's 320x180 view, as large as the window allows below the bar. */
 .stage{width:min(100%, calc((100dvh - 9rem) * 16 / 9), 1280px);aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
 .stage iframe{display:block;width:100%;height:100%;border:0}
-.under{width:min(100%, calc((100dvh - 9rem) * 16 / 9), 1280px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem 1rem;color:var(--muted);font-size:.88rem}
+.under{width:min(100%, calc((100dvh - 9rem) * 16 / 9), 1280px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:.6rem 1rem;color:var(--muted);font-size:.88rem}
+/* The controls, as project.godot maps them (keyboard and pad). */
+.keys{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;margin:0;flex:1;min-width:min(100%,18rem)}
+.keys div{display:flex;gap:.4rem;align-items:baseline}
+.keys dt{flex:none}
+.keys dd{margin:0}
+kbd{font:inherit;font-size:.8rem;color:var(--text);background:var(--bar);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3rem}
+.note{flex-basis:100%;margin:0;font-size:.82rem}
 button{font:inherit;font-weight:600;color:var(--bg);background:var(--accent);border:0;border-radius:6px;padding:.35rem .8rem;cursor:pointer}
 button:hover,button:focus-visible{filter:brightness(1.1)}
 </style>
@@ -32,8 +39,15 @@ button:hover,button:focus-visible{filter:brightness(1.1)}
 <main>
 <div class="stage"><iframe id="game" src="spela/" title="SweClockers: The Game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></div>
 <div class="under">
-<span>Gå med piltangenterna eller WASD. Z eller mellanslag väljer, X går tillbaka, Esc eller P pausar.</span>
+<dl class="keys" aria-label="Kontroller">
+<div><dt><kbd>←↑↓→</kbd> <kbd>WASD</kbd></dt><dd>Gå</dd></div>
+<div><dt><kbd>Z</kbd> <kbd>Mellanslag</kbd></dt><dd>Välj, prata</dd></div>
+<div><dt><kbd>X</kbd></dt><dd>Tillbaka, öppna väskan. Håll in i strid för att fly</dd></div>
+<div><dt><kbd>M</kbd></dt><dd>Kartan</dd></div>
+<div><dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Paus</dd></div>
+</dl>
 <button id="full" type="button">Helskärm</button>
+<p class="note">Handkontroll fungerar också: styrkorset går, A väljer, B går tillbaka, Select visar kartan och Start pausar. Ljudet startar när du trycker på en tangent.</p>
 </div>
 </main>
 <script>
