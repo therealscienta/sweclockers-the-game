@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="__ROBOTS__">
+<title>SweClockers: The Game</title>
+<meta name="description" content="Spela SweClockers: The Game i webbläsaren, eller ladda ned det och kör det lokalt.">
+<style>
+:root{--bg:#111418;--bar:#1a1e24;--text:#e8eaed;--muted:#a3a9b4;--line:#2c323b;--accent:#f5b83d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.5rem 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+header h1{margin:0;line-height:0}
+header img{width:160px;height:auto;image-rendering:pixelated}
+a{color:var(--accent);font-weight:600}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:12px 16px}
+/* 16:9 like the game's 320x180 view, as large as the window allows below the bar. */
+.stage{width:min(100%, calc((100dvh - 9rem) * 16 / 9), 1280px);aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.stage iframe{display:block;width:100%;height:100%;border:0}
+.under{width:min(100%, calc((100dvh - 9rem) * 16 / 9), 1280px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem 1rem;color:var(--muted);font-size:.88rem}
+button{font:inherit;font-weight:600;color:var(--bg);background:var(--accent);border:0;border-radius:6px;padding:.35rem .8rem;cursor:pointer}
+button:hover,button:focus-visible{filter:brightness(1.1)}
+</style>
+</head>
+<body>
+<header>
+<h1><img src="__TITLE_LOGO__" alt="SweClockers: The Game" width="160" height="48"></h1>
+<a href="__DOWNLOAD_URL__">Ladda ned och kör spelet lokalt</a>
+</header>
+<main>
+<div class="stage"><iframe id="game" src="spela/" title="SweClockers: The Game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe></div>
+<div class="under">
+<span>Gå med piltangenterna eller WASD. Z eller mellanslag väljer, X går tillbaka, Esc eller P pausar.</span>
+<button id="full" type="button">Helskärm</button>
+</div>
+</main>
+<script>
+var game = document.getElementById("game");
+game.addEventListener("load", function () { game.focus(); });
+// The game scales its 320x180 view by whole numbers, so a frame of exactly 320k x 180k shows it without black bars.
+function fit() {
+  var stage = document.querySelector(".stage"), under = document.querySelector(".under");
+  var w = document.querySelector("main").clientWidth - 32;
+  var h = innerHeight - document.querySelector("header").offsetHeight - under.offsetHeight - 44;
+  var k = Math.max(1, Math.floor(Math.min(w / 320, h / 180)));
+  stage.style.width = under.style.width = (320 * k + 2) + "px";   // + the 1 px border on each side
+  stage.style.height = (180 * k + 2) + "px";
+}
+addEventListener("resize", fit);
+fit();
+document.getElementById("full").addEventListener("click", function () {
+  if (game.requestFullscreen) { game.requestFullscreen(); }
+  game.focus();
+});
+</script>
+</body>
+</html>

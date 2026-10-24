@@ -2,11 +2,12 @@
 """thegame-sync: publishes the GitHub releases of SweClockers: The Game to its two sites.
 
 Every INTERVAL seconds it reads the repository's releases:
-- the release GitHub marks Latest: its web zip is unpacked into GAME_DIR/<tag>/ and GAME_DIR/current points at it;
+- the release GitHub marks Latest: its web zip is unpacked into GAME_DIR/<tag>/ and GAME_DIR/current points at it
+  (served at GAME_URL/spela/; GAME_URL itself is GAME_DIR/site/index.html, the page around the game);
 - every published release (no drafts, no pre-releases): its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/,
   and DOWNLOAD_DIR/index.html lists them. A release removed on GitHub is removed here too.
 Every file is checked against the release's SHA256.txt before it is used. When something changed, the changed
-URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html and
+URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html, game.html and
 placeholder.html next to this file, with the title screen's
 logo and backdrop (title_logo.png, title_backdrop.png: copies of the game's assets that test_site.py keeps equal). docs/HOSTING.md, "The release sites", has the setup; test_site.py tests it.
 
@@ -48,6 +49,7 @@ CF_TOKEN = os.environ.get("CF_API_TOKEN", "")
 CF_ZONE = os.environ.get("CF_ZONE_ID", "")
 GAME_URL = os.environ.get("GAME_URL", "").rstrip("/") + "/"
 DOWNLOAD_URL = os.environ.get("DOWNLOAD_URL", "").rstrip("/") + "/"
+PLAY_URL = GAME_URL + "spela/"   # the game itself; GAME_URL is the page around it (game.html)
 GAME_DIR = Path(os.environ.get("GAME_DIR", "/srv/game"))
 DOWNLOAD_DIR = Path(os.environ.get("DOWNLOAD_DIR", "/srv/downloads"))
 STATE_DIR = Path(os.environ.get("STATE_DIR", "/srv/state"))
@@ -275,7 +277,7 @@ def sync_game(latest, state: dict, pending: set) -> None:
         ph.mkdir(exist_ok=True)
         (ph / "index.html").write_text(placeholder_html(), encoding="utf-8")
         point_current("placeholder")
-        pending.update([GAME_URL, GAME_URL + "index.html"])
+        pending.update([PLAY_URL, PLAY_URL + "index.html"])
         log("no Latest release with a web zip yet: the game shows a placeholder")
         return
     tag, asset = latest["tag_name"], pick(latest, "web")
@@ -307,10 +309,10 @@ def sync_game(latest, state: dict, pending: set) -> None:
     else:
         os.rename(staging, final)
         point_current(tag)
-    pending.update([GAME_URL] + [GAME_URL + f for f in files])
+    pending.update([PLAY_URL] + [PLAY_URL + f for f in files])
     state["game"] = {"tag": tag, "asset_id": asset["id"], "sha256": sha, "published": datetime.now(timezone.utc).isoformat()}
     log(f"game: {tag} is live")
-    keep = {tag, "placeholder"}
+    keep = {tag, "placeholder", "site"}
     versions = sorted((d for d in GAME_DIR.iterdir() if d.is_dir() and not d.name.startswith(".") and d.name not in keep),
                       key=lambda d: d.stat().st_mtime, reverse=True)
     for d in versions[KEEP_GAME_VERSIONS - 1:]:
@@ -373,6 +375,12 @@ def placeholder_html() -> str:
     return (TEMPLATES / "placeholder.html").read_text(encoding="utf-8").replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
 
 
+def game_page() -> str:
+    """The page at GAME_URL: a bar with the logo and the link to the downloads, and the game in a 16:9 frame."""
+    return ((TEMPLATES / "game.html").read_text(encoding="utf-8").replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
+            .replace("__TITLE_LOGO__", png_data_uri("title_logo.png")).replace("__DOWNLOAD_URL__", html.escape(DOWNLOAD_URL)))
+
+
 def write_if_changed(path: Path, text: str) -> bool:
     try:
         if path.read_text(encoding="utf-8") == text:
@@ -386,7 +394,8 @@ def write_if_changed(path: Path, text: str) -> bool:
 
 
 def sync_robots(state: dict, pending: set) -> None:
-    """robots.txt of both sites, the .noindex markers nginx turns into X-Robots-Tag, and the placeholder's meta tag."""
+    """robots.txt of both sites, the .noindex markers nginx turns into X-Robots-Tag, the placeholder's meta tag and the
+    page around the game (game.html), which carries the same tag."""
     for site_dir, url in ((GAME_DIR, GAME_URL), (DOWNLOAD_DIR, DOWNLOAD_URL)):
         site_dir.mkdir(parents=True, exist_ok=True)
         if write_if_changed(site_dir / "robots.txt", robots_txt()):
@@ -398,6 +407,9 @@ def sync_robots(state: dict, pending: set) -> None:
             marker.unlink(missing_ok=True)
     ph = GAME_DIR / "placeholder" / "index.html"
     if ph.exists() and write_if_changed(ph, placeholder_html()):
+        pending.update([PLAY_URL, PLAY_URL + "index.html"])
+    (GAME_DIR / "site").mkdir(exist_ok=True)
+    if write_if_changed(GAME_DIR / "site" / "index.html", game_page()):
         pending.update([GAME_URL, GAME_URL + "index.html"])
     if state.get("indexing") != INDEXING:
         if "indexing" in state:   # a switch: every response Cloudflare holds carries the old X-Robots-Tag

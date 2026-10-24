@@ -60,7 +60,8 @@ jobs:
       # Both roles the way the server runs them: read-only, no capabilities, non-root.
       - name: Run it and check the headers
         run: |
-          mkdir -p site/game/v1 site/downloads/files/v1.0.0
+          mkdir -p site/game/v1 site/game/site site/downloads/files/v1.0.0
+          printf '<html>around</html>' > site/game/site/index.html
           printf '<html></html>' > site/game/v1/index.html
           printf 'wasm' > site/game/v1/index.wasm
           ln -s v1 site/game/current
@@ -77,14 +78,18 @@ jobs:
           done
           docker inspect --format 'health: {{.State.Health.Status}}' web | tee /dev/stderr | grep -q healthy || { docker logs web; exit 1; }
           header() { curl -sfI "$1" | tr -d '\r' | grep -i "^$2:" ; }
-          header http://127.0.0.1:8080/index.wasm content-type | grep -q application/wasm
+          curl -sf http://127.0.0.1:8080/ | grep -q around   # the page around the game
+          header http://127.0.0.1:8080/ content-security-policy | grep -q "frame-src 'self'"
           header http://127.0.0.1:8080/ cache-control | grep -q no-cache
-          header http://127.0.0.1:8080/ content-security-policy | grep -q wasm-unsafe-eval
+          header http://127.0.0.1:8080/spela/index.wasm content-type | grep -q application/wasm
+          header http://127.0.0.1:8080/spela/ cache-control | grep -q no-cache
+          header http://127.0.0.1:8080/spela/ content-security-policy | grep -q wasm-unsafe-eval
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/spela)" = 301 ]
           header http://127.0.0.1:8081/ cache-control | grep -q no-cache
           header http://127.0.0.1:8081/files/v1.0.0/x.zip cache-control | grep -q immutable
           if curl -sf http://127.0.0.1:8081/files/ >/dev/null; then echo "/files/ lists its folder"; exit 1; fi
           # Closed to crawlers while the .noindex markers are there (sync.py, INDEXING), noai once they are gone.
-          for url in 8080/ 8080/index.wasm 8080/robots.txt 8081/ 8081/robots.txt 8081/files/v1.0.0/x.zip; do
+          for url in 8080/ 8080/spela/index.wasm 8080/robots.txt 8081/ 8081/robots.txt 8081/files/v1.0.0/x.zip; do
             header "http://127.0.0.1:$url" x-robots-tag | grep -q noindex || { echo "no noindex on $url"; exit 1; }
           done
           curl -sf http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /'
