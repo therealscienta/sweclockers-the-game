@@ -1,4 +1,6 @@
 room,col,row,sprite,what
-F1,10,0,eljatten,Eljätten clerk behind the Eljätten deal post (10 1)
-F1,13,0,inkomplett,Inkomplett cashier behind the Inkomplett deal post (13 1)
-F1,16,0,netoffnet,NetOffNet clerk behind the NetOffNet deal post (16 1)
+F1,4,1,unet,Unet clerk behind the Unet deal post (4 2)
+F1,7,1,webhallon,Webhallon clerk behind the Webhallon deal post (7 2)
+F1,10,1,eljatten,Eljätten clerk behind the Eljätten deal post (10 2)
+F1,13,1,inkomplett,Inkomplett cashier behind the Inkomplett deal post (13 2)
+F1,16,1,netoffnet,NetOffNet clerk behind the NetOffNet deal post (16 2)

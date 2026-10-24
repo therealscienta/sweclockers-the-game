@@ -969,14 +969,14 @@ def map_block(found, font):
 
 def fynd_room_block(found, font):
     """F1, the safe thread of the Fyndtrådar, from the hub tileset baked for the F area: the Dagens fynd board where the
-    layout's A is, the five deal posts along the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its clerk
-    in front, and the Kaffemaskin. The clerks stand there for the preview only: the game puts none in F1."""
+    layout's A is, the five deal posts a row in from the north wall (x 4, 7, 10, 13, 16 as in data/objects.csv) each with its
+    clerk behind it (data/clerks.csv; the game shows them from the waist up), and the Kaffemaskin."""
     layout = (ROOT / "data" / "rooms" / "F1.txt").read_text(encoding="utf-8").strip("\n")
     frames = area_sheet(found["ov_hub"], "F")
     posts = {4: "unet", 7: "webhallon", 10: "eljatten", 13: "inkomplett", 16: "netoffnet"}
     objects = {"A": found["ov_board_fynd"].anims["idle"][0],
                "S": lambda x, y: found["ov_shop_deal_" + posts[x]].anims["idle"][0]}
-    sprites = [(found[who].anims["idle"][0], (x, 2)) for x, who in posts.items()]
+    sprites = [(found[who].anims["idle"][0], (x, 1)) for x, who in posts.items()]
     sprites.append((found["swec_ov"].anims["idle_d"][0], (9, 7)))
     pic = room_from_tileset(frames, layout, "F", sprites, lock_door=False, objects=objects)
     blk = Image.new("RGBA", (pic.width, pic.height + 18), "#" + pix.PALETTE["0"])

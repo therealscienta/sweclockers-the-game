@@ -143,7 +143,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	expect((await likes()) === beforeSell + payout, `the sale paid ${payout} Likes`);
 
 	// 5. Fyndtrådar: the Unet clerk's staples.
-	await hook("teleport", "F1", 4, 2, 0, -1);
+	await hook("teleport", "F1", 4, 3, 0, -1);
 	await sleep(300);
 	await press("z", 200);
 	expect(await readUntil(listOpen), "Z at the Unet post reads the clerk's greeting and opens the list");

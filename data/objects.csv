@@ -9,11 +9,11 @@ M1,14,1,annons,annons_m1_2,ov_shop_annons
 M1,8,9,crumb,crumb_m1,ov_sign_crumb
 F1,1,1,kaffe,kaffe_f1,ov_kaffemaskin
 F1,1,3,fynd,fynd_f1,ov_board_fynd
-F1,4,1,deal,deal_unet,ov_shop_deal_unet
-F1,7,1,deal,deal_webhallon,ov_shop_deal_webhallon
-F1,10,1,deal,deal_eljatten,ov_shop_deal_eljatten
-F1,13,1,deal,deal_inkomplett,ov_shop_deal_inkomplett
-F1,16,1,deal,deal_netoffnet,ov_shop_deal_netoffnet
+F1,4,2,deal,deal_unet,ov_shop_deal_unet
+F1,7,2,deal,deal_webhallon,ov_shop_deal_webhallon
+F1,10,2,deal,deal_eljatten,ov_shop_deal_eljatten
+F1,13,2,deal,deal_inkomplett,ov_shop_deal_inkomplett
+F1,16,2,deal,deal_netoffnet,ov_shop_deal_netoffnet
 F1,1,7,crumb,crumb_f1,ov_sign_crumb
 D1,2,1,kaffe,kaffe_d1,ov_kaffemaskin
 D1,10,3,npc,stammisen_d1,stammisen

@@ -196,7 +196,7 @@ Exit gate: GDD v1 approved (M2). After M2 the GDD changes only through a logged 
 | Group | Count | Spec |
 |---|---|---|
 | Mascot (player) | 1 character, 3 views | Redrawn from your reference. Overworld 16×16: 4 directions × (idle, 4-frame walk). Side view 16×16: run 4 frames, jump, fall, stomp, hurt. Battle portrait 32×32: idle 2 frames, attack, hurt. The original bitmap is never shipped. |
-| NPCs | 8 | 16×16, 2-frame idle. 5 parody retailer clerks, hub guide, 2 others. Eljätten, Inkomplett and NetOffNet have no room tile: they stand behind their F1 deal posts as scenery (`data/clerks.csv`, PR #135) and double as post avatars. |
+| NPCs | 8 | 16×16, 2-frame idle. 5 parody retailer clerks, hub guide, 2 others. Eljätten, Inkomplett and NetOffNet have no room tile: they stand behind their F1 deal posts as scenery (`data/clerks.csv`, PR #135) and double as post avatars; since 24 Oct the Unet and Webhallon clerks stand behind theirs too, all five a row into the room, clear of the HUD. |
 | Trolls, bots and fanboys | 8 types | Battle portrait 32×32 each (idle 2 frames, hurt). Fanboy camps are colour-coded: Intal blue, AMDÖ red, Nvidja green. Trolls and bots also get a 16×16 sprite (4-frame walk, hurt) for boss stages. No overworld sprites, since enemies are hidden there. |
 | Bosses | 4 | Side-scroll sprites with 2 to 3 attack frames: Stationära mini-boss 32×32, overheating GPU 32×32, burnt PSU 32×32, final troll boss 48×48. |
 | Tilesets | 6 overworld + 4 boss-stage | Overworld sets of 64 slots (shared tiles plus decor fill 50 to 59): Hub (serves Startsidan and Fyndtrådar), Marknad, Stationära, Grafikkort, Kylning och överklockning, Övriga. Boss-stage sets of 48 slots reuse region palettes. |
