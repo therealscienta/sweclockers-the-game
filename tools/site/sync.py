@@ -9,9 +9,14 @@ Every file is checked against the release's SHA256.txt before it is used. When s
 URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html and
 placeholder.html next to this file. docs/HOSTING.md, "The release sites", has the setup; test_site.py tests it.
 
+INDEXING decides what crawlers are told. "blocked" (the default, until the game is announced): robots.txt disallows
+everything, every response says X-Robots-Tag: noindex (nginx reads the .noindex marker this script writes) and the
+pages carry the same meta tag. "allowed": search engines are welcome, the known AI crawlers are still disallowed and
+every response still says noai. Switching purges the whole zone, because cached responses carry the old header.
+
 Settings (environment): GITHUB_REPO (owner/name), GITHUB_TOKEN (read-only: Contents), GAME_URL, DOWNLOAD_URL,
 CF_API_TOKEN and CF_ZONE_ID (Cache Purge on that zone; without them nothing is purged), GAME_DIR, DOWNLOAD_DIR,
-STATE_DIR, INTERVAL (seconds), KEEP_GAME_VERSIONS. GITHUB_API and CF_API point the script at a test server.
+STATE_DIR, INTERVAL (seconds), KEEP_GAME_VERSIONS, INDEXING. GITHUB_API and CF_API point the script at a test server.
 
   sync.py            run forever
   sync.py --once     one pass, exit 1 if it failed
@@ -47,6 +52,7 @@ STATE_DIR = Path(os.environ.get("STATE_DIR", "/srv/state"))
 TEMPLATES = Path(__file__).resolve().parent
 INTERVAL = int(os.environ.get("INTERVAL", "300"))
 KEEP_GAME_VERSIONS = max(1, int(os.environ.get("KEEP_GAME_VERSIONS", "3")))
+INDEXING = os.environ.get("INDEXING", "blocked").strip().lower()   # "blocked" or "allowed"
 
 STATE = STATE_DIR / "state.json"
 HEARTBEAT = STATE_DIR / "heartbeat"
@@ -55,6 +61,11 @@ MAX_UNPACKED = 1 << 29   # the unpacked web build (it is about 45 MB)
 WEB_FILES = ("index.html", "index.js", "index.wasm", "index.pck")   # what makes a Godot web export
 GZIP_SUFFIXES = (".html", ".js", ".wasm", ".pck", ".json", ".svg", ".css")
 TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")   # used with fullmatch
+ROBOTS_TAG = {"blocked": "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai", "allowed": "noai, noimageai"}
+# Crawlers that collect for AI models or answer engines; kept out even when INDEXING is "allowed".
+AI_CRAWLERS = ("GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "anthropic-ai",
+               "CCBot", "Google-Extended", "Applebot-Extended", "PerplexityBot", "Perplexity-User", "Bytespider",
+               "meta-externalagent", "FacebookBot", "Amazonbot", "cohere-ai", "Diffbot", "Timpibot", "ImagesiftBot")
 MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december")
 
 
@@ -133,6 +144,20 @@ def read_asset(asset: dict) -> str:
         raise RuntimeError(f"{asset['name']} is unexpectedly large")
     with _github(f"/repos/{REPO}/releases/assets/{asset['id']}", "application/octet-stream") as resp:
         return resp.read(1 << 20).decode("utf-8")
+
+
+def purge_everything() -> None:
+    if not (CF_TOKEN and CF_ZONE):
+        log("no Cloudflare token or zone: not purging the zone")
+        return
+    req = urllib.request.Request(
+        f"{CF_API}/zones/{CF_ZONE}/purge_cache", method="POST", data=json.dumps({"purge_everything": True}).encode(),
+        headers={"Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json", "User-Agent": "thegame-sync"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        body = json.load(resp)
+    if not body.get("success"):
+        raise RuntimeError(f"Cloudflare purge failed: {body.get('errors')}")
+    log("purged the whole zone from Cloudflare")
 
 
 def purge(urls: list) -> None:
@@ -246,7 +271,7 @@ def sync_game(latest, state: dict, pending: set) -> None:
             return
         ph = GAME_DIR / "placeholder"
         ph.mkdir(exist_ok=True)
-        (ph / "index.html").write_text((TEMPLATES / "placeholder.html").read_text(encoding="utf-8"), encoding="utf-8")
+        (ph / "index.html").write_text(placeholder_html(), encoding="utf-8")
         point_current("placeholder")
         pending.update([GAME_URL, GAME_URL + "index.html"])
         log("no Latest release with a web zip yet: the game shows a placeholder")
@@ -333,6 +358,52 @@ def sync_downloads(all_releases: list, state: dict) -> bool:
     return changed
 
 
+# --- What crawlers are told -----------------------------------------------------------------------------------------
+
+def robots_txt() -> str:
+    if INDEXING == "blocked":
+        return "# Not open to search engines or other crawlers yet.\nUser-agent: *\nDisallow: /\n"
+    return ("# Search engines are welcome. Crawlers for AI models are not.\n"
+            + "".join(f"User-agent: {bot}\n" for bot in AI_CRAWLERS) + "Disallow: /\n\nUser-agent: *\nAllow: /\n")
+
+
+def placeholder_html() -> str:
+    return (TEMPLATES / "placeholder.html").read_text(encoding="utf-8").replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
+
+
+def write_if_changed(path: Path, text: str) -> bool:
+    try:
+        if path.read_text(encoding="utf-8") == text:
+            return False
+    except FileNotFoundError:
+        pass
+    tmp = path.with_name("." + path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+    return True
+
+
+def sync_robots(state: dict, pending: set) -> None:
+    """robots.txt of both sites, the .noindex markers nginx turns into X-Robots-Tag, and the placeholder's meta tag."""
+    for site_dir, url in ((GAME_DIR, GAME_URL), (DOWNLOAD_DIR, DOWNLOAD_URL)):
+        site_dir.mkdir(parents=True, exist_ok=True)
+        if write_if_changed(site_dir / "robots.txt", robots_txt()):
+            pending.add(url + "robots.txt")
+        marker = site_dir / ".noindex"
+        if INDEXING == "blocked":
+            marker.touch()
+        else:
+            marker.unlink(missing_ok=True)
+    ph = GAME_DIR / "placeholder" / "index.html"
+    if ph.exists() and write_if_changed(ph, placeholder_html()):
+        pending.update([GAME_URL, GAME_URL + "index.html"])
+    if state.get("indexing") != INDEXING:
+        if "indexing" in state:   # a switch: every response Cloudflare holds carries the old X-Robots-Tag
+            state["purge_everything"] = True
+        state["indexing"] = INDEXING
+        log(f"indexing: {INDEXING}")
+
+
 def swedish_date(iso) -> str:
     if not iso:
         return ""
@@ -363,6 +434,7 @@ def render_page(state: dict, latest_tag) -> None:
     body = "\n".join(cards) or '<p class="meta">Ingen version är släppt ännu. Titta in igen snart.</p>'
     page = ((TEMPLATES / "page.html").read_text(encoding="utf-8").replace("__RELEASES__", body)
             .replace("__GAME_URL__", html.escape(GAME_URL))
+            .replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
             .replace("__UPDATED__", html.escape(swedish_date(datetime.now(timezone.utc).isoformat()))))
     tmp = DOWNLOAD_DIR / ".index.html.tmp"
     tmp.write_text(page, encoding="utf-8")
@@ -391,6 +463,10 @@ def one_pass() -> None:
     pending = set(state.get("pending_purge", []))   # a purge that failed last time is retried
     failed = []   # the game and the downloads go on independently; what went live is recorded and purged below
     try:
+        sync_robots(state, pending)
+    except Exception as e:
+        failed.append(f"robots: {type(e).__name__}: {e}")
+    try:
         sync_game(latest, state, pending)
     except Exception as e:
         failed.append(f"game: {type(e).__name__}: {e}")
@@ -400,14 +476,19 @@ def one_pass() -> None:
         failed.append(f"downloads: {type(e).__name__}: {e}")
         page_changed = True   # list what did arrive
     latest_tag = latest["tag_name"] if latest else None
-    if page_changed or state.get("page_latest") != latest_tag or not (DOWNLOAD_DIR / "index.html").exists():
+    if (page_changed or state.get("page_latest") != latest_tag or state.get("page_indexing") != INDEXING
+            or not (DOWNLOAD_DIR / "index.html").exists()):
         render_page(state, latest_tag)
-        state["page_latest"] = latest_tag
+        state["page_latest"], state["page_indexing"] = latest_tag, INDEXING
         pending.update([DOWNLOAD_URL, DOWNLOAD_URL + "index.html"])
         log("downloads: page updated (" + (", ".join(sorted(state.get("downloads", {}), key=version_key, reverse=True)) or "no releases") + ")")
     state["pending_purge"] = sorted(pending)
     save_state(state)
-    if pending:
+    if state.get("purge_everything"):
+        purge_everything()
+        state["purge_everything"], state["pending_purge"] = False, []
+        save_state(state)
+    elif pending:
         purge(sorted(pending))
         state["pending_purge"] = []
         save_state(state)
@@ -424,6 +505,8 @@ def main() -> int:
         except FileNotFoundError:
             return 1
     missing = [n for n, v in (("GITHUB_REPO", REPO), ("GITHUB_TOKEN", TOKEN), ("GAME_URL", GAME_URL.strip("/")), ("DOWNLOAD_URL", DOWNLOAD_URL.strip("/"))) if not v]
+    if INDEXING not in ROBOTS_TAG:
+        missing.append(f"INDEXING (blocked or allowed, not {INDEXING!r})")
     if missing:
         log("missing settings: " + ", ".join(missing))
         return 2
