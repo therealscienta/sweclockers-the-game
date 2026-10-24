@@ -12,6 +12,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px}
 main{max-width:46rem;margin:0 auto;padding:2.5rem 0 3rem}
+/* The game's title screen: its backdrop (320x180) with the logo (160x48) 14 px from the top, as Menus draws it. */
+.hero{position:relative;aspect-ratio:16/9;margin:0 0 1.4rem;border-radius:12px;overflow:hidden;background:#24213a url(__TITLE_BACKDROP__) center/cover no-repeat;image-rendering:pixelated}
+.hero h1{position:absolute;left:25%;top:7.78%;width:50%;margin:0}
+.hero img{display:block;width:100%;height:auto;image-rendering:pixelated}
 h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem}
 h2{font-size:1.15rem;margin:2.2rem 0 .8rem}
 p{margin:.5rem 0}
@@ -34,7 +38,7 @@ footer{color:var(--muted);font-size:.85rem;margin-top:2.5rem}
 </head>
 <body>
 <main>
-<h1>SweClockers: The Game</h1>
+<header class="hero"><h1><img src="__TITLE_LOGO__" alt="SweClockers: The Game" width="160" height="48"></h1></header>
 <p class="lead">Rädda Sajten från troll, spam och chipkrig. Ett fanspel för alla som någonsin skrivit "Kan den köra Crysis?".</p>
 <p><a class="btn secondary" href="__GAME_URL__">Spela i webbläsaren</a></p>
 <h2>Ladda ned för Windows</h2>

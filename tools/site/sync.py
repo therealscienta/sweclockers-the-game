@@ -7,7 +7,8 @@ Every INTERVAL seconds it reads the repository's releases:
   and DOWNLOAD_DIR/index.html lists them. A release removed on GitHub is removed here too.
 Every file is checked against the release's SHA256.txt before it is used. When something changed, the changed
 URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html and
-placeholder.html next to this file. docs/HOSTING.md, "The release sites", has the setup; test_site.py tests it.
+placeholder.html next to this file, with the title screen's
+logo and backdrop (title_logo.png, title_backdrop.png: copies of the game's assets that test_site.py keeps equal). docs/HOSTING.md, "The release sites", has the setup; test_site.py tests it.
 
 INDEXING decides what crawlers are told. "blocked" (the default, until the game is announced): robots.txt disallows
 everything, every response says X-Robots-Tag: noindex (nginx reads the .noindex marker this script writes) and the
@@ -22,6 +23,7 @@ STATE_DIR, INTERVAL (seconds), KEEP_GAME_VERSIONS, INDEXING. GITHUB_API and CF_A
   sync.py --once     one pass, exit 1 if it failed
   sync.py --health   exit 0 if a pass succeeded within the last three intervals (the container's health check)
 """
+import base64
 import gzip
 import hashlib
 import html
@@ -404,6 +406,11 @@ def sync_robots(state: dict, pending: set) -> None:
         log(f"indexing: {INDEXING}")
 
 
+def png_data_uri(name: str) -> str:
+    """The title screen's images go into the page itself: no extra requests, and nothing more to cache or purge."""
+    return "data:image/png;base64," + base64.b64encode((TEMPLATES / name).read_bytes()).decode("ascii")
+
+
 def swedish_date(iso) -> str:
     if not iso:
         return ""
@@ -435,6 +442,8 @@ def render_page(state: dict, latest_tag) -> None:
     page = ((TEMPLATES / "page.html").read_text(encoding="utf-8").replace("__RELEASES__", body)
             .replace("__GAME_URL__", html.escape(GAME_URL))
             .replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
+            .replace("__TITLE_LOGO__", png_data_uri("title_logo.png"))
+            .replace("__TITLE_BACKDROP__", png_data_uri("title_backdrop.png"))
             .replace("__UPDATED__", html.escape(swedish_date(datetime.now(timezone.utc).isoformat()))))
     tmp = DOWNLOAD_DIR / ".index.html.tmp"
     tmp.write_text(page, encoding="utf-8")

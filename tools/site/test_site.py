@@ -162,6 +162,8 @@ def main() -> int:
               "the page lists them, without the draft and the release candidate")
         check("0.4.0" in page() and page().find("0.5.0") < page().index("0.4.0") and page().count("Senaste") == 1, "newest first, one Latest badge")
         check("6 november 2026" in page(), "dates are in Swedish")
+        check(page().count("data:image/png;base64,") == 2 and 'alt="SweClockers: The Game"' in page() and "__TITLE" not in page(),
+              "the page shows the title screen's logo and backdrop, inlined")
         check("https://game.test/" in fake.purges and "https://game.test/index.pck" in fake.purges
               and "https://download.test/" in fake.purges, "the changed URLs are purged", str(fake.purges))
 
@@ -214,6 +216,12 @@ def main() -> int:
         check(r.returncode == 2 and "INDEXING" in r.stdout, "an unknown INDEXING value stops it")
         r = run_sync(root, port, "--once")
         check(r.returncode == 0 and (dl / ".noindex").exists() and fake.purged_all == 2, "and back to blocked, with another purge")
+
+        repo = HERE.parent.parent
+        for copy, original in (("title_logo.png", "assets/ui/spr_ui_title_logo_logo.png"), ("title_backdrop.png", "assets/backdrops/bg_title_screen.png")):
+            if (repo / original).exists():   # not when the test runs from the image's folder alone
+                check((HERE / copy).read_bytes() == (repo / original).read_bytes(),
+                      f"{copy} is the same file as {original} (copy it again after a re-render)")
 
         env_less = subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), "--once"], env={"PATH": os.environ.get("PATH", "")},
                                   capture_output=True, text=True, timeout=60)
