@@ -436,6 +436,14 @@ def mb(n: int) -> str:
 
 
 
+def page_source() -> str:
+    """What the download page is made of besides the releases, so a new image with a changed page re-renders it."""
+    h = hashlib.sha256(GAME_URL.encode())
+    for name in ("page.html", "title_logo.png", "title_backdrop.png"):
+        h.update((TEMPLATES / name).read_bytes())
+    return h.hexdigest()
+
+
 def render_page(state: dict, latest_tag) -> None:
     have = state.get("downloads", {})
     cards = []
@@ -497,10 +505,11 @@ def one_pass() -> None:
         failed.append(f"downloads: {type(e).__name__}: {e}")
         page_changed = True   # list what did arrive
     latest_tag = latest["tag_name"] if latest else None
+    source = page_source()
     if (page_changed or state.get("page_latest") != latest_tag or state.get("page_indexing") != INDEXING
-            or not (DOWNLOAD_DIR / "index.html").exists()):
+            or state.get("page_source") != source or not (DOWNLOAD_DIR / "index.html").exists()):
         render_page(state, latest_tag)
-        state["page_latest"], state["page_indexing"] = latest_tag, INDEXING
+        state["page_latest"], state["page_indexing"], state["page_source"] = latest_tag, INDEXING, source
         pending.update([DOWNLOAD_URL, DOWNLOAD_URL + "index.html"])
         log("downloads: page updated (" + (", ".join(sorted(state.get("downloads", {}), key=version_key, reverse=True)) or "no releases") + ")")
     state["pending_purge"] = sorted(pending)

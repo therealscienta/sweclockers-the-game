@@ -1,0 +1,1 @@
+| 2026-10-24 | Download page re-render on a new image (tools/site/ 1.2.1) | Claude Code (VS Code) | Claude Opus 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | The page_source fingerprint; test_site.py passes, the new check fails on the old sync |
