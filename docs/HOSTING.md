@@ -2,6 +2,8 @@
 
 Dennis decided on 22 Oct to host the web build himself: on his own machine, with an nginx reverse proxy on that host and Cloudflare's proxy in front. A GitHub Actions workflow builds the image and publishes it to GitHub's container registry (ghcr.io), and the server pulls it. This is the one page for all of it.
 
+**The release sites (24 Oct)** are a second, separate setup: `swecthegame.se` plays the release GitHub marks Latest and `download.swecthegame.se` lists the Windows zip of every release, both filled from the GitHub Releases by `tools/site/`. See "The release sites" below; the rest of this page is the per-commit image.
+
 ```
 visitor --HTTPS--> Cloudflare --HTTPS (Full strict)--> nginx on the host --HTTP--> container, 127.0.0.1:8080
 ```
@@ -161,6 +163,30 @@ The first needs only curl: the page and the engine files come back, `index.wasm`
 | A build cannot reach github.com | The build downloads Godot from `GODOT_BASE_URL` (default GitHub's releases, `<version>-<release>/` folders). Behind a mirror: `--build-arg GODOT_BASE_URL=...` with the same file layout. The base image (`BASE_IMAGE`, `python:3.12-slim-bookworm`) only needs Python 3 and bash. |
 | The build log shows many `ERROR: Unable to load fontconfig` lines | Harmless: the base image has no fontconfig, Godot cannot look for system fonts, and the game draws its own font. The export is the same as one made with it (checked: the same size, and two builds differ by the same few hundred bytes whichever base they use). |
 | No sound until a click | The browser's autoplay rule, not the host (`CLAUDE.md`, the audio lock). |
+
+## The release sites
+
+Dennis decided on 23 Oct that releases, not commits, go public: `https://swecthegame.se/` is the web build of the release GitHub marks Latest, and `https://download.swecthegame.se/` is a Swedish page with the Windows zip of every published release (drafts and release candidates are left out). Nothing is built on the server and nothing reaches in from GitHub: the server polls.
+
+```
+tag vX.Y.Z -> release.yml -> GitHub Release (web zip, windows zip, SHA256.txt)
+                                  ^ polled every 5 minutes with a read-only token
+server: sync -> game/<tag>/ + game/current, downloads/files/<tag>/ + downloads/index.html -> Cloudflare purge
+        web  -> nginx: :8080 the game, :8081 the downloads (behind the host's proxy and Cloudflare)
+```
+
+| File | What it is |
+|---|---|
+| `tools/site/sync.py` | The sync (Python standard library only). It checks every file against the release's `SHA256.txt`, refuses a zip with a path outside its folder, unpacks the Latest web zip into `game/<tag>/`, gzips it as the `Dockerfile` does, points `game/current` at it in one step and keeps the last three builds; it copies each release's Windows zip to `downloads/files/<tag>/`, removes a release that is gone from GitHub, writes `downloads/index.html` and purges the changed URLs. A failed pass keeps what is live and is retried; `--health` fails after three intervals without a good pass. |
+| `tools/site/page.html`, `placeholder.html` | The download page (its text is from `docs/STORE-PAGE-SV.md`) and the page the game shows before the first release. |
+| `tools/site/nginx.conf` | The two servers. The game is `no-cache` (Godot's file names never change) with a CSP that allows `'unsafe-eval'` (`JavaScriptBridge.eval`) and `'wasm-unsafe-eval'`; a zip is `immutable` because its name holds the version; the page is `no-cache`. |
+| `tools/site/Dockerfile`, `VERSION` | One image, two roles (nginx by default, `python3 /app/sync.py` for the sync). Its build context is `tools/site/` alone, so the image holds those files and nothing else of this repository. |
+| `tools/site/test_site.py` | Runs the sync against a fake GitHub (with the redirect to signed storage that must not get the token) and a fake Cloudflare: no release, first releases, nothing new, replaced files, a bad checksum, a removed release, a zip that escapes its folder, no settings. |
+| `.github/workflows/site.yml` | On a change to `tools/site/`: the test, a build, a run of both roles read-only, then a check that the Docker Hub repository `therealscienta/swecthegame` exists and is private (Docker Hub would create a missing one public), and a push as `:sha-<commit>`, and `:<VERSION>` when that tag is new. Needs the secrets `DOCKERHUB_USER` and `DOCKERHUB_PAT`. The free Docker Hub plan has one private repository, and this image is the only one that needs it (the per-commit game image is on ghcr.io). |
+
+The server side is one compose stack in Dennis's infra repository (`docker-gitops`, `environments/dmz/swecthegame`), which pins the image version and holds no secrets; the server pulls the private image with a read-only Docker Hub token kept in Dockhand's registry settings. The settings come from its environment: `GITHUB_REPO`, `GITHUB_TOKEN` (fine-grained, this repository only, Contents: Read-only), `GAME_URL`, `DOWNLOAD_URL`, `CF_API_TOKEN` and `CF_ZONE_ID` (Cache Purge on the zone only). In Cloudflare the game's host needs a Cache Rule with an edge TTL that ignores the origin (its files say `no-cache`) and the downloads host one that follows the origin.
+
+To change the page or the sync: edit `tools/site/`, run `python3 tools/site/test_site.py`, bump `tools/site/VERSION`, merge, and move the tag in the stack. A release of the game itself needs nothing here: tagging it is enough, and it is live within about five minutes of `release.yml` finishing.
 
 ## Checked and not checked
 

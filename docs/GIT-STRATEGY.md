@@ -103,4 +103,4 @@ Settings, General, Pull Requests: allow merge commits (the recipe above is writt
 - **A rolling build off `main`.** Not planned. `:main` serves web testers and the Actions tab builds an exe on demand.
 - **Backport automation.** A label that opens the backport PR with a bot is possible; the manual recipe is short enough for now.
 - **Cleanup.** `world-1.0` was merged into `main` by #190 and can be deleted.
-- **Files in a private repository.** Release files can only be downloaded by people with access to the repository. A tester outside it gets the zip from Dennis (or from itch.io, `docs/RELEASE.md`).
+- **Files in a private repository.** Release files can only be downloaded by people with access to the repository. The release sites (24 Oct, live once the domain is set up) mirror them publicly: `download.swecthegame.se` has every release's Windows zip and `swecthegame.se` plays the Latest one (`docs/HOSTING.md`, "The release sites").

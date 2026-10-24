@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladda ned SweClockers: The Game</title>
+<meta name="description" content="Ladda ned SweClockers: The Game för Windows, eller spela det i webbläsaren.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#16181d;--muted:#5b616e;--line:#dde1e7;--accent:#c4122f;--accent-text:#fff;--code:#eef0f3;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1e24;--text:#e8eaed;--muted:#a3a9b4;--line:#2c323b;--accent:#e2344f;--accent-text:#fff;--code:#232830;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px}
+main{max-width:46rem;margin:0 auto;padding:2.5rem 0 3rem}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:2.2rem 0 .8rem}
+p{margin:.5rem 0}
+a{color:var(--accent)}
+.lead{color:var(--muted);margin-bottom:1.4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem 1.3rem;margin:0 0 .9rem}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .8rem}
+.head h3{margin:0;font-size:1.1rem}
+.badge{background:var(--accent);color:var(--accent-text);border-radius:99px;font-size:.75rem;font-weight:600;padding:.1rem .55rem}
+.meta{color:var(--muted);font-size:.92rem}
+.btn{display:inline-block;margin:.8rem 0 .6rem;background:var(--accent);color:var(--accent-text);text-decoration:none;font-weight:600;border-radius:8px;padding:.6rem 1rem}
+.btn:hover,.btn:focus-visible{filter:brightness(1.1)}
+.btn.secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.hash{font-size:.8rem;color:var(--muted)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border-radius:4px;padding:.05rem .3rem;overflow-wrap:anywhere}
+ol{padding-left:1.3rem}
+li{margin:.3rem 0}
+footer{color:var(--muted);font-size:.85rem;margin-top:2.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>SweClockers: The Game</h1>
+<p class="lead">Rädda Sajten från troll, spam och chipkrig. Ett fanspel för alla som någonsin skrivit "Kan den köra Crysis?".</p>
+<p><a class="btn secondary" href="__GAME_URL__">Spela i webbläsaren</a></p>
+<h2>Ladda ned för Windows</h2>
+__RELEASES__
+<h2>Så startar du spelet</h2>
+<ol>
+<li>Ladda ned zip-filen, högerklicka och välj <strong>Extrahera alla</strong>.</li>
+<li>Starta spelet från den nya mappen. Kör du det direkt från zip-filen saknas filer.</li>
+</ol>
+<p>Varnar webbläsaren redan vid nedladdningen att filen inte laddas ned ofta, välj <strong>Behåll</strong>.</p>
+<h2>Windows säger att appen är okänd</h2>
+<p>Windows kan visa rutan "Windows har skyddat datorn" när du startar spelet. Det beror på att filen inte är signerad. Ett signeringscertifikat kostar pengar, och det här är ett hobbyprojekt.</p>
+<ol>
+<li>Klicka på <strong>Mer information</strong> i rutan. Då visas appens namn och utgivaren, som står som "Okänd utgivare".</li>
+<li>Klicka på <strong>Kör ändå</strong>.</li>
+</ol>
+<p>Spelet behöver ingen installation och inget konto. Vill du hellre slippa allt det här kan du <a href="__GAME_URL__">spela webbversionen</a>, som är exakt samma spel.</p>
+<h2>Kontrollera filen</h2>
+<p>Varje zip-fil har en SHA-256-summa ovan. I PowerShell visar <code>Get-FileHash .\filnamn.zip</code> summan för filen du laddat ned, och den ska vara densamma.</p>
+<footer>Ett fanprojekt, inte ett officiellt SweClockers-spel. Senast uppdaterad __UPDATED__.</footer>
+</main>
+</body>
+</html>

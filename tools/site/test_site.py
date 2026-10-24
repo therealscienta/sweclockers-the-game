@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Tests sync.py against a fake GitHub releases API and a fake Cloudflare, in a temporary folder.
+
+  python3 tools/site/test_site.py        prints one line per case and "SITE TEST PASS" (exit 0) or the failures
+
+Python's standard library only, no network and no Docker. The fake GitHub answers an asset download with a redirect to
+another host name, as GitHub does, and that host refuses a request that still carries the token. The game zips are
+tiny stand-ins with the four files a Godot web export has, so no game file is involved.
+"""
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.parse
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = "owner/game"
+TOKEN, CF_TOKEN, ZONE = "test-token", "test-cf-token", "zone1"
+FAILURES = []
+
+
+class Fake:
+    """The releases the fake GitHub serves, the asset bytes and the purges Cloudflare got."""
+
+    def __init__(self):
+        self.releases, self.blobs, self.purges, self.next_id = [], {}, [], 100
+
+    def asset(self, name: str, data: bytes) -> dict:
+        self.next_id += 1
+        self.blobs[self.next_id] = data
+        return {"id": self.next_id, "name": name, "size": len(data)}
+
+    def release(self, tag, date, latest=False, prerelease=False, draft=False, marker="", bad_sum=False, evil=False):
+        files = {"index.html": f"<html><body>{tag} {marker}</body></html>".encode() + b" " * 2000,
+                 "index.js": b"js " * 1000, "index.wasm": b"\0asm" + b"\1" * 5000, "index.pck": b"GDPC" + bytes(range(256)) * 20}
+        if evil:
+            files["../../escape.txt"] = b"x"
+        web = zip_of(files)
+        win = zip_of({"SweClockers_the_Game.exe": f"MZ {tag} {marker}".encode() * 100})
+        wn, xn = f"SweClockers_the_Game_web_{tag}_abc1234.zip", f"SweClockers_the_Game_windows_{tag}_abc1234.zip"
+        sums = f"{hashlib.sha256(web).hexdigest()}  {wn}\n{'0' * 64 if bad_sum else hashlib.sha256(win).hexdigest()}  {xn}\n"
+        return {"tag_name": tag, "published_at": date, "draft": draft, "prerelease": prerelease, "latest": latest,
+                "assets": [self.asset(wn, web), self.asset(xn, win), self.asset("SHA256.txt", sums.encode()), self.asset("BUILD.txt", b"b")]}
+
+
+def zip_of(files: dict) -> bytes:
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return b.getvalue()
+
+
+def serve(fake: Fake) -> int:
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def send(self, code, body=b"", extra=None):
+            self.send_response(code)
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            url = urllib.parse.urlsplit(self.path)
+            if url.path.startswith("/storage/"):   # the signed storage GitHub redirects to
+                if self.headers.get("Authorization"):
+                    return self.send(400, b"Only one auth mechanism allowed")
+                return self.send(200, fake.blobs[int(url.path.rsplit("/", 1)[1])])
+            if self.headers.get("Authorization") != "Bearer " + TOKEN:
+                return self.send(401, b'{"message":"Bad credentials"}')
+            base = f"/repos/{REPO}/releases"
+            if url.path == base:
+                page = int(urllib.parse.parse_qs(url.query)["page"][0])
+                return self.send(200, json.dumps(fake.releases[(page - 1) * 100:page * 100]).encode())
+            if url.path == base + "/latest":
+                latest = [r for r in fake.releases if r["latest"] and not r["draft"] and not r["prerelease"]]
+                return self.send(200, json.dumps(latest[0]).encode()) if latest else self.send(404, b"{}")
+            if url.path.startswith(base + "/assets/") and self.headers.get("Accept") == "application/octet-stream":
+                aid = url.path.rsplit("/", 1)[1]
+                return self.send(302, extra={"Location": f"http://localhost:{port}/storage/{aid}"})
+            self.send(404, b"{}")
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == f"/cf/zones/{ZONE}/purge_cache" and self.headers.get("Authorization") == "Bearer " + CF_TOKEN:
+                fake.purges += body["files"]
+                return self.send(200, b'{"success":true,"errors":[]}')
+            self.send(403, b'{"success":false,"errors":["denied"]}')
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return port
+
+
+def run_sync(root: Path, port: int, *args) -> subprocess.CompletedProcess:
+    env = dict(os.environ, GITHUB_API=f"http://127.0.0.1:{port}", CF_API=f"http://127.0.0.1:{port}/cf",
+               GITHUB_REPO=REPO, GITHUB_TOKEN=TOKEN, CF_API_TOKEN=CF_TOKEN, CF_ZONE_ID=ZONE,
+               GAME_URL="https://game.test/", DOWNLOAD_URL="https://download.test/",
+               GAME_DIR=str(root / "game"), DOWNLOAD_DIR=str(root / "downloads"), STATE_DIR=str(root / "state"))
+    return subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), *args], env=env, capture_output=True, text=True, timeout=120)
+
+
+def check(ok: bool, what: str, detail: str = "") -> None:
+    print(("ok   " if ok else "FAIL ") + what)
+    if not ok:
+        FAILURES.append(what)
+        if detail:
+            print("     " + detail.strip().replace("\n", "\n     "))
+
+
+def main() -> int:
+    fake = Fake()
+    port = serve(fake)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        game, dl = root / "game", root / "downloads"
+
+        def page() -> str:
+            return (dl / "index.html").read_text(encoding="utf-8")
+
+        def live() -> str:
+            return (game / "current" / "index.html").read_text(encoding="utf-8")
+
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0, "no release yet: the pass succeeds", r.stdout + r.stderr)
+        check("släpps snart" in live(), "no release yet: the game shows the placeholder")
+        check("Ingen version" in page(), "no release yet: the download page says so")
+        check(run_sync(root, port, "--health").returncode == 0, "a successful pass makes --health pass")
+
+        fake.releases = [fake.release("v0.7.0", "2026-12-03T10:00:00Z", draft=True),
+                         fake.release("v0.6.0-rc.1", "2026-12-02T10:00:00Z", prerelease=True),
+                         fake.release("v0.5.0", "2026-11-06T09:30:00Z", latest=True, marker="first"),
+                         fake.release("v0.4.0", "2026-10-24T12:00:00Z")]
+        fake.purges.clear()
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0, "first releases: the pass succeeds", r.stdout + r.stderr)
+        check(os.readlink(game / "current") == "v0.5.0" and "first" in live(), "the game is the Latest release")
+        check((game / "current" / "index.wasm.gz").is_file(), "the game's big files are gzipped next to the originals")
+        check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.4.0", "v0.5.0"], "downloads hold the published releases only")
+        check("Version 0.5.0" in page() and "Version 0.4.0" in page() and "0.6.0" not in page() and "0.7.0" not in page(),
+              "the page lists them, without the draft and the release candidate")
+        check("0.4.0" in page() and page().find("0.5.0") < page().index("0.4.0") and page().count("Senaste") == 1, "newest first, one Latest badge")
+        check("6 november 2026" in page(), "dates are in Swedish")
+        check("https://game.test/" in fake.purges and "https://game.test/index.pck" in fake.purges
+              and "https://download.test/" in fake.purges, "the changed URLs are purged", str(fake.purges))
+
+        fake.purges.clear()
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and not fake.purges, "a pass with nothing new changes and purges nothing", r.stdout)
+
+        fake.releases = [fake.release("v0.5.0", "2026-11-06T09:30:00Z", latest=True, marker="rebuilt") if x["tag_name"] == "v0.5.0" else x
+                         for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and "rebuilt" in live(), "a release whose files were replaced on GitHub goes live again", r.stdout + r.stderr)
+
+        fake.releases = [fake.release("v0.6.0", "2026-11-27T08:00:00Z", latest=True, marker="new", bad_sum=True)] + \
+                        [dict(x, latest=False) for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 1 and "SHA256.txt says" in r.stderr + r.stdout, "a zip that does not match SHA256.txt fails the pass", r.stdout + r.stderr)
+        check(not (dl / "files" / "v0.6.0").exists() and not any(p.name.startswith(".") for p in (dl / "files").iterdir()),
+              "the bad zip is not published and leaves nothing behind")
+        check("new" in live(), "the game, whose own zip matched, still went live")
+        check(run_sync(root, port, "--health").returncode == 0, "--health still passes right after one failed pass")
+
+        fake.releases = [x for x in fake.releases if x["tag_name"] != "v0.4.0"]
+        fake.releases[0] = fake.release("v0.6.0", "2026-11-27T08:00:00Z", latest=True, marker="new")
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0, "the fixed release: the pass succeeds", r.stdout + r.stderr)
+        check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.5.0", "v0.6.0"] and "0.4.0" not in page(),
+              "a release removed on GitHub is removed from the downloads")
+
+        fake.releases = [fake.release("v0.8.0", "2026-12-01T08:00:00Z", latest=True, evil=True)] + [dict(x, latest=False) for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 1 and "unsafe path" in r.stderr + r.stdout, "a web zip with a path outside its folder is refused", r.stdout + r.stderr)
+        check(os.readlink(game / "current") == "v0.6.0" and not (root / "escape.txt").exists() and not (game.parent / "escape.txt").exists(),
+              "the game stays on the last good build and nothing is written outside")
+        check(not any(p.name.startswith(".staging") for p in game.iterdir()), "the refused build leaves no staging folder")
+
+        env_less = subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), "--once"], env={"PATH": os.environ.get("PATH", "")},
+                                  capture_output=True, text=True, timeout=60)
+        check(env_less.returncode == 2 and "missing settings" in env_less.stdout, "without its settings it stops and names them")
+        secrets = [p.name for p in HERE.iterdir() if p.is_file() and p.suffix in (".py", ".html", ".conf", "") and p.name != "test_site.py"
+                   and any(t in p.read_text(encoding="utf-8", errors="ignore") for t in ("ghp_", "github_pat_", "Bearer ey"))]
+        check(not secrets, "no token-shaped string in the image's files", str(secrets))
+    print("SITE TEST PASS" if not FAILURES else f"SITE TEST FAIL ({len(FAILURES)})")
+    return 0 if not FAILURES else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
