@@ -329,9 +329,6 @@ func _buy(listing: Dictionary) -> void:
 func _after_retail_purchase(listing: Dictionary, result: Dictionary, item_name: String) -> void:
 	var retailer := String(listing.venue)
 	var clerk := "npc_fynd_%s_name" % retailer
-	if result.outcome == "bot":
-		await _say(["npc_marknad_buy_bot"])
-		return
 	await _say(["ui_trade_bought"], {"item": item_name})
 	await _bark("npc_fynd_%s_thanks" % retailer, clerk)
 	match retailer:
@@ -353,11 +350,11 @@ func _after_retail_purchase(listing: Dictionary, result: Dictionary, item_name: 
 				await _say(["npc_fynd_netoffnet_receipt"], {}, clerk)
 
 
-## The cashier's "do you want a cable with that": Ja buys the Strömkabel of the thread for its price.
+## The cashier's "do you want a cable with that": Ja buys the thread's cheapest Strömkabel (never its REA) for its price.
 func _offer_cable(clerk: String) -> void:
 	var cable: Dictionary = {}
 	for post in market.thread_listings("inkomplett"):
-		if post.item_id == Inventory.KEY_CABLE:
+		if post.item_id == Inventory.KEY_CABLE and (cable.is_empty() or market.price_of(post) < market.price_of(cable)):
 			cable = post
 	if cable.is_empty():
 		return

@@ -355,7 +355,7 @@ NEWS_MAX_PAYOUTS,5,count,One article at start and one after each boss
 DAILY_LIKES_BASE,20,likes,Times (1 + DAILY_RANK_BONUS * rank index)
 DAILY_POINTS_BASE,60,points,
 DAILY_RANK_BONUS,0.1,ratio,
-DAILY_FAIL_LIKES,6,likes,Gilla on a bot post
+DAILY_FAIL_LIKES,6,likes,Gilla on the fake sale
 DAILY_MAX_PAYOUTS,6,count,Per save
 HELP_LIKES_BASE,18,likes,Times area multiplier
 HELP_POINTS_BASE,70,points,Times area multiplier
@@ -375,7 +375,9 @@ ASK_BARGAIN_MIN,0.6,ratio,"Fixed price, no haggling"
 ASK_BARGAIN_MAX,0.75,ratio,
 ASK_SCAM_MIN,0.35,ratio,Of fair value at the shown grade; true grade is Undvik
 ASK_SCAM_MAX,0.6,ratio,
-ASK_BOT_RATIO,0.9,ratio,Of fair value at the shown grade; nothing is ever delivered
+ASK_BOT_RATIO,0.9,ratio,Of fair value at the shown grade; nothing is ever delivered (Marknad only: bots are member accounts)
+ASK_HYPE_MIN,1.3,ratio,"A retailer's fake sale (REA above the normal price), of fair value; it delivers"
+ASK_HYPE_MAX,1.5,ratio,
 SELL_RATE,0.5,ratio,Of fair value at the true grade
 MIN_BUY_RATIO,0.57,ratio,Lowest possible effective buy price; must stay above SELL_RATE + PERK_HEDERSMEDLEM_SELL_BONUS
 HAGGLE_FLOOR,0.765,ratio,Marknad legit ask minimum after the biggest haggle

@@ -161,11 +161,11 @@ async function walk(page, logs, key, done, maxTaps = 40) {
 	const listed = () => logs.filter((l) => l.startsWith("[S8] fynd cycle")).length;
 	const posts = ((logs.find((l) => l.startsWith("[S8] fynd cycle")) || "").split(" posts ")[1] || "").split(",");
 	const bargain = posts.findIndex((p) => p.endsWith(":bargain"));
-	expect(posts.length === 4 && bargain >= 0 && posts.filter((p) => p.endsWith(":bot")).length === 1, `the board lists 4 posts with one bargain and one bot (${posts.join(" ")})`);
+	expect(posts.length === 4 && bargain >= 0 && posts.filter((p) => p.endsWith(":hype")).length === 1, `the board lists 4 posts with one bargain and one fake sale (${posts.join(" ")})`);
 	await shot("s8-5-fynd-list.png");
 	await press("x", 300); // btn_b
 	await sleep(600);
-	expect(!logs.some((l) => / (bargain|legit|bot) likes /.test(l)) && !state().includes(`likes=${lib.likes(20)}`), "B leaves the list and pays nothing");
+	expect(!logs.some((l) => / (bargain|legit|hype) likes /.test(l)) && !state().includes(`likes=${lib.likes(20)}`), "B leaves the list and pays nothing");
 	await press("z", 100);
 	expect(await waitFor(logs, "[S8] fynd cycle", 6000, 2) && listed() === 2, "Z again opens the list at once (the try was not spent)");
 	await sleep(700);

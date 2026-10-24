@@ -33,8 +33,12 @@ const POWER_KEYS: Dictionary[String, String] = {
 	"toppklass": "GRADE_POWER_TOPPKLASS", "utmarkt": "GRADE_POWER_UTMARKT", "bra_produkt": "GRADE_POWER_BRA",
 	"missar_malet": "GRADE_POWER_MISSAR", "undvik": "GRADE_POWER_UNDVIK",
 }
-## The slot of each gear piece the player shops for, and the retail it is bought at (fair value, 1.0 at a staple).
+## The slot of each gear piece the player shops for, and the retail it is bought at (fair value, 1.0 at a staple): Unet's chip,
+## Inkomplett's PSU and Eljätten's cooler.
 const SHOP: Dictionary[String, String] = {"chip": "chip_quadcore", "psu": "psu_stabil", "cooler": "cool_orkan"}
+## Inkomplett sends the PSU without its cable, so the player buys the Strömkabel with it (the cashier offers it) and the PSU
+## runs at full power.
+const CABLE_WITH: Dictionary[String, String] = {"psu": "key_kabel"}
 ## The Toppklass GPU: Marknad's legit annons asks 0.9 to 1.0 of its fair value (55 x GRADE_PRICE_TOPPKLASS), the player pays the middle.
 const GPU_PRICE_SHARE := 0.95
 ## The boss battles of the four threads (data/encounters.csv B1 to B4), the rank the design plays each at (docs/GDD-bosses.md: Veteran, Hedersmedlem,
@@ -443,11 +447,13 @@ func _shop(h: Dictionary) -> void:
 		if h.gear.has(slot):
 			continue
 		var item_id: String = SHOP[slot]
-		var price := _fair(item_id)
+		var price := _fair(item_id) + (_fair(CABLE_WITH[slot]) if CABLE_WITH.has(slot) and not h.keys.has("cable") else 0)
 		var reserve := roundi(_fair("key_monsterkort") * GPU_PRICE_SHARE) if (h.boss.has(1) and not h.keys.has("gpu")) else 0
 		if int(h.likes) >= price + reserve and (slot != "cooler" or h.boss.has(1)):  # Eljätten's cooler is a stop on the way back from the first boss
 			_gain_likes(h, -price)
 			h.gear[slot] = {"item_id": item_id, "grade": String(_items[item_id].award)}
+			if CABLE_WITH.has(slot):
+				h.keys["cable"] = true
 
 
 ## A heal item on the overworld when HP is low.

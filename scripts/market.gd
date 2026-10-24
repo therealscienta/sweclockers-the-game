@@ -11,6 +11,10 @@ extends Node
 ## (`undvik` for a scam, `none` for a bot). `state` is open, sold or gone. The price is `price_of()`: the ask, less 5% from a
 ## five-star veteran, less the haggled share.
 ##
+## Marknad is the members' second-hand market (legit, bargain, scam and bot annonser); the retailer threads hold only the
+## shops' own new goods, each shop its speciality (legit, bargain and hype posts, all from its clerk). A hype post is a fake
+## sale: a REA priced above the normal post, which delivers.
+##
 ## One cycle counter serves Marknad and the five retailer threads (docs/GDD-systems.md section 7): it starts at the first visit,
 ## after each boss, and after MARKET_REFRESH_SEC of play when the player enters Marknad or Fyndtrådar.
 
@@ -39,13 +43,17 @@ var cycle_playtime := 0.0
 var cycle_bosses := 0
 var return_cycle := 0
 var listings: Array[Dictionary] = []
-## The four posts of the cycle's Daily find (docs/GDD-systems.md section 6): one bargain, one bot, two legit. S8 reads them.
+## The four posts of the cycle's Daily find (docs/GDD-systems.md section 6): one bargain, one fake sale (hype), two legit.
+## S8 reads them.
 var daily_ids: Array[String] = []
 ## The bargain the player Gilla'd on the Dagens fynd board (S8, docs/GDD-tech.md section 13): it is held for them at its price,
 ## so it stays in its thread through new cycles until it is bought or the next Gilla'd bargain takes its place.
 var held_id := ""
 var sellers: Dictionary = {}  ## seller id -> {stars, sales}; created the first time a listing names it
-var bot_names: Dictionary = {}  ## "marknad" and "threads" -> the seller id of this cycle's bot account
+var bot_names: Dictionary = {}  ## "marknad" -> the seller id of this cycle's bot account (bots are members, so Marknad only)
+## A save from before the retailers kept to their own goods held posts that no longer fit their templates; they are dropped
+## on load and the next visit draws a new cycle.
+var stale := false
 
 var _templates: Array[Dictionary] = []
 var _seller_rows: Dictionary[String, Dictionary] = {}
@@ -86,7 +94,7 @@ static func bosses_cleared() -> int:
 ## True when entering Marknad or a retailer thread should draw new listings: the first visit, a boss cleared since the last
 ## cycle (MARKET_REFRESH_ON_BOSS) or MARKET_REFRESH_SEC of play.
 func is_due() -> bool:
-	if cycle == 0:
+	if cycle == 0 or stale:
 		return true
 	if Game.const_int("MARKET_REFRESH_ON_BOSS") == 1 and bosses_cleared() > cycle_bosses:
 		return true
@@ -107,8 +115,9 @@ func start_cycle() -> void:
 	cycle += 1
 	cycle_playtime = Profile.playtime_sec
 	cycle_bosses = bosses_cleared()
+	stale = false
 	listings.clear()
-	bot_names = {VENUE_MARKNAD: _pick_seller("botacct", []), "threads": _pick_seller("botacct", [])}
+	bot_names = {VENUE_MARKNAD: _pick_seller("botacct", [])}
 	_draw_marknad()
 	_draw_threads()
 	_draw_daily()
@@ -177,9 +186,11 @@ func _draw_marknad() -> void:
 		listings.append(_make_listing(template, board))
 
 
+## Each thread holds its staples and DEAL_POSTS_PER_THREAD other posts. One bargain and one fake sale a cycle, each in the
+## thread of a random shop that has one; the rest of the other posts are the shop's legit ones.
 func _draw_threads() -> void:
 	var forced: Array[Dictionary] = []
-	for flag in ["bargain", "bot"]:
+	for flag in ["bargain", "hype"]:
 		var options: Array[Dictionary] = []
 		for template in _templates:
 			if template.venue != VENUE_MARKNAD and template.flag == flag:
@@ -191,12 +202,14 @@ func _draw_threads() -> void:
 		var staples: Array[Dictionary] = []
 		var others: Array[Dictionary] = []
 		for template in _templates_of(retailer):
-			(staples if _is_staple(template) else others).append(template)
+			if _is_staple(template):
+				staples.append(template)
+			elif template.flag == "legit":
+				others.append(template)
 		var chosen: Array[Dictionary] = []
 		for template in forced:
 			if template.venue == retailer:
 				chosen.append(template)
-				others.erase(template)
 		while chosen.size() < per_thread and not others.is_empty():
 			var template := others[rng.randi_range(0, others.size() - 1)]
 			chosen.append(template)
@@ -218,7 +231,7 @@ func _draw_daily() -> void:
 	for listing in listings:
 		if listing.venue != VENUE_MARKNAD:
 			posts.append(listing)
-	for flag in ["bargain", "bot", "legit", "legit"]:
+	for flag in ["bargain", "hype", "legit", "legit"]:
 		var options: Array[Dictionary] = []
 		for post in posts:
 			if post.flag == flag and not daily_ids.has(post.id):
@@ -251,7 +264,7 @@ func _make_listing(template: Dictionary, board: int) -> Dictionary:
 	if archetype == "clerk":
 		seller = "clerk_" + venue
 	elif archetype == "botacct":
-		seller = String(bot_names["marknad" if venue == VENUE_MARKNAD else "threads"])
+		seller = String(bot_names[VENUE_MARKNAD])
 	else:
 		seller = _pick_seller(archetype, _sellers_in_use())
 	if archetype != "clerk":
@@ -421,9 +434,9 @@ func can_use_warranty(listing: Dictionary) -> bool:
 
 
 ## Buys a listing. `{ok, reason}` with reason gone, poor (not enough Likes) or full (no room in the bag). On success:
-## `outcome` is delivered, scam (an Undvik arrived) or bot (nothing came), `price`, `item_id`, `grade` (what arrived, "" for a
-## bot), `refund` (the Garantibevis paid back), `stars` (the seller's new stars, or 0), `receipt` (a Returkvitto came with
-## it) and `nocable` (Inkomplett gear without its cable).
+## `outcome` is delivered (a fake sale delivers too), scam (an Undvik arrived) or bot (nothing came), `price`, `item_id`,
+## `grade` (what arrived, "" for a bot), `refund` (the Garantibevis paid back), `stars` (the seller's new stars, or 0),
+## `receipt` (a Returkvitto came with it) and `nocable` (Inkomplett gear without its cable).
 func buy(listing_id: String, use_warranty := false) -> Dictionary:
 	var listing := find(listing_id)
 	if listing.is_empty() or listing.state != "open":
@@ -456,8 +469,8 @@ func buy(listing_id: String, use_warranty := false) -> Dictionary:
 			listing["state"] = "gone"
 		_:
 			inventory.add(item_id, grade, 1, extra)
-			if bool(listing.staple) or (listing.venue != VENUE_MARKNAD and flag == "legit"):
-				pass  # a shop post stays in stock
+			if listing.venue != VENUE_MARKNAD and flag != "bargain":
+				pass  # a shop post stays in stock; a bargain is the last units
 			else:
 				listing["state"] = "gone"
 			if listing.venue == VENUE_MARKNAD:
@@ -717,12 +730,15 @@ func _collect() -> Dictionary:
 	return {
 		"cycle": cycle, "cycle_playtime": cycle_playtime, "cycle_bosses": cycle_bosses, "return_cycle": return_cycle,
 		"listings": listings.duplicate(true), "daily": daily_ids.duplicate(), "sellers": sellers.duplicate(true), "bots": bot_names.duplicate(),
-		"held": held_id,
+		"held": held_id, "stale": stale,
 	}
 
 
-## A missing section is a new game; a hand-edited one is read defensively (a listing needs a known item and template).
+## A missing section is a new game; a hand-edited one is read defensively (a listing needs a known item and template). A
+## listing whose venue, item or flag no longer match its template (a save from before the retailers kept to their own goods) is
+## dropped, and `stale` has the next visit draw a new cycle.
 func _apply(data: Variant) -> void:
+	stale = false
 	cycle = 0
 	cycle_playtime = 0.0
 	cycle_bosses = 0
@@ -739,12 +755,17 @@ func _apply(data: Variant) -> void:
 	cycle_playtime = maxf(float(saved.get("cycle_playtime", 0.0)), 0.0)
 	cycle_bosses = clampi(int(saved.get("cycle_bosses", 0)), 0, BOSSES)
 	return_cycle = maxi(int(saved.get("return_cycle", 0)), 0)
-	var known: Dictionary[String, bool] = {}
+	stale = bool(saved.get("stale", false))
+	var known: Dictionary[String, Dictionary] = {}
 	for template in _templates:
-		known[String(template.id)] = true
+		known[String(template.id)] = template
 	for entry: Variant in saved.get("listings", []):
 		if entry is Dictionary and known.has(String((entry as Dictionary).get("template", ""))) and Items.exists(String((entry as Dictionary).get("item_id", ""))):
 			var listing: Dictionary = (entry as Dictionary).duplicate()
+			var template := known[String(listing.template)]
+			if String(listing.get("venue", "")) != template.venue or String(listing.item_id) != template.item_id or String(listing.get("flag", "")) != template.flag:
+				stale = true
+				continue
 			listing["ask"] = maxi(int(listing.get("ask", 1)), 1)
 			listing["board"] = int(listing.get("board", -1))
 			listing["haggle"] = clampf(float(listing.get("haggle", 0.0)), 0.0, 0.5)

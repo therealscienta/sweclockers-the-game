@@ -16,7 +16,7 @@ npc_hub_stammisen_hint_zones,Kabelhärvorna norrut är inte pynt.\nDär bor trol
 npc_hub_stammisen_hint_coffee,Kaffemaskinen i varje klistrad tråd\när gratis. Den läker det mesta.,"Hint: the Kaffemaskin rest point (full heal, cures statuses, unlimited).",72
 npc_hub_stammisen_hint_marknad_1,"På Marknad: är priset för bra för\natt vara sant, så är det inte sant.",Hint: Marknad scams. Price far below the shown grade.,72
 npc_hub_stammisen_hint_marknad_2,"Kolla betyget, priset och säljaren.\nMissar du ett av dem får du betala.","Hint: Marknad tells (grade, price, seller). The joke is the double meaning of 'får betala'.",72
-npc_hub_stammisen_hint_fynd,Dagens fynd: butikernas inlägg är\nalltid äkta. Men spamkonton hänger\nockså i trådarna.,"Hint: in Fyndtrådar a retailer's post is always real, a spam account is a bot post.",108
+npc_hub_stammisen_hint_fynd,Dagens fynd: butikerna säljer bara\nnytt. Men alla REA är inte billiga.\nJämför med vanligt pris.,"Hint: in Fyndtrådar the shops sell only their own new goods, and one post a cycle is a fake sale (a REA above the normal price).",108
 npc_hub_stammisen_hint_gate,Stationära datorer släpper bara in\nMedlemmar. Samla poäng först.,Hint: the rank gate for Stationära datorer (Medlem).,72
 npc_hub_stammisen_hint_awards,Betygen gäller allt. Toppklass är\nbäst och Undvik är precis vad det\nlåter som.,Hint: the Product Awards as quality grades.,108
 npc_hub_stammisen_hint_konami,"Det finns en gammal hemlighet:\nupp, upp, ner, ner, vänster, höger,\nvänster, höger, B, A. Säg inget.",Hint: the Konami cheat spelled out in words. Never hums the melody.,108

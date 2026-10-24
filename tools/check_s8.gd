@@ -9,7 +9,7 @@ extends SceneTree
 ## reader's comment on Startsidan (the boxes in order, the payout, the HUD, the save, under 30 s), then the other four
 ## boards with the other tones (a best tone, a tone that fits less, the wrong tone that costs Likes, the Likes floor), a
 ## board that pays only once, and that the flags survive a load. Then the Dagens fynd board (the list and its cards, B and
-## the skip row, No at the confirmation, the bargain that pays and is held, a legit post, a bot post, one try per cycle,
+## the skip row, No at the confirmation, the bargain that pays and is held, a legit post, the fake sale, one try per cycle,
 ## the cap, the save), and the five help posts (right at once, right at the second try, wrong twice, leaving mid-thread).
 ## The checks use their own save file (user://check_s8.json) and never touch the player's.
 ## Prints "S8 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
@@ -36,7 +36,8 @@ const LIKES_BASE := 16
 const POINTS_BASE := 60
 const FAIL_LIKES := 4
 ## docs/GDD-systems.md section 6, Dagens fynd: a Gilla on the bargain pays 20 Likes x (1 + 10% per rank) and 60 Points, a
-## bot post costs 6 Likes, a legit post pays nothing; one try per cycle, at most 6 paid Gillas per save.
+## fake sale (a shop's REA above the normal price) costs 6 Likes, a legit post pays nothing; one try per cycle, at most 6
+## paid Gillas per save.
 const DAILY_LIKES := [20, 22, 24, 26, 28, 30]
 const DAILY_POINTS := 60
 const DAILY_FAIL := 6
@@ -260,8 +261,8 @@ func _check_hint_rotations() -> void:
 		"grindvakten": ["nvidja", "whiner", "scalper", "boss", "gate"],
 		"overklockaren": ["vents", "boss", "smell", "gate"],
 		"stammisen_o1": ["derail", "boss", "enemies"],
-		"rep_webhallon": ["awards", "tells", "bots", "flash"],
-		"rep_unet": ["cable", "warranty", "return", "nobots", "marknad"],
+		"rep_webhallon": ["awards", "tells", "rea", "flash"],
+		"rep_unet": ["cable", "warranty", "return", "honest", "marknad"],
 	}
 	var prefix := {
 		"stammisen_s1": "npc_hub_stammisen_hint_", "stammisen_d1": "npc_stationara_stammisen_hint_", "grindvakten": "npc_grafikkort_grind_hint_",
@@ -351,9 +352,9 @@ func _check_help_data() -> void:
 
 
 func _check_daily_data() -> void:
-	_expect(_game.const_int("DAILY_LIKES_BASE") == 20 and _game.const_int("DAILY_POINTS_BASE") == DAILY_POINTS and _game.const_int("DAILY_FAIL_LIKES") == DAILY_FAIL and _game.const_int("DAILY_MAX_PAYOUTS") == DAILY_MAX, "the Dagens fynd pay is 20 Likes and 60 Points, a bot costs 6, at most 6 paid Gillas")
+	_expect(_game.const_int("DAILY_LIKES_BASE") == 20 and _game.const_int("DAILY_POINTS_BASE") == DAILY_POINTS and _game.const_int("DAILY_FAIL_LIKES") == DAILY_FAIL and _game.const_int("DAILY_MAX_PAYOUTS") == DAILY_MAX, "the Dagens fynd pay is 20 Likes and 60 Points, the fake sale costs 6, at most 6 paid Gillas")
 	_expect(is_equal_approx(_game.const_float("DAILY_RANK_BONUS"), 0.1) and _game.const_int("BOARD_LISTINGS") == 4, "+10% per rank and four posts on the board")
-	for key in ["npc_fynd_board_intro", "npc_fynd_board_pick", "npc_fynd_board_skip", "npc_fynd_board_success", "npc_fynd_board_legit", "npc_fynd_board_bot", "npc_fynd_board_already", "npc_fynd_board_done", "community_fynd_confirm", "community_fynd_gone", "community_fynd_bot_part_one", "community_fynd_bot_part_other", "community_fynd_bot_none"]:
+	for key in ["npc_fynd_board_intro", "npc_fynd_board_pick", "npc_fynd_board_skip", "npc_fynd_board_success", "npc_fynd_board_legit", "npc_fynd_board_hype", "npc_fynd_board_already", "npc_fynd_board_done", "community_fynd_confirm", "community_fynd_gone", "community_fynd_hype_part_one", "community_fynd_hype_part_other", "community_fynd_hype_none"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	var objects := CsvTable.rows("res://data/objects.csv")
 	var boards := 0
@@ -551,12 +552,12 @@ func _check_fynd(main: Node) -> void:
 	await _frames(3)
 	_expect(c.daily_state() == "open" and c.daily_count == 0 and c.daily_cycle == 0, "a new game has no Gilla used and none paid")
 
-	# The pay by rank, without playing: 20 Likes + 10% per rank, 60 Points; a bot costs 6; a legit post nothing.
+	# The pay by rank, without playing: 20 Likes + 10% per rank, 60 Points; the fake sale costs 6; a legit post nothing.
 	for rank in 6:
 		p.points = p.threshold(rank)
 		_expect(p.rank == rank and c.daily_worth("bargain").likes == DAILY_LIKES[rank] and c.daily_worth("bargain").points == DAILY_POINTS, "a bargain Gilla at rank %d pays %d Likes and %d Points (%s)" % [rank, DAILY_LIKES[rank], DAILY_POINTS, str(c.daily_worth("bargain"))])
 	p.points = 0
-	_expect(c.daily_worth("bot") == {"likes": 0, "points": 0, "penalty": DAILY_FAIL} and c.daily_worth("legit") == {"likes": 0, "points": 0, "penalty": 0}, "a bot post costs 6 Likes and a legit post pays nothing")
+	_expect(c.daily_worth("hype") == {"likes": 0, "points": 0, "penalty": DAILY_FAIL} and c.daily_worth("legit") == {"likes": 0, "points": 0, "penalty": 0}, "the fake sale costs 6 Likes and a legit post pays nothing")
 
 	# The first visit: B leaves without using the cycle's try.
 	var tile := _object_tile("F1", "fynd_f1")
@@ -565,12 +566,16 @@ func _check_fynd(main: Node) -> void:
 	var posts: Array = m.daily_posts()
 	var bargain := _index_of(posts, "bargain")
 	var legit := _index_of(posts, "legit")
-	var bot := _index_of(posts, "bot")
+	var hype := _index_of(posts, "hype")
 	var flags: Array[String] = []
 	for post in posts:
 		flags.append(post.flag)
 	flags.sort()
-	_expect(flags == ["bargain", "bot", "legit", "legit"], "the board holds 1 bargain, 1 bot and 2 legit posts (%s)" % str(flags))
+	_expect(flags == ["bargain", "hype", "legit", "legit"], "the board holds 1 bargain, 1 fake sale and 2 legit posts (%s)" % str(flags))
+	for post in posts:
+		_expect(String(post.seller) == "clerk_" + String(post.venue), "every post on the board is a shop's own (%s by %s)" % [post.id, post.seller])
+	var items: GDScript = load("res://scripts/items.gd")  # it uses the autoloads, so it is never named here
+	_expect(hype >= 0 and m.price_of(posts[hype]) > roundi(items.fair(posts[hype].item_id, posts[hype].shown)), "the fake sale asks more than the item's normal price (%d)" % (m.price_of(posts[hype]) if hype >= 0 else -1))
 	await _tap(&"btn_a")
 	var run := await _drive([{"back": true, "think": 0.0}], false, true)
 	var boxes: Array = run.boxes
@@ -639,24 +644,24 @@ func _check_fynd(main: Node) -> void:
 	await _frames(3)
 	_expect(_saved().get("payouts", {}).get("daily_cycle") == float(m.cycle), "and the used try is saved though nothing else changed")
 
-	# A bot post costs 6 Likes; with fewer Likes it takes what there is, and says so.
+	# The fake sale costs 6 Likes; with fewer Likes it takes what there is, and says so.
 	for held_likes in [40, 3, 1, 0]:
 		m.start_cycle()
 		p.likes = held_likes
 		posts = m.daily_posts()
 		await _tap(&"btn_a")
-		run = await _drive([{"row": _index_of(posts, "bot"), "think": 0.0}, 0])
+		run = await _drive([{"row": _index_of(posts, "hype"), "think": 0.0}, 0])
 		var lost := mini(held_likes, DAILY_FAIL)
 		var expect_text := ""
 		if lost == DAILY_FAIL:
-			expect_text = "Det var en bot! Du förlorade 6\nupp-tummar på bluffen."
+			expect_text = "Bluffrea! Priset höjdes före rean.\nDu förlorade 6 upp-tummar."
 		elif lost == 3:
-			expect_text = "Det var en bot! Du hade bara 3\nupp-tummar kvar att förlora."
+			expect_text = "Bluffrea! Du hade bara 3\nupp-tummar kvar att förlora."
 		elif lost == 1:
-			expect_text = "Det var en bot! Du hade bara 1\nupp-tumme kvar att förlora."
+			expect_text = "Bluffrea! Du hade bara 1\nupp-tumme kvar att förlora."
 		else:
-			expect_text = "Det var en bot! Men du hade inga\nupp-tummar kvar att förlora."
-		_expect(run.boxes.back().text == expect_text and p.likes == held_likes - lost and events.back()[2] == -lost, "a bot post with %d Likes costs %d: '%s' (%s)" % [held_likes, lost, expect_text.replace("\n", " / "), run.boxes.back().text.replace("\n", " / ")])
+			expect_text = "Bluffrea! Men du hade inga\nupp-tummar kvar att förlora."
+		_expect(run.boxes.back().text == expect_text and p.likes == held_likes - lost and events.back()[2] == -lost, "the fake sale with %d Likes costs %d: '%s' (%s)" % [held_likes, lost, expect_text.replace("\n", " / "), run.boxes.back().text.replace("\n", " / ")])
 		_expect(c.daily_count == 1, "and counts no payout")
 
 	# Rank pays more: a Veteran gets 24 Likes. A new bargain replaces the hold.

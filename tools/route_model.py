@@ -399,13 +399,15 @@ def typical_run():
     leave()
     leave = visit("M2", ("annons_m2_1", "board 3"), ("annons_m2_2", "board 4"))
     leave()
-    # Fyndtrådar: the board and one deal post
+    # Fyndtrådar: the board and two deal posts, each shop its speciality (Unet's chip, Inkomplett's PSU and its cable)
     leave = visit("F1")
     R.act("enter_area", "F")
     R.near(obj("F1", "fynd_f1"), "Dagens fynd")
     R.act("fynd", "fynd_f1")
     R.near(obj("F1", "deal_unet"), "deal post")
     R.act("shop", "unet")
+    R.near(obj("F1", "deal_inkomplett"), "deal post")
+    R.act("shop", "inkomplett")
     leave()
     leave = visit("F3", ("rep_unet", "Unet's rep"))
     leave()
@@ -452,7 +454,7 @@ def typical_run():
     R.door(door_to("G3", "G2"), "down to G2")
     leave()
     # the shortcut SC2 is open: the gear shops of Fyndtrådar are a short walk and back
-    leave = visit("F1", ("deal_unet", "Unet"), ("deal_eljatten", "Eljätten"))
+    leave = visit("F1", ("deal_unet", "Unet"), ("deal_inkomplett", "Inkomplett"), ("deal_eljatten", "Eljätten"))
     R.act("shop", "unet")
     leave()
     # Kylning och överklockning: K1 (news, Överklockaren), K2 (help post past the baffles), K3 up the stairs (boss link)
@@ -471,7 +473,7 @@ def typical_run():
     R.door(door_to("K3", "K2"), "down to K2")
     leave()
     # SC3 leads to the hub: the gear shops of Fyndtrådar once more before the last town
-    leave = visit("F1", ("deal_unet", "Unet"), ("deal_eljatten", "Eljätten"))
+    leave = visit("F1", ("deal_unet", "Unet"), ("deal_inkomplett", "Inkomplett"), ("deal_eljatten", "Eljätten"))
     R.act("shop", "unet")
     leave()
     # Övriga ämnen: O1 (Stammisen, news; the front door works once and the Moderator warns), O2 by the chase (the post is moved,

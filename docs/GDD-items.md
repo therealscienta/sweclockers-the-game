@@ -13,15 +13,15 @@ Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd
 
 **Item columns.** `fair_value_likes` is the grade-neutral base (price at Bra produkt). `award` is the item's true grade, and the shown grade of every listing of it. `effect` is `;`-separated `key:value` tokens, where a value is a number or a `constants.csv` name: `heal:HEAL_SMALL`, `repel:REPEL_STEPS` (chance x`REPEL_MULT`), `cure:tilt+lagg`, `focus:B_SPECIAL_COST`, `clear_copies`, `volt:VOLT_POWER` with `backfire:VOLT_BACKFIRE_CHANCE` (the Voltpryl), `slot:chip|cooler|psu` with `atk:`, `def:` or `hp:` (base values at Bra produkt, effective = base x `GRADE_POWER_*`, rounded half up), `camp:none|intal|amdo|nvidja` on chips, `gate:crysis`, `fix:cable`, `claim:warranty`, `claim:return`, `none`. `source` tags: `staple:<retailer>` (always in that retailer's thread), `deal` (a rotating retailer post), `marknad`, `pickup`, `drop`, `service:netoffnet` (the Returkvitto comes with a NetOffNet purchase), `npc:overklockaren` (an NPC sells it; not a drop, listing or pickup). It is derived from the other files.
 
-**Listing columns.** `venue` is `marknad` or one of `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`. The ask is the fair value at the shown grade x a draw in `price_multiplier_min` to `max`, and every range sits inside its flag's band in `constants.csv`. `hidden_award` is the grade that arrives: the item's grade for `legit` and `bargain`, `undvik` for `scam`, `none` for `bot`. A legit retailer template with min = max = 1.0 is a staple: always in its thread, outside the `DEAL_POSTS_PER_THREAD` other posts.
+**Listing columns.** `venue` is `marknad` or one of `unet`, `webhallon`, `eljatten`, `inkomplett`, `netoffnet`. The ask is the fair value at the shown grade x a draw in `price_multiplier_min` to `max`, and every range sits inside its flag's band in `constants.csv`. `hidden_award` is the grade that arrives: the item's grade for `legit`, `bargain` and `hype` (a shop's fake sale), `undvik` for `scam`, `none` for `bot`. A legit retailer template with min = max = 1.0 is a staple: always in its thread, outside the `DEAL_POSTS_PER_THREAD` other posts.
 
 | Seller archetype | Where | Stars and history | Flags |
 |---|---|---|---|
-| clerk | Dagens fynd | the retailer's Concept Pack clerk; no stars | legit, bargain |
+| clerk | Dagens fynd | the retailer's Concept Pack clerk; no stars; the only seller in Fyndtrådar | legit, bargain, hype |
 | veteran | Marknad | 3 stars or more, many sales | legit, bargain |
 | lowstar | Marknad | 1 to 2 stars | scam |
 | fakefive | Marknad | 5 stars, 2 sales or fewer | scam |
-| botacct | both | 0 sales; one bot name appears on up to 3 posts in a cycle | bot |
+| botacct | Marknad | 0 sales; one bot name appears on up to 3 posts in a cycle | bot |
 
 ## 2. Items
 
@@ -37,17 +37,17 @@ Prices at the item's own grade: dualcore 20, quadcore 60, Kärnkraft 8 150, Inta
 
 ## 3. Marknad and Dagens fynd
 
-**Dagens fynd** (Fyndtrådar threads, new products, fixed retail prices, no scams):
+**Dagens fynd** (Fyndtrådar threads, new products, fixed retail prices). Revised 24 Oct (Dennis): a shop sells only its own new goods, each shop its speciality, and nothing in Fyndtrådar is a member's or a bot's. `items.csv` names each item's one shop in `source` (`staple:<shop>` or `deal:<shop>`), and `tools/check_s9.gd` holds the two files to it.
 
-| Retailer | Staples | Other posts | Flags |
-|---|---|---|---|
-| Unet | Kopp kaffe, quadcore, Nätagg | Intal Kärna 9 lagerrensning | 3 legit, 1 bargain |
-| Webhallon | Ignoreringslista | Spis 60 (flash deal candidate), Energidryck, a GRATIS bot | 3 legit, 1 bot |
-| Eljätten | LAN-pizza, Orkan, Garantibevis | Kärnkraft 8 | 4 legit |
-| Inkomplett | Strömkabel | Guldkabeln Järv 3000, quadcore nedsatt, a GULDKABEL bot | 2 legit, 1 bargain, 1 bot |
-| NetOffNet | Omstartsknapp | Spamfilter, AMDÖ kampanj, a "se min profil" bot | 2 legit, 1 bargain, 1 bot |
+| Retailer | Speciality | Staples | Other posts | Flags |
+|---|---|---|---|---|
+| Unet | Processors | quadcore | Intal Kärna 9, AMDÖ Trådrivaren, Kärnkraft 8, Intal lagerrensning | 4 legit, 1 bargain |
+| Webhallon | Graphics and gaming | LAN-pizza | Spis 60 (flash deal candidate), Energidryck, Spis 60 SUPERREA | 3 legit, 1 fake sale |
+| Eljätten | Cooling and warranties | Orkan, Garantibevis, Kopp kaffe | Orkan demoexemplar, Orkan kampanj | 3 legit, 1 bargain, 1 fake sale |
+| Inkomplett | Power and cables | Strömkabel, Nätagg (without its cable) | Guldkabeln Järv 3000, Nätagg nedsatt, Strömkabel REA | 3 legit, 1 bargain, 1 fake sale |
+| NetOffNet | Software and fixes | Omstartsknapp, Ignoreringslista | Spamfilter, Spamfilter restlager, Omstartsknapp kampanj (and the Returkvitto with every purchase) | 3 legit, 1 bargain, 1 fake sale |
 
-14 legit, 3 bargain, 3 bot. A clerk's post is always real; the bots are spam accounts in the thread. The basic ladder (quadcore, Orkan, Nätagg) is three staples. Unet and Webhallon also get a store-rep NPC, which needs no item or listing.
+16 legit, 4 bargain, 4 fake sale (flag `hype`). A fake sale is a REA or kampanj priced `ASK_HYPE_MIN` (x1.3) to `ASK_HYPE_MAX` (x1.5) of fair, above the shop's normal post; it delivers the item at its grade and stays in stock, and its text gives it away (the price was raised before the sale, a warranty you cannot refuse). Unet never runs one. A cycle draws one bargain and one fake sale, each in a random shop's thread, and fills the rest of each thread with its legit posts. The basic ladder (quadcore, Orkan, Nätagg) is three staples, at Unet, Eljätten and Inkomplett; the Nätagg comes without its cable, so the ladder costs the Strömkabel's 6 on top. Unet and Webhallon also get a store-rep NPC, which needs no item or listing.
 
 **Marknad** (second-hand, members, haggling): 8 legit (Monsterkortet, dualcore, Intal, AMDÖ, Spis, Nätagg, Orkan and a LAN-pizza as the guaranteed consumable), 2 bargain (Kärnkraft 8, quadcore), 7 scam and 3 bot. The cycle-1 scam is one of M14 to M17 (ask 40 or less).
 

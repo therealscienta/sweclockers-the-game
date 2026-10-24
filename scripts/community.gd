@@ -11,8 +11,9 @@ extends Node
 ## the profile's flags is the record (the save already carries flags), and the NPC table asks it (`news_s1_done`).
 ##
 ## The Dagens fynd board (kind "fynd", F1) lists the four posts the Market picked for the cycle (`Market.daily_posts()`:
-## 1 bargain, 1 bot, 2 legit). The player may Gilla one, once per cycle: the bargain pays and is held for them at its price,
-## a legit post pays nothing, a bot post costs Likes. Cycle and count are the save section `payouts`.
+## 1 bargain, 1 fake sale, 2 legit, all the shops' own posts). The player may Gilla one, once per cycle: the bargain pays and
+## is held for them at its price, a legit post pays nothing, the fake sale (flag `hype`, a REA above the normal price) costs
+## Likes. Cycle and count are the save section `payouts`.
 ##
 ## A help post (kind "help", data/help.csv) is a question in two boxes and three answers, one per tone. The right answer
 ## pays by the area, more if its tone fits the asker; a wrong one gives a second try at half. The flags
@@ -28,7 +29,7 @@ extends Node
 
 ## A comment was posted and paid. `likes` is the real change (negative when it cost Likes), `points` what was added.
 signal commented(board_id: String, tone: StringName, likes: int, points: int)
-## A post was Gilla'd on the Dagens fynd board. `flag` is bargain, legit or bot; `likes` is the real change.
+## A post was Gilla'd on the Dagens fynd board. `flag` is bargain, legit or hype; `likes` is the real change.
 signal liked(post_id: String, flag: String, likes: int, points: int)
 ## A help thread closed, answered right or not (`help_state` says which). `tone` is the last answer given.
 signal helped(thread_id: String, tone: StringName, likes: int, points: int)
@@ -213,14 +214,15 @@ func daily_state() -> String:
 	return "open"
 
 
-## What a Gilla on a post of `flag` (bargain, legit or bot) is worth, without paying it: `{likes, points, penalty}`. A
-## bargain pays DAILY_LIKES_BASE plus DAILY_RANK_BONUS for each rank the player has climbed; a bot post costs DAILY_FAIL_LIKES.
+## What a Gilla on a post of `flag` (bargain, legit or hype) is worth, without paying it: `{likes, points, penalty}`. A
+## bargain pays DAILY_LIKES_BASE plus DAILY_RANK_BONUS for each rank the player has climbed; the fake sale costs
+## DAILY_FAIL_LIKES.
 func daily_worth(flag: String) -> Dictionary:
 	match flag:
 		"bargain":
 			var mult := 1.0 + Game.const_float("DAILY_RANK_BONUS") * Profile.rank
 			return {"likes": _round(Game.const_float("DAILY_LIKES_BASE") * mult), "points": Game.const_int("DAILY_POINTS_BASE"), "penalty": 0}
-		"bot":
+		"hype":
 			return {"likes": 0, "points": 0, "penalty": Game.const_int("DAILY_FAIL_LIKES")}
 	return {"likes": 0, "points": 0, "penalty": 0}
 
@@ -292,16 +294,16 @@ func _gilla(post: Dictionary) -> void:
 			await Dialogue.say(["npc_fynd_board_success"], opts)
 			if likes > 0:
 				await Dialogue.say([Loc.plural("community_paid", likes, {"points": points})], _opts())
-		"bot":
+		"hype":
 			var lost := -likes
 			if lost >= int(worth_of.penalty):
 				var vars_opts := opts.duplicate()
 				vars_opts["vars"] = {"n": lost}
-				await Dialogue.say(["npc_fynd_board_bot"], vars_opts)
+				await Dialogue.say(["npc_fynd_board_hype"], vars_opts)
 			elif lost > 0:
-				await Dialogue.say([Loc.plural("community_fynd_bot_part", lost)], opts)
+				await Dialogue.say([Loc.plural("community_fynd_hype_part", lost)], opts)
 			else:
-				await Dialogue.say(["community_fynd_bot_none"], opts)
+				await Dialogue.say(["community_fynd_hype_none"], opts)
 		_:
 			await Dialogue.say(["npc_fynd_board_legit"], opts)
 	print("[S8] closed fynd")

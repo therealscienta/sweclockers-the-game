@@ -57,8 +57,11 @@ const MAX_STEPS := 4000
 ## The houses whose front doors the Moderator watches.
 const DERAIL_HOUSES: Array[String] = ["O1", "O2"]
 const MIN_RANK := 4
-## Gear the player shops for, by retailer: the staples of Unet (chip, PSU) and of Eljätten (cooler).
+## Gear the player shops for, a staple of the shop of each speciality: Unet's chip, Inkomplett's PSU (it comes without its
+## cable, so the Strömkabel is bought with it) and Eljätten's cooler.
 const GEAR: Dictionary[String, String] = {"chip": "chip_quadcore", "psu": "psu_stabil", "cooler": "cool_orkan"}
+const SHOP_OF: Dictionary[String, String] = {"chip": "unet", "psu": "inkomplett", "cooler": "eljatten"}
+const CABLE := "key_kabel"
 ## The route: the places the bot goes to and what it does there. `near` walks to a tile beside an object, `area` into a room.
 const ROUTE: Array[Dictionary] = [
 	{"do": "near", "room": "S1", "id": "stammisen_s1"},
@@ -72,26 +75,31 @@ const ROUTE: Array[Dictionary] = [
 	{"do": "near", "room": "M2", "id": "annons_m2_2"},
 	{"do": "area", "room": "F1", "label": "F"},
 	{"do": "fynd", "room": "F1", "id": "fynd_f1"},
-	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip", "psu"]},
+	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip"]},
+	{"do": "shop", "room": "F1", "id": "deal_inkomplett", "buy": ["psu"]},
 	{"do": "area", "room": "D1", "label": "D"},
 	{"do": "near", "room": "D1", "id": "stammisen_d1"},
 	{"do": "news", "room": "D1", "id": "news_d1"},
 	{"do": "help", "room": "D2", "id": "help_d2"},
 	{"do": "stage", "room": "D3", "id": "B1"},
-	{"do": "shop", "room": "F1", "id": "deal_eljatten", "buy": ["cooler", "chip", "psu"]},
+	{"do": "shop", "room": "F1", "id": "deal_eljatten", "buy": ["cooler"]},
+	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip"], "if_affordable": true},
+	{"do": "shop", "room": "F1", "id": "deal_inkomplett", "buy": ["psu"], "if_affordable": true},
 	{"do": "gpu", "room": "M1"},
 	{"do": "gate", "room": "G2", "id": "grindvakten"},
 	{"do": "area", "room": "G1", "label": "G"},
 	{"do": "news", "room": "G1", "id": "news_g1"},
 	{"do": "help", "room": "G2", "id": "help_g2"},
 	{"do": "stage", "room": "G3", "id": "B2"},
-	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip", "psu"], "if_affordable": true},
+	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip"], "if_affordable": true},
+	{"do": "shop", "room": "F1", "id": "deal_inkomplett", "buy": ["psu"], "if_affordable": true},
 	{"do": "shop", "room": "F1", "id": "deal_eljatten", "buy": ["cooler"], "if_affordable": true},
 	{"do": "area", "room": "K1", "label": "K"},
 	{"do": "news", "room": "K1", "id": "news_k1"},
 	{"do": "help", "room": "K2", "id": "help_k2"},
 	{"do": "stage", "room": "K3", "id": "B3"},
-	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip", "psu"], "if_affordable": true},
+	{"do": "shop", "room": "F1", "id": "deal_unet", "buy": ["chip"], "if_affordable": true},
+	{"do": "shop", "room": "F1", "id": "deal_inkomplett", "buy": ["psu"], "if_affordable": true},
 	{"do": "shop", "room": "F1", "id": "deal_eljatten", "buy": ["cooler"], "if_affordable": true},
 	{"do": "area", "room": "O1", "label": "O"},
 	{"do": "near", "room": "O1", "id": "stammisen_o1"},
@@ -760,24 +768,28 @@ func _flow_gate() -> void:
 
 # ---- shopping ----
 
-## Buys the gear of `slots` that the Likes allow at a retailer's thread and puts it on. The Toppklass GPU's price is kept back once
-## boss 1 is down and the card is not bought yet.
+## Buys the gear of `slots` that the Likes allow at a retailer's thread and puts it on, with the Strömkabel when the piece came
+## without one. The Toppklass GPU's price is kept back once boss 1 is down and the card is not bought yet.
 func _shop(slots: Array) -> void:
 	for slot: String in slots:
 		var listing := _gear_listing(slot)
-		if listing.is_empty() or int(_profile.likes) < _market.price_of(listing) + _reserve():
+		if listing.is_empty() or int(_profile.likes) < _price_with_cable(slot, listing) + _reserve():
 			continue
 		var bought: Dictionary = _market.buy(String(listing.id))
 		if bool(bought.ok):
 			_stats.bought += 1
 			_equip(GEAR[slot])
+			if bool(bought.nocable) and not _inventory.has_cable():
+				var cable := _cheapest("inkomplett", CABLE)
+				if not cable.is_empty() and bool(_market.buy(String(cable.id)).ok):
+					_stats.bought += 1
 
 
 ## True when the Likes pay for a piece of gear on the list that the player does not wear yet (the price of the GPU kept back).
 func _can_afford_any(slots: Array) -> bool:
 	for slot: String in slots:
 		var listing := _gear_listing(slot)
-		if not listing.is_empty() and int(_profile.likes) >= _market.price_of(listing) + _reserve():
+		if not listing.is_empty() and int(_profile.likes) >= _price_with_cable(slot, listing) + _reserve():
 			return true
 	return false
 
@@ -786,19 +798,30 @@ func _reserve() -> int:
 	return _card_price() if _profile.has_boss(1) and not _inventory.has_item(_market.KEY_CARD) else 0
 
 
-## The open post of the retailer that sells the gear of a slot, when the slot is bare and the post can be bought (the cooler waits for boss 1).
+## The cheapest open post of the gear of a slot in the thread of the shop that sells it, when the slot is bare (the cooler waits
+## for boss 1). Cheapest, so a fake sale beside the staple is never the one bought.
 func _gear_listing(slot: String) -> Dictionary:
 	var equipped: Dictionary = _inventory.equipment_ids()
 	if String(equipped.get(slot, "")) != "" or (slot == "cooler" and not _profile.has_boss(1)):
 		return {}
-	for listing: Dictionary in _market.thread_listings(_retailer_of(GEAR[slot])):
-		if listing.item_id == GEAR[slot]:
-			return listing
-	return {}
+	return _cheapest(SHOP_OF[slot], GEAR[slot])
 
 
-func _retailer_of(item_id: String) -> String:
-	return "eljatten" if item_id == GEAR.cooler else "unet"
+func _cheapest(retailer: String, item_id: String) -> Dictionary:
+	var best: Dictionary = {}
+	for listing: Dictionary in _market.thread_listings(retailer):
+		if listing.item_id == item_id and (best.is_empty() or _market.price_of(listing) < _market.price_of(best)):
+			best = listing
+	return best
+
+
+## The price of a gear post, plus the Strömkabel when the shop sends it without one and none is held.
+func _price_with_cable(slot: String, listing: Dictionary) -> int:
+	var price: int = _market.price_of(listing)
+	if SHOP_OF[slot] == "inkomplett" and not _inventory.has_cable():
+		var cable := _cheapest("inkomplett", CABLE)
+		price += _market.price_of(cable) if not cable.is_empty() else 0
+	return price
 
 
 func _equip(item_id: String) -> void:
