@@ -170,8 +170,8 @@ def pool(frame: int) -> list[str]:
 # The space station port (23 Oct, docs/ART-BIBLE.md section 12.9, "Startsidan and Fyndtrådar"): the Dagens fynd board and the five deal
 # posts stand in F1 among the station's fittings as things in the room, in 3/4 view, lit from the top left, with a 1 px ink outline and
 # eight colours a frame (`OBJECT_TILES` in tools/forge.py). A deal post is a kiosk on the deck: a pewter top, a front in its retailer's
-# colours, no logo and no words, a slate kick plate, and the thing it sells on its top; the clerks of three of them stand behind it on
-# the wall row (data/clerks.csv).
+# colours, no logo and no words, a slate kick plate, and the thing it sells on its top. The posts stand a row into the room and a clerk
+# stands behind each (data/clerks.csv), clear of the HUD band.
 
 
 def fynd_board(frame: int) -> list[str]:

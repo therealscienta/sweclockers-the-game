@@ -208,10 +208,10 @@ func _engine() -> void:
 	# F1's clerks are characters too
 	_ow.start("F1")
 	await process_frame
-	_expect(_actor_on(Vector2i(10, 0)) != null and _actor_on(Vector2i(13, 0)) != null and _actor_on(Vector2i(16, 0)) != null, "the three clerks of F1 are characters of Actors")
-	var clerk := _actor_on(Vector2i(10, 0))
+	_expect([4, 7, 10, 13, 16].all(func(x: int) -> bool: return _actor_on(Vector2i(x, 1)) != null), "the five clerks of F1 are characters of Actors")
+	var clerk := _actor_on(Vector2i(4, 1))
 	_expect(clerk != null and clerk.region_enabled and clerk.region_rect.size == Vector2(clerk.texture.get_width(), TILE) and clerk.offset == Vector2.ZERO and clerk.hframes == 2, "a clerk behind a counter is shown from the waist up (%s)" % str(clerk.region_rect if clerk != null else "-"))
-	_expect(clerk != null and clerk.global_position.y >= 0.0, "so his head is on the screen on the top row, where a 24 px frame would put it above it")
+	_expect(clerk != null and clerk.global_position.y >= 16.0, "and stands a row into the room, under the HUD band (16 px), not behind it (%s)" % str(clerk.global_position if clerk != null else "-"))
 	_ow.start("S1")
 	await process_frame
 	_ow.start("S1")

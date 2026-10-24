@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --headless --fixed-fps 60 --path . --script res://tools/check_boards.gd
 ## A news board that has paid, a help post that is solved or closed and the Dagens fynd board in a cycle whose Gilla is spent are
 ## drawn grey and still (`Art.used`, the overworld's `object_used`, answered by `Community.is_used`); a new cycle gives the Dagens
-## fynd board back. The three clerks of data/clerks.csv are sprites over the wall behind their deal posts. Exits 1 and lists every
+## fynd board back. The five clerks of data/clerks.csv are sprites behind their deal posts, a row into the room. Exits 1 and lists every
 ## failure; prints "BOARDS CHECK PASS" when all checks hold.
 
 ## The five colours a used board is made of: ink, dusk, steel, mist and paper.
@@ -135,15 +135,18 @@ func _play() -> void:
 	_community.liked.emit("c2_x", "bargain", 0, 0)
 	_expect(_community.daily_state() == "capped" and _sprite_at(Vector2i(1, 3)).texture == Art.used("ov_board_fynd", "F"), "F1: a board that has reached the cap stays used")
 
-	# The clerks: three people over the wall behind the Eljätten, Inkomplett and NetOffNet posts, none behind Unet and Webhallon.
+	# The clerks: a person behind each of the five deal posts, a row into the room (24 Oct: on the wall row the two on the left were
+	# under the HUD band, and Unet's and Webhallon's had none).
 	_ow.start("F1", Vector2i(10, 8))
-	for clerk in {Vector2i(10, 0): "eljatten", Vector2i(13, 0): "inkomplett", Vector2i(16, 0): "netoffnet"}.keys():
+	var clerks := {Vector2i(4, 1): "unet", Vector2i(7, 1): "webhallon", Vector2i(10, 1): "eljatten", Vector2i(13, 1): "inkomplett", Vector2i(16, 1): "netoffnet"}
+	for clerk: Vector2i in clerks.keys():
 		var sprite := _sprite_at(clerk)
-		var name: String = {Vector2i(10, 0): "eljatten", Vector2i(13, 0): "inkomplett", Vector2i(16, 0): "netoffnet"}[clerk]
+		var name: String = clerks[clerk]
 		_expect(sprite != null and sprite.texture == Art.npc(name) and sprite.hframes == 2, "F1 %s: the %s clerk stands behind the counter" % [clerk, name])
 		_expect(sprite != null and _ow._anim_sprites.has(sprite), "F1 %s: the clerk idles" % clerk)
-	_expect(_sprite_at(Vector2i(4, 0)) == null and _sprite_at(Vector2i(7, 0)) == null, "F1: the Unet and Webhallon counters have no clerk (theirs answer in F3 and F2)")
-	_expect(_ow.room.glyph(Vector2i(10, 0)) == "#" and not _ow.room.objects.has(Vector2i(10, 0)), "F1: a clerk's tile is wall that nothing can be talked to on")
+		_expect(_ow.room.objects.get(clerk + Vector2i.DOWN, {}).get("id", "") == "deal_" + name, "F1 %s: the %s deal post is the tile in front of the clerk" % [clerk, name])
+	_expect(_sprite_at(Vector2i(4, 0)) == null and _sprite_at(Vector2i(10, 0)) == null, "F1: no one stands on the wall row any more")
+	_expect(_ow.room.glyph(Vector2i(10, 1)) == "#" and not _ow.room.objects.has(Vector2i(10, 1)), "F1: a clerk's tile is wall that nothing can be talked to on")
 	main.queue_free()
 	await _frames(2)
 
