@@ -1,0 +1,116 @@
+# Builds the release sites image (tools/site/, docs/HOSTING.md "The release sites") and publishes it publicly on Docker
+# Hub as therealscienta/swecthegame-site. A push to main that changes tools/site/ tests it, builds it, runs it and
+# pushes `sha-<commit>`, plus `<VERSION>` (tools/site/VERSION) when that tag does not exist yet: bump VERSION to
+# publish a new version, which the server's compose file then pins. A pull request does the same without pushing.
+# The build context is tools/site/ alone, so nothing else of this private repository goes into the public image.
+# Needs the repository secrets DOCKERHUB_USER and DOCKERHUB_PAT (a Docker Hub access token with Read & Write).
+name: Release sites image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/site/**
+      - .github/workflows/site.yml
+  pull_request:
+    paths:
+      - tools/site/**
+      - .github/workflows/site.yml
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: docker.io/therealscienta/swecthegame-site
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Test the sync against a fake GitHub and Cloudflare
+        run: python3 -B tools/site/test_site.py
+
+      - name: Version and commit
+        id: info
+        run: |
+          version="$(tr -d '[:space:]' < tools/site/VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tools/site/VERSION is not X.Y.Z: $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build for the test
+        uses: docker/build-push-action@v7
+        with:
+          context: tools/site
+          load: true
+          tags: swecthegame-site:ci
+
+      # Both roles the way the server runs them: read-only, no capabilities, non-root.
+      - name: Run it and check the headers
+        run: |
+          mkdir -p site/game/v1 site/downloads/files/v1.0.0
+          printf '<html></html>' > site/game/v1/index.html
+          printf 'wasm' > site/game/v1/index.wasm
+          ln -s v1 site/game/current
+          printf '<html></html>' > site/downloads/index.html
+          printf 'zip' > site/downloads/files/v1.0.0/x.zip
+          chmod -R a+rX site
+          docker run -d --name web -p 8080:8080 -p 8081:8081 --read-only --tmpfs /tmp --cap-drop ALL \
+            -v "$PWD/site/game:/srv/game:ro" -v "$PWD/site/downloads:/srv/downloads:ro" swecthegame-site:ci
+          for _ in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' web)" = healthy ] && break
+            sleep 1
+          done
+          docker inspect --format 'health: {{.State.Health.Status}}' web | tee /dev/stderr | grep -q healthy || { docker logs web; exit 1; }
+          header() { curl -sfI "$1" | tr -d '\r' | grep -i "^$2:" ; }
+          header http://127.0.0.1:8080/index.wasm content-type | grep -q application/wasm
+          header http://127.0.0.1:8080/ cache-control | grep -q no-cache
+          header http://127.0.0.1:8080/ content-security-policy | grep -q wasm-unsafe-eval
+          header http://127.0.0.1:8081/ cache-control | grep -q no-cache
+          header http://127.0.0.1:8081/files/v1.0.0/x.zip cache-control | grep -q immutable
+          if curl -sf http://127.0.0.1:8081/files/ >/dev/null; then echo "/files/ lists its folder"; exit 1; fi
+          set +e
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --user 10001:10001 swecthegame-site:ci python3 /app/sync.py --once
+          [ $? -eq 2 ] || { echo "sync without settings should stop with exit 2"; exit 1; }
+
+      - name: Is this version new?
+        id: new
+        if: github.event_name != 'pull_request'
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:${{ steps.info.outputs.version }}" >/dev/null 2>&1; then
+            echo "::notice::$IMAGE:${{ steps.info.outputs.version }} exists, so only sha-${{ steps.info.outputs.commit }} is pushed. Bump tools/site/VERSION to publish a new version."
+            echo "tags=$IMAGE:sha-${{ steps.info.outputs.commit }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=$IMAGE:${{ steps.info.outputs.version }},$IMAGE:sha-${{ steps.info.outputs.commit }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_PAT }}
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v7
+        with:
+          context: tools/site
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: ${{ steps.new.outputs.tags }}
+          labels: |
+            org.opencontainers.image.title=SweClockers: The Game release sites
+            org.opencontainers.image.version=${{ steps.info.outputs.version }}
+            org.opencontainers.image.revision=${{ steps.info.outputs.commit }}

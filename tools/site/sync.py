@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""thegame-sync: publishes the GitHub releases of SweClockers: The Game to its two sites.
+
+Every INTERVAL seconds it reads the repository's releases:
+- the release GitHub marks Latest: its web zip is unpacked into GAME_DIR/<tag>/ and GAME_DIR/current points at it;
+- every published release (no drafts, no pre-releases): its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/,
+  and DOWNLOAD_DIR/index.html lists them. A release removed on GitHub is removed here too.
+Every file is checked against the release's SHA256.txt before it is used. When something changed, the changed
+URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html and
+placeholder.html next to this file. docs/HOSTING.md, "The release sites", has the setup; test_site.py tests it.
+
+Settings (environment): GITHUB_REPO (owner/name), GITHUB_TOKEN (read-only: Contents), GAME_URL, DOWNLOAD_URL,
+CF_API_TOKEN and CF_ZONE_ID (Cache Purge on that zone; without them nothing is purged), GAME_DIR, DOWNLOAD_DIR,
+STATE_DIR, INTERVAL (seconds), KEEP_GAME_VERSIONS. GITHUB_API and CF_API point the script at a test server.
+
+  sync.py            run forever
+  sync.py --once     one pass, exit 1 if it failed
+  sync.py --health   exit 0 if a pass succeeded within the last three intervals (the container's health check)
+"""
+import gzip
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+API = os.environ.get("GITHUB_API", "https://api.github.com").rstrip("/")
+REPO = os.environ.get("GITHUB_REPO", "")
+TOKEN = os.environ.get("GITHUB_TOKEN", "")
+CF_API = os.environ.get("CF_API", "https://api.cloudflare.com/client/v4").rstrip("/")
+CF_TOKEN = os.environ.get("CF_API_TOKEN", "")
+CF_ZONE = os.environ.get("CF_ZONE_ID", "")
+GAME_URL = os.environ.get("GAME_URL", "").rstrip("/") + "/"
+DOWNLOAD_URL = os.environ.get("DOWNLOAD_URL", "").rstrip("/") + "/"
+GAME_DIR = Path(os.environ.get("GAME_DIR", "/srv/game"))
+DOWNLOAD_DIR = Path(os.environ.get("DOWNLOAD_DIR", "/srv/downloads"))
+STATE_DIR = Path(os.environ.get("STATE_DIR", "/srv/state"))
+TEMPLATES = Path(__file__).resolve().parent
+INTERVAL = int(os.environ.get("INTERVAL", "300"))
+KEEP_GAME_VERSIONS = max(1, int(os.environ.get("KEEP_GAME_VERSIONS", "3")))
+
+STATE = STATE_DIR / "state.json"
+HEARTBEAT = STATE_DIR / "heartbeat"
+MAX_DOWNLOAD = 1 << 30   # one release file
+MAX_UNPACKED = 1 << 29   # the unpacked web build (it is about 45 MB)
+WEB_FILES = ("index.html", "index.js", "index.wasm", "index.pck")   # what makes a Godot web export
+GZIP_SUFFIXES = (".html", ".js", ".wasm", ".pck", ".json", ".svg", ".css")
+TAG_RE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")   # used with fullmatch
+MONTHS = ("januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december")
+
+
+def log(msg: str) -> None:
+    print(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), msg, flush=True)
+
+
+# --- HTTP ---------------------------------------------------------------------------------------------------------
+
+class _DropAuthOnOtherHost(urllib.request.HTTPRedirectHandler):
+    """GitHub answers an asset download with a redirect to signed storage, which refuses a second credential."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            new.remove_header("Authorization")
+        return new
+
+
+_opener = urllib.request.build_opener(_DropAuthOnOtherHost())
+
+
+def _github(path: str, accept: str = "application/vnd.github+json"):
+    req = urllib.request.Request(API + path, headers={
+        "Authorization": "Bearer " + TOKEN,
+        "Accept": accept,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "thegame-sync",
+    })
+    return _opener.open(req, timeout=60)
+
+
+def github_json(path: str):
+    with _github(path) as resp:
+        return json.load(resp)
+
+
+def releases() -> list:
+    out, page = [], 1
+    while True:
+        batch = github_json(f"/repos/{REPO}/releases?per_page=100&page={page}")
+        out += batch
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+def latest_release():
+    try:
+        return github_json(f"/repos/{REPO}/releases/latest")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:   # no published release yet
+            return None
+        raise
+
+
+def download(asset: dict, dest: Path) -> str:
+    """Streams a release asset to dest and returns its SHA-256."""
+    if asset["size"] > MAX_DOWNLOAD:
+        raise RuntimeError(f"{asset['name']} is {asset['size']} bytes, more than the limit")
+    h, n = hashlib.sha256(), 0
+    with _github(f"/repos/{REPO}/releases/assets/{asset['id']}", "application/octet-stream") as resp, dest.open("wb") as f:
+        while chunk := resp.read(1 << 20):
+            n += len(chunk)
+            if n > MAX_DOWNLOAD:
+                raise RuntimeError(f"{asset['name']} is larger than the limit")
+            h.update(chunk)
+            f.write(chunk)
+    if n != asset["size"]:
+        raise RuntimeError(f"{asset['name']}: got {n} bytes, GitHub says {asset['size']}")
+    return h.hexdigest()
+
+
+def read_asset(asset: dict) -> str:
+    if asset["size"] > 1 << 20:
+        raise RuntimeError(f"{asset['name']} is unexpectedly large")
+    with _github(f"/repos/{REPO}/releases/assets/{asset['id']}", "application/octet-stream") as resp:
+        return resp.read(1 << 20).decode("utf-8")
+
+
+def purge(urls: list) -> None:
+    if not urls:
+        return
+    if not (CF_TOKEN and CF_ZONE):
+        log("no Cloudflare token or zone: not purging " + ", ".join(urls))
+        return
+    for i in range(0, len(urls), 30):
+        chunk = urls[i:i + 30]
+        req = urllib.request.Request(
+            f"{CF_API}/zones/{CF_ZONE}/purge_cache", method="POST",
+            data=json.dumps({"files": chunk}).encode(),
+            headers={"Authorization": "Bearer " + CF_TOKEN, "Content-Type": "application/json", "User-Agent": "thegame-sync"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            body = json.load(resp)
+        if not body.get("success"):
+            raise RuntimeError(f"Cloudflare purge failed: {body.get('errors')}")
+    log(f"purged {len(urls)} URLs from Cloudflare")
+
+
+# --- Release files ------------------------------------------------------------------------------------------------
+
+def pick(release: dict, kind: str):
+    """The release's web or windows zip, as tools/pack_release.py names them."""
+    for a in release.get("assets", []):
+        if a["name"].startswith(f"SweClockers_the_Game_{kind}_") and a["name"].endswith(".zip") and "-dirty" not in a["name"]:
+            return a
+    return None
+
+
+def sums_of(release: dict) -> dict:
+    asset = next((a for a in release.get("assets", []) if a["name"] == "SHA256.txt"), None)
+    if asset is None:
+        raise RuntimeError(f"{release['tag_name']} has no SHA256.txt")
+    sums = {}
+    for line in read_asset(asset).splitlines():
+        parts = line.split()
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{64}", parts[0]):
+            sums[parts[1].lstrip("*")] = parts[0]
+    return sums
+
+
+def fetch_checked(release: dict, asset: dict, dest: Path) -> str:
+    want = sums_of(release).get(asset["name"])
+    if not want:
+        raise RuntimeError(f"{release['tag_name']}: SHA256.txt has no line for {asset['name']}")
+    got = download(asset, dest)
+    if got != want:
+        dest.unlink(missing_ok=True)
+        raise RuntimeError(f"{release['tag_name']}: {asset['name']} has SHA-256 {got}, SHA256.txt says {want}")
+    return got
+
+
+def is_release(r: dict) -> bool:
+    return not r.get("draft") and not r.get("prerelease") and TAG_RE.fullmatch(r.get("tag_name", "")) is not None
+
+
+def version_key(tag: str) -> tuple:
+    return tuple(int(x) for x in TAG_RE.fullmatch(tag).groups())
+
+
+def safe_name(name: str) -> bool:
+    return re.fullmatch(r"[A-Za-z0-9._-]+", name) is not None and not name.startswith(".")
+
+
+# --- The game -----------------------------------------------------------------------------------------------------
+
+def unpack_web(zip_path: Path, dest: Path) -> list:
+    """Unpacks a web zip into dest (which must not exist), refusing anything outside it, and gzips like the Dockerfile."""
+    dest.mkdir(parents=True)
+    with zipfile.ZipFile(zip_path) as z:
+        members = [m for m in z.infolist() if not m.is_dir()]
+        if sum(m.file_size for m in members) > MAX_UNPACKED:
+            raise RuntimeError("the web zip unpacks to more than the limit")
+        for m in members:
+            target = (dest / m.filename).resolve()
+            if dest.resolve() not in target.parents or m.filename.startswith("/") or "\\" in m.filename:
+                raise RuntimeError(f"the web zip has an unsafe path: {m.filename}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(m) as src, target.open("wb") as out:
+                shutil.copyfileobj(src, out, 1 << 20)
+    missing = [f for f in WEB_FILES if not (dest / f).is_file() or (dest / f).stat().st_size == 0]
+    if missing:
+        raise RuntimeError("the web zip is not a Godot web export, it lacks " + ", ".join(missing))
+    files = sorted(p for p in dest.rglob("*") if p.is_file())
+    for p in files:
+        if p.suffix in GZIP_SUFFIXES and p.stat().st_size > 1024:
+            gz = p.with_name(p.name + ".gz")
+            with p.open("rb") as src, gz.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", compresslevel=9, fileobj=raw, mtime=0) as out:
+                shutil.copyfileobj(src, out, 1 << 20)
+            if gz.stat().st_size >= p.stat().st_size * 95 // 100:   # not worth a decompress on every request
+                gz.unlink()
+    return [p.relative_to(dest).as_posix() for p in files]
+
+
+def point_current(name: str) -> None:
+    tmp = GAME_DIR / ".current.tmp"
+    tmp.unlink(missing_ok=True)
+    os.symlink(name, tmp)
+    os.replace(tmp, GAME_DIR / "current")   # atomic: nginx sees the old build or the new one, never neither
+
+
+
+
+def sync_game(latest, state: dict, pending: set) -> None:
+    """Puts the Latest release's web build live and adds what changed to pending (URLs to purge)."""
+    GAME_DIR.mkdir(parents=True, exist_ok=True)
+    if latest is None or pick(latest, "web") is None:
+        if (GAME_DIR / "current").exists():
+            return
+        ph = GAME_DIR / "placeholder"
+        ph.mkdir(exist_ok=True)
+        (ph / "index.html").write_text((TEMPLATES / "placeholder.html").read_text(encoding="utf-8"), encoding="utf-8")
+        point_current("placeholder")
+        pending.update([GAME_URL, GAME_URL + "index.html"])
+        log("no Latest release with a web zip yet: the game shows a placeholder")
+        return
+    tag, asset = latest["tag_name"], pick(latest, "web")
+    if not safe_name(tag):
+        raise RuntimeError(f"unexpected tag name {tag!r}")
+    live = state.get("game", {})
+    if live.get("tag") == tag and live.get("asset_id") == asset["id"] and (GAME_DIR / "current").resolve() == (GAME_DIR / tag).resolve():
+        return
+    log(f"game: publishing {tag} ({asset['name']})")
+    work = GAME_DIR / ".download-web.zip"   # on disk: /tmp may be a small tmpfs
+    sha = fetch_checked(latest, asset, work)
+    staging = GAME_DIR / f".staging-{tag}"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        files = unpack_web(work, staging)
+    except Exception:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    finally:
+        work.unlink(missing_ok=True)
+    final = GAME_DIR / tag
+    if final.exists():   # the same tag rebuilt (its files replaced on GitHub): swap in place
+        old = GAME_DIR / f".old-{tag}"
+        shutil.rmtree(old, ignore_errors=True)
+        os.rename(final, old)
+        os.rename(staging, final)
+        point_current(tag)
+        shutil.rmtree(old, ignore_errors=True)
+    else:
+        os.rename(staging, final)
+        point_current(tag)
+    pending.update([GAME_URL] + [GAME_URL + f for f in files])
+    state["game"] = {"tag": tag, "asset_id": asset["id"], "sha256": sha, "published": datetime.now(timezone.utc).isoformat()}
+    log(f"game: {tag} is live")
+    keep = {tag, "placeholder"}
+    versions = sorted((d for d in GAME_DIR.iterdir() if d.is_dir() and not d.name.startswith(".") and d.name not in keep),
+                      key=lambda d: d.stat().st_mtime, reverse=True)
+    for d in versions[KEEP_GAME_VERSIONS - 1:]:
+        shutil.rmtree(d)
+        log(f"game: removed old build {d.name}")
+
+
+# --- Downloads ----------------------------------------------------------------------------------------------------
+
+def sync_downloads(all_releases: list, state: dict) -> bool:
+    """Mirrors the Windows zip of every published release. Returns True when the list changed."""
+    files_dir = DOWNLOAD_DIR / "files"
+    files_dir.mkdir(parents=True, exist_ok=True)
+    have = state.setdefault("downloads", {})
+    wanted = {r["tag_name"]: r for r in all_releases if is_release(r) and pick(r, "windows") is not None}
+    changed = False
+    for tag, r in wanted.items():
+        asset = pick(r, "windows")
+        if not safe_name(tag) or not safe_name(asset["name"]):
+            log(f"downloads: skipping {tag!r}, unexpected name")
+            continue
+        entry = have.get(tag)
+        if entry and entry["asset_id"] == asset["id"] and (files_dir / tag / asset["name"]).is_file():
+            if entry.get("published_at") != r.get("published_at"):
+                entry["published_at"] = r.get("published_at")
+                changed = True
+            continue
+        log(f"downloads: adding {tag} ({asset['name']})")
+        staging = files_dir / f".staging-{tag}"
+        shutil.rmtree(staging, ignore_errors=True)
+        staging.mkdir()
+        try:
+            sha = fetch_checked(r, asset, staging / asset["name"])
+        except Exception:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+        shutil.rmtree(files_dir / tag, ignore_errors=True)
+        os.rename(staging, files_dir / tag)
+        have[tag] = {"asset_id": asset["id"], "name": asset["name"], "size": asset["size"], "sha256": sha,
+                     "published_at": r.get("published_at")}
+        changed = True
+    for tag in [t for t in have if t not in wanted]:
+        log(f"downloads: removing {tag} (no longer a published release on GitHub)")
+        shutil.rmtree(files_dir / tag, ignore_errors=True)
+        del have[tag]
+        changed = True
+    return changed
+
+
+def swedish_date(iso) -> str:
+    if not iso:
+        return ""
+    d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+
+
+def mb(n: int) -> str:
+    return f"{n / 2**20:.1f}".replace(".", ",") + " MB"
+
+
+
+
+def render_page(state: dict, latest_tag) -> None:
+    have = state.get("downloads", {})
+    cards = []
+    for tag in sorted(have, key=version_key, reverse=True):
+        e = have[tag]
+        badge = '<span class="badge">Senaste</span>' if tag == latest_tag else ""
+        href = "files/" + urllib.parse.quote(tag) + "/" + urllib.parse.quote(e["name"])
+        cards.append(
+            '<section class="card">'
+            f'<div class="head"><h3>Version {html.escape(tag.lstrip("v"))}</h3>{badge}'
+            f'<span class="meta">{html.escape(swedish_date(e.get("published_at")))}</span></div>'
+            f'<a class="btn" href="{html.escape(href)}">Ladda ned zip ({html.escape(mb(e["size"]))})</a>'
+            f'<p class="hash">SHA-256: <code>{html.escape(e["sha256"])}</code></p>'
+            '</section>')
+    body = "\n".join(cards) or '<p class="meta">Ingen version är släppt ännu. Titta in igen snart.</p>'
+    page = ((TEMPLATES / "page.html").read_text(encoding="utf-8").replace("__RELEASES__", body)
+            .replace("__GAME_URL__", html.escape(GAME_URL))
+            .replace("__UPDATED__", html.escape(swedish_date(datetime.now(timezone.utc).isoformat()))))
+    tmp = DOWNLOAD_DIR / ".index.html.tmp"
+    tmp.write_text(page, encoding="utf-8")
+    os.replace(tmp, DOWNLOAD_DIR / "index.html")
+
+
+# --- Main ---------------------------------------------------------------------------------------------------------
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def save_state(state: dict) -> None:
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
+    os.replace(tmp, STATE)
+
+
+def one_pass() -> None:
+    state = load_state()
+    all_releases = releases()
+    latest = latest_release()
+    pending = set(state.get("pending_purge", []))   # a purge that failed last time is retried
+    failed = []   # the game and the downloads go on independently; what went live is recorded and purged below
+    try:
+        sync_game(latest, state, pending)
+    except Exception as e:
+        failed.append(f"game: {type(e).__name__}: {e}")
+    try:
+        page_changed = sync_downloads(all_releases, state)
+    except Exception as e:
+        failed.append(f"downloads: {type(e).__name__}: {e}")
+        page_changed = True   # list what did arrive
+    latest_tag = latest["tag_name"] if latest else None
+    if page_changed or state.get("page_latest") != latest_tag or not (DOWNLOAD_DIR / "index.html").exists():
+        render_page(state, latest_tag)
+        state["page_latest"] = latest_tag
+        pending.update([DOWNLOAD_URL, DOWNLOAD_URL + "index.html"])
+        log("downloads: page updated (" + (", ".join(sorted(state.get("downloads", {}), key=version_key, reverse=True)) or "no releases") + ")")
+    state["pending_purge"] = sorted(pending)
+    save_state(state)
+    if pending:
+        purge(sorted(pending))
+        state["pending_purge"] = []
+        save_state(state)
+    if failed:
+        raise RuntimeError("; ".join(failed))
+    HEARTBEAT.write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
+
+
+def main() -> int:
+    os.umask(0o022)   # nginx reads what this writes
+    if "--health" in sys.argv:
+        try:
+            return 0 if time.time() - HEARTBEAT.stat().st_mtime < 3 * INTERVAL else 1
+        except FileNotFoundError:
+            return 1
+    missing = [n for n, v in (("GITHUB_REPO", REPO), ("GITHUB_TOKEN", TOKEN), ("GAME_URL", GAME_URL.strip("/")), ("DOWNLOAD_URL", DOWNLOAD_URL.strip("/"))) if not v]
+    if missing:
+        log("missing settings: " + ", ".join(missing))
+        return 2
+    for d in (GAME_DIR, DOWNLOAD_DIR, STATE_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+    if "--once" in sys.argv:
+        one_pass()
+        return 0
+    log(f"watching {REPO} every {INTERVAL} s")
+    while True:
+        try:
+            one_pass()
+        except Exception as e:   # keep watching; the health check turns red if this goes on
+            log(f"pass failed: {type(e).__name__}: {e}")
+        time.sleep(INTERVAL)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
