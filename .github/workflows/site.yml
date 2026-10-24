@@ -66,6 +66,8 @@ jobs:
           ln -s v1 site/game/current
           printf '<html></html>' > site/downloads/index.html
           printf 'zip' > site/downloads/files/v1.0.0/x.zip
+          printf 'User-agent: *\nDisallow: /\n' | tee site/game/robots.txt > site/downloads/robots.txt
+          touch site/game/.noindex site/downloads/.noindex
           chmod -R a+rX site
           docker run -d --name web -p 8080:8080 -p 8081:8081 --read-only --tmpfs /tmp --cap-drop ALL \
             -v "$PWD/site/game:/srv/game:ro" -v "$PWD/site/downloads:/srv/downloads:ro" swecthegame-site:ci
@@ -81,6 +83,20 @@ jobs:
           header http://127.0.0.1:8081/ cache-control | grep -q no-cache
           header http://127.0.0.1:8081/files/v1.0.0/x.zip cache-control | grep -q immutable
           if curl -sf http://127.0.0.1:8081/files/ >/dev/null; then echo "/files/ lists its folder"; exit 1; fi
+          # Closed to crawlers while the .noindex markers are there (sync.py, INDEXING), noai once they are gone.
+          for url in 8080/ 8080/index.wasm 8080/robots.txt 8081/ 8081/robots.txt 8081/files/v1.0.0/x.zip; do
+            header "http://127.0.0.1:$url" x-robots-tag | grep -q noindex || { echo "no noindex on $url"; exit 1; }
+          done
+          curl -sf http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /'
+          curl -sf http://127.0.0.1:8081/robots.txt | grep -q 'Disallow: /'
+          for path in .noindex files/v1.0.0/.x; do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8081/$path")" = 404 ] || { echo "/$path is served"; exit 1; }
+          done
+          rm site/game/.noindex site/downloads/.noindex
+          for port in 8080 8081; do
+            tag="$(header "http://127.0.0.1:$port/" x-robots-tag)"
+            [[ "$tag" == *noai* && "$tag" != *noindex* ]] || { echo "without the markers $port says: $tag"; exit 1; }
+          done
           set +e
           docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --user 10001:10001 swecthegame-site:ci python3 /app/sync.py --once
           [ $? -eq 2 ] || { echo "sync without settings should stop with exit 2"; exit 1; }

@@ -30,7 +30,7 @@ class Fake:
     """The releases the fake GitHub serves, the asset bytes and the purges Cloudflare got."""
 
     def __init__(self):
-        self.releases, self.blobs, self.purges, self.next_id = [], {}, [], 100
+        self.releases, self.blobs, self.purges, self.next_id, self.purged_all = [], {}, [], 100, 0
 
     def asset(self, name: str, data: bytes) -> dict:
         self.next_id += 1
@@ -94,7 +94,10 @@ def serve(fake: Fake) -> int:
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if self.path == f"/cf/zones/{ZONE}/purge_cache" and self.headers.get("Authorization") == "Bearer " + CF_TOKEN:
-                fake.purges += body["files"]
+                if body.get("purge_everything") is True:
+                    fake.purged_all += 1
+                else:
+                    fake.purges += body["files"]
                 return self.send(200, b'{"success":true,"errors":[]}')
             self.send(403, b'{"success":false,"errors":["denied"]}')
 
@@ -104,8 +107,8 @@ def serve(fake: Fake) -> int:
     return port
 
 
-def run_sync(root: Path, port: int, *args) -> subprocess.CompletedProcess:
-    env = dict(os.environ, GITHUB_API=f"http://127.0.0.1:{port}", CF_API=f"http://127.0.0.1:{port}/cf",
+def run_sync(root: Path, port: int, *args, **extra) -> subprocess.CompletedProcess:
+    env = dict(os.environ, **extra, GITHUB_API=f"http://127.0.0.1:{port}", CF_API=f"http://127.0.0.1:{port}/cf",
                GITHUB_REPO=REPO, GITHUB_TOKEN=TOKEN, CF_API_TOKEN=CF_TOKEN, CF_ZONE_ID=ZONE,
                GAME_URL="https://game.test/", DOWNLOAD_URL="https://download.test/",
                GAME_DIR=str(root / "game"), DOWNLOAD_DIR=str(root / "downloads"), STATE_DIR=str(root / "state"))
@@ -138,6 +141,12 @@ def main() -> int:
         check("släpps snart" in live(), "no release yet: the game shows the placeholder")
         check("Ingen version" in page(), "no release yet: the download page says so")
         check(run_sync(root, port, "--health").returncode == 0, "a successful pass makes --health pass")
+        for site in (game, dl):
+            robots = (site / "robots.txt").read_text(encoding="utf-8")
+            check("User-agent: *\nDisallow: /" in robots and "Allow" not in robots and (site / ".noindex").exists(),
+                  f"closed to crawlers by default: robots.txt disallows all and the .noindex marker is there ({site.name})", robots)
+        check('name="robots" content="noindex, nofollow' in page() and 'name="robots" content="noindex, nofollow' in live(),
+              "the download page and the placeholder say noindex")
 
         fake.releases = [fake.release("v0.7.0", "2026-12-03T10:00:00Z", draft=True),
                          fake.release("v0.6.0-rc.1", "2026-12-02T10:00:00Z", prerelease=True),
@@ -187,6 +196,24 @@ def main() -> int:
         check(os.readlink(game / "current") == "v0.6.0" and not (root / "escape.txt").exists() and not (game.parent / "escape.txt").exists(),
               "the game stays on the last good build and nothing is written outside")
         check(not any(p.name.startswith(".staging") for p in game.iterdir()), "the refused build leaves no staging folder")
+
+        fake.releases = [dict(x, latest=x["tag_name"] == "v0.6.0") for x in fake.releases if x["tag_name"] != "v0.8.0"]
+        check(run_sync(root, port, "--once").returncode == 0, "with the bad release gone the passes succeed again")
+        fake.purges.clear()
+        r = run_sync(root, port, "--once", INDEXING="allowed")
+        robots = (dl / "robots.txt").read_text(encoding="utf-8")
+        check(r.returncode == 0 and not (game / ".noindex").exists() and not (dl / ".noindex").exists(),
+              "INDEXING=allowed removes the .noindex markers", r.stdout + r.stderr)
+        check("User-agent: GPTBot" in robots and "User-agent: ClaudeBot" in robots and "Disallow: /\n\nUser-agent: *\nAllow: /" in robots,
+              "then robots.txt lets search engines in and keeps the AI crawlers out", robots)
+        check('name="robots" content="noai, noimageai"' in page(), "the download page then says noai only")
+        check(fake.purged_all == 1, "switching purges the whole zone, since cached responses carry the old header", str(fake.purged_all))
+        r = run_sync(root, port, "--once", INDEXING="allowed")
+        check(r.returncode == 0 and fake.purged_all == 1, "the next pass in the same mode purges nothing more")
+        r = run_sync(root, port, "--once", INDEXING="maybe")
+        check(r.returncode == 2 and "INDEXING" in r.stdout, "an unknown INDEXING value stops it")
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and (dl / ".noindex").exists() and fake.purged_all == 2, "and back to blocked, with another purge")
 
         env_less = subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), "--once"], env={"PATH": os.environ.get("PATH", "")},
                                   capture_output=True, text=True, timeout=60)
