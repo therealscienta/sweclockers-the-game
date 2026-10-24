@@ -1,0 +1,1 @@
+| 2026-10-24 | Download page title screen (tools/site/ 1.2.0) | Claude Code (VS Code) | Claude Opus 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | The title screen header; test_site.py passes, the page was rendered in the image with a fake GitHub and checked at 1100 px light and 400 px dark |

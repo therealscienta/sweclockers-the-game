@@ -12,7 +12,7 @@ FROM ${NGINX_IMAGE}
 USER root
 RUN apk add --no-cache python3
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY sync.py page.html placeholder.html /app/
+COPY sync.py page.html game.html placeholder.html title_logo.png title_backdrop.png /app/
 RUN chmod 0444 /etc/nginx/conf.d/default.conf /app/* && chmod 0555 /app
 USER 101
 

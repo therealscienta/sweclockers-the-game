@@ -140,6 +140,10 @@ def main() -> int:
         check(r.returncode == 0, "no release yet: the pass succeeds", r.stdout + r.stderr)
         check("släpps snart" in live(), "no release yet: the game shows the placeholder")
         check("Ingen version" in page(), "no release yet: the download page says so")
+        around = (game / "site" / "index.html").read_text(encoding="utf-8")
+        check('<iframe id="game" src="spela/"' in around and '<a href="https://download.test/">Ladda ned och kör spelet lokalt</a>' in around
+              and "data:image/png;base64," in around and "__" not in around,
+              "the page around the game frames spela/ and links to the downloads", around[:300])
         check(run_sync(root, port, "--health").returncode == 0, "a successful pass makes --health pass")
         for site in (game, dl):
             robots = (site / "robots.txt").read_text(encoding="utf-8")
@@ -162,7 +166,9 @@ def main() -> int:
               "the page lists them, without the draft and the release candidate")
         check("0.4.0" in page() and page().find("0.5.0") < page().index("0.4.0") and page().count("Senaste") == 1, "newest first, one Latest badge")
         check("6 november 2026" in page(), "dates are in Swedish")
-        check("https://game.test/" in fake.purges and "https://game.test/index.pck" in fake.purges
+        check(page().count("data:image/png;base64,") == 2 and 'alt="SweClockers: The Game"' in page() and "__TITLE" not in page(),
+              "the page shows the title screen's logo and backdrop, inlined")
+        check("https://game.test/spela/" in fake.purges and "https://game.test/spela/index.pck" in fake.purges
               and "https://download.test/" in fake.purges, "the changed URLs are purged", str(fake.purges))
 
         fake.purges.clear()
@@ -196,6 +202,7 @@ def main() -> int:
         check(os.readlink(game / "current") == "v0.6.0" and not (root / "escape.txt").exists() and not (game.parent / "escape.txt").exists(),
               "the game stays on the last good build and nothing is written outside")
         check(not any(p.name.startswith(".staging") for p in game.iterdir()), "the refused build leaves no staging folder")
+        check((game / "site" / "index.html").exists(), "pruning old builds leaves the page around the game alone")
 
         fake.releases = [dict(x, latest=x["tag_name"] == "v0.6.0") for x in fake.releases if x["tag_name"] != "v0.8.0"]
         check(run_sync(root, port, "--once").returncode == 0, "with the bad release gone the passes succeed again")
@@ -206,7 +213,8 @@ def main() -> int:
               "INDEXING=allowed removes the .noindex markers", r.stdout + r.stderr)
         check("User-agent: GPTBot" in robots and "User-agent: ClaudeBot" in robots and "Disallow: /\n\nUser-agent: *\nAllow: /" in robots,
               "then robots.txt lets search engines in and keeps the AI crawlers out", robots)
-        check('name="robots" content="noai, noimageai"' in page(), "the download page then says noai only")
+        check('name="robots" content="noai, noimageai"' in page() and 'content="noai, noimageai"' in (game / "site" / "index.html").read_text(encoding="utf-8"),
+              "the download page and the page around the game then say noai only")
         check(fake.purged_all == 1, "switching purges the whole zone, since cached responses carry the old header", str(fake.purged_all))
         r = run_sync(root, port, "--once", INDEXING="allowed")
         check(r.returncode == 0 and fake.purged_all == 1, "the next pass in the same mode purges nothing more")
@@ -214,6 +222,12 @@ def main() -> int:
         check(r.returncode == 2 and "INDEXING" in r.stdout, "an unknown INDEXING value stops it")
         r = run_sync(root, port, "--once")
         check(r.returncode == 0 and (dl / ".noindex").exists() and fake.purged_all == 2, "and back to blocked, with another purge")
+
+        repo = HERE.parent.parent
+        for copy, original in (("title_logo.png", "assets/ui/spr_ui_title_logo_logo.png"), ("title_backdrop.png", "assets/backdrops/bg_title_screen.png")):
+            if (repo / original).exists():   # not when the test runs from the image's folder alone
+                check((HERE / copy).read_bytes() == (repo / original).read_bytes(),
+                      f"{copy} is the same file as {original} (copy it again after a re-render)")
 
         env_less = subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), "--once"], env={"PATH": os.environ.get("PATH", "")},
                                   capture_output=True, text=True, timeout=60)
