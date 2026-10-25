@@ -1,0 +1,1 @@
+| 2026-10-24 | The one-page visual profile | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | About eight engine screenshot runs and ten Pillow renders of the sheet in the container CPU; no Leonardo credits |

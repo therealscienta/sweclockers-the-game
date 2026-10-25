@@ -6,6 +6,8 @@ Changed 2026-10-20 (art redo, Dennis's decisions of 20 Oct): the screen, the pal
 
 Planned 2026-10-21 (Art and world overhaul, Dennis's interview, section 12): overworld characters move to 16x24, the bosses leave the side-scroll stages for the turn-based battle and get 64x64 battle sprites (Dennis's decision the same evening), the world gets a house kit in three sizes with interiors that repeat their fronts, and Leonardo is tried for the 16x24 characters. Nothing in section 12 is drawn yet; until a redraw lands, sections 2, 3, 9 and 10 describe the art that exists.
 
+Summary 2026-10-24: the settled look of 1.0 is on one page in `docs/VISUAL-PROFILE.md` and `docs/VISUAL-PROFILE.png` (the frame, the palette, the seven towns outside and in, the people, the game in play, type and UI, do and don't), drawn from the game's own PNGs and engine shots by `tools/visual_profile.sh`. This page stays the source of truth behind it; an art change that the profile shows redraws it.
+
 ## 1. Palette
 
 32 colours: the 16 of P-05 (index = hex digit, `0` to `f`) and, since 23 Oct, 16 mid-tones for the world (`g` to `v`). The character is P-06's character map and `.` is transparent. No other colour exists. Sprites are never blended, tinted or alpha-faded; the only alpha is the screen fade to ink.
