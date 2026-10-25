@@ -10,7 +10,9 @@ ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.30-alpine
 FROM ${NGINX_IMAGE}
 
 USER root
-RUN apk add --no-cache python3
+# The base image's Alpine packages lag behind Alpine's security fixes (brotli and zlib in October 2026), so the build
+# upgrades them; site.yml then refuses to push an image with a fixable HIGH or CRITICAL vulnerability.
+RUN apk upgrade --no-cache && apk add --no-cache python3
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY sync.py page.html game.html placeholder.html title_logo.png title_backdrop.png /app/
 RUN chmod 0444 /etc/nginx/conf.d/default.conf /app/* && chmod 0555 /app
