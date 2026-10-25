@@ -419,6 +419,7 @@ AUDIO_BLIP_PITCH_MIN,0.8,pitch,"Lowest dialogue blip pitch; every speaker gets a
 AUDIO_BLIP_PITCH_MAX,1.3,pitch,"Highest dialogue blip pitch (S10)"
 AUDIO_CHEAT_OFF_PITCH,0.75,pitch,"The cheat-on jingle when the Konami code turns invincibility off (S10)"
 AUDIO_WARM_PER_FRAME,1,tracks,"Tracks loaded and, in a browser, handed over as samples per frame from the first frame on, so no tune hitches on its first start; 0 turns it off. The 12 tracks cost about 145 MB of browser memory at rest (S10, measured in the M6 check)"
+AUDIO_WARM_TOUCH_PER_FRAME,0,tracks,"AUDIO_WARM_PER_FRAME on a touch device (Game.touch), which is a phone or tablet in a browser. 0 is off: the warm-up holds about 150 MB of browser memory for the 12 tracks, and a phone is where a tab is closed for memory first. A tune then loads on its first start. Raise it to try the warm-up on a phone"
 KONAMI_BUFFER_LEN,10,inputs,Rolling buffer
 KONAMI_TIMEOUT_SEC,1.0,s,Max gap between inputs
 KONAMI_LIKES,99,likes,First activation only

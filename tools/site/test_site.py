@@ -145,6 +145,10 @@ def main() -> int:
         check('<iframe id="game" src="spela/"' in around and '<a href="https://download.test/">Ladda ned och kör spelet lokalt</a>' in around
               and "data:image/png;base64," in around and "__" not in around,
               "the page around the game frames spela/ and links to the downloads", around[:300])
+        # The touch pad (tools/smoke_touch_web.cjs plays it in a phone's browser): the markup is there, in Swedish, for a phone to find.
+        check('id="dpad"' in around and all(f'data-key="{k}"' in around for k in ("up", "down", "left", "right", "a", "b", "map", "pause"))
+              and all(f'aria-label="{s}"' in around for s in ("Styrkors", "Karta", "Paus", "Helskärm")) and '(pointer: coarse)' in around,
+              "the page around the game carries the touch pad for phones")
         check(run_sync(root, port, "--health").returncode == 0, "a successful pass makes --health pass")
         for site in (game, dl):
             robots = (site / "robots.txt").read_text(encoding="utf-8")

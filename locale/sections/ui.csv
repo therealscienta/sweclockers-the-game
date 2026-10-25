@@ -102,3 +102,10 @@ ui_konami_off,Odödlighet: av. Nu gäller det.,"Later activation, invincibility 
 map_title,Karta,"Map screen (V7): the heading of the top row.",16
 map_you_are_here,Du är här,"Map screen: the legend of the blinking marker on the top row, and the tag on the house the player is in.",16
 map_close_hint,B: Stäng,"Map screen: the top row, right. B is btn_b; btn_map closes the screen too.",16
+ui_title_press_touch,Tryck på skärmen,"Title screen prompt on a touch device (Game.touch): the pad of the page or a tap on the picture. The first touch also unlocks browser audio.",36
+ui_controls_touch_move,Styrkorset: gå,"Controls list, touch page: the cross of the pad (btn_up/down/left/right).",36
+ui_controls_touch_a,"A: välj, prata","Controls list, touch page: btn_a. Talk on the map, choose in a menu, read a box.",36
+ui_controls_touch_jump,Hoppa i banorna: A eller upp,"Controls list, touch page: the jump in the boss stages is btn_a or the cross upwards.",36
+ui_controls_touch_b,"B: tillbaka, öppna väskan","Controls list, touch page: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
+ui_controls_touch_flee,Håll B i strid för att fly,"Controls list, touch page: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
+ui_controls_touch_pause,Paus och Karta: egna knappar,"Controls list, touch page: btn_pause and btn_map are the two small buttons Paus and Karta above the cross and A/B.",36

@@ -70,10 +70,10 @@ func _build() -> void:
 	menu.wrap = true
 	menu.activated.connect(func(i: int) -> void: chosen.emit(StringName(menu.rows[i].get("id", &""))))
 	root.add_child(menu)
-	_prompt = make_label(root, Loc.text("ui_title_press"), Vector2(0, PROMPT_Y))
+	_prompt = make_label(root, Loc.text("ui_title_press_touch" if Game.touch else "ui_title_press"), Vector2(0, PROMPT_Y))
 	_prompt.size = Vector2(Game.VIEW_SIZE.x, LINE)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sound_hint = make_label(root, Loc.text("pad_sound_hint"), Vector2(0, PROMPT_Y), Palette.MIST)
+	_sound_hint = make_label(root, Loc.text("pad_sound_hint_touch" if Game.touch else "pad_sound_hint"), Vector2(0, PROMPT_Y), Palette.MIST)
 	_sound_hint.size = Vector2(Game.VIEW_SIZE.x, LINE * 2)
 	_sound_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sound_hint.visible = false

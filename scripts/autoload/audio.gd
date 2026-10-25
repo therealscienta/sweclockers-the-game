@@ -326,7 +326,7 @@ func _process(_delta: float) -> void:
 		_on_pause_changed(get_tree().paused)
 	if _waiting and handoff_left() <= 0.0:
 		play_music(_wanted, _wanted_fade)
-	for i in mini(Game.const_int("AUDIO_WARM_PER_FRAME"), _warm_queue.size()):
+	for i in mini(Game.const_int("AUDIO_WARM_TOUCH_PER_FRAME" if Game.touch else "AUDIO_WARM_PER_FRAME"), _warm_queue.size()):
 		_warm_next()
 
 

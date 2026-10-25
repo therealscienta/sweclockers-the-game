@@ -18,9 +18,14 @@ const CONTROL_PITCH := 14
 const CONTROL_KEYS: Array[String] = [
 	"ui_controls_move", "ui_controls_a", "ui_controls_jump", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
 ]
+## The same six rows for a touch device (`Game.touch`), where the keyboard's page is the touch pad's.
+const CONTROL_TOUCH_KEYS: Array[String] = [
+	"ui_controls_touch_move", "ui_controls_touch_a", "ui_controls_touch_jump", "ui_controls_touch_b", "ui_controls_touch_flee", "ui_controls_touch_pause",
+]
+## The indexes of the rows when the list offers fullscreen. A touch device leaves that row out: the game's own fullscreen would hide the
+## page's touch pad, so the pad page has a button for it where the browser has the call (`_row_of` finds a row by its id).
 const ROW_FULLSCREEN := 2
 const ROW_SHAKE := 3
-const ROW_COUNT := 6
 ## The controls list has two pages, the keyboard's and the controller's (`Pad`); it opens on the controller's when a pad is
 ## connected. Its rows are the switch (btn_left, btn_right or btn_a) and Tillbaka, which the cursor starts on.
 const ROW_PAGE := 0
@@ -42,7 +47,7 @@ func _build() -> void:
 	_list_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_list_view)
 	_heading(_list_view, "ui_settings_title")
-	make_panel(_list_view, PANEL_AT, Vector2(PANEL_WIDTH, FRAME * 2 + ROW_COUNT * MenuList.ROW))
+	make_panel(_list_view, PANEL_AT, Vector2(PANEL_WIDTH, FRAME * 2 + _rows().size() * MenuList.ROW))
 	list = MenuList.new()
 	list.position = PANEL_AT + Vector2(FRAME, FRAME)
 	list.adjusted.connect(_on_adjusted)
@@ -79,21 +84,32 @@ func _closed() -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_open and list.active and Settings.is_fullscreen() != _shown_fullscreen:
+	if is_open and list.active and not Game.touch and Settings.is_fullscreen() != _shown_fullscreen:
 		_refresh_row(ROW_FULLSCREEN)
 
 
-## The rows with the stored values: two sliders, the fullscreen and screen shake toggles, the controls list and Tillbaka.
+## The rows with the stored values: two sliders, the fullscreen and screen shake toggles (no fullscreen on a touch device), the
+## controls list and Tillbaka.
 func _rows() -> Array[Dictionary]:
 	_shown_fullscreen = Settings.is_fullscreen()
-	return [
+	var rows: Array[Dictionary] = [
 		{"label": Loc.text("ui_settings_music"), "bar": Settings.music, "id": &"music"},
 		{"label": Loc.text("ui_settings_sfx"), "bar": Settings.sfx, "id": &"sfx"},
-		{"label": Loc.text("ui_settings_fullscreen"), "value": Loc.text("ui_settings_on" if _shown_fullscreen else "ui_settings_off"), "id": &"fullscreen"},
-		{"label": Loc.text("ui_settings_shake"), "value": Loc.text("ui_settings_on" if Shake.enabled else "ui_settings_off"), "id": &"shake"},
-		{"label": Loc.text("ui_settings_controls"), "id": &"controls"},
-		{"label": Loc.text("ui_back"), "id": &"back"},
 	]
+	if not Game.touch:
+		rows.append({"label": Loc.text("ui_settings_fullscreen"), "value": Loc.text("ui_settings_on" if _shown_fullscreen else "ui_settings_off"), "id": &"fullscreen"})
+	rows.append({"label": Loc.text("ui_settings_shake"), "value": Loc.text("ui_settings_on" if Shake.enabled else "ui_settings_off"), "id": &"shake"})
+	rows.append({"label": Loc.text("ui_settings_controls"), "id": &"controls"})
+	rows.append({"label": Loc.text("ui_back"), "id": &"back"})
+	return rows
+
+
+## The index of the row with this id in the list that shows.
+func _row_of(id: StringName) -> int:
+	for i in list.rows.size():
+		if StringName(list.rows[i].get("id", &"")) == id:
+			return i
+	return -1
 
 
 func _show_list() -> void:
@@ -120,7 +136,7 @@ func _fill_controls() -> void:
 	if _showing_pad:
 		texts = Pad.lines(Pad.family())
 	else:
-		for key in CONTROL_KEYS:
+		for key in (CONTROL_TOUCH_KEYS if Game.touch else CONTROL_KEYS):
 			texts.append(Loc.text(key))
 	for i in _control_labels.size():
 		_control_labels[i].text = texts[i]
@@ -129,7 +145,7 @@ func _fill_controls() -> void:
 
 func _control_rows() -> Array[Dictionary]:
 	return [
-		{"label": Loc.text("pad_show"), "value": Loc.text("pad_page_pad" if _showing_pad else "pad_page_keys")},
+		{"label": Loc.text("pad_show"), "value": Loc.text("pad_page_pad" if _showing_pad else ("pad_page_touch" if Game.touch else "pad_page_keys"))},
 		{"label": Loc.text("ui_back")},
 	]
 
@@ -180,12 +196,12 @@ func _on_activated(i: int) -> void:
 
 func _toggle_fullscreen() -> void:
 	Settings.set_fullscreen(not Settings.is_fullscreen())
-	_refresh_row(ROW_FULLSCREEN)
+	_refresh_row(_row_of(&"fullscreen"))
 
 
 func _toggle_shake() -> void:
 	Settings.set_shake(not Shake.enabled)
-	_refresh_row(ROW_SHAKE)
+	_refresh_row(_row_of(&"shake"))
 
 
 func _refresh_row(i: int) -> void:
