@@ -1,5 +1,6 @@
-"""NPC sprites: the eight small-house NPCs of V9 (A6) are drawn here, 16x24 with a two-frame idle each. The eight A3 NPCs
-(stammisen, unet, webhallon, eljatten, inkomplett, netoffnet, grindvakten, overklockaren) are painted assets from Dennis's
+"""NPC sprites: the eight small-house NPCs of V9 (A6) and three Fyndtrådar clerks (unet, inkomplett, netoffnet, redrawn as
+women on 25 Oct) are drawn here, 16x24 with a two-frame idle each. The other five A3 NPCs
+(stammisen, webhallon, eljatten, grindvakten, overklockaren) are painted assets from Dennis's
 Leonardo picks of 22 Oct (tools/forge_art/painted.py, docs/ASSETS.md) and the Moderator is drawn in moderator.py.
 
 Each grid is hand-written on the 16x24 skeleton of the Swec and the A3 eight (docs/ART-BIBLE.md section 12.2): head rows 0 to 11
@@ -47,23 +48,23 @@ REGELVAKTEN = grid("""
 """)
 
 
-# Nya medlemmen, the new member of S3: tousled brown hair, wide white eyes with the pupils turned to you, a bead of sweat at
-# the temple, a sky hoodie and a paper name tag. Colours: 0 ink, 5 brown (hair), 6 sand, e sky (hoodie, sweat), 4 paper (eyes,
-# tag), 2 steel (trousers).
+# Nya medlemmen, the new member of S3 (a woman since 25 Oct, Dennis): long brown hair with a fringe to the shoulders, lashes at
+# the outer corners of the eyes, a bead of sweat at the temple, a sky hoodie with a paper name tag and a steel skirt. Colours: 0
+# ink, 5 brown (hair), 6 sand, e sky (hoodie, sweat), 4 paper (tag), 2 steel (skirt).
 NYAMEDLEMMEN = grid("""
-    ....0.0000.0....
+    .....000000.....
     ...0055555500...
     ..055555555550..
     .05555555555550.
-    .05566666666550.
-    .05666666666e50.
-    060640666604e060
-    0606406666046060
-    .06666666666660.
-    ..066660066660..
-    ...0666666660...
-    ....00000000....
-    .0eee0eeee0eee0.
+    0555555555555550
+    055606666660e550
+    0556606666066550
+    0556606666066550
+    0556666666666550
+    0556666006666550
+    0555066666605550
+    0555000000005550
+    .055e0eeee0e550.
     .0eeeeeeeeeeee0.
     .0eee4444eeeee0.
     .06604004ee0660.
@@ -71,29 +72,30 @@ NYAMEDLEMMEN = grid("""
     .0660eeeeee0660.
     ..000eeeeee000..
     ..0eeeeeeeeee0..
-    ..022200002220..
-    ..02220..02220..
-    ..00000..00000..
+    ..022222222220..
+    ..022222222220..
+    ...0660..0660...
     ...000....000...
 """)
 
 
-# Buggjägaren, the bug reporter of S4: a lime bucket hat and vest, brown trousers and a jar with a red bug in it held at the
-# side. Colours: 0 ink, c lime (hat, vest), 6 sand, 5 brown (trousers, lid), e sky (the glass), 8 red (the bug).
+# Buggjägaren, the bug reporter of S4 (a woman since 25 Oct): a lime bucket hat over long brown hair, lashes, a lime vest, brown
+# trousers and a jar with a red bug in it held at the side. Colours: 0 ink, c lime (hat, vest), 6 sand, 5 brown (hair, trousers,
+# lid), e sky (the glass), 8 red (the bug).
 BUGGJAGAREN = grid("""
     .....000000.....
     ...00cccccc00...
     ..0cccccccccc0..
     .0cccccccccccc0.
     0cccccccccccccc0
-    .06666666666660.
-    0606606666066060
-    0606606666066060
-    .06666666666660.
-    ..066660066660..
-    ...0666666660...
-    ....00000000....
-    .0ccc0cccc0.000.
+    0556066666606550
+    0556606666066550
+    0556606666066550
+    0556666666666550
+    0556666006666550
+    0555066666605550
+    0555000000005550
+    .055c0cccc0.550.
     .0ccccccccc05550
     .0ccccccccc0eee0
     .0660cccccc6ee80
@@ -263,6 +265,100 @@ PASTAMANNEN = grid("""
 """)
 
 
+# The three Fyndtrådar clerks below were painted Leonardo picks (A3, 22 Oct) and are hand-written grids since 25 Oct, when Dennis
+# asked for women among the NPCs: the body, prop and colours of each pick stay, the head is the long-hair head of Unet (hair to
+# the shoulders, its ends lying on row 12, lashes at the outer corners of the eyes on row 5).
+
+# Unet's clerk: long brown hair with a side parting, the paper apron over a steel shirt and the tower of orange parcels. Colours:
+# 0 ink, 5 brown (hair), 6 sand, 2 steel, 4 paper (apron), 9 orange (parcels).
+UNET = grid("""
+    .....000000.....
+    ...0055555500...
+    ..055555555550..
+    .05555555555550.
+    0555566666655550
+    0556066666606550
+    0556606666066550
+    0556606666066550
+    0556666666666550
+    0556666006666550
+    0555066666605550
+    0555000000005550
+    .05520444402550.
+    .02224444459950.
+    .02224444459950.
+    .06604444400000.
+    .06604444459950.
+    .06604444459950.
+    ..0004444400000.
+    ..044444444440..
+    ..022200002220..
+    ..02220..02220..
+    ..00000..00000..
+    ...000....000...
+""")
+
+
+# Inkomplett's clerk: long maroon hair with a straight fringe, the orange vest, the till held at the hip and the loose cable.
+# Colours: 0 ink, 7 maroon (hair), 6 sand, 2 steel, 9 orange (vest), 3 mist (the till).
+INKOMPLETT = grid("""
+    .....000000.....
+    ...0077777700...
+    ..077777777770..
+    .07777777777770.
+    0777777777777770
+    0776066666606770
+    0776606666066770
+    0776606666066770
+    0776666666666770
+    0776666006666770
+    0777066666607770
+    0777000000007770
+    .07702299220770.
+    .02209999990220.
+    .02209999990220.
+    .06609999333330.
+    .06609999300030.
+    .00009999303030.
+    ..0009999333330.
+    .0022222200000..
+    0.022200002220..
+    0.02220..02220..
+    0.00000..00000..
+    .0.000....000...
+""")
+
+
+# NetOffNet's clerk: long black hair under the steel headset, brown skin, gold earrings, a navy shirt and the tangled sky cable.
+# Colours: 0 ink (hair), 2 steel (headset, trousers), 5 brown (skin), a gold (earrings), d navy (shirt), e sky (cable).
+NETOFFNET = grid("""
+    .....000000.....
+    ...0000000000...
+    ..020000000020..
+    .02000000000020.
+    0200055555500020
+    0200055555500020
+    0225505555055220
+    0225505555055220
+    0225555555555220
+    .ea0555005550a00
+    .e00055555500000
+    e..0000000000000
+    e00d0dd55dd0d00.
+    .edd0dddddd0dd0.
+    .edd0dddddd0dd0.
+    e0550dddddd0550.
+    e0550dddddd0550.
+    .e000dddddd0000.
+    ..022222222220..
+    ..022222222220..
+    ..022200002220..
+    ..02220..02220..
+    ..00000..00000..
+    ...000....000...
+""")
+
+
 ASSETS = [
     Asset("regelvakten", {"idle": _idle(REGELVAKTEN)}),
     Asset("nyamedlemmen", {"idle": _idle(NYAMEDLEMMEN)}),
@@ -272,4 +368,7 @@ ASSETS = [
     Asset("chassifragaren", {"idle": _idle(CHASSIFRAGAREN)}),
     Asset("kortagaren", {"idle": _idle(KORTAGAREN)}),
     Asset("pastamannen", {"idle": _idle(PASTAMANNEN)}),
+    Asset("unet", {"idle": _idle(UNET)}),
+    Asset("inkomplett", {"idle": _idle(INKOMPLETT)}),
+    Asset("netoffnet", {"idle": _idle(NETOFFNET)}),
 ]
