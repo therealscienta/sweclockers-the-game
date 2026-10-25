@@ -1,0 +1,1 @@
+| 2026-10-25 | Stortrollet's battle sprite redone (face, hoodie) and a Besserwissern test | Claude Code (cloud, project thread) | Claude Opus 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Three frames hand-passed and shot in the engine; forge --check, check_boss and check_all pass |

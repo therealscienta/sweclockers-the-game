@@ -714,5 +714,5 @@ ASSUMED (section 12):
 - The kit's column trick (3 and 6 wide from the 4-wide front) needs the front's column 2 to be a plain wall piece; D's column 3 and G's and K's column 0 keep their back-door gaps today, and with no back doors those gaps become plain wall.
 - Light comes from the top left, as in section 2, for the new shadows.
 - The vehicle's frames and colours are decided: nine frames and the lime accent (see 12.2).
-- The four boss battle sprites take the enemy height (60 rows in the 64x64 cell) like the other foes; a bigger cell for Stortrollet, the last boss, would need a second battle layout and is not planned.
+- The four boss battle sprites take the enemy height (60 rows in the 64x64 cell) like the other foes; a bigger cell for Stortrollet, the last boss, would need a second battle layout and is not planned. Stortrollet was cleaned again on 25 Oct at 62 rows for the idle (the hurt fills the 64; the crown of the idle starts on row 3, the first row on screen), because at 0.606 his face and hoodie were lost; at this size a face does not survive any automatic shrink, so his faces are drawn by hand and the hoodie is shaded by hand in dusk (the violet ramp has no lighter step among the 16), with mist drawstrings.
 - `boss_*_battle` is a working id for the new rows; the build thread may name them otherwise.
