@@ -517,7 +517,7 @@ BB_TROLL_PLAIN_MULT,0.5,ratio,"Stortrollet: the share of its damage that Argumen
 BB_TROLL_CHARGE_NEED,2,count,"Stortrollet: gold Likes that charge a Källhänvisning (also the most the player can hold)"
 BB_TROLL_CHARGED_PCT,0.28,ratio,"Stortrollet: a charged Källhänvisning always hits and takes this share of his max HP whatever his DEF"
 BB_TROLL_P2_AT,0.66,ratio,"Stortrollet: page 2 (Alla är emot mig) starts at this HP share"
-BB_TROLL_P3_AT,0.33,ratio,"Stortrollet: page 3 (Det här är ju gammal fråga) starts at this HP share"
+BB_TROLL_P3_AT,0.33,ratio,"Stortrollet: page 3 (Det här är ju en gammal fråga) starts at this HP share"
 BB_TROLL_P2_ATK_MULT,1.35,ratio,"Stortrollet pages 2 and 3: his hits"
 SPECIAL_FAKTAKOLL_COST,2,focus,"Faktakoll (taught by boss 1): FOCUS it costs (Källhänvisning costs B_SPECIAL_COST)"
 SPECIAL_FAKTAKOLL_POWER,1.5,ratio,"Faktakoll: its damage against an Argumentera's 1.0 and a Källhänvisning's B_SPECIAL_POWER"

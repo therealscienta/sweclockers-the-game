@@ -14,9 +14,10 @@ const PANEL_WIDTH := 224
 const TITLE_Y := 18
 const CONTROLS_AT := Vector2(8, 38)
 const CONTROL_PITCH := 14
-## The game text says A and B; these rows say which keys they are, and what else the keys do (the bag, the jump, the flee).
+## The game text says A and B; these rows say which keys they are, and what else the keys do (the bag, the flee). The jump row of the dormant boss stages
+## (`ui_controls_jump`) is not shown: no mode of 1.0 jumps.
 const CONTROL_KEYS: Array[String] = [
-	"ui_controls_move", "ui_controls_a", "ui_controls_jump", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
+	"ui_controls_move", "ui_controls_a", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
 ]
 ## The same six rows for a touch device (`Game.touch`), where the keyboard's page is the touch pad's.
 const CONTROL_TOUCH_KEYS: Array[String] = [

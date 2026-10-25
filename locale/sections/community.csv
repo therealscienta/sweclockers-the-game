@@ -9,5 +9,5 @@ community_fynd_gone,Borta,Dagens fynd board: the right-hand label of a post that
 community_fynd_hype_part_one,Bluffrea! Du hade bara {n}\nupp-tumme kvar att förlora.,Dagens fynd: Gilla on the fake sale (a REA priced above the normal post) when the player held fewer Likes than DAILY_FAIL_LIKES. {n} is the Likes lost (1).,72
 community_fynd_hype_part_other,Bluffrea! Du hade bara {n}\nupp-tummar kvar att förlora.,"Dagens fynd: Gilla on the fake sale when the player held fewer Likes than DAILY_FAIL_LIKES, plural of the line above.",72
 community_fynd_hype_none,Bluffrea! Men du hade inga\nupp-tummar kvar att förlora.,Dagens fynd: Gilla on the fake sale when the player held no Likes at all.,72
-community_help_solved,Frågan är redan löst. Frågeställaren\nhar tackat för hjälpen.,"Help post that was answered correctly. One box, no speaker.",72
+community_help_solved,Frågan är redan löst. TS har tackat\nför hjälpen.,"Help post that was answered correctly. One box, no speaker.",72
 community_help_closed,Frågeställaren har gått vidare.\nTråden är stängd.,"Help post where both answers were wrong. One box, no speaker.",72

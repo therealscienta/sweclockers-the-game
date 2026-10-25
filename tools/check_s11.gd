@@ -316,10 +316,11 @@ func _shake_on() -> bool:
 	return bool(load("res://scripts/fx/shake.gd").enabled)
 
 
-## The Kontroller rows say which keys the game's A and B are and name the bag, the jump and the flee; each fits the panel.
+## The Kontroller rows say which keys the game's A and B are and name the bag and the flee (the jump of the dormant stages
+## is not shown); each fits the panel.
 func _check_controls_text(settings: Node) -> void:
 	var keys: Array = settings.CONTROL_KEYS
-	_expect(keys.size() == 6, "the controls list has six rows (%d)" % keys.size())
+	_expect(keys.size() == 5, "the controls list has five rows (%d)" % keys.size())
 	var all := ""
 	var widest := 0.0
 	var panel: Control = null
@@ -340,8 +341,8 @@ func _check_controls_text(settings: Node) -> void:
 	_expect(Loc.text("ui_controls_a").contains("(A)") and Loc.text("ui_controls_a").contains("Z"), "the A row says Z is A")
 	_expect(Loc.text("ui_controls_b").contains("(B)") and Loc.text("ui_controls_b").contains("X"), "the B row says X is B")
 	_expect(Loc.text("ui_controls_b").to_lower().contains("väskan"), "the B row names the bag")
-	_expect(Loc.text("ui_controls_flee").contains("(B)") and Loc.text("ui_controls_flee").to_lower().contains("fly"), "the flee row says hold B")
-	_expect(Loc.text("ui_controls_jump").contains("Hoppa"), "the jump row is there")
+	_expect(Loc.text("ui_controls_flee").contains("(B)") and Loc.text("ui_controls_flee").to_lower().contains("lämna"), "the flee row says hold B to leave")
+	_expect(not keys.has("ui_controls_jump"), "no row names the jump of the dormant boss stages")
 	_expect(not all.contains("Enter"), "no row names Enter")
 	_expect(panel.position.y + panel.size.y <= 180.0, "the panel fits the screen (bottom at %d)" % (panel.position.y + panel.size.y))
 

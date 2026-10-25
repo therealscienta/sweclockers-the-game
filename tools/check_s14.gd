@@ -368,7 +368,7 @@ func _check_log_screen() -> void:
 	var lines: Array[String] = []
 	for label: Label in screen._log_lines:
 		lines.append(label.text)
-	_expect(lines[1] == "Samlarobjekt: 0/5" and lines[2] == "Bossbanor: 0/4" and lines[3] == "Vunna diskussioner: 0" and lines[0].begins_with("Speltid: 0:"), "the tab shows the run's numbers (%s)" % str(lines))
+	_expect(lines[1] == "Samlarobjekt: 0/5" and lines[2] == "Bossar: 0/4" and lines[3] == "Vunna diskussioner: 0" and lines[0].begins_with("Speltid: 0:"), "the tab shows the run's numbers (%s)" % str(lines))
 	await _key(KEY_LEFT)
 	_expect(screen.view == 0 and screen.list.active and screen.list.index == 0, "Left goes back to the list")
 

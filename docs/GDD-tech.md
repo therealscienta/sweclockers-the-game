@@ -982,7 +982,7 @@ Built in V8 on 22 Oct, ahead of its 9 Nov slot ("As built" at the end of this se
 | Key | Swedish |
 |---|---|
 | `ride_gift_title` | Nytt PM från Stammisen |
-| `ride_gift_1` | Grattis till GrillForce Ugn 9000!\nJag moddade Turbostolen åt dig.\nHjul, RGB och noll garanti. |
+| `ride_gift_1` | Ugnen är släckt. Snyggt jobbat.\nJag moddade Turbostolen åt dig.\nHjul, RGB och noll garanti. |
 | `ride_gift_2` | Den rullar på utomhus. Stäng av den\ni väskan om du hellre vill gå. |
 | `item_key_turbostol_name` | Turbostolen |
 | `item_key_turbostol_desc` | Överklockad gamingstol med hjul.\nDubbel fart ute. Inte i trådar. |

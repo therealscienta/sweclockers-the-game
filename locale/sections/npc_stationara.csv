@@ -7,9 +7,9 @@ npc_stationara_stammisen_idle_2,"Tråden är död, sa någon för ett år\nsedan
 npc_stationara_stammisen_idle_3,Ingen har någonsin vunnit en tråd\nom processorer. Bara tröttnat.,"Stammisen D1 idle bark, variant 3 of 3.",72
 npc_stationara_stammisen_hint_screen,Svart skärm på ny dator? Kolla\nvar skärmkabeln sitter.,Stammisen D1 hint toward the D2 help post: the monitor cable goes into the graphics card.,72
 npc_stationara_stammisen_hint_intal,"Intal-fansen blir snabbare ju längre\nde pratar. Avbryt dem, försvara dig.",Stammisen D1 hint: Intal fan Klockfrekvens stacks reset when you Defend.,72
-npc_stationara_stammisen_hint_amdo,AMDÖ-fansen läker när du äter eller\ndricker mitt i en diskussion.,Stammisen D1 hint: the AMDÖ fan heals whenever you use an item.,72
+npc_stationara_stammisen_hint_amdo,AMDÖ-fansen läker när du använder\nen pryl mitt i en diskussion.,Stammisen D1 hint: the AMDÖ fan heals whenever you use an item.,72
 npc_stationara_stammisen_hint_pedant,Besserwissern stoppar det du gjorde\nsist. Variera dig.,Stammisen D1 hint: Besserwissern blocks the action used last turn.,72
-npc_stationara_stammisen_hint_boss,Längst bort bor Beigetornet. Datorn\nsom aldrig fick pensionera sig.,Stammisen D1 hint: boss 1 waits at the boss link in D3.,72
+npc_stationara_stammisen_hint_boss,Längst bort bor Beigetornet. Datorn\nsom aldrig fick gå i pension.,Stammisen D1 hint: boss 1 waits at the boss link in D3.,72
 npc_stationara_stammisen_hint_gate,"Slå Beigetornet, så öppnas\nGrafikkort.",Stammisen D1 hint: boss 1 cleared opens the Grafikkort links.,72
 npc_stationara_stammisen_after_help,"Rätt kabel, rätt port. Så löser man\nmånga problem.","Stammisen D1, after the D2 help post is answered correctly.",72
 npc_stationara_stammisen_after_news_1,"Jag såg din kommentar under testet.\nFyra mot fyra och inget facit.","Stammisen, D1, after the news comment has paid out (any tone), box 1 of 2.",72
@@ -35,10 +35,10 @@ npc_stationara_chassis_name,Chassifrågaren,"Name tag: the case shopper in D4 (c
 npc_stationara_chassis_intro_1,"Hej! Bra att du kom. Jag ska köpa\nchassi, och 4 096 personer har\nolika åsikter.","D4 Chassifrågaren, first talk, box 1 of 2. The reply count is the one on the sign (thread_sign_d4).",108
 npc_stationara_chassis_intro_2,Stort eller litet? Mesh eller glas?\nTyst eller svalt? Alla svarar:\ndet beror på.,"D4 Chassifrågaren, first talk, box 2 of 2.",108
 npc_stationara_chassis_1,Ska jag ta ett stort chassi eller\nett litet? Alla säger olika.,"D4 Chassifrågaren, later talks (a rotation, one per talk, round and round). Asks everyone.",72
-npc_stationara_chassis_2,Jag har frågat tre trådar. Nu har\njag fyra olika åsikter.,"D4 Chassifrågaren, rotation. Too many opinions.",72
+npc_stationara_chassis_2,Jag har frågat i tre trådar. Nu har\njag fyra olika åsikter.,"D4 Chassifrågaren, rotation. Too many opinions.",72
 npc_stationara_chassis_3,Beigt är en färg. Det är också en\nlivsstil.,"D4 Chassifrågaren, rotation. Nods to Beigetornet.",72
 npc_stationara_chassis_4,Någon sa att luftflöde är allt. En\nannan sa att ljud är allt. Allt är\nalltså allt.,"D4 Chassifrågaren, rotation. Airflow against noise.",108
 npc_stationara_chassis_5,Glassida eller inte? Jag vill se\ninsidan men inte kablarna.,"D4 Chassifrågaren, rotation. The glass side panel.",72
 npc_stationara_chassis_6,Min budget är 800 kronor. Alla\nrekommenderar 2 400. Jag lyssnar på\nalla.,"D4 Chassifrågaren, rotation. The budget everybody raises.",108
-npc_stationara_chassis_hint_stairs,Trappan i Intal eller AMDÖ? leder\nupp till något som piper. Jag\nstannade på nedervåningen.,"D4 Chassifrågaren hint (rotation, until boss 1 is down): the boss is upstairs in the thread next door, D2.",108
+npc_stationara_chassis_hint_stairs,"Trappan i ""Intal eller AMDÖ?"" leder\nupp till något som piper. Jag\nstannade på nedervåningen.","D4 Chassifrågaren hint (rotation, until boss 1 is down): the boss is upstairs in the thread next door, D2.",108
 npc_stationara_chassis_beige,"Efter Beigetornet är jag öppen för\nandra färger. Svart, kanske. Eller\nsvartare.","D4 Chassifrågaren, rotation entry that plays only after boss 1 is down (flag boss_1).",108

@@ -33,7 +33,7 @@ npc_fynd_inkomplett_idle_1,Kablarna? Säljs separat. Alltid.,"Inkomplett cashier
 npc_fynd_inkomplett_idle_2,"Lådan ser tom ut, men det är bara\nförpackningen som är stor.","Inkomplett cashier bark, variant 2 of 3.",72
 npc_fynd_inkomplett_idle_3,Manualen? Den är på väg. Sedan\nflera år.,"Inkomplett cashier bark, variant 3 of 3.",72
 npc_fynd_inkomplett_cable_ask,"Vill du ha kabel till? Den kostar\nextra, förstås.",Inkomplett cashier when the player buys gear.,72
-npc_fynd_inkomplett_cable_note,Obs: utan kabel ger prylen bara\nlägre effekt.,Inkomplett cashier note after buying gear: it runs at 0.8 x power until a Strömkabel is bought. No number in the text on purpose.,72
+npc_fynd_inkomplett_cable_note,Obs: utan kabel ger prylen\nlägre effekt.,Inkomplett cashier note after buying gear: it runs at 0.8 x power until a Strömkabel is bought. No number in the text on purpose.,72
 npc_fynd_inkomplett_thanks_1,Tack för köpet! Och kabeln? Den\nsäljs ju separat.,"Inkomplett cashier after a purchase, variant 1 of 2.",72
 npc_fynd_inkomplett_thanks_2,Kul att du handlade! Kom gärna\ntillbaka. Jag hittar kanske kabeln.,"Inkomplett cashier after a purchase, variant 2 of 2.",72
 npc_fynd_netoffnet_name,NetOffNet-expediten,Name tag: NetOffNet clerk.,24
@@ -42,7 +42,7 @@ npc_fynd_netoffnet_idle_1,Har du provat att starta om?,"NetOffNet clerk bark, va
 npc_fynd_netoffnet_idle_2,Jag har startat om. Tre gånger.\nFortfarande tisdag.,"NetOffNet clerk bark, variant 2 of 3.",72
 npc_fynd_netoffnet_idle_3,Allt går att lösa. Efter en omstart.\nOch kaffe. Mest kaffe.,"NetOffNet clerk bark, variant 3 of 3.",72
 npc_fynd_netoffnet_thanks,Ja. Tack. Kvitto ingår. Spara det.,NetOffNet clerk after a purchase.,36
-npc_fynd_netoffnet_receipt,Här är ett Returkvitto. Spara det.\nDu kommer behöva det.,NetOffNet clerk handing over the free Returkvitto that comes with a purchase.,72
+npc_fynd_netoffnet_receipt,Här är ett Returkvitto. Spara det.\nDu kommer att behöva det.,NetOffNet clerk handing over the free Returkvitto that comes with a purchase.,72
 npc_fynd_netoffnet_return_prompt,Vill du lämna tillbaka något?\nStarta om först.,NetOffNet clerk when the player holds a Returkvitto and opens the return.,72
 npc_fynd_netoffnet_return_done_one,Returnerat. Du får {n} upp-tumme\ntillbaka. Starta om innan nästa köp.,"NetOffNet clerk after a return (80 % of the price back), singular.",72
 npc_fynd_netoffnet_return_done_other,Returnerat. Du får {n} upp-tummar\ntillbaka. Starta om innan nästa köp.,"NetOffNet clerk after a return, plural of the line above.",72
@@ -76,7 +76,7 @@ npc_fynd_board_hype,Bluffrea! Priset höjdes före rean.\nDu förlorade {n} upp-
 npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
 npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
 npc_fynd_receipts_name,Kvittomannen,"Name tag: the receipt keeper in F4 (class C, the joke NPC of Kvittoarkivet: kopior finns). Keeps everything, echoes the Unet clerk's copies.",24
-npc_fynd_receipts_intro_1,"Välkommen till kvittoarkivet. Jag\nsparar allt. Kvitton, följesedlar,\nkvitton på kvitton.","F4 Kvittomannen, first talk, box 1 of 2.",108
+npc_fynd_receipts_intro_1,"Välkommen till Kvittoarkivet. Jag\nsparar allt. Kvitton, följesedlar,\nkvitton på kvitton.","F4 Kvittomannen, first talk, box 1 of 2.",108
 npc_fynd_receipts_intro_2,Behöver du en kopia? Kopior finns.\nOriginal finns också. Någonstans.,"F4 Kvittomannen, first talk, box 2 of 2.",72
 npc_fynd_receipts_1,Jag sparar alla kvitton. Alla.\nÄven kvittot på kvittoskåpet.,"F4 Kvittomannen, later talks (a rotation, one per talk, round and round). Keeps everything.",72
 npc_fynd_receipts_2,Kvitto på kvittot? Självklart.\nKopior finns.,"F4 Kvittomannen, rotation. Echoes the Unet clerk.",72

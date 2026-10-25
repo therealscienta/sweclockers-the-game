@@ -702,7 +702,7 @@ func _check_troll() -> void:
 		_expect(Loc.has(key), "the Stortrollet line %s exists" % key)
 	var r := _rules("boss_troll", roomy)
 	_expect(r.boss.number() == 4 and r.e_max_hp == 160 and r.e_def == 6 and r.e_spd == 5 and r.view().boss.tag == "Sida 1/3", "Stortrollet is boss 4 with 160 HP and three pages (%s)" % r.view().boss.tag)
-	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold") and r.view().boss.gauge == {"kind": "pips", "full": 0, "total": 2}, "the plate reads Guldlikes with no pip lit (%s)" % r.view().boss.status)
+	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold") and r.view().boss.gauge == {"kind": "pips", "full": 0, "total": 2}, "the plate reads Guldtummar with no pip lit (%s)" % r.view().boss.status)
 	var intro: Array = r.intro_events()
 	_expect(intro.size() == 2 and _has_key(intro, "boss_troll_tip"), "his intro is followed by the line that spells out the bait")
 	# a gold bait: an Argumentera catches a Like, two charge the Källhänvisning, a third catches nothing
@@ -1044,7 +1044,7 @@ func _check_scene() -> void:
 		_expect(_profile.has_boss(4), "Session set boss_4 on the clear")
 	var tb := await _start_fight({"stage_id": "B4", "seed": 6})
 	if tb != null:
-		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold"), "the plate reads Sida 1/3 and Guldlikes (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
+		_expect(tb._enemy_level.text == "Sida 1/3" and tb._enemy_status.text == Loc.text("boss_troll_status_gold"), "the plate reads Sida 1/3 and Guldtummar (%s, %s)" % [tb._enemy_level.text, tb._enemy_status.text])
 		var art: GDScript = load("res://scripts/modes/battle_art.gd")
 		var pips_lit := func() -> Array: return tb._gauge_cells.slice(0, 3).map(func(c: TextureRect) -> bool: return c.visible and c.texture == art.gauge_cell("pip_full"))
 		_expect(tb._gauge_cells[0].visible and tb._gauge_cells[1].visible and not tb._gauge_cells[2].visible and pips_lit.call() == [false, false, false], "two empty pips lead the status row")
