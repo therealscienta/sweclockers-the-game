@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -107,12 +108,12 @@ def serve(fake: Fake) -> int:
     return port
 
 
-def run_sync(root: Path, port: int, *args, **extra) -> subprocess.CompletedProcess:
+def run_sync(root: Path, port: int, *args, app: Path = HERE, **extra) -> subprocess.CompletedProcess:
     env = dict(os.environ, **extra, GITHUB_API=f"http://127.0.0.1:{port}", CF_API=f"http://127.0.0.1:{port}/cf",
                GITHUB_REPO=REPO, GITHUB_TOKEN=TOKEN, CF_API_TOKEN=CF_TOKEN, CF_ZONE_ID=ZONE,
                GAME_URL="https://game.test/", DOWNLOAD_URL="https://download.test/",
                GAME_DIR=str(root / "game"), DOWNLOAD_DIR=str(root / "downloads"), STATE_DIR=str(root / "state"))
-    return subprocess.run([sys.executable, "-I", str(HERE / "sync.py"), *args], env=env, capture_output=True, text=True, timeout=120)
+    return subprocess.run([sys.executable, "-I", str(app / "sync.py"), *args], env=env, capture_output=True, text=True, timeout=120)
 
 
 def check(ok: bool, what: str, detail: str = "") -> None:
@@ -174,6 +175,20 @@ def main() -> int:
         fake.purges.clear()
         r = run_sync(root, port, "--once")
         check(r.returncode == 0 and not fake.purges, "a pass with nothing new changes and purges nothing", r.stdout)
+
+        # A new image whose download page differs, on a server whose releases have not changed.
+        next_image = root / "next-image"
+        shutil.copytree(HERE, next_image, ignore=shutil.ignore_patterns("__pycache__", "test_site.py"))
+        (next_image / "page.html").write_text((HERE / "page.html").read_text(encoding="utf-8").replace("</footer>", " Ny sida.</footer>"),
+                                              encoding="utf-8")
+        r = run_sync(root, port, "--once", app=next_image)
+        check(r.returncode == 0 and "Ny sida." in page() and "Version 0.5.0" in page() and "https://download.test/" in fake.purges,
+              "a new image with a changed download page writes the page again and purges it", r.stdout + r.stderr)
+        fake.purges.clear()
+        r = run_sync(root, port, "--once", app=next_image)
+        check(r.returncode == 0 and not fake.purges, "and only once", r.stdout)
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and "Ny sida." not in page(), "going back to the old image writes the old page", r.stdout + r.stderr)
 
         fake.releases = [fake.release("v0.5.0", "2026-11-06T09:30:00Z", latest=True, marker="rebuilt") if x["tag_name"] == "v0.5.0" else x
                          for x in fake.releases]
