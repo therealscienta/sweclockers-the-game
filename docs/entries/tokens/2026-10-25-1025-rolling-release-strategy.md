@@ -1,0 +1,1 @@
+| 2026-10-25 | Rolling-release git strategy (docs) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `docs/GIT-STRATEGY.md`, `CLAUDE.md`, the roadmap notes; no code changed |
