@@ -2,7 +2,9 @@
 
 Draft of 21 Oct 2026. The full roadmap is `docs/ROADMAP-1.0.md`; this page is the short read. Nothing here is built yet.
 
-**What 1.0.0 is:** the build we submit on **Fri 27 Nov**, with a new Swec-gubben, the four bosses fought as turn-based battles (the side-scroll stages leave, so it is one game), bosses that teach new moves, and a bigger, less cramped world, that plays in 30 to 40 minutes on web and Windows.
+**Update 25 Oct:** releases are rolling. `1.0.0` goes out as soon as it is ready, and what is not ready follows as `1.1.0`; the dates below only order the work (`docs/GIT-STRATEGY.md`, "Versions").
+
+**What 1.0.0 is:** the first public release, and the build we submit on **Fri 27 Nov** unless a newer one is out, with a new Swec-gubben, the four bosses fought as turn-based battles (the side-scroll stages leave, so it is one game), bosses that teach new moves, and a bigger, less cramped world, that plays in 30 to 40 minutes on web and Windows.
 
 ## What is in
 

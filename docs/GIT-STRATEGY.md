@@ -1,6 +1,6 @@
 # Git strategy: main and release branches
 
-Decided with Dennis on 22 Oct 2026, in force from the PR that adds this page. It lets several versions of the game live at once: the next one on `main`, and each shipped line on its own `release/X.Y` branch where it can still be fixed and rebuilt. `CLAUDE.md` carries the short rules that every thread follows; this page has the reasons, the commands and the settings.
+Decided with Dennis on 22 Oct 2026, in force from the PR that adds this page, and revised on 25 Oct for rolling releases (see "Versions"). It lets several versions of the game live at once: the next one on `main`, and each shipped line on its own `release/X.Y` branch where it can still be fixed and rebuilt. `CLAUDE.md` carries the short rules that every thread follows; this page has the reasons, the commands and the settings. Dennis asked on 25 Oct that every thread keeps to this, so a change to the rules is a PR to this page and to `CLAUDE.md`, never something a single task does on its own.
 
 ## The shape
 
@@ -12,12 +12,17 @@ Decided with Dennis on 22 Oct 2026, in force from the PR that adds this page. It
 | `vX.Y.Z`, `vX.Y.Z-rc.N` | A release, on the tip of its `release/X.Y`. Never moved, never deleted. | Dennis only |
 
 ```
-main      ──●──●──●──●──●──●──●──●──●──●──►   next version (1.1 and on)
-                     \
-release/1.0           ●──●──●──●──►            fixes only
-                         │        │
-                      v1.0.0-rc.1 v1.0.0       tags: GitHub Release with the Windows exe
+main          ──●──●──●──●──●──●──●──●──►   all new work lands here
+                 \           \
+release/1.0       ●──●──●──►  \             fixes only, cut when 1.0.0 ships
+                  │     │      \
+               v1.0.0  v1.0.1   \
+release/1.1                      ●──●──►    cut from main (not from release/1.0)
+                                 │          when 1.1.0 is ready
+                              v1.1.0        tags: GitHub Release with the Windows exe
 ```
+
+A release is always built from a version branch: the tag sits on the tip of `release/X.Y`, and `tools/check_release_tag.sh` refuses a tag on `main`. `main` is only where a branch starts. A new line starts from `main` and not from the previous release branch, because `main` is where the new work is and a release branch has only fixes; nothing is lost, since every fix lands on `main` first.
 
 ## Everyday work
 
@@ -55,11 +60,12 @@ Then a small PR on `main` moves its `config/version` to the next line (`1.1.0` a
 3. A fix that cannot exist on `main` (the code was rewritten there, or the bug is in something that was removed) goes straight into `release/X.Y`, and the PR says "release only, because ..." so nobody forwards it by mistake.
 4. A new feature is never backported. If it matters enough, it is a new minor version.
 
-Whoever asks for a fix in a line names the line ("fix this in 1.0"). Without it the fix is for `main` only.
+Whoever asks for a fix in a line names the line ("fix this in 1.0"). Without it the fix is for `main` only. Since 25 Oct the default line for a fix is the newest one: when `release/1.2` exists, `release/1.0` and `release/1.1` stay as they shipped (their newest patches stay on the download site) and get a patch only when Dennis asks for it by name. Backporting every fix into every listed line would multiply the work for little.
 
 ## Making a release
 
-1. A release PR into `release/X.Y` sets `config/version` to `X.Y.Z`. For `1.0.0` it also adds the assembled `docs/LOG.md` and `docs/TOKENS.md` with `git add -f`, as `docs/entries/README.md` says. `tools/check_s13.gd` wants plain `major.minor.patch`, so a release candidate has the number of the release it is a candidate for.
+0. For a new minor (`1.0.0`, `1.1.0`) Dennis first cuts `release/X.Y` from the `main` commit that is to ship ("Cutting a release branch"). A patch (`1.2.8`) needs no cut: its fix is backported to the existing branch. Anything merged to `main` after the cut stays out of that release.
+1. A release PR into `release/X.Y` sets `config/version` to `X.Y.Z`. For `1.0.0` it also adds the assembled `docs/LOG.md` and `docs/TOKENS.md` with `git add -f`, as `docs/entries/README.md` says. `tools/check_s13.gd` wants plain `major.minor.patch`, so a release candidate has the number of the release it is a candidate for. A candidate is optional. Use one when something about the release is untested (the first real run of the publish job was that for `1.0.0`) and tag straight to `vX.Y.Z` otherwise.
 2. Dennis merges it and tags the tip of the release branch:
 
    ```
@@ -74,9 +80,17 @@ Whoever asks for a fix in a line names the line ("fix this in 1.0"). Without it 
 
 The checksum and file names of a build go into `docs/PLAYTEST-SV.md` after the tag, from the release's `SHA256.txt`; a rebuild of the same commit on another day is not byte-identical because the stamp holds the date.
 
-## Numbers
+## Versions
 
-`X.Y.Z`: `X.Y` is the line (`0.4`, `1.0`), `Z` counts fixes. `1.0.0` is the submitted build. The version on `main` is the number the next cut will carry, so it moves in the cut's PR; until `release/1.0` exists `main` still says `0.4.0`, and the title screen of a `:main` image shows the commit that tells builds apart.
+`X.Y.Z`: `X.Y` is the line (`0.4`, `1.0`), `Z` counts fixes. Releases have been rolling since 25 Oct (Dennis): a version goes out as soon as it is ready, several times before the contest's public vote opens on 1 Dec, and the sites show the newest official one.
+
+- **`1.0.0`** is the first public release, whenever it is ready, not a date. The build submitted to the contest is the newest release on 27 Nov, named by its tag in the entry.
+- **A minor (`1.1.0`, `1.2.0`)** adds something players notice: content, an area or a boss, a balance change. It gets its own `release/X.Y`, cut from `main` when it ships.
+- **A patch (`1.2.1` to `1.2.7`)** is a fix only: bugs and Swedish text, no new content. A patch never breaks a save. A minor keeps old saves loading too, or says in Swedish that they are replaced (`SAVE_VERSION`, `docs/GDD-tech.md` section 30). Web players are mid-run when a release goes live, so a break is a decision made on purpose.
+- **A major (`2.0.0`)** is not planned, and Dennis does not know yet (25 Oct). If it comes, `main` becomes 2.0 and 1.x stays on its release branches. If 1.x still needs new minors beside it, a long-lived `1.x` branch is cut from `main` where the two part ways, takes the 1.x work and the `release/1.N` cuts, and fixes land in both. That is decided when 2.0 starts. Each branch has its own engine pin in `project.godot`.
+- **`main`** carries the number the next cut will have, so it moves in the cut's PR; until `release/1.0` exists it still says `0.4.0`, and the title screen of a `:main` image shows the commit that tells builds apart.
+
+**The sites** (`docs/HOSTING.md`, "The release sites"). `swecthegame.se` plays the release GitHub marks Latest. `release.yml` gives that to the highest version that is not a candidate, so `1.2.8` replaces `1.2.7` on its own, while a patch to an older line (`1.1.4` after `1.2.0`) does not take it. `download.swecthegame.se` is to list the newest patch of each line (`1.0.3`, `1.1.2`, `1.2.7`) with its Windows zip. Today it lists every release; the change in `tools/site/sync.py` is to be made before the second line ships. Release candidates and drafts show on neither site.
 
 ## Settings Dennis can apply
 
@@ -94,13 +108,14 @@ Settings, General, Pull Requests: allow merge commits (the recipe above is writt
 ## When to cut
 
 - **`release/0.4`: not cut (Dennis, 22 Oct).** `v0.4.0` (21 Oct, `b52c5a1`) stays a tag, the build the playtest kit names and the fallback in the roadmap. If a tester's bug on 0.4.0 ever needs a fix, cut the branch from the tag then ("Cutting a release branch" has the commands and the workflow files to bring in). Its fixes would mostly be "release only", because `main` has moved 155 commits since (the world, the boss battles).
-- **`release/1.0`: at the release candidate, Wed 25 Nov, not at the feature freeze, Wed 18 Nov.** From the freeze until the candidate `main` takes fixes only, so a branch would double every fix for a week with nothing to protect. Cut at the candidate, tag `v1.0.0-rc.1`, and `main` is free from that moment for anything that must not be in 1.0.0. Cut earlier (at the freeze) if post-1.0 work is going to be merged before 27 Nov. The submitted build is `v1.0.0` on `release/1.0` (Fri 27 Nov), with Sat 28 to Mon 30 Nov as buffer for `v1.0.1`.
-- Later lines (`release/1.1`) follow the same rule: cut when `main` needs to take work that the shipped version must not have.
+- **`release/1.0`: when 1.0.0 ships, not at a candidate on Wed 25 Nov (revised 25 Oct).** Dennis expects 1.0.0 within days. From that moment `main` takes unfinished work that the shipped version must not carry, which is the reason to have a branch. The freeze (18 Nov) and candidate (25 Nov) dates in the roadmap were made for one release on 27 Nov; with rolling releases, what is not ready ships as `1.1.0` instead of holding `1.0.0` back.
+- Every later minor (`release/1.1`) is cut the same way, from `main`, when it ships. The rule behind all of them: cut when `main` needs to take work that the shipped version must not have.
 
 ## Not done yet
 
 - **A Docker image per release.** Dennis wants releases to produce images as well and asked on 22 Oct for it not to be wired yet. The plan when it is: `docker.yml` also runs on tags and publishes `:X.Y.Z` (and `:X.Y`, which follows the newest patch of the line) from the tag, plus `:release-X.Y` from pushes to `release/**`, with the same tag guard as `release.yml`. Until then only `main` publishes (`:main`, `:sha-<commit>`).
 - **A rolling build off `main`.** Not planned. `:main` serves web testers and the Actions tab builds an exe on demand.
 - **Backport automation.** A label that opens the backport PR with a bot is possible; the manual recipe is short enough for now.
-- **Cleanup.** `world-1.0` was merged into `main` by #190 and can be deleted.
-- **Files in a private repository.** Release files can only be downloaded by people with access to the repository. The release sites (24 Oct, live once the domain is set up) mirror them publicly: `download.swecthegame.se` has every release's Windows zip and `swecthegame.se` plays the Latest one (`docs/HOSTING.md`, "The release sites").
+- **The download page lists the newest patch of each line.** Decided 25 Oct ("Versions"). `tools/site/sync.py` still lists every published release, which is right while there is one line. Change it, with `test_site.py`, and bump `tools/site/VERSION`, before `1.1.0` is tagged.
+- **Cleanup.** `world-1.0` (merged into `main` by #190) and `claude/project-thread-s5881b` (merged) can be deleted. Turning on "Automatically delete head branches" stops branches piling up.
+- **Files in a private repository.** Release files can only be downloaded by people with access to the repository. The release sites (24 Oct, live once the domain is set up) mirror them publicly: `download.swecthegame.se` has the Windows zips and `swecthegame.se` plays the Latest one (`docs/HOSTING.md`, "The release sites").

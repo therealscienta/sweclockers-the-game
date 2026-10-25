@@ -4,6 +4,8 @@ Draft of 21 Oct 2026, for Dennis's approval. Planned work, none of it built. It 
 
 1.0.0 is the submitted build: internal submission **Fri 27 Nov 2026**, the contest closes Mon 30 Nov, and the entry has to work and say what went wrong (`docs/LOG.md`).
 
+**Update 25 Oct: releases are rolling.** Dennis wants the game out and talked about before the public vote opens on 1 Dec, so `1.0.0` is the first public release, as soon as it is ready (possibly within days), and later minors (`1.1.0`) and patches follow until the contest closes. The submitted build is then the newest release on 27 Nov. The dates below (freeze 18 Nov, candidate 25 Nov) were made for a single release on 27 Nov and now only order the work: whatever is not ready for `1.0.0` ships as `1.1.0`. The rules are in `docs/GIT-STRATEGY.md`, "Versions".
+
 ## 1. Goals
 
 1. **Art.** A new Swec-gubben at 16×24 pixels in the overworld, drawn to match the battle sprite; the four bosses as 64×64 battle sprites; a refreshed world and interiors that match their houses.
