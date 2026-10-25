@@ -6,7 +6,7 @@ The plan asks for at least 3 external playtests before M6 (Wed 25 Nov), with the
 
 | Fill in or check | Where in `PLAYTEST-SV.md` |
 |---|---|
-| The build. The kit is written for `v0.4.0 (b52c5a1)`, the zips in `/mnt/project-files/s13-release/` (main at PR #144: balance pass, controller support, juice, the battle shadow fix). A later cut changes the version, the file names and the SHA-256 | Section 1 (the bold version line, the Windows file name and hash, the web zip name), section 5 (the console line), and the form's A1 needs no edit |
+| The build. The kit is written for `v1.0.0 (47d3103)` since 25 Oct (the first public release; its zips are on the GitHub Release `v1.0.0`, and the web link is `https://swecthegame.se/`). It was written for `v0.4.0 (b52c5a1)`, the zips in `/mnt/project-files/s13-release/` (main at PR #144), and the checks below that name `v0.4.0` were run on that build. A later cut changes the version, the file names and the SHA-256 | Section 1 (the bold version line, the Windows file name and hash, the web zip name), section 5 (the console line), and the form's A1 needs no edit |
 | The web link, or a decision not to offer the web build | `[LÄNK TILL WEBBVERSIONEN]` in section 1 |
 | Which build each tester is told to start with | Section 1 says the sender tells them |
 
