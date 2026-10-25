@@ -38,7 +38,7 @@ Checked here: Wrangler 4 serving the folder in its local Workers runtime (worker
 
 ## Suggested mix of the three testers
 
-Not decided by anyone yet. Three testers cannot cover everything, so one choice per tester helps: someone on Windows with a real graphics card (performance, SmartScreen and "Behåll" wording, the exe icon, Helskärm), someone in a browser on a laptop or a modest machine (load time, audio, memory), and someone who has a pad (I5). A SweClockers regular reads the Swedish and the jokes best (H1 to H3). The guide's A5 records experience, so a button masher and a careful player can be told apart in D1 to D4.
+Not decided by anyone yet. Three testers cannot cover everything, so one choice per tester helps: someone on Windows with a real graphics card (performance, SmartScreen and "Behåll" wording, the exe icon, Helskärm), someone in a browser on a laptop or a modest machine (load time, audio, memory), someone who has a pad (I5), and someone with a phone (an iPhone and an Android if two can): the touch pad of the page around the game, whether the sound comes on at the first tap, whether the tab survives a few areas and a fight (memory), and the first load on mobile data (`docs/GDD-tech.md` section 35, "Not tried"). A SweClockers regular reads the Swedish and the jokes best (H1 to H3). The guide's A5 records experience, so a button masher and a careful player can be told apart in D1 to D4.
 
 ## What each question decides
 
@@ -61,7 +61,7 @@ Each row is an open item of plan section 10 or a settled one that the plan says 
 | Controller: pad names come from pieces of the reported name | I5 | `Pad.PLAYSTATION_NAMES`, `NINTENDO_NAMES`. A pad that reports only "Wireless Controller" gets Xbox names, and a pad press never unlocks the browser's sound | Nothing was tried with a real pad |
 | Performance on a real GPU and the Windows exe; memory (about 145 MB for the audio warm-up) | A2, A3, I1 | A screen at 40 fps or less is worth a profile (`tools/perf_web.cjs` on Dennis's PC is still his). A low-RAM machine with trouble points at `AUDIO_WARM_PER_FRAME` | Headless Chromium with software GL (PRs #141 and #144): about 60 fps on every screen measured, the battle (45 fps before the shadow fix) included |
 | SmartScreen wording, the browser's "Behåll" warning, the exe icon, Helskärm on Windows | B1, I2 | Fix the store page text and `docs/RELEASE.md`, not the code. "Behåll" is the one wording nobody has checked | |
-| Menus take no mouse or touch (S11 limit) | I4 | Whether it is worth a mouse path | |
+| Menus take no mouse or touch (S11 limit); on a phone the page's touch pad does the work (section 35) | I4 | Whether it is worth a mouse and tap path | |
 | Map taste calls: the cable tangle field, Startsidan's square with no wild fights, the loose floppies in D2 and D3 | C4 (fights), E2, I3 | Indirect only. Dennis walking the map himself is still the real check | |
 | Dagens fynd scams and Marknad's Undvik: neither model plays them | D6 | Whether a bluff is readable | |
 | Swedish proofread and jokes | H1 to H3 | Fixes in `locale/sections/*.csv`. Dennis's own three taste calls from PR #131 are not asked. H3 doubles as a check that no joke lands on a real person or company | |

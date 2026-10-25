@@ -104,3 +104,4 @@ battle_flee_header,Du lämnade tråden.,"Result screen header, flee.",36
 battle_flee_note,Ingen belöning.,Flee and timeout note.,24
 battle_timeout_header,Tråden dog av sig själv.,"Result screen header, timeout (turn limit).",36
 battle_timeout_note,"Ingen belöning, inget straff.",Timeout note.,36
+battle_desc_flee_touch,Håll B för att lämna tråden.,"Menu help for Flee on a touch device (Game.touch): B is the pad's button (see ui_controls_touch_b); the game also shows a fill bar while it is held.",36

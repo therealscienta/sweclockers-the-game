@@ -227,9 +227,9 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	# The controller (tools/smoke_pad_web.cjs): the pad the page knows, and where the title and the browser's audio lock stand.
 	var pad_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		var pads := Input.get_connected_joypads()
-		print("[PAD] state pads=%d family=%s lock_hint=%d unlocked=%d audio=%d title=%d paused=%d" % [
+		print("[PAD] state pads=%d family=%s lock_hint=%d unlocked=%d audio=%d title=%d paused=%d touch=%d" % [
 			pads.size(), Pad.family(), int(Game.lock_hint), int(Game.input_unlocked), int(Audio.unlocked), menus.title.state if menus.title.is_open else -1,
-			int(get_tree().paused)]))
+			int(get_tree().paused), int(Game.touch)]))
 	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now

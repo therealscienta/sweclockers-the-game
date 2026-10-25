@@ -21,3 +21,5 @@ pad_sound_hint,Ljudet är av. Tryck på en tangent\neller klicka för att slå p
 pad_map_xbox,View,Button name on an Xbox-style pad: btn_map is the select button (the small one left of the middle; an Xbox 360 pad calls it Back).,12
 pad_map_playstation,Share/Create,"Button name on a PlayStation pad: btn_map is the select button, which a DualShock calls Share and a DualSense Create.",12
 pad_map_nintendo,Minus,Button name on a Nintendo pad: btn_map is the select button (the minus sign; its menu button is Plus).,12
+pad_page_touch,Pekskärm,"Settings: Kontroller. Value of the row that switches list, on a touch device where the keyboard's page is the touch page.",16
+pad_sound_hint_touch,Ljudet är av. Tryck på skärmen\nför att slå på det.,"Title screen, web build, touch device: the same hint as pad_sound_hint, which names a key and a click. Shown when the first press was on a controller.",72

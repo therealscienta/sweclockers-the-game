@@ -81,6 +81,8 @@ static func apply() -> void:
 ## Windowed or fullscreen. In a browser the request only works right after a key press or click (the toggle in the
 ## settings is one, and so is the first key of the title screen).
 static func apply_fullscreen() -> void:
+	if Game.touch:
+		return  # the page around the game goes fullscreen as a whole, so that its touch pad stays on screen
 	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != want:
 		DisplayServer.window_set_mode(want)

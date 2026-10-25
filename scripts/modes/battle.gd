@@ -396,7 +396,7 @@ func _menu_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		var action := MENU_ACTIONS[cursor]
 		if action == "flee":
-			_show_text(Loc.text("boss_no_flee" if rules.boss != null else DESC_KEYS[cursor]))  # fleeing is a hold, not a press
+			_show_text(Loc.text("boss_no_flee" if rules.boss != null else _desc_key(cursor)))  # fleeing is a hold, not a press
 		elif action == "item":
 			sfx.emit(&"menu_select")
 			_open_items()
@@ -425,7 +425,12 @@ func _refresh_menu(show_help := false) -> void:
 		elif MENU_ACTIONS[cursor] == "item" and rules.quick_ready():  # Snabbsvar (V14): the first Item takes no turn
 			_show_text(Loc.text("battle_desc_item_quick"))
 		else:
-			_show_text(Loc.text(DESC_KEYS[cursor], {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
+			_show_text(Loc.text(_desc_key(cursor), {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
+
+
+## The help line of a menu row. A touch pad has no X to hold, so Flee says B there (`battle_desc_flee_touch`).
+func _desc_key(i: int) -> String:
+	return (DESC_KEYS[i] + "_touch") if Game.touch and MENU_ACTIONS[i] == "flee" else DESC_KEYS[i]
 
 
 ## Hold btn_b anywhere in the menu, or btn_a on "Lämna tråden", for B_FLEE_HOLD_SEC to try to leave.

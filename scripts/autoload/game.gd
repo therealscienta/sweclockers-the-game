@@ -24,6 +24,11 @@ var browser: bool = OS.has_feature("web")
 ## The browser's own answer to "has this page had a key press, click or touch that it counts?" (`navigator.userActivation`):
 ## true, false, or null in a browser that cannot say (then a key or a click counts, as it always did, and a pad press does not).
 var activated: Callable = _browser_activated
+## True on a phone or tablet in a browser (its main pointer is a finger), or with `?touch` in the address. The page around the
+## game (tools/site/game.html) then draws a touch pad and sends its buttons as keys, so play reads no touch event; this only
+## changes what the text says (the `_touch` keys), leaves out the fullscreen row (the page's own button keeps the pad on screen)
+## and turns the audio warm-up off (`AUDIO_WARM_TOUCH_PER_FRAME`). A check sets it to try those rules headless.
+var touch: bool = _browser_touch()
 ## data/constants.csv as name -> raw value. Read through const_int and const_float.
 var constants: Dictionary[String, String] = {}
 
@@ -132,6 +137,12 @@ func _is_press(event: InputEvent) -> bool:
 
 func _browser_activated() -> Variant:
 	return JavaScriptBridge.eval("navigator.userActivation ? navigator.userActivation.hasBeenActive : null")
+
+
+func _browser_touch() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	return bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches || /[?&]touch(&|$)/.test(location.search)"))
 
 
 func _load_constants(path: String) -> Dictionary[String, String]:
