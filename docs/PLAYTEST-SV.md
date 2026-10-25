@@ -18,13 +18,13 @@ Spelar du inte klart är det också ett svar. Skriv var du slutade och varför.
 
 ## 1. Starta spelet
 
-**Bygget som testas: v0.4.0 (b52c5a1).** Det står längst ned till vänster på titelskärmen. Visar din titelskärm något annat, skriv det i formuläret.
+**Bygget som testas: v1.0.0 (47d3103).** Det står längst ned till vänster på titelskärmen. Visar din titelskärm något annat, skriv det i formuläret.
 
 Du får veta av den som skickade detta vilken version du ska börja med. Har du tid över får du gärna prova den andra en stund också.
 
 ### Windows
 
-Fil: `SweClockers_the_Game_windows_v0.4.0_b52c5a1.zip` (cirka 44 MB). Vill du kontrollera filen är dess SHA-256 `b6adcf719add5d18c75f4278f04ab553c1ac0827ccbc49010df8499e203e2b9c`.
+Fil: `SweClockers_the_Game_windows_v1.0.0_47d3103.zip` (cirka 44 MB). Vill du kontrollera filen är dess SHA-256 `7900eb421782bf2e9d67a0c89af40a7afe6f2ab518d2ee1a8bd58e017c6e597d`.
 
 1. Ladda ned zip-filen, högerklicka och välj **Extrahera alla**. Kör du spelet direkt från zip-filen saknas filer.
 2. Starta `SweClockers_the_Game.exe` från den nya mappen. Det behövs ingen installation och inget konto.
@@ -37,14 +37,14 @@ Spelet skriver bara till en egen mapp, `%APPDATA%\Godot\app_userdata\SweClockers
 
 ### Webbläsaren
 
-Länk: **[LÄNK TILL WEBBVERSIONEN]**
+Länk: **https://swecthegame.se/**
 
 - Första laddningen är cirka 17 MB och Godots laddningsstapel visas en stund. Sedan ligger spelet i webbläsarens cache.
 - **Ljudet startar först när du trycker på en tangent eller klickar.** Det är webbläsarens regel och inget fel. Ett knapptryck på en handkontroll räknas inte.
 - Esc stänger helskärm, så pausa med **P**.
 - Ditt sparade spel ligger i webbläsaren. Rensar du webbplatsdata börjar du om.
 - Vi har provat mest i Chromium (som Chrome och Edge bygger på), lite i Firefox och inte alls i Safari eller i mobilen. Spelet har ingen pekstyrning. Provar du något annat än Chrome eller Edge, skriv hur det gick.
-- Fick du en zip-fil i stället för en länk (`SweClockers_the_Game_web_v0.4.0_b52c5a1.zip`)? Packa upp den och dubbelklicka **inte** på `index.html`: webbläsaren stoppar det och du får en tom sida. Spelet måste serveras av en webbserver. Öppna en terminal i den uppackade mappen och kör `python -m http.server 8060` (`python3` på Mac och Linux), och öppna sedan `http://localhost:8060`. Har du inte Python är Windows-versionen enklare.
+- Fick du en zip-fil i stället för en länk (`SweClockers_the_Game_web_v1.0.0_47d3103.zip`)? Packa upp den och dubbelklicka **inte** på `index.html`: webbläsaren stoppar det och du får en tom sida. Spelet måste serveras av en webbserver. Öppna en terminal i den uppackade mappen och kör `python -m http.server 8060` (`python3` på Mac och Linux), och öppna sedan `http://localhost:8060`. Har du inte Python är Windows-versionen enklare.
 
 ## 2. Kontroller
 
@@ -88,7 +88,7 @@ I Övriga ämnen finns dörrar vars namn börjar med "Apropå", "Sidospår" elle
 
 - Beskriv var du var, vad du tryckte på och vad du väntade dig. Kan du få det att hända igen, skriv hur.
 - **Windows:** skicka gärna den senaste filen i `%APPDATA%\Godot\app_userdata\SweClockers the Game\logs` (klistra in sökvägen i Utforskarens adressfält) och en skärmdump (Windowstangenten + Shift + S).
-- **Webbläsaren:** tryck F12 och öppna fliken Konsol. Första raden ska vara `[Game] v0.4.0 (b52c5a1) Godot 4.7.2.stable`. Skicka den och eventuella röda rader, och en skärmdump.
+- **Webbläsaren:** tryck F12 och öppna fliken Konsol. Första raden ska vara `[Game] v1.0.0 (47d3103) Godot 4.7.2.stable`. Skicka den och eventuella röda rader, och en skärmdump.
 
 ---
 
