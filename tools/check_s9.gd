@@ -77,6 +77,7 @@ func _initialize() -> void:
 	await _check_play()
 	_expect(_played, "the overworld part ran to the end")
 	await _check_card_layout()
+	_check_price_lengths()
 	_check_strip_layout()
 	await _check_review_d()
 	await _check_volt()
@@ -1372,7 +1373,81 @@ func _check_card_layout() -> void:
 		for line in body:
 			_expect(screen.text_width(line) <= screen.LIST_WIDTH - screen.FRAME * 2, "%s: the line '%s' fits the width of the card" % [names[i], line])
 		_expect(screen._body.position.y + screen.TEXT_RISE + body.size() * screen.LINE <= card_height - 4, "%s: the text ends above the bottom of the card (%d lines from y %d, card %d)" % [names[i], body.size(), int(screen._body.position.y), int(card_height)])
+		_expect_inside_card(screen, names[i])
 	_expect(stacked > 0, "a card with a long effect puts its value on a line of its own (%d did)" % stacked)
+	screen._draw_card({})
+
+
+## Nothing a card draws on its left or right column, or its stars, reaches past the card's inner edge (`LIST_WIDTH - FRAME`, as far
+## from the border as the text is on the left), and the stars keep `COLUMN_GAP` from the right column on their row. The price of an annons
+## ("Pris: 100 upp-tummar") once ran out of the box, and the check above only compared the two columns with each other.
+func _expect_inside_card(screen: Node, name: String) -> void:
+	var edge: float = screen.LIST_WIDTH - screen.FRAME
+	var left: PackedStringArray = screen._left.text.split("\n") if screen._left.text != "" else PackedStringArray()
+	var right: PackedStringArray = screen._right.text.split("\n") if screen._right.text != "" else PackedStringArray()
+	for line in left:
+		_expect(screen.FRAME + screen.text_width(line) <= edge, "%s: the left line '%s' ends inside the card" % [name, line])
+	for row in right.size():
+		_expect(screen._right.position.x + screen.text_width(right[row]) <= edge, "%s: the right line '%s' ends inside the card (x %d, %d px wide, edge %d)" % [name, right[row], int(screen._right.position.x), int(screen.text_width(right[row])), int(edge)])
+	var first_star: Control = screen._star_icons[0]
+	if first_star.visible:
+		var last_star: Control = screen._star_icons[screen.STARS - 1]
+		_expect(last_star.position.x + last_star.size.x <= edge, "%s: the stars end inside the card" % name)
+		var star_row := int(round((first_star.position.y - screen.STAR_DROP - screen._left.position.y) / screen.LINE))
+		if star_row < right.size() and right[star_row] != "":
+			_expect(last_star.position.x + last_star.size.x + screen.COLUMN_GAP <= screen._right.position.x, "%s: the stars keep clear of '%s'" % [name, right[star_row]])
+
+
+## Part 4a: an annons card at every length of price. "Pris: 100 upp-tummar" is wider than the half of the card its column starts at,
+## and the card once drew it out of the box, so this takes a member's annons (with and without the five-star discount, whose note is
+## the longest left line), a clerk's post and every shown grade, and gives each the price of one digit, two, three and four. Up to three
+## digits (the dearest annons of any cycle is a Toppklass gear piece, 308 at most) the right column stays beside the left one; longer, it
+## goes below it, and in both nothing is drawn past the card's edge.
+func _check_price_lengths() -> void:
+	_fresh_game()
+	var screen: Node = _trade.screen
+	var member := {}
+	var discounted := {}
+	var clerk := {}
+	var highest := 0
+	for seed_value in range(1, 41):
+		_market.rng.seed = seed_value
+		_market.start_cycle()
+		var posts: Array = _market.listings.duplicate()
+		for retailer in RETAILERS:
+			posts.append_array(_market.thread_listings(retailer))
+		for listing: Dictionary in posts:
+			highest = maxi(highest, _market.price_of(listing))
+			if _market.is_clerk(listing):
+				clerk = listing if clerk.is_empty() else clerk
+			elif _market._archetype_of(String(listing.seller)) == "veteran" and discounted.is_empty():
+				discounted = listing  # a veteran reaches five stars by selling: this one has them now, and asks 5 % less
+				_market.seller_stars(listing)
+				_market.sellers[String(listing.seller)]["stars"] = 5
+			elif member.is_empty() and not _market.has_star_discount(listing):
+				member = listing
+	_expect(highest <= 999, "no annons of any cycle asks four digits (the dearest asks %d), so the card's columns always sit side by side" % highest)
+	var found: bool = not member.is_empty() and not discounted.is_empty() and not clerk.is_empty() and _market.has_star_discount(discounted)
+	_expect(found, "40 cycles hold a member's annons, a five-star veteran's (with the discount note) and a clerk's post to measure")
+	var drawn := 0
+	if not found:
+		return
+	for base: Dictionary in [member, discounted, clerk]:
+		for grade in GRADES:
+			for ask in [1, 2, 9, 10, 15, 99, 100, 150, 308, 999, 1000, 1234, 9999, 99999]:
+				var listing := base.duplicate()
+				listing["ask"] = ask
+				listing["haggle"] = 0.0
+				listing["shown"] = grade
+				var price: int = _market.price_of(listing)
+				var name := "%s annons, shown %s, asks %d" % [_market.seller_name(listing), grade, price]
+				screen._draw_card(_trade._listing_card(listing))
+				drawn += 1
+				_expect(screen.card_text().contains(Loc.plural("npc_marknad_card_ask", price)), "%s: the card says the price (%s)" % [name, screen.card_text().replace("\n", " / ")])
+				_expect_inside_card(screen, name)
+				if price <= 999:
+					_expect(screen._right.text != "", "%s: the price stays in the right column" % name)
+	_expect(drawn == 3 * GRADES.size() * 14, "every length of price was drawn on every kind of card (%d)" % drawn)
 	screen._draw_card({})
 
 

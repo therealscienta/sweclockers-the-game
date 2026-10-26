@@ -43,6 +43,8 @@ const ITEM_ICON_Y := 2
 const ITEM_ICON_SHIFT := 18
 ## The seller's stars on a card: five 8x8 icons in a row, `STAR_GAP` after the text of their line.
 const STARS := 5
+const STAR_SIZE := 8
+const STAR_STEP := 9
 const STAR_GAP := 6
 const STAR_DROP := 2
 ## A seller's avatar on an annons card: 16x16 beside the grade badge, `AVATAR_GAP` to its left.
@@ -180,7 +182,7 @@ func _ready() -> void:
 	_card.add_child(_item_icon)
 	for i in STARS:
 		var star := TextureRect.new()
-		star.size = Vector2(8, 8)
+		star.size = Vector2.ONE * STAR_SIZE
 		star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		star.visible = false
 		_card.add_child(star)
@@ -461,16 +463,24 @@ func _draw_card(card: Dictionary) -> void:
 		left.insert(0, head_right)
 		head_right = ""
 	_head_right.text = head_right
-	if _columns_collide(left, right):
-		# A long line on the left (an effect such as "Ingen effekt, bara stolthet") would be drawn over the value beside it:
-		# the right column goes below it, on one line.
+	var right_x := _right_column_x(right)
+	if _columns_collide(left, right, right_x, card):
+		# A long line on the left (an effect such as "Ingen effekt, bara stolthet") would be drawn over the value beside it, or the
+		# right column is wider than the room beside the left one: the right column goes below it, on one line, or on a line each
+		# when they are too wide to share one.
 		var tail := PackedStringArray()
 		for line in right:
 			if String(line) != "":
 				tail.append(String(line))
 		left = left.duplicate()
-		left.append("   ".join(tail))
+		var joined := "   ".join(tail)
+		if text_width(joined) <= LIST_WIDTH - FRAME * 2:
+			left.append(joined)
+		else:
+			left.append_array(tail)
 		right = []
+		right_x = LIST_WIDTH / 2.0
+	_right.position.x = right_x
 	_left.text = "\n".join(left)
 	_right.text = "\n".join(right)
 	_body.text = "\n".join(card.get("body", []))
@@ -496,14 +506,36 @@ func _draw_stars(card: Dictionary, left: Array) -> void:
 		_star_icons[i].visible = show
 		if show:
 			_star_icons[i].texture = load(STAR_FILES[1 if i < count else 0])
-			_star_icons[i].position = Vector2(FRAME + text_width(String(left[line])) + STAR_GAP + i * 9, _left.position.y + line * LINE + STAR_DROP)
+			_star_icons[i].position = Vector2(_stars_x(String(left[line])) + i * STAR_STEP, _left.position.y + line * LINE + STAR_DROP)
 
 
-## True when a line of the left column of a card would run into a line of its right column on the same row.
-func _columns_collide(left: Array, right: Array) -> bool:
-	var room := LIST_WIDTH / 2.0 - FRAME - COLUMN_GAP
+## Where the first star of a line of the left column is drawn: `STAR_GAP` after the line's text.
+func _stars_x(line_text: String) -> float:
+	return FRAME + text_width(line_text) + STAR_GAP
+
+
+## Where the right column of a card starts: halfway across the card, or further left when its widest line (a price such as
+## "Pris: 100 upp-tummar" is wider than half the card) would run past the card's inner edge.
+func _right_column_x(right: Array) -> float:
+	var widest := 0.0
+	for line in right:
+		widest = maxf(widest, text_width(String(line)))
+	return minf(LIST_WIDTH / 2.0, LIST_WIDTH - FRAME - widest)
+
+
+## True when a line of the left column of a card (and the stars drawn after its `stars_line`) would run into a line of its right
+## column, which starts at `right_x`, on the same row, or when the right column would not fit the card at all.
+func _columns_collide(left: Array, right: Array, right_x: float, card: Dictionary) -> bool:
+	if right_x < FRAME:
+		return true
+	var stars_line := int(card.get("stars_line", -1)) if int(card.get("stars", -1)) >= 0 else -1
 	for i in mini(left.size(), right.size()):
-		if String(right[i]) != "" and text_width(String(left[i])) > room:
+		if String(right[i]) == "":
+			continue
+		var end := FRAME + text_width(String(left[i]))
+		if i == stars_line:
+			end = _stars_x(String(left[i])) + (STARS - 1) * STAR_STEP + STAR_SIZE
+		if end + COLUMN_GAP > right_x:
 			return true
 	return false
 
