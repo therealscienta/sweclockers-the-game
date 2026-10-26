@@ -1,0 +1,1 @@
+| 2026-10-26 | Download page: newest patch per line (tools/site/ 1.4.0) | Claude Code (VS Code) | Claude Opus 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | The line rule in sync.py with three test_site.py cases, part of the 1.1.0 release check |

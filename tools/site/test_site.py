@@ -225,6 +225,28 @@ def main() -> int:
 
         fake.releases = [dict(x, latest=x["tag_name"] == "v0.6.0") for x in fake.releases if x["tag_name"] != "v0.8.0"]
         check(run_sync(root, port, "--once").returncode == 0, "with the bad release gone the passes succeed again")
+
+        # Lines (docs/GIT-STRATEGY.md, "Versions"): the download page has the newest patch of each line.
+        files = lambda: sorted(p.name for p in (dl / "files").iterdir())
+        fake.releases = [fake.release("v0.6.1", "2026-11-28T08:00:00Z", latest=True, marker="patch")] + \
+                        [dict(x, latest=False) for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and files() == ["v0.5.0", "v0.6.1"] and "Version 0.6.1" in page() and "Version 0.6.0" not in page()
+              and "Version 0.5.0" in page() and os.readlink(game / "current") == "v0.6.1",
+              "a patch replaces the older patch of its line on the download page; the other line stays", r.stdout + r.stderr)
+        fake.releases = [fake.release("v0.5.1", "2026-11-29T08:00:00Z", marker="older line")] + fake.releases
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and files() == ["v0.5.1", "v0.6.1"] and os.readlink(game / "current") == "v0.6.1"
+              and page().count("Senaste") == 1 and page().index("0.6.1") < page().index("0.5.1"),
+              "a patch to an older line replaces that line's zip and leaves the game on Latest", r.stdout + r.stderr)
+        fake.releases = [fake.release("v0.6.2", "2026-11-30T08:00:00Z", latest=True, marker="next", bad_sum=True)] + \
+                        [dict(x, latest=False) for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 1 and files() == ["v0.5.1", "v0.6.1"], "a newer patch that fails its checksum leaves the older one listed",
+              r.stdout + r.stderr)
+        fake.releases = [x for x in fake.releases if x["tag_name"] != "v0.6.2"]
+        fake.releases = [dict(x, latest=x["tag_name"] == "v0.6.1") for x in fake.releases]
+        check(run_sync(root, port, "--once").returncode == 0, "and the passes succeed again without it")
         fake.purges.clear()
         r = run_sync(root, port, "--once", INDEXING="allowed")
         robots = (dl / "robots.txt").read_text(encoding="utf-8")

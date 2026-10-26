@@ -4,8 +4,9 @@
 Every INTERVAL seconds it reads the repository's releases:
 - the release GitHub marks Latest: its web zip is unpacked into GAME_DIR/<tag>/ and GAME_DIR/current points at it
   (served at GAME_URL/spela/; GAME_URL itself is GAME_DIR/site/index.html, the page around the game);
-- every published release (no drafts, no pre-releases): its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/,
-  and DOWNLOAD_DIR/index.html lists them. A release removed on GitHub is removed here too.
+- the newest patch of each line among the published releases (no drafts, no pre-releases; 1.0.3 and 1.1.2, not 1.0.2):
+  its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/, and DOWNLOAD_DIR/index.html lists them. A release that is
+  removed on GitHub, or that a newer patch of its line replaces, is removed here too.
 Every file is checked against the release's SHA256.txt before it is used. When something changed, the changed
 URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html, game.html and
 placeholder.html next to this file, with the title screen's
@@ -323,11 +324,18 @@ def sync_game(latest, state: dict, pending: set) -> None:
 # --- Downloads ----------------------------------------------------------------------------------------------------
 
 def sync_downloads(all_releases: list, state: dict) -> bool:
-    """Mirrors the Windows zip of every published release. Returns True when the list changed."""
+    """Mirrors the Windows zip of the newest patch of each line (docs/GIT-STRATEGY.md, "Versions"). Returns True when
+    the list changed. The older patch goes only after the newer one is in place, since a failed download stops here."""
     files_dir = DOWNLOAD_DIR / "files"
     files_dir.mkdir(parents=True, exist_ok=True)
     have = state.setdefault("downloads", {})
-    wanted = {r["tag_name"]: r for r in all_releases if is_release(r) and pick(r, "windows") is not None}
+    newest = {}
+    for r in all_releases:
+        if is_release(r) and pick(r, "windows") is not None:
+            line = version_key(r["tag_name"])[:2]
+            if line not in newest or version_key(r["tag_name"]) > version_key(newest[line]["tag_name"]):
+                newest[line] = r
+    wanted = {r["tag_name"]: r for r in newest.values()}
     changed = False
     for tag, r in wanted.items():
         asset = pick(r, "windows")
@@ -355,7 +363,7 @@ def sync_downloads(all_releases: list, state: dict) -> bool:
                      "published_at": r.get("published_at")}
         changed = True
     for tag in [t for t in have if t not in wanted]:
-        log(f"downloads: removing {tag} (no longer a published release on GitHub)")
+        log(f"downloads: removing {tag} (a newer patch of its line, or gone from GitHub)")
         shutil.rmtree(files_dir / tag, ignore_errors=True)
         del have[tag]
         changed = True
