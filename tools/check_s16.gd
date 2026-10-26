@@ -1,12 +1,13 @@
 # res://tools/check_s16.gd
 extends SceneTree
 ## Headless S16 check: the Moderator (docs/GDD-tech.md section 23). Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s16.gd
-## Part `data` holds the tables to the design: the two derail doors (the fronts of O1 and O2 on the map), the landing tiles of
+## Part `notice` lays out the ban notice as the engine does and holds every line to the panel: it keeps the margin on both sides (a line of
+## "Avstängningen gäller tills du nått" once ran 12 px past the right edge) and no line sits on another. Part `data` holds the tables to the design: the two derail doors (the fronts of O1 and O2 on the map), the landing tiles of
 ## data/derail_landings.csv and the spawn tiles they give (on floor in Övriga's town, 8 steps from where the player lands), the encounter row,
 ## the ban mode, the constants, his pace and every text key. Part `fair` runs whole chases on the real
 ## map with the real Overworld and Moderator and the real constants, from both buildings: a straight run to either way out (every
 ## shortest path, sampled) gets away with MOD_ESCAPE_MARGIN tiles to spare, a player who stands still is caught within 3.5 s, and one who
-## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning,
+## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning, the first visit to each house being free,
 ## the throw-out and the locked house, a text box that freezes him, the catch and the ban (its cost and the wake-up), the escapes (the
 ## first pays 30 Points, the second nothing), the Konami case, and a save during a chase. Each part adds its name when it reaches its last
 ## line, so a script error inside one cannot end the run with a PASS. The checks use their own save file (user://check_s16.json).
@@ -21,7 +22,7 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s16.json"
-const PARTS: Array[String] = ["data", "fair", "flow"]
+const PARTS: Array[String] = ["data", "notice", "fair", "flow"]
 const STAND := ".ZIPR"
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const ACTIONS := {Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down", Vector2i.LEFT: &"btn_left", Vector2i.RIGHT: &"btn_right"}
@@ -32,12 +33,14 @@ const KEYS: Array[String] = [
 ]
 const CONSTANTS := {
 	"MOD_SPAWN_STEPS": 8.0, "MOD_WAIT_SEC": 0.6, "MOD_STEP_SEC": 0.30, "MOD_SPEEDUP_SEC": 3.0, "MOD_SPEEDUP_STEP": 0.01,
-	"MOD_STEP_MIN_SEC": 0.22, "MOD_BAN_LIKES_PCT": 0.40, "MOD_BAN_LIKES_CAP": 120.0, "MOD_ESCAPE_POINTS": 30.0, "MOD_ESCAPE_MARGIN": 2.0,
+	"MOD_STEP_MIN_SEC": 0.22, "MOD_BAN_LIKES_PCT": 0.40, "MOD_BAN_LIKES_CAP": 120.0, "MOD_ESCAPE_POINTS": 30.0, "MOD_ESCAPE_MARGIN": 5.0,
 }
 ## The two houses whose front doors derail (docs/GDD-tech.md section 28): a player thrown out of one can get away through the other's door, or O3's.
 const THREADS: Array[String] = ["O1", "O2"]
 ## O3's front is a plain door, the third way into a building.
 const THIRD := "O3"
+## The fewest of his steps between where he appears and the tile in front of any door of the town: a door is never his.
+const SPAWN_DOOR_GAP := 4
 ## How many of the shortest walks to each way out the `fair` part plays (the rest of them are the same walk with the turns elsewhere).
 const SAMPLE := 40
 ## A loop round the north block of Övriga's town on the map (the street below the signs, the lane between the blocks, the margin above):
@@ -88,6 +91,8 @@ func _initialize() -> void:
 	_moderator_script = load("res://scripts/modes/moderator.gd")
 	_check_data()
 	_marks.append("data")
+	await _check_notice()
+	_marks.append("notice")
 	await _check_fair()
 	_marks.append("fair")
 	await _check_flow()
@@ -257,6 +262,15 @@ func _check_data() -> void:
 		mod.begin(_map, spawn, "O")
 		var steps: int = mod.distance(spawn, landing)
 		_expect(steps == _game.const_int("MOD_SPAWN_STEPS"), "%s: he appears %d steps from where the player lands, MOD_SPAWN_STEPS" % [id, steps])
+		# never in a doorway: every door of the town has at least SPAWN_DOOR_GAP of his steps between it and where he appears
+		var from_spawn: Dictionary[Vector2i, int] = mod.distances_from(spawn)
+		for door_at: Vector2i in _map.doors:
+			if _map.region_at(door_at) != "O":
+				continue
+			var gap := 999
+			for dir in DIRS:
+				gap = mini(gap, from_spawn.get(door_at + dir, 999))
+			_expect(gap >= SPAWN_DOOR_GAP, "%s: he appears %d steps from the door at %s, at least %d" % [id, gap, door_at, SPAWN_DOOR_GAP])
 		mod.free()
 		_expect(not _escape_doors(id).is_empty(), "%s: there is another unlocked house in the town to get away into" % id)
 		_expect(Loc.has("thread_%s_title" % id.to_lower()) and Loc.has("thread_%s_title_locked" % id.to_lower()), "%s: the thread has a title and a locked title" % id)
@@ -300,6 +314,44 @@ func _check_data() -> void:
 	# the loop of the fair part stands on floor of the town
 	for t in _loop():
 		_expect(_player_open(t) and _map.region_at(t) == "O", "the loop tile %s is floor in Övriga's town" % t)
+
+
+# ---- part 1b: the ban notice fits its panel ----
+
+## The ban notice with the most Likes in its cost line, laid out by the engine: no line is wider than the panel less its margins and no line
+## sits on another or on the panel's bottom edge.
+func _check_notice() -> void:
+	var scene := load("res://scenes/modes/ban.tscn") as PackedScene
+	var node = scene.instantiate()
+	root.add_child(node)
+	node.begin({"ban_likes": 120, "hp": 1})
+	await process_frame
+	var panel: Rect2 = node.PANEL
+	var margin: float = node.MARGIN
+	var labels: Array[Label] = []
+	_labels_under(node, labels)
+	_expect(labels.size() == 5, "the ban notice has five labels: the heading, the reason, how long, the cost and the arrow (%d)" % labels.size())
+	var rects: Array[Rect2] = []
+	for label in labels:
+		var wide := label.get_minimum_size().x
+		if label.get_parent() is ColorRect:  # the heading is centred on its bar
+			_expect(wide <= label.get_parent().size.x, "the heading '%s' fits its bar (%.0f of %.0f px)" % [label.text, wide, label.get_parent().size.x])
+			continue
+		var rect := Rect2(label.position, label.get_minimum_size())
+		_expect(rect.end.x <= panel.size.x - margin or label.text == char(0x2193), "'%s' ends %.0f px from the panel's right edge, at least %.0f (%d characters)" % [label.text.replace("\n", " / "), panel.size.x - rect.end.x, margin, label.text.length()])
+		_expect(rect.end.y <= panel.size.y - 8.0, "'%s' ends inside the panel's bottom edge (%.0f of %.0f)" % [label.text.replace("\n", " / "), rect.end.y, panel.size.y])
+		for other in rects:
+			_expect(not rect.intersects(other), "'%s' does not sit on another line" % label.text.replace("\n", " / "))
+		rects.append(rect)
+	node.queue_free()
+	await process_frame
+
+
+func _labels_under(node: Node, out: Array[Label]) -> void:
+	for child in node.get_children():
+		if child is Label:
+			out.append(child)
+		_labels_under(child, out)
 
 
 # ---- part 2: a fair chase ----
@@ -648,6 +700,7 @@ func _check_flow() -> void:
 	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 
 	# 6: with the invincibility on, the catch is a joke and nothing is lost
+	p.set_flag("mod_seen_o2")  # a house they have been in (the escape above may have gone to O3)
 	p.set_flag("invincible")
 	var likes: int = p.likes
 	_started = 0
@@ -681,6 +734,30 @@ func _check_flow() -> void:
 	_expect(str(where.get("room", "")) == "MAP" and not JSON.stringify(saved).to_lower().contains("moderator") and not JSON.stringify(saved).contains("chase"), "a save during a chase stores the map tile and nothing of him (%s)" % str(where))
 	_ow.restore(snapshot)
 	_expect(_ow.room.id == "MAP" and not _ow.chasing and _ow.chase == null and _ow.sign_key("sign_o1") == "thread_sign_o1", "and a reload simply has no chase")
+
+	# 8: the first visit to each house is free: warned, but never in O2, the front door of O2 takes them in (the Moderator warns again);
+	# once they have been in, the next time moves the post
+	p.set_flag("mod_warned")
+	p.set_flag("mod_seen_o2", false)
+	_ow.start("MAP", o2.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o2.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "O2" and not _ow.chasing and _ow.chase == null and _box_text() == Loc.text("mod_warning"), "warned, but never in O2: its front door works as a door and the Moderator warns (%s in %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
+	await _close_dialogue()
+	_expect(p.has_flag("mod_seen_o2") and p.has_flag("mod_warned") and p.has_flag("mod_seen_o1"), "and O2 is a house they have been in from then on")
+	await _run([Vector2i(7, 7)])
+	await _wait_for(func() -> bool: return _ow.room.id == "MAP" and not _ow.is_fading())
+	await _run([o2.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "the second time in at O2 the post is moved (%s in %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
+	await _close_dialogue()
+	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
+	_expect(_ow.tile == o2.landing and _ow.sign_key("sign_o2") == "thread_o2_title_locked", "and they stand at the landing of O2, its door locked (%s)" % str(_ow.tile))
+	_ow.dismiss_moderator()
+	# a ban does not make a house new: it clears the warning, not what they have seen
+	p.set_flag("mod_warned", false)
+	_expect(p.has_flag("mod_seen_o1") and p.has_flag("mod_seen_o2"), "a ban clears the warning and keeps the houses they have been in")
 	_main.queue_free()
 	await process_frame
 

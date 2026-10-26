@@ -456,7 +456,7 @@ MOD_STEP_MIN_SEC,0.22,s,"Moderator: his top speed, in seconds per tile"
 MOD_BAN_LIKES_PCT,0.40,ratio,Moderator: share of the Likes held that a ban costs (a battle defeat costs DEFEAT_LIKES_PCT)
 MOD_BAN_LIKES_CAP,120,likes,Moderator: the most Likes a ban costs (a battle defeat: DEFEAT_LIKES_CAP)
 MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; later escapes pay nothing, so it cannot be farmed"
-MOD_ESCAPE_MARGIN,2,tiles,"Moderator: how far ahead a straight run to the nearest way out must stay of him, held by tools/check_s16.gd"
+MOD_ESCAPE_MARGIN,5,tiles,"Moderator: how far ahead a straight run to every way out must stay of him, held by tools/check_s16.gd (2 until 26 Oct, when O2 landed 4 tiles ahead on its way to O1: raised to the closest margin of the shipped landings)"
 MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"
 BB_TURN_LIMIT,40,rounds,"Boss battle: after this many rounds the thread is locked: a fail with no penalty (a stalemate guard; wild fights use B_TURN_LIMIT). docs/GDD-bosses.md section 2"
 BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteenths of its pixels for each page after the first (page 2 a quarter dark, page 3 half; the cap is 8); a boss page with its own backdrop PNG gets none. docs/GDD-bosses.md section 6"

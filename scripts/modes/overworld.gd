@@ -11,8 +11,9 @@ extends Node2D
 ## its children by their y, so one nearer to the viewer is in front; props, doors and pickups are in `Props` below it. A character frame
 ## is 16 px wide and 16 or 24 px tall, and `Art.stand` puts its feet on the bottom edge of its tile.
 ##
-## S16 (sections 23 and 28): the front door of a derail house (O1, O2) is an ordinary house door the first time. Once `derail_warned` says
-## the player has been told off, it does not take them in: the overworld locks itself and asks (`derail_moved`), and when its handler calls
+## S16 (sections 23 and 28): the front door of a derail house (O1, O2) is an ordinary house door the first time, and the first time into each
+## house (`derail_seen` says whether the player has been in). Once `derail_warned` says the player has been told off, a house they have
+## been in does not take them in again: the overworld locks itself and asks (`derail_moved`), and when its handler calls
 ## `throw_out()` the player stands at the house's landing tile (data/derail_landings.csv), the house is locked, and a `Moderator` appears
 ## `MOD_SPAWN_STEPS` path tiles away and chases them. The chase ends by a catch (`moderator_caught`) or an escape (`chase_ended`); the
 ## overworld knows nothing of Likes, flags or bans.
@@ -42,6 +43,9 @@ signal door_blocked(gate: String)
 signal encounter_requested(encounter: Dictionary)
 ## The player took a derail link for the first time: it worked as a link and they stand on the other side. The Moderator warns them.
 signal derail_warning
+## The player walked into a derail house through its front door (the first time, or in escaping a chase): `house` is its room id. The handler
+## remembers it, and `derail_seen` answers for it from then on.
+signal derail_entered(house: String)
 ## The player took a derail link after the warning. The overworld is locked; the handler says the post was moved and calls `throw_out()`.
 signal derail_moved(door: Dictionary)
 ## The Moderator is on the map and has begun to chase (the sting and the chase tune play from here).
@@ -81,6 +85,10 @@ var gate_check: Callable = func(_atom: String) -> bool: return true
 ## Says whether the player has had the Moderator's warning (S16: Session answers with the flag `mod_warned`). Until then a derail door is a
 ## plain link that warns on arrival; after it, it starts a chase.
 var derail_warned: Callable = func() -> bool: return false
+## Takes the id of a derail house ("O1") and says whether the player has been in it (S16: Session answers from the flags `mod_seen_o1` and
+## `mod_seen_o2`). A house they have not been in is entered freely at its front door, warned or not: its content is theirs to reach once. A data
+## folder without the answer (a check's own overworld) counts every house as seen.
+var derail_seen: Callable = func(_house: String) -> bool: return true
 ## Says whether the Turbostolen is switched on in the bag (S9: the flag `ride_on`). `riding()` adds where the player is.
 var ride_check: Callable = func() -> bool: return false
 ## Multiplies the zone chance: Hedersmedlem x0.8 and Repel x0.3 (S4 and S6 set it).
@@ -408,7 +416,7 @@ func _finish_step() -> void:
 		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"), room.hazard_sprite.trim_prefix("ov_"))
 	if room.doors.has(tile) and room.doors[tile].kind != "barrier":  # a barrier whose gate is open is only floor
 		var door := room.doors[tile]
-		if _derail_live(door) and derail_warned.call() and not chasing:  # a door while he chases is the way out, whoever's it is
+		if _derail_live(door) and derail_warned.call() and derail_seen.call(String(door.to)) and not chasing:  # a door while he chases is the way out, whoever's it is
 			locked = true
 			_derail_door = door
 			_derail_tile = tile
@@ -435,6 +443,8 @@ func _take_door(door: Dictionary) -> void:
 		await fade.fade_out()
 	var arrival := _rooms[door.to].arrival(door.to_tile, door.way)
 	start(door.to, arrival.tile, arrival.facing)
+	if _derail_live(door):
+		derail_entered.emit(String(door.to))
 	if fade:
 		await fade.fade_in()
 	_busy = false
