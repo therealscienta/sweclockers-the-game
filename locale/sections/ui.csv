@@ -107,5 +107,5 @@ ui_controls_touch_move,Styrkorset: gå,"Controls list, touch page: the cross of 
 ui_controls_touch_a,"A: välj, prata","Controls list, touch page: btn_a. Talk on the map, choose in a menu, read a box.",36
 ui_controls_touch_jump,Hoppa i banorna: A eller upp,"Controls list, touch page: the jump in the boss stages is btn_a or the cross upwards.",36
 ui_controls_touch_b,"B: tillbaka, öppna väskan","Controls list, touch page: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
-ui_controls_touch_flee,Håll B i strid för att fly,"Controls list, touch page: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
+ui_controls_touch_flee,Håll B: lämna en diskussion,"Controls list, touch page: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
 ui_controls_touch_pause,Paus och Karta: egna knappar,"Controls list, touch page: btn_pause and btn_map are the two small buttons Paus and Karta above the cross and A/B.",36
