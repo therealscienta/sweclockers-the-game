@@ -101,7 +101,7 @@ FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at
 |---|---|---|---|---|---|
 | Betestrollet | 20 | 5 | 1 | 4 | Two weak hits, then "!". A plain Attack on "!" is countered (`TRICK_BAIT_COUNTER_MULT` (x1.5)). Defend on "!" staggers it: your next Attack `TRICK_BAIT_STAGGER_MULT` (x1.5) |
 | Besserwissern | 24 | 5 | 2 | 3 | Hits every turn; from round 2 it blocks the action you used last turn |
-| Gnällspiken | 22 | 4 | 2 | 3 | Hits and steals `TRICK_WHINER_STEAL` (1) Like; Gnäll every `TRICK_WHINER_PERIOD` (3) actions: Tilt, no damage |
+| Gnällspiken | 22 | 4 | 2 | 3 | Hits and steals `TRICK_WHINER_STEAL` (1) Like; Gnäll every `TRICK_WHINER_PERIOD` (3) actions: Triggad, no damage |
 | Spambotten | 12 | 4 | 0 | 7 | Adds a copy each round (max `TRICK_SPAM_COPY_MAX` (3), 1 HP, ATK `TRICK_SPAM_COPY_ATK` (3)); Attack hits only the original; 3 copies apply Lagg |
 | Skalpbotten | 15 | 5 | 1 | 8 | Rounds 1 and 2 it lines up, round `TRICK_SCALPER_STEAL_ROUND` (3) it snatches, then flees. Kill it in three actions to keep or recover the item |
 | Intal-fanboy | 26 | 5 | 2 | 4 | Klockfrekvens: +1 stack per action, +`TRICK_INTAL_STACK_DMG` (15%) damage each, max `TRICK_INTAL_STACK_MAX` (5); Defend resets |
@@ -110,7 +110,7 @@ FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at
 
 The player meets Betestrollet as **Fisketrollet** (26 Oct: "bete" alone reads as grazing in Swedish, so the troll fishes with klickbete and the player nappar). The design docs, the checks and the code keep the name Betestrollet and the id `troll_bait`.
 
-**Statuses:** Tilt (your hit chance -`TILT_ACC_PENALTY` (30%) for `TILT_ROUNDS` (2) rounds), Lagg (your damage -`LAGG_DAMAGE_PENALTY` (25%) for `LAGG_ROUNDS` (2) rounds), Överklockad (Intal stacks), Studs (Nvidja), Spärrad (Besserwissern's block). All clear when the battle ends.
+**Statuses:** Triggad (id `tilt`, called Tilt until 26 Oct; your hit chance -`TILT_ACC_PENALTY` (30%) for `TILT_ROUNDS` (2) rounds), Lagg (your damage -`LAGG_DAMAGE_PENALTY` (25%) for `LAGG_ROUNDS` (2) rounds), Överklockad (Intal stacks), Studs (Nvidja), Spärrad (Besserwissern's block). All clear when the battle ends.
 
 **Faction triangle** (Should; `TRI_ENABLED` (1)): the Chip slot (CPU or GPU gear) can carry a camp. Intal beats AMDÖ, AMDÖ beats Nvidja, Nvidja beats Intal. Damage in both directions uses `TRI_ADV` (x1.25) when your camp beats theirs and `TRI_DIS` (x0.8) when it loses; same camp or a neutral chip is x1. At Övriga ämnen HP lost per fight is about 30% with the right chip, 45% neutral, 75% with the wrong one. P-04: at least half the chips are neutral.
 

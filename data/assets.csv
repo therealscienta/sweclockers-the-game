@@ -66,7 +66,7 @@ buggjagaren,npc,16x24,idle:2,S,P1,"Buggjägaren (S4, Förslag och buggrapporter,
 kopesokaren,npc,16x24,idle:2,M,P1,"Köpesökaren (M3, Köpes: allt gammalt, tack): brown flat cap, gold teeth, a gold coat and a notice board hung on the chest"
 kvittomannen,npc,16x24,idle:2,F,P1,"Kvittomannen (F4, Kvittoarkivet): green eyeshade, an archive box with sheets sticking out, one very long receipt hanging down"
 chassifragaren,npc,16x24,idle:2,D,P1,"Chassifrågaren (D4, Vilket chassi ska jag köpa?): violet hood up, one eyebrow higher, a beige case with drive bays at the side"
-kortagaren,npc,16x24,idle:2,G,P1,"Kortägaren (G4, Mitt kort går varmt: hjälp!): red face and hands, blond hair, flying sweat, a graphics card with two fans against the chest"
+kortagaren,npc,16x24,idle:2,G,P1,"Kortägaren (G4, Mitt grafikkort går varmt: hjälp!): red face and hands, blond hair, flying sweat, a graphics card with two fans against the chest"
 pastamannen,npc,16x24,idle:2,K,P1,"Pastamannen (K4, Termisk pasta: hur mycket?): chef's toque, a sky neckerchief and a syringe of thermal paste held up"
 troll_whiner,enemy,64x64,idle:2;hurt:1,G+O,P1,"Gnällspiken: hunched slate troll under a small rain cloud, bitter"
 bot_scalper,enemy,64x64,idle:2;hurt:1,M+G+K,P1,"Skalpbotten: slim robot, gold price-tag head, sack of parts"
@@ -139,7 +139,7 @@ col_flakt,item,16x16,icon:1,all,P1,cracked fan missing one blade
 col_kylpasta,item,16x16,icon:1,all,P1,flat empty tube with cap off
 col_bannhammare,item,16x16,icon:1,all,P1,small gavel with red band
 junk_guldkabel,item,16x16,icon:1,all,P1,"gold-plated cable with price tag, sparkle"
-status_icons,ui,8x8,tilt:1;lagg:1;overclocked:1;reflect:1;blocked:1,all,P1,"Status icons: Tilt, Lagg, Överklockad, Studs (reflect), Spärrad"
+status_icons,ui,8x8,tilt:1;lagg:1;overclocked:1;reflect:1;blocked:1,all,P1,"Status icons: Triggad (tilt), Lagg, Överklockad, Studs (reflect), Spärrad"
 stars,ui,8x8,empty:1;full:1,all,P1,"Seller rating star, hollow and gold"
 market_panel,ui,24x24,nine:1,all,P1,Marketplace panel nine-slice for list and detail areas
 market_row,ui,24x16,row:1;row_sel:1,all,P1,"Listing row strip with icon slot, normal and selected"

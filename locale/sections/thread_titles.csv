@@ -33,7 +33,7 @@ thread_m4_title,Auktion: öppnar nästa vecka,"M4 title bar: a locked house of M
 thread_f4_title,Kvittoarkivet: kopior finns,"F4 title bar: the receipt archive, a joke NPC (echoes the Unet clerk's copies).",36
 thread_d4_title,Vilket chassi ska jag köpa?,"D4 title bar: which case to buy, a joke NPC.",36
 thread_d5_title,Bygglogg: startar snart,"D5 title bar: a locked house of Stationära datorer (class L), a build log not started yet.",36
-thread_g4_title,Mitt kort går varmt: hjälp!,"G4 title bar: my card runs hot, a joke NPC.",36
+thread_g4_title,Mitt grafikkort går varmt: hjälp!,"G4 title bar: my card runs hot, a joke NPC.",36
 thread_g5_title,Recension under embargo,"G5 title bar: a locked house of Grafikkort (class L), a review under embargo.",36
 thread_k4_title,Termisk pasta: hur mycket?,"K4 title bar: the thermal paste thread, a joke NPC.",36
 thread_k5_title,Kylartest: resultat kommer,"K5 title bar: a locked house of Kylning och överklockning (class L), a cooling test with results soon.",36
@@ -87,7 +87,7 @@ thread_sign_f3,"Unet: frågor till butiken\nSvar: 1 142, visningar: 52 380","Doo
 thread_sign_f4,"Kvittoarkivet: kopior finns\nSvar: 6 612, visningar: 15 903","Door sign by the F4 door (sign_f4): title, then the counts.",72
 thread_sign_d4,"Vilket chassi ska jag köpa?\nSvar: 4 096, visningar: 178 442","Door sign by the D4 door (sign_d4): title, then the counts.",72
 thread_sign_d5,Bygglogg: startar snart\nLåst tråd: under uppbyggnad,"Door sign of the locked house D5 (sign_d5): title, then the board's line.",72
-thread_sign_g4,"Mitt kort går varmt: hjälp!\nSvar: 3 071, visningar: 119 764","Door sign by the G4 door (sign_g4): title, then the counts.",72
+thread_sign_g4,"Mitt grafikkort går varmt: hjälp!\nSvar: 3 071, visningar: 119 764","Door sign by the G4 door (sign_g4): title, then the counts.",72
 thread_sign_g5,Recension under embargo\nLåst tråd: under uppbyggnad,"Door sign of the locked house G5 (sign_g5): title, then the board's line.",72
 thread_sign_k4,"Termisk pasta: hur mycket?\nSvar: 1 337, visningar: 90 210","Door sign by the K4 door (sign_k4): title, then the counts.",72
 thread_sign_k5,Kylartest: resultat kommer\nLåst tråd: under uppbyggnad,"Door sign of the locked house K5 (sign_k5): title, then the board's line.",72

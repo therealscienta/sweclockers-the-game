@@ -73,7 +73,7 @@ LAGG_ROUNDS,2,rounds,
 TRICK_BAIT_PERIOD,3,turns,Betestrollet '!' every 3rd action
 TRICK_BAIT_COUNTER_MULT,1.5,ratio,Counter damage on a plain Attack; Defend halves it and staggers
 TRICK_BAIT_STAGGER_MULT,1.5,ratio,Your next Attack after a stagger
-TRICK_WHINER_PERIOD,3,turns,"Every 3rd action is Gnäll: Tilt, no damage"
+TRICK_WHINER_PERIOD,3,turns,"Every 3rd action is Gnäll: Triggad, no damage"
 TRICK_WHINER_STEAL,1,likes,Per undefended hit; returned on a win
 TRICK_SPAM_COPY_MAX,3,copies,Copies alive at once; each has 1 HP
 TRICK_SPAM_COPY_ATK,3,atk,Before level scaling
@@ -525,8 +525,8 @@ SPECIAL_FAKTAKOLL_ACC,0.9,ratio,"Faktakoll: hit chance; it is not refused when t
 SPECIAL_CITERA_COST,3,focus,"Citera (taught by boss 2): FOCUS it costs"
 SPECIAL_CITERA_MIN_ROUND,2,round,"Citera: refused before this round (there is nothing to quote yet); it never misses"
 SPECIAL_KYLPASTA_COST,2,focus,"Kylpasta (taught by boss 3): FOCUS it costs"
-SPECIAL_KYLPASTA_POWER,1.0,ratio,"Kylpasta: its damage; it also clears the Klockfrekvens stacks and the player's Tilt and Lagg"
-SPECIAL_KYLPASTA_ACC,0.95,ratio,"Kylpasta: hit chance (the Tilt it cures does not count against it)"
+SPECIAL_KYLPASTA_POWER,1.0,ratio,"Kylpasta: its damage; it also clears the Klockfrekvens stacks and the player's Triggad and Lagg"
+SPECIAL_KYLPASTA_ACC,0.95,ratio,"Kylpasta: hit chance (the Triggad it cures does not count against it)"
 SHADE_PROP_DX,1,px,"Shadows (A5): how far a prop's or an object's cast shadow lies to the right of it (the light comes from the top left)"
 SHADE_PROP_DY,2,px,"Shadows: and how far below it"
 SHADE_TOP_PX,3,px,"Shadows: the rows of shade on the floor under a wall that stands north of it"
