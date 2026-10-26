@@ -1,0 +1,1 @@
+| 2026-10-26 | Fix: the price on an annons card ran out of its box | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `scripts/ui/trade_screen.gd` (card column placement), `check_s9` part 4a (runs here, Godot 4.7.2 fetched into the container) and one `GDD-tech` sentence; screenshots before and after |
