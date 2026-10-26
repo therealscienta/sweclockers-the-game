@@ -10,7 +10,7 @@ thread_o1_title_locked,Låst: Vi håller oss till ämnet,Status bar name of the 
 thread_o2_title_locked,Låst: Helt random,Status bar name of the O2 front door and the text of its sign while the Moderator has the thread locked (thread_o2_title with Låst: in front).,36
 mod_escape_building,Moderatorn tappade bort dig bland\ntrådarna.,Box after the player escapes the Moderator by walking into the other Övriga building. The locked thread opens again.,72
 mod_escape_road,Moderatorn modererar bara Övriga\nämnen. Jakten är över.,Box after the player escapes by walking out of Övriga ämnen's town on the road: the Moderator only moderates his own section. No pronoun on purpose.,72
-mod_escape_reward,Första flykten ger +{points} poäng.,Second box after the first escape in a save only (the escape pays MOD_ESCAPE_POINTS Points once). {points} is the number.,36
+mod_escape_reward,Första flykten ger +{points} inlägg.,Second box after the first escape in a save only (the escape pays MOD_ESCAPE_POINTS Points once). {points} is the number.,36
 mod_catch,Man diskuterar inte\nmed en moderator.,"The line on the covered screen when the Moderator catches the player, before the ban notice (like the 'A wild X appears' line). Centred banner, two lines.",72
 ban_title,Avstängd,"Heading of the ban notice, a red bar at the top of the forum-style notice that shows after a catch.",24
 ban_reason,Orsak: off topic efter varning.,"Ban notice, the reason line. The player took a derail link again after the Moderator's warning.",36

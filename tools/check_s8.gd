@@ -449,7 +449,7 @@ func _check_play() -> void:
 		_expect(boxes[3].speaker == "Swec-gubben" and boxes[3].text == Loc.text("ui_tone_prompt") and _options_are(boxes[3].options, ["Saklig", "Syrlig", "Snäll", "Tillbaka"]), "the tone prompt offers Saklig, Syrlig, Snäll and a way back (%s)" % boxes[3].options.replace("\n", "/"))
 		_expect(boxes[4].speaker == "Swec-gubben" and boxes[4].text == Loc.text("npc_hub_news_s1_reply_snall"), "the player's comment is the Snäll one")
 		_expect(boxes[5].text == Loc.text("npc_hub_news_s1_react_snall") and boxes[5].speaker == "", "the community reacts to it")
-		_expect(boxes[6].text == "+16 upp-tummar\n+60 poäng", "the payout line reads +16 upp-tummar / +60 poäng (%s)" % boxes[6].text.replace("\n", " / "))
+		_expect(boxes[6].text == "+16 upp-tummar\n+60 inlägg", "the payout line reads +16 upp-tummar / +60 inlägg (%s)" % boxes[6].text.replace("\n", " / "))
 	_expect(took < MAX_SEC, "a slow reader finishes in %.1f s, under %d s" % [took, int(MAX_SEC)])
 	print("S8 CHECK: a reader who waits for every box took %.1f s on Startsidan" % took)
 	_expect(p.likes == _game.const_int("START_LIKES") + 16 and p.points == 60, "the best tone paid 16 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
@@ -457,7 +457,7 @@ func _check_play() -> void:
 	_expect(_events == [["news_s1", "snall", 16, 60]], "commented fired once with the real change (%s)" % str(_events))
 	await _frames(3)
 	_expect(not _ow.locked, "the overworld is free again once the dialogue has closed")
-	_expect(hud.visible and hud._likes.text == str(_game.const_int("START_LIKES") + 16) and hud._points.text == "60 poäng", "the HUD shows the starting Likes + 16 and 60 poäng (%s, %s)" % [hud._likes.text, hud._points.text])
+	_expect(hud.visible and hud._likes.text == str(_game.const_int("START_LIKES") + 16) and hud._points.text == "60 inlägg", "the HUD shows the starting Likes + 16 and 60 inlägg (%s, %s)" % [hud._likes.text, hud._points.text])
 	var data := _saved()
 	_expect(data.get("likes") == float(_game.const_int("START_LIKES") + 16) and data.get("points") == 60.0 and data.get("flags", {}).get("news_s1_done") == true, "the payout and the flag are in the autosave")
 
@@ -608,7 +608,7 @@ func _check_fynd(main: Node) -> void:
 	await _tap(&"btn_a")
 	run = await _drive([{"row": bargain, "think": 4.0}, 0], true)
 	boxes = run.boxes
-	_expect(boxes.size() == 5 and boxes[3].text == Loc.text("npc_fynd_board_success") and boxes[4].text == "+20 upp-tummar\n+60 poäng", "the intro, the pick, the confirmation, then 'Rätt!' and +20 upp-tummar / +60 poäng (%d boxes)" % boxes.size())
+	_expect(boxes.size() == 5 and boxes[3].text == Loc.text("npc_fynd_board_success") and boxes[4].text == "+20 upp-tummar\n+60 inlägg", "the intro, the pick, the confirmation, then 'Rätt!' and +20 upp-tummar / +60 inlägg (%d boxes)" % boxes.size())
 	_expect(boxes.size() == 5 and boxes[3].speaker == "Dagens fynd-lista", "and said from the Dagens fynd-lista")
 	_expect(p.likes == _game.const_int("START_LIKES") + 20 and p.points == 60, "the bargain paid 20 Likes and 60 Points (%d, %d)" % [p.likes, p.points])
 	_expect(events == [[bargain_id, "bargain", 20, 60]], "liked fired once (%s)" % str(events))
@@ -672,7 +672,7 @@ func _check_fynd(main: Node) -> void:
 	var veteran_id: String = posts[_index_of(posts, "bargain")].id
 	await _tap(&"btn_a")
 	run = await _drive([{"row": _index_of(posts, "bargain"), "think": 0.0}, 0])
-	_expect(p.likes == 34 and run.boxes.back().text == "+24 upp-tummar\n+60 poäng" and c.daily_count == 2, "a Veteran's bargain Gilla pays 24 Likes and 60 Points (%d)" % p.likes)
+	_expect(p.likes == 34 and run.boxes.back().text == "+24 upp-tummar\n+60 inlägg" and c.daily_count == 2, "a Veteran's bargain Gilla pays 24 Likes and 60 Points (%d)" % p.likes)
 	_expect(m.held_id == veteran_id, "and the new bargain is the one held")
 
 	# The cap: six paid Gillas per save, then the board is empty.
@@ -840,7 +840,7 @@ func _check_help(main: Node) -> void:
 		_expect(boxes[0].text == Loc.text("npc_hub_help_s2_q_1") and boxes[1].text == Loc.text("npc_hub_help_s2_q_2") and boxes[0].speaker == "Obesvarad fråga", "S2: the question is read from the 'Obesvarad fråga'")
 		_expect(boxes[2].text == Loc.text("npc_hub_help_s2_a_snall") and boxes[2].speaker == "Swec-gubben", "S2: the player's answer is the Snäll one")
 		_expect(boxes[3].text == Loc.text("npc_hub_help_s2_right") and boxes[4].text == Loc.text("npc_hub_help_s2_tone_bonus") and boxes[3].speaker == "Obesvarad fråga", "S2: the asker thanks them and adds the tone line")
-		_expect(boxes[5].text == "+22 upp-tummar\n+84 poäng", "S2: +22 upp-tummar / +84 poäng (%s)" % boxes[5].text.replace("\n", " / "))
+		_expect(boxes[5].text == "+22 upp-tummar\n+84 inlägg", "S2: +22 upp-tummar / +84 inlägg (%s)" % boxes[5].text.replace("\n", " / "))
 	var shown: Dictionary = run.screens[0] if not run.screens.is_empty() else {}
 	_expect(shown.get("heading", "") == Loc.text("thread_obj_help") and shown.get("labels", []) == ["Saklig", "Syrlig", "Snäll"], "S2: the list is headed 'Obesvarad fråga' and offers Saklig, Syrlig and Snäll (%s)" % str(shown.get("labels")))
 	for i in 3:
@@ -875,7 +875,7 @@ func _check_help(main: Node) -> void:
 	_expect(boxes.size() == 8, "D2: question 2, Snäll, 'nej', Saklig, thanks, tone line, payout (%d boxes)" % boxes.size())
 	if boxes.size() == 8:
 		_expect(boxes[2].text == Loc.text("npc_stationara_help_d2_a_snall") and boxes[3].text == Loc.text("npc_stationara_help_d2_wrong_1") and boxes[4].text == Loc.text("npc_stationara_help_d2_a_saklig") and boxes[5].text == Loc.text("npc_stationara_help_d2_right"), "D2: the wrong answer, the asker's 'nej', the right answer, the thanks")
-		_expect(boxes[7].text == "+11 upp-tummar\n+42 poäng", "D2: the second try pays +11 upp-tummar / +42 poäng (%s)" % boxes[7].text.replace("\n", " / "))
+		_expect(boxes[7].text == "+11 upp-tummar\n+42 inlägg", "D2: the second try pays +11 upp-tummar / +42 inlägg (%s)" % boxes[7].text.replace("\n", " / "))
 	_expect(run.screens.size() == 2 and run.screens[0].labels == ["Saklig", "Syrlig", "Snäll"] and run.screens[1].labels == ["Saklig", "Syrlig"], "D2: the second list lacks the answer already given (%s)" % str(run.screens.map(func(s: Dictionary) -> Array: return s.labels)))
 	_expect(p.likes == _game.const_int("START_LIKES") + 33 and p.points == 126, "D2: paid 11 Likes and 42 Points (%d, %d)" % [p.likes, p.points])
 	_expect(c.help_state("help_d2") == "solved" and c.help_tried("help_d2") == [&"snall"] and events == [["help_d2", "saklig", 11, 42]], "D2: solved, with the wrong Snäll remembered (%s)" % str(events))
@@ -912,7 +912,7 @@ func _check_help(main: Node) -> void:
 	await _tap(&"btn_a")
 	run = await _drive([{"row": 0, "think": 0.0}])  # Syrlig is the right one in K2
 	_expect(run.screens.size() == 1 and run.screens[0].labels == ["Syrlig", "Snäll"], "K2: coming back, the list lacks the wrong Saklig (%s)" % str(run.screens.map(func(s: Dictionary) -> Array: return s.labels)))
-	_expect(run.boxes.back().text == "+14 upp-tummar\n+53 poäng" and events == [["help_k2", "syrlig", 14, 53]], "K2: the second try in Kylning pays +14 upp-tummar / +53 poäng, no x1.2 for a tone that is not the asker's (%s)" % run.boxes.back().text.replace("\n", " / "))
+	_expect(run.boxes.back().text == "+14 upp-tummar\n+53 inlägg" and events == [["help_k2", "syrlig", 14, 53]], "K2: the second try in Kylning pays +14 upp-tummar / +53 inlägg, no x1.2 for a tone that is not the asker's (%s)" % run.boxes.back().text.replace("\n", " / "))
 
 	# O2: right at once with the Syrlig answer: x1.75 x1.2.
 	events.clear()

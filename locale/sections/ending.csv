@@ -22,7 +22,7 @@ ending_stats_title,Din tråd i siffror,Statistics screen title.,24
 ending_stats_time,Speltid: {time},Statistics: total play time.,24
 ending_stats_rank,Rang: {rank},Statistics: final rank.,24
 ending_stats_likes,Upp-tummar: {likes},Statistics: Likes held.,24
-ending_stats_points,Poäng: {points},Statistics: Points earned.,24
+ending_stats_points,Inlägg: {points},Statistics: Points earned.,24
 ending_stats_collect,Samlarobjekt: {count}/{n},Statistics: collectibles found of five.,24
 ending_stats_cheat,Fusk: Konami-koden. Vi dömer inte.,"Statistics line, only if the Konami cheat was used (flags.cheat_konami).",36
 ending_rank_1,Du klarade det som Nybörjare. Hur?,"Final verdict by rank 1 (Nybörjare). Fallback, kept on purpose: Kylning och överklockning needs Entusiast (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36

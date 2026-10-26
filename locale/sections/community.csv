@@ -2,8 +2,8 @@ key,sv,_context,_max_chars
 community_news_done,Du har redan kommenterat den här\nnyheten. Tråden har gått vidare.,"News board whose comment has paid out already (any tone, also the one that cost Likes). One box, no speaker. S8.",72
 community_news_lost_one,Din kommentar får tummen ner.\n-{n} upp-tumme,"News comment that cost Likes (Syrlig on the wrong article, NEWS_FAIL_LIKES or what the player holds). Singular when one Like was left.",72
 community_news_lost_other,Din kommentar får tummen ner.\n-{n} upp-tummar,"News comment that cost Likes, plural of the line above.",72
-community_paid_one,+{n} upp-tumme\n+{points} poäng,"Payout box after a community action pays (news comment, Dagens fynd, forum help). {n} is the Likes paid, {points} the Points. The singular only shows if a Likes constant changes.",48
-community_paid_other,+{n} upp-tummar\n+{points} poäng,"Payout box, plural of the line above.",48
+community_paid_one,+{n} upp-tumme\n+{points} inlägg,"Payout box after a community action pays (news comment, Dagens fynd, forum help). {n} is the Likes paid, {points} the Points. The singular only shows if a Likes constant changes.",48
+community_paid_other,+{n} upp-tummar\n+{points} inlägg,"Payout box, plural of the line above.",48
 community_fynd_confirm,Gilla det här inlägget? Du får bara\nen chans på Dagens fynd.,"Dagens fynd board: confirmation before the Gilla (Ja / Nej). One try per cycle, so the player is asked once.",72
 community_fynd_gone,Borta,Dagens fynd board: the right-hand label of a post that cannot be Gilla'd any more (the bargain was bought).,12
 community_fynd_hype_part_one,Bluffrea! Du hade bara {n}\nupp-tumme kvar att förlora.,Dagens fynd: Gilla on the fake sale (a REA priced above the normal post) when the player held fewer Likes than DAILY_FAIL_LIKES. {n} is the Likes lost (1).,72

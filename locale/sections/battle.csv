@@ -92,7 +92,7 @@ battle_win_flavor_bra,Du vann. Ingen klagade högt.,Tier flavour for Bra produkt
 battle_win_flavor_missar,"Du vann, men tråden suckade.",Tier flavour for Missar målet (x0.7).,36
 battle_win_likes_one,+{n} upp-tumme,Reward line. {n} is the Likes earned.,24
 battle_win_likes_other,+{n} upp-tummar,Plural of the line above.,24
-battle_win_points,+{points} poäng,Reward line. {points} is the Points earned.,24
+battle_win_points,+{points} inlägg,Reward line. {points} is the Points earned.,24
 battle_win_drop,Du hittade {item}!,Battle drop (15 % chance).,36
 battle_win_drop_full,Fullt i väskan.\n{item} blev kvar.,Battle drop lost because the 12 stacks are full.,72
 battle_lose_header,Du förlorade diskussionen.,"Result screen header, defeat.",36

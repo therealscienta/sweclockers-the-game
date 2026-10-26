@@ -42,19 +42,19 @@ ui_about_code_label,Tävlingskod,About: label of the contest code slot (top 3 ge
 ui_about_code_none,(ingen kod ännu),About: shown while the code constant is empty.,24
 ui_hud_hp,HP,HUD label: health.,8
 ui_hud_likes,Upp-tummar,HUD label: the currency.,16
-ui_hud_points,Poäng,HUD label: score.,16
+ui_hud_points,Inlägg,HUD label: Points. The HUD itself reads ui_points.,16
 ui_hud_rank,Rang: {rank},HUD label: current rank.,24
 ui_hud_invincible,Odödlig,HUD tag while the Konami invincibility is on.,12
 ui_likes_one,{n} upp-tumme,"Currency, singular. The currency is upp-tummar; the button is Gilla.",24
 ui_likes_other,{n} upp-tummar,"Currency, plural.",24
-ui_points,{points} poäng,Points. Same form in singular and plural.,24
+ui_points,{points} inlägg,Points. Same form in singular and plural.,24
 ui_rank_1,Nybörjare,"Rank 1, 0 Points.",14
 ui_rank_2,Medlem,"Rank 2, 100 Points.",14
 ui_rank_3,Veteran,"Rank 3, 300 Points.",14
 ui_rank_4,Entusiast,"Rank 4, 800 Points.",14
 ui_rank_5,Hedersmedlem,"Rank 5, 1,400 Points.",14
 ui_rank_6,Legend,"Rank 6, 2,200 Points.",14
-ui_rank_next,Nästa rang om {points} poäng,Stats screen: Points left to the next rank.,36
+ui_rank_next,Nästa rang om {points} inlägg,Stats screen: Points left to the next rank.,36
 ui_rank_up_title,Ny rang!,Rank-up banner title (with the jingle).,24
 ui_rank_up_body,Du är nu {rank}.\nHP fylldes på.,Rank-up banner body; a rank-up heals fully.,72
 ui_perk_2,Du kan pruta på Marknad.,Perk line for Medlem: haggling.,36

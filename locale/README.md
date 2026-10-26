@@ -23,7 +23,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 |---|---|
 | Gilla | the button; interact verb on boards |
 | upp-tummar | the currency (one: upp-tumme); Likes in the dev docs |
-| Poäng | Points |
+| Inlägg | Points (the score that sets the rank; a count of the posts the player has written). One form for one and many: 1 inlägg, 60 inlägg. Code and saves keep the English name `points` |
 | Rank | Nybörjare, Medlem, Veteran, Entusiast, Hedersmedlem, Legend |
 | Tonval | Saklig, Snäll, Syrlig |
 | Betyg | Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik |

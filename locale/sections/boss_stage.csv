@@ -80,7 +80,7 @@ boss_troll_outro,Stortrollet loggar ut. Tråden blir\nsaklig igen. Nästan.,Narr
 boss_clear_header,Tråden är avklarad!,Stage clear header.,36
 boss_clear_coins,Upp-tummar: {count},Clear screen: coins collected.,24
 boss_clear_time,Tid: {time},Clear screen: stage time.,24
-boss_clear_par,Under snittet: +{points} poäng,Clear screen: time bonus. {points} is the Points bonus.,36
+boss_clear_par,Under snittet: +{points} inlägg,Clear screen: time bonus. {points} is the Points bonus.,36
 boss_clear_hits,Träffar: {n},Clear screen: hits taken (sets the grade).,24
 boss_clear_grade,Betyg: {grade},"Clear screen: Toppklass (0 hits), Utmärkt (1), Bra produkt (up to 3), Missar målet (more).",24
 boss_clear_flavor_toppklass,Orörd. Inte en repa på slipsen.,Grade flavour: no hits.,36
@@ -89,7 +89,7 @@ boss_clear_flavor_bra,"Lite skadad, men på benen.",Grade flavour: up to three h
 boss_clear_flavor_missar,Du tog dig fram. Ungefär.,Grade flavour: more hits.,36
 boss_clear_likes_one,+{n} upp-tumme,Reward line. {n} is the Likes paid.,24
 boss_clear_likes_other,+{n} upp-tummar,Plural of the line above.,24
-boss_clear_points,+{points} poäng,Reward line. {points} is the Points paid.,24
+boss_clear_points,+{points} inlägg,Reward line. {points} is the Points paid.,24
 boss_clear_replay,Redan avklarad.\nInga nya upp-tummar.,Replays pay nothing.,72
 boss_fail_header,Slut på liv.,Stage fail header.,24
 boss_fail_note,Inga upp-tummar förlorade.\nDu får försöka igen.,"Stage fail: back to the stage door, no Like loss.",72

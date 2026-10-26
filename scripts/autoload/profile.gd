@@ -90,7 +90,7 @@ func points_to_next() -> int:
 	return -1 if rank >= RANK_COUNT - 1 else threshold(rank + 1) - points
 
 
-## "Nästa rang om 40 poäng", or "" at Legend.
+## "Nästa rang om 40 inlägg", or "" at Legend.
 func next_rank_text() -> String:
 	var missing := points_to_next()
 	return "" if missing < 0 else Loc.text("ui_rank_next", {"points": missing})
