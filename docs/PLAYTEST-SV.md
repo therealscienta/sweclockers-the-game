@@ -169,7 +169,7 @@ D4 ★ Fastnade du, så att du inte visste vad du skulle göra eller vart du sku
      Var, hur länge och vad löste det?
 
 D5   Vad förstod du inte i diskussionerna? Till exempel Fokus, Tilt, Lagg,
-     Spamkopior, Betestrollets "!" eller att Besserwissern spärrade en handling.
+     Spamkopior, Fisketrollets "!" eller att Besserwissern spärrade en handling.
 
 D6   Marknad och Dagens fynd: kunde du se skillnad på ett riktigt fynd och en bluff?
      Blev du lurad någon gång? Var Betyget (Toppklass till Undvik) tydligt?
@@ -186,7 +186,7 @@ E1 ★ Textfarten i diskussioner och dialoger: för snabb, lagom eller för lån
 E2 ★ Hur ofta kom diskussionerna längs vägen? För ofta, lagom eller för sällan?
 
 E3 ★ Bossarna: förstod du regeln i varje bosstrid (Beigetornets rusning,
-     GrillForces värme, Glödvolts ström, Stortrollets bete)? Hur långa var
+     GrillForces värme, Glödvolts ström, Stortrollets trollmat)? Hur långa var
      striderna? Förlorade du av något du inte förstod?
 
 E4 ★ Skärmskakningen och de korta "frysningarna" när något träffar (i diskussioner

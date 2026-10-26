@@ -1,11 +1,11 @@
 key,sv,_context,_max_chars
-enemy_bait_name,Betestrollet,"Enemy name (smug bait troll with a fishing rod). Also the {enemy} value in battle text, so it is used without an article.",16
-enemy_bait_intro,Bevisa att jag har fel då!,"Betestrollet: the line it opens with, after the encounter transition. Concept Pack sample line.",36
-enemy_bait_bark_1,Jag undrar bara. Svara om du vågar.,"Betestrollet: bark on its turn, variant 1 of 2.",36
-enemy_bait_bark_2,"Det är en fråga, inte ett bete.","Betestrollet: bark on its turn, variant 2 of 2.",36
-enemy_bait_low,Jag menade ju inte så!,Betestrollet: line when its HP drops under a quarter.,36
-enemy_bait_defeat,Du är tråkig. Jag byter tråd.,Betestrollet: last line when its HP reaches 0.,36
-enemy_bait_win,Du gick på det. Som alla andra.,Betestrollet: line when it wins and the player's HP reaches 0.,36
+enemy_bait_name,Fisketrollet,"Enemy name (smug bait troll with a fishing rod). Also the {enemy} value in battle text, so it is used without an article.",16
+enemy_bait_intro,Bevisa att jag har fel då!,"Fisketrollet: the line it opens with, after the encounter transition. Concept Pack sample line.",36
+enemy_bait_bark_1,Jag undrar bara. Svara om du vågar.,"Fisketrollet: bark on its turn, variant 1 of 2.",36
+enemy_bait_bark_2,Fiskar? Jag? Det är en ärlig fråga.,"Fisketrollet: bark on its turn, variant 2 of 2.",36
+enemy_bait_low,Jag menade ju inte så!,Fisketrollet: line when its HP drops under a quarter.,36
+enemy_bait_defeat,Du är tråkig. Jag byter tråd.,Fisketrollet: last line when its HP reaches 0.,36
+enemy_bait_win,Du nappade. Som alla andra.,Fisketrollet: line when it wins and the player's HP reaches 0.,36
 enemy_pedant_name,Besserwissern,"Enemy name (prim know-it-all troll with a monocle and ruler). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_pedant_intro,Det heter faktiskt gibibyte.,"Besserwissern: the line it opens with, after the encounter transition. Concept Pack sample line.",36
 enemy_pedant_bark_1,Det heter egentligen kibibyte.,"Besserwissern: bark on its turn, variant 1 of 2.",36

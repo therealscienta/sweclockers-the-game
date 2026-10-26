@@ -2,11 +2,11 @@ key,sv,_context,_max_chars
 boss_troll_win,Slutdiskuterat. Jag hade rätt.,Stortrollet's line when he beats the player.,36
 boss_troll_phase2,Alla är emot mig. Typiskt.,Stortrollet passes 66% HP: page 2 (Alla är emot mig). More red bait and harder hits.,36
 boss_troll_phase3,Det här är ju en gammal fråga!\nJag har sett allt förut.,Stortrollet passes 33% HP: page 3 (Det här är ju en gammal fråga). He borrows the tricks of the wild enemies.,72
-boss_troll_tip,Guldbete fångas med Argumentera\nTvå guldtummar laddar Källhänvisning\nRött bete: ignorera det!,"Narration after his intro line, the only place the bait rule is spelled out. Argumentera and Källhänvisning are menu row names.",108
-boss_troll_intent_gold,Guldbete! Argumentera fångar det.,Intent on pages 1 and 2: a gold bait. Argumentera catches a gold Like.,36
-boss_troll_intent_red,Rött bete! Argumentera inte!,Intent on pages 1 and 2 (the red '!'): a red bait. An Argumentera is punished.,36
-boss_troll_intent_gold_short,Guldbete!,Intent on page 3: a gold bait (the line below it is the borrowed trick).,12
-boss_troll_intent_red_short,Rött bete!,Intent on page 3 (the red '!'): a red bait.,12
+boss_troll_tip,Fånga guldtummar med Argumentera.\nTvå laddar din Källhänvisning.\nTrollmat: mata inte trollet!,"Narration after his intro line, the only place the bait rule is spelled out. Argumentera and Källhänvisning are menu row names.",108
+boss_troll_intent_gold,Guldtumme! Argumentera fångar den.,Intent on pages 1 and 2: a gold bait. Argumentera catches a gold Like.,36
+boss_troll_intent_red,Trollmat! Argumentera inte!,Intent on pages 1 and 2 (the red '!'): a red bait. An Argumentera is punished.,36
+boss_troll_intent_gold_short,Guldtumme!,Intent on page 3: a gold bait (the line below it is the borrowed trick).,12
+boss_troll_intent_red_short,Trollmat!,Intent on page 3 (the red '!'): a red bait.,12
 boss_troll_trick_intal,Knep: Intals klockfrekvens,Page 3 intent: the trick he borrows this round (Intal-fanboy's Klockfrekvens).,36
 boss_troll_trick_spam,Knep: Spambottens kloner,Page 3 intent: the trick he borrows this round (Spambotten's copies).,36
 boss_troll_trick_gnall,Knep: Gnällspikens gnäll,"Page 3 intent: the trick he borrows this round (Gnällspiken's Gnäll, Tilt).",36
@@ -14,8 +14,8 @@ boss_troll_trick_pedant,Knep: Besserwisserns spärr,Page 3 intent: the trick he 
 boss_troll_catch,Du fångar en guldtumme! {n}/{need},An Argumentera on a gold bait. {n} is the gold Likes held now and {need} what a charge takes.,36
 boss_troll_catch_ready,Guldtummar {n}/{need}!\nDin Källhänvisning är laddad.,An Argumentera on a gold bait that fills the charge.,72
 boss_troll_catch_full,Fullt med guldtummar.\nAnvänd dem!,An Argumentera on a gold bait while the charge is full: nothing more is caught.,72
-boss_troll_bite,Betet sitter! -{hp} HP\noch en guldtumme.,An Argumentera on a red bait while a gold Like is held: the hit and the Like lost. {hp} is the HP lost.,72
-boss_troll_bite_bare,Betet sitter! -{hp} HP.,An Argumentera on a red bait with no gold Like to lose. {hp} is the HP lost.,36
-boss_troll_bitten,"Jaha, du bet. Klassiskt.",Stortrollet's line when the player bites a red bait.,36
-boss_troll_ignored,Du ignorerar inlägget.,Any action but Argumentera on a red bait.,36
+boss_troll_bite,Du matade trollet! -{hp} HP\noch en guldtumme.,An Argumentera on a red bait while a gold Like is held: the hit and the Like lost. {hp} is the HP lost.,72
+boss_troll_bite_bare,Du matade trollet! -{hp} HP.,An Argumentera on a red bait with no gold Like to lose. {hp} is the HP lost.,36
+boss_troll_bitten,Mums. Tack för maten.,Stortrollet's line when the player bites a red bait.,36
+boss_troll_ignored,Du låter trollet svälta.,Any action but Argumentera on a red bait.,36
 boss_troll_status_gold,Guldtummar,Enemy plate status line after the gold pips: the gold Likes held (the pips count them and show what a charge takes).,18

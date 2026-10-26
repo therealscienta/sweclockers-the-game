@@ -27,7 +27,7 @@ item_col_bannhammare_name,Bannhammaren,"Item name for col_bannhammare (from data
 item_junk_guldkabel_name,Guldkabeln Järv 3000,"Item name for junk_guldkabel (from data/items.csv name_sv, kept as written).",24
 item_con_kaffe_desc,"Varm, svart och lagom bränd.\nHjälper mot det mesta.","Inventory description for con_kaffe, two lines max.",72
 item_con_pizza_desc,En skiva fattas. Ingen erkänner\nnågot.,"Inventory description for con_pizza, two lines max.",72
-item_con_ignorelista_desc,Namn du slipper se. Betet håller sig\nborta en stund.,"Inventory description for con_ignorelista, two lines max.",72
+item_con_ignorelista_desc,Namn du slipper se. Du får vara\ni fred en stund.,"Inventory description for con_ignorelista, two lines max.",72
 item_con_omstart_desc,Lösningen på det mesta. Enligt\nNetOffNet.,"Inventory description for con_omstart, two lines max.",72
 item_con_energi_desc,Ger Fokus. Och lite hjärtklappning.,"Inventory description for con_energi, two lines max.",72
 item_con_spamfilter_desc,Skickar KLICKA HÄR rakt i tratten.,"Inventory description for con_spamfilter, two lines max.",72

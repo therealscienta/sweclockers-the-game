@@ -51,9 +51,9 @@ battle_log_enemy_miss_1,{enemy} svarar off topic.,"Enemy miss, variant 1 of 2.",
 battle_log_enemy_miss_2,{enemy} missar hela poängen.,"Enemy miss, variant 2 of 2.",36
 battle_log_turn_limit,{enemy} loggar ut mitt i\nen mening. Ingen belöning.,"After B_TURN_LIMIT rounds the enemy leaves: no reward, no penalty.",72
 battle_log_enemy_out,{enemy} har inget mer\natt tillägga.,Enemy HP reached 0.,72
-battle_trick_bait_intent,Betestrollet kastar ut betet!,"Betestrollet's '!' turn. A plain Attack is countered, Defend staggers it.",36
-battle_trick_bait_counter,Du bet på betet.\nDet kostade {hp} HP.,Betestrollet counters a plain Attack on '!' (x1.5). {hp} is the HP lost.,72
-battle_trick_bait_stagger,Du ignorerar betet. Trollet vacklar.,"Defend on '!': the troll is staggered, the next Attack deals x1.5.",36
+battle_trick_bait_intent,Fisketrollet kastar ut klickbete!,"Fisketrollet's '!' turn. A plain Attack is countered, Defend staggers it.",36
+battle_trick_bait_counter,Du nappade på klickbetet.\nDet kostade {hp} HP.,Fisketrollet counters a plain Attack on '!' (x1.5). {hp} is the HP lost.,72
+battle_trick_bait_stagger,Inget napp. Trollet vacklar.,"Defend on '!': the troll is staggered, the next Attack deals x1.5.",36
 battle_trick_pedant_block,Besserwissern spärrar din senaste\nhandling!,Besserwissern blocks the action used last turn; the blocked menu entry also gets the Spärrad badge.,72
 battle_trick_pedant_blocked,Den handlingen är spärrad.\nVälj något annat.,Shown when the player picks the blocked action.,72
 battle_trick_whiner_steal_one,Gnällspiken snor {n} upp-tumme.,Gnällspiken steals Likes on a hit. {n} is TRICK_WHINER_STEAL (1 as shipped).,36
