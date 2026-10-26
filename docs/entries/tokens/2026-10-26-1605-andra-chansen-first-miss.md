@@ -1,0 +1,1 @@
+| 2026-10-26 | Battle, Andra chansen first miss | Claude Code (cloud) | Claude Sonnet 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Found why the first try was never shown, fixed it on main and backported to release/1.1 |

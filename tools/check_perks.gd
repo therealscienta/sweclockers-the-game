@@ -236,7 +236,8 @@ func _check_retry() -> void:
 	r.forced["hit"] = false
 	r.forced["retry"] = true
 	events = _round(r, "attack")
-	_expect(events.size() >= 2 and events[0].key == "battle_perk_retry" and events[1].fx == "player_hit", "at Hedersmedlem the first miss is rolled again and hits (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
+	_expect(events.size() >= 3 and events[0].fx == "player_miss" and events[1].key == "battle_perk_retry" and events[2].fx == "player_hit", "at Hedersmedlem the first miss is shown, then the line, then the second roll hits (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
+	_expect(events[0].text.contains("Missar målet") and r.e_hp == r.e_max_hp - int(events[2].dmg), "the first miss deals nothing and tells it, the damage is the second roll's")
 	_expect(r.e_hp < r.e_max_hp, "the second roll did damage")
 	events = _round(r, "attack")
 	_expect(not _has_key(events, "battle_perk_retry") and _has_fx(events, "player_miss"), "the perk is spent: the next miss is a miss")
@@ -244,14 +245,15 @@ func _check_retry() -> void:
 	r.forced["hit"] = false
 	r.forced["retry"] = false
 	events = _round(r, "attack")
-	_expect(events[0].key == "battle_perk_retry" and events[1].fx == "player_miss", "a second miss follows the line and still counts as a miss")
+	_expect(events.size() >= 3 and events[0].fx == "player_miss" and events[1].key == "battle_perk_retry" and events[2].fx == "player_miss", "a second miss follows the line and still counts as a miss (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
+	_expect(r.e_hp == r.e_max_hp, "two misses deal nothing")
 	events = _round(r, "attack")
 	_expect(not _has_key(events, "battle_perk_retry"), "and the perk was spent on it")
 	r = _rules("troll_bait", 4)
 	r.forced["hit"] = false
 	r.forced["retry"] = true
 	events = _round(r, "special", 0)
-	_expect(events[0].key == "battle_perk_retry" and events[1].fx == "player_special", "a missed Special is rolled again too (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
+	_expect(events.size() >= 3 and events[0].fx == "player_miss" and events[0].key == r._special_key(r.special_id, "_miss") and events[1].key == "battle_perk_retry" and events[2].fx == "player_special", "a missed Special is shown and rolled again too (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
 	r = _rules("troll_bait", 4, {"flags": {"boss_1": true, "boss_2": true}})
 	_round(r, "defend")
 	r.forced["hit"] = false
@@ -261,7 +263,7 @@ func _check_retry() -> void:
 	events = _round(r, "defend")
 	r.forced["retry"] = true
 	events = _round(r, "attack")
-	_expect(events[0].key == "battle_perk_retry", "a Defend or Citera leaves it for the next Argumentera")
+	_expect(events[0].fx == "player_miss" and events[1].key == "battle_perk_retry", "a Defend or Citera leaves it for the next Argumentera")
 	# with real dice the first Attack of a battle misses far less often
 	var misses := [0, 0]
 	for i in 2:
@@ -269,7 +271,8 @@ func _check_retry() -> void:
 			var f := _rules("troll_bait", 0 if i == 0 else 4)
 			f.forced = {"crit": false}
 			f.rng.seed = s
-			if _has_fx(_round(f, "attack"), "player_miss"):
+			_round(f, "attack")
+			if f.e_hp == f.e_max_hp:  # the first miss of a Hedersmedlem is told even when the second roll hits, so count the fights that did nothing
 				misses[i] += 1
 	_expect(misses[0] > 40 and misses[1] * 5 < misses[0], "a rank 0 player misses the first Attack %d times in 1500 and a Hedersmedlem %d" % [misses[0], misses[1]])
 	_done("retry")

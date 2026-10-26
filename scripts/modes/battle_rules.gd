@@ -418,7 +418,7 @@ func _player_attack(events: Array[Dictionary], tilt_on: bool, lagg_on: bool) -> 
 	var acc := Game.const_float("B_ACC_ATTACK") - (Game.const_float("TILT_ACC_PENALTY") if tilt_on else 0.0)
 	if boss != null:
 		acc -= boss.acc_penalty("attack")
-	if not _roll_hit(acc) and not _second_chance(acc, events):
+	if not _roll_hit(acc) and not _second_chance(acc, events, ""):
 		events.append(_ev(_variant("battle_log_miss"), {}, "player_miss"))
 		return
 	var crit := _roll_crit()
@@ -489,7 +489,7 @@ func _player_special(events: Array[Dictionary], tilt_on: bool, lagg_on: bool, re
 			reflect = 0
 			reflect_on = false
 			extra.append("battle_log_faktakoll_studs")
-	if not _roll_hit(acc) and not _second_chance(acc, events):
+	if not _roll_hit(acc) and not _second_chance(acc, events, id):
 		var missed: Array[String] = [_special_key(id, "_miss")]
 		missed.append_array(extra)
 		events.append(_ev(missed, {}, "player_miss"))
@@ -936,12 +936,14 @@ func _quick_item(item_index: int, events: Array[Dictionary]) -> void:
 		_enemy_down(events)
 
 
-## Andra chansen (Hedersmedlem): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits;
-## its line is added before the hit's or the miss's.
-func _second_chance(acc: float, events: Array[Dictionary]) -> bool:
+## Andra chansen (Hedersmedlem): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits.
+## The first miss is told in full (its own line and the "Missar målet" popup, `special` names the Special or is "" for an Attack), then
+## the line of the perk, then the hit's or the miss's line of the second roll, so the player sees the try that failed before the new one.
+func _second_chance(acc: float, events: Array[Dictionary], special: String) -> bool:
 	if _retry_spent or rank < Game.const_int("RETRY_PERK_MIN_RANK"):
 		return false
 	_retry_spent = true
+	events.append(_ev(_variant("battle_log_miss") if special.is_empty() else _special_key(special, "_miss"), {}, "player_miss"))
 	events.append(_ev("battle_perk_retry"))
 	return bool(forced.retry) if forced.has("retry") else _roll_hit(acc)
 
