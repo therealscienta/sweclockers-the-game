@@ -40,8 +40,8 @@ const SHARE_FLASH := 0.25
 const SHARE_LINE := 0.5
 ## A btn_a press this soon after the line came up is not a reply to it: it was meant for the overworld or still on its way.
 const LINE_GUARD_SEC := 0.4
-## Rank index of Entusiast, the first rank with the encounter perk (docs/GDD-systems.md section 2).
-const RANK_ENTUSIAST := 4
+## Rank index of Hedersmedlem, the first rank with the encounter perk (docs/GDD-systems.md section 2).
+const RANK_HEDERSMEDLEM := 4
 const OUTCOMES: Array[String] = ["win", "lose", "flee", "timeout", "clear", "fail"]
 const TIER_MULT_KEYS: Dictionary[String, String] = {
 	"toppklass": "RESULT_MULT_TOPPKLASS", "utmarkt": "RESULT_MULT_UTMARKT", "bra": "RESULT_MULT_BRA", "missar": "RESULT_MULT_MISSAR",
@@ -308,11 +308,11 @@ func use_repel() -> void:
 	refresh_chance()
 
 
-## The roll multiplier the overworld gets: the Entusiast perk and a running Repel. Call it after a rank-up.
+## The roll multiplier the overworld gets: the Hedersmedlem perk and a running Repel. Call it after a rank-up.
 func chance_mult() -> float:
 	var mult := 1.0
-	if int(_state().rank) >= RANK_ENTUSIAST:
-		mult *= 1.0 - Game.const_float("PERK_ENTUSIAST_ENC_REDUCTION")
+	if int(_state().rank) >= RANK_HEDERSMEDLEM:
+		mult *= 1.0 - Game.const_float("PERK_HEDERSMEDLEM_ENC_REDUCTION")
 	if repel_steps > 0:
 		mult *= Game.const_float("REPEL_MULT")
 	return mult

@@ -83,7 +83,7 @@ var gate_check: Callable = func(_atom: String) -> bool: return true
 var derail_warned: Callable = func() -> bool: return false
 ## Says whether the Turbostolen is switched on in the bag (S9: the flag `ride_on`). `riding()` adds where the player is.
 var ride_check: Callable = func() -> bool: return false
-## Multiplies the zone chance: Entusiast x0.8 and Repel x0.3 (S4 and S6 set it).
+## Multiplies the zone chance: Hedersmedlem x0.8 and Repel x0.3 (S4 and S6 set it).
 var chance_mult := 1.0
 ## Takes one pickup row ({id, item_id, class}) and says whether the player can take it (S9: there is room in the bag).
 var pickup_check: Callable = func(_pickup: Dictionary) -> bool: return true

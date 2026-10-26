@@ -51,16 +51,16 @@ ui_points,{points} poäng,Points. Same form in singular and plural.,24
 ui_rank_1,Nybörjare,"Rank 1, 0 Points.",14
 ui_rank_2,Medlem,"Rank 2, 100 Points.",14
 ui_rank_3,Veteran,"Rank 3, 300 Points.",14
-ui_rank_4,Hedersmedlem,"Rank 4, 800 Points.",14
-ui_rank_5,Entusiast,"Rank 5, 1,400 Points.",14
+ui_rank_4,Entusiast,"Rank 4, 800 Points.",14
+ui_rank_5,Hedersmedlem,"Rank 5, 1,400 Points.",14
 ui_rank_6,Legend,"Rank 6, 2,200 Points.",14
 ui_rank_next,Nästa rang om {points} poäng,Stats screen: Points left to the next rank.,36
 ui_rank_up_title,Ny rang!,Rank-up banner title (with the jingle).,24
 ui_rank_up_body,Du är nu {rank}.\nHP fylldes på.,Rank-up banner body; a rank-up heals fully.,72
 ui_perk_2,Du kan pruta på Marknad.,Perk line for Medlem: haggling.,36
 ui_perk_3,Fler fyndannonser på Marknad.\nDiskussioner startar med +1 Fokus.,"Perk lines for Veteran: +1 bargain annons per cycle, +1 starting FOCUS in a battle (V14).",72
-ui_perk_4,Du får {percent} % mer när du säljer.\nFörsta prylen tar inte turen.,"Perk lines for Hedersmedlem. {percent} is the sell bonus. Second line: Snabbsvar, the first Item of a battle does not take the turn (V14).",72
-ui_perk_5,Färre diskussioner längs vägen.\nFörsta missen får en ny chans.,"Perk lines for Entusiast: encounter chance x0.8. Second line: Andra chansen, the first missed Attack or Special of a battle is rolled again (V14).",72
+ui_perk_4,Du får {percent} % mer när du säljer.\nFörsta prylen tar inte turen.,"Perk lines for Entusiast. {percent} is the sell bonus. Second line: Snabbsvar, the first Item of a battle does not take the turn (V14).",72
+ui_perk_5,Färre diskussioner längs vägen.\nFörsta missen får en ny chans.,"Perk lines for Hedersmedlem: encounter chance x0.8. Second line: Andra chansen, the first missed Attack or Special of a battle is rolled again (V14).",72
 ui_perk_6,Du står kvar på 1 HP en gång.,"Perk line for Legend: Sista ordet, the first hit that would end a battle leaves 1 HP (V14). It replaces the stage life, which no stage is left to use.",36
 ui_award_toppklass,Toppklass,Product Award grade 1 (orange star).,14
 ui_award_utmarkt,Utmärkt,Product Award grade 2 (blue double thumbs-up).,14

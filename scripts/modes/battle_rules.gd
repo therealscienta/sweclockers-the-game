@@ -918,7 +918,7 @@ func _deal(dmg: int, source: String) -> int:
 
 # ---- the rank perks of a battle (V14) ----
 
-## True while Snabbsvar (Hedersmedlem) is unspent: the next Item does not take the turn.
+## True while Snabbsvar (Entusiast) is unspent: the next Item does not take the turn.
 func quick_ready() -> bool:
 	return not _quick_spent and rank >= Game.const_int("QUICK_PERK_MIN_RANK")
 
@@ -936,7 +936,7 @@ func _quick_item(item_index: int, events: Array[Dictionary]) -> void:
 		_enemy_down(events)
 
 
-## Andra chansen (Entusiast): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits;
+## Andra chansen (Hedersmedlem): the first Attack or Special of a battle that misses is rolled once more. True when the second roll hits;
 ## its line is added before the hit's or the miss's.
 func _second_chance(acc: float, events: Array[Dictionary]) -> bool:
 	if _retry_spent or rank < Game.const_int("RETRY_PERK_MIN_RANK"):

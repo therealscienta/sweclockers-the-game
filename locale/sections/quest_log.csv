@@ -21,7 +21,7 @@ quest_k_title,Mer volt!,Kylning och överklockning quest title.,24
 quest_o_title,Håll dig till ämnet,Övriga ämnen quest title; Stammisen's pinned-thread line.,24
 quest_step_news,Kommentera nyhetsartikeln.,"Step: the area's news board (S1, D1, G1, K1, O1).",36
 quest_step_help,Svara på den obesvarade frågan.,"Step: the area's help post (Startsidan's square, D2, G2, K2, O2).",36
-quest_step_rank,Nå rangen {rank}.,"Step: a rank gate (Medlem for Stationära datorer, Hedersmedlem for Kylning).",36
+quest_step_rank,Nå rangen {rank}.,"Step: a rank gate (Medlem for Stationära datorer, Entusiast for Kylning).",36
 quest_step_link_boss,Följ länken: {boss}.,Step: the boss link at the end of the area. {boss} is a boss name.,36
 quest_step_beat_boss,Besegra {boss}.,Step: clear the stage. {boss} is a boss name.,36
 quest_s_talk,Prata med Stammisen.,Startsidan step: the hub guide.,36

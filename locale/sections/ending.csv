@@ -25,11 +25,11 @@ ending_stats_likes,Upp-tummar: {likes},Statistics: Likes held.,24
 ending_stats_points,Poäng: {points},Statistics: Points earned.,24
 ending_stats_collect,Samlarobjekt: {count}/{n},Statistics: collectibles found of five.,24
 ending_stats_cheat,Fusk: Konami-koden. Vi dömer inte.,"Statistics line, only if the Konami cheat was used (flags.cheat_konami).",36
-ending_rank_1,Du klarade det som Nybörjare. Hur?,"Final verdict by rank 1 (Nybörjare). Fallback, kept on purpose: Kylning och överklockning needs Hedersmedlem (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
-ending_rank_2,En solid Medlem. Sajten är stolt.,"Final verdict by rank 2 (Medlem). Fallback, kept on purpose: Kylning och överklockning needs Hedersmedlem (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
-ending_rank_3,Veteran. Du läste tråden ändå.,"Final verdict by rank 3 (Veteran). Fallback, kept on purpose: Kylning och överklockning needs Hedersmedlem (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
-ending_rank_4,Hedersmedlem. Stammisen nickar.,Final verdict by rank 4 (Hedersmedlem).,36
-ending_rank_5,Entusiast. Du tog med dig allt.,Final verdict by rank 5 (Entusiast).,36
+ending_rank_1,Du klarade det som Nybörjare. Hur?,"Final verdict by rank 1 (Nybörjare). Fallback, kept on purpose: Kylning och överklockning needs Entusiast (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
+ending_rank_2,En solid Medlem. Sajten är stolt.,"Final verdict by rank 2 (Medlem). Fallback, kept on purpose: Kylning och överklockning needs Entusiast (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
+ending_rank_3,Veteran. Du läste tråden ändå.,"Final verdict by rank 3 (Veteran). Fallback, kept on purpose: Kylning och överklockning needs Entusiast (GATE_RANK_KYLNING), so a run that gates properly ends at rank 4 or more.",36
+ending_rank_4,Entusiast. Stammisen nickar.,Final verdict by rank 4 (Entusiast).,36
+ending_rank_5,Hedersmedlem. Du tog med dig allt.,Final verdict by rank 5 (Hedersmedlem).,36
 ending_rank_6,Legend. Tråden kommer ihåg dig.,Final verdict by rank 6 (Legend).,36
 ending_the_end,Slut. Tack för att du spelade.,Last screen.,36
 ending_roam,Utforska Sajten igen,Choice after the credits: keep playing in the overworld (everything stays as it was).,24

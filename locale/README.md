@@ -24,7 +24,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | Gilla | the button; interact verb on boards |
 | upp-tummar | the currency (one: upp-tumme); Likes in the dev docs |
 | Poäng | Points |
-| Rank | Nybörjare, Medlem, Veteran, Hedersmedlem, Entusiast, Legend |
+| Rank | Nybörjare, Medlem, Veteran, Entusiast, Hedersmedlem, Legend |
 | Tonval | Saklig, Snäll, Syrlig |
 | Betyg | Toppklass, Utmärkt, Bra produkt, Missar målet, Undvik |
 | Sajten | the whole world; Startsidan is the hub |

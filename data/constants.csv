@@ -16,13 +16,13 @@ DEF_RANK_STEP,2,ranks,DEF +1 for every 2 rank indexes (floor)
 SPD_PLAYER,5,spd,Player speed in battle; ties go to the player
 RANK_POINTS_MEDLEM,100,points,Threshold for rank index 1
 RANK_POINTS_VETERAN,300,points,Threshold for rank index 2
-RANK_POINTS_HEDERSMEDLEM,800,points,Threshold for rank index 3
-RANK_POINTS_ENTUSIAST,1400,points,Threshold for rank index 4
+RANK_POINTS_ENTUSIAST,800,points,Threshold for rank index 3
+RANK_POINTS_HEDERSMEDLEM,1400,points,Threshold for rank index 4
 RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; a clean run ends near 2,450 (balance pass, tools/balance_sim.gd --mode=economy), a casual one near 1,450"
 PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling in Marknad
 PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain annons per Marknad cycle
-PERK_HEDERSMEDLEM_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
-PERK_ENTUSIAST_ENC_REDUCTION,0.2,ratio,Multiplies the encounter chance by 0.8
+PERK_ENTUSIAST_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
+PERK_HEDERSMEDLEM_ENC_REDUCTION,0.2,ratio,Multiplies the encounter chance by 0.8
 PERK_LEGEND_LIVES,1,lives,Extra life in boss stages
 PERK_VETERAN_FOCUS,1,focus,"Veteran: added to B_FOCUS_START in a battle (V14, docs/GDD-bosses.md section 5)"
 DEFEAT_LIKES_PCT,0.25,ratio,Share of Likes lost on a battle defeat
@@ -175,7 +175,7 @@ PRICE_JUNK_MIN,5,likes,Collectibles and junk
 PRICE_JUNK_MAX,30,likes,
 REST_HEAL_PCT,1.0,ratio,"Kaffemaskin in each area's pinned thread (first room): full HP, cures statuses, free, unlimited"
 GATE_RANK_STATIONARA,1,rank index,Door to Stationära datorer needs Medlem
-GATE_RANK_KYLNING,3,rank index,Door to Kylning och överklockning needs Hedersmedlem (and boss 2 cleared)
+GATE_RANK_KYLNING,3,rank index,Door to Kylning och överklockning needs Entusiast (and boss 2 cleared)
 GATE_CRYSIS_GRADE,toppklass,grade,Grindvakten opens for a GPU item whose true grade is Toppklass
 ENC_ZONE_SHARE,0.25,ratio,Target share of floor tiles that are zone tiles in non-safe rooms (P-03)
 ST_MAX_GAP_TILES,3,tiles,Widest jumpable gap (P-03)
@@ -379,7 +379,7 @@ ASK_BOT_RATIO,0.9,ratio,Of fair value at the shown grade; nothing is ever delive
 ASK_HYPE_MIN,1.3,ratio,"A retailer's fake sale (REA above the normal price), of fair value; it delivers"
 ASK_HYPE_MAX,1.5,ratio,
 SELL_RATE,0.5,ratio,Of fair value at the true grade
-MIN_BUY_RATIO,0.57,ratio,Lowest possible effective buy price; must stay above SELL_RATE + PERK_HEDERSMEDLEM_SELL_BONUS
+MIN_BUY_RATIO,0.57,ratio,Lowest possible effective buy price; must stay above SELL_RATE + PERK_ENTUSIAST_SELL_BONUS
 HAGGLE_FLOOR,0.765,ratio,Marknad legit ask minimum after the biggest haggle
 HAGGLE_P_5,0.8,ratio,Success chance for 5% off
 HAGGLE_P_10,0.55,ratio,10% off
@@ -427,10 +427,10 @@ SAVE_VERSION,2,int,Bump on any schema change (2: the 1.0.0 world; saves of 1 are
 OW_HAZARD_PCT,0.1,ratio,"Overworld ~ tile: share of max HP lost per step onto it; never below 1 HP (P-03)"
 HAGGLE_MIN_RANK,1,rank index,Medlem: haggling opens (PERK_MEDLEM_HAGGLE; S9)
 BARGAIN_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_BARGAIN_SLOTS more bargain annonser per cycle (S9)
-SELL_BONUS_MIN_RANK,3,rank index,Hedersmedlem: PERK_HEDERSMEDLEM_SELL_BONUS is added to SELL_RATE from here (S9)
+SELL_BONUS_MIN_RANK,3,rank index,Entusiast: PERK_ENTUSIAST_SELL_BONUS is added to SELL_RATE from here (S9)
 FOCUS_PERK_MIN_RANK,2,rank index,Veteran: PERK_VETERAN_FOCUS more FOCUS at the start of a battle (V14)
-QUICK_PERK_MIN_RANK,3,rank index,Hedersmedlem: Snabbsvar - the first Item of a battle does not take the turn (V14)
-RETRY_PERK_MIN_RANK,4,rank index,Entusiast: Andra chansen - the first missed Attack or Special of a battle is rolled again (V14)
+QUICK_PERK_MIN_RANK,3,rank index,Entusiast: Snabbsvar - the first Item of a battle does not take the turn (V14)
+RETRY_PERK_MIN_RANK,4,rank index,Hedersmedlem: Andra chansen - the first missed Attack or Special of a battle is rolled again (V14)
 LAST_STAND_PERK_MIN_RANK,5,rank index,Legend: Sista ordet - the first hit that would end a battle leaves 1 HP (V14)
 MARKET_BOARDS,4,boards,Annonstavlor in Marknad (M1 twice and M2 twice); a cycle's annonser are spread over them (S9)
 MARKET_BARGAINS_BASE,1,annonser,Bargain annonser in every Marknad cycle before the Veteran perk (S9)
@@ -463,7 +463,7 @@ BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteent
 BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"
 BB_TIER_UTMARKT_HP,0.45,ratio,"Boss clear tier: HP share left for Utmärkt"
 BB_TIER_BRA_HP,0.2,ratio,"Boss clear tier: HP share left for Bra produkt; less is Missar målet"
-BB_CLEAR_POINTS,300,points,"Boss clear: Points on the first clear, times the tier (the stages paid ST_CLEAR_POINTS plus time and coins, 360 to 390 at Toppklass); V10: a competent player reaches Entusiast before boss 3 and Legend before boss 4 (also without the Nya medlemmen errand), an average one is a rank below at boss 4"
+BB_CLEAR_POINTS,300,points,"Boss clear: Points on the first clear, times the tier (the stages paid ST_CLEAR_POINTS plus time and coins, 360 to 390 at Toppklass); V10: a competent player reaches Hedersmedlem before boss 3 and Legend before boss 4 (also without the Nya medlemmen errand), an average one is a rank below at boss 4"
 BB1_CLEAR_LIKES,28,likes,"Boss 1 clear: Likes on the first clear, times the tier (the stage's clear Likes plus its coins, rounded)"
 BB2_CLEAR_LIKES,34,likes,"Boss 2 clear: Likes on the first clear, times the tier"
 BB3_CLEAR_LIKES,42,likes,"Boss 3 clear: Likes on the first clear, times the tier"

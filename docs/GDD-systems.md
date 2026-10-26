@@ -27,23 +27,23 @@ A typical first playthrough takes 19 min (15 fast).
 | Startsidan | 2:06 | 66 | 174 | Medlem |
 | Marknad and Fyndtrådar | 3:59 | 96 | 236 | Medlem |
 | Stationära datorer | 7:10 | 198 | 645 | Veteran |
-| Grafikkort | 11:33 | 339 | 1,131 | Hedersmedlem |
-| Kylning och överklockning | 15:24 | 478 | 1,542 | Entusiast |
-| Övriga ämnen | 19:20 | 644 | 2,041 | Entusiast |
+| Grafikkort | 11:33 | 339 | 1,131 | Entusiast |
+| Kylning och överklockning | 15:24 | 478 | 1,542 | Hedersmedlem |
+| Övriga ämnen | 19:20 | 644 | 2,041 | Hedersmedlem |
 
-Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Hedersmedlem), 14:04 (Entusiast). Legend needs about 160 Points of optional content on top.
+Marknad ends at 3:19 and Fyndtrådar at 3:59; Likes and Points cover both. Rank-ups land at 1:12 (Medlem), 4:28 (Veteran), 8:33 (Entusiast), 14:04 (Hedersmedlem). Legend needs about 160 Points of optional content on top.
 
 **Measured on the build (V10, the 1.0.0 world, 21 Oct).** The tables above are P-02's design model for the old world. `tools/balance_sim.gd` plays the real battle rules, the four boss battles and the rewards over the typical run of `tools/route_model.py` (2,000 careers; 1,640 steps, 12.3 expected wild fights, Nya medlemmen's errand included), and the numbers below replace the M6 pass (PR #143: 1,021 steps, 8.7 fights, boss stages). Three players: **competent** (careful: Defend on the bait's "!", heal items, a Special when FOCUS allows; the best news tone and the right help answer), **average** (the same fighting, but Saklig and the first help answer) and **masher** (Attack-only, Saklig, the first help answer). A boss is tried again after a defeat; after three lost tries the simulated player fights three wild fights in the boss's thread and shops before the next try. Points are the mean at the door of each boss (10th to 90th percentile).
 
 | At the door of | Competent: Points | Rank | Average: Points | Rank | Masher: Points | Rank |
 |---|---|---|---|---|---|---|
 | Boss 1, Stationära datorer | 478 (448 to 499) | Veteran | 376 (346 to 396) | Veteran | 372 (346 to 389) | Veteran |
-| Boss 2, Grafikkort | 1,056 (992 to 1,108) | Hedersmedlem | 920 (881 to 982) | Hedersmedlem | 819 (727 to 897) | Veteran (2.7) |
-| Boss 3, Kylning och överklockning | 1,691 (1,582 to 1,793) | Entusiast | 1,485 (1,369 to 1,598) | Entusiast (3.8) | 1,267 (1,151 to 1,385) | Hedersmedlem |
-| Boss 4, Övriga ämnen | 2,406 (2,276 to 2,535) | Legend | 2,069 (1,932 to 2,208) | Entusiast (4.1) | 1,807 (1,623 to 1,985) | Entusiast |
-| After boss 4 | 2,748 | Legend | 2,390 | Legend (4.9) | 2,148 | Entusiast (4.3) |
+| Boss 2, Grafikkort | 1,056 (992 to 1,108) | Entusiast | 920 (881 to 982) | Entusiast | 819 (727 to 897) | Veteran (2.7) |
+| Boss 3, Kylning och överklockning | 1,691 (1,582 to 1,793) | Hedersmedlem | 1,485 (1,369 to 1,598) | Hedersmedlem (3.8) | 1,267 (1,151 to 1,385) | Entusiast |
+| Boss 4, Övriga ämnen | 2,406 (2,276 to 2,535) | Legend | 2,069 (1,932 to 2,208) | Hedersmedlem (4.1) | 1,807 (1,623 to 1,985) | Hedersmedlem |
+| After boss 4 | 2,748 | Legend | 2,390 | Legend (4.9) | 2,148 | Hedersmedlem (4.3) |
 
-What the table says. A competent player meets every boss at the rank it was tuned for (`docs/GDD-bosses.md` section 5) and reaches Legend before the last boss, with 76 Points to spare at the 10th percentile; without the errand's 100 Points the mean is 2,304 at the last door and 83% of competent runs are Legend there (the rest Entusiast), which is why the pay was not set lower. An average player is at the tuned rank for bosses 1 and 2, mostly at it for boss 3 (83%) and one rank below for the last. The competent and average players win every boss on the first try (average: 1.05 tries at boss 3, 1.24 at boss 4). The masher clears boss 1 in 1.6 tries and boss 2 in 4.2, and stops at boss 3 (73% never clear it, 26 tries with the grind) and boss 4 (all of them, as designed: Stortrollet cannot be argued down by hitting). Rewards that got there: `BB_CLEAR_POINTS` 300 (it was 250 and left a competent player a rank short at bosses 3 and 4), `START_LIKES` 30 (20 left the average player 9 Likes short of the Decent Quad-Core at the first Unet shop, and an Attack-only player then needed 8.8 tries for boss 1; with the chip it needs 1.6), and the errand's 30 Likes and 100 Points. `RANK_POINTS_LEGEND` stays 2,200 (Dennis, 21 Oct), `RANK_POINTS_ENTUSIAST` 1,400.
+What the table says. A competent player meets every boss at the rank it was tuned for (`docs/GDD-bosses.md` section 5) and reaches Legend before the last boss, with 76 Points to spare at the 10th percentile; without the errand's 100 Points the mean is 2,304 at the last door and 83% of competent runs are Legend there (the rest Hedersmedlem), which is why the pay was not set lower. An average player is at the tuned rank for bosses 1 and 2, mostly at it for boss 3 (83%) and one rank below for the last. The competent and average players win every boss on the first try (average: 1.05 tries at boss 3, 1.24 at boss 4). The masher clears boss 1 in 1.6 tries and boss 2 in 4.2, and stops at boss 3 (73% never clear it, 26 tries with the grind) and boss 4 (all of them, as designed: Stortrollet cannot be argued down by hitting). Rewards that got there: `BB_CLEAR_POINTS` 300 (it was 250 and left a competent player a rank short at bosses 3 and 4), `START_LIKES` 30 (20 left the average player 9 Likes short of the Decent Quad-Core at the first Unet shop, and an Attack-only player then needed 8.8 tries for boss 1; with the chip it needs 1.6), and the errand's 30 Likes and 100 Points. `RANK_POINTS_LEGEND` stays 2,200 (Dennis, 21 Oct), `RANK_POINTS_HEDERSMEDLEM` 1,400.
 
 | Per run | Competent | Average | Masher |
 |---|---|---|---|
@@ -65,8 +65,8 @@ The masher's wild-fight losses are the one number that moved the wrong way (12.7
 | Nybörjare | 0 | 30 | 8 | 2 | none |
 | Medlem | 100 | 35 | 9 | 2 | haggling |
 | Veteran | 300 | 40 | 10 | 3 | +1 bargain annons per Marknad cycle; +1 starting FOCUS in a battle |
-| Hedersmedlem | 800 | 45 | 11 | 3 | +5% sell rate; Snabbsvar: the first Item of a battle does not take the turn |
-| Entusiast | 1,400 | 50 | 12 | 4 | encounter chance x0.8; Andra chansen: the first missed Attack or Special of a battle is rolled again |
+| Entusiast | 800 | 45 | 11 | 3 | +5% sell rate; Snabbsvar: the first Item of a battle does not take the turn |
+| Hedersmedlem | 1,400 | 50 | 12 | 4 | encounter chance x0.8; Andra chansen: the first missed Attack or Special of a battle is rolled again |
 | Legend | 2,200 | 55 | 13 | 4 | Sista ordet: the first hit that would end a battle leaves 1 HP (the stage life of the dormant stages is no longer a perk) |
 
 Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and `ATK_PER_RANK` (1); DEF = `DEF_BASE` (2) + floor(rank / `DEF_RANK_STEP` (2)). Gear adds on top. A rank-up heals fully. The perks stack (a rank has its own and those of the ranks below it); the four battle perks are in `docs/GDD-bosses.md` section 5 and the rank-up banner names them.
@@ -75,7 +75,7 @@ Max HP = `HP_BASE` (30) + `HP_PER_RANK` (5) x rank; ATK uses `ATK_BASE` (8) and 
 
 ## 3. Encounter flow
 
-1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (14%); a zone may scale it 0.4 to 1.5, Entusiast x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (10) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. The 1.0.0 map's zones (`docs/WORLD-1.0.md` section 7) give about 12 fights on the typical run. Enemies are never drawn on the overworld.
+1. **Trigger.** Each step onto a zone tile rolls `ENC_CHANCE_STEP` (14%); a zone may scale it 0.4 to 1.5, Hedersmedlem x0.8, a Repel item `REPEL_MULT` (x0.3). No roll for `ENC_COOLDOWN_STEPS` (10) steps after a fight, `ENC_ROOM_GRACE_STEPS` (5) after entering a room, in dialogue, or in safe rooms (flagged `safe`, no zone tiles). After `ENC_PITY_STEPS` (40) zone steps without a fight one is forced. The 1.0.0 map's zones (`docs/WORLD-1.0.md` section 7) give about 12 fights on the typical run. Enemies are never drawn on the overworld.
 2. **Transition.** Input lock, flash and "A wild {enemy} appears!" (`ENC_TRANSITION_SEC` (1.2s)). Enemy and level come from the zone's weighted table.
 3. **Mode.** `EncounterManager` loads the scene named in the encounter data and passes `{hp, max_hp, likes, points, rank, inventory, equipment, flags}` plus `{mode, enemy_id, level, area}`.
 4. **Result.** The mode returns `{outcome, hp, likes_delta, points_delta, items_gained, items_lost, tier}`. Outcomes: win, lose, flee, timeout (battle); clear, fail (stage).
@@ -193,7 +193,7 @@ A news board pays once, whatever the tone, so the wrong tone's penalty is final 
 
 **Haggle** (Medlem and up, Marknad only): ask for 5%, 10% or 15% off. Chances `HAGGLE_P_5` (80%), `HAGGLE_P_10` (55%), `HAGGLE_P_15` (30%), plus `HAGGLE_TONE_SNALL` (10%) for Snäll or `HAGGLE_TONE_SYRLIG` (-10%) for Syrlig. `HAGGLE_MAX_TRIES` (1) try, spent once a tone is chosen. A haggle that succeeds keeps the annons at the new price, and the player can still walk away from it; a refused one withdraws the annons. Bargains and all Dagens fynd posts cannot be haggled.
 
-**Sell** (at the sell spot in Marknad): the list shows the bag per stack, and a sale takes one unit at a time at `SELL_RATE` (50%) of its fair value at the true grade (a scam's Undvik sells as Undvik), plus `PERK_HEDERSMEDLEM_SELL_BONUS` from Hedersmedlem. Key items are shown dimmed and cannot be sold. The Voltpryl, which Överklockaren sells at its fair value of 20, sells back at 10.
+**Sell** (at the sell spot in Marknad): the list shows the bag per stack, and a sale takes one unit at a time at `SELL_RATE` (50%) of its fair value at the true grade (a scam's Undvik sells as Undvik), plus `PERK_ENTUSIAST_SELL_BONUS` from Entusiast. Key items are shown dimmed and cannot be sold. The Voltpryl, which Överklockaren sells at its fair value of 20, sells back at 10.
 
 ## 8. Konami cheat
 
@@ -209,14 +209,14 @@ Monte Carlo, 1,500 fights per enemy and level, with affordable gear.
 | Marknad | 2 to 3 | Medlem | 35 / 9 / 2 | 29% | 41% |
 | Stationära datorer | 3 to 4 | Medlem | 40 / 12 / 3 | 23% | 39% |
 | Grafikkort | 5 to 6 | Veteran | 51 / 14 / 4 | 27% | 36% |
-| Kylning och överklockning | 7 to 8 | Hedersmedlem | 60 / 17 / 5 | 39% | 56% |
-| Övriga ämnen | 9 to 10 | Entusiast | 67 / 18 / 6 | 36% | 55% |
+| Kylning och överklockning | 7 to 8 | Entusiast | 60 / 17 / 5 | 39% | 56% |
+| Övriga ämnen | 9 to 10 | Hedersmedlem | 67 / 18 / 6 | 36% | 55% |
 
 Design target for stage hits per attempt: 2 in stage 1 rising to 5 in stage 4.
 
 **Balance pass (M6, PR #143).** Four numbers and one level pair moved, each for a measured problem: the map's wild fights are level 2 (they were the easiest Toppklass in the game at level 1), Skalpbotten steals in round 3 (at 2 a masher lost about 10% of its fights to it getting away), the Nätagg Stabil 750 gives 14 HP (12 was 3 to 5 HP under the gear this table assumed late on; the simulator sees no change from it, so it is safe), and the Voltpryl hits x4 with a 25% backfire for 15% (at x3, 30% and 20% a backfire cost more than the hit gave; its net Likes stay negative after its 20 Likes price, so it is no farm). The level slope `LVL_HP_STEP` and `LVL_ATK_STEP` stays at 0.2 (Dennis, 21 Oct): a careful player loses almost no fights (0.02 defeats a run), while Attack-only play loses about 27% of the fights in Kylning och överklockning and Övriga ämnen, which a defeat's 25% of Likes pays for, never progress. 0.17 is the first step if real players are stuck. The eight S5 battle rules (GDD-tech section 15) stay as built. Övriga ämnen's level 10 cells are the hardest: Spambotten beats a careful player in about 10% of fights and the Intal-fanboy runs out the round limit in about 18% (no reward, no penalty); they are rare and wait for the M7 play test.
 
-**Gates:** Stationära datorer needs Medlem (`GATE_RANK_STATIONARA`). Grafikkort needs boss 1 cleared and, at Grindvakten, a GPU item whose true grade is Toppklass (`GATE_CRYSIS_GRADE`); the Undvik decoy fails. Kylning och överklockning needs boss 2 cleared and Hedersmedlem (`GATE_RANK_KYLNING`). Övriga ämnen needs boss 3 cleared. Each boss door opens once its area's last room is reached.
+**Gates:** Stationära datorer needs Medlem (`GATE_RANK_STATIONARA`). Grafikkort needs boss 1 cleared and, at Grindvakten, a GPU item whose true grade is Toppklass (`GATE_CRYSIS_GRADE`); the Undvik decoy fails. Kylning och överklockning needs boss 2 cleared and Entusiast (`GATE_RANK_KYLNING`). Övriga ämnen needs boss 3 cleared. Each boss door opens once its area's last room is reached.
 
 ## 10. Save data
 
