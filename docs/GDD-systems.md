@@ -108,6 +108,8 @@ FOCUS starts at `B_FOCUS_START` (3), gains `B_FOCUS_GAIN` (1) per round, caps at
 | AMDÖ-fanboy | 30 | 4 | 3 | 4 | Heals `TRICK_AMDO_HEAL_PCT` (20%) of its max HP whenever you use an Item |
 | Nvidja-fanboy | 26 | 6 | 2 | 5 | Every `TRICK_NVIDJA_PERIOD` (3) actions a "!" raises Exklusiv funktion for `TRICK_NVIDJA_REFLECT_ROUNDS` (2) rounds; a Special then bounces back at full damage |
 
+The player meets Betestrollet as **Fisketrollet** (26 Oct: "bete" alone reads as grazing in Swedish, so the troll fishes with klickbete and the player nappar). The design docs, the checks and the code keep the name Betestrollet and the id `troll_bait`.
+
 **Statuses:** Tilt (your hit chance -`TILT_ACC_PENALTY` (30%) for `TILT_ROUNDS` (2) rounds), Lagg (your damage -`LAGG_DAMAGE_PENALTY` (25%) for `LAGG_ROUNDS` (2) rounds), Överklockad (Intal stacks), Studs (Nvidja), Spärrad (Besserwissern's block). All clear when the battle ends.
 
 **Faction triangle** (Should; `TRI_ENABLED` (1)): the Chip slot (CPU or GPU gear) can carry a camp. Intal beats AMDÖ, AMDÖ beats Nvidja, Nvidja beats Intal. Damage in both directions uses `TRI_ADV` (x1.25) when your camp beats theirs and `TRI_DIS` (x0.8) when it loses; same camp or a neutral chip is x1. At Övriga ämnen HP lost per fight is about 30% with the right chip, 45% neutral, 75% with the wrong one. P-04: at least half the chips are neutral.

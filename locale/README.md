@@ -34,7 +34,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | Dagens fynd, Fyndtrådar | the retailer deal threads and their forum subsection |
 | Kaffemaskinen | the free rest point |
 | Intal, AMDÖ, Nvidja, GrillForce | parody chip brands and camps |
-| Regelvakten, Nya medlemmen, Buggjägaren, Köpesökaren, Kvittomannen, Chassifrågaren, Kortägaren, Pastamannen | the eight people of the small houses (S2, S3, S4, M3, F4, D4, G4, K4); the definite form is the name, as for Besserwissern and Betestrollet |
+| Regelvakten, Nya medlemmen, Buggjägaren, Köpesökaren, Kvittomannen, Chassifrågaren, Kortägaren, Pastamannen | the eight people of the small houses (S2, S3, S4, M3, F4, D4, G4, K4); the definite form is the name, as for Besserwissern and Fisketrollet |
 | Unet, Webhallon, Eljätten, Inkomplett, NetOffNet | parody retailers |
 
 ## Sections and key prefixes

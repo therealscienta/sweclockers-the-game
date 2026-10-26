@@ -31,7 +31,7 @@ boss_prompt_stomp_cap,Stampa kondensatorn!,Glödvolt: stomp a swollen capacitor 
 boss_prompt_stomp_core,Kärnan är blottad! Stampa!,"Glödvolt: all capacitors gone, stomp the core.",36
 boss_prompt_catch,Guldmynt: {count}/{n},Stortrollet: gold coins caught toward a charged stomp. {n} is BOSS_TROLL_CHARGE_LIKES.,24
 boss_prompt_charged,Laddad! Stampa Stortrollet!,Stortrollet: stomp charged.,36
-boss_prompt_red,Röda mynt är bete. Undvik dem!,Stortrollet: red Undvik coins hurt.,36
+boss_prompt_red,Röda mynt är trollmat. Undvik dem!,Stortrollet: red Undvik coins hurt.,36
 boss_prompt_wall,Spamvägg på väg! Hoppa över!,Stortrollet: a bot spam wall sweeps in.,36
 boss_tip_stomp,Landa ovanpå fienden för att\nstampa den.,Tip in B1: stomp. Every stage enemy has 1 HP.,72
 boss_tip_pit,Luckor i golvet kostar ett liv.\nHoppa över dem.,Tip in B1: pits.,72
@@ -41,7 +41,7 @@ boss_tip_heat,Hett! Stå inte kvar i värmedimman.,Tip in B2: heat shimmer zones
 boss_tip_steam,Ånga: lär dig rytmen innan du går.,"Tip in B2: steam jets (1 s on, 2 s off).",36
 boss_tip_sparks,Gnistor bränner. Hoppa över dem.,"Tip in B3: the burning floor strips. Sparks, not a claim of real fire.",36
 boss_tip_platform,Plattformarna rör sig.\nVänta in rätt ögonblick.,Tip in B3: moving platforms.,72
-boss_tip_bait,Röda mynt är bete. Rör dem inte.,Tip in B4: Undvik coins above the bridges.,36
+boss_tip_bait,Röda mynt är trollmat. Rör dem inte.,Tip in B4: Undvik coins above the bridges.,36
 boss_tip_wall,Spamväggen sveper förbi.\nHoppa över den.,Tip in B4: bot spam walls.,72
 boss_beige_intro,Piip! Självtest misslyckat: du.,Beigetornet at the arena entrance. Concept Pack line.,36
 boss_beige_telegraph_1,Piiip... Piiip... PIIIIP!,"Beigetornet winds up for the ram, variant 1 of 2.",36
@@ -69,8 +69,8 @@ boss_psu_outro,Glödvolt 850 slocknar. Luften blir\nlite bättre. Lite.,Narratio
 boss_troll_intro,Jag är bara här för diskussionen.,Stortrollet at the arena entrance. Concept Pack line.,36
 boss_troll_throw_1,Bara en fråga! Fånga om du vågar.,"Bait coin thrown, variant 1 of 3.",36
 boss_troll_throw_2,Jag fiskar inte. Jag frågar.,"Bait coin thrown, variant 2 of 3.",36
-boss_troll_throw_3,Vem har sagt att det är bete?,"Bait coin thrown, variant 3 of 3.",36
-boss_troll_red,Du bet på betet. Undvik-mynt!,The player touches a red coin.,36
+boss_troll_throw_3,Vem har sagt att det är trollmat?,"Bait coin thrown, variant 3 of 3.",36
+boss_troll_red,Du matade trollet. Undvik-mynt!,The player touches a red coin.,36
 boss_troll_charged,Va? Är du saklig nu?!,Three gold coins caught: the stomp is charged.,36
 boss_troll_wall,Mina vänner tycker likadant!,A bot spam wall sweeps in.,36
 boss_troll_hit_1,Det där var ett personangrepp!,"Stortrollet takes a hit, variant 1 of 2.",36
