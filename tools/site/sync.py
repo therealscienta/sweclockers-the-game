@@ -4,8 +4,10 @@
 Every INTERVAL seconds it reads the repository's releases:
 - the release GitHub marks Latest: its web zip is unpacked into GAME_DIR/<tag>/ and GAME_DIR/current points at it
   (served at GAME_URL/spela/; GAME_URL itself is GAME_DIR/site/index.html, the page around the game);
-- every published release (no drafts, no pre-releases): its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/,
-  and DOWNLOAD_DIR/index.html lists them. A release removed on GitHub is removed here too.
+- the newest patch of each line among the published releases (no drafts, no pre-releases): of v1.2.1 to v1.2.7 only
+  v1.2.7, with v1.1.4 beside it for line 1.1. Its Windows zip is copied to DOWNLOAD_DIR/files/<tag>/, and
+  DOWNLOAD_DIR/index.html lists them. A release removed on GitHub, or passed by a newer patch of its line, is removed
+  here too (it stays on GitHub) and its URL is purged.
 Every file is checked against the release's SHA256.txt before it is used. When something changed, the changed
 URLs are purged from Cloudflare's cache. Python's standard library only. The pages come from page.html, game.html and
 placeholder.html next to this file, with the title screen's
@@ -224,6 +226,16 @@ def version_key(tag: str) -> tuple:
     return tuple(int(x) for x in TAG_RE.fullmatch(tag).groups())
 
 
+def newest_patches(published: dict) -> dict:
+    """The newest patch of each line (X.Y) among the published releases, by tag."""
+    newest: dict = {}
+    for tag in published:
+        line = version_key(tag)[:2]
+        if line not in newest or version_key(tag) > version_key(newest[line]):
+            newest[line] = tag
+    return {tag: published[tag] for tag in newest.values()}
+
+
 def safe_name(name: str) -> bool:
     return re.fullmatch(r"[A-Za-z0-9._-]+", name) is not None and not name.startswith(".")
 
@@ -322,12 +334,13 @@ def sync_game(latest, state: dict, pending: set) -> None:
 
 # --- Downloads ----------------------------------------------------------------------------------------------------
 
-def sync_downloads(all_releases: list, state: dict) -> bool:
-    """Mirrors the Windows zip of every published release. Returns True when the list changed."""
+def sync_downloads(all_releases: list, state: dict, pending: set) -> bool:
+    """Mirrors the Windows zip of the newest patch of each line (1.0.3, 1.1.2, 1.2.7). Returns True when the list
+    changed; the URLs of the zips it takes away go into pending, to be purged."""
     files_dir = DOWNLOAD_DIR / "files"
     files_dir.mkdir(parents=True, exist_ok=True)
     have = state.setdefault("downloads", {})
-    wanted = {r["tag_name"]: r for r in all_releases if is_release(r) and pick(r, "windows") is not None}
+    wanted = newest_patches({r["tag_name"]: r for r in all_releases if is_release(r) and pick(r, "windows") is not None})
     changed = False
     for tag, r in wanted.items():
         asset = pick(r, "windows")
@@ -355,7 +368,8 @@ def sync_downloads(all_releases: list, state: dict) -> bool:
                      "published_at": r.get("published_at")}
         changed = True
     for tag in [t for t in have if t not in wanted]:
-        log(f"downloads: removing {tag} (no longer a published release on GitHub)")
+        log(f"downloads: removing {tag} (no longer a published release on GitHub, or passed by a newer patch of its line)")
+        pending.add(DOWNLOAD_URL + "files/" + urllib.parse.quote(tag) + "/" + urllib.parse.quote(have[tag]["name"]))
         shutil.rmtree(files_dir / tag, ignore_errors=True)
         del have[tag]
         changed = True
@@ -500,7 +514,7 @@ def one_pass() -> None:
     except Exception as e:
         failed.append(f"game: {type(e).__name__}: {e}")
     try:
-        page_changed = sync_downloads(all_releases, state)
+        page_changed = sync_downloads(all_releases, state, pending)
     except Exception as e:
         failed.append(f"downloads: {type(e).__name__}: {e}")
         page_changed = True   # list what did arrive

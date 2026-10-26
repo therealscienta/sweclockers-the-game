@@ -242,6 +242,28 @@ def main() -> int:
         r = run_sync(root, port, "--once")
         check(r.returncode == 0 and (dl / ".noindex").exists() and fake.purged_all == 2, "and back to blocked, with another purge")
 
+        # Patches: of each line only the newest is listed, and what it passes is taken away and purged (it stays on GitHub).
+        fake.releases = [fake.release("v0.6.1", "2026-11-28T08:00:00Z", latest=True, marker="patch"),
+                         fake.release("v0.5.1", "2026-11-20T08:00:00Z")] + [dict(x, latest=False) for x in fake.releases]
+        fake.purges.clear()
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0, "patches: the pass succeeds", r.stdout + r.stderr)
+        check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.5.1", "v0.6.1"], "downloads hold the newest patch of each line only")
+        check("Version 0.6.1" in page() and "Version 0.5.1" in page() and "Version 0.6.0" not in page() and "Version 0.5.0" not in page()
+              and page().count("Senaste") == 1, "the page lists the newest patch of each line, with one Latest badge")
+        check(os.readlink(game / "current") == "v0.6.1", "the game is the Latest release, the newest patch")
+        check(any(u.startswith("https://download.test/files/v0.6.0/") for u in fake.purges)
+              and any(u.startswith("https://download.test/files/v0.5.0/") for u in fake.purges),
+              "the zips it took away are purged from Cloudflare", str(fake.purges))
+        fake.purges.clear()
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and not fake.purges, "and a pass with nothing new purges nothing", r.stdout)
+        fake.releases = [fake.release("v0.6.2", "2026-11-29T08:00:00Z", latest=True, bad_sum=True)] + [dict(x, latest=False) for x in fake.releases]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 1 and "SHA256.txt says" in r.stderr + r.stdout, "a patch whose zip does not match SHA256.txt fails the pass", r.stdout + r.stderr)
+        check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.5.1", "v0.6.1"] and "Version 0.6.1" in page(),
+              "and it does not take its predecessor's place on the downloads")
+
         repo = HERE.parent.parent
         for copy, original in (("title_logo.png", "assets/ui/spr_ui_title_logo_logo.png"), ("title_backdrop.png", "assets/backdrops/bg_title_screen.png")):
             if (repo / original).exists():   # not when the test runs from the image's folder alone

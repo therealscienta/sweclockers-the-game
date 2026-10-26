@@ -1,0 +1,1 @@
+| 2026-10-26 | Release sites: newest patch of each line | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/site/sync.py`, `test_site.py` (runs here), `VERSION` 1.4.0 and four doc lines; no game code changed |
