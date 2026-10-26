@@ -1,0 +1,1 @@
+| 2026-10-25 | Language review of all in-game Swedish and the 60-row fix | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Review doc for Dennis with every line in context; `locale/sections/` (60 rows), the controls lists, four checks, the playtest kit, the store draft and `tools/site/game.html` |

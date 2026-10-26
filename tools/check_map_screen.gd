@@ -358,7 +358,7 @@ func _check_screen() -> void:
 	await _key(KEY_X)
 	await _until(func() -> bool: return not paused, WAIT)
 	# A quest marker is on the house it names, and only on a house the map has.
-	_menus.map_target = func() -> Dictionary: return {"house": "D2", "text": "Ta trappan i Intal eller AMDÖ?"}
+	_menus.map_target = func() -> Dictionary: return {"house": "D2", "text": "Ta trappan i \"Intal eller AMDÖ?\""}
 	await _key(KEY_M)
 	_expect(screen.quest_house == "D2" and screen.quest_text != "", "a quest target marks its house")
 	screen.selected = "D2"

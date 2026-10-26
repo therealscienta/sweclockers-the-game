@@ -4,7 +4,7 @@
 
 ## Tack för att du testar
 
-Det här är ett fanspel om SweClockers forum, gjort till SweClockers och ASUS tävling. Du spelar swec-gubben och ska rädda Sajten från troll, spam och chipkrig. Spelet är byggt med hjälp av AI, och tävlingen vill att vi skriver ned vad som gick fel på vägen. Därför behöver vi dig: du hittar det vi inte hittar själva.
+Det här är ett fanspel om SweClockers forum, gjort till SweClockers och ASUS tävling. Du spelar Swec-gubben och ska rädda Sajten från troll, spam och chipkrig. Spelet är byggt med hjälp av AI, och tävlingen vill att vi skriver ned vad som gick fel på vägen. Därför behöver vi dig: du hittar det vi inte hittar själva.
 
 Spelet är inte klart. Det kan hänga sig, vara orättvist eller bara obegripligt på vissa ställen, och det är precis det vi vill veta. Du kan inte göra något fel.
 
@@ -51,9 +51,10 @@ Länk: **[LÄNK TILL WEBBVERSIONEN]**
 | Tangent | Gör |
 |---|---|
 | Piltangenter eller WASD | Gå |
-| Z eller mellanslag (A) | Välj, prata, hoppa i banorna |
-| X (B) | Tillbaka, öppna väskan på kartan (håll nere i strid för att fly) |
+| Z eller mellanslag (A) | Välj, prata |
+| X (B) | Tillbaka, öppna väskan på kartan (håll nere för att lämna en diskussion) |
 | Esc eller P | Paus |
+| M | Karta |
 
 Handkontroll fungerar också. I Chrome och Firefox måste du trycka på en knapp på den först, annars ser inte webbläsaren den. Enter gör ingenting.
 
@@ -67,7 +68,7 @@ Handkontroll fungerar också. I Chrome och Firefox måste du trycka på en knapp
 
 ## 4. Vad du ska spela
 
-Målet är att ta dig från Startsidan till slutet ("Sajten är räddad!"). Sajten är forumet självt. Varje sektion är en stad och varje tråd en byggnad. Längs vägen kan det börja en diskussion av sig självt, och i varje sektion väntar en bossbana.
+Målet är att ta dig från Startsidan till slutet ("Sajten är räddad!"). Sajten är forumet självt. Varje sektion är en stad och varje tråd en byggnad. Längs vägen kan det börja en diskussion av sig självt, och i varje sektion väntar en boss.
 
 Det här vill vi att du kommer i kontakt med. Du behöver inte göra det i någon särskild ordning, och inget av det är ett krav:
 
@@ -75,7 +76,7 @@ Det här vill vi att du kommer i kontakt med. Du behöver inte göra det i någo
 - **Marknad:** läs annonserna noga, köp, pruta när du kan och lägg ut en egen annons.
 - **Dagens fynd (Fyndtrådar):** butikernas erbjudanden. Läs noga innan du gillar något.
 - **Diskussionerna längs vägen:** prova alla fem valen i menyn, även att lämna tråden (håll nere X).
-- **De fyra sektionerna med sina bossbanor:** Stationära datorer, Grafikkort, Kylning och överklockning och Övriga ämnen. Nya sektioner öppnas när du klarat tidigare steg.
+- **De fyra sektionerna med sina bossar:** Stationära datorer, Grafikkort, Kylning och överklockning och Övriga ämnen. Nya sektioner öppnas när du klarat tidigare steg.
 - **Pausmenyn:** Uppdrag och Logg, och Inställningar (prova ljudreglagen, Helskärm och Skärmskakning).
 - **Spara och fortsätt:** gå till titelskärmen via pausmenyn och välj Fortsätt. Hamnar du där du var?
 - **Slutet:** epilog, eftertexter och sedan skärmen "Din tråd i siffror". Skriv av eller ta en skärmdump av den.
@@ -109,8 +110,8 @@ A3   Datorn: ungefär processor, grafikkort, RAM och skärmupplösning:
 
 A4   Ljud: hörlurar, vanliga högtalare eller högtalarna i en bärbar?
 
-A5   Hur van är du vid spel som Zelda och Pokémon (strider i menyer) och vid
-     plattformsspel? 1 = ovan, 5 = mycket van. Läser eller skriver du på
+A5   Hur van är du vid spel som Zelda och Pokémon (strider i menyer)?
+     1 = ovan, 5 = mycket van. Läser eller skriver du på
      SweClockers forum (aldrig / läser / skriver)?
 
 B. STARTEN
@@ -131,7 +132,7 @@ C2 ★ Siffrorna på slutskärmen "Din tråd i siffror":
      Poäng:
      Samlarobjekt:
 
-C3 ★ Rang och poäng direkt efter varje bossbana (statusraden längst ned till vänster
+C3 ★ Rang och poäng direkt efter varje boss (statusraden längst ned till vänster
      växlar mellan poäng och rang). Det du minns eller har skrivit ned:
      Efter bossen i Stationära datorer:
      Efter bossen i Grafikkort:
@@ -147,13 +148,13 @@ C4 ★ Vad gjorde du utöver det som krävs för att ta dig vidare?
      Ungefär hur många diskussioner längs vägen:
      Mötte Moderatorn (ja/nej):
 
-C5   Hur många gånger förlorade du en diskussion? Hur många gånger tappade du alla
-     liv i en bossbana och fick börja om? Blev du avstängd av Moderatorn?
+C5   Hur många gånger förlorade du en diskussion? Hur många gånger förlorade du
+     mot en boss eller fick tråden låst? Blev du avstängd av Moderatorn?
 
 D. SVÅRIGHET
 D1 ★ Hur svårt var det? 1 = för lätt, 3 = lagom, 5 = för svårt.
      Diskussionerna längs vägen:
-     Bossbanorna:
+     Bossarna:
      Marknad och Dagens fynd (vad man ska köpa och till vilket pris):
      Helheten:
 
@@ -184,11 +185,12 @@ E1 ★ Textfarten i diskussioner och dialoger: för snabb, lagom eller för lån
 
 E2 ★ Hur ofta kom diskussionerna längs vägen? För ofta, lagom eller för sällan?
 
-E3 ★ Bossbanorna: hoppet (för lågt, lagom, för högt), knuffen när du blir träffad,
-     hur lång bossstriden var, och styrningen. Dog du av något du inte förstod?
+E3 ★ Bossarna: förstod du regeln i varje bosstrid (Beigetornets rusning,
+     GrillForces värme, Glödvolts ström, Stortrollets bete)? Hur långa var
+     striderna? Förlorade du av något du inte förstod?
 
 E4 ★ Skärmskakningen och de korta "frysningarna" när något träffar (i diskussioner
-     och bossbanor): för mycket, lagom, för lite eller märkte du dem inte?
+     och bosstrider): för mycket, lagom, för lite eller märkte du dem inte?
      Provade du Skärmskakning Av i Inställningar? Blev du illamående eller störd?
 
 E5   Hur lång kändes helheten: för kort, lagom eller för lång?
@@ -210,7 +212,7 @@ G. LJUD
 G1 ★ Musik och ljudeffekter: musiken för hög, lagom eller för låg? Effekterna för
      höga, lagom eller för låga? Ändrade du reglagen i Inställningar?
 
-G2 ★ Efter en vunnen diskussion eller en bossbana spelas en segermelodin på cirka
+G2 ★ Efter en vunnen diskussion eller bosstrid spelas en segermelodi på cirka
      14 sekunder, och områdets vanliga musik kommer tillbaka först efter den.
      Kändes det för långt, lagom eller för kort? Märkte du att musiken var borta?
 
@@ -236,7 +238,7 @@ H3   Såg du något som kändes för nära en riktig person eller ett riktigt f�
 
 I. GRAFIK, KONTROLLER OCH PRESTANDA
 I1 ★ Gick spelet jämnt? Var det hack eller segt i promenaden, diskussionerna,
-     bossbanorna, när skärmen byter eller när musiken byter? Vilken skärm var värst?
+     bosstriderna, när skärmen byter eller när musiken byter? Vilken skärm var värst?
 
 I2   Helskärm (Inställningar, Helskärm): fungerade det? På Windows: hur ser
      programmets ikon ut i Utforskaren och i aktivitetsfältet?

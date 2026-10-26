@@ -7,7 +7,7 @@ L05,Kärnkraft 8,"Åtta kärnor, räknade två gånger. Elräkningen ingår inte
 L06,LAN-pizza,Hallå! Pizza till LAN-et! Alltid i lager! Ugn ingår inte!,con_pizza,webhallon,1.0,1.0,clerk,legit,bra_produkt
 L07,GrillForce Spis 60,"Hallå! Dagens deal, bara idag! Hett pris på ett hett kort.",chip_nvidja,webhallon,0.95,1.1,clerk,legit,bra_produkt
 L08,Energidryck,Hallå! Ny deal varje timme!,con_energi,webhallon,1.0,1.1,clerk,legit,bra_produkt
-L09,"GrillForce Spis 60, SUPERREA","HALLÅ! SUPERREA! Ordinarie pris höjt i går, så rabatten är enorm!",chip_nvidja,webhallon,1.3,1.4,clerk,hype,bra_produkt
+L09,"GrillForce Spis 60, SUPERREA","HALLÅ! SUPERREA! Ordinarie pris höjt igår, så rabatten är enorm!",chip_nvidja,webhallon,1.3,1.4,clerk,hype,bra_produkt
 L10,Luftkylare Orkan,Kyler som ett kylskåp. Nästan.,cool_orkan,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L11,Garantibevis,Gäller en annons på Marknad. Inte egen dumhet.,key_garantibevis,eljatten,1.0,1.0,clerk,legit,bra_produkt
 L12,Kopp kaffe,Förlängd garanti? Klart du vill. Gäller även kaffet.,con_kaffe,eljatten,1.0,1.0,clerk,legit,bra_produkt
@@ -28,7 +28,7 @@ M02,Överklockad dualcore,Stabil tills den inte är det.,chip_dualcore,marknad,0
 M03,"Intal Kärna 9, begagnad",Köpt i våras. Kvitto och kartong.,chip_intal,marknad,0.9,1.0,veteran,legit,bra_produkt
 M04,"AMDÖ Trådrivaren, begagnad",Fungerar fint. Pris kan diskuteras.,chip_amdo,marknad,0.9,1.0,veteran,legit,bra_produkt
 M05,"GrillForce Spis 60, begagnad",Har aldrig kokat. Ärligt talat.,chip_nvidja,marknad,0.9,1.0,veteran,legit,bra_produkt
-M06,"Nätagg Stabil 750, begagnad",Ett år gammal. Kvitto finns.,psu_stabil,marknad,0.9,1.0,veteran,legit,bra_produkt
+M06,"Nätagg Stabil 750, begagnat",Ett år gammal. Kvitto finns.,psu_stabil,marknad,0.9,1.0,veteran,legit,bra_produkt
 M07,"Luftkylare Orkan, begagnad",Lite damm. Fläkten surrar fint.,cool_orkan,marknad,0.9,1.0,veteran,legit,bra_produkt
 M08,"LAN-pizza, oöppnad",Bäst före: igår. Smakar ändå.,con_pizza,marknad,0.9,1.15,veteran,legit,bra_produkt
 M09,"Kärnkraft 8, måste bort",Bytte till större. Kvitto finns.,chip_karnkraft,marknad,0.65,0.75,veteran,bargain,utmarkt
