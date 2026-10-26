@@ -6,7 +6,7 @@ pad_move,Styrkors eller vänster spak: gå,Controller list: btn_up/down/left/rig
 pad_a,"{a}: välj, prata","Controller list: btn_a. {a} is the pad's name for the bottom button (pad_a_*). Talk on the map, choose in a menu, read a box.",36
 pad_jump,Hoppa i banorna: {a} eller upp,Controller list: the jump in the boss stages is btn_a or btn_up (D-pad up or the stick).,36
 pad_b,"{b}: tillbaka, öppna väskan","Controller list: btn_b. {b} is the pad's name for the right button (pad_b_*). Back in a menu, and the bag (Väskan) on the map.",36
-pad_flee,Håll {b} i strid för att fly,Controller list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).,36
+pad_flee,Håll {b}: lämna en diskussion,Controller list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).,36
 pad_pause,"{start}: paus, {map}: karta","Controller list: btn_pause and btn_map. {start} is the pad's name for its menu button (pad_start_*), {map} its name for the select button (pad_map_*), which opens the map screen (V7).",36
 pad_a_xbox,A,Button name on an Xbox-style pad: btn_a is the bottom button.,12
 pad_a_playstation,Kryss (A),"Button name on a PlayStation pad: btn_a is the bottom button, which it calls cross. The letter says which button of the game it is.",12

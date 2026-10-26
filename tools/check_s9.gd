@@ -104,7 +104,7 @@ func _check_data() -> void:
 	_expect(g.const_int("B_DROPS_ENABLED") == 1, "battle drops are on since S9")
 	_expect(g.const_int("INV_SLOTS") == 12 and g.const_int("STACK_MAX") == 9, "the bag is 12 stacks of 9")
 	_expect(g.const_int("MARKET_BOARDS") == 4 and g.const_int("MARKET_LISTINGS_PER_CYCLE") == 8, "Marknad has 4 boards and 8 annonser a cycle")
-	_expect(g.const_float("SELL_RATE") + g.const_float("PERK_HEDERSMEDLEM_SELL_BONUS") < g.const_float("MIN_BUY_RATIO"), "selling at the best rate stays below the lowest buy ratio")
+	_expect(g.const_float("SELL_RATE") + g.const_float("PERK_ENTUSIAST_SELL_BONUS") < g.const_float("MIN_BUY_RATIO"), "selling at the best rate stays below the lowest buy ratio")
 
 	var items := CsvTable.rows("res://data/items.csv")
 	var item_ids: Dictionary = {}
@@ -695,7 +695,7 @@ func _check_market_trading() -> void:
 	_expect(r.ok and r.price == roundi(fair * 0.5) and p.likes == likes + r.price and bag.count("chip_quadcore") == 1, "selling pays and takes one unit")
 	_expect(not m.sell(5).ok and bag.keys.size() == 1, "a bad index sells nothing, and key items are not in the list")
 	p.points = p.threshold(3)
-	_expect(p.rank == 3 and m.sell_value("chip_quadcore", "utmarkt") == roundi(fair * 0.55), "a Hedersmedlem is offered 5% more")
+	_expect(p.rank == 3 and m.sell_value("chip_quadcore", "utmarkt") == roundi(fair * 0.55), "an Entusiast is offered 5% more")
 	p.points = 0
 	_fresh_game()
 
@@ -1543,8 +1543,8 @@ func _check_volt() -> void:
 	_expect(row.get("type") == "consumable" and row.get("award") == "bra_produkt" and int(row.get("fair_value_likes", "0")) == 20, "con_voltpryl is a Bra produkt consumable of 20 upp-tummar (%s)" % str(row))
 	_expect(String(row.get("source", "")) == "npc:overklockaren" and not String(row.get("source", "")).split(";").has("drop"), "and only Överklockaren has it, no drop (%s)" % row.get("source", ""))
 	var lines: Array = _items.effect_lines("con_voltpryl", "bra_produkt")
-	var want_lines := ["Slår %d gånger så hårt som Attack" % roundi(_game.const_float("VOLT_POWER")), "Smäller %d %%: -%d %% av max HP" % [roundi(_game.const_float("VOLT_BACKFIRE_CHANCE") * 100.0), roundi(_game.const_float("VOLT_BACKFIRE_PCT") * 100.0)]]
-	_expect(lines == want_lines, "the card says how many times an Attack and the odds (%s)" % str(lines))
+	var want_lines := ["%d gånger skadan av Argumentera" % roundi(_game.const_float("VOLT_POWER")), "Smäller %d %%: -%d %% av max HP" % [roundi(_game.const_float("VOLT_BACKFIRE_CHANCE") * 100.0), roundi(_game.const_float("VOLT_BACKFIRE_PCT") * 100.0)]]
+	_expect(lines == want_lines, "the card says how many times an Argumentera and the odds (%s)" % str(lines))
 	_expect(_items.effects("con_voltpryl").has("volt") and _items.effects("con_voltpryl").has("backfire"), "and the effect names the hit and the backfire")
 	for listing in CsvTable.rows("res://data/listings.csv"):
 		_expect(listing.item_id != "con_voltpryl", "%s does not sell the Voltpryl" % listing.id)

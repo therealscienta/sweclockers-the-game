@@ -508,11 +508,11 @@ func _give_receipt(item_id: String, grade: String, paid: int) -> void:
 
 # ---- selling ----
 
-## What a member offers for an item: SELL_RATE of its fair value at the true grade, plus the Hedersmedlem bonus.
+## What a member offers for an item: SELL_RATE of its fair value at the true grade, plus the Entusiast bonus.
 func sell_value(item_id: String, grade: String) -> int:
 	var rate := Game.const_float("SELL_RATE")
 	if Profile.rank >= Game.const_int("SELL_BONUS_MIN_RANK"):
-		rate += Game.const_float("PERK_HEDERSMEDLEM_SELL_BONUS")
+		rate += Game.const_float("PERK_ENTUSIAST_SELL_BONUS")
 	return roundi(Items.fair(item_id, grade) * rate)
 
 

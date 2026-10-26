@@ -105,7 +105,7 @@ func _shoot_quest() -> void:
 	_ow.start("MAP")
 	await _wait(0.3)
 	var wired: Callable = _menus.map_target
-	_menus.map_target = func() -> Dictionary: return {"house": "D2", "text": "Ta trappan i Intal eller AMDÖ?"}
+	_menus.map_target = func() -> Dictionary: return {"house": "D2", "text": "Ta trappan i \"Intal eller AMDÖ?\""}
 	await _press(&"btn_map")
 	await _wait(0.4)
 	var screen = _menus.map_screen

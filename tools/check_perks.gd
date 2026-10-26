@@ -1,7 +1,7 @@
 # res://tools/check_perks.gd
 extends SceneTree
 ## Headless check of the rank perks felt in battle (V14, docs/GDD-bosses.md section 5). Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_perks.gd
-## One part for the data and the banner lines, one per perk (Veteran's Fokus, Hedersmedlem's Snabbsvar, Entusiast's Andra chansen, Legend's
+## One part for the data and the banner lines, one per perk (Veteran's Fokus, Entusiast's Snabbsvar, Hedersmedlem's Andra chansen, Legend's
 ## Sista ordet: the rule, the rank it starts at, what it leaves alone, when it is spent) and one for the Prylar help and a Snabbsvar round on
 ## the real battle scene. Exits 1 and lists every failure; prints "PERKS CHECK PASS" when all checks hold. Warnings are expected in the output.
 ## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
@@ -144,8 +144,8 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "the string %s exists" % key)
 	# the rank-up banner names the battle perk next to the one it had
 	_expect(_profile.perk_text(2).split("\n").size() == 2 and _profile.perk_text(2).contains("+1 Fokus"), "Veteran's banner adds the Fokus line (%s)" % _profile.perk_text(2))
-	_expect(_profile.perk_text(3).contains("tar ingen tur"), "Hedersmedlem's banner adds Snabbsvar (%s)" % _profile.perk_text(3))
-	_expect(_profile.perk_text(4).contains("ny chans"), "Entusiast's banner adds Andra chansen (%s)" % _profile.perk_text(4))
+	_expect(_profile.perk_text(3).contains("tar inte turen"), "Entusiast's banner adds Snabbsvar (%s)" % _profile.perk_text(3))
+	_expect(_profile.perk_text(4).contains("ny chans"), "Hedersmedlem's banner adds Andra chansen (%s)" % _profile.perk_text(4))
 	_expect(_profile.perk_text(5).contains("1 HP") and not _profile.perk_text(5).contains("liv"), "Legend's banner names Sista ordet and no longer a stage life (%s)" % _profile.perk_text(5))
 	_expect(_profile.perk_text(1) == "Du kan pruta på Marknad.", "Medlem keeps haggling and nothing else")
 	for rank in range(1, 6):
@@ -165,7 +165,7 @@ func _check_focus() -> void:
 	_done("focus")
 
 
-# ---- part 3: Hedersmedlem, Snabbsvar ----
+# ---- part 3: Entusiast, Snabbsvar ----
 
 func _check_quick() -> void:
 	var r := _rules("troll_bait", 2)
@@ -173,7 +173,7 @@ func _check_quick() -> void:
 	_round(r, "item", 0)
 	_expect(r.round_no == 2, "at Veteran the first Item takes the turn")
 	r = _rules("troll_bait", 3)
-	_expect(r.quick_ready(), "Hedersmedlem has Snabbsvar at the start")
+	_expect(r.quick_ready(), "Entusiast has Snabbsvar at the start")
 	var before: int = r.hp
 	var events := _round(r, "item", 0)
 	_expect(r.round_no == 1 and r.outcome == "", "the first Item does not end the round (round %d)" % r.round_no)
@@ -225,18 +225,18 @@ func _check_quick() -> void:
 	_done("quick")
 
 
-# ---- part 4: Entusiast, Andra chansen ----
+# ---- part 4: Hedersmedlem, Andra chansen ----
 
 func _check_retry() -> void:
 	var r := _rules("troll_bait", 3)
 	r.forced["hit"] = false
 	var events := _round(r, "attack")
-	_expect(events[0].fx == "player_miss" and not _has_key(events, "battle_perk_retry"), "at Hedersmedlem a miss is a miss")
+	_expect(events[0].fx == "player_miss" and not _has_key(events, "battle_perk_retry"), "at Entusiast a miss is a miss")
 	r = _rules("troll_bait", 4, {"flags": {"boss_1": true, "boss_2": true, "boss_3": true}})
 	r.forced["hit"] = false
 	r.forced["retry"] = true
 	events = _round(r, "attack")
-	_expect(events.size() >= 2 and events[0].key == "battle_perk_retry" and events[1].fx == "player_hit", "at Entusiast the first miss is rolled again and hits (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
+	_expect(events.size() >= 2 and events[0].key == "battle_perk_retry" and events[1].fx == "player_hit", "at Hedersmedlem the first miss is rolled again and hits (%s)" % str(events.map(func(e: Dictionary) -> String: return e.fx)))
 	_expect(r.e_hp < r.e_max_hp, "the second roll did damage")
 	events = _round(r, "attack")
 	_expect(not _has_key(events, "battle_perk_retry") and _has_fx(events, "player_miss"), "the perk is spent: the next miss is a miss")
@@ -271,7 +271,7 @@ func _check_retry() -> void:
 			f.rng.seed = s
 			if _has_fx(_round(f, "attack"), "player_miss"):
 				misses[i] += 1
-	_expect(misses[0] > 40 and misses[1] * 5 < misses[0], "a rank 0 player misses the first Attack %d times in 1500 and an Entusiast %d" % [misses[0], misses[1]])
+	_expect(misses[0] > 40 and misses[1] * 5 < misses[0], "a rank 0 player misses the first Attack %d times in 1500 and a Hedersmedlem %d" % [misses[0], misses[1]])
 	_done("retry")
 
 
@@ -288,7 +288,7 @@ func _check_last_stand() -> void:
 	r = _rules("troll_bait", 4, {"hp": 5})
 	r.e_atk = 100.0
 	_round(r, "attack")
-	_expect(r.outcome == "lose", "an Entusiast has no Sista ordet")
+	_expect(r.outcome == "lose", "a Hedersmedlem has no Sista ordet")
 	r = _rules("troll_bait", 5, {"hp": 1})
 	r.e_atk = 100.0
 	events = _round(r, "attack")
@@ -332,7 +332,7 @@ func _check_scene() -> void:
 	var plan := {"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 1, "enemy_id": "troll_bait", "seed": 4, "area": "S", "fast": true, "flags": {},
 		"rank": 3, "hp": 20, "max_hp": 40, "inventory": [KAFFE.duplicate()]}
 	_em.start(plan)
-	_expect(await _until(func() -> bool: return host.get_child_count() == 2 and host.get_child(1).state == 1, 6.0), "a wild battle at Hedersmedlem opens its menu")
+	_expect(await _until(func() -> bool: return host.get_child_count() == 2 and host.get_child(1).state == 1, 6.0), "a wild battle at Entusiast opens its menu")
 	var b: Node = host.get_child(1)
 	b.rules.forced = {"hit": true, "crit": false}
 	for i in 3:

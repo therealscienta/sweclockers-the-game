@@ -52,7 +52,7 @@ ROUTES = {  # name: (kind, polyline of tile corners, note)
     "Stub NE": ("stub", [(70, 20), (80, 20), (80, 12)]),
 }
 FIELDS = {"A": (36, 44, 10, 4), "B": (50, 28, 8, 4), "C": (60, 17, 10, 4), "D": (27, 9, 6, 5)}
-BARRIERS = [((30, 40), "rank Medlem"), ((44, 32), "boss 1"), ((70, 23), "boss 2 + rank Hedersmedlem"), ((36, 9), "boss 3")]
+BARRIERS = [((30, 40), "rank Medlem"), ((44, 32), "boss 1"), ((70, 23), "boss 2 + rank Entusiast"), ((36, 9), "boss 3")]
 # SC3 crosses R4 at (49, 29), so it has a gate on each side of the junction: without the south one the hub
 # could walk up SC3 and along R4 to Grafikkort before rank Medlem and boss 1.
 SHORT_GATES = [((24, 41), "boss 1"), ((75, 41), "boss 2"), ((46, 17), "boss 3"), ((49, 46), "boss 3")]

@@ -21,7 +21,7 @@ g,help,quest_step_help,,flag:help_g2_done,,0,G2,
 g,link,quest_g_link,,fact:stage:B2|boss:2,,0,G2,The boss link upstairs in G2 (the house is named by its address).
 g,beat,quest_step_beat_boss,boss=boss_name_gpu,boss:2,,0,G2,
 k,beat2,quest_step_beat_boss,boss=boss_name_gpu,boss:2,,1,,The first gate of the barrier on the road north of Grafikkort.
-k,rank,quest_step_rank,rank=ui_rank_4,rank:GATE_RANK_KYLNING,,1,,The second gate of that barrier (GATE_RANK_KYLNING is Hedersmedlem).
+k,rank,quest_step_rank,rank=ui_rank_4,rank:GATE_RANK_KYLNING,,1,,The second gate of that barrier (GATE_RANK_KYLNING is Entusiast).
 k,news,quest_step_news,,flag:news_k1_done,,0,K1,
 k,baffles,quest_k_baffles,,fact:used:help_k2|flag:help_k2_done,,0,K2,Reach the help post in K2.
 k,help,quest_step_help,,flag:help_k2_done,,0,K2,

@@ -16,7 +16,7 @@ class Clock extends Node:
 
 
 const GDD_SYSTEMS := "res://docs/GDD-systems.md"
-const RANK_NAMES: Array[String] = ["Nybörjare", "Medlem", "Veteran", "Hedersmedlem", "Entusiast", "Legend"]
+const RANK_NAMES: Array[String] = ["Nybörjare", "Medlem", "Veteran", "Entusiast", "Hedersmedlem", "Legend"]
 const SAVE_PATH := "user://check_s6.json"
 const PERSIST_PATH := "user://check_s6_persist.json"
 ## A real save of the v0.4.0 build (SAVE_VERSION 1): the 1.0.0 build refuses it (V6, docs/GDD-tech.md section 30).
@@ -195,7 +195,7 @@ func _check_rules() -> void:
 	p.points = 100
 	_expect(p.gate_check("rank:GATE_RANK_STATIONARA") and not p.gate_check("rank:GATE_RANK_KYLNING"), "Medlem opens Stationära datorer, not Kylning")
 	p.points = 800
-	_expect(p.gate_check("rank:GATE_RANK_KYLNING") and p.gate_check("rank:3") and not p.gate_check("rank:4"), "Hedersmedlem opens Kylning; a plain index works too")
+	_expect(p.gate_check("rank:GATE_RANK_KYLNING") and p.gate_check("rank:3") and not p.gate_check("rank:4"), "Entusiast opens Kylning; a plain index works too")
 	_expect(not p.gate_check("flag:crysis_gpu"), "an unset flag keeps its gate shut")
 	p.set_flag("crysis_gpu")
 	_expect(p.gate_check("flag:crysis_gpu"), "a set flag opens its gate")
@@ -207,7 +207,7 @@ func _check_rules() -> void:
 	p.clear_boss(2)
 	_expect(p.gate_lacks("boss:2+rank:GATE_RANK_KYLNING") == ["rank:GATE_RANK_KYLNING"], "boss 2 down: only the rank is lacking")
 	_expect(p.gate_need("boss:1") == "Krävs: besegra Beigetornet." and p.gate_need("boss:2") == "Krävs: besegra GrillForce Ugn 9000." and p.gate_need("boss:4") == "Krävs: besegra Stortrollet.", "a boss gate names the boss that has to fall")
-	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Hedersmedlem." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
+	_expect(p.gate_need("rank:GATE_RANK_STATIONARA") == "Krävs: rangen Medlem." and p.gate_need("rank:GATE_RANK_KYLNING") == "Krävs: rangen Entusiast." and p.gate_need("rank:5") == "Krävs: rangen Legend.", "a rank gate names the rank")
 	_expect(p.gate_need("item:key_turbostol") == "Krävs: Turbostolen.", "an item gate names the item (%s)" % p.gate_need("item:key_turbostol"))
 	p.new_game()
 	_expect(not p.gate_check("item:key_turbostol") and p.gate_lacks("boss:2+item:key_turbostol") == ["boss:2", "item:key_turbostol"], "the Turbostolen's gate lacks the boss and the chair")
@@ -215,7 +215,7 @@ func _check_rules() -> void:
 	_expect(p.gate_check("item:key_turbostol") and p.gate_lacks("boss:2+item:key_turbostol") == ["boss:2"], "the chair's flag opens the item atom")
 	p.new_game()
 	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
-	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Hedersmedlem with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
+	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Entusiast with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
 	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
 	p.points = 790
 	_expect(p.next_rank_text() == "Nästa rang om 10 poäng", "the next rank counts down (%s)" % p.next_rank_text())
@@ -487,7 +487,7 @@ func _check_session() -> void:
 	await _wait(2.5)
 	await _press_a()
 	await _wait(0.4)
-	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Hedersmedlem.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Entusiast.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
 	# A locked house says a line of its own under the same heading (`thread_<id>_locked`, V9).
 	var locked_checked := 0
@@ -521,7 +521,7 @@ func _check_session() -> void:
 	_expect(is_equal_approx(_ow.chance_mult, 1.0), "Medlem keeps the encounter chance")
 	p.points = 1400
 	p.standing_changed.emit()
-	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast puts x0.8 on the overworld's encounter chance")
+	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Hedersmedlem puts x0.8 on the overworld's encounter chance")
 	_em.use_repel()
 	_expect(is_equal_approx(_ow.chance_mult, 0.24), "Repel puts x0.24 on it")
 	await _tap(boss_near.key)
@@ -586,7 +586,7 @@ func _check_session() -> void:
 
 	await _check_encounters(hud)
 
-	# Leave the game as it stands (Entusiast, a running Repel, two wins counted), free Main, and Continue in a new session.
+	# Leave the game as it stands (Hedersmedlem, a running Repel, two wins counted), free Main, and Continue in a new session.
 	p.in_game = true
 	p.add_points(1400 - p.points)
 	_em.repel_steps = 40
@@ -619,7 +619,7 @@ func _check_session() -> void:
 	_expect(p.in_game and p.likes == likes and p.points == points and p.has_flag("met_test"), "Continue loads Likes, Points and the flags (%d, %d)" % [p.likes, p.points])
 	_expect(_em.snapshot().repeat == wins and _em.repel_steps == 40, "Continue gives the EncounterManager its wins and Repel back")
 	_expect(_ow.room.id == "D1" and _ow.tile == Vector2i(3, 2) and _ow.facing == Vector2i.LEFT, "Continue puts the player back on their tile")
-	_expect(p.rank == 4 and is_equal_approx(_ow.chance_mult, 0.24), "Continue syncs the encounter chance to the overworld (Entusiast and Repel: %f)" % _ow.chance_mult)
+	_expect(p.rank == 4 and is_equal_approx(_ow.chance_mult, 0.24), "Continue syncs the encounter chance to the overworld (Hedersmedlem and Repel: %f)" % _ow.chance_mult)
 	_expect(hud2._likes.text == str(likes), "Continue shows the loaded Likes in the HUD")
 	_expect(_ow.gate_check.get_object() == p, "Continue wires the gates too")
 	_expect(is_same(_dialogue.flags, p.flags), "Dialogue.flags is the profile's after Continue")
@@ -661,7 +661,7 @@ func _check_session() -> void:
 	DirAccess.remove_absolute(SAVE_PATH + s.BAD_SUFFIX)
 
 
-const BANNER_WAIT := 7.0  ## the longest rank-up banner (Hedersmedlem, with its perk and the next rank) reads for 6.6 s
+const BANNER_WAIT := 7.0  ## the longest rank-up banner (Entusiast, with its perk and the next rank) reads for 6.6 s
 
 
 # ---- encounters (S4): what the EncounterManager hands back reaches Profile, the HUD and the file ----

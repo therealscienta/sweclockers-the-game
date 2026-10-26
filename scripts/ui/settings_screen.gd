@@ -14,13 +14,15 @@ const PANEL_WIDTH := 224
 const TITLE_Y := 18
 const CONTROLS_AT := Vector2(8, 38)
 const CONTROL_PITCH := 14
-## The game text says A and B; these rows say which keys they are, and what else the keys do (the bag, the jump, the flee).
+## The game text says A and B; these rows say which keys they are, and what else the keys do (the bag, the flee). The jump row of the dormant boss stages
+## (`ui_controls_jump`) is not shown: no mode of 1.0 jumps.
 const CONTROL_KEYS: Array[String] = [
-	"ui_controls_move", "ui_controls_a", "ui_controls_jump", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
+	"ui_controls_move", "ui_controls_a", "ui_controls_b", "ui_controls_flee", "ui_controls_pause",
 ]
-## The same six rows for a touch device (`Game.touch`), where the keyboard's page is the touch pad's.
+## The same five rows for a touch device (`Game.touch`), where the keyboard's page is the touch pad's (`ui_controls_touch_jump` is
+## left out like `ui_controls_jump`). Both lists fill the same labels, so they keep the same length.
 const CONTROL_TOUCH_KEYS: Array[String] = [
-	"ui_controls_touch_move", "ui_controls_touch_a", "ui_controls_touch_jump", "ui_controls_touch_b", "ui_controls_touch_flee", "ui_controls_touch_pause",
+	"ui_controls_touch_move", "ui_controls_touch_a", "ui_controls_touch_b", "ui_controls_touch_flee", "ui_controls_touch_pause",
 ]
 ## The indexes of the rows when the list offers fullscreen. A touch device leaves that row out: the game's own fullscreen would hide the
 ## page's touch pad, so the pad page has a button for it where the browser has the call (`_row_of` finds a row by its id).
@@ -130,7 +132,7 @@ func _show_controls() -> void:
 	controls_list.active = true
 
 
-## The six lines of the page that shows (`_showing_pad`) and the switch's value.
+## The five lines of the page that shows (`_showing_pad`) and the switch's value.
 func _fill_controls() -> void:
 	var texts: Array[String] = []
 	if _showing_pad:

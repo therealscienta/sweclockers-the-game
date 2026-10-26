@@ -41,8 +41,8 @@ const SHOP: Dictionary[String, String] = {"chip": "chip_quadcore", "psu": "psu_s
 const CABLE_WITH: Dictionary[String, String] = {"psu": "key_kabel"}
 ## The Toppklass GPU: Marknad's legit annons asks 0.9 to 1.0 of its fair value (55 x GRADE_PRICE_TOPPKLASS), the player pays the middle.
 const GPU_PRICE_SHARE := 0.95
-## The boss battles of the four threads (data/encounters.csv B1 to B4), the rank the design plays each at (docs/GDD-bosses.md: Veteran, Hedersmedlem,
-## Entusiast, Legend) and how many times a player tries one before the model calls them stuck (a defeat costs nothing, so most players go on).
+## The boss battles of the four threads (data/encounters.csv B1 to B4), the rank the design plays each at (docs/GDD-bosses.md: Veteran, Entusiast,
+## Hedersmedlem, Legend) and how many times a player tries one before the model calls them stuck (a defeat costs nothing, so most players go on).
 const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
 const BOSS_NAMES: Array[String] = ["Beigetornet", "GrillForce Ugn 9000", "Glödvolt 850", "Stortrollet"]
 const BOSS_DESIGN_RANK: Array[int] = [2, 3, 4, 5]
@@ -271,7 +271,7 @@ func _play_career() -> Dictionary:
 	return h
 
 
-## The fights the route model expects, with the Entusiast perk (a rank of 4 or more rolls at x(1 - PERK_ENTUSIAST_ENC_REDUCTION)): a zone step
+## The fights the route model expects, with the Hedersmedlem perk (a rank of 4 or more rolls at x(1 - PERK_HEDERSMEDLEM_ENC_REDUCTION)): a zone step
 ## then takes (cooldown + 1/p') steps instead of (cooldown + 1/p) per fight, where p is the roll of a zone of scale 0.9 (the mean of the
 ## world's zones). The route model itself knows no rank, so this keeps the simulator's fight count honest for the late towns.
 func _enc_factor(h: Dictionary) -> float:
@@ -279,7 +279,7 @@ func _enc_factor(h: Dictionary) -> float:
 		return 1.0
 	var p: float = _g.const_float("ENC_CHANCE_STEP") * 0.9
 	var cd: float = _g.const_float("ENC_COOLDOWN_STEPS")
-	return (cd + 1.0 / p) / (cd + 1.0 / (p * (1.0 - _g.const_float("PERK_ENTUSIAST_ENC_REDUCTION"))))
+	return (cd + 1.0 / p) / (cd + 1.0 / (p * (1.0 - _g.const_float("PERK_HEDERSMEDLEM_ENC_REDUCTION"))))
 
 
 ## The order of the zones within one stretch of the walk is not fixed; Array.shuffle() would use the global dice and not --seed.
@@ -715,7 +715,7 @@ func _table_bosses(careers: Array[Dictionary]) -> void:
 		for row in split_rows:
 			print(row)
 		print("")
-	print("The rank each boss was tuned for (`docs/GDD-bosses.md`): Veteran, Hedersmedlem, Entusiast, Legend. Rounds, HP left and the pay are of the clearing try. After %d lost tries in a row the player fights %d wild fights in the boss's thread before the next try (Grind fights, a mean over all careers); stuck is %d tries without a clear." % [BOSS_GRIND_AFTER, BOSS_GRIND_FIGHTS, BOSS_TRIES_MAX])
+	print("The rank each boss was tuned for (`docs/GDD-bosses.md`): Veteran, Entusiast, Hedersmedlem, Legend. Rounds, HP left and the pay are of the clearing try. After %d lost tries in a row the player fights %d wild fights in the boss's thread before the next try (Grind fights, a mean over all careers); stuck is %d tries without a clear." % [BOSS_GRIND_AFTER, BOSS_GRIND_FIGHTS, BOSS_TRIES_MAX])
 	print("")
 
 
@@ -766,7 +766,7 @@ func _table_totals(careers: Array[Dictionary]) -> void:
 	var n := float(careers.size())
 	print("## Per run")
 	print("")
-	print("| Wild fights | Likes earned | Defeats | Defeats while stuck at a boss | Likes lost to defeats | Skalpbotten got away | Heal items eaten | Kaffemaskin stops | Voltpryl thrown | Runs short of Likes for the GPU | Mean shortfall then | Runs below the Medlem gate at D | Runs below the Hedersmedlem gate at K |")
+	print("| Wild fights | Likes earned | Defeats | Defeats while stuck at a boss | Likes lost to defeats | Skalpbotten got away | Heal items eaten | Kaffemaskin stops | Voltpryl thrown | Runs short of Likes for the GPU | Mean shortfall then | Runs below the Medlem gate at D | Runs below the Entusiast gate at K |")
 	print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 	print("| %.2f | %.0f | %.2f | %.2f | %.1f | %.2f | %.2f | %.2f | %.2f | %.1f%% | %.0f | %.1f%% | %.1f%% |" % [fights / n, earned / n, defeats / n, grind_defeats / n, lost_likes / n, stolen / n, heals / n, rests / n, volts / n, 100.0 * gpu_short_n / n, float(gpu_short) / maxf(gpu_short_n, 1), 100.0 * gates.D / n, 100.0 * gates.K / n])
 	print("")
@@ -821,7 +821,7 @@ func _compact_report(runs: int) -> void:
 			AREA_NAMES.get(area, "alla"), a.fights, a.win * 100, a.lose * 100, a.other * 100, a.lost * 100, a.rounds, a.top * 100,
 			b.win * 100, b.lose * 100, b.other * 100, b.lost * 100, b.rounds])
 	print("")
-	print("| Player | Defeats per run | Likes lost | Skalpbotten away | Rank at the end | Points at the end | Below the Hedersmedlem gate at K | Short of Likes for the GPU |")
+	print("| Player | Defeats per run | Likes lost | Skalpbotten away | Rank at the end | Points at the end | Below the Entusiast gate at K | Short of Likes for the GPU |")
 	print("|---|---|---|---|---|---|---|---|")
 	for kind: Array in kinds:
 		var careers: Array = all[kind[0]]
@@ -882,7 +882,7 @@ func _economy_report(runs: int) -> void:
 	print("")
 	print(_settings_line())
 	print("")
-	print("Likes earned are the gross gains (battles, comments, help, Gillas, stages); what was spent on gear and the GPU is not taken off. The rank is the mean rank index (0 Nybörjare, 1 Medlem, 2 Veteran, 3 Hedersmedlem, 4 Entusiast, 5 Legend).")
+	print("Likes earned are the gross gains (battles, comments, help, Gillas, stages); what was spent on gear and the GPU is not taken off. The rank is the mean rank index (0 Nybörjare, 1 Medlem, 2 Veteran, 3 Entusiast, 4 Hedersmedlem, 5 Legend).")
 	print("")
 	print("| After | Competent: Likes earned | Points (10th to 90th) | Rank | Masher: Likes earned | Points (10th to 90th) | Rank |")
 	print("|---|---|---|---|---|---|---|")

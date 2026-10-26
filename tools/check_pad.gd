@@ -135,7 +135,7 @@ func _check_names() -> void:
 	var all_rows: Array[String] = []
 	for family: StringName in _pad.FAMILIES:
 		var lines: Array[String] = _pad.lines(family)
-		_expect(lines.size() == _pad.ROW_KEYS.size() and lines.size() == 6, "%s: six lines (%d)" % [family, lines.size()])
+		_expect(lines.size() == _pad.ROW_KEYS.size() and lines.size() == 5, "%s: five lines (%d)" % [family, lines.size()])
 		for line in lines:
 			all_rows.append(line)
 			_expect(not line.is_empty() and not line.contains("{") and not line.begins_with("pad_"), "%s: '%s' is a finished line" % [family, line])
@@ -145,7 +145,7 @@ func _check_names() -> void:
 		a_names.append(_pad.button_name(&"a", family))
 	_expect(a_names[0] == "A" and a_names[1].begins_with("Kryss") and a_names[2].begins_with("B"), "the bottom button is A, Kryss and B (%s)" % str(a_names))
 	_expect(_pad.button_name(&"start", &"nintendo") == "Plus" and _pad.button_name(&"start", &"playstation") == "Options", "the menu button is Plus and Options")
-	_expect(_pad.lines(&"xbox")[1] == "A: välj, prata" and _pad.lines(&"xbox")[5] == "Start: paus, View: karta", "the Xbox list reads A: välj, prata and Start: paus, View: karta")
+	_expect(_pad.lines(&"xbox")[1] == "A: välj, prata" and _pad.lines(&"xbox")[4] == "Start: paus, View: karta", "the Xbox list reads A: välj, prata and Start: paus, View: karta")
 	_expect(_pad.button_name(&"map", &"playstation") == "Share/Create" and _pad.button_name(&"map", &"nintendo") == "Minus", "the select button is View, Share/Create and Minus")
 	_expect(Loc.text("pad_sound_hint").split("\n").size() == 2, "the sound hint is two lines")
 	_marks.append("names")
@@ -402,7 +402,7 @@ func _check_pause() -> void:
 	_expect(settings.controls_list.index == settings.ROW_PAGE, "the D-pad moves it to the switch")
 	await _tap_button(JOY_BUTTON_DPAD_RIGHT)
 	var lines: Array[String] = _pad.lines(&"xbox")
-	_expect(settings._showing_pad and _has_label(settings._controls_view, lines[1]) and _has_label(settings._controls_view, lines[5]), "right shows the controller's page (%s, %s)" % [lines[1], lines[5]])
+	_expect(settings._showing_pad and _has_label(settings._controls_view, lines[1]) and _has_label(settings._controls_view, lines[4]), "right shows the controller's page (%s, %s)" % [lines[1], lines[4]])
 	_expect(not _has_label(settings._controls_view, Loc.text("ui_controls_a")), "and no longer the keyboard's")
 	_expect(String(settings.controls_list.rows[settings.ROW_PAGE].value) == Loc.text("pad_page_pad"), "the switch says Handkontroll")
 	for line in lines:

@@ -20,7 +20,7 @@ const RANK_COUNT := 6
 const RANK_LEGEND := 5
 ## Constant of the Points threshold for each rank index; Nybörjare starts at 0.
 const RANK_POINTS: Array[String] = [
-	"", "RANK_POINTS_MEDLEM", "RANK_POINTS_VETERAN", "RANK_POINTS_HEDERSMEDLEM", "RANK_POINTS_ENTUSIAST", "RANK_POINTS_LEGEND",
+	"", "RANK_POINTS_MEDLEM", "RANK_POINTS_VETERAN", "RANK_POINTS_ENTUSIAST", "RANK_POINTS_HEDERSMEDLEM", "RANK_POINTS_LEGEND",
 ]
 const FLAG_INVINCIBLE := "invincible"
 const STAGES_PATH := "res://data/stages.csv"
@@ -100,7 +100,7 @@ func next_rank_text() -> String:
 func perk_text(rank_index: int) -> String:
 	if rank_index < 1 or rank_index >= RANK_COUNT:
 		return ""
-	return Loc.text("ui_perk_%d" % (rank_index + 1), {"percent": roundi(Game.const_float("PERK_HEDERSMEDLEM_SELL_BONUS") * 100.0)})
+	return Loc.text("ui_perk_%d" % (rank_index + 1), {"percent": roundi(Game.const_float("PERK_ENTUSIAST_SELL_BONUS") * 100.0)})
 
 
 ## Lives in a boss stage attempt: ST_LIVES, plus PERK_LEGEND_LIVES at Legend.

@@ -16,7 +16,8 @@ const BUTTONS: Array[StringName] = [&"a", &"b", &"start", &"map"]
 ## vendor id in hex: Sony 054c, Nintendo 057e). Anything else is taken for an Xbox-style pad.
 const PLAYSTATION_NAMES: Array[String] = ["playstation", "dualshock", "dualsense", "ps3", "ps4", "ps5", "sony", "054c"]
 const NINTENDO_NAMES: Array[String] = ["nintendo", "switch", "joy-con", "pro controller", "057e"]
-const ROW_KEYS: Array[String] = ["pad_move", "pad_a", "pad_jump", "pad_b", "pad_flee", "pad_pause"]
+## The rows of the controller list. `pad_jump` belongs to the dormant boss stages and is not shown, like `ui_controls_jump`.
+const ROW_KEYS: Array[String] = ["pad_move", "pad_a", "pad_b", "pad_flee", "pad_pause"]
 
 
 ## The family a pad of this name belongs to.

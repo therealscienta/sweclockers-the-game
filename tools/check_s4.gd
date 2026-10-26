@@ -3,7 +3,7 @@ extends SceneTree
 ## Headless S4 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s4.gd
 ## Part 1 checks data/encounters.csv against docs/GDD-levels.md section 4 and the rooms. Part 2 checks the reward
 ## rules. Part 3 plays real encounters on Main: a wild one rolled by the overworld, a debug defeat, a boss link, a
-## mode swapped by data, a missing mode scene and a second request. Part 4 checks the Entusiast and Repel perks.
+## mode swapped by data, a missing mode scene and a second request. Part 4 checks the Hedersmedlem and Repel perks.
 ## Exits 1 and lists every failure; prints "S4 CHECK PASS" when all checks hold. Two ERROR lines (the missing mode
 ## scene) and some warnings are expected in the output.
 
@@ -123,7 +123,7 @@ func _check_data() -> void:
 			_expect(node.has_method(&"begin") and node.has_signal(&"finished"), "%s has begin(ctx) and finished(result)" % mode)
 			node.free()
 	_expect(is_equal_approx(_em.SHARE_FLASH * 2.0 + _em.SHARE_LINE, 1.0), "the transition shares add up to ENC_TRANSITION_SEC")
-	for key in ["REPEAT_DECAY", "REPEAT_FLOOR_LIKES", "REPEAT_POINTS_CUTOFF", "DEFEAT_LIKES_PCT", "DEFEAT_LIKES_CAP", "REPEL_STEPS", "REPEL_MULT", "PERK_ENTUSIAST_ENC_REDUCTION", "ENC_TRANSITION_SEC", "READ_BASE_SEC", "READ_SEC_PER_CHAR"]:
+	for key in ["REPEAT_DECAY", "REPEAT_FLOOR_LIKES", "REPEAT_POINTS_CUTOFF", "DEFEAT_LIKES_PCT", "DEFEAT_LIKES_CAP", "REPEL_STEPS", "REPEL_MULT", "PERK_HEDERSMEDLEM_ENC_REDUCTION", "ENC_TRANSITION_SEC", "READ_BASE_SEC", "READ_SEC_PER_CHAR"]:
 		_expect(_game.constants.has(key), "constant %s exists" % key)
 	for key in _em.TIER_MULT_KEYS.values() + _em.AREA_MULT_KEYS.values():
 		_expect(_game.constants.has(key), "constant %s exists" % key)
@@ -430,12 +430,12 @@ func _check_perks() -> void:
 	_em.player_state = Callable()
 	_expect(is_equal_approx(_em.chance_mult(), 1.0) and is_equal_approx(_ow.chance_mult, 1.0), "no perk, no Repel: the roll is unchanged")
 	_em.player_state = func() -> Dictionary: return {"rank": 3}
-	_expect(is_equal_approx(_em.chance_mult(), 1.0), "Hedersmedlem has no encounter perk")
+	_expect(is_equal_approx(_em.chance_mult(), 1.0), "Entusiast has no encounter perk")
 	_em.player_state = func() -> Dictionary: return {"rank": 4}
 	_em.refresh_chance()
-	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Entusiast rolls at x0.8 (%f)" % _ow.chance_mult)
+	_expect(is_equal_approx(_ow.chance_mult, 0.8), "Hedersmedlem rolls at x0.8 (%f)" % _ow.chance_mult)
 	_em.use_repel()
-	_expect(_em.repel_steps == _game.const_int("REPEL_STEPS") and is_equal_approx(_ow.chance_mult, 0.24), "a Repel on top of Entusiast rolls at x0.24 (%f)" % _ow.chance_mult)
+	_expect(_em.repel_steps == _game.const_int("REPEL_STEPS") and is_equal_approx(_ow.chance_mult, 0.24), "a Repel on top of Hedersmedlem rolls at x0.24 (%f)" % _ow.chance_mult)
 	for i in _game.const_int("REPEL_STEPS") - 1:
 		_ow.stepped.emit(Vector2i.ZERO)
 	_expect(_em.repel_steps == 1 and is_equal_approx(_ow.chance_mult, 0.24), "the Repel runs for 100 steps")

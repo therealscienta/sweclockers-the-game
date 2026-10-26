@@ -30,7 +30,7 @@ ui_controls_move,Pilar eller WASD: gå,Controls list: btn_up/down/left/right.,36
 ui_controls_a,"Z eller mellanslag (A): välj, prata","Controls list: btn_a. The game text says A and B; this row says which keys they are. Talk on the map, choose in a menu, read a box.",36
 ui_controls_jump,Hoppa i banorna: A eller upp,"Controls list: the jump in the boss stages is btn_a or btn_up (W).",36
 ui_controls_b,"X (B): tillbaka, öppna väskan","Controls list: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
-ui_controls_flee,Håll X (B) i strid för att fly,"Controls list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
+ui_controls_flee,Håll X (B): lämna en diskussion,"Controls list: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
 ui_controls_pause,"Esc eller P: paus, M: karta","Controls list: btn_pause and btn_map. Esc leaves browser fullscreen, hence P too. Enter does not pause: players press it to confirm. M opens the map screen (V7) from the map or from a house.",36
 ui_about_title,Om spelet,About screen title.,24
 ui_about_fan,Ett fanprojekt för\nSweClockers-communityn.,About: what this is.,72
@@ -51,16 +51,16 @@ ui_points,{points} poäng,Points. Same form in singular and plural.,24
 ui_rank_1,Nybörjare,"Rank 1, 0 Points.",14
 ui_rank_2,Medlem,"Rank 2, 100 Points.",14
 ui_rank_3,Veteran,"Rank 3, 300 Points.",14
-ui_rank_4,Hedersmedlem,"Rank 4, 800 Points.",14
-ui_rank_5,Entusiast,"Rank 5, 1,400 Points.",14
+ui_rank_4,Entusiast,"Rank 4, 800 Points.",14
+ui_rank_5,Hedersmedlem,"Rank 5, 1,400 Points.",14
 ui_rank_6,Legend,"Rank 6, 2,200 Points.",14
 ui_rank_next,Nästa rang om {points} poäng,Stats screen: Points left to the next rank.,36
 ui_rank_up_title,Ny rang!,Rank-up banner title (with the jingle).,24
 ui_rank_up_body,Du är nu {rank}.\nHP fylldes på.,Rank-up banner body; a rank-up heals fully.,72
 ui_perk_2,Du kan pruta på Marknad.,Perk line for Medlem: haggling.,36
 ui_perk_3,Fler fyndannonser på Marknad.\nDiskussioner startar med +1 Fokus.,"Perk lines for Veteran: +1 bargain annons per cycle, +1 starting FOCUS in a battle (V14).",72
-ui_perk_4,Du får {percent} % mer när du säljer.\nFörsta pryllen tar ingen tur.,"Perk lines for Hedersmedlem. {percent} is the sell bonus. Second line: Snabbsvar, the first Item of a battle does not take the turn (V14).",72
-ui_perk_5,Färre diskussioner längs vägen.\nFörsta missen får en ny chans.,"Perk lines for Entusiast: encounter chance x0.8. Second line: Andra chansen, the first missed Attack or Special of a battle is rolled again (V14).",72
+ui_perk_4,Du får {percent} % mer när du säljer.\nFörsta prylen tar inte turen.,"Perk lines for Entusiast. {percent} is the sell bonus. Second line: Snabbsvar, the first Item of a battle does not take the turn (V14).",72
+ui_perk_5,Färre diskussioner längs vägen.\nFörsta missen får en ny chans.,"Perk lines for Hedersmedlem: encounter chance x0.8. Second line: Andra chansen, the first missed Attack or Special of a battle is rolled again (V14).",72
 ui_perk_6,Du står kvar på 1 HP en gång.,"Perk line for Legend: Sista ordet, the first hit that would end a battle leaves 1 HP (V14). It replaces the stage life, which no stage is left to use.",36
 ui_award_toppklass,Toppklass,Product Award grade 1 (orange star).,14
 ui_award_utmarkt,Utmärkt,Product Award grade 2 (blue double thumbs-up).,14
@@ -107,5 +107,5 @@ ui_controls_touch_move,Styrkorset: gå,"Controls list, touch page: the cross of 
 ui_controls_touch_a,"A: välj, prata","Controls list, touch page: btn_a. Talk on the map, choose in a menu, read a box.",36
 ui_controls_touch_jump,Hoppa i banorna: A eller upp,"Controls list, touch page: the jump in the boss stages is btn_a or the cross upwards.",36
 ui_controls_touch_b,"B: tillbaka, öppna väskan","Controls list, touch page: btn_b. Back in a menu, and the bag (Väskan) on the map.",36
-ui_controls_touch_flee,Håll B i strid för att fly,"Controls list, touch page: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
+ui_controls_touch_flee,Håll B: lämna en diskussion,"Controls list, touch page: hold btn_b in a battle to flee (B_FLEE_HOLD_SEC).",36
 ui_controls_touch_pause,Paus och Karta: egna knappar,"Controls list, touch page: btn_pause and btn_map are the two small buttons Paus and Karta above the cross and A/B.",36

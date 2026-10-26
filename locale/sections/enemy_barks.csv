@@ -37,20 +37,20 @@ enemy_scalper_win,Tack för affären. Ingen retur.,Skalpbotten: line when it win
 enemy_intal_name,Intal-fanboy,"Enemy name (proud blue-camp fanboy who marches in formation). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_intal_intro,Blått är snabbast. Punkt slut.,"Intal-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
 enemy_intal_bark_1,"Högre klockfrekvens, högre rätt.","Intal-fanboy: bark on its turn, variant 1 of 2.",36
-enemy_intal_bark_2,Vi marscherar i takt. Du inte.,"Intal-fanboy: bark on its turn, variant 2 of 2.",36
+enemy_intal_bark_2,Vi marscherar i takt. Inte du.,"Intal-fanboy: bark on its turn, variant 2 of 2.",36
 enemy_intal_low,Min klockfrekvens... sjunker...,Intal-fanboy: line when its HP drops under a quarter.,36
 enemy_intal_defeat,Blått är... fortfarande snabbast.,Intal-fanboy: last line when its HP reaches 0.,36
 enemy_intal_win,Benchmarken talar för sig själv.,Intal-fanboy: line when it wins and the player's HP reaches 0.,36
 enemy_amdo_name,AMDÖ-fanboy,"Enemy name (thrifty red-camp fanboy who haggles and hoards coupons). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_amdo_intro,"Fler kärnor, lägre pris. Bevisat.","AMDÖ-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
 enemy_amdo_bark_1,Jag har kupong. Har du kupong?,"AMDÖ-fanboy: bark on its turn, variant 1 of 2.",36
-enemy_amdo_bark_2,Värde för pengarna slår allt.,"AMDÖ-fanboy: bark on its turn, variant 2 of 2.",36
+enemy_amdo_bark_2,Valuta för pengarna slår allt.,"AMDÖ-fanboy: bark on its turn, variant 2 of 2.",36
 enemy_amdo_low,Kan jag få rabatt på nederlaget?,AMDÖ-fanboy: line when its HP drops under a quarter.,36
 enemy_amdo_defeat,"Jag förlorade, men billigt.",AMDÖ-fanboy: last line when its HP reaches 0.,36
 enemy_amdo_win,Du betalade för mycket. Som vanligt.,AMDÖ-fanboy: line when it wins and the player's HP reaches 0.,36
 enemy_nvidja_name,Nvidja-fanboy,"Enemy name (smug green-camp fanboy who flaunts premium gear). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_nvidja_intro,Dyrt? Det kallas premium.,"Nvidja-fanboy: the line it opens with, after the encounter transition. Concept Pack sample line.",36
-enemy_nvidja_bark_1,Min grafik har exklusiva funktioner.,"Nvidja-fanboy: bark on its turn, variant 1 of 2.",36
+enemy_nvidja_bark_1,Mitt kort har exklusiva funktioner.,"Nvidja-fanboy: bark on its turn, variant 1 of 2.",36
 enemy_nvidja_bark_2,Jag har råd. Du har åsikter.,"Nvidja-fanboy: bark on its turn, variant 2 of 2.",36
 enemy_nvidja_low,Premium... borde... hålla längre.,Nvidja-fanboy: line when its HP drops under a quarter.,36
 enemy_nvidja_defeat,Jag uppgraderar. Kom tillbaka sen.,Nvidja-fanboy: last line when its HP reaches 0.,36
