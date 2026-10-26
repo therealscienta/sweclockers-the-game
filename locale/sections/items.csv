@@ -60,7 +60,7 @@ item_slot_cooler,Kylare,Gear slot label: Cooler.,12
 item_slot_psu,Nätagg,Gear slot label: PSU.,12
 item_effect_heal,Läker {n} HP,Effect line: heal. {n} is the healed amount.,36
 item_effect_repel,Färre diskussioner i {n} steg,Effect line: Repel (encounter chance x0.3). {n} is the step count.,36
-item_effect_cure,Botar Tilt och Lagg,Effect line: cures the Tilt and Lagg statuses.,36
+item_effect_cure,Tar bort Triggad och Lagg,Effect line: cures the Triggad (id tilt) and Lagg statuses.,36
 item_effect_focus,+{n} Fokus i en diskussion,Effect line: restores battle Focus. {n} is the amount.,36
 item_effect_clear_copies,Tar bort alla spamkopior,Effect line: clears all Spambotten copies in a battle.,36
 item_effect_volt,{n} gånger skadan av Argumentera,Effect line: the Voltpryl hit. {n} is VOLT_POWER (4).,36
