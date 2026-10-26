@@ -1,7 +1,7 @@
 key,sv,_context,_max_chars
 npc_marknad_rules_1,Välkommen till Marknad. Här lägger\nmedlemmar ut begagnad hårdvara.,"M1 pinned post, shown as a tutorial popup on first entry, box 1 of 5.",72
 npc_marknad_rules_2,Regel 1: priset ska passa betyget.\nToppklass för en spottstyver är\ninte Toppklass.,"M1 pinned post, box 2 of 5. Teaches: price far below the shown grade is a scam tell.",108
-npc_marknad_rules_3,Regel 2: titta på säljaren.\nFå affärer men fem stjärnor?\nDet luktar fusk.,"M1 pinned post, box 3 of 5. Teaches the seller tell: 5 stars with 2 sales or fewer.",108
+npc_marknad_rules_3,Regel 2: titta på säljaren.\nFå affärer men fem stjärnor?\nNågot är skumt.,"M1 pinned post, box 3 of 5. Teaches the seller tell: 5 stars with 2 sales or fewer.",108
 npc_marknad_rules_4,Regel 3: betala aldrig först till\nnågon du inte känner. CAPS LOCK och\nutropstecken är inget bra tecken.,"M1 pinned post, box 4 of 5. Teaches the text tells (pay first, caps, exclamation marks).",108
 npc_marknad_rules_5,"Regel 4: gilla ärliga säljare.\nDe är få, men de finns.","M1 pinned post, box 5 of 5.",72
 npc_marknad_board_intro_1,"Annonstavlan sviktar under prylar,\npriser och problem.","Bark when approaching an annonstavla, variant 1 of 2.",72

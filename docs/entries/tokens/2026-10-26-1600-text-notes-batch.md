@@ -1,0 +1,1 @@
+| 2026-10-26 | Six text notes from play and the battle-box line breaks | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Option cards for each note; `locale/sections/` (10 rows), the asset list and the forge notes |

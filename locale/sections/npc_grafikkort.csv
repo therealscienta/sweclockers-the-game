@@ -38,10 +38,10 @@ npc_grafikkort_help_g2_a_snall,"Det är nog normalt! Spela på, kortet\nklarar d
 npc_grafikkort_help_g2_right,Dammet låg som en filt! Nu ligger\ndet på 70 grader. Tack!,G2 asker reply to the correct answer.,72
 npc_grafikkort_help_g2_wrong_1,Ingen skillnad. Kortet kokar ändå.\nNågot mer?,G2 asker reply to a wrong first answer; one more try at half reward.,72
 npc_grafikkort_help_g2_wrong_2,Jag ställer en golvfläkt bredvid.\nHejdå.,G2 asker reply to a wrong second answer; no reward.,72
-npc_grafikkort_hotcard_name,Kortägaren,"Name tag: the owner of a hot card in G4 (class C, the joke NPC of Mitt kort går varmt: hjälp!). Everything runs hot, nothing helps.",24
-npc_grafikkort_hotcard_intro_1,"Hej! Förlåt, det är varmt här inne.\nDet är inte jag. Det är mitt kort.","G4 Kortägaren, first talk, box 1 of 2.",72
+npc_grafikkort_hotcard_name,Kortägaren,"Name tag: the owner of a hot card in G4 (class C, the joke NPC of Mitt grafikkort går varmt: hjälp!). Everything runs hot, nothing helps.",24
+npc_grafikkort_hotcard_intro_1,"Hej! Förlåt, det är varmt här inne.\nDet är grafikkortet, inte jag.","G4 Kortägaren, first talk, box 1 of 2.",72
 npc_grafikkort_hotcard_intro_2,94 grader i spel. Tråden sa: sänk\ninställningarna. Jag sänkte dem.\nNu är det 93 grader.,"G4 Kortägaren, first talk, box 2 of 2. Echoes the B2 thread title, GrillForce Ugn 9000: 94 grader?",108
-npc_grafikkort_hotcard_1,Mitt kort går varmt. 94 grader.\nJag har öppnat fönstret. Inget.,"G4 Kortägaren, later talks (a rotation, one per talk, round and round). Hot card.",72
+npc_grafikkort_hotcard_1,Grafikkortet går varmt. 94 grader.\nJag har öppnat fönstret. Inget.,"G4 Kortägaren, later talks (a rotation, one per talk, round and round). Hot card.",72
 npc_grafikkort_hotcard_2,Fläktarna låter som en dammsugare.\nDet är en dammsugare.,"G4 Kortägaren, rotation. Fans.",72
 npc_grafikkort_hotcard_3,"Jag provade mer RGB. Det blev inte\nsvalare, men det blev snyggare.","G4 Kortägaren, rotation. RGB.",72
 npc_grafikkort_hotcard_4,"Jag har undervoltat. Nu kraschar det\ni stället. Men svalt, det måste man\nsäga.","G4 Kortägaren, rotation. Undervolting.",108

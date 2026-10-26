@@ -78,8 +78,8 @@ battle_status_lagg,Lagg,Status badge: damage down.,12
 battle_status_klock,Överklockad,Status badge: Intal stacks.,12
 battle_status_reflect,Studs,Status badge: Nvidja reflect (the bounce of Exklusiv funktion).,12
 battle_status_blocked,Spärrad,Status badge: the action blocked by Besserwissern.,12
-battle_status_tilt_on,Tilt! Du träffar sämre\ni {n} omgångar.,Tilt applied. {n} is TILT_ROUNDS.,72
-battle_status_lagg_on,Lagg! Mindre skada\ni {n} omgångar.,Lagg applied. {n} is LAGG_ROUNDS.,72
+battle_status_tilt_on,Du träffar sämre\ni {n} omgångar.,Tilt applied; shown after battle_trick_whiner_gnall (which names Tilt) on its own page. Each line fits the battle box (about 17 characters). {n} is TILT_ROUNDS.,72
+battle_status_lagg_on,Din skada minskar\ni {n} omgångar.,Lagg applied; shown after battle_trick_spam_lagg (which names the lag) on its own page. Each line fits the battle box (about 17 characters). {n} is LAGG_ROUNDS.,72
 battle_status_tilt_off,Tilt gick över.,Tilt ended.,36
 battle_status_lagg_off,Lagg gick över.,Lagg ended.,36
 battle_faction_adv,Ditt läger har övertaget!,Chip camp beats the enemy's camp (x1.25).,36

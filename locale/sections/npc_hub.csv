@@ -63,7 +63,7 @@ npc_hub_newbie_wait_unet,Webhallon är klar. Kvar är Unet i\nFyndtrådar. Fråg
 npc_hub_newbie_wait_webhallon,Unet är klar. Kvar är Webhallon. Jag\nhör att det går högt till där.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Unet done, Webhallon left.",72
 npc_hub_newbie_wait_1,Ingen har svarat på mitt inlägg än.\nDet är lugnt. Jag uppdaterar bara.,"S3 Nya medlemmen, errand open, rotation entry with no condition (a rotation must have one).",72
 npc_hub_newbie_wait_2,Är det normalt att ingen svarar? Jag\nhar läst att man ska vara tålmodig.,"S3 Nya medlemmen, errand open, rotation entry with no condition.",72
-npc_hub_newbie_report_1,"Tillbaka! Du säger aldrig något, men\njag ser på dig att du inte lät dig\nlura på Marknad. Du kollade priset.","S3 Nya medlemmen, errand done, box 1 of 5. The mascot is silent, so the new member reads the answer from the player's face.",108
+npc_hub_newbie_report_1,"Tillbaka! Du säger inte mycket, men\ndu ser ut som någon som har läst\nreglerna på Marknad. Tack!","S3 Nya medlemmen, errand done, box 1 of 5. The mascot is silent, so the new member reads from the player's look that Marknad's rules were read.",108
 npc_hub_newbie_report_2,Unet har svarat på 212 frågor. 211\nvar samma fråga. Jag hade ställt den\nockså. Utan att läsa först.,"S3 Nya medlemmen, errand done, box 2 of 5. Echoes the Unet rep's idle line (npc_fynd_rep_unet_idle_1).",108
 npc_hub_newbie_report_3,"Nu vågar jag posta! Jag skrev en ny\npresentation, med bild och allt. Tre\nsvar på en timme!","S3 Nya medlemmen, errand done, box 3 of 5.",108
 npc_hub_newbie_report_4,Alla tre sa: Använd sökfunktionen.\nDet är väl ett slags välkomnande?,"S3 Nya medlemmen, errand done, box 4 of 5. The punchline: forum culture.",72
