@@ -7,7 +7,7 @@ extends SceneTree
 ## the ban mode, the constants, his pace and every text key. Part `fair` runs whole chases on the real
 ## map with the real Overworld and Moderator and the real constants, from both buildings: a straight run to either way out (every
 ## shortest path, sampled) gets away with MOD_ESCAPE_MARGIN tiles to spare, a player who stands still is caught within 3.5 s, and one who
-## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning,
+## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning, the first visit to each house being free,
 ## the throw-out and the locked house, a text box that freezes him, the catch and the ban (its cost and the wake-up), the escapes (the
 ## first pays 30 Points, the second nothing), the Konami case, and a save during a chase. Each part adds its name when it reaches its last
 ## line, so a script error inside one cannot end the run with a PASS. The checks use their own save file (user://check_s16.json).
@@ -700,6 +700,7 @@ func _check_flow() -> void:
 	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 
 	# 6: with the invincibility on, the catch is a joke and nothing is lost
+	p.set_flag("mod_seen_o2")  # a house they have been in (the escape above may have gone to O3)
 	p.set_flag("invincible")
 	var likes: int = p.likes
 	_started = 0
@@ -733,6 +734,30 @@ func _check_flow() -> void:
 	_expect(str(where.get("room", "")) == "MAP" and not JSON.stringify(saved).to_lower().contains("moderator") and not JSON.stringify(saved).contains("chase"), "a save during a chase stores the map tile and nothing of him (%s)" % str(where))
 	_ow.restore(snapshot)
 	_expect(_ow.room.id == "MAP" and not _ow.chasing and _ow.chase == null and _ow.sign_key("sign_o1") == "thread_sign_o1", "and a reload simply has no chase")
+
+	# 8: the first visit to each house is free: warned, but never in O2, the front door of O2 takes them in (the Moderator warns again);
+	# once they have been in, the next time moves the post
+	p.set_flag("mod_warned")
+	p.set_flag("mod_seen_o2", false)
+	_ow.start("MAP", o2.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o2.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "O2" and not _ow.chasing and _ow.chase == null and _box_text() == Loc.text("mod_warning"), "warned, but never in O2: its front door works as a door and the Moderator warns (%s in %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
+	await _close_dialogue()
+	_expect(p.has_flag("mod_seen_o2") and p.has_flag("mod_warned") and p.has_flag("mod_seen_o1"), "and O2 is a house they have been in from then on")
+	await _run([Vector2i(7, 7)])
+	await _wait_for(func() -> bool: return _ow.room.id == "MAP" and not _ow.is_fading())
+	await _run([o2.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "the second time in at O2 the post is moved (%s in %s)" % [_box_text().replace("\n", " / "), _ow.room.id])
+	await _close_dialogue()
+	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
+	_expect(_ow.tile == o2.landing and _ow.sign_key("sign_o2") == "thread_o2_title_locked", "and they stand at the landing of O2, its door locked (%s)" % str(_ow.tile))
+	_ow.dismiss_moderator()
+	# a ban does not make a house new: it clears the warning, not what they have seen
+	p.set_flag("mod_warned", false)
+	_expect(p.has_flag("mod_seen_o1") and p.has_flag("mod_seen_o2"), "a ban clears the warning and keeps the houses they have been in")
 	_main.queue_free()
 	await process_frame
 
