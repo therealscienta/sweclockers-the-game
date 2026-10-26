@@ -782,6 +782,14 @@ func _check_troll() -> void:
 	var cev: Array = c.play_round("special")
 	_expect(c.e_max_hp - c.e_hp == charged and charged == 45 and c.boss.gold == 0, "a charged Källhänvisning takes 28%% of his HP and spends the Likes (%d)" % (c.e_max_hp - c.e_hp))
 	_expect(_has_key(cev, "boss_troll_charged") and not _has_key(cev, "boss_troll_bite") and _has_key(cev, "boss_troll_ignored"), "he says so, and a Källhänvisning on a red bait is ignored, not bitten")
+	# the scene shows each event's own `view`, so his bar must not go back up between the hit and what follows it (his "charged" line once
+	# carried the HP of before the hit)
+	var bar_ok := not cev.is_empty()
+	var bar_at: int = _game.const_int("E_BOSS_TROLL_HP")
+	for ev: Dictionary in cev:
+		bar_ok = bar_ok and int(ev.view.e_hp) <= bar_at
+		bar_at = int(ev.view.e_hp)
+	_expect(bar_ok and bar_at == c.e_hp, "his HP bar only goes down across the events of a charged Källhänvisning (%s)" % str(cev.map(func(ev: Dictionary) -> int: return ev.view.e_hp)))
 	var always := true
 	for seed_no in 60:  # the real dice: the hit chance is lifted past 1, so no roll can miss
 		var live := _rules("boss_troll", roomy)

@@ -84,14 +84,15 @@ func acc_penalty(source: String) -> float:
 
 ## A charged Källhänvisning takes a share of his max HP whatever the roll and his DEF gave, and spends the Likes.
 func take_hit(dmg: int, source: String) -> int:
-	var amount := dmg
-	if source == "special" and charged():
-		amount = roundi(float(r.e_max_hp) * Game.const_float("BB_TROLL_CHARGED_PCT"))
-		gold -= need()
-		var bark := r.bark_event("charged")
-		bark["fx"] = "enemy_special"
-		followups.append(bark)
-	return super(amount, source)
+	if source != "special" or not charged():
+		return super(dmg, source)
+	gold -= need()
+	var dealt := super(roundi(float(r.e_max_hp) * Game.const_float("BB_TROLL_CHARGED_PCT")), source)
+	# The bark's `view` is a snapshot, so it is made after the hit: one made before would show his HP bar back at the full value.
+	var bark := r.bark_event("charged")
+	bark["fx"] = "enemy_special"
+	followups.append(bark)
+	return dealt
 
 
 func after_player(action: String, events: Array[Dictionary]) -> void:
