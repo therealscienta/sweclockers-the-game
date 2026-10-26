@@ -19,4 +19,3 @@ boss_troll_bite_bare,Du matade trollet! -{hp} HP.,An Argumentera on a red bait w
 boss_troll_bitten,Mums. Tack för maten.,Stortrollet's line when the player bites a red bait.,36
 boss_troll_ignored,Du låter trollet svälta.,Any action but Argumentera on a red bait.,36
 boss_troll_status_gold,Guldtummar,Enemy plate status line after the gold pips: the gold Likes held (the pips count them and show what a charge takes).,18
-boss_troll_mark_help,"Laddad! Träffar\nhårt, tar dina\nguldtummar.","Help line in the battle box while the cursor is on a gold row: Stortrollet's charged Källhänvisning (the star here means a go, not Glödvolt's danger). The row may read Knep when a second Special is taught. The box wraps at about 16 characters and holds 4 lines.",40
