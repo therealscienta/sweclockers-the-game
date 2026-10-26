@@ -458,21 +458,27 @@ def page_source() -> str:
     return h.hexdigest()
 
 
-def render_page(state: dict, latest_tag) -> None:
-    have = state.get("downloads", {})
-    cards = []
-    for tag in sorted(have, key=version_key, reverse=True):
-        e = have[tag]
-        badge = '<span class="badge">Senaste</span>' if tag == latest_tag else ""
-        href = "files/" + urllib.parse.quote(tag) + "/" + urllib.parse.quote(e["name"])
-        cards.append(
-            '<section class="card">'
+def download_card(tag: str, e: dict, latest_tag) -> str:
+    badge = '<span class="badge">Senaste</span>' if tag == latest_tag else ""
+    href = "files/" + urllib.parse.quote(tag) + "/" + urllib.parse.quote(e["name"])
+    return ('<section class="card">'
             f'<div class="head"><h3>Version {html.escape(tag.lstrip("v"))}</h3>{badge}'
             f'<span class="meta">{html.escape(swedish_date(e.get("published_at")))}</span></div>'
             f'<a class="btn" href="{html.escape(href)}">Ladda ned zip ({html.escape(mb(e["size"]))})</a>'
             f'<p class="hash">SHA-256: <code>{html.escape(e["sha256"])}</code></p>'
             '</section>')
-    body = "\n".join(cards) or '<p class="meta">Ingen version är släppt ännu. Titta in igen snart.</p>'
+
+
+def render_page(state: dict, latest_tag) -> None:
+    """The newest version is shown; the newest patch of each older line is behind the "Äldre versioner" button, a
+    <details> that needs no script."""
+    have = state.get("downloads", {})
+    tags = sorted(have, key=version_key, reverse=True)
+    body = download_card(tags[0], have[tags[0]], latest_tag) if tags else (
+        '<p class="meta">Ingen version är släppt ännu. Titta in igen snart.</p>')
+    if len(tags) > 1:
+        body += ('\n<details class="older"><summary class="btn secondary">Äldre versioner</summary>\n'
+                 + "\n".join(download_card(t, have[t], latest_tag) for t in tags[1:]) + "\n</details>")
     page = ((TEMPLATES / "page.html").read_text(encoding="utf-8").replace("__RELEASES__", body)
             .replace("__GAME_URL__", html.escape(GAME_URL))
             .replace("__ROBOTS__", ROBOTS_TAG[INDEXING])
