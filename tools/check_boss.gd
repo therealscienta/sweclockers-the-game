@@ -560,9 +560,13 @@ func _check_psu() -> void:
 	var main_hit := _dmg(atk, 1.0, 5)
 	var zap := _dmg(_game.const_float("BB_PSU_CAP_ATK"), 1.0, 5)
 	var shock: int = maxi(roundi(300.0 * _game.const_float("BB_PSU_SHOCK_PCT")), 3)
-	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat"]:
+	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat", "boss_psu_tip", "boss_psu_mark_help"]:
 		_expect(Loc.has(key), "the Glödvolt line %s exists" % key)
 	var r := _rules("boss_psu", roomy)
+	var intro: Array = r.intro_events()
+	_expect(intro.size() == 2 and _has_key(intro, "boss_psu_tip"), "his intro is followed by the line that says what a gold row is")
+	_expect(r.boss.mark_help() == {"key": "boss_psu_mark_help", "vars": {"hp": shock}} and r.boss.shock_hp() == shock, "the help line of a gold row names the shock (%s)" % str(r.boss.mark_help()))
+	_expect(_rules("boss_psu", _merged(p, {"hp": 20, "max_hp": 20})).boss.shock_hp() == 3, "a small player is shocked for 3 at least")
 	_expect(r.boss.number() == 3 and r.boss.caps_left() == 3 and r.e_max_hp == 3 * cap_hp + core_hp and r.e_hp == r.e_max_hp, "Glödvolt is boss 3 with three capacitors and a core on one bar (%d)" % r.e_max_hp)
 	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 3}) and r.view().boss.tag == "Sida 1/2", "the plate reads Kondensatorer: 3 and Sida 1/2 (%s)" % r.view().boss.status)
 	_expect(r.view().boss.gauge == {"kind": "pips", "full": 3, "total": 3}, "three pips are lit (%s)" % str(r.view().boss.gauge))
@@ -701,6 +705,7 @@ func _check_troll() -> void:
 	for key in ["boss_troll_win", "boss_troll_phase2", "boss_troll_phase3", "boss_troll_charged", "boss_troll_bitten", "boss_troll_defeat", "boss_troll_tip", "boss_troll_ignored"]:
 		_expect(Loc.has(key), "the Stortrollet line %s exists" % key)
 	var r := _rules("boss_troll", roomy)
+	_expect(r.boss.mark_help() == {"key": "boss_troll_mark_help", "vars": {}} and Loc.has("boss_troll_mark_help"), "a gold row of his says it is the charged Källhänvisning")
 	_expect(r.boss.number() == 4 and r.e_max_hp == 160 and r.e_def == 6 and r.e_spd == 5 and r.view().boss.tag == "Sida 1/3", "Stortrollet is boss 4 with 160 HP and three pages (%s)" % r.view().boss.tag)
 	_expect(r.view().boss.status == Loc.text("boss_troll_status_gold") and r.view().boss.gauge == {"kind": "pips", "full": 0, "total": 2}, "the plate reads Guldtummar with no pip lit (%s)" % r.view().boss.status)
 	var intro: Array = r.intro_events()
@@ -1051,16 +1056,37 @@ func _check_scene() -> void:
 		_expect(tb._enemy_status.position.x == tb.ENEMY_STATUS_AT.x + 2.0 * tb.STATUS_ICON + tb.GAUGE_GAP, "and the words stand after them (%s)" % str(tb._enemy_status.position.x))
 		var special_label := Loc.text("battle_menu_specials" if tb.rules.specials.size() > 1 else "battle_menu_special")  # the clears above taught the Knep list
 		_expect(tb._menu_rows[2].text == special_label, "the Special row is plain while Källhänvisning is not charged (%s)" % tb._menu_rows[2].text)
+		tb.cursor = 2
+		tb._refresh_menu(true)
+		_expect(tb._message.text != Loc.text("boss_troll_mark_help"), "a plain Special row gets its own help line (%s)" % tb._message.text)
 		tb.rules.boss.gold = 2
 		tb.rules.focus = 6
 		tb._refresh_menu()
 		tb._apply_view(tb.rules.view(), false)
 		_expect(pips_lit.call() == [true, true, false], "two gold Likes light both pips")
 		_expect(tb._menu_rows[2].text == special_label + " *", "a charged Källhänvisning shows a star on its row (%s)" % tb._menu_rows[2].text)
+		tb._refresh_menu(true)
+		_expect(tb._message.text == Loc.text("boss_troll_mark_help"), "and the cursor on it says what the star means (%s)" % tb._message.text)
 		_before = _resolved.size()
 		tb.rules.e_hp = 1
 		tb.choose("attack")
 		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves Stortrollet")
+		await _until(func() -> bool: return not _em.running, 5.0)
+	# Glödvolt on the real scene: the gold row says what it means once the cursor is on it, a plain row keeps its own help line
+	var pb := await _start_fight({"stage_id": "B3", "seed": 7})
+	if pb != null:
+		pb.rules.boss._lanes = ["defend"]
+		pb.cursor = 1
+		pb._refresh_menu(true)
+		_expect(pb._menu_rows[1].text == Loc.text("battle_menu_defend") + " *", "the electrified row is gold with a star (%s)" % pb._menu_rows[1].text)
+		_expect(pb._message.text == Loc.text("boss_psu_mark_help", {"hp": pb.rules.boss.shock_hp()}), "the cursor on it says it has current and what it costs (%s)" % pb._message.text)
+		pb.cursor = 0
+		pb._refresh_menu(true)
+		_expect(pb._message.text == Loc.text("battle_desc_attack"), "a row without current keeps its own help line (%s)" % pb._message.text)
+		_before = _resolved.size()
+		pb.rules.e_hp = 1
+		pb.choose("attack")
+		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves Glödvolt")
 		await _until(func() -> bool: return not _em.running, 5.0)
 	_done("scene")
 

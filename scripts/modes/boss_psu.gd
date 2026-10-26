@@ -36,6 +36,20 @@ func lanes() -> Array:
 	return _lanes
 
 
+## The HP an electrified action costs: a share of the max HP, at least 3.
+func shock_hp() -> int:
+	return maxi(roundi(float(r.max_hp) * Game.const_float("BB_PSU_SHOCK_PCT")), 3)
+
+
+func mark_help() -> Dictionary:
+	return {"key": "boss_psu_mark_help", "vars": {"hp": shock_hp()}}
+
+
+## The line that says what a gold row is: Överklockaren's hint is optional and the intent line goes when the cursor moves.
+func intro_events() -> Array[Dictionary]:
+	return [r.line_event("boss_psu_tip", {}, "none")]
+
+
 func _prepare() -> void:
 	_surge = r.round_no % Game.const_int("BB_PSU_SURGE_PERIOD") == 0
 	var options: Array = ["attack", "defend"]
@@ -85,8 +99,7 @@ func after_player(action: String, events: Array[Dictionary]) -> void:
 	super(action, events)
 	if r.invincible or r.e_hp <= 0 or not _lanes.has(action):
 		return
-	var dmg := maxi(roundi(float(r.max_hp) * Game.const_float("BB_PSU_SHOCK_PCT")), 3)
-	var dealt := r.shock_player(dmg)
+	var dealt := r.shock_player(shock_hp())
 	events.append(r.line_event("boss_psu_shock", {"hp": dealt}, "enemy_hit", {"dmg": dealt}))
 	r.check_player_down(events)
 

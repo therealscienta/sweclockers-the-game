@@ -412,7 +412,7 @@ func _refresh_menu(show_help := false) -> void:
 	for i in MENU_ACTIONS.size():
 		var label := _menu_rows[i]
 		var blocked := rules.menu_blocked(MENU_ACTIONS[i])
-		var electrified := rules.boss != null and not blocked and rules.boss.marks().has(MENU_ACTIONS[i])  # Glödvolt's lanes, a charged Källhänvisning (V12)
+		var electrified := _marked(i)
 		var title := Loc.text("battle_menu_specials" if MENU_ACTIONS[i] == "special" and rules.specials.size() > 1 else MENU_KEYS[i])
 		label.text = Loc.text("battle_status_blocked") if blocked else title + (" *" if electrified else "")
 		label.add_theme_color_override(&"font_color", Palette.RED if blocked else (Palette.GOLD if electrified else Palette.PAPER))
@@ -420,12 +420,20 @@ func _refresh_menu(show_help := false) -> void:
 	if show_help:
 		if rules.boss != null and MENU_ACTIONS[cursor] == "flee":
 			_show_text(Loc.text("boss_no_flee"))
+		elif _marked(cursor):  # the gold star means danger or a go by boss, so the row says which (the intent line is gone by now)
+			var mark := rules.boss.mark_help()
+			_show_text(Loc.text(String(mark.key), mark.vars))
 		elif MENU_ACTIONS[cursor] == "special" and rules.specials.size() > 1:
 			_show_text(Loc.text("battle_desc_specials"))
 		elif MENU_ACTIONS[cursor] == "item" and rules.quick_ready():  # Snabbsvar (V14): the first Item takes no turn
 			_show_text(Loc.text("battle_desc_item_quick"))
 		else:
 			_show_text(Loc.text(_desc_key(cursor), {"n": Game.const_int("B_FOCUS_GAIN_DEFEND") if cursor == 1 else Game.const_int("B_SPECIAL_COST")}))
+
+
+## The row is shown in gold with a star: Glödvolt's lanes, a charged Källhänvisning (V12).
+func _marked(i: int) -> bool:
+	return rules.boss != null and not rules.menu_blocked(MENU_ACTIONS[i]) and rules.boss.marks().has(MENU_ACTIONS[i])
 
 
 ## The help line of a menu row. A touch pad has no X to hold, so Flee says B there (`battle_desc_flee_touch`).

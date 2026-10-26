@@ -80,6 +80,12 @@ func marks() -> Array:
 	return lanes()
 
 
+## What the help line says while the cursor is on a marked row, as `{key, vars}` (none for a boss without marks). The gold star means
+## danger for Glödvolt and a go for Stortrollet, and the round's intent line is gone as soon as the cursor moves, so the row says it.
+func mark_help() -> Dictionary:
+	return {}
+
+
 ## True while the boss's rule asks the player to keep FOCUS for a better Special than the one in hand (the fight policy then does not
 ## spend it at a full bar).
 func saves_focus() -> bool:

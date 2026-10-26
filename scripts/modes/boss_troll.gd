@@ -36,6 +36,10 @@ func marks() -> Array:
 	return ["special"] if special_ready() else []
 
 
+func mark_help() -> Dictionary:
+	return {"key": "boss_troll_mark_help", "vars": {}}
+
+
 ## FOCUS is kept for the charged hit: an uncharged Källhänvisning only deals what an Argumentera does.
 func saves_focus() -> bool:
 	return true

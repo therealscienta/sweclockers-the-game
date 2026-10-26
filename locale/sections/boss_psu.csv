@@ -10,3 +10,5 @@ boss_psu_shock,Strömmen går genom dig!\n-{hp} HP.,The player took an electrifi
 boss_psu_zap,Gnistor från kondensatorerna!\n-{hp} HP.,Glödvolt's turn while a capacitor lives: its hit and the capacitors' zaps summed. {hp} is the HP lost.,72
 boss_psu_status_caps,Kondensatorer,Enemy plate status line after the capacitor pips while capacitors are left (the pips count them).,18
 boss_psu_status_core,Kärnan är blottad,Enemy plate status line once every capacitor has popped.,18
+boss_psu_tip,"Det som lyser gult har ström.\nVäljer du det får du en stöt,\näven med Håll god ton.","Narration after the fight opens, before round 1: what a gold row with a star is (the intent line and Överklockaren's hint are not enough). No row is named, so it holds for every action. Pages in the battle box, which wraps at about 16 characters.",84
+boss_psu_mark_help,Har ström!\nEn stöt: -{hp} HP.\nHåll god ton hjälper inte.,"Help line in the battle box while the cursor is on a gold row (an electrified action). {hp} is the shock's HP (a tenth of max HP, at least 3). Håll god ton is the Defend row. The box wraps at about 16 characters and holds 4 lines, so the last line wraps in two.",54
