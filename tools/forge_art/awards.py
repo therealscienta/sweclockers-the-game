@@ -31,16 +31,16 @@ TOPPKLASS = grid("""
 UTMARKT = grid("""
 .....000000.....
 ...0044444400...
-..0044dddd4400..
-.004eeeddddd400.
-.04deeedddddd40.
-044deeed444dd440
-04ddeeed444ddd40
-04ddeddd444ddd40
-04ddedee44444d40
-04ddddee4444dd40
-044dddee44444440
-.04dddeed44dd40.
+..0044eedd4400..
+.004dee4dddd400.
+.04dde44ddddd40.
+044dde444dddd440
+04deee444deddd40
+04deee444444dd40
+04deee444eeddd40
+04deee444444dd40
+044dee444eddd440
+.04ddd44444dd40.
 .004dddddddd400.
 ..0044dddd4400..
 ...0044444400...
@@ -51,15 +51,15 @@ BRA_PRODUKT = grid("""
 .....000000.....
 ...0044444400...
 ..004411114400..
-.00411444111400.
-.04111444111140.
-0441114441111440
-0411114441111140
-0413344444441140
-0413344444411140
-0413344444441140
-0443344444411440
-.04331444441140.
+.00411143111400.
+.04111443111140.
+0441114443111440
+0411114443111140
+0411334444441140
+0411334441111140
+0411334444441140
+0441334441111440
+.04111444441140.
 .00411111111400.
 ..004411114400..
 ...0044444400...
@@ -89,16 +89,16 @@ UNDVIK = grid("""
 .....000000.....
 ...0044444400...
 ..004488884400..
-.00338444448400.
-.04334444448840.
-0443344444448440
-0483344444488840
-0483344444448840
-0488884448888840
-0488884448888840
-0448884448888440
-.04888444888840.
 .00488888888400.
+.04888444448840.
+0448334448888440
+0488334444448840
+0488334448888840
+0488334444448840
+0488884443888840
+0448884443888440
+.04888443888840.
+.00488843888400.
 ..004488884400..
 ...0044444400...
 .....000000.....
@@ -188,9 +188,11 @@ def _bible(name: str) -> list[str]:
     return rows
 
 
-# ----------------------------------------------------------------------- the 32x32 versions (P2, run 13)
-# Redrawn from the 16 px badges at twice the detail: an ink outline, a 2 px paper rim shaded on its lower right, a plate lit on its
-# upper left rim and shaded on its lower right, and the same glyph. Six colours each, ink counted.
+# ----------------------------------------------------------------------- the 32x32 versions (Dennis's Leonardo picks)
+# Dennis generated each badge in the Leonardo web app (Nano Banana 2.1, prompts in docs/ASSETS.md); the glyph of the pick was cleaned
+# by tools/leonardo_clean.py's grid sampling and redrawn by hand into the grids below, on a plate built in code so the five rings are
+# round and alike: an ink outline (radius 16), a 2 px paper rim, a plate of the badge's colour with a shaded crescent on its lower
+# right. A glyph keeps the pick's own ink outline. Six colours each at most, ink counted.
 def _plate(plate: str, light: str, shade: str, rim_shade: str = "3", rim: str = "4") -> Canvas:
     """The round plate: ink outline (radius 16), a paper rim 2 px wide shaded in a crescent on its lower right, and a plate of
     radius 13.4 with a lit crescent on its upper left and a shaded one on its lower right."""
@@ -202,78 +204,97 @@ def _plate(plate: str, light: str, shade: str, rim_shade: str = "3", rim: str = 
     return c
 
 
-# The thumb glyph is drawn pointing up in a 22x22 box: the thumb standing up, four fingers folded to the right, a cuff on the left.
-_THUMB_POLY = [(8, 5.5), (8, 2.5), (9.5, 0.6), (12.5, 0.6), (13.8, 2.2), (13.8, 7.2), (19.2, 7.2), (21.4, 9.4), (21.4, 19.6),
-               (19.4, 21.6), (7.2, 21.6), (6.2, 20.6), (6.2, 9.4), (8, 7.5)]
+def _disc(plate: str, crescent: str) -> Canvas:
+    """The round plate: ink outline, a flat paper rim and the plate with `crescent` on its lower right."""
+    return _plate(plate, plate, crescent, rim_shade="4")
 
 
-def _thumb(c: Canvas, x: int, y: int, light: str, shade: str, cuff: str, cuff_light: str, down: bool = False, scale: float = 1.0) -> None:
-    """Stamp the thumbs-up (or, `down`, its vertical flip) with its top left corner at (x, y), `scale` times its 22 px: `light`
-    fill, `shade` on the edges that face away from the light and on the lines between the fingers, a cuff in `cuff` with a
-    `cuff_light` top. Only pixels on the plate (radius 13.4 round the middle) are drawn, so the glyph never runs onto the rim."""
-    n = round(22 * scale)
-    g = Canvas(n, n)
-    flip = (lambda v: n - v) if down else (lambda v: v)
-    g.poly([(px * scale, flip(py * scale)) for px, py in _THUMB_POLY], light)
-    for ly in (11, 14, 17):                                       # the lines between the fingers
-        yy = round(ly * scale)
-        yy = n - 1 - yy if down else yy
-        g.rect(round(14 * scale), yy, round(20 * scale), yy, shade)
-    cx1, cy0, cy1 = max(round(4 * scale), 1), round(9 * scale), round(20 * scale)
-    if down:
-        cy0, cy1 = n - 1 - cy1, n - 1 - cy0
-    g.rect(0, cy0, cx1, cy1, cuff)
-    g.rect(0, cy1 if down else cy0, cx1, cy1 if down else cy0, cuff_light)
-    rows = g.rows()
-    for yy in range(n):                                           # shade: a lit pixel whose right or lower neighbour is empty
-        for xx in range(n):
-            if rows[yy][xx] == light and ((xx + 1 < n and rows[yy][xx + 1] == ".") or (yy + 1 < n and rows[yy + 1][xx] == ".")):
-                g.px(xx, yy, shade)
-    for yy, row in enumerate(g.rows()):
-        for xx, ch in enumerate(row):
-            if ch != "." and _m.hypot(x + xx + 0.5 - 16, y + yy + 0.5 - 16) <= 13.4:
-                c.px(x + xx, y + yy, ch)
+def _stamp(c: Canvas, x: int, y: int, glyph: list[str]) -> None:
+    """Draw a glyph grid (`.` leaves the plate showing) with its top left corner at (x, y)."""
+    for dy, row in enumerate(glyph):
+        for dx, ch in enumerate(row):
+            if ch != ".":
+                c.px(x + dx, y + dy, ch)
+
+
+# Thumbs-up, 17x18: the thumb with an ink outline, four finger bumps divided by notches on the right, a mist cuff on the left.
+THUMB_UP = grid("""
+........00.......
+.......0440......
+.......0440......
+.......0440......
+.......0440......
+......04440......
+.....044440.0000.
+....0444444044440
+00004444444044440
+03304444444400000
+03304444444044440
+03304444444044440
+03304444444400000
+03304444444044440
+03304444444044440
+03304444444400000
+0330444444404440.
+0000000000000000.
+""")
+
+# Two thumbs-up, 17x18: a sky-blue hand behind with its own cuff, a paper hand in front.
+THUMBS_TWO = grid("""
+.......00........
+......0ee0.......
+......0ee0.......
+.....0eee0.......
+.....0eee0000....
+....0eeeeeeee0...
+00000eeeeee000...
+0330eeeeee0440...
+0330eeeeee0440...
+0330eeeee04440...
+0330eeee044440000
+0330eeee044444440
+00000000444400000
+...03304444444440
+...03304444444440
+...03304444400000
+...03304444444440
+...00000000000000
+""")
+
+# The star, 16x14: two pixels wide at the tip, the arms one row of 16, two legs.
+STAR = grid("""
+.......44.......
+.......44.......
+......4444......
+......4444......
+.....444444.....
+4444444444444444
+.44444444444444.
+..444444444444..
+....44444444....
+....44444444....
+....44444444....
+...4444..4444...
+...444....444...
+...4........4...
+""")
 
 
 def _toppklass_big() -> list[str]:
-    c = _plate("9", "a", "7")
-    cx, cy, ro, ri = 16.0, 16.8, 10.6, 4.6
-    pts = []
-    for k in range(10):
-        a = _m.radians(-90 + k * 36)
-        r = ro if k % 2 == 0 else ri
-        pts.append((cx + r * _m.cos(a), cy + r * _m.sin(a)))
-    c.poly(pts, "4")
-    for k in range(5):                                            # the shaded facet of every ray: its right side, in gold
-        a0 = _m.radians(-90 + k * 72)
-        tip = (cx + ro * _m.cos(a0), cy + ro * _m.sin(a0))
-        right = pts[(2 * k + 1) % 10]
-        c.poly([tip, right, (cx, cy)], "a")
+    c = _disc("9", "7")
+    _stamp(c, 8, 9, STAR)
     return c.rows()
 
 
 def _utmarkt_big() -> list[str]:
-    c = _plate("d", "e", "1")
-    back = Canvas(32, 32)                                         # the thumb behind: sky, up and left
-    _thumb(back, 5, 4, "e", "d", "e", "e", scale=0.82)
-    front = Canvas(32, 32)
-    _thumb(front, 9, 8, "4", "3", "3", "4", scale=0.82)
-    halo = Canvas(32, 32, front.rows())
-    halo.outline("d", diagonal=True)                              # the plate-coloured halo round the front thumb
-    for y, row in enumerate(back.rows()):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                c.px(x, y, ch)
-    for y, row in enumerate(halo.rows()):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                c.px(x, y, ch)
+    c = _disc("d", "1")
+    _stamp(c, 8, 6, THUMBS_TWO)
     return c.rows()
 
 
 def _bra_produkt_big() -> list[str]:
-    c = _plate("1", "2", "0")
-    _thumb(c, 6, 6, "4", "3", "3", "4", scale=0.9)
+    c = _disc("1", "0")
+    _stamp(c, 8, 6, THUMB_UP)
     return c.rows()
 
 
@@ -286,28 +307,27 @@ def _ring(c: Canvas, cx: float, cy: float, r: float, col: str) -> None:
 
 
 def _missar_malet_big() -> list[str]:
-    c = _plate("4", "4", "3")
-    _ring(c, 15, 17, 10.2, "0")
-    _ring(c, 15, 17, 6.6, "0")
-    c.ellipse(15, 17, 3.2, 3.2, "9")
-    c.px(14, 16, "4")
-    arrow = Canvas(32, 32)                                        # the arrow lands up and right of the bullseye, its tail out of the plate
-    arrow.line(28, 4, 19, 13, "8")
-    arrow.line(27, 4, 18, 13, "8")
-    arrow.line(29, 4, 20, 13, "7")
-    arrow.poly([(31.5, 0.5), (24, 0.5), (27, 4.5), (28.5, 7.5), (31.5, 7.5)], "8")
-    arrow.line(31, 2, 28, 5, "7")
-    arrow.line(28, 0, 25, 3, "7")
-    for y, row in enumerate(arrow.rows()):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                c.px(x, y, ch)
+    c = _disc("4", "3")
+    for r in (11.4, 8.2, 5.0):                                    # three ink rings round an orange bullseye
+        _ring(c, 15.5, 16.5, r, "0")
+    c.ellipse(15.5, 16.5, 2.6, 2.6, "9")
+    for x in range(16, 32):                                       # the arrow lands in the bullseye: a red shaft with a maroon edge
+        c.px(x, 32 - x, "8")
+        if x + 1 < 32:
+            c.px(x + 1, 32 - x, "7")
+    for a in (25, 27, 29):                                        # three feather strokes across it, the tail poking out of the plate
+        for k in range(-2, 3):
+            x, y = a + k, 32 - a + k
+            if x < 32:
+                c.px(x, y, "8")
+                if x + 1 < 32:
+                    c.px(x + 1, y, "7")
     return c.rows()
 
 
 def _undvik_big() -> list[str]:
-    c = _plate("8", "9", "7")
-    _thumb(c, 6, 6, "4", "3", "3", "4", down=True, scale=0.9)
+    c = _disc("8", "7")
+    _stamp(c, 8, 6, THUMB_UP[::-1])                               # the thumbs-down is the thumbs-up turned over
     return c.rows()
 
 
