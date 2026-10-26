@@ -560,9 +560,11 @@ func _check_psu() -> void:
 	var main_hit := _dmg(atk, 1.0, 5)
 	var zap := _dmg(_game.const_float("BB_PSU_CAP_ATK"), 1.0, 5)
 	var shock: int = maxi(roundi(300.0 * _game.const_float("BB_PSU_SHOCK_PCT")), 3)
-	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat"]:
+	for key in ["boss_psu_win", "boss_psu_hit_1", "boss_psu_hit_2", "boss_psu_core", "boss_psu_cap", "boss_psu_defeat", "boss_psu_tip"]:
 		_expect(Loc.has(key), "the Glödvolt line %s exists" % key)
 	var r := _rules("boss_psu", roomy)
+	var intro: Array = r.intro_events()
+	_expect(intro.size() == 2 and _has_key(intro, "boss_psu_tip"), "his intro is followed by the line that says what a gold row is")
 	_expect(r.boss.number() == 3 and r.boss.caps_left() == 3 and r.e_max_hp == 3 * cap_hp + core_hp and r.e_hp == r.e_max_hp, "Glödvolt is boss 3 with three capacitors and a core on one bar (%d)" % r.e_max_hp)
 	_expect(r.view().boss.status == Loc.text("boss_psu_status_caps", {"n": 3}) and r.view().boss.tag == "Sida 1/2", "the plate reads Kondensatorer: 3 and Sida 1/2 (%s)" % r.view().boss.status)
 	_expect(r.view().boss.gauge == {"kind": "pips", "full": 3, "total": 3}, "three pips are lit (%s)" % str(r.view().boss.gauge))

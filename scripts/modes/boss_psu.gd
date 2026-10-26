@@ -36,6 +36,11 @@ func lanes() -> Array:
 	return _lanes
 
 
+## The line that says what a gold row is: Överklockaren's hint is optional and the intent line goes when the cursor moves.
+func intro_events() -> Array[Dictionary]:
+	return [r.line_event("boss_psu_tip", {}, "none")]
+
+
 func _prepare() -> void:
 	_surge = r.round_no % Game.const_int("BB_PSU_SURGE_PERIOD") == 0
 	var options: Array = ["attack", "defend"]
