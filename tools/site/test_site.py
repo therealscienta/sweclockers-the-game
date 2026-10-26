@@ -134,6 +134,14 @@ def main() -> int:
         def page() -> str:
             return (dl / "index.html").read_text(encoding="utf-8")
 
+        def shown() -> str:
+            """The page's releases before the "Äldre versioner" button (all of them when there is none)."""
+            return page().split('<details class="older">')[0]
+
+        def older() -> str:
+            """What the button opens."""
+            return page().partition('<details class="older">')[2]
+
         def live() -> str:
             return (game / "current" / "index.html").read_text(encoding="utf-8")
 
@@ -170,6 +178,10 @@ def main() -> int:
         check("Version 0.5.0" in page() and "Version 0.4.0" in page() and "0.6.0" not in page() and "0.7.0" not in page(),
               "the page lists them, without the draft and the release candidate")
         check("0.4.0" in page() and page().find("0.5.0") < page().index("0.4.0") and page().count("Senaste") == 1, "newest first, one Latest badge")
+        check("Version 0.5.0" in shown() and "Senaste" in shown() and "Version 0.4.0" not in shown()
+              and "Äldre versioner</summary>" in page() and "Version 0.4.0" in older() and "Version 0.5.0" not in older(),
+              "only the newest version is shown, and the older one is behind the Äldre versioner button")
+        check("files/v0.4.0/" in older() and "files/v0.5.0/" in shown(), "the older version's download link is in the button's list")
         check("6 november 2026" in page(), "dates are in Swedish")
         check(page().count("data:image/png;base64,") == 2 and 'alt="SweClockers: The Game"' in page() and "__TITLE" not in page(),
               "the page shows the title screen's logo and backdrop, inlined")
@@ -251,6 +263,8 @@ def main() -> int:
         check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.5.1", "v0.6.1"], "downloads hold the newest patch of each line only")
         check("Version 0.6.1" in page() and "Version 0.5.1" in page() and "Version 0.6.0" not in page() and "Version 0.5.0" not in page()
               and page().count("Senaste") == 1, "the page lists the newest patch of each line, with one Latest badge")
+        check("Version 0.6.1" in shown() and "Version 0.5.1" in older() and "Version 0.5.1" not in shown(),
+              "the newest patch of the newest line is shown, the older line's is behind the button")
         check(os.readlink(game / "current") == "v0.6.1", "the game is the Latest release, the newest patch")
         check(any(u.startswith("https://download.test/files/v0.6.0/") for u in fake.purges)
               and any(u.startswith("https://download.test/files/v0.5.0/") for u in fake.purges),
@@ -263,6 +277,11 @@ def main() -> int:
         check(r.returncode == 1 and "SHA256.txt says" in r.stderr + r.stdout, "a patch whose zip does not match SHA256.txt fails the pass", r.stdout + r.stderr)
         check(sorted(p.name for p in (dl / "files").iterdir()) == ["v0.5.1", "v0.6.1"] and "Version 0.6.1" in page(),
               "and it does not take its predecessor's place on the downloads")
+
+        fake.releases = [dict(x, latest=True) for x in fake.releases if x["tag_name"] == "v0.6.1"]
+        r = run_sync(root, port, "--once")
+        check(r.returncode == 0 and "Version 0.6.1" in page() and '<details class="older">' not in page() and "Äldre versioner</summary>" not in page(),
+              "one release alone: no Äldre versioner button", r.stdout + r.stderr)
 
         repo = HERE.parent.parent
         for copy, original in (("title_logo.png", "assets/ui/spr_ui_title_logo_logo.png"), ("title_backdrop.png", "assets/backdrops/bg_title_screen.png")):

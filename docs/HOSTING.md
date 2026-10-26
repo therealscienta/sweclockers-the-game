@@ -2,7 +2,7 @@
 
 Dennis decided on 22 Oct to host the web build himself: on his own machine, with an nginx reverse proxy on that host and Cloudflare's proxy in front. A GitHub Actions workflow builds the image and publishes it to GitHub's container registry (ghcr.io), and the server pulls it. This is the one page for all of it.
 
-**The release sites (24 Oct)** are a second, separate setup: `swecthegame.se` plays the release GitHub marks Latest and `download.swecthegame.se` lists the Windows zip of the newest patch of each line (1.0.3, 1.1.2, 1.2.7), both filled from the GitHub Releases by `tools/site/`. See "The release sites" below; the rest of this page is the per-commit image.
+**The release sites (24 Oct)** are a second, separate setup: `swecthegame.se` plays the release GitHub marks Latest and `download.swecthegame.se` shows the Windows zip of the newest version (1.2.7) and keeps the newest patch of each older line (1.0.3, 1.1.2) behind an "Äldre versioner" button, both filled from the GitHub Releases by `tools/site/`. See "The release sites" below; the rest of this page is the per-commit image.
 
 ```
 visitor --HTTPS--> Cloudflare --HTTPS (Full strict)--> nginx on the host --HTTP--> container, 127.0.0.1:8080
@@ -166,7 +166,7 @@ The first needs only curl: the page and the engine files come back, `index.wasm`
 
 ## The release sites
 
-Dennis decided on 23 Oct that releases, not commits, go public: `https://swecthegame.se/` plays the release GitHub marks Latest (a page with the logo, the link "Ladda ned och kör spelet lokalt" and the game in a frame that `/spela/` fills), and `https://download.swecthegame.se/` is a Swedish page with the Windows zip of the newest patch of each line (drafts and release candidates are left out; a zip that a newer patch of its line passes is removed from the server, purged from Cloudflare, and stays on GitHub; 25 Oct, `docs/GIT-STRATEGY.md`, "Versions"). Nothing is built on the server and nothing reaches in from GitHub: the server polls.
+Dennis decided on 23 Oct that releases, not commits, go public: `https://swecthegame.se/` plays the release GitHub marks Latest (a page with the logo, the link "Ladda ned och kör spelet lokalt" and the game in a frame that `/spela/` fills), and `https://download.swecthegame.se/` is a Swedish page with the Windows zip of the newest version and, behind an "Äldre versioner" button (a `<details>`, no script; site image 1.5.0, 26 Oct), the newest patch of each older line (drafts and release candidates are left out; a zip that a newer patch of its line passes is removed from the server, purged from Cloudflare, and stays on GitHub; 25 Oct, `docs/GIT-STRATEGY.md`, "Versions"). Nothing is built on the server and nothing reaches in from GitHub: the server polls.
 
 ```
 tag vX.Y.Z -> release.yml -> GitHub Release (web zip, windows zip, SHA256.txt)

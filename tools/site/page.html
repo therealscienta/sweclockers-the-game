@@ -30,6 +30,12 @@ a{color:var(--accent)}
 .btn:hover,.btn:focus-visible{filter:brightness(1.1)}
 .btn.secondary{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
 .hash{font-size:.8rem;color:var(--muted)}
+/* "Äldre versioner": a <details> styled as the secondary button, so it opens with no script. */
+.older{margin:0 0 .9rem}
+.older summary{cursor:pointer;list-style:none;margin:.2rem 0 .9rem}
+.older summary::-webkit-details-marker{display:none}
+.older summary::after{content:" \25BE"}
+.older[open] summary::after{content:" \25B4"}
 code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--code);border-radius:4px;padding:.05rem .3rem;overflow-wrap:anywhere}
 ol{padding-left:1.3rem}
 li{margin:.3rem 0}

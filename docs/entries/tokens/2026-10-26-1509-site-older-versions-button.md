@@ -1,0 +1,1 @@
+| 2026-10-26 | Release sites: older versions behind a button | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | `tools/site/sync.py`, `page.html`, `test_site.py` (runs here), `VERSION` 1.5.0 and three doc passages; no game code changed |
