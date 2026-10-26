@@ -448,7 +448,11 @@ def check_room(rid, spec):
     return out
 
 
-LANDINGS = {"O1": (4, 14, "s"), "O2": (13, 3, "s")}
+# Where the Moderator throws the player out to. check_s16's `fair` part holds every straight run from a landing to every way out to
+# MOD_ESCAPE_MARGIN tiles ahead of him. O2 landed at (13, 3) until 26 Oct: his reading-order spawn was (5, 3) on the same road and the
+# shortest run to O1's door went towards him, 4 tiles to spare, so O1 could hardly be entered; from (11, 3) he appears at (3, 3) and the run
+# turns down the lane at once, 7 tiles to spare.
+LANDINGS = {"O1": (4, 14, "s"), "O2": (11, 3, "s")}
 
 
 def main():
