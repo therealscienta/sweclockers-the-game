@@ -9,7 +9,7 @@ boss_troll_intent_gold_short,Guldtumme!,Intent on page 3: a gold bait (the line 
 boss_troll_intent_red_short,Trollmat!,Intent on page 3 (the red '!'): a red bait.,12
 boss_troll_trick_intal,Knep: Intals klockfrekvens,Page 3 intent: the trick he borrows this round (Intal-fanboy's Klockfrekvens).,36
 boss_troll_trick_spam,Knep: Spambottens kloner,Page 3 intent: the trick he borrows this round (Spambotten's copies).,36
-boss_troll_trick_gnall,Knep: Gnällspikens gnäll,"Page 3 intent: the trick he borrows this round (Gnällspiken's Gnäll, Tilt).",36
+boss_troll_trick_gnall,Knep: Gnällspikens gnäll,"Page 3 intent: the trick he borrows this round (Gnällspiken's Gnäll, Triggad).",36
 boss_troll_trick_pedant,Knep: Besserwisserns spärr,Page 3 intent: the trick he borrows this round (Besserwissern's block on your last action).,36
 boss_troll_catch,Du fångar en guldtumme! {n}/{need},An Argumentera on a gold bait. {n} is the gold Likes held now and {need} what a charge takes.,36
 boss_troll_catch_ready,Guldtummar {n}/{need}!\nDin Källhänvisning är laddad.,An Argumentera on a gold bait that fills the charge.,72

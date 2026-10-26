@@ -168,7 +168,7 @@ D3 ★ Var någon diskussion orättvis eller omöjlig? Vilken fiende, vilken niv
 D4 ★ Fastnade du, så att du inte visste vad du skulle göra eller vart du skulle gå?
      Var, hur länge och vad löste det?
 
-D5   Vad förstod du inte i diskussionerna? Till exempel Fokus, Tilt, Lagg,
+D5   Vad förstod du inte i diskussionerna? Till exempel Fokus, Triggad, Lagg,
      Spamkopior, Fisketrollets "!" eller att Besserwissern spärrade en handling.
 
 D6   Marknad och Dagens fynd: kunde du se skillnad på ett riktigt fynd och en bluff?

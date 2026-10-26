@@ -37,9 +37,9 @@ battle_log_special_miss,Länken var död. Missar målet!,Special miss.,36
 battle_log_focus_low,För lite Fokus.\nKällhänvisning kostar {n}.,Special (the Källhänvisning menu row) chosen without enough FOCUS. {n} is B_SPECIAL_COST.,72
 battle_log_item_use,Du använder {item}.,Item used. Followed by the item's own effect line.,36
 battle_log_item_heal,Du återfår {hp} HP.,Healing item result.,36
-battle_log_item_cure_tilt,Tilt är borta.,Item result: only Tilt was on and the cure took it away.,24
+battle_log_item_cure_tilt,Du är lugn igen.,Item result: only Triggad (id tilt) was on and the cure took it away.,24
 battle_log_item_cure_lagg,Lagg är borta.,Item result: only Lagg was on and the cure took it away.,24
-battle_log_item_cure_both,Tilt och Lagg är borta.,Item result: Tilt and Lagg were both on and the cure took them away.,24
+battle_log_item_cure_both,Du är lugn och laggfri.,Item result: Triggad and Lagg were both on and the cure took them away.,24
 battle_log_item_focus,Du återfår {n} Fokus.,Item result: FOCUS gained from an item. {n} is the FOCUS actually gained (0 gives no line).,36
 battle_log_item_none,Du har inga prylar att använda.,Item menu chosen with no consumables.,36
 battle_log_flee_ok,Du lämnar tråden i tysthet.,Flee succeeded.,36
@@ -58,7 +58,7 @@ battle_trick_pedant_block,Besserwissern spärrar din senaste\nhandling!,Besserwi
 battle_trick_pedant_blocked,Den handlingen är spärrad.\nVälj något annat.,Shown when the player picks the blocked action.,72
 battle_trick_whiner_steal_one,Gnällspiken snor {n} upp-tumme.,Gnällspiken steals Likes on a hit. {n} is TRICK_WHINER_STEAL (1 as shipped).,36
 battle_trick_whiner_steal_other,Gnällspiken snor {n} upp-tummar.,Plural of the line above.,36
-battle_trick_whiner_gnall,Gnällspiken gnäller. Du får Tilt!,"Gnällspiken's Gnäll turn: Tilt, no damage.",36
+battle_trick_whiner_gnall,{enemy} gnäller.\nDu blir triggad!,"Gnällspiken's Gnäll turn: Triggad (id tilt), no damage. Stortrollet borrows it on page 3, so {enemy} names whoever whines.",72
 battle_trick_spam_clone,Spambotten klonar sig!,Spambotten adds a copy.,36
 battle_trick_spam_lagg,Maxat med kopior! Tråden laggar.,Three copies apply Lagg.,36
 battle_trick_scalper_aim,Skalpbotten siktar på din väska.,Skalpbotten before the steal round (TRICK_SCALPER_STEAL_ROUND): lines up.,36
@@ -73,14 +73,14 @@ battle_trick_intal_reset,Du sänker tempot. Klockan\nåterställs.,Defend resets
 battle_trick_amdo_heal,Valuta för pengarna! {enemy}\nläker {hp} HP.,AMDÖ-fanboy heals after you use an item. {hp} is the HP healed.,72
 battle_trick_nvidja_up,Exklusiv funktion!\nKällhänvisning studsar.,Nvidja-fanboy '!' turn: the next Special (Källhänvisning) is reflected for two rounds.,72
 battle_trick_nvidja_reflect,Källhänvisningen studsar tillbaka!\n-{hp} HP.,A Special (Källhänvisning) hit the reflect. {hp} is the HP lost.,72
-battle_status_tilt,Tilt,Status badge: hit chance down.,12
+battle_status_tilt,Triggad,"Status badge: hit chance down (id tilt). Swedish internet slang for provoked, which is what a troll is after.",12
 battle_status_lagg,Lagg,Status badge: damage down.,12
 battle_status_klock,Överklockad,Status badge: Intal stacks.,12
 battle_status_reflect,Studs,Status badge: Nvidja reflect (the bounce of Exklusiv funktion).,12
 battle_status_blocked,Spärrad,Status badge: the action blocked by Besserwissern.,12
-battle_status_tilt_on,Tilt! Du träffar sämre\ni {n} omgångar.,Tilt applied. {n} is TILT_ROUNDS.,72
-battle_status_lagg_on,Lagg! Mindre skada\ni {n} omgångar.,Lagg applied. {n} is LAGG_ROUNDS.,72
-battle_status_tilt_off,Tilt gick över.,Tilt ended.,36
+battle_status_tilt_on,Du träffar sämre i {n} omgångar.,"Triggad applied; shown after battle_trick_whiner_gnall (which names it). One paragraph with no line break: the battle box wraps it to two lines (about 17 characters each) and may turn the page at any line break, so a break here could leave the end of the sentence alone on the next page. {n} is TILT_ROUNDS.",36
+battle_status_lagg_on,Du slår svagare i {n} omgångar.,"Lagg applied; shown after battle_trick_spam_lagg (which names the lag). One paragraph with no line break, as battle_status_tilt_on. {n} is LAGG_ROUNDS.",36
+battle_status_tilt_off,Du är inte triggad längre.,Triggad ended.,36
 battle_status_lagg_off,Lagg gick över.,Lagg ended.,36
 battle_faction_adv,Ditt läger har övertaget!,Chip camp beats the enemy's camp (x1.25).,36
 battle_faction_dis,Fel läger. Mindre skada.,Chip camp loses to the enemy's camp (x0.8).,36

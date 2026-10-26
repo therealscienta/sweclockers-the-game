@@ -5,7 +5,7 @@ battle_special_header,Välj ett knep,Special list header.,20
 battle_special_kallhanvisning_desc,Dubbel skada.\nRensar spamkopior.\nKostar {n} Fokus.,Special list help for Källhänvisning. {n} is its cost.,72
 battle_special_faktakoll_desc,"Bryter spärr och\nStuds. Skada x1,5.\nKostar {n} Fokus.",Special list help for Faktakoll (taught by boss 1). {n} is its cost.,72
 battle_special_citera_desc,Skickar tillbaka\nsenaste träffen.\nKostar {n} Fokus.,Special list help for Citera (taught by boss 2). {n} is its cost.,72
-battle_special_kylpasta_desc,"Rensar klocka,\nTilt och Lagg.\nKostar {n} Fokus.",Special list help for Kylpasta (taught by boss 3). {n} is its cost.,72
+battle_special_kylpasta_desc,"Rensar klocka,\nTriggad och Lagg.\nKostar {n} Fokus.",Special list help for Kylpasta (taught by boss 3). {n} is its cost.,72
 battle_special_name_faktakoll,Faktakoll,Special list row: the name of the Special taught by boss 1.,14
 battle_special_name_citera,Citera,Special list row: the name of the Special taught by boss 2.,14
 battle_special_name_kylpasta,Kylpasta,Special list row: the name of the Special taught by boss 3.,14

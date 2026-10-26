@@ -1,6 +1,6 @@
 key,sv,_context,_max_chars
 boss_gpu_win,Vad var det jag sa? Helt normalt.,GrillForce's line when it beats the player.,36
-boss_gpu_phase2,Överklockat! Det är en funktion.\nInte en brand.,GrillForce passes half HP: page 2 (the Heat rises faster and the Kokning hits harder).,72
+boss_gpu_phase2,Överklockat! 94 grader var bara\nuppvärmningen.,GrillForce passes half HP: page 2 (the Heat rises faster and the Kokning hits harder).,72
 boss_gpu_intent_steam,Det ryker! Du träffar sämre nu.,Intent while the Heat is in the steam: the player's hit chance is lower.,36
 boss_gpu_intent_boil,Se upp! GrillForce kokar över!,Intent in the round the Heat reaches 100 (the red '!'): the Kokning. A Håll god ton halves it.,36
 boss_gpu_intent_throttle,GrillForce är strypt! Slå hårt!,Intent in the throttle round: the boss loses its turn and the player's damage is raised.,36

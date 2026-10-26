@@ -27,7 +27,7 @@ Draft for M2 · 2026-10-17, revised the same day for the Marknad and Dagens fynd
 
 | Group | Items (grade) |
 |---|---|
-| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Tilt and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies), Voltpryl (hits 4x Attack, 25 % backfire for 15 % max HP, never lethal; retuned in the M6 balance pass, PR #143); all Bra produkt |
+| Consumables | Kopp kaffe (heal 15), LAN-pizza (heal 30), Ignoreringslista (repel), Omstartsknapp (cures Triggad and Lagg), Energidryck (+3 FOCUS), Spamfilter (clears copies), Voltpryl (hits 4x Attack, 25 % backfire for 15 % max HP, never lethal; retuned in the M6 balance pass, PR #143); all Bra produkt |
 | Chips (3 neutral, 3 camp) | Överklockad dualcore (Missar målet, ATK 3), Hyfsad quadcore (Bra, 4), Kärnkraft 8 (Utmärkt, 6); Intal Kärna 9 (Bra, 4), AMDÖ Trådrivaren (Bra, 4), GrillForce Spis 60 (Bra, 5) |
 | Cooler, PSU | Luftkylare Orkan (Bra, DEF 2), Nätagg Stabil 750 (Bra, HP 14; 12 until the M6 balance pass, PR #143) |
 | Key | Monsterkortet (Toppklass, the Crysis GPU), Strömkabel (the Kabel), Garantibevis (Eljätten sells it; one use, covers a Marknad purchase), Returkvitto (comes with a NetOffNet purchase) |

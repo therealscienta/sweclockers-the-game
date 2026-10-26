@@ -1,0 +1,1 @@
+| 2026-10-26 | Text notes from play, the battle-box line breaks and Tilt to Triggad | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Option cards for each note; `locale/sections/` (19 rows), the design docs, the playtest kit, the asset list, the constants' notes and the forge notes |
