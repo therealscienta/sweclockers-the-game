@@ -13,6 +13,8 @@ const BLINK_SEC := 0.4
 ## A press of A this soon after the notice came up is the one that closed the line before it, not an answer.
 const GUARD_SEC := 0.4
 const PANEL := Rect2(24, 34, 272, 112)
+## The margin the lines keep from both sides of the panel: at 8 px a character a line is 31 characters at most (the check measures it).
+const MARGIN := 12.0
 
 var _ctx: Dictionary = {}
 var _age := 0.0
@@ -40,9 +42,9 @@ func begin(ctx: Dictionary) -> void:
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(heading)
 	_label(Loc.text("ban_title"), Vector2(0, 2), heading, Palette.PAPER).size.x = heading.size.x
-	_label(Loc.text("ban_reason"), Vector2(12, 28), panel, Palette.PAPER)
-	_label(Loc.text("ban_until"), Vector2(12, 48), panel, Palette.MIST)
-	_label(Loc.text("ban_cost", {"likes": int(ctx.get("ban_likes", 0))}), Vector2(12, 78), panel, Palette.GOLD)
+	_label(Loc.text("ban_reason"), Vector2(MARGIN, 28), panel, Palette.PAPER)
+	_label(Loc.text("ban_until"), Vector2(MARGIN, 46), panel, Palette.MIST)  # three lines, so the cost has moved down to make room
+	_label(Loc.text("ban_cost", {"likes": int(ctx.get("ban_likes", 0))}), Vector2(MARGIN, 84), panel, Palette.GOLD)
 	_more = _label(char(0x2193), Vector2(PANEL.size.x - 20.0, PANEL.size.y - 18.0), panel, Palette.PAPER)
 
 
