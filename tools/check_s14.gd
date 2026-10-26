@@ -512,7 +512,7 @@ func _check_ending() -> void:
 	var numbers: Dictionary = _ending.numbers()
 	var want_lines: Array[String] = [numbers.time, numbers.rank, numbers.likes, numbers.points, numbers.collect]
 	_expect(screen.stats_lines == want_lines, "the statistics show time, rank, Likes, Points, collectibles (%s)" % str(screen.stats_lines))
-	_expect(numbers.points == "Poäng: %d" % _profile.points and numbers.likes == "Upp-tummar: %d" % _profile.likes and numbers.rank == "Rang: %s" % _profile.rank_name(), "from the profile (%s)" % str(numbers))
+	_expect(numbers.points == "Inlägg: %d" % _profile.points and numbers.likes == "Upp-tummar: %d" % _profile.likes and numbers.rank == "Rang: %s" % _profile.rank_name(), "from the profile (%s)" % str(numbers))
 	_expect(numbers.verdict == Loc.text("ending_rank_%d" % (_profile.rank + 1)), "the verdict follows the rank (%s)" % numbers.verdict)
 	_expect(not numbers.has("cheat"), "no cheat line without the Konami code")
 	_expect(_profile.has_flag("ending_done"), "the flag ending_done is set")

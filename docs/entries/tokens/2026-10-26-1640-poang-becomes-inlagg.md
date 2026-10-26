@@ -1,0 +1,1 @@
+| 2026-10-26 | Text, Points shown as inlägg | Claude Code (cloud) | Claude Sonnet 5.5 | 0 | ≈ TBD | estimate from the usage page, method to describe | Points read as inlägg in the HUD, stats and reward lines; code and saves unchanged |

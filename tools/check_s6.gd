@@ -216,9 +216,9 @@ func _check_rules() -> void:
 	p.new_game()
 	_expect(p.gate_need("flag:crysis_gpu") == "" and p.gate_need("nonsense") == "" and p.gate_need("boss:9") == "", "an atom with no words answers an empty line")
 	_expect(p.perk_text(0) == "" and p.perk_text(1) == "Du kan pruta på Marknad." and p.perk_text(2).begins_with("Fler fyndannonser på Marknad.\n") and p.perk_text(3).begins_with("Du får 5 % mer när du säljer.\n") and p.perk_text(5) == "Du står kvar på 1 HP en gång.", "each rank above Nybörjare has its perk line, Entusiast with its 5 %, and from Veteran the one of the battle (V14: tools/check_perks.gd)")
-	_expect(p.next_rank_text() == "Nästa rang om 100 poäng", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
+	_expect(p.next_rank_text() == "Nästa rang om 100 inlägg", "Nybörjare is 100 Points from Medlem (%s)" % p.next_rank_text())
 	p.points = 790
-	_expect(p.next_rank_text() == "Nästa rang om 10 poäng", "the next rank counts down (%s)" % p.next_rank_text())
+	_expect(p.next_rank_text() == "Nästa rang om 10 inlägg", "the next rank counts down (%s)" % p.next_rank_text())
 	p.points = 2200
 	_expect(p.next_rank_text() == "", "Legend has no next rank")
 	_restore(p, got)
@@ -424,7 +424,7 @@ func _check_session() -> void:
 	_expect(_ow.gate_check.get_object() == p, "the overworld asks Profile about gates")
 	_expect(s.has_save(), "the new game is saved at once")
 	_expect(hud.visible and hud._band.position == Vector2(0, 2), "the HUD band sits at the top left in S1")
-	_expect(hud._likes.text == str(_game.const_int("START_LIKES")) and hud._points.text == "0 poäng" and hud._hp_numbers.text == "30/30", "the HUD shows the starting Likes, 0 poäng and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
+	_expect(hud._likes.text == str(_game.const_int("START_LIKES")) and hud._points.text == "0 inlägg" and hud._hp_numbers.text == "30/30", "the HUD shows the starting Likes, 0 inlägg and 30/30 HP (%s, %s, %s)" % [hud._likes.text, hud._points.text, hud._hp_numbers.text])
 	_expect(hud._hp_bar.fill_width() == 48 and hud._hp_bar.value > 0.5, "a full HP bar fills its 48 px, in the lime state")
 	_expect(hud._band_pieces.size() == 20 and hud._band_pieces.all(func(piece: TextureRect) -> bool: return not piece.flip_v and piece.texture != null), "the band is P-06's 20 pieces (cap, 18 middles, cap), the rim at the bottom")
 	_expect(hud._points.visible and not hud._rank_label.visible and hud._rank_label.text == "Nybörjare", "the Points show first, and the rank (%s) takes their slot later" % hud._rank_label.text)
@@ -439,7 +439,7 @@ func _check_session() -> void:
 	p.add_likes(5)
 	p.add_points(30)
 	await _frames(2)
-	_expect(hud._likes.text == str(_game.const_int("START_LIKES") + 5) and hud._points.text == "30 poäng", "the HUD follows Likes and Points (%s, %s)" % [hud._likes.text, hud._points.text])
+	_expect(hud._likes.text == str(_game.const_int("START_LIKES") + 5) and hud._points.text == "30 inlägg", "the HUD follows Likes and Points (%s, %s)" % [hud._likes.text, hud._points.text])
 	var data := _saved()
 	_expect(data.get("likes") == float(_game.const_int("START_LIKES") + 5) and data.get("points") == 30.0, "a Likes or Points change is autosaved")
 	p.hp = 10
@@ -514,7 +514,7 @@ func _check_session() -> void:
 	_expect(hud._banners.size() == banner_before + 1, "a rank-up queues the banner")
 	await _frames(2)
 	_expect(hud._banner.visible and hud._banner_title.text == "Ny rang!" and hud._banner_body.text == "Du är nu Medlem.\nHP fylldes på.", "the rank-up banner reads Ny rang! / Du är nu Medlem.")
-	_expect(hud._banner_perk.text == "Du kan pruta på Marknad." and hud._banner_next.text == "Nästa rang om %d poäng" % (300 - p.points), "and says what Medlem gives and what Veteran takes (%s, %s)" % [hud._banner_perk.text, hud._banner_next.text])
+	_expect(hud._banner_perk.text == "Du kan pruta på Marknad." and hud._banner_next.text == "Nästa rang om %d inlägg" % (300 - p.points), "and says what Medlem gives and what Veteran takes (%s, %s)" % [hud._banner_perk.text, hud._banner_next.text])
 	var banner_text: String = " ".join([hud._banner_title.text, hud._banner_body.text, hud._banner_perk.text, hud._banner_next.text])
 	_expect(hud._banner_left >= _game.read_sec(banner_text) - 0.1, "the banner stays up as long as it takes to read it all (%.2f s)" % hud._banner_left)
 	_expect(hud._banner.size.y == 66.0 and hud._banner.position.x >= 0.0 and hud._banner.position.x + hud._banner.size.x <= 320.0, "and fits the screen (%s)" % str(hud._banner.size))
