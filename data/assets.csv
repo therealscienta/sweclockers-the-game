@@ -152,7 +152,7 @@ fire,fx,16x16,flame:4,all,P1,"Fire: orange and gold flame, four frames; also the
 heat_shimmer,fx,16x16,wave:4,all,P1,Heat shimmer: wavy mist dither lines; also the stage zone tile
 title_screen,backdrop,320x180,bg:1,all,P2,Title and entry art: mascot in front of the forum index skyline
 toppklass_big,award,32x32,icon:1,all,P2,"32 px badge, no text: orange plate, paper star"
-utmarkt_big,award,32x32,icon:1,all,P2,"32 px badge, no text: blue plate, double thumbs-up"
+utmarkt_big,award,32x32,icon:1,all,P2,"32 px badge, no text: blue plate, two thumbs-up (sky behind on the upper right, paper in front)"
 bra_produkt_big,award,32x32,icon:1,all,P2,"32 px badge, no text: dark plate, paper thumbs-up"
 missar_malet_big,award,32x32,icon:1,all,P2,"32 px badge, no text: paper plate, target, red arrow in the bullseye"
 undvik_big,award,32x32,icon:1,all,P2,"32 px badge, no text: red plate, paper thumbs-down"
