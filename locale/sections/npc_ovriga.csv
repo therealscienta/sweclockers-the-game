@@ -7,7 +7,7 @@ npc_ovriga_stammisen_idle_2,Har du läst tråden? Nej. Det har\ningen.,"Stammise
 npc_ovriga_stammisen_idle_3,Vi håller oss till ämnet. Vilket\när oklart.,"Stammisen O1 idle bark, variant 3 of 3.",72
 npc_ovriga_stammisen_hint_derail,Håll koll på Moderatorn. Första\ngången får du en varning. Nästa\ngång är dörren inte din.,"Stammisen O1 hint: the front doors of O1 and O2 are the Moderator's trap: the first entry gets a warning, the next one starts his chase (S16, docs/GDD-tech.md section 28).",108
 npc_ovriga_stammisen_hint_help,"Svara på frågan som ställdes, inte\npå den du hade velat få.","Stammisen O1 hint toward the O2 help post: answer the question, do not derail.",72
-npc_ovriga_stammisen_hint_boss,Stortrollet kastar bete. Guldmynt är\nbra. Röda mynt är bete. Ta inte dem.,Stammisen O1 hint: boss 4 throws gold coins (charge a stomp) and red Undvik coins (hurt).,72
+npc_ovriga_stammisen_hint_boss,Stortrollet kastar bete. Fånga guld\nmed Argumentera. Ignorera det röda.,Stammisen O1 hint: boss 4 posts gold bait (caught with Argumentera; two charge Källhänvisning) and red bait (Argumentera on it hurts).,72
 npc_ovriga_stammisen_hint_enemies,"Här finns alla sorter. Använd det du\nhar lärt dig, inget annat funkar.","Stammisen O1 hint: Ö has every troll, bot and fan camp.",72
 npc_ovriga_stammisen_after_help,Du svarade på frågan. Det är mer än\nmånga gör här.,"Stammisen O1, after the O2 help post is answered correctly.",72
 npc_ovriga_stammisen_after_news_1,"Din kommentar hamnade på sida 92.\nTråden tackar. Ingen vet varför.","Stammisen, O1, after the news comment has paid out (any tone), box 1 of 2. The pizza thread was on page 91.",72

@@ -16,7 +16,7 @@ listing_l07_desc,"Hallå! Dagens deal, bara idag!\nHett pris på ett hett kort."
 listing_l08_title,Energidryck,"Title of listing template L08 (webhallon, clerk, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
 listing_l08_desc,Hallå! Ny deal varje timme!,"Body text of listing template L08 (webhallon, clerk, legit, hidden award bra_produkt).",72
 listing_l09_title,"GrillForce Spis 60, SUPERREA","Title of listing template L09 (webhallon, clerk, hype, hidden award bra_produkt). Fake sale: a REA priced above the normal post; the text tells it (the price was raised before the sale). Title text kept as in data/listings.csv.",30
-listing_l09_desc,"HALLÅ! SUPERREA! Ordinarie pris\nhöjt i går, så rabatten är enorm!","Body text of listing template L09 (webhallon, clerk, hype, hidden award bra_produkt). Fake sale: a REA priced above the normal post; the text tells it (the price was raised before the sale).",72
+listing_l09_desc,"HALLÅ! SUPERREA! Ordinarie pris\nhöjt igår, så rabatten är enorm!","Body text of listing template L09 (webhallon, clerk, hype, hidden award bra_produkt). Fake sale: a REA priced above the normal post; the text tells it (the price was raised before the sale).",72
 listing_l10_title,Luftkylare Orkan,"Title of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt). Staple. Title text kept as in data/listings.csv.",30
 listing_l10_desc,Kyler som ett kylskåp. Nästan.,"Body text of listing template L10 (eljatten, clerk, legit, hidden award bra_produkt). Staple.",72
 listing_l11_title,Garantibevis,"Title of listing template L11 (eljatten, clerk, legit, hidden award bra_produkt). Staple. Eljätten sells the Garantibevis; the text must match item_key_garantibevis_desc. Title text kept as in data/listings.csv.",30
@@ -57,7 +57,7 @@ listing_m04_title,"AMDÖ Trådrivaren, begagnad","Title of listing template M04 
 listing_m04_desc,Fungerar fint. Pris kan diskuteras.,"Body text of listing template M04 (marknad, veteran, legit, hidden award bra_produkt).",72
 listing_m05_title,"GrillForce Spis 60, begagnad","Title of listing template M05 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
 listing_m05_desc,Har aldrig kokat. Ärligt talat.,"Body text of listing template M05 (marknad, veteran, legit, hidden award bra_produkt).",72
-listing_m06_title,"Nätagg Stabil 750, begagnad","Title of listing template M06 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
+listing_m06_title,"Nätagg Stabil 750, begagnat","Title of listing template M06 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
 listing_m06_desc,Ett år gammal. Kvitto finns.,"Body text of listing template M06 (marknad, veteran, legit, hidden award bra_produkt).",72
 listing_m07_title,"Luftkylare Orkan, begagnad","Title of listing template M07 (marknad, veteran, legit, hidden award bra_produkt). Title text kept as in data/listings.csv.",30
 listing_m07_desc,Lite damm. Fläkten surrar fint.,"Body text of listing template M07 (marknad, veteran, legit, hidden award bra_produkt).",72

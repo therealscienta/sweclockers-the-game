@@ -16,7 +16,7 @@ npc_hub_stammisen_hint_zones,Kabelhärvorna norrut är inte pynt.\nDär bor trol
 npc_hub_stammisen_hint_coffee,Kaffemaskinen i varje klistrad tråd\när gratis. Den läker det mesta.,"Hint: the Kaffemaskin rest point (full heal, cures statuses, unlimited).",72
 npc_hub_stammisen_hint_marknad_1,"På Marknad: är priset för bra för\natt vara sant, så är det inte sant.",Hint: Marknad scams. Price far below the shown grade.,72
 npc_hub_stammisen_hint_marknad_2,"Kolla betyget, priset och säljaren.\nMissar du ett av dem får du betala.","Hint: Marknad tells (grade, price, seller). The joke is the double meaning of 'får betala'.",72
-npc_hub_stammisen_hint_fynd,Dagens fynd: butikerna säljer bara\nnytt. Men alla REA är inte billiga.\nJämför med vanligt pris.,"Hint: in Fyndtrådar the shops sell only their own new goods, and one post a cycle is a fake sale (a REA above the normal price).",108
+npc_hub_stammisen_hint_fynd,Dagens fynd: butikerna säljer bara\nnytt. Men inte varje REA är billig.\nJämför med vanligt pris.,"Hint: in Fyndtrådar the shops sell only their own new goods, and one post a cycle is a fake sale (a REA above the normal price).",108
 npc_hub_stammisen_hint_gate,Stationära datorer släpper bara in\nMedlemmar. Samla poäng först.,Hint: the rank gate for Stationära datorer (Medlem).,72
 npc_hub_stammisen_hint_awards,Betygen gäller allt. Toppklass är\nbäst och Undvik är precis vad det\nlåter som.,Hint: the Product Awards as quality grades.,108
 npc_hub_stammisen_hint_konami,"Det finns en gammal hemlighet:\nupp, upp, ner, ner, vänster, höger,\nvänster, höger, B, A. Säg inget.",Hint: the Konami cheat spelled out in words. Never hums the melody.,108
@@ -55,12 +55,12 @@ npc_hub_rules_saved,Du räddade Sajten. Det kräver tre\nvittnen och en bifogad 
 npc_hub_newbie_name,Nya medlemmen,"Name tag: the new member in S3 (class B, the story NPC of Ny medlem? Presentera dig här). Eager, anxious, takes everything literally. The first errand beyond S1: read Handla säkert på Marknad and talk to the two store reps.",24
 npc_hub_newbie_intro_1,"Hej! Jag är ny här. Jag skrev en\npresentation i tråden, men ingen\nsvarade. Är det normalt?","S3 Nya medlemmen, first talk, box 1 of 4.",108
 npc_hub_newbie_intro_2,Jag vågar inte posta något mer innan\njag vet hur Sajten funkar. Man ska\nvisst läsa de klistrade trådarna.,"S3 Nya medlemmen, first talk, box 2 of 4. Sets up the errand: the pinned threads.",108
-npc_hub_newbie_intro_3,Kan du läsa den klistrade tråden\nHandla säkert på Marknad åt mig?\nJag är rädd att bli lurad.,"S3 Nya medlemmen, first talk, box 3 of 4. The first half of the errand: step into M1 (flag seen_marknad_rules).",108
+npc_hub_newbie_intro_3,"Kan du läsa den klistrade tråden\n""Handla säkert på Marknad"" åt mig?\nJag är rädd att bli lurad.","S3 Nya medlemmen, first talk, box 3 of 4. The first half of the errand: step into M1 (flag seen_marknad_rules).",108
 npc_hub_newbie_intro_4,Och prata med Unet och Webhallon i\nFyndtrådar. De svarar visst på\nfrågor. Kom sen tillbaka!,"S3 Nya medlemmen, first talk, box 4 of 4. The second half of the errand: talk to the reps in F2 and F3 (flags met_rep_unet and met_rep_webhallon).",108
 npc_hub_newbie_wait_marknad,Har du hunnit till Marknad än? Jag\nsitter här och uppdaterar tråden.,"S3 Nya medlemmen, errand open, rotation entry that plays while the Marknad pinned thread is not read (flag seen_marknad_rules not set).",72
 npc_hub_newbie_wait_shops,Tack för Marknad! Nu vill jag veta\nvad butikerna i Fyndtrådar säger.,"S3 Nya medlemmen, errand open, rotation entry: Marknad is read, neither store rep is talked to.",72
 npc_hub_newbie_wait_unet,Webhallon är klar. Kvar är Unet i\nFyndtrådar. Frågor besvaras visst\ni ordning.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Webhallon done, Unet left.",108
-npc_hub_newbie_wait_webhallon,Unet är klar. Kvar är Webhallon. Jag\nhör att det går högt där.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Unet done, Webhallon left.",72
+npc_hub_newbie_wait_webhallon,Unet är klar. Kvar är Webhallon. Jag\nhör att det går högt till där.,"S3 Nya medlemmen, errand open, rotation entry: Marknad and Unet done, Webhallon left.",72
 npc_hub_newbie_wait_1,Ingen har svarat på mitt inlägg än.\nDet är lugnt. Jag uppdaterar bara.,"S3 Nya medlemmen, errand open, rotation entry with no condition (a rotation must have one).",72
 npc_hub_newbie_wait_2,Är det normalt att ingen svarar? Jag\nhar läst att man ska vara tålmodig.,"S3 Nya medlemmen, errand open, rotation entry with no condition.",72
 npc_hub_newbie_report_1,"Tillbaka! Du säger aldrig något, men\njag ser på dig att du inte lät dig\nlura på Marknad. Du kollade priset.","S3 Nya medlemmen, errand done, box 1 of 5. The mascot is silent, so the new member reads the answer from the player's face.",108
@@ -81,7 +81,7 @@ npc_hub_bugs_1,Bugg: jag kan inte gå genom väggar.\nStatus: fungerar som avset
 npc_hub_bugs_2,Bugg: Kaffemaskinen är gratis. Det\nkan inte vara meningen. Prio: hög.,"S4 Buggjägaren, rotation. The free coffee is a bug.",72
 npc_hub_bugs_3,Förslag: en knapp som gör allt\nbättre. Status: duplikat. Se tråden\nom en knapp som gör allt bättre.,"S4 Buggjägaren, rotation. A suggestion that is a duplicate of itself.",108
 npc_hub_bugs_4,Rapport: Stammisen upprepar sig.\nSvar från Stammisen: Det har\ndiskuterats förut.,"S4 Buggjägaren, rotation. Echoes Stammisen's idle line.",108
-npc_hub_bugs_5,Rapport: spelet pausas när jag\ntrycker på pausa. Jag har inte\nbett om det.,"S4 Buggjägaren, rotation. The pause menu as a bug.",108
+npc_hub_bugs_5,Rapport: spelet pausas när jag\ntrycker på paus. Jag har inte\nbett om det.,"S4 Buggjägaren, rotation. The pause menu as a bug.",108
 npc_hub_bugs_6,Bugg: det funkar inte hos mig.\nSvar: funkar hos mig. Stängd.,"S4 Buggjägaren, rotation. The classic: works on my machine.",72
 npc_hub_bugs_cheat,Jag såg dig skriva in en gammal kod.\nJag har rapporterat det som fusk.\nStatus: kan ej återskapa.,"S4 Buggjägaren, rotation entry that plays only after the Konami code was used (flag cheat_konami).",108
 npc_hub_bugs_troll,Rapport: Stortrollet har försvunnit.\nStatus: fungerar som avsett.,"S4 Buggjägaren, rotation entry that plays only after Stortrollet is down (flag boss_4).",72

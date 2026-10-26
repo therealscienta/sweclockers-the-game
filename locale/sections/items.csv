@@ -29,14 +29,14 @@ item_con_kaffe_desc,"Varm, svart och lagom bränd.\nHjälper mot det mesta.","In
 item_con_pizza_desc,En skiva fattas. Ingen erkänner\nnågot.,"Inventory description for con_pizza, two lines max.",72
 item_con_ignorelista_desc,Namn du slipper se. Betet håller sig\nborta en stund.,"Inventory description for con_ignorelista, two lines max.",72
 item_con_omstart_desc,Lösningen på det mesta. Enligt\nNetOffNet.,"Inventory description for con_omstart, two lines max.",72
-item_con_energi_desc,Ger fokus. Och lite hjärtklappning.,"Inventory description for con_energi, two lines max.",72
+item_con_energi_desc,Ger Fokus. Och lite hjärtklappning.,"Inventory description for con_energi, two lines max.",72
 item_con_spamfilter_desc,Skickar KLICKA HÄR rakt i tratten.,"Inventory description for con_spamfilter, two lines max.",72
 item_con_voltpryl_desc,"Slår hårt, men smäller ibland.\nVad kan gå fel?","Inventory description for con_voltpryl, two lines max. It is also the only text of the item in the battle Item list, so it says what it does.",72
 item_chip_dualcore_desc,"Två kärnor, ett brännmärke och stor\ntro på framtiden.","Inventory description for chip_dualcore, two lines max. Missar målet grade.",72
 item_chip_quadcore_desc,Fyra kärnor och inga överraskningar.\nPrecis som tanken var.,"Inventory description for chip_quadcore, two lines max.",72
 item_chip_karnkraft_desc,Åtta kärnor och en elräkning som\nsyns från rymden.,"Inventory description for chip_karnkraft, two lines max.",72
 item_chip_intal_desc,Blå kåpa och liten flagga. Fansen\ntar hand om resten.,"Inventory description for chip_intal, two lines max.",72
-item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Mer\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
+item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Fler\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
 item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"Inventory description for chip_nvidja, two lines max.",72
 item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
 item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
@@ -51,7 +51,7 @@ item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory 
 item_col_kylpasta_desc,Tom tub. Pastan gick åt. Kylningen\nockså.,"Inventory description for col_kylpasta, two lines max.",72
 item_col_bannhammare_desc,Liten klubba med rött band. Använd\nmed måtta.,"Inventory description for col_bannhammare, two lines max.",72
 item_junk_guldkabel_desc,Guldpläterad och objektivt testad.\nSkillnad: noll.,"Inventory description for junk_guldkabel, two lines max. The SweCable Wolverine 3000 April Fools theme, parody name, no article text.",72
-item_type_consumable,Förbrukning,Item type label: consumable.,16
+item_type_consumable,Förbrukningsvara,Item type label: consumable.,16
 item_type_gear,Utrustning,Item type label: gear.,16
 item_type_key,Nyckelföremål,Item type label: key item (outside the 12 inventory stacks).,16
 item_type_collectible,Samlarobjekt,Item type label: collectible.,16
@@ -61,9 +61,9 @@ item_slot_psu,Nätagg,Gear slot label: PSU.,12
 item_effect_heal,Läker {n} HP,Effect line: heal. {n} is the healed amount.,36
 item_effect_repel,Färre diskussioner i {n} steg,Effect line: Repel (encounter chance x0.3). {n} is the step count.,36
 item_effect_cure,Botar Tilt och Lagg,Effect line: cures the Tilt and Lagg statuses.,36
-item_effect_focus,+{n} Fokus i strid,Effect line: restores battle Focus. {n} is the amount.,36
+item_effect_focus,+{n} Fokus i en diskussion,Effect line: restores battle Focus. {n} is the amount.,36
 item_effect_clear_copies,Tar bort alla spamkopior,Effect line: clears all Spambotten copies in a battle.,36
-item_effect_volt,Slår {n} gånger så hårt som Attack,Effect line: the Voltpryl hit. {n} is VOLT_POWER (4).,36
+item_effect_volt,{n} gånger skadan av Argumentera,Effect line: the Voltpryl hit. {n} is VOLT_POWER (4).,36
 item_effect_backfire,Smäller {percent} %: -{n} % av max HP,"Effect line: the Voltpryl backfire. {percent} is VOLT_BACKFIRE_CHANCE as a percent, {n} VOLT_BACKFIRE_PCT as a percent of max HP.",36
 item_effect_atk,Attack +{n},Effect line: gear attack bonus at the item's grade.,24
 item_effect_def,Försvar +{n},Effect line: gear defence bonus at the item's grade.,24
@@ -73,7 +73,7 @@ item_effect_camp_intal,Läger: Intal,Effect line: Intal chip.,24
 item_effect_camp_amdo,Läger: AMDÖ,Effect line: AMDÖ chip.,24
 item_effect_camp_nvidja,Läger: Nvidja,Effect line: Nvidja chip.,24
 item_effect_gate_crysis,Öppnar grinden i Grafikkort,Effect line: Monsterkortet opens Grindvakten's gate if its true grade is Toppklass.,36
-item_effect_ride_on,Dubbel fart ute,Effect line of the Turbostolen: it doubles the step speed on the map (OW_RIDE_SPEED against OW_SPEED). Change it with that constant.,36
+item_effect_ride_on,Dubbel fart utomhus,Effect line of the Turbostolen: it doubles the step speed on the map (OW_RIDE_SPEED against OW_SPEED). Change it with that constant.,36
 item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömkabel removes the Inkomplett power penalty.,36
 item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
 item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36

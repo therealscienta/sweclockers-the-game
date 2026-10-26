@@ -19,9 +19,10 @@ Rädda Sajten från troll, spam och chipkrig. Ett fanspel för alla som någonsi
 | Tangent | Gör |
 |---|---|
 | Piltangenter eller WASD | Gå |
-| Z eller mellanslag (A) | Välj, prata, hoppa i banorna |
-| X (B) | Tillbaka, öppna väskan (håll nere i strid för att fly) |
+| Z eller mellanslag (A) | Välj, prata |
+| X (B) | Tillbaka, öppna väskan (håll nere för att lämna en diskussion) |
 | Esc eller P | Paus |
+| M | Karta |
 
 ## Windows säger att appen är okänd
 

@@ -144,7 +144,7 @@ func _check_data() -> void:
 		_expect(Loc.has(key), "the string %s exists" % key)
 	# the rank-up banner names the battle perk next to the one it had
 	_expect(_profile.perk_text(2).split("\n").size() == 2 and _profile.perk_text(2).contains("+1 Fokus"), "Veteran's banner adds the Fokus line (%s)" % _profile.perk_text(2))
-	_expect(_profile.perk_text(3).contains("tar ingen tur"), "Hedersmedlem's banner adds Snabbsvar (%s)" % _profile.perk_text(3))
+	_expect(_profile.perk_text(3).contains("tar inte turen"), "Hedersmedlem's banner adds Snabbsvar (%s)" % _profile.perk_text(3))
 	_expect(_profile.perk_text(4).contains("ny chans"), "Entusiast's banner adds Andra chansen (%s)" % _profile.perk_text(4))
 	_expect(_profile.perk_text(5).contains("1 HP") and not _profile.perk_text(5).contains("liv"), "Legend's banner names Sista ordet and no longer a stage life (%s)" % _profile.perk_text(5))
 	_expect(_profile.perk_text(1) == "Du kan pruta på Marknad.", "Medlem keeps haggling and nothing else")

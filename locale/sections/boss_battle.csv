@@ -4,5 +4,5 @@ boss_hud_page,Sida {n}/{count},Boss battle: the enemy plate's tag where a wild e
 boss_no_flee,Tråden är klistrad.\nDen går inte att lämna.,"Boss battle: Lämna tråden (hold B, or A on the row) is refused. Also the help line on that menu row.",72
 boss_locked,Tråden fick för många inlägg\noch blev låst.,Boss battle: after BB_TURN_LIMIT rounds the thread is locked. A fail with no penalty.,72
 boss_locked_header,Tråden blev låst.,Boss battle result header when the thread was locked.,24
-boss_lose_header,Du förlorade tråden.,Boss battle result header after a defeat.,24
+boss_lose_header,Du blev mållös.,Boss battle result header after a defeat.,24
 boss_fail_items,Prylarna du använde får du tillbaka.,Boss battle result: a defeat gives back the consumables the try used. Shown only when some were used.,36

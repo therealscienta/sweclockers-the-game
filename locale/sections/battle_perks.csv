@@ -1,5 +1,5 @@
 key,sv,_context,_max_chars
-battle_desc_item_quick,Första prylen i\ndiskussionen tar\ningen tur.,Menu help for the Prylar row while Snabbsvar (Hedersmedlem) is unspent: the first Item of a battle takes no turn (V14). Lines of at most 17 characters.,72
+battle_desc_item_quick,Första prylen i\ndiskussionen tar\ninte turen.,Menu help for the Prylar row while Snabbsvar (Hedersmedlem) is unspent: the first Item of a battle takes no turn (V14). Lines of at most 17 characters.,72
 battle_perk_quick,Snabbsvar!\nGratis pryl: du\nväljer igen.,Snabbsvar (Hedersmedlem): said after the first Item of a battle (V14).,72
 battle_perk_retry,Andra chansen!\nDu försöker igen.,Andra chansen (Entusiast): said when the first miss of an Attack or Special is rolled again (V14); the hit's or the miss's line follows.,72
 battle_perk_last_stand,Sista ordet!\nDu står kvar\npå 1 HP.,Sista ordet (Legend): said after the first hit that would have ended the battle (V14).,36
