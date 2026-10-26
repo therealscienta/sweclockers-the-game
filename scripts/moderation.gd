@@ -5,12 +5,15 @@ extends Node
 ## the derail door, the throw-out, the chase and the catch and only emits signals; this node, a child of the `Session`, answers them:
 ## the warning after the first derail link, the line before the player is thrown out, the shouts on the status bar, the lines and the
 ## 30 Points of an escape (the first one in a save), and the ban after a catch, through the EncounterManager like any encounter (the
-## `ban` mode, `ban_cost` and the wake-up are the defeat path's). One flag, `mod_warned`, is the whole memory: a ban clears it (the
-## Session does, in the same step that takes the Likes), an escape keeps it.
+## `ban` mode, `ban_cost` and the wake-up are the defeat path's). `mod_warned` is the memory of the warning: a ban clears it (the
+## Session does, in the same step that takes the Likes), an escape keeps it. `mod_seen_o1` and `mod_seen_o2` are the memory of the houses
+## the player has been in: a warned player is let into a house they have not been in, once, and a ban does not clear them.
 
 const FLAG_WARNED := "mod_warned"
 ## Set by the first escape, which is the only one that pays.
 const FLAG_ESCAPED := "mod_escaped"
+## `mod_seen_` and the house id in lower case, set by the first time the player walks in at that house's front door.
+const FLAG_SEEN := "mod_seen_"
 const SPEAKER := "mod_name"
 const BARKS := 3
 
@@ -24,6 +27,8 @@ func begin(world: Overworld, hud: Hud) -> void:
 	overworld = world
 	_hud = hud
 	world.derail_warned = func() -> bool: return Profile.has_flag(FLAG_WARNED)
+	world.derail_seen = func(house: String) -> bool: return Profile.has_flag(FLAG_SEEN + house.to_lower())
+	world.derail_entered.connect(func(house: String) -> void: Profile.set_flag(FLAG_SEEN + house.to_lower()))
 	world.derail_warning.connect(_on_warning)
 	world.derail_moved.connect(_on_moved)
 	world.chase_bark.connect(_on_bark)

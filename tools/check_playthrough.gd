@@ -358,7 +358,7 @@ func _neighbour(room_id: String, tile: Vector2i, dir: Vector2i, hazards := false
 			"boss":
 				return {"room": "boss:" + String(door.to), "tile": to, "door": true}
 			"derail":
-				if _profile.has_flag("mod_warned"):
+				if _profile.has_flag("mod_warned") and _profile.has_flag("mod_seen_" + String(door.to).to_lower()):  # the first visit to each house is free
 					return {}
 			"crumb":
 				return {}
@@ -455,8 +455,8 @@ func _travel(room_id: String, tiles: Array[Vector2i]) -> bool:
 	return false
 
 
-## After the warning the front doors of O1 and O2 throw the player out (docs/GDD-tech.md section 28). The way into one of them is the
-## chase: try the other's front door, let the Moderator move the post, and run for the door of the house wanted, which any door
+## After the warning the front doors of O1 and O2 throw the player out of a house they have been in (docs/GDD-tech.md section 28). The way
+## back into one of them is the chase: try the other's front door, let the Moderator move the post, and run for the door of the house wanted, which any door
 ## ends the chase at. The first such escape pays MOD_ESCAPE_POINTS.
 func _enter_by_chase(target: String) -> void:
 	var other: String = DERAIL_HOUSES[1] if target == DERAIL_HOUSES[0] else DERAIL_HOUSES[0]
