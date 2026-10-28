@@ -120,6 +120,9 @@ func _check_data() -> void:
 	for area in "SMFDGKO":
 		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
 		_expect(not first.is_empty(), "area %s has a safe house with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")
+		for room: RoomData in first:  # Session reads ui_coffee_use_<room> first; each pinned thread's machine has its own line
+			var own := "ui_coffee_use_" + room.id.to_lower()
+			_expect(Loc.has(own) and Loc.text(own).ends_with(Loc.text("ui_coffee_use").get_slice("\n", 1)), "%s: its Kaffemaskin has its own line (%s) that still says the HP is full" % [room.id, own])
 	_expect(not _rooms["K2"].tiles_of("~").is_empty() and not _rooms["K3"].tiles_of("~").is_empty(), "K2 has vents and K3 has pool tiles")
 	# thread titles: every house names its thread and its section, and the three threads of two floors say so
 	var paged: Array[String] = []

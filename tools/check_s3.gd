@@ -82,6 +82,8 @@ func _check_house_npcs() -> void:
 		d.flags.clear()
 		var row: Dictionary = d._find_row(id)
 		_expect(String(row.get("kind", "")) == "boxes" and String(row.get("sets", "")) == firsts[id], "%s: the first talk is boxes that set %s" % [id, firsts[id]])
+		var boxes := Loc.series(String(row.get("text", "")))
+		_expect(not boxes.is_empty() and Loc.text(boxes[-1]).begins_with("Signatur: "), "%s: the first talk ends with a forum signature" % id)
 		d.flags[firsts[id]] = true
 		_expect(String(d._find_row(id).get("kind", "")) == "rotate", "%s: later talks are a rotation" % id)
 	# Which entries a rotation plays under a set of flags: [id, flags, keys that play, keys that do not].
@@ -99,6 +101,9 @@ func _check_house_npcs() -> void:
 		["joke_g4", ["met_hotcard_g4", "help_g2_done", "boss_2"], ["npc_grafikkort_hotcard_gpu"], ["npc_grafikkort_hotcard_hint_curve"]],
 		["joke_k4", ["met_paste_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu"]],
 		["joke_k4", ["met_paste_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		# The silent hero: Grindvakten and Överklockaren notice that Swec-gubben says nothing.
+		["grindvakten", ["met_grindvakten", "crysis_open"], ["npc_grafikkort_grind_silent", "npc_grafikkort_grind_idle_1"], []],
+		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_silent", "npc_kylning_over_idle_1"], []],
 		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
 		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
 		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],

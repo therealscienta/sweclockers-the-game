@@ -240,9 +240,11 @@ func _on_interacted(target_id: String, kind: String) -> void:
 		await Dialogue.say([overworld.sign_key(target_id)], {"tile_row": overworld.interact_tile_row})
 
 
-## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player.
+## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player. Each pinned
+## thread's machine has its own line (`ui_coffee_use_<room>`, such as `ui_coffee_use_d1`), and `ui_coffee_use` covers any other.
 func _drink_coffee() -> void:
 	Profile.set_rest(overworld.room.id, overworld.tile.x, overworld.tile.y, overworld.facing)
 	Profile.heal_full()
 	Save.autosave()
-	await Dialogue.say(["ui_coffee_use"], {"tile_row": overworld.interact_tile_row})
+	var own := "ui_coffee_use_" + overworld.room.id.to_lower()
+	await Dialogue.say([own if Loc.has(own) else "ui_coffee_use"], {"tile_row": overworld.interact_tile_row})

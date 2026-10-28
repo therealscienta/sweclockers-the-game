@@ -76,8 +76,9 @@ npc_fynd_board_hype,Bluffrea! Priset höjdes före rean.\nDu förlorade {n} upp-
 npc_fynd_board_already,Du har redan gillat dagens fynd.\nTitta in igen senare.,Board message: one try per cycle already used.,72
 npc_fynd_board_done,Listan är tom. Inga fler fynd att\ngilla.,Board message: the per-save payout cap is reached.,72
 npc_fynd_receipts_name,Kvittomannen,"Name tag: the receipt keeper in F4 (class C, the joke NPC of Kvittoarkivet: kopior finns). Keeps everything, echoes the Unet clerk's copies.",24
-npc_fynd_receipts_intro_1,"Välkommen till Kvittoarkivet. Jag\nsparar allt. Kvitton, följesedlar,\nkvitton på kvitton.","F4 Kvittomannen, first talk, box 1 of 2.",108
-npc_fynd_receipts_intro_2,Behöver du en kopia? Kopior finns.\nOriginal finns också. Någonstans.,"F4 Kvittomannen, first talk, box 2 of 2.",72
+npc_fynd_receipts_intro_1,"Välkommen till Kvittoarkivet. Jag\nsparar allt. Kvitton, följesedlar,\nkvitton på kvitton.","F4 Kvittomannen, first talk, box 1 of 3.",108
+npc_fynd_receipts_intro_2,Behöver du en kopia? Kopior finns.\nOriginal finns också. Någonstans.,"F4 Kvittomannen, first talk, box 2 of 3.",72
+npc_fynd_receipts_intro_3,Signatur: Kvitto finns. Även på den\nhär signaturen.,"F4 Kvittomannen, first talk, box 3 of 3. A forum signature (Forumregler: personal, at most five lines), the last box of the first talk; the humor pass of 1.3.0.",72
 npc_fynd_receipts_1,Jag sparar alla kvitton. Alla.\nÄven kvittot på kvittoskåpet.,"F4 Kvittomannen, later talks (a rotation, one per talk, round and round). Keeps everything.",72
 npc_fynd_receipts_2,Kvitto på kvittot? Självklart.\nKopior finns.,"F4 Kvittomannen, rotation. Echoes the Unet clerk.",72
 npc_fynd_receipts_3,Garantin gäller till 2031. Kvittot\nligger i en låda. Någonstans.,"F4 Kvittomannen, rotation. Lost receipt.",72

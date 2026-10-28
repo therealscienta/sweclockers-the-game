@@ -1,7 +1,10 @@
 key,sv,_context,_max_chars
-battle_encounter_1,{enemy} dyker upp i tråden!,"Encounter transition, variant 1 of 3. Replaces 'A wild {enemy} appears!'. {enemy} is the enemy name without article.",36
-battle_encounter_2,{enemy} har läst ditt inlägg!,"Encounter transition, variant 2 of 3.",36
-battle_encounter_3,{enemy} vill diskutera!,"Encounter transition, variant 3 of 3.",36
+battle_encounter_1,{enemy} dyker upp i tråden!,"Encounter transition, variant 1 of 6. Replaces 'A wild {enemy} appears!'. {enemy} is the enemy name without article.",36
+battle_encounter_2,{enemy} har läst ditt inlägg!,"Encounter transition, variant 2 of 6.",36
+battle_encounter_3,{enemy} vill diskutera!,"Encounter transition, variant 3 of 6.",36
+battle_encounter_4,{enemy} citerar hela inlägget!,"Encounter transition, variant 4 of 6. Quoting a whole post, the forum habit Regelvakten warns about.",36
+battle_encounter_5,{enemy} bumpar en gammal tråd!,"Encounter transition, variant 5 of 6. Bumping an old thread.",36
+battle_encounter_6,{enemy} skriver: Första!,"Encounter transition, variant 6 of 6. The 'first!' reply.",36
 battle_prompt,Vad svarar du?,Battle menu prompt (the 'What will you do?' line).,36
 battle_menu_attack,Argumentera,Menu: Attack. Max 14 characters.,14
 battle_menu_defend,Håll god ton,Menu: Defend. Max 14 characters.,14
