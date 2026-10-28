@@ -60,5 +60,7 @@ npc_marknad_wanted_3,Betalar med upp-tummar. Eller\nhandslag. Handslag är osäk
 npc_marknad_wanted_4,Köpes: grafikkort. Defekt går bra.\nBrandskadat går bra. Obefintligt\ngår också bra.,"M3 Köpesökaren, rotation. A wanted ad for graphics cards.",108
 npc_marknad_wanted_5,Jag bumpar min annons varje dag.\nDå märker de att jag är seriös.,"M3 Köpesökaren, rotation. Bumping his own ad.",72
 npc_marknad_wanted_6,"Tråden ""Säljes: diverse prylar"" ska\nha allt jag söker. Jag bjöd 5\nkronor. Inget svar.","M3 Köpesökaren, rotation. A nod to M2, the thread next door.",108
+npc_marknad_wanted_reveal,Köpes: ett konto till. Skämt! Jag\nhar läst om Stammisen.,"M3 Köpesökaren, rotation entry. Plays only after the reveal (flag reveal_seen): the second look admits the clue.",72
 npc_marknad_wanted_hint_tells,"Kolla betyget, priset och säljaren.\nJag gör det. Därför köper jag\naldrig något.","M3 Köpesökaren hint (rotation): the three tells of a Marknad annons, said by someone who never buys.",108
+npc_marknad_wanted_alt,Fem stjärnor och två affärer? Då har\nsäljaren en vän som gillar allt.\nVännen är säljaren själv.,"M3 Köpesökaren, rotation. A Marknad tip that explains a second account (the fakefive seller tell). Twist A seed (Stortrollet is Stammisen's second account, revealed after boss 4): a joke first, a clue on the second look.",108
 npc_marknad_wanted_beige,Köpes: resterna av Beigetornet.\nSkick: spelar ingen roll. Pris: ett\nhandslag.,"M3 Köpesökaren, rotation entry that plays only after boss 1 is down (flag boss_1).",108

@@ -1,14 +1,15 @@
 # res://scripts/ui/ending_screen.gd
 class_name EndingScreen
 extends MenuScreen
-## The screen of the ending (S14, docs/GDD-tech.md section 21): the title card "Sajten är räddad!", the six epilogue boxes
+## The screen of the ending (S14, docs/GDD-tech.md section 21): the reveal of twist A (Stammisen, the Moderator and Swec-gubben
+## on the night street, talking in the game's own dialogue box), the title card "Sajten är räddad!", the seven epilogue boxes
 ## over a skyline that lights up window by window, the credits roll, the statistics with the verdict for the rank, and the
 ## last screen with the choice to go on exploring or to leave for the title. It shows and waits; `Ending` decides when it
-## starts, what the numbers are and what the choice does.
+## starts, what is said, what the numbers are and what the choice does.
 ##
 ## Input: btn_a shows the rest of a box and then moves on, holds the credits up to `CREDITS_FAST_MULT` times faster and
 ## leaves the statistics; btn_b skips the credits. A press only counts a moment after a screen came up, so the one that
-## closed the stage's clear card does not skip the title card.
+## closed the stage's clear card does not skip the title card. In the reveal the dialogue box takes the keys itself.
 
 ## One above the other screens (30): a game that loads into the ending closes the title under it.
 const LAYER_ABOVE := 31
@@ -28,9 +29,17 @@ const CAST_KEYS: Array[String] = [
 	"ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
 ]
 const MASCOT_FPS := 2.0
-## What the sky does over the six epilogue boxes: the share of windows that are lit and the colour behind the skyline.
-const LIT: Array[float] = [0.12, 0.25, 0.4, 0.6, 0.85, 1.0]
-const SKY: Array[Color] = [Palette.INK, Palette.INK, Palette.INK, Palette.DUSK, Palette.DUSK, Palette.NAVY]
+## What the sky does over the seven epilogue boxes: the share of windows that are lit and the colour behind the skyline.
+const LIT: Array[float] = [0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 1.0]
+const SKY: Array[Color] = [Palette.INK, Palette.INK, Palette.INK, Palette.DUSK, Palette.DUSK, Palette.NAVY, Palette.NAVY]
+## The reveal: the overworld sprites at three times their size, their feet a row above the street's edge (so the speaker tab
+## of the box, which reaches up to y 117, never covers one), the left edge of each when it stands, and the Moderator's walk in.
+const BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
+const CAST_SCALE := 3
+const CAST_FEET_Y := 117
+const CAST_X: Dictionary[StringName, int] = {&"moderator": 16, &"player": 96, &"stammisen": 184}
+const WALK_SEC := 1.0
+const WALK_FPS := 4.0
 
 ## The last choice was made: `&"roam"` or `&"title"`.
 signal chose(choice: StringName)
@@ -38,7 +47,7 @@ signal chose(choice: StringName)
 signal phase_changed(phase: StringName)
 signal box_shown(index: int)
 
-## Which part is on screen: &"title", &"epilogue", &"credits", &"stats" or &"end".
+## Which part is on screen: &"reveal", &"title", &"epilogue", &"credits", &"stats" or &"end".
 var phase: StringName = &"": set = _set_phase
 ## The finished text of the epilogue box on screen and what of it has been typed so far, for the checks.
 var box_text := ""
@@ -67,6 +76,10 @@ var _typing := false
 var _pressed := false
 var _press_ok_at := 0.0
 var _armed_frame := -1
+var _cast: Control
+var _actors: Dictionary[StringName, TextureRect] = {}
+var _talk: DialogueBox
+var _walk_left := 0.0
 
 
 ## The backdrop: a skyline of dusk buildings whose windows light up as the story is told.
@@ -137,6 +150,7 @@ func _build() -> void:
 	_mascot.position = Vector2(roundf((Game.VIEW_SIZE.x - 64) / 2.0), FLOOR_Y - 62)
 	_mascot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_mascot)
+	_build_cast()
 	_build_card()
 	_build_box()
 	_build_credits()
@@ -144,6 +158,38 @@ func _build() -> void:
 	_stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_stats)
 	_build_end()
+
+
+## The reveal's three people and its dialogue box: the box is the game's own (`Dialogue` draws its box on layer 11, under this
+## screen), with its blips and cursor sounds sent on through `Dialogue`'s signals to the audio director.
+func _build_cast() -> void:
+	_cast = Control.new()
+	_cast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_cast)
+	_actors[&"moderator"] = _actor(Art.moderator("walk_r"))
+	_actors[&"player"] = _actor(Art.player("idle_r"))
+	_actors[&"stammisen"] = _actor(Art.npc("stammisen"))
+	_talk = BOX_SCENE.instantiate() as DialogueBox
+	root.add_child(_talk)
+	_talk.cps = Game.const_float("DIALOGUE_CPS")
+	_talk.blip_every = maxi(1, Game.const_int("DIALOGUE_BLIP_EVERY"))
+	_talk.blip.connect(Dialogue.blip.emit)
+	_talk.sfx.connect(Dialogue.sfx.emit)
+
+
+## One sprite of the reveal: the first 16 px frame of its strip, scaled up, standing on the street.
+func _actor(texture: Texture2D) -> TextureRect:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = Rect2(0, 0, Art.TILE, texture.get_height())
+	var actor := TextureRect.new()
+	actor.texture = atlas
+	actor.size = atlas.region.size
+	actor.scale = Vector2.ONE * CAST_SCALE
+	actor.position = Vector2(0, CAST_FEET_Y - texture.get_height() * CAST_SCALE)
+	actor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast.add_child(actor)
+	return actor
 
 
 func _build_card() -> void:
@@ -241,13 +287,59 @@ func _closed() -> void:
 
 
 func _hide_all() -> void:
-	for part: CanvasItem in [_sky, _mascot, _card, _box_panel, _box_label, _arrow, _credits, _stats, _end]:
+	for part: CanvasItem in [_sky, _mascot, _cast, _card, _box_panel, _box_label, _arrow, _credits, _stats, _end]:
 		part.visible = false
+	_talk.close()
 	_typing = false
 	menu.active = false
 
 
 # ---- the parts, each awaitable ----
+
+## The reveal of twist A begins: the night street with Swec-gubben alone on it; `enter` brings in the others.
+func show_reveal() -> void:
+	_hide_all()
+	phase = &"reveal"
+	_sky.visible = true
+	_sky.set_state(0.0, Palette.INK)
+	_cast.visible = true
+	for who in _actors:
+		_actors[who].visible = who == &"player"
+		_actors[who].position.x = CAST_X[who]
+	_walk_left = 0.0
+
+
+## `who` (&"stammisen" or &"moderator") steps onto the street: Stammisen is there at once, the Moderator walks in from the left.
+func enter(who: StringName) -> void:
+	_actors[who].visible = true
+	if who == &"moderator":
+		_walk_left = WALK_SEC
+		_actors[who].position.x = -Art.TILE * CAST_SCALE
+
+
+## Who stands on the street now, in the order of `CAST_X`.
+func cast_shown() -> Array[StringName]:
+	var shown: Array[StringName] = []
+	for who in CAST_X:
+		if _cast.visible and _actors[who].visible:
+			shown.append(who)
+	return shown
+
+
+## One box of the reveal, typed in the dialogue box with `speaker` on its tab ("" for the narrator). Returns when it is read.
+func say(text: String, speaker := "") -> void:
+	box_text = text
+	_talk.show_line(text, speaker, false)
+	await _talk.advanced
+
+
+## A question in the same box, with its answers beside it; nothing cancels it. Returns the index of the answer.
+func ask(prompt: String, speaker: String, options: Array[String]) -> int:
+	box_text = prompt
+	_talk.show_line(prompt, speaker, false, options)
+	var index: int = await _talk.chosen
+	return index
+
 
 ## "Sajten är räddad!" on the ink, for a few seconds (a press after the first moment shortens it).
 func show_title_card() -> void:
@@ -257,7 +349,7 @@ func show_title_card() -> void:
 	await _wait_press(TITLE_MIN_SEC, TITLE_MAX_SEC)
 
 
-## One epilogue box, number `index` of `total`: the skyline has lit up `index` steps, the text types and waits for btn_a.
+## One epilogue box, number `index`: the skyline has lit up `index` steps, the text types and waits for btn_a.
 func show_epilogue(index: int, text: String) -> void:
 	if phase != &"epilogue":
 		_hide_all()
@@ -370,6 +462,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_atlas.region = Rect2(int(_time * MASCOT_FPS) % 2 * _frame, 0, _frame, _frame)
+	if _cast.visible:
+		_animate_cast(delta)
 	if _typing:
 		_chars += Game.const_float("DIALOGUE_CPS") * delta
 		var count := mini(floori(_chars), _box_label.text.length())
@@ -380,8 +474,25 @@ func _process(delta: float) -> void:
 		_arrow.modulate.a = 1.0 if fmod(_time, 0.8) < 0.5 else 0.0
 
 
+## Stammisen's idle loop, and the Moderator's two-frame walk until he stands at his place.
+func _animate_cast(delta: float) -> void:
+	_set_frame(&"stammisen", int(_time * MASCOT_FPS) % 2)
+	var mod := _actors[&"moderator"]
+	if _walk_left > 0.0:
+		_walk_left = maxf(_walk_left - delta, 0.0)
+		var from := -Art.TILE * CAST_SCALE
+		mod.position.x = roundf(lerpf(CAST_X[&"moderator"], from, _walk_left / WALK_SEC))
+	_set_frame(&"moderator", int(_time * WALK_FPS) % 2 if _walk_left > 0.0 else 0)
+
+
+func _set_frame(who: StringName, frame: int) -> void:
+	var atlas := _actors[who].texture as AtlasTexture
+	var frames := atlas.atlas.get_width() / Art.TILE
+	atlas.region.position.x = (frame % frames) * Art.TILE
+
+
 func _input(event: InputEvent) -> void:
-	if not is_open or Engine.get_process_frames() <= _armed_frame:
+	if not is_open or Engine.get_process_frames() <= _armed_frame or phase == &"reveal":
 		return
 	if event.is_action_pressed(&"btn_b", false) and phase == &"credits":
 		_skip_credits = true

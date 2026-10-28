@@ -22,6 +22,8 @@ npc_hub_stammisen_hint_gate,Stationära datorer släpper bara in\nMedlemmar. Skr
 npc_hub_stammisen_hint_awards,Betygen gäller allt. Toppklass är\nbäst och Undvik är precis vad det\nlåter som.,Hint: the Product Awards as quality grades.,108
 npc_hub_stammisen_hint_konami,"Det finns en gammal hemlighet:\nupp, upp, ner, ner, vänster, höger,\nvänster, höger, B, A. Säg inget.",Hint: the Konami cheat spelled out in words. Never hums the melody.,108
 npc_hub_stammisen_after_help,Rätt svar. Kolla det enkla först.\nDet räcker oftare än man tror.,"Stammisen, after the Startsidan help post (help_s2) has been answered correctly.",72
+npc_hub_stammisen_after_reveal_1,Ett konto nu. Det känns tomt. Och\nskönt. Mest skönt.,"Stammisen, S1, once after the reveal (flag reveal_seen), box 1 of 2. He kept his own account and the warning.",72
+npc_hub_stammisen_after_reveal_2,Kaffet är varmt nu. Jag har slutat\nstå här och vänta på svar.,"Stammisen, S1, once after the reveal, box 2 of 2. Answers his idle line Kaffet är kallt.",72
 npc_hub_news_s1_body_1,"Idag fyller Sajten år. Tack till er\nsom har skrivit, svarat och gillat.\nDet är ni som är forumet.","S1 news article, box 1 of 2. Best tone: Snäll (birthday thank-you).",108
 npc_hub_news_s1_body_2,Tårtan är uppäten och fläkten i\nservern surrar nöjt. Skriv en rad\ntill Sajten nedan.,"S1 news article, box 2 of 2.",108
 npc_hub_news_s1_reply_saklig,"Grattis, Sajten. Bra uptime.","S1 news comment the player posts, tone Saklig. Not the best tone: x0.7.",36
@@ -51,9 +53,11 @@ npc_hub_rules_4,Bumpa inte gamla trådar. Särskilt\ninte den här. Den är frå
 npc_hub_rules_5,Citera inte hela inlägget bara för\natt skriva: instämmer.,"S2 Regelvakten, rotation. Quoting a whole post to agree.",72
 npc_hub_rules_6,Läs reglerna igen. De har ändrats.\nVi säger aldrig hur.,"S2 Regelvakten, rotation. The rules change without notice.",72
 npc_hub_rules_7,Skriv i rätt tråd. Eller i Övriga\nämnen. Där går allt.,"S2 Regelvakten, rotation. Off-topic belongs in Övriga ämnen (a nod to the section the Moderator guards).",72
+npc_hub_rules_8,Regel fyra: ett konto per medlem.\nIngen bryter mot den. Officiellt.,"S2 Regelvakten, rotation. States rule four, which npc_hub_rules_warned cites. One account per member is a real forum rule. Twist A seed (Stortrollet is Stammisen's second account, revealed after boss 4): a joke first, a clue on the second look. Early third.",72
 npc_hub_rules_warned,"Du har fått en varning, hör jag.\nDet stod i reglerna. Regel fyra.","S2 Regelvakten, rotation entry that plays only after the Moderator has warned the player (flag mod_warned).",72
 npc_hub_rules_escaped,Du kom undan Moderatorn. Det borde\nvara mot reglerna. Jag kollar.,"S2 Regelvakten, rotation entry that plays only after the player escaped the Moderator (flag mod_escaped).",72
 npc_hub_rules_saved,Du räddade Sajten. Det kräver tre\nvittnen och en bifogad skärmdump.,"S2 Regelvakten, rotation entry that plays only after Stortrollet is down (flag boss_4).",72
+npc_hub_rules_reveal,Ett konto per medlem. Regel fyra.\nJag sa det. Ingen lyssnade. Som\nvanligt.,"S2 Regelvakten, rotation entry. Plays only after the reveal (flag reveal_seen): the second look admits the clue.",108
 npc_hub_newbie_name,Nya medlemmen,"Name tag: the new member in S3 (class B, the story NPC of Ny medlem? Presentera dig här). Eager, anxious, takes everything literally. The first errand beyond S1: read Handla säkert på Marknad and talk to the two store reps.",24
 npc_hub_newbie_intro_1,"Hej! Jag är ny här. Jag skrev en\npresentation i tråden, men ingen\nsvarade. Är det normalt?","S3 Nya medlemmen, first talk, box 1 of 5.",108
 npc_hub_newbie_intro_2,Jag vågar inte posta något mer innan\njag vet hur Sajten funkar. Man ska\nvisst läsa de klistrade trådarna.,"S3 Nya medlemmen, first talk, box 2 of 5. Sets up the errand: the pinned threads.",108
@@ -77,6 +81,7 @@ npc_hub_newbie_react_beige,Någon skrev att Beigetornet slutat\npipa. Jag visste
 npc_hub_newbie_react_gpu,GrillForce Ugn 9000 ska vara borta.\nMin lägenhet är två grader svalare.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 2 (flag boss_2).",72
 npc_hub_newbie_react_psu,Glödvolt 850 ska ha slutat lukta\nbränt. Jag trodde det var mina\nkanelbullar.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 3 (flag boss_3). Smell only, never fire.",108
 npc_hub_newbie_react_troll,Stortrollet är borta! Jag skrev\ngrattis i tråden. Det blev tre\nsidor om ananas.,"S3 Nya medlemmen, after the errand, rotation entry that plays after boss 4 (flag boss_4). Echoes the pizza thread of O1.",108
+npc_hub_newbie_react_reveal,Stammisen hade två konton? Jag har\nbara ett. Och knappt det.,"S3 Nya medlemmen, after the errand, rotation entry. Plays only after the reveal (flag reveal_seen): the second look admits the clue.",72
 npc_hub_bugs_name,Buggjägaren,"Name tag: the bug reporter in S4 (class C, the joke NPC of Förslag och buggrapporter). Files bug reports about the game itself, in forum jargon (Status, Prio, duplikat).",24
 npc_hub_bugs_intro_1,Välkommen till tråden för buggar och\nförslag. Jag är här varje dag.\nJag har 1 809 svar. Alla mina.,"S4 Buggjägaren, first talk, box 1 of 3. The reply count is the one on the sign (thread_sign_s4).",108
 npc_hub_bugs_intro_2,Jag rapporterar fel i själva spelet.\nUtvecklaren läser aldrig mina\nrapporter. Det är en bugg också.,"S4 Buggjägaren, first talk, box 2 of 3. Breaks the fourth wall, lightly.",108
@@ -89,5 +94,7 @@ npc_hub_bugs_5,Rapport: spelet pausas när jag\ntrycker på paus. Jag har inte\n
 npc_hub_bugs_6,Bugg: det funkar inte hos mig.\nSvar: funkar hos mig. Stängd.,"S4 Buggjägaren, rotation. The classic: works on my machine.",72
 npc_hub_bugs_7,Rapport: pausmenyn visade Pausad\nhela spelet. Ett super() saknades.\nStatus: fixad.,"S4 Buggjägaren, rotation. A true bug from the dev log: the pause menu's _init did not call super() and showed Pausad all game. The contest asks entries to tell what went wrong.",108
 npc_hub_bugs_8,Rapport: bossarna var banor att\nhoppa i. Nu slåss de turvis. Banorna\nsover i källaren. Status: vilande.,"S4 Buggjägaren, rotation. True: the side-scrolling boss stages were replaced by turn-based boss battles for 1.0.0 and stay in the repo, dormant.",108
+npc_hub_bugs_login,Rapport: Stammisen och Stortrollet\när aldrig inloggade samtidigt.\nStatus: slump.,"S4 Buggjägaren, rotation, until the reveal (!reveal_seen). Twist A seed (Stortrollet is Stammisen's second account, revealed after boss 4): a joke first, a clue on the second look. The bluntest clue, in the least trusted mouth.",108
 npc_hub_bugs_cheat,Jag såg dig skriva in en gammal kod.\nJag har rapporterat det som fusk.\nStatus: kan ej återskapa.,"S4 Buggjägaren, rotation entry that plays only after the Konami code was used (flag cheat_konami).",108
 npc_hub_bugs_troll,Rapport: Stortrollet har försvunnit.\nStatus: fungerar som avsett.,"S4 Buggjägaren, rotation entry that plays only after Stortrollet is down (flag boss_4).",72
+npc_hub_bugs_reveal,Rapport: Stammisen och Stortrollet\nvar samma konto. Status: jag sa ju\ndet. Prio: ingen lyssnar.,"S4 Buggjägaren, rotation entry. Plays only after the reveal (flag reveal_seen): the second look admits the clue. He filed it as npc_hub_bugs_login.",108

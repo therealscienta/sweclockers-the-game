@@ -13,6 +13,7 @@ var _reds_in_row := 0
 var _round_page := 1  ## the page the round was prepared on; his turn follows it even when the player's hit changes the page
 var _trick := 0  ## the borrowed trick of this round (an index of `TRICKS`), page 3 only
 var _tricks_seen := 0
+var _starved := false  ## a red bait has been left to starve in this battle: his praise (`ignored_first`) comes once
 
 
 func _init() -> void:
@@ -104,6 +105,9 @@ func after_player(action: String, events: Array[Dictionary]) -> void:
 			_bite(events)
 		else:
 			events.append(r.line_event("boss_troll_ignored", {}, "none"))
+			if not _starved:  # the first one: sarcasm, or a mentor's pride (twist A, docs/GDD-bosses.md section 3.4)
+				_starved = true
+				events.append(r.bark_event("ignored_first"))
 	elif action == "attack":
 		_catch(events)
 	if not r.outcome.is_empty():

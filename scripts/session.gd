@@ -173,12 +173,13 @@ func _grant_ride() -> void:
 	Profile.set_flag(Inventory.FLAG_RIDE_ON)
 
 
-## Stammisen's PM, a forum private message, once the fade is over and the overworld is the player's again.
+## Stammisen's PM, a forum private message (the boxes `ride_gift_1`, `ride_gift_2`, ...), once the fade is over and the overworld
+## is the player's again.
 func _send_ride_pm() -> void:
 	while is_inside_tree() and (EncounterManager.running or overworld.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
 		await get_tree().process_frame
 	if is_inside_tree():
-		await Dialogue.say(["ride_gift_1", "ride_gift_2"], {"speaker": "ride_gift_title", "tile_row": overworld.interact_tile_row})
+		await Dialogue.say(Loc.series("ride_gift"), {"speaker": "ride_gift_title", "tile_row": overworld.interact_tile_row})
 
 
 func _restore_encounters(data: Variant) -> void:

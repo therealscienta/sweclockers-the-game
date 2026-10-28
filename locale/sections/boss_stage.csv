@@ -7,7 +7,7 @@ boss_enter_prompt,Öppna tråden?,"Confirm shown at a boss link tile (B), above 
 boss_b1_preview,Självtestet har pågått sedan 1997.\nStartad av: Stortrollet.,"Link preview under thread_b1_title (Beigetornet, from D3). Line 2 is the through-line: Stortrollet started every boss thread.",72
 boss_b2_preview,94 grader i vila. Skyller på tråden.\nStartad av: Stortrollet.,"Link preview under thread_b2_title (GrillForce Ugn 9000, from G3). Line 2 is the through-line: Stortrollet started every boss thread.",72
 boss_b3_preview,Nätagget luktar. Noll lösningar.\nStartad av: Stortrollet.,"Link preview under thread_b3_title (Glödvolt 850, from K3). Smell only. Line 2 is the through-line: Stortrollet started every boss thread.",72
-boss_b4_preview,En enkel fråga. 400 svar senare\när ingen klokare.,"Link preview under thread_b4_title (Stortrollet, from O3).",72
+boss_b4_preview,Startad av: Stortrollet.\nSignatur: Läs tråden innan du svarar,"Link preview under thread_b4_title (Stortrollet, from O3). The through-line, and the late clue of twist A: the signature is Stammisen's motto (npc_hub_stammisen_idle_1), and signatures are personal. Line 2 is exactly 36 characters; no full stop, as in a signature.",72
 boss_intro_stage,Bana {n},Stage title card line above the thread title. {n} is 1 to 4.,12
 boss_start_go,Kör!,Stage start call.,12
 boss_arena,Sista kontrollpunkten före bossen.,Shown on reaching the arena checkpoint.,36
