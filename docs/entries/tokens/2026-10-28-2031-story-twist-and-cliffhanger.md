@@ -1,0 +1,1 @@
+| 2026-10-28 | Story, twist A and the cliffhanger (1.3.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | The narrative review, the humor pass, the Stortrollet through-line, twist A with its reveal and the credits cliffhanger, in one PR into main |

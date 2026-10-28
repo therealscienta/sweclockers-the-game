@@ -116,6 +116,12 @@ func _check_house_npcs() -> void:
 		["stammisen_o1", ["met_stammisen_o1"], ["npc_ovriga_stammisen_slip"], []],
 		["stammisen_o1", ["met_stammisen_o1", "boss_4"], [], ["npc_ovriga_stammisen_slip"]],
 		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_4", "reveal_seen"], ["npc_hub_newbie_react_troll", "npc_hub_newbie_react_reveal"], []],
+		# The hack cliffhanger's seeds, and the line after it.
+		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_9"], []],
+		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
+		["joke_s4", ["met_bugs_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
+		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
 		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
 		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
 		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],

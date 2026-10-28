@@ -689,7 +689,8 @@ func _enemy_turn_over(events: Array[Dictionary]) -> void:
 		events.append(_bark("win", "player_out"))
 		_finish(OUTCOME_LOSE)
 	elif boss == null and outcome.is_empty() and _flavor.randf() < BARK_CHANCE:
-		events.append(_bark("bark_%d" % _flavor.randi_range(1, 2)))
+		var barks := maxi(Loc.series("enemy_%s_bark" % enemy_id.get_slice("_", 1)).size(), 1)  # two, or three (Spambotten)
+		events.append(_bark("bark_%d" % _flavor.randi_range(1, barks)))
 
 
 ## An ordinary hit: ACC_ENEMY to land, damage from the enemy's ATK, halved while the player defends. Returns the damage

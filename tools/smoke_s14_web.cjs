@@ -1,7 +1,8 @@
 // Web smoke test for S14: serves build/web, loads it in Chromium and plays the quest log and the ending. A new game opens with the
 // toast of the first quest; the pause menu has Uppdrag and the log (the list, Logg, a quest in detail) answers the keys; a step
 // into Marknad starts a quest and says so; boss 4 down and the page reloaded with ?continue plays the ending from the load
-// (title card, six boxes, credits, statistics, the question), Utforska Sajten igen frees the overworld, a second visit does not
+// (the reveal of twist A read through with A, which answers the tone question with its first row; title card, seven boxes,
+// credits, the hacked notice, Fortsättning följer..., statistics, the question), Utforska Sajten igen frees the overworld, a second visit does not
 // repeat the ending, and the other answer, Till titelskärmen, goes back to the title.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s14_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
@@ -92,18 +93,22 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await page.goto(`${base}?log_steps&test_hooks&continue`);
 	expect(await waitFor("[S2] ready"), "the page booted again");
 	expect(await waitFor("[S14] ending started", 15000), "the loaded game with boss 4 and no flag starts the ending");
-	expect(await waitFor("[S14] ending phase title", 5000), "it opens on the title card");
+	expect(await waitFor("[S14] ending phase reveal", 5000), "it opens on the reveal of twist A");
+	await sleep(2000);
+	await shot("8-reveal");
+	for (let i = 0; i < 80 && !logs.some((l) => l.includes("[S14] ending phase title")); i++) await press("KeyZ", 350);
+	expect(await waitFor("[S14] ending phase title", 5000), "the reveal is read through and the title card follows");
 	await sleep(600);
 	await shot("8-ending-title");
 	await sleep(1500);
 	await press("KeyZ", 400);
-	// The six boxes: box 2 is pressed while it types (A shows the rest at once, the next press moves on); the others are read.
-	for (let n = 1; n <= 6; n++) {
+	// The seven boxes: box 2 is pressed while it types (A shows the rest at once, the next press moves on); the others are read.
+	for (let n = 1; n <= 7; n++) {
 		expect(await waitFor(`[S14] ending box ${n}`, 8000), `epilogue box ${n} comes`);
 		const early = n === 2;
 		await sleep(early ? 300 : 2300);
 		if (early) await press("KeyZ", 300);
-		if ([1, 3, 6].includes(n)) await shot(`9-ending-box-${n}`);
+		if ([1, 3, 7].includes(n)) await shot(`9-ending-box-${n}`);
 		await press("KeyZ", 500);
 	}
 	expect(await waitFor("[S14] ending phase credits", 8000), "the credits roll");
@@ -112,7 +117,17 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await sleep(5000);
 	await shot("13-credits-b");
 	await press("KeyX", 300);
-	expect(await waitFor("[S14] ending phase stats", 8000), "B skips the credits and the statistics follow");
+	await sleep(1300);
+	await shot("13-credits-broken");
+	expect(await waitFor("[S14] ending phase hack", 8000), "B skips the credits, they break up and the hacked notice cuts in");
+	await sleep(1300);
+	await shot("13-hacked");
+	await press("KeyZ", 300);
+	expect(await waitFor("[S14] ending phase cliff", 5000), "A leaves the notice for Fortsättning följer...");
+	await sleep(1800);
+	await shot("13-to-be-continued");
+	await press("KeyZ", 300);
+	expect(await waitFor("[S14] ending phase stats", 8000), "and the statistics follow");
 	await sleep(1200);
 	await shot("14-stats");
 	await press("KeyZ", 600);
@@ -139,10 +154,11 @@ async function waitFor(text, ms = 60000, times = 1) {
 
 	// 6. The other answer: Till titelskärmen.
 	await hook("endingPlay");
-	expect(await waitFor("[S14] ending phase title", 5000), "the ending starts on demand");
-	for (let i = 0; i < 60 && count("[S14] ending phase end") === 0; i++) {
-		await page.keyboard.press(count("[S14] ending phase credits") > 0 && count("[S14] ending phase stats") === 0 ? "KeyX" : "KeyZ");
-		await sleep(700);
+	expect(await waitFor("[S14] ending phase reveal", 5000), "the ending starts on demand, on the reveal");
+	// A through the reveal and the boxes, B through the credits (A does not skip them), A through the notice and the rest.
+	for (let i = 0; i < 160 && count("[S14] ending phase end") === 0; i++) {
+		await page.keyboard.press(count("[S14] ending phase credits") > 0 && count("[S14] ending phase hack") === 0 ? "KeyX" : "KeyZ");
+		await sleep(450);
 	}
 	expect(count("[S14] ending phase end") > 0, "the last question comes");
 	await press("ArrowDown", 300);

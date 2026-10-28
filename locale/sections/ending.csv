@@ -37,6 +37,12 @@ ending_cast_trolls,"Fisketrollet, Besserwissern och\nGnällspiken\nTack för att
 ending_cast_bots,Spambotten och Skalpbotten\nKLICKA HÄR!!!,Credits entry: the bots.,72
 ending_cast_camps,"Blått, rött och grönt\nÖverens om ingenting","Credits entry: the three camps. Tribalism, not the companies.",72
 ending_cast_bosses,"Beigetornet, GrillForce Ugn 9000,\nGlödvolt 850 och Stortrollet",Credits entry: the four bosses.,72
+ending_hack_title,Sajten har tagits över,"Heading of the hacked notice that cuts into the end of the credits (the cliffhanger). The look of the ban notice, with a red heading.",24
+ending_hack_body,Alla konton granskas.\nBehörighet krävs.,"Hacked notice, box text under the heading. Fake moderators speaking in gatekeeper words.",72
+ending_hack_thanks,Tack för att ni rensade bort\ntrollet. Nu är Sajten vår.,Hacked notice: the hackers thank the player. Ties to Stammisen's lost password in the reveal: the troll account was taken over and hid the break-in.,72
+ending_hack_sign,Mvh Moderatorerna,"Hacked notice, the signature in gold. Plural and fake: the real Moderator is one person and on the player's side.",24
+ending_hack_captcha,Bevisa att du inte är ett troll:\nKan den köra Crysis?,"Hacked notice, the CAPTCHA box: Grindvakten's gate question (npc_grafikkort_grind_ask) as the test on every door.",72
+ending_to_be_continued,Fortsättning följer...,"The cliffhanger's last screen, alone on the ink, before the statistics. The act after the credits is planned for 1.4.0.",24
 ending_thanks,Tack till alla som någonsin frågat\nom den kan köra Crysis.,Credits closing line.,72
 ending_vote,Gillade du spelet? Gilla det.,Credits closing joke on the Gilla button. No link or contest claim is made here. Dennis keeps the line as written.,36
 ending_stats_title,Din tråd i siffror,Statistics screen title.,24

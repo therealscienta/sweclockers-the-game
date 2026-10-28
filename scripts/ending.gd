@@ -3,7 +3,8 @@ class_name Ending
 extends Node
 ## The ending sequence (S14, docs/GDD-tech.md section 21): what happens when the Stortrollet (boss stage B4) is beaten.
 ## The reveal of twist A (Stortrollet is Stammisen's second account, and the player answers him in a tone), the title card
-## "Sajten är räddad!", seven epilogue boxes, the credits, the statistics with a verdict for the rank and a last question:
+## "Sajten är räddad!", seven epilogue boxes, the credits that break up into the cliffhanger (Sajten is hacked by fake
+## moderators; "Fortsättning följer...", the act is 1.4.0's), the statistics with a verdict for the rank and a last question:
 ## keep exploring Sajten or go to the title. The screen does the showing (`EndingScreen`); this node decides when it starts,
 ## what is said, what the numbers are and what the answer does.
 ##
@@ -12,7 +13,8 @@ extends Node
 ## overworld never shows in between. `Save.loaded` starts it for a game whose save holds boss 4 but not the flag
 ## `ending_done` (the player quit during the ending, or the save is from before this existed). The flag is set when the
 ## statistics are reached, so a replayed B4 or a later load does not play it again. A save that saw the ending before the reveal
-## existed (1.2 and older: `ending_done` without `reveal_seen`) gets the reveal alone when it is loaded (`play_reveal`).
+## existed (1.2 and older: `ending_done` without `reveal_seen`) gets the reveal and the cliffhanger alone when it is loaded
+## (`play_reveal`).
 ##
 ## While it runs the overworld stays locked (every frame, since `EncounterManager` unlocks it when it hands back), the
 ## toasts of the quest log are dropped and the pause menu does not open (the screen is in the group `no_pause`).
@@ -26,6 +28,8 @@ const FLAG_DONE := "ending_done"
 ## Set when the reveal has been answered; the tone of the answer is the flag `reveal_tone_<tone>` (post-game lines may read it).
 const FLAG_REVEAL := "reveal_seen"
 const FLAG_TONE := "reveal_tone_"
+## Set when the cliffhanger has been seen (post-game lines read it).
+const FLAG_HACK := "hack_teased"
 const FINAL_STAGE := "B4"
 const FINAL_BOSS := 4
 const MUSIC := &"hub"
@@ -145,9 +149,11 @@ func play() -> void:
 	var boxes := Loc.series("ending_epilogue")
 	for i in boxes.size():
 		await screen.show_epilogue(i, Loc.text(boxes[i]))
-	await screen.show_credits()
+	await screen.show_credits(true)
+	await _cliffhanger()
 	Profile.set_flag(FLAG_DONE)  # the credits have been seen: a quit from here on does not repeat the ending
 	Save.autosave()
+	_music()  # the hub's tune again, under the statistics
 	await screen.show_stats(numbers())
 	choice = await screen.choose_end()
 	finished.emit(choice)
@@ -157,7 +163,8 @@ func play() -> void:
 	await _back_to_world()
 
 
-## The reveal alone, for a save that saw the ending before the reveal existed: then back to the overworld, as after the ending.
+## The reveal and the cliffhanger alone, for a save that saw the ending before they existed: then back to the overworld, as after
+## the ending.
 func play_reveal() -> void:
 	if running:
 		return
@@ -170,6 +177,7 @@ func play_reveal() -> void:
 	await get_tree().process_frame
 	_music()
 	await _reveal()
+	await _cliffhanger()
 	await _back_to_world()
 
 
@@ -201,6 +209,17 @@ func _reveal() -> void:
 		await screen.say(Loc.text(line[0]), _speaker(line[1]))
 	Profile.set_flag(FLAG_TONE + String(reveal_tone))
 	Profile.set_flag(FLAG_REVEAL)
+	Save.autosave()
+
+
+## The hack (twist E, continued in 1.4.0) after the broken credits: the music cuts to a modem's burst, the notice, "Fortsättning
+## följer...". Sets `hack_teased` and saves.
+func _cliffhanger() -> void:
+	Audio.stop_music(0.0)
+	Audio.sfx(&"dialup_burst")
+	await screen.show_hacked()
+	await screen.show_to_be_continued()
+	Profile.set_flag(FLAG_HACK)
 	Save.autosave()
 
 

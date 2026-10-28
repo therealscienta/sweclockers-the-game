@@ -22,8 +22,9 @@ enemy_whiner_defeat,Jag sa det. Forumet är dött.,Gnällspiken: last line when 
 enemy_whiner_win,Jag visste det. Förutsägbart.,Gnällspiken: line when it wins and the player's HP reaches 0.,36
 enemy_spam_name,Spambotten,"Enemy name (frantic spam bot, an envelope with a red banner; speaks in CAPS and !!!). Also the {enemy} value in battle text, so it is used without an article.",16
 enemy_spam_intro,KLICKA HÄR!!! GRATIS GRAFIKKORT!!!,"Spambotten: the line it opens with, after the encounter transition. Concept Pack sample line.",36
-enemy_spam_bark_1,DU HAR VUNNIT!!! KLICKA NU!!!,"Spambotten: bark on its turn, variant 1 of 2.",36
-enemy_spam_bark_2,GRATIS GRAFIK KORT!!! ENDAST IDAG!,"Spambotten: bark on its turn, variant 2 of 2. [gag] deliberate särskrivning.",36
+enemy_spam_bark_1,DU HAR VUNNIT!!! KLICKA NU!!!,"Spambotten: bark on its turn, variant 1 of 3.",36
+enemy_spam_bark_2,GRATIS GRAFIK KORT!!! ENDAST IDAG!,"Spambotten: bark on its turn, variant 2 of 3. [gag] deliberate särskrivning.",36
+enemy_spam_bark_3,MODERATORN HÄR!!! ANGE LÖSENORD!!!,"Spambotten: bark on its turn, variant 3 of 3. Phishing that poses as a moderator: plain spam at first, then the method of the fake moderators. Seed of the hack cliffhanger (twist E: Sajten is taken over by fake moderators, Grindvakten behind it; the act comes in 1.4.0).",36
 enemy_spam_low,FELMEDDELANDE!!! OMSTART KRÄVS!!!,Spambotten: line when its HP drops under a quarter.,36
 enemy_spam_defeat,SPAMFILTER AKTIVERAT. ADJÖ!!!,Spambotten: last line when its HP reaches 0.,36
 enemy_spam_win,TACK FÖR DIN UPPMÄRKSAMHET!!!,Spambotten: line when it wins and the player's HP reaches 0.,36
