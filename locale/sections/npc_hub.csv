@@ -1,10 +1,11 @@
 key,sv,_context,_max_chars
 npc_hub_stammisen_name,Stammisen,"Name tag of Stammisen, the hub guide. He also speaks in D1 and O1 (lines live in those area sections). Weary, wise, dry; hints, never answers.",16
-npc_hub_stammisen_intro_1,Ett nytt ansikte. Eller ett gammalt\nmed ny avatar. Jag minns inte.,"Stammisen, S1, first talk, box 1 of 5.",72
-npc_hub_stammisen_intro_2,"Sajten har sett bättre dagar. Troll\ni varje tråd, bottar i varje hörn.","Stammisen, S1, first talk, box 2 of 5. Sets the premise: trolls (bait) and bots.",72
-npc_hub_stammisen_intro_3,Börja lugnt. Läs nyheterna där borta\noch skriv något vettigt om dem.,"Stammisen, S1, first talk, box 3 of 5. Points at the news board (first community action).",72
-npc_hub_stammisen_intro_4,"Läs rubriken först. Den avslöjar\nhur du ska svara: saklig, snäll\neller syrlig.","Stammisen, S1, first talk, box 4 of 5. Introduces the three tones (Saklig, Snäll, Syrlig).",108
-npc_hub_stammisen_intro_5,Och gå försiktigt. Vissa sidor är\nfulla av klickbete. Du märker det\ninte förrän du har nappat.,"Stammisen, S1, first talk, box 5 of 5. Foreshadows hidden wild encounters in zones.",108
+npc_hub_stammisen_intro_1,Ett nytt ansikte. Eller ett gammalt\nmed ny avatar. Jag minns inte.,"Stammisen, S1, first talk, box 1 of 6. After twist A it reads twice: he knows all about new avatars.",72
+npc_hub_stammisen_intro_2,"Sajten har sett bättre dagar. Troll\ni varje tråd, bottar i varje hörn.","Stammisen, S1, first talk, box 2 of 6. Sets the premise: trolls (bait) and bots.",72
+npc_hub_stammisen_intro_3,Börja lugnt. Läs nyheterna där borta\noch skriv något vettigt om dem.,"Stammisen, S1, first talk, box 3 of 6. Points at the news board (first community action).",72
+npc_hub_stammisen_intro_4,"Läs rubriken först. Den avslöjar\nhur du ska svara: saklig, snäll\neller syrlig.","Stammisen, S1, first talk, box 4 of 6. Introduces the three tones (Saklig, Snäll, Syrlig).",108
+npc_hub_stammisen_intro_5,Och gå försiktigt. Vissa sidor är\nfulla av klickbete. Du märker det\ninte förrän du har nappat.,"Stammisen, S1, first talk, box 5 of 6. Foreshadows hidden wild encounters in zones.",108
+npc_hub_stammisen_intro_6,En sak till. Bakom trollen står ett\nkonto: Stortrollet. Vem det är vet\ningen. Jag har mina misstankar.,"Stammisen, S1, first talk, box 6 of 6. The through-line: the villain is named in the first talk, not in the last town. After the reveal (twist A, he is Stortrollet's second account) his suspicion reads twice.",108
 npc_hub_stammisen_after_news_1,Där ser man. Nyheterna lever igen.\nEn enda upp-tumme räcker långt.,"Stammisen, S1, after the first news comment has paid out, box 1 of 2.",72
 npc_hub_stammisen_after_news_2,Fortsätt så. Resten av Sajten ligger\nutanför dörren. Gå ut och titta.,"Stammisen, S1, after the first news comment, box 2 of 2. Points at the door: the rest of Sajten is the map outside.",72
 npc_hub_stammisen_idle_1,Läs tråden innan du svarar.,"Stammisen idle bark, variant 1 of 3. Sample line from the Concept Pack.",36

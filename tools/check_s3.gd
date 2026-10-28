@@ -184,7 +184,7 @@ func _check_text(rows: Array[PackedStringArray]) -> void:
 	_expect(Loc.plural("ui_likes", 0) == "0 upp-tummar", "plural: 0 picks _other")
 	_expect(Loc.plural("ui_likes", 12) == "12 upp-tummar", "plural: 12 picks _other")
 	_expect(Loc.plural("npc_marknad_board_count", 8) == "8 annonser", "plural with another prefix")
-	_expect(Loc.series("npc_hub_stammisen_intro").size() == 5, "series: intro has 5 boxes")
+	_expect(Loc.series("npc_hub_stammisen_intro").size() == 6, "series: intro has 6 boxes")
 	_expect(Loc.series("npc_grafikkort_grind_ask").size() == 1, "series: a single key is its own series")
 	_expect(Loc.series("no_such_text_at_all").is_empty(), "series: unknown prefix is empty")
 	_expect(not Loc.has("no_such_text_at_all") and not Loc.has(""), "has(): unknown and empty keys are false")

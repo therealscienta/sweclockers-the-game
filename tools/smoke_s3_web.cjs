@@ -77,7 +77,7 @@ async function waitFor(logs, text, ms = 60000, from = 0) {
 	// Waits for the longest box to type itself out (108 characters at 40 per second), then advances.
 	const read = async () => { await sleep(2900); await press("z", 100); };
 
-	// First talk: 5 boxes. Screenshot the typewriter midway, skip the rest of box 1 with Z, then read the others.
+	// First talk: 6 boxes. Screenshot the typewriter midway, skip the rest of box 1 with Z, then read the others.
 	let mark = logs.length;
 	await press("z", 10);
 	expect(await waitFor(logs, "[S3] dialogue started", 5000, mark), "btn_a (Z) opens Stammisen's dialogue");
@@ -86,8 +86,8 @@ async function waitFor(logs, text, ms = 60000, from = 0) {
 	await press("z", 200);
 	await shot("2-first-box");
 	await press("z", 100);
-	for (let i = 0; i < 4; i++) await read();
-	expect(await waitFor(logs, "[S3] dialogue finished", 5000, mark), "five boxes read and the dialogue closes");
+	for (let i = 0; i < 5; i++) await read();
+	expect(await waitFor(logs, "[S3] dialogue finished", 5000, mark), "six boxes read and the dialogue closes");
 
 	// Second talk is one bark.
 	mark = logs.length;
