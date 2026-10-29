@@ -1,0 +1,1 @@
+| 2026-10-29 | Story review: the unmasking (1.3.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Dennis's review of PR #243: the wording, the slower reveal with the unmasking and its stand-in frames, the Leonardo prompts of batch 8 and the hand pass of Dennis's four picks |

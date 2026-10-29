@@ -16,7 +16,8 @@ extends Node2D
 ## been in does not take them in again: the overworld locks itself and asks (`derail_moved`), and when its handler calls
 ## `throw_out()` the player stands at the house's landing tile (data/derail_landings.csv), the house is locked, and a `Moderator` appears
 ## `MOD_SPAWN_STEPS` path tiles away and chases them. The chase ends by a catch (`moderator_caught`) or an escape (`chase_ended`); the
-## overworld knows nothing of Likes, flags or bans.
+## overworld knows nothing of Likes, flags or bans. A plain house with a landing tile is one he guards (1.3.0: Stortrollet's hall, O3): while
+## `mod_guards` says so its front door stops the player the same way (`guard_stopped`), so every player has met him before the reveal.
 ##
 ## V8 (section 31): with the Turbostolen switched on (`ride_check`) the player rolls on the map at OW_RIDE_SPEED, double the walk. `riding()`
 ## is derived and never stored: the chair is on, the room scrolls (only the map does, so a house, a stair and a second floor are on foot)
@@ -43,11 +44,14 @@ signal door_blocked(gate: String)
 signal encounter_requested(encounter: Dictionary)
 ## The player took a derail link for the first time: it worked as a link and they stand on the other side. The Moderator warns them.
 signal derail_warning
-## The player walked into a derail house through its front door (the first time, or in escaping a chase): `house` is its room id. The handler
-## remembers it, and `derail_seen` answers for it from then on.
+## The player walked into a derail house or a house he guards through its front door (the first time, or in escaping a chase): `house` is
+## its room id. The handler remembers it, and `derail_seen` and `mod_guards` answer for it from then on.
 signal derail_entered(house: String)
 ## The player took a derail link after the warning. The overworld is locked; the handler says the post was moved and calls `throw_out()`.
 signal derail_moved(door: Dictionary)
+## The player walked to the front door of a house the Moderator guards (`mod_guards`). The overworld is locked; the handler says his line
+## and calls `throw_out()`, and the chase is the derail one from that house's landing tile.
+signal guard_stopped(door: Dictionary)
 ## The Moderator is on the map and has begun to chase (the sting and the chase tune play from here).
 signal chase_started
 ## The chase is over: `how` is `building` (the player went into the other building), `road` (out of the town), `caught`,
@@ -89,6 +93,10 @@ var derail_warned: Callable = func() -> bool: return false
 ## `mod_seen_o2`). A house they have not been in is entered freely at its front door, warned or not: its content is theirs to reach once. A data
 ## folder without the answer (a check's own overworld) counts every house as seen.
 var derail_seen: Callable = func(_house: String) -> bool: return true
+## Takes the id of a house whose front door is a plain door with a landing tile in data/derail_landings.csv (O3, Stortrollet's hall) and
+## says whether the Moderator stops the player there now (Session answers: the first time, until `derail_entered` or the stop itself has set
+## `mod_seen_o3`). A data folder without the answer guards nothing.
+var mod_guards: Callable = func(_house: String) -> bool: return false
 ## Says whether the Turbostolen is switched on in the bag (S9: the flag `ride_on`). `riding()` adds where the player is.
 var ride_check: Callable = func() -> bool: return false
 ## Multiplies the zone chance: Hedersmedlem x0.8 and Repel x0.3 (S4 and S6 set it).
@@ -416,11 +424,14 @@ func _finish_step() -> void:
 		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"), room.hazard_sprite.trim_prefix("ov_"))
 	if room.doors.has(tile) and room.doors[tile].kind != "barrier":  # a barrier whose gate is open is only floor
 		var door := room.doors[tile]
-		if _derail_live(door) and derail_warned.call() and derail_seen.call(String(door.to)) and not chasing:  # a door while he chases is the way out, whoever's it is
-			locked = true
-			_derail_door = door
-			_derail_tile = tile
+		if chasing:  # a door while he chases is the way out, whoever's it is
+			_take_door(door)
+		elif _derail_live(door) and derail_warned.call() and derail_seen.call(String(door.to)):
+			_hold_at(door)
 			derail_moved.emit(door)
+		elif _guarded(door):
+			_hold_at(door)
+			guard_stopped.emit(door)
 		else:
 			_take_door(door)
 	else:
@@ -443,7 +454,7 @@ func _take_door(door: Dictionary) -> void:
 		await fade.fade_out()
 	var arrival := _rooms[door.to].arrival(door.to_tile, door.way)
 	start(door.to, arrival.tile, arrival.facing)
-	if _derail_live(door):
+	if _derail_live(door) or _guarded_house(door):
 		derail_entered.emit(String(door.to))
 	if fade:
 		await fade.fade_in()
@@ -467,9 +478,26 @@ func _derail_live(door: Dictionary) -> bool:
 	return door.kind == "derail" and _landings.has(String(door.to))
 
 
-## The Moderator moves the player's post: out of the house whose door they stepped on, to its landing tile on the map. The house stays locked
-## until the chase is over, and he stands `MOD_SPAWN_STEPS` path tiles away. Awaitable; the handler of `derail_moved` calls it once its line
-## has been read.
+## True for the front door of a plain house with a landing tile: one the Moderator can guard (O3).
+func _guarded_house(door: Dictionary) -> bool:
+	return door.kind == "house" and _landings.has(String(door.to))
+
+
+## True when the Moderator stops the player at this door now: a house he guards that `mod_guards` still guards.
+func _guarded(door: Dictionary) -> bool:
+	return _guarded_house(door) and mod_guards.call(String(door.to))
+
+
+## The player stands on the door tile `tile` of `door` and the overworld waits for the Moderator's line; `throw_out()` takes it from here.
+func _hold_at(door: Dictionary) -> void:
+	locked = true
+	_derail_door = door
+	_derail_tile = tile
+
+
+## The Moderator moves the player's post: out of the house whose door they stepped on (a derail house, or one he guards), to its landing
+## tile on the map. The house stays locked until the chase is over, and he stands `MOD_SPAWN_STEPS` path tiles away. Awaitable; the handler
+## of `derail_moved` or `guard_stopped` calls it once its line has been read.
 func throw_out() -> void:
 	var door := _derail_door
 	var door_tile := _derail_tile

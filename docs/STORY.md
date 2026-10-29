@@ -1,0 +1,199 @@
+# The story of Sajten (1.3.0)
+
+The narrative record of the game: the premise, the line that runs through it, the twist and how it is planted, the cliffhanger and
+what 1.4.0 takes over. Dennis chose the direction on 28 Oct 2026: twist A ("Dubbelkontot") built now, with his own idea E (the hack)
+as a cliffhanger at the end of the credits, and E's full act in the next minor, 1.4.0. The design review behind it, with the options
+not taken (B, C, D), is the Claude Doc "Narrative review: humor, lore and the twist". The Swedish lines live in `locale/sections/`;
+this file names their keys and says why they are there.
+
+## 1. The premise
+
+Sajten, the forum, has gone cold. Bait gets answers and questions do not, trolls sit in every thread and bots in every corner. Swec-gubben,
+silent, arrives at Startsidan and earns Likes and Points by doing what a good member does: comments the news, answers help posts,
+reads the thread before answering. Stammisen, the regular who is "everywhere", guides him from Startsidan through the four forum
+sections to the hall of Övriga ämnen, where Stortrollet sits in "Tråden som aldrig stängs".
+
+## 2. The through-line
+
+Before 1.3.0 Stortrollet was first named in the last town and the three hardware bosses had no link to him. Now:
+
+| Where | Key | What it says |
+|---|---|---|
+| S1, Stammisen's first talk, box 6 | `npc_hub_stammisen_intro_6` | One account stands behind the trolls: Stortrollet. "Jag har mina misstankar." |
+| Boss link previews B1 to B3 | `boss_b1_preview` to `boss_b3_preview` | "Startad av: Stortrollet." under each boss thread |
+| D1 Stammisen, Grindvakten | `npc_stationara_stammisen_hint_boss`, `npc_grafikkort_grind_hint_boss` | Up the stairs of the house, and who started the thread (they also no longer describe the old layout) |
+| B4 preview | `boss_b4_preview` | "Startad av: Stortrollet." and his signature (section 4) |
+
+## 3. Twist A: Dubbelkontot
+
+**The truth.** Stortrollet is Stammisen's second account, and Stammisen played him all the way: every troll post and the fight on
+the throne were his (Dennis, 29 Oct). In 2019 Stammisen came to Sajten with one question, "Mitt nätagg luktar
+konstigt. Är det normalt?", and got "Använd sökfunktionen" before the thread drifted into LAN pizza (the O1 news article is that
+thread, now on page 91). He stayed and answered everyone else, and watched the forum go quiet while only the trolls got replies. So he
+became Stortrollet to wake the threads up. It worked, and he could not stop: the more people answered, the bigger he grew. Then he
+went looking for a member who reads the thread first and could beat him, and walked him to his own throne. Under the troll face he
+is still Stammisen, in a costume: the violet hoodie, the green gloves and legs.
+
+**Why it fits.** The crime is the forum's own: one account per member is a real forum rule (Regelvakten's rule four). The Moderator
+exists to hand down the sentence, Marknad already teaches the player to see through a seller's friend who is himself, and the
+most-seen character gets an arc. The motive keeps it warm: he is sad, never cruel, and he chose to be stopped.
+
+**Every player meets the Moderator first (29 Oct).** The reveal brings him in to read the sentence, so he must not be a stranger by
+then. The first time the player walks to Stortrollet's door (O3) he stops them, "Stortrollets tråd? Här matar ingen trollet. Inte
+under min vakt." (`mod_guard_o3`), and chases them from the corner of the block; a ban there reads "Orsak: misstänkt trollmatning."
+(`ban_reason_o3`). He does it once, and not for a save that has beaten boss 4 (GDD-tech section 23). Before this the chase came only
+to a player who walked into an Övriga house they had been in.
+
+**The rules for the clues** (they hold for anything added later):
+
+- At least three clues, one in each third of the run. One is a coincidence, three are a pattern.
+- Every clue has two readings: a joke first, the truth on the second look. A clue that only reads as a clue gives the twist away.
+- The bluntest clue goes in the mouth of a joke character (Buggjägaren), because players dismiss what joke characters say.
+- Clues sit in rotations, not in one-off lines: a line heard three times is remembered.
+- The narrator never lies. Characters may.
+- After the reveal, post-game lines admit the clues (flag `reveal_seen`).
+
+### 3.1 The clues
+
+Already in the game before 1.3.0, and now read twice:
+
+| Where | Key | First reading | Second reading |
+|---|---|---|---|
+| S1, Stammisen's first box | `npc_hub_stammisen_intro_1` | "Eller ett gammalt med ny avatar. Jag minns inte." He is forgetful | He knows all about new avatars |
+| D1, his first box | `npc_stationara_stammisen_greet_1` | "Jag är överallt." A joke on the hint NPC | So are the trolls; he repeats it in the reveal |
+| S1 rotation | `npc_hub_stammisen_idle_1` | "Läs tråden innan du svarar." His motto | Nobody read his |
+| S1 rotation | `npc_hub_stammisen_idle_2` | "Kaffet är kallt." Grumpy | He is never at his desk; paid off by epilogue box 7 |
+| O1 rotation | `npc_ovriga_stammisen_idle_1` | "Jag kom hit för att ställa en fråga. Det var 2019." | Boss 4's thread is "Jag ställer bara en fråga" |
+| O1 news | `npc_ovriga_news_o1_body_1` | The pizza thread "började som en fråga om nätagg" | It was his question |
+| B4, page 3 | `boss_troll_phase3` | "Jag har sett allt förut." | Stammisen's "Allt har diskuterats förut." |
+
+New in 1.3.0:
+
+| Third | Where | Key | The line, in short |
+|---|---|---|---|
+| Early | S1, Stammisen's first talk | `npc_hub_stammisen_intro_6` | "Jag har mina misstankar." |
+| Early | S2 Regelvakten, rotation | `npc_hub_rules_8` | Rule four: one account per member. "Ingen bryter mot den. Officiellt." |
+| Early | M3 Köpesökaren, rotation | `npc_marknad_wanted_alt` | The five-star seller's friend who likes everything is the seller himself |
+| Early | S4 Buggjägaren, rotation (until the reveal) | `npc_hub_bugs_login` | Stammisen and Stortrollet are never logged in at the same time. "Status: slump." |
+| Middle | The Turbostolen PM after boss 2, box 3 | `ride_gift_3` | "PS. Min egen stol står i Övriga ämnen." |
+| Middle | K1 Överklockaren, rotation | `npc_kylning_over_throne` | Stammisen borrowed his soldering iron for a throne. "En stol, menar jag. Med hjul." |
+| Late | O1 Stammisen, rotation (until boss 4) | `npc_ovriga_stammisen_slip` | "Mitt andra konto... mitt gamla, menar jag. Det har jag inte rört på länge. Sedan i går." |
+| Late | B4 preview | `boss_b4_preview` | "Signatur: Läs tråden innan du svarar", his motto under the troll's thread |
+| Late | Boss 4, the first red bait the player starves | `boss_troll_ignored_first` | "Bra. Du läser tråden först." Sarcasm, or the mentor's pride |
+
+### 3.2 The reveal
+
+After the boss 4 win, before the title card, on the night street (`Ending.REVEAL`, `docs/GDD-tech.md` section 21). Dennis found the
+first version too fast and unclear on 29 Oct (the narrator named Stammisen, and a lost password made the troll sound like someone
+else), so it is shown now, with beats:
+
+1. The beaten Stortrollet sits on his throne beside Swec-gubben. A beat with no text, then the narration "Stortrollet sitter kvar på
+   tronen. Han skriver ingenting." and his last line in the troll face: "...Okej. Du vann diskussionen." (the battle's win header).
+2. The unmasking, with no text: a hand to his jaw, the troll face coming up over a grey beard, held up high, then laid in his lap.
+   Stammisen's own face is under it (`EndingScreen.unmask`, the strip `spr_enemy_boss_troll_reveal_unmask.png`).
+3. A beat, then the narration pays off the chair clues: "Tronen har hjul. Det är Stammisens egen stol."
+4. Stammisen repeats his D1 greeting and turns it: "Och troll, visar det sig."
+5. A beat, and the Moderator walks in: "Två konton. Samma IP. Regel fyra."
+6. Stammisen tells why, in five boxes: the 2019 question, "Använd sökfunktionen", the quiet forum where only the trolls got answers,
+   "Så jag blev Stortrollet", "Men jag kunde inte sluta. Ju fler som svarade, desto större blev jag.", and the member he went looking
+   for: "någon som läser tråden först. Någon som kunde slå mig. Dig."
+7. The game's last choice, in a tone. None of them fails, none pays anything (`reveal_tone_<tone>` records it):
+   - **Saklig**, "Regel fyra gäller alla.": the Moderator says "Instämmer.", Stammisen agrees it applies to him.
+   - **Snäll**, "Vad var din fråga?": he asks the 2019 question, the hero answers what Glödvolt taught ("Nej. Det är
+     kondensatorerna."), and "Sju år. Och svaret var nej. Tack."
+   - **Syrlig**, "Använd sökfunktionen.": "...Den förtjänade jag."
+8. The Moderator: the account Stortrollet is banned, Stammisen gets a warning (the rules' "först en varning"). He offers coffee.
+
+The epilogue keeps its first five boxes. Box 6 becomes "Du läste tråden innan du svarade. Även min." and box 7 is new: "Hans kaffe var
+varmt. För första gången på sju år." The credits say of Stammisen "Läste tråden först. Skrev den också."
+
+### 3.3 After the reveal
+
+| Who | Key | Flag |
+|---|---|---|
+| Stammisen, S1, once | `npc_hub_stammisen_after_reveal_1`, `_2` | `reveal_seen`, sets `heard_after_reveal` |
+| Regelvakten | `npc_hub_rules_reveal` | `reveal_seen` |
+| Buggjägaren | `npc_hub_bugs_reveal` (his login report stops) | `reveal_seen` |
+| Nya medlemmen | `npc_hub_newbie_react_reveal` | `reveal_seen` |
+| Köpesökaren | `npc_marknad_wanted_reveal` | `reveal_seen` |
+| Överklockaren | `npc_kylning_over_reveal` | `reveal_seen` |
+
+A save that finished the game before 1.3.0 (`ending_done` without `reveal_seen`) gets the reveal and the cliffhanger alone when it
+loads, then the overworld.
+
+## 4. The cliffhanger: E, the hack
+
+Dennis's idea, kept as a teaser in 1.3.0. As the credits roll, the screen starts to break up at Grindvakten's credit line, a little,
+then falls apart while the last line rests. The music cuts to a modem's burst and a notice cuts in, in the look of the ban notice
+with a red heading: "Sajten har tagits över. Alla konton granskas. Behörighet krävs. Tack för att ni rensade bort trollet. Nu är
+Sajten vår. Mvh Moderatorerna", with a CAPTCHA, "Bevisa att du inte är ett troll: Kan den köra Crysis?". Then "Fortsättning
+följer...", the statistics and the last question as before. The flag `hack_teased` records it.
+
+**How it sits with A.** The hackers never had the troll account: Stammisen was Stortrollet to the end. They got in while the whole
+site watched the troll war, and his ban took away the last account loud enough to notice them, which is why the notice thanks the
+player for clearing the troll away. (The first version of 1.3.0 had them hijack the troll account, which made the troll sound like
+someone other than Stammisen; Dennis settled it on 29 Oct.)
+
+**The seeds**, each a plain joke until the notice:
+
+| Where | Key | The line, in short |
+|---|---|---|
+| Spambotten's barks | `enemy_spam_bark_3` | "MODERATORN HÄR!!! ANGE LÖSENORD!!!" |
+| S2 Regelvakten | `npc_hub_rules_9` | Rule twelve: no moderator asks for your password |
+| S4 Buggjägaren | `npc_hub_bugs_admin` | "Grindvakten har adminbehörighet. Varför? Status: under utredning." |
+| G1 Grindvakten after boss 2 | `npc_grafikkort_grind_after_gpu` | "Såg du något konstigt i tråden nyss? Nej. Ingenting hände. Gå vidare." |
+| G1 Grindvakten after the reveal | `npc_grafikkort_grind_reveal` | "Alla konton ska granskas. Alla." |
+| G1 Grindvakten's rotation, gate open | `npc_grafikkort_grind_hammer` | "Moderatorn har en hammare. Jag har bara en grind. Än så länge." |
+| The credits | `EndingScreen` | The glitch starts on Grindvakten's own credit line |
+| S4 Buggjägaren after the cliffhanger | `npc_hub_bugs_glitch` | "Eftertexterna glitchade. Någon skrev Moderatorerna." |
+
+What already pointed at Grindvakten: he reads every card's hidden grade, which nobody else can; he knows what happened in Stationära
+datorer and the gate of Kylning; "Här finns regler"; and his look (a helmet, a tiny gate, a huge monitor). A gatekeeper is a firewall
+in plain words.
+
+**Guardrails.** Moderators are real people on SweClockers. The villains only pose as moderators, the real Moderator is one person and
+on the player's side, and the hackers stay a joke (script kiddies, CAPTCHA gags), never a thriller. The glitch stays in the 16
+colours, never flashes the whole screen, changes eight times a second at most and does not move the picture when Skärmskakning is off.
+
+## 5. 1.4.0: the act after the credits (not built)
+
+The outline from the review, for the thread that builds it; every part needs Dennis's go first, since the Concept Pack lists "a fifth
+boss" under Won't.
+
+- The player wakes in S1 after "Fortsättning följer...". Fake moderators (the Moderator's sprite in other palette colours) stand at the
+  gates and patrol the roads; every door asks "Kan den köra Crysis?".
+- The real Moderator, locked out, hides in a pinned thread and guides the act.
+- A fake moderator's catch is a battle with a new wild enemy, Falsk moderator, whose trick is "Ange lösenord": the only right answer
+  is to refuse.
+- The trail leads to the locked S5, "Nya funktioner: kommer snart", which opens at last as the hackers' room.
+- Grindvakten is boss 5. Motive: "Nu när trollen är borta släpps vem som helst in. Inte på min vakt." His rule, "Behörighet": each
+  round he locks one menu row with Besserwissern's block code, and Faktakoll breaks it, so boss 1's lesson ends the game.
+- The Moderator restores the site, then the real epilogue, credits and statistics.
+
+Cost (≈): 60 to 90 text rows, a boss with rules, constants, checks and a balance pass, a 64 px battle sprite in four frames, music,
+the patrol, a new enemy and S5's first interior through `tools/build_world.py`.
+
+## 6. The humor pass of 1.3.0
+
+The jokes added beside the story, all forum habits, never at a real person, company or member:
+
+- Three more encounter openers: quoting a whole post, bumping an old thread, "Första!" (`battle_encounter_4` to `6`).
+- A forum signature as the last box of each house person's first talk (`*_intro_N`, "Signatur: ...").
+- Buggjägaren files two true bugs from the dev log: the pause menu that said "Pausad" all game for want of a `super()`, and the
+  side-scrolling boss stages asleep in the cellar (`npc_hub_bugs_7`, `_8`).
+- Grindvakten and Överklockaren notice the silent hero (`npc_grafikkort_grind_silent`, `npc_kylning_over_silent`).
+- Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen."
+
+Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,
+classic Marknad ad phrases on honest listings, the Vitvaror plot sign, and news follow-ups after each boss.
+
+## 7. Flags and saves
+
+Only new flags and text keys were added; nothing a save holds was renamed, so every older save loads.
+
+| Flag | Set by | Read by |
+|---|---|---|
+| `reveal_seen` | `Ending._reveal()` when the tone is answered | post-game rotations, `Ending.reveal_pending()` |
+| `reveal_tone_saklig`, `_syrlig`, `_snall` | the same | nothing yet (free for 1.4.0) |
+| `heard_after_reveal` | Stammisen's S1 boxes after the reveal | `data/dialogues.csv` |
+| `hack_teased` | `Ending._cliffhanger()` after "Fortsättning följer..." | Buggjägaren's rotation; 1.4.0's act |

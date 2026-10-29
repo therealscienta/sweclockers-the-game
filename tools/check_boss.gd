@@ -700,7 +700,7 @@ func _check_troll() -> void:
 	var hit := _dmg(atk, 1.0, 6)
 	var bite := _dmg(atk * _game.const_float("BB_TROLL_BITE_MULT"), 1.0, 6)
 	var charged := roundi(float(_game.const_int("E_BOSS_TROLL_HP")) * _game.const_float("BB_TROLL_CHARGED_PCT"))
-	for key in ["boss_troll_win", "boss_troll_phase2", "boss_troll_phase3", "boss_troll_charged", "boss_troll_bitten", "boss_troll_defeat", "boss_troll_tip", "boss_troll_ignored"]:
+	for key in ["boss_troll_win", "boss_troll_phase2", "boss_troll_phase3", "boss_troll_charged", "boss_troll_bitten", "boss_troll_defeat", "boss_troll_tip", "boss_troll_ignored", "boss_troll_ignored_first"]:
 		_expect(Loc.has(key), "the Stortrollet line %s exists" % key)
 	var r := _rules("boss_troll", roomy)
 	_expect(r.boss.number() == 4 and r.e_max_hp == 160 and r.e_def == 6 and r.e_spd == 5 and r.view().boss.tag == "Sida 1/3", "Stortrollet is boss 4 with 160 HP and three pages (%s)" % r.view().boss.tag)
@@ -754,6 +754,11 @@ func _check_troll() -> void:
 	var ign_ev: Array = ign.play_round("defend")
 	var heal: int = mini(maxi(roundi(300.0 * _game.const_float("B_DEFEND_HEAL_PCT")), 2), 300 - 200)
 	_expect(ign.boss.gold == 1 and _has_key(ign_ev, "boss_troll_ignored") and ign.hp == 200 + heal - _dmg(atk, 0.5, 6), "a Håll god ton ignores the red bait and keeps the Like (%d)" % (ign.hp - 200))
+	_expect(_has_key(ign_ev, "boss_troll_ignored_first"), "the first bait he is denied in a battle gets his praise: Bra. Du läser tråden först. (twist A)")
+	ign.begin_round()
+	ign.boss._red = true
+	var again: Array = ign.play_round("defend")
+	_expect(_has_key(again, "boss_troll_ignored") and not _has_key(again, "boss_troll_ignored_first"), "and only the first")
 	var inv := _rules("boss_troll", _merged(roomy, {"flags": {_profile.FLAG_INVINCIBLE: true}}))
 	inv.begin_round()
 	inv.boss._red = true

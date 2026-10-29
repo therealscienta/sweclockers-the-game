@@ -4,9 +4,11 @@ extends SceneTree
 ## Part 1 checks the data (the two quest tables, the strings, the constants, the door gates against the gate steps). Part 2 plays
 ## the real `Main` and drives `Quests` (statuses, toasts, facts, gates, a quest finished, the save round trip, a save from before
 ## the log) and `QuestToast`. Part 3 opens the log from the pause menu with real key presses. Part 4 measures every text of the
-## log, the toasts and the ending against the room it has. Part 5 plays the ending with real key presses (title card, six boxes,
-## credits fast and skipped, statistics, roam and title). Part 6 starts it the two ways it starts in the game: a cleared B4 through
-## the `EncounterManager`, and a loaded save that holds boss 4 without the flag.
+## log, the toasts and the ending against the room it has. Part 5 plays the ending with real key presses (the reveal of twist A,
+## where the beaten Stortrollet pulls off his troll face, with its beats and its tone question, title card, seven boxes, credits fast, broken and skipped, the hacked notice and "Fortsättning
+## följer...", statistics, roam and title). Part 6 starts it the two
+## ways it starts in the game: a cleared B4 through the `EncounterManager`, and a loaded save that holds boss 4 without the flag;
+## and a save that saw the ending before the reveal existed gets the reveal and the cliffhanger alone.
 ## The check uses its own save file (user://check_s14*) and never touches the player's.
 ## Prints "S14 CHECK PASS" (exit 0), or every failure (exit 1).
 
@@ -106,8 +108,30 @@ func _check_data() -> void:
 	for key in QUEST_KEYS + ENDING_KEYS:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for n in 6:
-		for prefix in ["ending_epilogue_", "ending_rank_"]:
-			_expect(Loc.has("%s%d" % [prefix, n + 1]), "text key %s%d exists" % [prefix, n + 1])
+		_expect(Loc.has("ending_rank_%d" % (n + 1)), "text key ending_rank_%d exists" % (n + 1))
+	_expect(Loc.series("ending_epilogue").size() == 7, "the epilogue has seven boxes (%d)" % Loc.series("ending_epilogue").size())
+	_expect(_ending_script().LIT.size() == 7 and _ending_script().SKY.size() == 7, "and the skyline has a step for each")
+	var reveal_lines: Array = _ending_rules().REVEAL.duplicate()
+	for tone: StringName in _ending_rules().REVEAL_TONES:
+		_expect(tone in _dialogue.TONES, "the reveal answers in a tone of the game (%s)" % tone)
+		reveal_lines.append_array(_ending_rules().REVEAL_TONES[tone])
+	_expect(_ending_rules().REVEAL_TONES.size() == _dialogue.TONES.size(), "and has an answer for each of the three")
+	reveal_lines.append_array(_ending_rules().REVEAL_END)
+	for line: Array in reveal_lines:
+		var action := String(line[2]) if line.size() > 2 else ""
+		if String(line[0]).is_empty():
+			_expect(action in ["beat", "unmask"], "a reveal step with no text is a beat or the unmasking (%s)" % action)
+			continue
+		_expect(Loc.has(line[0]), "reveal text key %s exists" % line[0])
+		_expect(String(line[1]).is_empty() or _ending_rules().SPEAKERS.has(line[1]), "and its speaker %s has a name" % line[1])
+		_expect(action in ["", "moderator"], "and what happens before it is known (%s)" % action)
+	var actions: Array[String] = []
+	for line: Array in _ending_rules().REVEAL:
+		actions.append(String(line[2]))
+	_expect(actions.count("unmask") == 1 and actions.find("unmask") < actions.find("moderator"), "the troll face comes off once, before the Moderator walks in (%s)" % str(actions))
+	var troll: Texture2D = load(_ending_script().TROLL_PATH)
+	var frame: int = _ending_script().TROLL_FRAME
+	_expect(troll != null and troll.get_width() == frame * (_ending_script().UNMASK_SEC.size() + 2) and troll.get_height() == frame, "Stortrollet's reveal strip has the beaten troll, the three steps of the unmasking and the end frame (%s)" % (str(troll.get_size()) if troll != null else "missing"))
 	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for key in CONSTANTS:
@@ -438,8 +462,9 @@ func _check_widths() -> void:
 		probe.text = Loc.text(key, {"time": "99:59:59", "count": 999, "n": 99})
 		_expect(16 + probe.get_combined_minimum_size().x <= PANEL_RIGHT, "%s fits the Logg tab" % key)
 	# The ending: every box line, the credits and the statistics fit 320 px (a credits line has the whole width).
-	for n in 6:
-		for line in Loc.text("ending_epilogue_%d" % (n + 1)).split("\n"):
+	var epilogue := Loc.series("ending_epilogue")
+	for n in epilogue.size():
+		for line in Loc.text(epilogue[n]).split("\n"):
 			probe.text = line
 			_expect(probe.get_combined_minimum_size().x <= 288, "epilogue %d line '%s' fits its box" % [n + 1, line])
 	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses", "ending_thanks", "ending_vote"]:
@@ -449,6 +474,11 @@ func _check_widths() -> void:
 	for key in ["ending_title", "ending_credits_title"]:
 		probe.text = Loc.text(key)
 		_expect(probe.get_combined_minimum_size().x * 2.0 <= 320, "%s fits at double size" % key)
+	# The hacked notice: its heading in the red bar, the lines inside the panel's margins, the CAPTCHA inside its band.
+	for pair: Array in [["ending_hack_title", 288], ["ending_hack_body", 280], ["ending_hack_thanks", 280], ["ending_hack_sign", 280], ["ending_hack_captcha", 268], ["ending_to_be_continued", 320]]:
+		for line in Loc.text(pair[0]).split("\n"):
+			probe.text = line
+			_expect(probe.get_combined_minimum_size().x <= pair[1], "%s line '%s' fits its %d px" % [pair[0], line, pair[1]])
 	for n in 6:
 		probe.text = Loc.text("ending_rank_%d" % (n + 1))
 		_expect(probe.get_combined_minimum_size().x <= 288, "verdict %d fits the statistics panel" % (n + 1))
@@ -471,19 +501,28 @@ func _check_ending() -> void:
 	_profile.add_points(120)
 	_ending.play()
 	await _frames(3)
-	_expect(_ending.running and screen.is_open and screen.phase == &"title", "play() opens the title card")
+	_expect(_ending.running and screen.is_open and screen.phase == &"reveal", "play() opens the reveal of twist A")
 	_expect(_ow.locked and not _hud_visible(), "the overworld is locked and the HUD is gone")
-	_expect(_parts_shown(screen) == ["card"], "the title card is alone on the ink (%s)" % str(_parts_shown(screen)))
+	_expect(_parts_shown(screen) == ["sky", "cast"], "the reveal opens on the night street and its cast, a beat with no box (%s)" % str(_parts_shown(screen)))
+	_expect(screen.cast_shown() == [&"player", &"troll"] and screen.troll_frame == 0, "Swec-gubben and the beaten Stortrollet on his throne (%s, frame %d)" % [str(screen.cast_shown()), screen.troll_frame])
 	await _key(KEY_ESCAPE)
 	_expect(not paused and not _menus.pause_menu.is_open, "the pause menu does not open in the ending")
+	_expect(not _profile.has_flag("reveal_seen"), "the reveal is not marked before it is answered")
+	await _play_reveal(screen, 2)
+	_expect(_profile.has_flag("reveal_seen") and _profile.has_flag("reveal_tone_snall") and not _profile.has_flag("reveal_tone_saklig"), "the answer marks the reveal and its tone, Snäll")
+	_expect(await _until(func() -> bool: return _saved().get("flags", {}).get("reveal_seen") == true, 3.0), "and is saved")
+	_expect(not _profile.has_flag("ending_done"), "the ending itself is not marked yet")
+	_expect(screen.phase == &"title", "the title card follows the reveal (%s)" % screen.phase)
+	_expect(_parts_shown(screen) == ["card"], "the title card is alone on the ink (%s)" % str(_parts_shown(screen)))
 	await _key(KEY_Z)
 	_expect(screen.phase == &"title", "a press right after the card came up does not skip it")
 	await _wait(1.3)
 	await _key(KEY_Z)
 	_expect(screen.phase == &"epilogue", "a press after a moment moves on to the epilogue")
 	_expect(_parts_shown(screen) == ["sky", "mascot", "box"], "the epilogue shows the skyline, the mascot and the box (%s)" % str(_parts_shown(screen)))
-	for n in 6:
-		var want := Loc.text("ending_epilogue_%d" % (n + 1))
+	var epilogue := Loc.series("ending_epilogue")
+	for n in epilogue.size():
+		var want := Loc.text(epilogue[n])
 		_expect(screen.box_text == want, "box %d shows its text" % (n + 1))
 		_expect(is_equal_approx(screen._sky.lit, screen.LIT[n]) and screen._sky.sky == screen.SKY[n], "box %d: the skyline has lit %d%%" % [n + 1, int(screen.LIT[n] * 100)])
 		await _wait(0.1)
@@ -491,7 +530,7 @@ func _check_ending() -> void:
 		await _key(KEY_Z)
 		_expect(screen._box_label.visible_characters >= want.length(), "A shows the rest of box %d at once" % (n + 1))
 		await _key(KEY_Z)
-	_expect(screen.phase == &"credits", "after the sixth box the credits roll (%s)" % screen.phase)
+	_expect(screen.phase == &"credits", "after the seventh box the credits roll (%s)" % screen.phase)
 	_expect(_parts_shown(screen) == ["credits"], "the credits are alone on the ink (%s)" % str(_parts_shown(screen)))
 	var speed: float = _game.const_float("CREDITS_SPEED")
 	var at: float = screen.scroll
@@ -501,17 +540,38 @@ func _check_ending() -> void:
 	at = screen.scroll
 	Input.action_press(&"btn_a")
 	await _wait(1.0)
-	Input.action_release(&"btn_a")
 	var fast: float = screen.scroll - at
 	_expect(fast > slow * (_game.const_float("CREDITS_FAST_MULT") - 1.0), "holding A makes them faster: %.1f px in a second" % fast)
+	_expect(screen.glitch_level() == 0.0, "the credits are whole until Grindvakten's line has risen (%.2f)" % screen.glitch_level())
+	_expect(await _until(func() -> bool: return screen.glitch_level() > 0.0, 5.0), "then they begin to glitch")
+	Input.action_release(&"btn_a")
+	_expect(is_equal_approx(screen.glitch_level(), screen.GLITCH_SUBTLE) and _game.VIEW_SIZE.y - screen.scroll + screen._gate_y <= screen.GLITCH_FROM_Y, "a little, from his line on (%.2f)" % screen.glitch_level())
 	_expect(screen.scroll < screen.scroll_end, "the end is not reached yet")
 	await _key(KEY_X)
 	_expect(is_equal_approx(screen.scroll, screen.scroll_end), "B skips to the end of the credits")
-	_expect(await _until(func() -> bool: return screen.phase == &"stats", _game.const_float("CREDITS_END_HOLD_SEC") + 2.0), "and the statistics follow after the hold")
+	_expect(await _until(func() -> bool: return screen.glitch_level() >= 1.0, screen.GLITCH_RAMP_SEC + 1.0), "and they fall apart while the last line rests")
+	_expect(await _until(func() -> bool: return screen.phase == &"hack", maxf(_game.const_float("CREDITS_END_HOLD_SEC"), screen.GLITCH_RAMP_SEC) + 2.0), "then the hacked notice cuts in")
+	_expect(_parts_shown(screen) == ["hack"] and is_equal_approx(screen.glitch_level(), screen.GLITCH_NOTICE), "alone on the ink, the glitch lower over it (%s, %.2f)" % [str(_parts_shown(screen)), screen.glitch_level()])
+	await _key(KEY_Z)
+	_expect(screen.phase == &"hack", "a press right after it came up does not skip it")
+	await _wait(screen.NOTICE_MIN_SEC + 0.1)
+	await _key(KEY_Z)
+	_expect(screen.phase == &"cliff" and _parts_shown(screen) == ["cliff"] and screen.glitch_level() == 0.0, "then Fortsättning följer..., alone and whole (%s)" % screen.phase)
+	_expect(not _profile.has_flag("hack_teased"), "the cliffhanger is marked only when it has been read")
+	await _key(KEY_Z)
+	_expect(screen.phase == &"cliff", "an early press does not skip it either")
+	await _wait(screen.CLIFF_MIN_SEC + 0.1)
+	await _key(KEY_Z)
+	_expect(await _until(func() -> bool: return screen.phase == &"stats", 2.0), "and the statistics follow")
+	_expect(_profile.has_flag("hack_teased"), "the cliffhanger is marked")
 	_expect(_parts_shown(screen) == ["stats"], "the statistics are alone on the ink (%s)" % str(_parts_shown(screen)))
 	var numbers: Dictionary = _ending.numbers()
 	var want_lines: Array[String] = [numbers.time, numbers.rank, numbers.likes, numbers.points, numbers.collect]
-	_expect(screen.stats_lines == want_lines, "the statistics show time, rank, Likes, Points, collectibles (%s)" % str(screen.stats_lines))
+	# the play time goes on while the check reads it: a second may have turned between the screen and `numbers()`
+	var shown_lines: Array[String] = screen.stats_lines.duplicate()
+	_expect(shown_lines.size() == 5 and shown_lines[0].begins_with("Speltid: "), "the statistics begin with the play time (%s)" % str(shown_lines))
+	shown_lines[0] = want_lines[0]
+	_expect(shown_lines == want_lines, "the statistics show time, rank, Likes, Points, collectibles (%s)" % str(screen.stats_lines))
 	_expect(numbers.points == "Inlägg: %d" % _profile.points and numbers.likes == "Upp-tummar: %d" % _profile.likes and numbers.rank == "Rang: %s" % _profile.rank_name(), "from the profile (%s)" % str(numbers))
 	_expect(numbers.verdict == Loc.text("ending_rank_%d" % (_profile.rank + 1)), "the verdict follows the rank (%s)" % numbers.verdict)
 	_expect(not numbers.has("cheat"), "no cheat line without the Konami code")
@@ -583,7 +643,7 @@ func _check_triggers() -> void:
 	_expect(await _until(func() -> bool: return not _em.running, WAIT), "the encounter hands back")
 	await _frames(3)
 	_expect(_profile.has_boss(4) and _ow.locked and screen.is_open and not _hud_visible(), "boss 4 is down, the overworld stays locked and the HUD away")
-	_expect(screen.phase == &"title" or screen.phase == &"epilogue", "the sequence goes on (%s)" % screen.phase)
+	_expect(screen.phase == &"reveal", "the sequence goes on with the reveal (%s)" % screen.phase)
 	await _frames(10)
 	_expect(_audio.current_music() == &"hub", "the ending plays the hub's tune, not the area's the director returned to (%s, %s)" % [_audio.current_music(), str(tunes)])
 	await _skip_to_end(screen)
@@ -619,6 +679,32 @@ func _check_triggers() -> void:
 	_expect(_session.continue_game(), "the save with the flag loads")
 	await _frames(20)
 	_expect(_ending.plays == plays and not _ending.running, "with the flag the ending does not start again")
+	# A save that saw the ending before the reveal existed (1.2 and older): the reveal alone, then the overworld again.
+	data = _saved()
+	flags = data.get("flags", {})
+	for flag: String in flags.keys():
+		if flag.begins_with("reveal_"):
+			flags.erase(flag)
+	data["flags"] = flags
+	_write(SAVE_PATH, JSON.stringify(data))
+	_expect(_session.continue_game(), "a save that saw the ending before the reveal loads")
+	_expect(await _until(func() -> bool: return _ending.running and screen.phase == &"reveal", 2.0), "and the reveal starts")
+	_expect(_ending.reveals == 1 and _ending.plays == plays and screen.phase == &"reveal", "the reveal alone, not the whole ending (%d, %d, %s)" % [_ending.reveals, _ending.plays, screen.phase])
+	var seen: Array[StringName] = []
+	var log_phase := func(phase: StringName) -> void: seen.append(phase)
+	screen.phase_changed.connect(log_phase)
+	var until := _clock.seconds + 60.0
+	while _ending.running and _clock.seconds < until:
+		await _key(KEY_Z)  # the first row of the tone question: Saklig
+		await _wait(0.15)
+	_expect(not _ending.running and not _ow.locked and _hud_visible(), "it ends back in the overworld, free, with the HUD")
+	_expect(_profile.has_flag("reveal_seen") and _profile.has_flag("reveal_tone_saklig") and _ending.reveal_tone == &"saklig", "answered Saklig, and marked")
+	_expect(_profile.has_flag("hack_teased") and seen == [&"hack", &"cliff"], "and the cliffhanger came after it (%s)" % str(seen))
+	screen.phase_changed.disconnect(log_phase)
+	_write(SAVE_PATH, JSON.stringify(_saved()))
+	_expect(_session.continue_game(), "the save with the reveal loads")
+	await _frames(20)
+	_expect(_ending.reveals == 1 and _ending.plays == plays and not _ending.running, "and plays nothing again")
 	flags = _saved().get("flags", {})
 	flags.erase("boss_4")
 	flags.erase("ending_done")
@@ -663,7 +749,7 @@ func _reloaded(old_id: int) -> bool:
 ## Which parts of the ending screen are showing, by name: the screen hides all of them and shows what a phase needs.
 func _parts_shown(screen: Node) -> Array[String]:
 	var out: Array[String] = []
-	for part: Array in [["card", screen._card], ["sky", screen._sky], ["mascot", screen._mascot], ["box", screen._box_panel], ["credits", screen._credits], ["stats", screen._stats], ["end", screen._end]]:
+	for part: Array in [["card", screen._card], ["sky", screen._sky], ["mascot", screen._mascot], ["cast", screen._cast], ["talk", screen._talk], ["box", screen._box_panel], ["credits", screen._credits], ["hack", screen._hack], ["cliff", screen._cliff], ["stats", screen._stats], ["end", screen._end]]:
 		if (part[1] as CanvasItem).visible:
 			out.append(part[0])
 	return out
@@ -728,12 +814,87 @@ func _until(cond: Callable, sec: float) -> bool:
 	return cond.call()
 
 
-## Presses through the ending (A for the boxes and the statistics, B for the credits) until the last question is up.
+## Presses through the ending (A for the boxes, the reveal's first answer and the statistics, B for the credits) until the last
+## question is up. The reveal's box takes a press as soon as it opens, so it goes faster there.
 func _skip_to_end(screen: Node) -> void:
-	var until := _clock.seconds + 90.0
+	var until := _clock.seconds + 150.0
 	while screen.phase != &"end" and _clock.seconds < until:
 		await _key(KEY_X if screen.phase == &"credits" else KEY_Z)
-		await _wait(0.7)
+		await _wait(0.15 if screen.phase == &"reveal" else 0.7)
+
+
+## Reads the reveal box by box with real key presses, each box's text, its speaker and who stands on the street, and answers the
+## tone question with the row `tone_row` (0 Saklig, 1 Syrlig, 2 Snäll, the order of `Dialogue.TONES`).
+func _play_reveal(screen: Node, tone_row: int) -> void:
+	var talk: Node = screen._talk
+	var rules: Variant = _ending_rules()
+	for line: Array in rules.REVEAL:
+		if String(line[0]).is_empty():
+			if line[2] == "unmask":
+				await _watch_unmask(screen)
+			continue
+		if line[0] == "ending_reveal_ok":
+			_expect(screen.cast_shown() == [&"player", &"troll"] and screen.troll_frame == 0, "Stortrollet still wears his troll face when he speaks (%s)" % str(screen.cast_shown()))
+		await _read_reveal_box(screen, line)
+		if line[0] == "ending_reveal_chair":
+			_expect(screen.cast_shown() == [&"player", &"stammisen"] and screen.troll_frame == screen.FACE_OFF_FRAME + 1, "then Stammisen sits on the throne, the troll face in his lap (%s, frame %d)" % [str(screen.cast_shown()), screen.troll_frame])
+		if line[0] == "ending_reveal_mod":
+			_expect(screen.cast_shown() == [&"moderator", &"player", &"stammisen"], "the Moderator walks in with his line (%s)" % str(screen.cast_shown()))
+	await _wait(0.2)
+	_expect(int(talk.state) == 3 and talk.speaker_name == Loc.text("ui_player_name") and screen.box_text == Loc.text("ui_tone_prompt"), "then the player picks a tone (%d, %s)" % [int(talk.state), talk.speaker_name])
+	var want: Array[String] = []
+	for key: String in _dialogue.TONE_KEYS:
+		want.append(Loc.text(key))
+	_expect(talk._options == want, "from the game's three tones (%s)" % str(talk._options))
+	await _key(KEY_X)
+	_expect(int(talk.state) == 3, "B does not cancel the last choice")
+	for i in tone_row:
+		await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	var tone: StringName = _dialogue.TONES[tone_row]
+	for line: Array in rules.REVEAL_TONES[tone] + rules.REVEAL_END:
+		await _read_reveal_box(screen, line)
+
+
+## The unmasking after Stortrollet's line: the box closes, the frames of the strip come one by one with nothing to press, and it
+## ends on Stammisen with the troll face in his lap. A pressed meanwhile changes nothing.
+func _watch_unmask(screen: Node) -> void:
+	var talk: Node = screen._talk
+	var seen: Array[int] = []
+	var boxed := false
+	var until := _clock.seconds + 6.0
+	while screen.troll_frame < screen.FACE_OFF_FRAME + 1 and _clock.seconds < until:
+		if screen.troll_frame > 0 and screen.troll_frame not in seen:
+			seen.append(screen.troll_frame)
+			if seen.size() == 2:
+				await _key(KEY_Z)
+		boxed = boxed or (screen.troll_frame > 0 and (talk as CanvasItem).visible)
+		await process_frame
+	if screen.troll_frame not in seen:
+		seen.append(screen.troll_frame)
+	_expect(seen == [1, 2, 3, 4], "the troll face comes off frame by frame: a hand to the jaw, up, held up, in his lap (%s)" % str(seen))
+	_expect(not boxed, "with no box on screen while it does")
+
+
+## One box of the reveal: its text and the name on its tab; A shows the rest at once, and the next A goes on.
+func _read_reveal_box(screen: Node, line: Array) -> void:
+	var talk: Node = screen._talk
+	await _until(func() -> bool: return screen.box_text == Loc.text(line[0]), 4.0)
+	_expect(screen.box_text == Loc.text(line[0]), "the reveal shows %s (%s)" % [line[0], screen.box_text])
+	_expect(talk.speaker_name == _ending_rules()._speaker(line[1]), "%s is said by %s (%s)" % [line[0], line[1] if not String(line[1]).is_empty() else "the narrator", talk.speaker_name])
+	if int(talk.state) == 1:
+		await _key(KEY_Z)
+	_expect(int(talk.state) == 2, "%s is typed out and waits for A" % line[0])
+	await _key(KEY_Z)
+
+
+## The running Ending, for its tables and its speaker names (the script names autoloads, so it is not named here).
+func _ending_rules() -> Variant:
+	return _ending if _ending != null else load("res://scripts/ending.gd")
+
+
+func _ending_script() -> GDScript:
+	return load("res://scripts/ui/ending_screen.gd")
 
 
 func _close_dialogue() -> void:

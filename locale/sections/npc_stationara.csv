@@ -9,7 +9,7 @@ npc_stationara_stammisen_hint_screen,Svart skärm på ny dator? Kolla\nvar skär
 npc_stationara_stammisen_hint_intal,"Intal-fansen blir snabbare ju längre\nde pratar. Avbryt dem, försvara dig.",Stammisen D1 hint: Intal fan Klockfrekvens stacks reset when you Defend.,72
 npc_stationara_stammisen_hint_amdo,AMDÖ-fansen läker när du använder\nen pryl mitt i en diskussion.,Stammisen D1 hint: the AMDÖ fan heals whenever you use an item.,72
 npc_stationara_stammisen_hint_pedant,Besserwissern stoppar det du gjorde\nsist. Variera dig.,Stammisen D1 hint: Besserwissern blocks the action used last turn.,72
-npc_stationara_stammisen_hint_boss,Längst bort bor Beigetornet. Datorn\nsom aldrig fick gå i pension.,Stammisen D1 hint: boss 1 waits at the boss link in D3.,72
+npc_stationara_stammisen_hint_boss,"Beigetornet bor uppför trappan i\n""Intal eller AMDÖ?"". Stortrollet\nstartade den tråden. Som de flesta.","Stammisen D1 hint: boss 1 is up the stairs of the house Intal eller AMDÖ? (thread_d2_title), and Stortrollet started its thread (the through-line).",108
 npc_stationara_stammisen_hint_gate,"Slå Beigetornet, så öppnas\nGrafikkort.",Stammisen D1 hint: boss 1 cleared opens the Grafikkort links.,72
 npc_stationara_stammisen_after_help,"Rätt kabel, rätt port. Så löser man\nmånga problem.","Stammisen D1, after the D2 help post is answered correctly.",72
 npc_stationara_stammisen_after_news_1,"Jag såg din kommentar under testet.\nFyra mot fyra och inget facit.","Stammisen, D1, after the news comment has paid out (any tone), box 1 of 2.",72
@@ -32,8 +32,9 @@ npc_stationara_help_d2_wrong_1,"Nej, fortfarande svart. Något annat\nförslag?"
 npc_stationara_help_d2_wrong_2,Fortfarande svart. Jag startar en ny\ntråd.,D2 asker reply to a wrong second answer; no reward.,72
 npc_stationara_help_d2_tone_bonus,Tack för ett tydligt svar. Så vill\njag ha det: kort och rakt.,D2 asker extra line when the answer's tone fits the asker (tone bonus).,72
 npc_stationara_chassis_name,Chassifrågaren,"Name tag: the case shopper in D4 (class C, the joke NPC of Vilket chassi ska jag köpa?). Has asked everyone, has too many opinions.",24
-npc_stationara_chassis_intro_1,"Hej! Bra att du kom. Jag ska köpa\nchassi, och 4 096 personer har\nolika åsikter.","D4 Chassifrågaren, first talk, box 1 of 2. The reply count is the one on the sign (thread_sign_d4).",108
-npc_stationara_chassis_intro_2,Stort eller litet? Mesh eller glas?\nTyst eller svalt? Alla svarar:\ndet beror på.,"D4 Chassifrågaren, first talk, box 2 of 2.",108
+npc_stationara_chassis_intro_1,"Hej! Bra att du kom. Jag ska köpa\nchassi, och 4 096 personer har\nolika åsikter.","D4 Chassifrågaren, first talk, box 1 of 3. The reply count is the one on the sign (thread_sign_d4).",108
+npc_stationara_chassis_intro_2,Stort eller litet? Mesh eller glas?\nTyst eller svalt? Alla svarar:\ndet beror på.,"D4 Chassifrågaren, first talk, box 2 of 3.",108
+npc_stationara_chassis_intro_3,Signatur: Dator: inget chassi än.,"D4 Chassifrågaren, first talk, box 3 of 3. A forum signature (Forumregler: personal, at most five lines), the last box of the first talk; the humor pass of 1.3.0. The signature where members list their build.",36
 npc_stationara_chassis_1,Ska jag ta ett stort chassi eller\nett litet? Alla säger olika.,"D4 Chassifrågaren, later talks (a rotation, one per talk, round and round). Asks everyone.",72
 npc_stationara_chassis_2,Jag har frågat i tre trådar. Nu har\njag fyra olika åsikter.,"D4 Chassifrågaren, rotation. Too many opinions.",72
 npc_stationara_chassis_3,Beigt är en färg. Det är också en\nlivsstil.,"D4 Chassifrågaren, rotation. Nods to Beigetornet.",72

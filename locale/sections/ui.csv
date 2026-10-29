@@ -90,6 +90,13 @@ ui_pickup_item,Du tog {item}.,One-time overworld pickup.,36
 ui_pickup_collectible,Ett samlarobjekt!\n{item},Pickup of a collectible.,72
 ui_pickup_full,Väskan är full.\n{item} blev kvar.,Pickup refused because the 12 stacks are full; the pickup stays.,72
 ui_coffee_use,"Du dricker en kopp.\nFull HP igen.","Kaffemaskin used: full heal, free and unlimited. Statuses only exist inside a battle, so the line does not mention them.",72
+ui_coffee_use_s1,Kaffet är kallt. Stammisen har stått\nhär länge. Full HP igen.,"Kaffemaskin used in S1, Startsidan's pinned thread (session.gd picks ui_coffee_use_<room>, else ui_coffee_use). Echoes Stammisen's idle line about cold coffee. Keeps Full HP igen.",72
+ui_coffee_use_m1,"Begagnat kaffe, inget kvitto.\nFull HP igen.","Kaffemaskin used in M1, Marknad's pinned thread: second-hand coffee without a receipt, the Marknad tell.",72
+ui_coffee_use_f1,Dagens fynd: gratis kaffe. Gäller\nså långt lagret räcker.\nFull HP igen.,"Kaffemaskin used in F1, Fyndtrådar's pinned thread: the deal-thread small print.",108
+ui_coffee_use_d1,Kaffet är beige. Det smakar 1997.\nFull HP igen.,"Kaffemaskin used in D1, Stationära datorer's pinned thread. Beige and 1997 are Beigetornet, boss 1.",72
+ui_coffee_use_g1,Kaffet kokar. Det gör korten också.\nFull HP igen.,"Kaffemaskin used in G1, Grafikkort's pinned thread: the hot GPU running gag.",72
+ui_coffee_use_k1,Överklockat kaffe. Hjärtat slår i\n5 GHz. Full HP igen.,"Kaffemaskin used in K1, Kylning och överklockning's pinned thread: overclocked coffee.",72
+ui_coffee_use_o1,"Kaffet är off topic, men gott.\nFull HP igen.","Kaffemaskin used in O1, Övriga ämnen's pinned thread, the off-topic section.",72
 ui_hazard_vent,En ventil fräser till!\n-{hp} HP.,"Overworld vent tile (OW_HAZARD_PCT of max HP, never below 1).",72
 ui_hazard_pool,Du klev i en pöl kylvätska.\n-{hp} HP.,Overworld pool tile.,72
 ui_trade_poor,Du har för få upp-tummar.,Any purchase the player cannot afford.,36

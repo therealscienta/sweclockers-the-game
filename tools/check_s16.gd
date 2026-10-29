@@ -9,7 +9,9 @@ extends SceneTree
 ## shortest path, sampled) gets away with MOD_ESCAPE_MARGIN tiles to spare, a player who stands still is caught within 3.5 s, and one who
 ## circles a block or runs away from him is caught or kept on his heels. Part `flow` plays it through `Main` with real input and dialogue: the warning, the first visit to each house being free,
 ## the throw-out and the locked house, a text box that freezes him, the catch and the ban (its cost and the wake-up), the escapes (the
-## first pays 30 Points, the second nothing), the Konami case, and a save during a chase. Each part adds its name when it reaches its last
+## first pays 30 Points, the second nothing), the Konami case, a save during a chase, and Stortrollet's door (1.3.0): the first time there
+## he stops the player, warned or not, chases them from O3's landing and bans a catch for its own reason, and after it the door is a door.
+## Each part adds its name when it reaches its last
 ## line, so a script error inside one cannot end the run with a PASS. The checks use their own save file (user://check_s16.json).
 ## Prints "S16 CHECK PASS" (exit 0), or every failure (exit 1). Waits count game seconds, so --fixed-fps is optional.
 
@@ -29,7 +31,7 @@ const ACTIONS := {Vector2i.UP: &"btn_up", Vector2i.DOWN: &"btn_down", Vector2i.L
 const KEYS: Array[String] = [
 	"mod_name", "mod_warning", "mod_moved", "mod_bark_1", "mod_bark_2", "mod_bark_3", "thread_locked_mod", "thread_o1_title_locked",
 	"thread_o2_title_locked", "mod_escape_building", "mod_escape_road", "mod_escape_reward", "mod_catch", "ban_title", "ban_reason",
-	"ban_until", "ban_cost", "mod_invincible", "npc_ovriga_stammisen_hint_derail",
+	"ban_until", "ban_cost", "mod_invincible", "npc_ovriga_stammisen_hint_derail", "mod_guard_o3", "thread_o3_title_locked", "ban_reason_o3",
 ]
 const CONSTANTS := {
 	"MOD_SPAWN_STEPS": 8.0, "MOD_WAIT_SEC": 0.6, "MOD_STEP_SEC": 0.30, "MOD_SPEEDUP_SEC": 3.0, "MOD_SPEEDUP_STEP": 0.01,
@@ -39,6 +41,9 @@ const CONSTANTS := {
 const THREADS: Array[String] = ["O1", "O2"]
 ## O3's front is a plain door, the third way into a building.
 const THIRD := "O3"
+## The house the Moderator guards (1.3.0): its front is a plain door with a landing tile, and the first time there he stops the player and
+## chases them from that landing as from a derail house's.
+const GUARDED: Array[String] = ["O3"]
 ## The fewest of his steps between where he appears and the tile in front of any door of the town: a door is never his.
 const SPAWN_DOOR_GAP := 4
 ## How many of the shortest walks to each way out the `fair` part plays (the rest of them are the same walk with the turns elsewhere).
@@ -116,13 +121,13 @@ func _expect(ok: bool, what: String) -> void:
 
 # ---- the map's side ----
 
-## {door, landing, facing} of a derail house: its front door on the map (a `derail` row), and where a player thrown out of it lands
-## (data/derail_landings.csv). Empty when it has none.
+## {door, landing, facing} of a derail house or the house he guards: its front door on the map (a `derail` row, or a `house` one for O3),
+## and where a player thrown out of it lands (data/derail_landings.csv). Empty when it has none.
 func _front(id: String) -> Dictionary:
 	var landings := RoomData.load_derail_landings()
 	for t: Vector2i in _map.doors:
 		var door: Dictionary = _map.doors[t]
-		if door.kind == "derail" and door.to == id and landings.has(id):
+		if door.kind == ("house" if id in GUARDED else "derail") and door.to == id and landings.has(id):
 			return {"door": t, "landing": landings[id].tile, "facing": landings[id].facing}
 	return {}
 
@@ -136,12 +141,12 @@ func _escape_doors_to(house: String) -> Array[Vector2i]:
 	return doors
 
 
-## The doors of Övriga's town that lead into a house the player can get away into from the house `id`: the other derail house and O3.
+## The doors of Övriga's town that lead into a house the player can get away into from the house `id`: the other two of O1, O2 and O3.
 func _escape_doors(id: String) -> Array[Vector2i]:
 	var doors: Array[Vector2i] = []
 	for t: Vector2i in _map.doors:
 		var door: Dictionary = _map.doors[t]
-		if _map.region_at(t) == "O" and door.kind in ["house", "derail"] and door.gate == "" and door.to in [_other(id), THIRD]:
+		if _map.region_at(t) == "O" and door.kind in ["house", "derail"] and door.gate == "" and door.to in THREADS + [THIRD] and door.to != id:
 			doors.append(t)
 	return doors
 
@@ -244,11 +249,11 @@ func _check_data() -> void:
 	_expect(derail == 2, "two doors have the kind derail (%d)" % derail)
 	# the landing tiles and the spawn tiles they give
 	var landings := RoomData.load_derail_landings()
-	_expect(landings.size() == 2 and landings.has("O1") and landings.has("O2"), "data/derail_landings.csv has a row for O1 and one for O2 (%s)" % str(landings))
+	_expect(landings.size() == 3 and landings.has("O1") and landings.has("O2") and landings.has("O3"), "data/derail_landings.csv has a row for O1, O2 and O3 (%s)" % str(landings))
 	_expect(RoomData.load_derail_landings("res://tools/fixtures/none/").is_empty(), "a data folder with no derail_landings.csv has no chases")
 	_expect(FileAccess.file_exists("res://data/derail_landings.csv.import"), "derail_landings.csv has its keep stub")
 	_expect(not FileAccess.file_exists("res://data/mod_spawns.csv"), "mod_spawns.csv is gone: his spawn tile is found from the landing")
-	for id in THREADS:
+	for id in THREADS + GUARDED:
 		var front := _front(id)
 		_expect(not front.is_empty(), "%s has a front door onto the map and a landing" % id)
 		if front.is_empty():
@@ -275,6 +280,9 @@ func _check_data() -> void:
 		_expect(not _escape_doors(id).is_empty(), "%s: there is another unlocked house in the town to get away into" % id)
 		_expect(Loc.has("thread_%s_title" % id.to_lower()) and Loc.has("thread_%s_title_locked" % id.to_lower()), "%s: the thread has a title and a locked title" % id)
 		_expect(_map.objects.values().any(func(o: Dictionary) -> bool: return o.id == "sign_" + id.to_lower()), "%s: its door has a sign on the map (sign_%s)" % [id, id.to_lower()])
+		if id in GUARDED:
+			_expect(_map.glyph(front.door) == "D" and _map.doors[front.door].gate == "", "%s: the door he guards is a plain D tile with no gate" % id)
+			_expect(Loc.has("mod_guard_" + id.to_lower()) and Loc.has("ban_reason_" + id.to_lower()), "%s: he has a line for its door and a ban reason for a catch from it" % id)
 	# the encounter row, the ban mode and the text
 	var rows: Array = _em.rows_for("MOD")
 	_expect(rows.size() == 1 and rows[0].kind == "mod" and rows[0].enemy_id == "moderator" and rows[0].level == 1 and rows[0].mode == "ban", "encounters.csv has the row MOD,mod,moderator,1,1,ban (%s)" % str(rows))
@@ -321,16 +329,23 @@ func _check_data() -> void:
 ## The ban notice with the most Likes in its cost line, laid out by the engine: no line is wider than the panel less its margins and no line
 ## sits on another or on the panel's bottom edge.
 func _check_notice() -> void:
+	for reason in ["ban_reason"] + GUARDED.map(func(id: String) -> String: return "ban_reason_" + id.to_lower()):
+		await _check_notice_with(reason)
+
+
+## The notice with the reason `reason` (the ctx key a catch passes; the derail one when it has none).
+func _check_notice_with(reason: String) -> void:
 	var scene := load("res://scenes/modes/ban.tscn") as PackedScene
 	var node = scene.instantiate()
 	root.add_child(node)
-	node.begin({"ban_likes": 120, "hp": 1})
+	node.begin({"ban_likes": 120, "hp": 1} if reason == "ban_reason" else {"ban_likes": 120, "hp": 1, "reason": reason})
 	await process_frame
 	var panel: Rect2 = node.PANEL
 	var margin: float = node.MARGIN
 	var labels: Array[Label] = []
 	_labels_under(node, labels)
 	_expect(labels.size() == 5, "the ban notice has five labels: the heading, the reason, how long, the cost and the arrow (%d)" % labels.size())
+	_expect(labels.any(func(l: Label) -> bool: return l.text == Loc.text(reason)), "the notice gives the reason %s" % reason)
 	var rects: Array[Rect2] = []
 	for label in labels:
 		var wide := label.get_minimum_size().x
@@ -455,12 +470,17 @@ func _check_fair() -> void:
 	_ow.encounter_requested.connect(func(_plan: Dictionary) -> void: _wild += 1)
 	var margin: int = _game.const_int("MOD_ESCAPE_MARGIN")
 	var loop := _loop()
-	for id in THREADS:
+	for id in THREADS + GUARDED:
 		var front := _front(id)
 		var landing: Vector2i = front.landing
 		var door_goals := _escape_doors(id)
-		# every way out is fair by itself, so the chase can end inside the other derail house as well as at O3 or on the road
-		for way in [["building", "nearest house", door_goals], ["building", "other derail house", _escape_doors_to(_other(id))], ["building", "house " + THIRD, _escape_doors_to(THIRD)], ["road", "road", _road_goals("O")]]:
+		# every way out is fair by itself, so the chase can end inside either of the other houses as well as on the road
+		var ways: Array = [["building", "nearest house", door_goals]]
+		for house in THREADS + [THIRD]:
+			if house != id:
+				ways.append(["building", "house " + house, _escape_doors_to(house)])
+		ways.append(["road", "road", _road_goals("O")])
+		for way in ways:
 			var paths := _sample(_paths(landing, _field(way[2])), SAMPLE)
 			_expect(not paths.is_empty(), "%s: there is a way out to the %s" % [id, way[1]])
 			var worst := 999
@@ -758,6 +778,71 @@ func _check_flow() -> void:
 	# a ban does not make a house new: it clears the warning, not what they have seen
 	p.set_flag("mod_warned", false)
 	_expect(p.has_flag("mod_seen_o1") and p.has_flag("mod_seen_o2"), "a ban clears the warning and keeps the houses they have been in")
+
+	# 9 (1.3.0): Stortrollet's door. The first time there the Moderator stops the player, warned or not, and chases them from O3's landing;
+	# a catch there is banned for its own reason; after one chase the door is a door
+	var o3 := _front("O3")
+	p.set_flag("mod_seen_o3", false)  # the escape of step 4 may have gone into O3, which counts as having been through its door
+	_expect(not p.has_flag("mod_seen_o3") and not p.has_flag("boss_4") and _ow.mod_guards.call("O3"), "a game that has not been to Stortrollet's door is guarded there")
+	p.add_likes(200 - p.likes)
+	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o3.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "MAP" and _ow.tile == o3.door and _box_text() == Loc.text("mod_guard_o3") and _speaker() == "Moderatorn", "the first time at Stortrollet's door the Moderator stops the player there, though they are not warned (%s on %s: %s)" % [_speaker(), _ow.room.id, _box_text().replace("\n", " / ")])
+	_expect(p.has_flag("mod_seen_o3") and not p.has_flag("mod_warned"), "the stop marks the door as seen and warns nobody")
+	await _close_dialogue()
+	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
+	_expect(_ow.room.id == "MAP" and _ow.tile == o3.landing and _ow.facing == o3.facing, "they stand at O3's landing, facing down (%s %s)" % [_ow.room.id, _ow.tile])
+	_expect(_ow.chasing and _ow.chase != null and _ow.chase.tile == _moderator_script.spawn_for(_map, o3.landing, "O", _game.const_int("MOD_SPAWN_STEPS")), "he is on the spawn tile of O3's landing (%s)" % str(_ow.chase.tile if _ow.chase != null else "-"))
+	_expect(_ow.sign_key("sign_o3") == "thread_o3_title_locked" and _ow.sign_key("sign_o1") == "thread_sign_o1", "Stortrollet's sign reads locked, the others as before (%s)" % _ow.sign_key("sign_o3"))
+	_ended.clear()
+	_started = 0
+	await _wait_for(func() -> bool: return not _ended.is_empty(), 10.0)
+	_expect(_ended == ["caught"], "a player who stands still at O3's landing is caught (%s)" % str(_ended))
+	await _wait_for(func() -> bool: return _ban_up(), 10.0)
+	_expect(_ban_up() and _started == 1, "and banned (%d started)" % _started)
+	if _ban_up():
+		var guard_texts := _labels(_em.mode_node)
+		_expect(guard_texts.has(Loc.text("ban_reason_o3")) and not guard_texts.has(Loc.text("ban_reason")), "for suspected troll feeding, not for off topic after a warning (%s)" % str(guard_texts))
+		await _wait(0.6)
+		await _press(&"btn_a")
+	await _wait_for(func() -> bool: return not _em.running and _ow.room.id != "MAP", 10.0)
+	_expect(p.likes == 120 and _ow.room.id == "O1", "the ban costs as any other and wakes them at the Kaffemaskin (%d Likes, %s)" % [p.likes, _ow.room.id])
+	_expect(not _ow.mod_guards.call("O3"), "after one chase, caught or not, he no longer guards the door")
+	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o3.door])
+	await _wait_for(func() -> bool: return _ow.room.id == "O3" and not _ow.is_fading())
+	_expect(_ow.room.id == "O3" and not _ow.chasing and not _dialogue.active, "and the door takes them in (%s)" % _ow.room.id)
+	# the next catch after a derail stop is banned for the derail reason again
+	p.set_flag("mod_warned")
+	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o1.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_box_text() == Loc.text("mod_moved"), "warned and seen, O1's door moves the post (%s)" % _box_text().replace("\n", " / "))
+	await _close_dialogue()
+	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
+	await _wait_for(func() -> bool: return _ban_up(), 12.0)
+	if _ban_up():
+		_expect(_labels(_em.mode_node).has(Loc.text("ban_reason")), "a catch after a derail link is banned for off topic again")
+		await _wait(0.6)
+		await _press(&"btn_a")
+	else:
+		_expect(false, "a player who stands still after a derail link is caught and banned")
+	await _wait_for(func() -> bool: return not _em.running and _ow.room.id != "MAP", 10.0)
+	# any way in counts: a house he guards is seen once the player has been through its door (an escape from another chase, say)
+	p.set_flag("mod_seen_o3", false)
+	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _ow._take_door(_map.doors[o3.door])
+	_expect(_ow.room.id == "O3" and p.has_flag("mod_seen_o3"), "walking in at O3's door by any way marks it seen (%s)" % _ow.room.id)
+	# a save that beat Stortrollet before 1.3.0 put the Moderator at his door is never stopped there
+	p.set_flag("mod_seen_o3", false)
+	p.set_flag("boss_4")
+	_expect(not _ow.mod_guards.call("O3"), "a game that has beaten boss 4 is not guarded at Stortrollet's door")
+	p.set_flag("boss_4", false)
 	_main.queue_free()
 	await process_frame
 

@@ -452,7 +452,10 @@ def check_room(rid, spec):
 # MOD_ESCAPE_MARGIN tiles ahead of him. O2 landed at (13, 3) until 26 Oct: his reading-order spawn was (5, 3) on the same road and the
 # shortest run to O1's door went towards him, 4 tiles to spare, so O1 could hardly be entered; from (11, 3) he appears at (3, 3) and the run
 # turns down the lane at once, 7 tiles to spare.
-LANDINGS = {"O1": (4, 14, "s"), "O2": (11, 3, "s")}
+# O3 (29 Oct, 1.3.0): the first time the player walks to Stortrollet's door the Moderator stops them there and chases them from (10, 9),
+# at the corner of its block, on the street between the two rows of houses, so every player has met him before the reveal. From there he
+# appears at (8, 3) and the run to O1, O2 or the road goes away from him.
+LANDINGS = {"O1": (4, 14, "s"), "O2": (11, 3, "s"), "O3": (10, 9, "s")}
 
 
 def main():

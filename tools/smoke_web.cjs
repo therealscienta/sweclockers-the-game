@@ -78,7 +78,7 @@ async function playBattle(page, logs, ms = 150000) {
 	await sleep(500);
 	await page.screenshot({ path: path.join(outDir, "s2-web-s1.png") });
 
-	// Stammisen stands at (9, 4) in S1: walk to the tile below him, face him, talk, and mash Z through his five boxes (two presses each:
+	// Stammisen stands at (9, 4) in S1: walk to the tile below him, face him, talk, and mash Z through his six boxes (two presses each:
 	// finish typing, next box). The press that closes the last box must not start the talk again; one more Z afterwards does (a bark),
 	// so he is free again.
 	const s1 = lib.loadRoom("S1");
@@ -89,7 +89,7 @@ async function playBattle(page, logs, ms = 150000) {
 	await page.keyboard.press("KeyZ");
 	expect(await waitFor(logs, "[S2] interact stammisen_s1 npc", 3000), "Z next to Stammisen starts his talk");
 	await page.screenshot({ path: path.join(outDir, "s2-web-talk.png") });
-	for (let i = 0; i < 10; i++) { await sleep(200); await page.keyboard.press("KeyZ"); }
+	for (let i = 0; i < 12; i++) { await sleep(200); await page.keyboard.press("KeyZ"); }
 	await sleep(1200);
 	expect(talks() === 1, `the press that closed the last box did not start the talk again (${talks()} talks)`);
 	await page.keyboard.press("KeyZ");

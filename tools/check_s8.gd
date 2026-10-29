@@ -418,7 +418,7 @@ func _check_play() -> void:
 	# Stammisen before the news: the intro once, then the tone hint on every talk.
 	await _stand(Vector2i(9, 5), Vector2i.UP, "S1")
 	var first := await _talk()
-	_expect(first.size() == 5 and first[0].text == Loc.text("npc_hub_stammisen_intro_1"), "the first talk is the 5 intro boxes (%d)" % first.size())
+	_expect(first.size() == 6 and first[0].text == Loc.text("npc_hub_stammisen_intro_1"), "the first talk is the 6 intro boxes (%d)" % first.size())
 	for i in 2:
 		var hint := await _talk()
 		_expect(hint.size() == 1 and hint[0].text == Loc.text("npc_hub_stammisen_hint_tone"), "talk %d before the news is the tone hint, not a bark (%d boxes)" % [i + 2, hint.size()])

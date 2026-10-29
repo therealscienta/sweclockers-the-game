@@ -82,6 +82,8 @@ func _check_house_npcs() -> void:
 		d.flags.clear()
 		var row: Dictionary = d._find_row(id)
 		_expect(String(row.get("kind", "")) == "boxes" and String(row.get("sets", "")) == firsts[id], "%s: the first talk is boxes that set %s" % [id, firsts[id]])
+		var boxes := Loc.series(String(row.get("text", "")))
+		_expect(not boxes.is_empty() and Loc.text(boxes[-1]).begins_with("Signatur: "), "%s: the first talk ends with a forum signature" % id)
 		d.flags[firsts[id]] = true
 		_expect(String(d._find_row(id).get("kind", "")) == "rotate", "%s: later talks are a rotation" % id)
 	# Which entries a rotation plays under a set of flags: [id, flags, keys that play, keys that do not].
@@ -99,6 +101,27 @@ func _check_house_npcs() -> void:
 		["joke_g4", ["met_hotcard_g4", "help_g2_done", "boss_2"], ["npc_grafikkort_hotcard_gpu"], ["npc_grafikkort_hotcard_hint_curve"]],
 		["joke_k4", ["met_paste_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu"]],
 		["joke_k4", ["met_paste_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		# The silent hero: Grindvakten and Överklockaren notice that Swec-gubben says nothing.
+		["grindvakten", ["met_grindvakten", "crysis_open"], ["npc_grafikkort_grind_silent", "npc_grafikkort_grind_idle_1"], []],
+		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_silent", "npc_kylning_over_idle_1"], []],
+		# Twist A: the seeds play before the reveal, and the second look (flag reveal_seen) after it.
+		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_8"], ["npc_hub_rules_reveal"]],
+		["joke_s2", ["met_rules_s2", "reveal_seen"], ["npc_hub_rules_8", "npc_hub_rules_reveal"], []],
+		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
+		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
+		["joke_m3", ["met_wanted_m3", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
+		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_throne"], ["npc_kylning_over_reveal"]],
+		["overklockaren", ["met_overklockaren", "reveal_seen"], ["npc_kylning_over_throne", "npc_kylning_over_reveal"], []],
+		["stammisen_o1", ["met_stammisen_o1"], ["npc_ovriga_stammisen_slip"], []],
+		["stammisen_o1", ["met_stammisen_o1", "boss_4"], [], ["npc_ovriga_stammisen_slip"]],
+		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_4", "reveal_seen"], ["npc_hub_newbie_react_troll", "npc_hub_newbie_react_reveal"], []],
+		# The hack cliffhanger's seeds, and the line after it.
+		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_9"], []],
+		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
+		["joke_s4", ["met_bugs_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
+		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
 		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
 		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
 		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
@@ -137,6 +160,14 @@ func _check_house_npcs() -> void:
 	_expect(String(report["kind"]) == "boxes" and String(report["sets"]) == "newbie_s3_done" and Loc.series(String(report["text"])).size() == 5, "newbie_s3: with all three done the report is five boxes that set newbie_s3_done")
 	d.flags["newbie_s3_done"] = true
 	_expect(String(d._find_row("newbie_s3")["kind"]) == "rotate" and String(d._find_row("newbie_s3")["text"]).contains("npc_hub_newbie_after_1"), "newbie_s3: after the report the after-talk takes over for good")
+	# Stammisen in S1 after the reveal: two boxes once, then his rotation again.
+	d.flags.clear()
+	d.flags["met_stammisen_s1"] = true
+	d.flags["reveal_seen"] = true
+	var after: Dictionary = d._find_row("stammisen_s1")
+	_expect(String(after["kind"]) == "boxes" and String(after["text"]) == "npc_hub_stammisen_after_reveal" and String(after["sets"]) == "heard_after_reveal", "stammisen_s1: after the reveal he says so once (%s)" % after["text"])
+	d.flags["heard_after_reveal"] = true
+	_expect(String(d._find_row("stammisen_s1")["text"]) != "npc_hub_stammisen_after_reveal", "and then not again")
 	d.flags.clear()
 	_house_npcs_done = true
 
@@ -179,7 +210,7 @@ func _check_text(rows: Array[PackedStringArray]) -> void:
 	_expect(Loc.plural("ui_likes", 0) == "0 upp-tummar", "plural: 0 picks _other")
 	_expect(Loc.plural("ui_likes", 12) == "12 upp-tummar", "plural: 12 picks _other")
 	_expect(Loc.plural("npc_marknad_board_count", 8) == "8 annonser", "plural with another prefix")
-	_expect(Loc.series("npc_hub_stammisen_intro").size() == 5, "series: intro has 5 boxes")
+	_expect(Loc.series("npc_hub_stammisen_intro").size() == 6, "series: intro has 6 boxes")
 	_expect(Loc.series("npc_grafikkort_grind_ask").size() == 1, "series: a single key is its own series")
 	_expect(Loc.series("no_such_text_at_all").is_empty(), "series: unknown prefix is empty")
 	_expect(not Loc.has("no_such_text_at_all") and not Loc.has(""), "has(): unknown and empty keys are false")

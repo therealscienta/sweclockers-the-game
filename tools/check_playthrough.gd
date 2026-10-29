@@ -451,6 +451,8 @@ func _travel(room_id: String, tiles: Array[Vector2i]) -> bool:
 		if _ow.tile != door_step.tile and not await _go_tile(door_step.tile, true):
 			continue
 		await _step(door_step.dir)
+		if _ow.chasing:  # the Moderator stopped the player at a door he guards (Stortrollet's, the first time) and chases them
+			await _escape_chase()
 	_expect(false, "travel to %s ended (the guard) at %s %s" % [room_id, _ow.room.id, str(_ow.tile)])
 	return false
 
@@ -482,6 +484,28 @@ func _enter_by_chase(target: String) -> void:
 		if not await _walk_in_room("MAP", door):
 			break
 	await _settle()
+
+
+## The chase from the door of a house he guards: run for the nearest other front door of his town, which ends it, and let the caller search
+## again from inside; the guarded door is open after it.
+func _escape_chase() -> void:
+	_stats.chases += 1
+	var map: Object = _ow.room_of("MAP")
+	var fronts: Array[Vector2i] = []
+	for at: Vector2i in map.doors:
+		if String(map.doors[at].kind) in ["house", "derail"] and map.region_at(at) == _ow.chase.area and at != _ow._mod_lock:
+			fronts.append(at + Vector2i.DOWN)
+	var door := _nearest(fronts)
+	var guard := 0
+	while _ow.chasing and _ow.room.id == "MAP" and guard < 40:
+		guard += 1
+		if _ow.tile == door:
+			await _step(Vector2i.UP)
+			break
+		if not await _walk_in_room("MAP", door):
+			break
+	await _settle()
+	_expect(not _ow.chasing and _ow.room.id != "MAP", "the bot got away from the Moderator into a house (%s %s)" % [_ow.room.id, str(_ow.tile)])
 
 
 func _nearest(tiles: Array[Vector2i]) -> Vector2i:
@@ -1077,7 +1101,8 @@ func _check_ending() -> void:
 			await _tap_key(&"btn_a")
 		await _frames(4)
 	_expect(not _ending.running and _ending.choice == &"roam", "the ending ran to its question and the player stayed (%s)" % str(_ending.choice))
-	_expect(_phases == [&"title", &"epilogue", &"credits", &"stats", &"end"], "its parts came in order (%s)" % str(_phases))
+	_expect(_phases == [&"reveal", &"title", &"epilogue", &"credits", &"hack", &"cliff", &"stats", &"end"], "its parts came in order (%s)" % str(_phases))
+	_expect(_profile.has_flag("reveal_seen") and _profile.has_flag("reveal_tone_saklig") and _profile.has_flag("hack_teased"), "the reveal was answered with the first tone (Saklig), and the cliffhanger seen")
 	_expect(_profile.has_flag("ending_done"), "the ending is marked as seen")
 	await _settle()
 	_expect(not _ow.locked, "and the overworld is free again")
