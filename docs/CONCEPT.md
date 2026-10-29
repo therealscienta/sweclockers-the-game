@@ -107,6 +107,9 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 | Could | Processorer, moderkort och minnen region. Modifikationer och egna konstruktioner region. Controller. Combined-mode boss. Trailer. VPS mirror. Vitvaror thread |
 | Won't | Voice acting, multiplayer, extra locales, shipping original SweClockers images, real staff or member names, a fifth boss |
 
+A fifth boss moved out of Won't on 29 Oct 2026: Dennis asked for the hack act of 1.4.0 (twist E), whose last fight is Grindvakten,
+on a feature branch (`docs/STORY.md` section 5, `docs/GDD-bosses.md` section 3.5). The rest of the row stands.
+
 Cuts follow the plan's cut order; the mini-boss is the first Must cut.
 
 ## 8. Titles

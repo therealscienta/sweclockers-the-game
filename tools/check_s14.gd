@@ -8,7 +8,9 @@ extends SceneTree
 ## where the beaten Stortrollet pulls off his troll face, with its beats and its tone question, title card, seven boxes, credits fast, broken and skipped, the hacked notice and "Fortsättning
 ## följer...", statistics, roam and title). Part 6 starts it the two
 ## ways it starts in the game: a cleared B4 through the `EncounterManager`, and a loaded save that holds boss 4 without the flag;
-## and a save that saw the ending before the reveal existed gets the reveal and the cliffhanger alone.
+## and a save that saw the ending before the reveal existed gets the reveal and the cliffhanger alone. Parts 5 and 6 play the ending
+## without the act after the credits (1.4.0: `Ending.act` is set to null), as 1.3 had it, so the statistics and the last question come
+## after "Fortsättning följer..."; the act, the finale that now leads to them and its load paths are `tools/check_hack.gd`'s.
 ## The check uses its own save file (user://check_s14*) and never touches the player's.
 ## Prints "S14 CHECK PASS" (exit 0), or every failure (exit 1).
 
@@ -21,8 +23,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n"]
-const STEP_COUNT := 38
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "h", "doom"]
+const STEP_COUNT := 44
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -184,6 +186,9 @@ func _check_data() -> void:
 				continue  # a locked house and a closed stub road never open, so no step of the log waits for them
 			if atom.begins_with("item:"):
 				continue  # V8: the Turbostolen's two cuts are shortcuts that the walking way round does without; their boss atom is a step already
+			if atom.begins_with(RoomData.GATE_SOON):  # 1.4.0: S5's door opens in the hack act, whose log has a step for it (no padlock: it is boarded)
+				_expect(steps.any(func(row: Dictionary) -> bool: return String(row.cond).split("|").has("flag:" + atom.trim_prefix(RoomData.GATE_SOON))), "door gate %s is the condition of a step of the log" % atom)
+				continue
 			_expect(gate_conds.has(atom), "door gate %s (%s to %s) is a gate step of the log" % [atom, door.room, door.to])
 	_parts += 1
 
@@ -737,6 +742,7 @@ func _attach() -> void:
 	_quests = _main.get_node("Quests")
 	_toast = _main.get_node("QuestToast")
 	_ending = _main.get_node("Ending")
+	_ending.set("act", null)  # the ending as 1.3 had it: the act after the credits is check_hack's (see the header)
 	_session = _main.get_node("Session")
 	_toasts.clear()
 	_quests.toast.connect(func(kind: StringName, text: String) -> void: _toasts.append([kind, text]))

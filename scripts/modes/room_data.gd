@@ -64,6 +64,9 @@ const ZONE_STAND := ".ZIPR~"
 const GATE_LOCKED := "locked"
 ## The same for a road: the closed gate at the end of a stub (docs/WORLD-1.0.md section 5), a board that says the section is under construction.
 const GATE_LOCKED_ROAD := "locked_road"
+## The atom of the front of a house that opens in the story (class `H`, 1.4.0: S5, which the hack act opens; docs/GDD-tech.md section 36):
+## `soon:<flag>` is shut and boarded like a locked house's front while the flag is unset, then an ordinary door.
+const GATE_SOON := "soon:"
 
 var id := ""
 var area := ""  ## S, M, F, D, G, K or O
@@ -96,6 +99,8 @@ var rows := ROWS
 var start := NO_TILE
 var doors: Dictionary[Vector2i, Dictionary] = {}  ## {kind, to, to_tile, gate, label, place, way}; kind is house (a front door and its way out), stairs (between the floors of a house), pager, link, derail (the front door of a house the Moderator watches, S16, section 28), boss, barrier or crumb; label is the key of its name, place the key of what fills its {place} or {area}, way where the player stands on arriving (see `arrival`)
 var objects: Dictionary[Vector2i, Dictionary] = {}  ## {kind, id, sprite, home}; by the tile it stands on, solid, interact from a neighbour tile
+## The objects `Overworld.object_present` keeps out of the room for now (the people of the hack act, 1.4.0); each build of the room asks again.
+var absent: Array[Dictionary] = []
 var pickups: Dictionary[Vector2i, Dictionary] = {}  ## {id, item_id, class}; walk over to collect
 var props: Dictionary[Vector2i, int] = {}  ## tileset slot drawn on a # tile in place of the wall; a block covers four tiles, each with its own slot
 var decor: Dictionary[Vector2i, int] = {}  ## tileset slot drawn over a . or Z tile; the player walks over it
@@ -162,6 +167,24 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 				rooms[room_id].house = house.id
 				rooms[room_id].house_size = house.size
 	return rooms
+
+
+## The fake moderators' watch (1.4.0, docs/GDD-tech.md section 36): `guards.csv` (id, facings, sight) of a data folder, id -> {facings:
+## Array of Vector2i, the ways the guard looks in turn (`d`, `u`, `l`, `r` separated by spaces), sight: tiles it sees ahead}. A folder without
+## the file has none, and an object of kind `guard` with no row looks down and sees nothing (it only fights when spoken to).
+static func load_guards(dir := DATA) -> Dictionary[String, Dictionary]:
+	var ways := {"d": Vector2i.DOWN, "u": Vector2i.UP, "l": Vector2i.LEFT, "r": Vector2i.RIGHT}
+	var found: Dictionary[String, Dictionary] = {}
+	if FileAccess.file_exists(dir + "guards.csv"):
+		for row in CsvTable.rows(dir + "guards.csv"):
+			var facings: Array[Vector2i] = []
+			for way in String(row.facings).split(" ", false):
+				if ways.has(way):
+					facings.append(ways[way])
+			if facings.is_empty():
+				facings.append(Vector2i.DOWN)
+			found[row.id] = {"facings": facings, "sight": int(row.sight)}
+	return found
 
 
 ## The houses of a data folder (`houses.csv`: id, town, size, col and row of the front door on the map, class, the id of the second
@@ -257,8 +280,9 @@ static func inward(door_tile: Vector2i, size := Vector2i(COLS, ROWS)) -> Vector2
 
 ## Art Bible id of the sprite on a door tile: pager doors sit in side walls, link and house doors in the top and bottom wall, and
 ## one anywhere else is a building's door on the map. Stairs show their direction by the glyph under them (`U` up, `V` down). A
-## crumb's door has no sprite of its own: its object is the sign. The front door of a locked house (`gate` is `locked`) is boarded up
-## and a stub road's closed gate (`locked_road`) carries a notice, both in the map's tileset.
+## crumb's door has no sprite of its own: its object is the sign. The front door of a locked house (`gate` is `locked`) is boarded up,
+## and so is a house that opens in the story (`soon:<flag>`) while it is shut (the overworld passes no gate once it is open), and a stub
+## road's closed gate (`locked_road`) carries a notice, all in the map's tileset.
 static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, ROWS), glyph := "", gate := "") -> String:
 	match kind:
 		"stairs":
@@ -275,7 +299,7 @@ static func door_art(door_tile: Vector2i, kind: String, size := Vector2i(COLS, R
 		return "ov_door_link_n"
 	if door_tile.y == size.y - 1:
 		return "ov_door_link_s"
-	return "ov_door_boarded" if gate == GATE_LOCKED else "ov_door_building"
+	return "ov_door_boarded" if gate == GATE_LOCKED or gate.begins_with(GATE_SOON) else "ov_door_building"
 
 
 ## The name a door shows when the player faces it: "Nästa sida >", "Vidare: Grafikkort", the boss thread's title.

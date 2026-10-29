@@ -87,9 +87,15 @@ func _ready() -> void:
 	ending.name = "Ending"
 	add_child(ending)
 	ending.begin(overworld, quests, toast, menus, _fade)
+	var hack := HackAct.new()  # the act after the credits (1.4.0): the fake moderators, the CAPTCHA of S5, boss 5; the finale is Ending's
+	hack.name = "HackAct"
+	add_child(hack)
+	hack.begin(overworld, _fade)
+	ending.act = hack
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
+	session.door_owner = hack.owns_door
 	add_child(session)
 	# Till titelskärmen (`Menus.arrive_covered`) always lands on the title, whatever the page URL asks for.
 	var title_first: bool = bool(show_title) if show_title != null else Menus.arrive_covered or _wants_title()
@@ -104,6 +110,9 @@ func _ready() -> void:
 	ending.finished.connect(func(choice: StringName) -> void: print("[S14] ending chose ", choice))
 	ending.screen.phase_changed.connect(func(phase: StringName) -> void: print("[S14] ending phase ", phase))
 	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
+	hack.began.connect(func() -> void: print("[H] act began"))
+	hack.answered.connect(func(right: bool) -> void: print("[H] captcha ", "right" if right else "wrong"))
+	overworld.guard_spotted.connect(func(object: Dictionary) -> void: print("[H] spotted ", object.id))
 	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in, " quest=", menus.map_screen.quest_house))
 	menus.map_screen.moved.connect(func() -> void: print("[V7] map cursor ", menus.map_screen.selected))
 	menus.map_screen.closed.connect(func() -> void: print("[V7] map closed"))

@@ -88,13 +88,13 @@ func _check_data() -> void:
 				stages[_rooms[id].doors[t].to] = true
 	var ids: Array = _em.zone_ids()
 	_expect(zones.size() == 12, "the rooms have 12 encounter zones: the map's field and the threads' 11 (%d)" % zones.size())
-	_expect(stages.size() == 4, "the rooms link 4 boss stages (%d)" % stages.size())
+	_expect(stages.size() == 5, "the rooms link 5 boss stages, the fifth the hack act's (%d)" % stages.size())
 	for id in zones:
 		_expect(not _em.rows_for(id).is_empty(), "zone %s has encounter rows" % id)
 	for id in stages:
 		_expect(not _em.rows_for(id).is_empty(), "stage %s has an encounter row" % id)
 	for id: String in ids:
-		_expect(zones.has(id) or stages.has(id) or id == "MOD", "encounters.csv row id %s is a zone or stage of the rooms (or the Moderator's ban, MOD)" % id)
+		_expect(zones.has(id) or stages.has(id) or id == "MOD" or id == "FAKE", "encounters.csv row id %s is a zone or stage of the rooms (or the Moderator's ban, MOD, or the fake moderators of the hack act, FAKE)" % id)
 	var seen_modes: Dictionary[String, bool] = {}
 	for id: String in ids:
 		for row: Dictionary in _em.rows_for(id):
@@ -113,6 +113,8 @@ func _check_data() -> void:
 			for stat in STATS:
 				_expect(_game.constants.has("E_%s_%s" % [String(row.enemy_id).to_upper(), stat]), "%s: constant E_%s_%s exists" % [id, String(row.enemy_id).to_upper(), stat])
 			_expect(Loc.has(_em.enemy_name_key(row.enemy_id)), "%s: %s has a Swedish name" % [id, row.enemy_id])
+			if id == "FAKE":  # the hack act's fake moderators (tools/check_hack.gd) stand on the map, not in a zone: the town's rate is the plan's area
+				continue
 			var area: String = zones[id]
 			_expect(_em.AREA_MULT_KEYS.has(area), "%s: area %s has a reward multiplier" % [id, area])
 	for mode in seen_modes:
@@ -145,7 +147,7 @@ func _check_against_gdd() -> void:
 	var areas := _zone_areas()
 	for id: String in _em.zone_ids():
 		for row: Dictionary in _em.rows_for(id):
-			if row.kind == "wild":
+			if row.kind == "wild" and id != "FAKE":  # the hack act's fake moderators are in no zone of section 4
 				appears["%s:%s" % [row.enemy_id, areas[id]]] = true
 	for line in FileAccess.get_file_as_string(GDD_LEVELS).split("\n"):
 		if line.begins_with("## "):

@@ -231,7 +231,7 @@ func gate_check(atom: String) -> bool:
 		match parts[0]:
 			"boss":
 				return has_boss(int(parts[1]))
-			"flag":
+			"flag", "soon":  # `soon:` is the boarded front of a house the story opens (RoomData.GATE_SOON)
 				return has_flag(parts[1])
 			"item":
 				return has_flag("item_" + parts[1])

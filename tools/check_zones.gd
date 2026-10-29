@@ -292,7 +292,8 @@ func _check_real() -> void:
 	var rooms := RoomData.load_all(REAL)
 	var wild: PackedStringArray = []
 	for row in CsvTable.rows(REAL + "encounters.csv"):
-		if row.kind == "wild" and not wild.has(row.id):
+		# FAKE is the hack act's fake moderators (tools/check_hack.gd): they stand on the map and roll in no zone.
+		if row.kind == "wild" and not wild.has(row.id) and row.id != "FAKE":
 			wild.append(row.id)
 	var problems := _problems(rooms, wild)
 	_expect(problems.is_empty(), "the game's zones hold the rules of section 27:\n  " + "\n  ".join(problems))

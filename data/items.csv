@@ -19,6 +19,7 @@ key_kabel,Power Cable,Strömkabel,key,fix:cable,6,bra_produkt,common,staple:inko
 key_garantibevis,Warranty Certificate,Garantibevis,key,claim:warranty,12,bra_produkt,uncommon,staple:eljatten,folded certificate with red stamp
 key_returkvitto,Return Slip,Returkvitto,key,claim:return,0,bra_produkt,unique,service:netoffnet,receipt with curved return arrow
 key_turbostol,Turbo Chair,Turbostolen,key,ride:on,0,bra_produkt,unique,gift:boss2,"gaming chair with wheels and an RGB strip"
+key_brodrost,Doom Toaster,Brödrosten,key,doom:on,0,bra_produkt,unique,pickup,"mist toaster with two slots, a tiny screen running red Doom and an ink antenna"
 col_forsta_gilla,First Thumbs-Up,Första upp-tummen,collectible,none,8,toppklass,rare,pickup,framed thumbs-up on a wall
 col_diskett,Floppy Disk,"Diskett 1,44 MB",collectible,none,6,bra_produkt,common,pickup,blue floppy disk with metal shutter
 col_flakt,Broken Fan,Trasig fläkt,collectible,none,10,missar_malet,common,pickup,cracked fan missing one blade

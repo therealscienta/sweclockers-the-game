@@ -163,6 +163,13 @@ static func prompt() -> Texture2D:
 	return _load("res://assets/ui/spr_ui_interact_prompt_bob.png", "interact_prompt")
 
 
+## The strip of a character of the overworld that looks one way (`spr_npc_<id>_walk_<d|u|l|r>.png`): a fake moderator of the hack act
+## (1.4.0) on his watch, `ov_fake_mod` of data/assets.csv (tools/forge_art/hackers.py).
+static func facing(id: String, way: Vector2i) -> Texture2D:
+	var side := "d" if way.y > 0 else ("u" if way.y < 0 else ("l" if way.x < 0 else "r"))
+	return _load("res://assets/characters/spr_npc_%s_walk_%s.png" % [id, side], "%s_walk_%s" % [id, side])
+
+
 ## The Moderator's strip for `anim`: walk_d, walk_u, walk_l, walk_r (two frames each) or swing (one), `ov_moderator` of
 ## data/assets.csv, drawn by P-06 (tools/forge_art/moderator.py).
 static func moderator(anim: String) -> Texture2D:

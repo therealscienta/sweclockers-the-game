@@ -67,6 +67,7 @@ var copies := 0  ## Spambotten
 var stacks := 0  ## Intal Klockfrekvens
 var reflect := 0  ## Nvidja Exklusiv funktion: player actions it still covers
 var staggered := false  ## Betestrollet after a Defend on "!"
+var exposed := false  ## Falsk moderator (1.4.0) after a Defend on "Ange lösenord": the player's hits deal TRICK_FAKE_EXPOSED_MULT
 var e_actions := 0
 ## V12: the boss's own rules when the enemy is a boss (docs/GDD-bosses.md), null for a wild enemy.
 var boss: BossRules
@@ -154,6 +155,7 @@ func setup(ctx: Dictionary) -> void:
 		first_clear = not (flags is Dictionary and bool((flags as Dictionary).get("boss_%d" % boss.number(), false)))
 		learned = _taught_by(boss.number()) if first_clear else ""
 		boss.setup(ctx)
+	exposed = false
 	round_no = 1
 	outcome = ""
 	tier = ""
@@ -208,6 +210,10 @@ func intent() -> Dictionary:
 		"troll_pedant":
 			if not blocked.is_empty():
 				key = "battle_trick_pedant_block"
+		"mod_fake":
+			if next % Game.const_int("TRICK_FAKE_PERIOD") == 0:
+				special = true
+				key = "battle_trick_fake_intent"
 	if special and key == "battle_intent_plain":
 		key = "battle_intent_special"
 	return {"special": special, "key": key, "text": Loc.text(key, {"enemy": enemy_name})}
@@ -292,7 +298,7 @@ func play_round(action: String, item_index := -1) -> Array[Dictionary]:
 func view() -> Dictionary:
 	return {
 		"hp": hp, "max_hp": max_hp, "focus": focus, "tilt": tilt, "lagg": lagg,
-		"e_hp": e_hp, "e_max_hp": e_max_hp, "copies": copies, "stacks": stacks, "reflect": reflect, "staggered": staggered,
+		"e_hp": e_hp, "e_max_hp": e_max_hp, "copies": copies, "stacks": stacks, "reflect": reflect, "staggered": staggered, "exposed": exposed,
 		"blocked": blocked, "round": round_no, "boss": boss.view() if boss != null else {},
 	}
 
@@ -653,6 +659,11 @@ func _enemy_turn(events: Array[Dictionary]) -> void:
 				events.append(_ev("battle_trick_nvidja_up", {}, "enemy_special"))
 			else:
 				_hit(events)
+		"mod_fake":
+			if e_actions % Game.const_int("TRICK_FAKE_PERIOD") == 0:
+				trick_password(events)
+			else:
+				_hit(events)
 		_:  # Besserwissern and the AMDÖ-fanboy hit every turn
 			_hit(events)
 	_enemy_turn_over(events)
@@ -669,6 +680,23 @@ func trick_intal(events: Array[Dictionary]) -> void:
 
 func trick_spam(events: Array[Dictionary]) -> void:
 	_spam(events)
+
+
+## Falsk moderator's "!" turn, "Ange lösenord" (1.4.0): the only right answer is to refuse. A Defend refuses: no hit, and from then on the
+## player's hits deal TRICK_FAKE_EXPOSED_MULT, since a moderator who asks for a password is no moderator (rule twelve of S2). Anything
+## else gives it away: every FOCUS point goes and a hit of TRICK_FAKE_PHISH_MULT lands. Grindvakten (boss 5) asks the same in his CAPTCHA.
+func trick_password(events: Array[Dictionary]) -> void:
+	if _action == "defend":
+		var again := exposed
+		exposed = true
+		events.append(_ev("battle_trick_fake_refuse_again" if again else "battle_trick_fake_refuse", {}, "enemy_special"))
+		return
+	var lost := focus
+	focus = 0
+	var dealt := 0
+	if _roll_enemy_hit():
+		dealt = _hurt_player(_enemy_damage(e_atk * Game.const_float("TRICK_FAKE_PHISH_MULT")))
+	events.append(_ev("battle_trick_fake_phish", {"n": lost, "hp": dealt}, "enemy_hit" if dealt > 0 else "steal", {"dmg": dealt}))
 
 
 ## Gnällspiken's Gnäll turn: Tilt and no damage.
@@ -911,6 +939,8 @@ func _enemy_faction() -> float:
 
 ## The player's hit lands on the enemy (a boss decides where: Glödvolt's capacitors take it first). Returns the damage taken.
 func _deal(dmg: int, source: String) -> int:
+	if exposed:
+		dmg = roundi(float(dmg) * Game.const_float("TRICK_FAKE_EXPOSED_MULT"))
 	if boss != null:
 		return boss.take_hit(dmg, source)
 	e_hp = maxi(e_hp - dmg, 0)
@@ -1133,7 +1163,8 @@ func _ev(keys: Variant, vars: Dictionary = {}, fx := "none", extra: Dictionary =
 func _refusal(reason: String) -> Dictionary:
 	match reason:
 		"blocked":
-			return _ev("battle_trick_pedant_blocked", {}, "refused", {"reason": reason})
+			var own := "boss_%s_blocked" % enemy_id.get_slice("_", 1)  # a boss that blocks has its own words for it (Grindvakten, 1.4.0)
+			return _ev(own if boss != null and Loc.has(own) else "battle_trick_pedant_blocked", {}, "refused", {"reason": reason})
 		"focus":
 			if _refused_special != "kallhanvisning" and not _refused_special.is_empty():
 				return _ev("battle_log_focus_low_special", {"special": special_name(_refused_special), "n": special_cost(_refused_special)}, "refused", {"reason": reason})

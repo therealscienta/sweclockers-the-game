@@ -1,0 +1,32 @@
+key,sv,_context,_max_chars
+boss_name_gate,Grindvakten,"Name plate of boss 5 Grindvakten (1.4.0, docs/GDD-bosses.md section 3.5); the same man as npc_grafikkort_grind_name.",19
+thread_b5_title,Adminpanelen: endast behöriga,"Title of boss 5's link in S5 (the hackers' thread), under the title card's Boss 5 av 4.",36
+boss_b5_preview,Grindvakten sitter i adminpanelen.\nHan släpper inte in vem som helst.\nInte ens dig.,"Boss link preview of boss 5, before Öppna tråden?",108
+boss_gate_intro,Behörighet? Inte på min vakt.,"Opening line of boss 5 Grindvakten (1.4.0, docs/GDD-bosses.md section 3.5).",36
+boss_gate_tip,Han spärrar det du gjorde sist.\nFaktakoll spärras aldrig. Och svara\naldrig på CAPTCHA:n: Håll god ton.,Narration after his intro: his rule Behörighet in short. Faktakoll and Håll god ton are a Special's and a menu row's names.,108
+boss_gate_hit_1,Aj! Det där var inte behörigt.,"Grindvakten takes a hit, variant 1 of 2.",36
+boss_gate_hit_2,Min hjälm! Den är tjänstehjälm!,"Grindvakten takes a hit, variant 2 of 2.",36
+boss_gate_phase2,Adminläge! Nu spärrar jag allt.\nNästan allt.,"Grindvakten passes BB_GATE_P2_AT of his HP: page 2, Adminläge (the CAPTCHA comes more often, the hits are harder).",72
+boss_gate_defeat,Okej. Okej! Du har behörighet.\nJag loggar ut.,Grindvakten's last line.,72
+boss_gate_win,Åtkomst nekad. Nästa!,Grindvakten's line when he beats the player.,36
+boss_gate_blocked,Grindvakten har spärrat det.\nVälj något annat. Eller Faktakoll.,The player picks the row Grindvakten has locked (Besserwissern's block; his own words for it).,72
+boss_gate_intent_captcha,CAPTCHA! Kan den köra Crysis?,"Intent (the red '!'): the CAPTCHA round. Håll god ton or Faktakoll refuses it, anything else answers it wrongly.",36
+boss_gate_intent_logout,Grindvakten är utloggad! Slå nu!,Intent in the round after a refused CAPTCHA: he skips his turn and takes BB_GATE_LOGOUT_MULT.,36
+boss_gate_intent_lock,Grindvakten spärrar {first}.,Intent in a plain round: the menu row he has locked. {first} is a menu row's name (battle_menu_attack and so on).,36
+boss_gate_captcha_refused,Du svarar inte. Grindvakten väntar\npå svar... och loggas ut.,The CAPTCHA refused (Håll god ton or Faktakoll): he is logged out for the next round.,72
+boss_gate_captcha_wrong,Fel svar! -{hp} HP och -{n} Fokus.,"The CAPTCHA answered (anything but a refusal): a sure hit and FOCUS lost. {hp} HP lost, {n} FOCUS lost.",36
+boss_gate_logged_out,Grindvakten letar efter lösenordet.,His turn while logged out: he does nothing.,36
+boss_gate_status_logout,Utloggad,Enemy plate status line while he is logged out.,18
+boss_gate_status_captcha,CAPTCHA,Enemy plate status line in the CAPTCHA round.,18
+boss_gate_status_admin,Adminläge,Enemy plate status line on page 2.,18
+enemy_fake_name,Fejkmodden,"Enemy name (1.4.0): the Falsk moderator, a script kiddie in the Moderator's clothes in the wrong colours. Definite form, like Besserwissern.",13
+enemy_fake_intro,Rutinkontroll! Ange lösenord.,Fejkmodden: the line it opens with.,36
+enemy_fake_bark_1,Jag är moderator. Kolla titeln.,"Fejkmodden: bark on its turn, variant 1 of 2.",36
+enemy_fake_bark_2,"Lösenordet, tack. Det är för din\negen säkerhet.","Fejkmodden: bark on its turn, variant 2 of 2.",72
+enemy_fake_low,"Vänta, mamma ropar. Två sekunder!",Fejkmodden: line when its HP drops under a quarter (a script kiddie at home).,36
+enemy_fake_defeat,"Okej, okej. Jag loggar ut. Fast\njag är moderator.",Fejkmodden: last line when its HP runs out.,72
+enemy_fake_win,Konto granskat. Underkänt.,Fejkmodden: line when it wins.,36
+battle_trick_fake_intent,Fejkmodden ber om ditt lösenord!,"Fejkmodden's '!' turn (every TRICK_FAKE_PERIOD): Håll god ton refuses it, anything else gives the password away.",36
+battle_trick_fake_refuse,Du vägrar. Ingen riktig moderator\nfrågar om lösenord. Avslöjad!,Håll god ton on the password: he is exposed and takes TRICK_FAKE_EXPOSED_MULT for the rest of the fight.,72
+battle_trick_fake_refuse_again,Du vägrar igen. Fejkmodden svettas.,Håll god ton on the password once he is exposed already.,36
+battle_trick_fake_phish,Du svarade! Fejkmodden loggar in.\n-{hp} HP och -{n} Fokus.,"The password given away: a hit and every FOCUS point. {hp} HP lost, {n} FOCUS lost.",72

@@ -42,6 +42,7 @@ RUNS = {
     17: ["swec_ride", "key_turbostol"],   # the Turbostolen (V8): the Swec on the chair, 16x24, and its bag icon
     15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
+    18: ["ov_moderator", "ov_fake_mod", "grindskarm", "mod_fake", "boss_gate_battle", "key_brodrost"],   # the hack act and the Doom quest (1.4.0)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
         "troll_whiner_st", "bot_spam_st", "bot_scalper_st", "battle_hardware", "battle_ovriga"],
     7: ["ov_marknad", "ov_grafikkort", "ov_kylning", "ov_ovriga", "ov_boss_link", "ov_shop_annons", "ov_shop_sell",
@@ -108,9 +109,9 @@ def area_sheet(a, area):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, bosses, font, fx, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
+    from forge_art import area_tiles, awards, bosses, font, fx, hackers, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, moderator, npcs, ride, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
+    for mod in (mascot, moderator, hackers, npcs, ride, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")

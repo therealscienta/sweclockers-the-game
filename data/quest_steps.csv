@@ -37,3 +37,9 @@ n,talk,quest_n_talk,,flag:met_newbie_s3,,0,,Talk to Nya medlemmen in S3.
 n,marknad,quest_n_marknad,,flag:seen_marknad_rules,,0,,"Step into M1, Handla säkert på Marknad (Trade sets seen_marknad_rules there)."
 n,shops,quest_n_shops,,flag:met_rep_unet+flag:met_rep_webhallon,,0,,"Talk to both store reps, Unet in F3 and Webhallon in F2 (their first talks set the flags)."
 n,report,quest_n_report,,flag:newbie_s3_done,,0,,Go back to S3 for the report (its dialogue sets newbie_s3_done).
+h,brief,quest_h_brief,,flag:hack_briefed,,0,S1,The real Moderator behind the sofa of S1.
+h,screen,quest_h_screen,,flag:hack_note_read|flag:hack_s5_open,,0,G2,"Grindvakten's monitor in G2 (his to-do list and the CAPTCHA's answer). Ticked by the open door too, for a lucky answer."
+h,captcha,quest_h_captcha,,flag:hack_s5_open,,0,S5,"The CAPTCHA at the front door of S5, Nya funktioner (HackAct)."
+h,beat,quest_step_beat_boss,boss=boss_name_gate,boss:5,,0,S5,Grindvakten (boss 5) behind the link in S5.
+doom,find,quest_doom_find,,flag:item_key_brodrost,,0,,The Brödrosten at the dead end of the west stub road (MAP pickup p29).
+doom,show,quest_doom_show,,flag:doom_done,,0,M3,Show it to Köpesökaren in M3 (his dialogue row sets doom_done and the errand pays).

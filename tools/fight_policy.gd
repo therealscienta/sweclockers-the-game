@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## `pick(rules, kind)` answers `[action, item position]` for a `BattleRules` that has begun its round. Kinds:
 ##   attack   mash Attack (Defend only when the rules refuse an Attack)
-##   careful  Defend under 45% HP and on the bait's "!", a Special with FOCUS to spare, a heal item under 30% HP
+##   careful  Defend under 45% HP and on the "!" of the bait and the Falsk moderator, a Special with FOCUS to spare, a heal item under 30% HP
 ##   volt     careful, and a Voltpryl thrown in round 1 of a fight it is healthy for
 
 ## The share of max HP at which the player eats a heal on the overworld, and at which they walk to the Kaffemaskin on entering an area.
@@ -30,7 +30,7 @@ func pick(r: Object, kind := "careful") -> Array:
 		for i in items.size():
 			if items[i].item_id == "con_voltpryl" and share > 0.5:
 				return ["item", i]
-	if r.enemy_id == "troll_bait" and r.intent().special and r.check("defend") == "":
+	if (r.enemy_id == "troll_bait" or r.enemy_id == "mod_fake") and r.intent().special and r.check("defend") == "":
 		return ["defend", -1]
 	if share < CRISIS:
 		var heal := heal_index(items, r)
@@ -99,6 +99,8 @@ func _boss_choice(r: Object, kind: String) -> Array:
 			return ["item", heal]
 	if kind == "attack":
 		return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+	if r.enemy_id == "boss_gate":
+		return _gate_choice(r, share)
 	var intent: Dictionary = r.intent()
 	var cost: int = game.const_int("B_SPECIAL_COST")
 	if r.boss.special_ready() and r.check("special") == "":  # a charged Källhänvisning (Stortrollet) beats whatever he posted
@@ -115,3 +117,28 @@ func _boss_choice(r: Object, kind: String) -> Array:
 	if r.focus >= game.const_int("B_FOCUS_MAX") and r.check("special") == "" and not r.boss.saves_focus():
 		return ["special", -1]
 	return ["attack", -1] if r.check("attack") == "" else ["defend", -1]
+
+
+## Grindvakten (boss 5, 1.4.0): refuse the CAPTCHA with a Håll god ton, or with a Faktakoll when the Defend is locked; spend the logout round on
+## the biggest Special; break a locked Argumentera with a Faktakoll; and never Defend the round before a CAPTCHA, which would lock the answer.
+func _gate_choice(r: Object, share: float) -> Array:
+	var intent: Dictionary = r.intent()
+	var fakta: int = r.specials.find("faktakoll")
+	var fakta_ok: bool = fakta >= 0 and r.check("special", fakta) == ""
+	if bool(intent.special):
+		if r.check("defend") == "":
+			return ["defend", -1]
+		if fakta_ok:
+			return ["special", fakta]
+	if bool(intent.get("window", false)):
+		if r.focus >= game.const_int("B_SPECIAL_COST") and r.check("special") == "":
+			return ["special", -1]
+		if fakta_ok:
+			return ["special", fakta]
+	if r.blocked == "attack" and fakta_ok:
+		return ["special", fakta]
+	if share < DEFEND_UNDER and r.check("defend") == "" and not r.boss.captcha_next():
+		return ["defend", -1]
+	if r.check("attack") == "":
+		return ["attack", -1]
+	return ["special", fakta] if fakta_ok else ["defend", -1]

@@ -115,7 +115,7 @@ func _check_data() -> void:
 		_expect(Loc.has("item_%s_name" % id) and Loc.has("item_%s_desc" % id), "%s: name and description exist" % id)
 		_expect(row.type in TYPES, "%s: type %s is known" % [id, row.type])
 		_expect(row.award in GRADES, "%s: award %s is a grade" % [id, row.award])
-		_expect(int(row.fair_value_likes) > 0 or id in ["key_returkvitto", "key_turbostol"], "%s: fair value is above zero (only the free Returkvitto and the Turbostolen, a gift, have none)" % id)
+		_expect(int(row.fair_value_likes) > 0 or id in ["key_returkvitto", "key_turbostol", "key_brodrost"], "%s: fair value is above zero (only the free Returkvitto, the Turbostolen, a gift, and the Brödrosten, found on the road, have none)" % id)
 		for line: String in _items.effect_lines(id, row.award):
 			_expect(not line.begins_with("item_effect_"), "%s: effect line resolves (%s)" % [id, line])
 		var fx: Dictionary = _items.effects(id)

@@ -43,7 +43,7 @@ CARRIED_ROW = {
 # physical forum (23 Oct), as G2's and K2's are, so the flight climbs into the wall above it (the hanging `stairs_top`).
 CARRIED_STAIRS = {"D2": (17, 1, "U"), "D3": (17, 1, "V")}
 # the boss link of a second floor, and a pinned thread's breadcrumb sign (the sign's tile): room: tile
-BOSS_LINKS = {"D3": (16, 0, "B1"), "G3": (7, 0, "B2"), "K3": (7, 0, "B3"), "O3": (16, 0, "B4")}
+BOSS_LINKS = {"D3": (16, 0, "B1"), "G3": (7, 0, "B2"), "K3": (7, 0, "B3"), "O3": (16, 0, "B4"), "S5": (4, 0, "B5")}
 CRUMBS = {"M1": (8, 9), "F1": (1, 7), "D1": (8, 9), "G1": (6, 9), "K1": (8, 9), "O1": (6, 9)}
 
 # id: area, safe, zone, zone_id, zone_scale, hazard, page, pages, grid, blocks (2x2 at the top left), singles, decor, objects, pickups,
@@ -83,6 +83,18 @@ ROOMS = {
         blocks=[], singles=[], decor=[],
         kit=[(6, 1, 112, 2, 2), (2, 2, 127, 1, 1), (3, 0, 156, 0, 0), (5, 0, 157, 0, 0)],
         objects=[(5, 2, "npc", "joke_s4", "buggjagaren")], pickups=[("p23", 7, 4, "con_spamfilter", "consumable")]),
+    # 1.4.0: Nya funktioner, the hackers' thread behind S5's boarded front, which the hack act opens (docs/GDD-tech.md section 36). Two
+    # reading desks for their screens, Grindvakten between them during the act, and the link to boss 5 in the north wall.
+    "S5": dict(area="S", row=("S", 1, "", "", 0, "", 0, 0), grid=[
+        "####B####",
+        "#.##..###",
+        "#.##.N###",
+        "#.......#",
+        "#.......#",
+        "####D####"],
+        blocks=[], singles=[], decor=[],
+        kit=[(2, 1, 112, 2, 2), (6, 1, 114, 2, 2), (1, 0, 172, 0, 0), (5, 0, 157, 0, 0)],
+        objects=[(5, 2, "npc", "grindvakten_s5", "grindvakten")], pickups=[]),
     "M2": dict(area="M", row=("M", 1, "", "", 0, "", 0, 0), grid=[
         "##############",
         "#..S......S..#",
@@ -149,7 +161,7 @@ ROOMS = {
         objects=[(1, 2, "npc", "joke_d4", "chassifragaren")], pickups=[("p26", 2, 4, "con_pizza", "consumable")]),
     "G2": dict(area="G", row=("G", 1, "", "", 0, "", 1, 2), grid=[
         "##############",
-        "#I.........U.#",
+        "#I........NU.#",
         "#..........N.#",
         "#..##....##..#",
         "#..##..A.##..#",
@@ -159,7 +171,8 @@ ROOMS = {
         blocks=[], singles=[], decor=[],
         kit=[(3, 3, 120, 2, 2), (9, 3, 116, 2, 2), (11, 0, 142, 0, 0), (3, 0, 126, 0, 0), (4, 0, 127, 0, 0),
              (6, 0, 141, 0, 0), (9, 0, 139, 0, 0)],
-        objects=[(7, 4, "help", "help_g2", "ov_board_help"), (11, 2, "npc", "grindvakten", "grindvakten")],
+        objects=[(7, 4, "help", "help_g2", "ov_board_help"), (11, 2, "npc", "grindvakten", "grindvakten"),
+                 (10, 1, "npc", "grind_screen", "grindskarm")],
         pickups=[("p10", 1, 1, "con_pizza", "consumable"), ("p11", 12, 6, "con_energi", "consumable")]),
     "G3": dict(area="G", row=("G", 1, "", "", 0, "", 2, 2), grid=[
         "#######B######",
@@ -235,7 +248,7 @@ ROOMS = {
         objects=[(11, 1, "help", "help_o2", "ov_board_help")],
         pickups=[("p19", 1, 1, "con_ignorelista", "consumable"), ("p20", 12, 6, "con_pizza", "consumable")]),
 }
-ROOM_ORDER = ["S1", "S2", "S3", "S4", "MAP", "M1", "M2", "M3", "F1", "F2", "F3", "F4", "D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4",
+ROOM_ORDER = ["S1", "S2", "S3", "S4", "S5", "MAP", "M1", "M2", "M3", "F1", "F2", "F3", "F4", "D1", "D2", "D3", "D4", "G1", "G2", "G3", "G4",
               "K1", "K2", "K3", "K4", "O1", "O2", "O3"]
 # stairs of the three new two-floor houses: ground (col, row), the second floor's, and the gate of the ground floor's stairs
 STAIRS = {"D2": ((17, 1), (17, 1), ""), "G2": ((11, 1), (11, 1), "flag:crysis_open"), "K2": ((11, 1), (11, 1), "")}

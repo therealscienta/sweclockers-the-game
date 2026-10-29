@@ -4,7 +4,8 @@ extends SceneTree
 ## the first frame of the real game. The player (hidden, with the interact prompt) is walked over the map in screen-sized steps, the camera follows, and each shot
 ## is put at its camera offset; the result is the map at 1x, 16 px a tile.
 ## Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_map.gd -- --out=<png>
-## [--data=<folder>] [--rect=<col>,<row>,<w>,<h>] where the rectangle is in tiles and crops the picture.
+## [--data=<folder>] [--rect=<col>,<row>,<w>,<h>] [--act] where the rectangle is in tiles and crops the picture, and --act draws the map
+## while the hack act runs (1.4.0: the fake moderators at the roads into the towns).
 
 var _out := "user://map.png"
 var _data := RoomData.DATA
@@ -21,10 +22,13 @@ func _initialize() -> void:
 		elif a.begins_with("--rect="):
 			var p := a.substr(7).split(",")
 			_rect = Rect2i(int(p[0]), int(p[1]), int(p[2]), int(p[3]))
+		elif a == "--act":
+			root.get_node("Profile").set_flag("hack_on")
 	root.get_node("Audio").persist = false
 	TranslationServer.set_locale("sv")
 	var ow: Node = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
 	ow.data_dir = _data
+	ow.object_present = Callable(load("res://scripts/hack_act.gd"), "present")  # the hack act's people only while it runs (1.4.0)
 	root.add_child(ow)
 	await process_frame
 	await process_frame

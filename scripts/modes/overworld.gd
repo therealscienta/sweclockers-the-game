@@ -19,6 +19,11 @@ extends Node2D
 ## overworld knows nothing of Likes, flags or bans. A plain house with a landing tile is one he guards (1.3.0: Stortrollet's hall, O3): while
 ## `mod_guards` says so its front door stops the player the same way (`guard_stopped`), so every player has met him before the reveal.
 ##
+## 1.4.0 (section 36): an object of kind `guard` is a fake moderator of the hack act. It stands facing one way of its row in data/guards.csv,
+## turns to the next every FAKE_TURN_SEC, and when the player stands in its line of sight (straight ahead, up to `sight` tiles, nothing solid
+## between) the overworld locks, a red "!" goes up over it and `guard_spotted` asks for the fight. `object_present` keeps the people of the act
+## off the rooms until it lets them in (and the ones it is over for out again).
+##
 ## V8 (section 31): with the Turbostolen switched on (`ride_check`) the player rolls on the map at OW_RIDE_SPEED, double the walk. `riding()`
 ## is derived and never stored: the chair is on, the room scrolls (only the map does, so a house, a stair and a second floor are on foot)
 ## and the Moderator is not chasing (his pace was tuned against 0.25 s a tile). A step takes the pace that `riding()` gave when it began.
@@ -62,6 +67,10 @@ signal chase_ended(how: String)
 signal chase_bark
 ## He caught the player and the hammer has come down. The overworld stays locked until `dismiss_moderator()` or the next `start()`.
 signal moderator_caught
+## A fake moderator (an object of kind `guard`, 1.4.0) saw the player, or the player spoke to one. The overworld is locked and the "!" is up;
+## the handler runs the fight and calls `encounter_finished()` as for any encounter (or unlocks it). A guard that saw the player does not see
+## them again until they have left its line once, so a fight that was fled is not asked for at once again.
+signal guard_spotted(object: Dictionary)
 
 const TILE := RoomData.TILE
 const WALK_FPS := 8.0
@@ -109,6 +118,9 @@ var place_object: Callable = func(object: Dictionary) -> Vector2i: return object
 ## Takes one object row and answers true once it has paid out and should look used: a board is then drawn grey and still
 ## (`Art.used`). Whoever owns what the boards give says so (Community) and calls `refresh_objects()` when it changes.
 var object_used: Callable = func(_object: Dictionary) -> bool: return false
+## Takes one object row and says whether it is in its room now (1.4.0: the people of the hack act are there only while it runs, and
+## Grindvakten leaves his post for it). An absent object is not drawn and does not block; the next build of the room asks again.
+var object_present: Callable = func(_object: Dictionary) -> bool: return true
 var show_zones := false: set = _set_show_zones
 var room: RoomData
 var tile := Vector2i.ZERO
@@ -157,6 +169,10 @@ var _player_oval: Sprite2D
 var _player_shade_at := RoomData.NO_TILE  ## the tile whose floor the player's oval was last coloured for
 var _mod_oval: Sprite2D
 var _mod_shade_at := RoomData.NO_TILE
+var _guard_rows: Dictionary[String, Dictionary] = {}  ## data/guards.csv: the ways each fake moderator looks and how far
+var _guards: Array[Dictionary] = []  ## the fake moderators of the room: {object, tile, sprite, facings, turn, t, sight}
+var _guard_latch: Dictionary[String, bool] = {}  ## the guards that saw the player, until the player has left their line (kept over a rebuild)
+var _turn_sec := 2.0
 
 @onready var _world: Node2D = $World
 @onready var _view: RoomView = $World/View
@@ -171,6 +187,8 @@ func _ready() -> void:
 	_rooms = RoomData.load_all(data_dir)
 	_moves = RoomData.load_moves(data_dir)
 	_landings = RoomData.load_derail_landings(data_dir)
+	_guard_rows = RoomData.load_guards(data_dir)
+	_turn_sec = Game.const_float("FAKE_TURN_SEC")
 	_world_home = _world.position
 	_walk_sec = TILE / Game.const_float("OW_SPEED")
 	_ride_sec = TILE / Game.const_float("OW_RIDE_SPEED")
@@ -195,6 +213,7 @@ func start(room_id := "S1", at := RoomData.NO_TILE, face := Vector2i.DOWN) -> vo
 	var interrupted := chasing  # a chase belongs to the map: a room entered by any other way ends it
 	_clear_chase()
 	room = _rooms[room_id]
+	_guard_latch.clear()
 	tile = room.start if at == RoomData.NO_TILE else at
 	facing = face
 	region = room.region_at(tile)
@@ -287,6 +306,14 @@ func sign_key(target_id: String) -> String:
 	return "thread_" + target_id
 
 
+## True when the sign `target_id` (`sign_<house>`) stands at a house the story has opened: its front door's gate is a `soon:` atom that holds
+## now (S5 after the hack act's CAPTCHA). `Session` then reads the sign's `_open` text.
+func sign_open(target_id: String) -> bool:
+	var house: Dictionary = room.houses.get(target_id.trim_prefix("sign_").to_upper(), {}) if room != null else {}
+	var door: Dictionary = room.doors.get(house.get("door", RoomData.NO_TILE), {}) if not house.is_empty() else {}
+	return String(door.get("gate", "")).begins_with(RoomData.GATE_SOON) and _gate_open(door.gate)
+
+
 ## Steps off the boss link the player turned down: one tile into the room, facing in, and free to walk on.
 func back_off() -> void:
 	var way := RoomData.inward(tile, Vector2i(room.cols, room.rows))
@@ -363,6 +390,8 @@ func _process(delta: float) -> void:
 			_try_step(dir)
 	if chasing and can_act:  # he stands still while a text, a menu or a fade has the overworld
 		_tick_chase(delta)
+	elif can_act and not _stepping and not _guards.is_empty():
+		_tick_guards(delta)
 	_update_player()
 
 
@@ -422,6 +451,10 @@ func _finish_step() -> void:
 		_collect(tile)
 	elif glyph == "~":
 		hazard_stepped.emit(Game.const_float("OW_HAZARD_PCT"), room.hazard_sprite.trim_prefix("ov_"))
+	var seer := {} if chasing else _spotted_by()
+	if not seer.is_empty():  # walking into a fake moderator's line: the fight comes before a door or a roll
+		_spot(seer)
+		return
 	if room.doors.has(tile) and room.doors[tile].kind != "barrier":  # a barrier whose gate is open is only floor
 		var door := room.doors[tile]
 		if chasing:  # a door while he chases is the way out, whoever's it is
@@ -463,6 +496,12 @@ func _take_door(door: Dictionary) -> void:
 		chase_ended.emit(escape)
 	elif warn:
 		derail_warning.emit()
+
+
+## Asks for an encounter that a system outside the overworld starts (the fight of a fake moderator of the hack act, 1.4.0): the overworld
+## locks and hands it on as it does a roll of its own.
+func request_encounter(encounter: Dictionary) -> void:
+	_request(encounter)
 
 
 func _request(encounter: Dictionary) -> void:
@@ -601,6 +640,10 @@ func _interact() -> void:
 	var object := room.objects[target]
 	if object.kind == "crumb" and room.doors.has(target):
 		_take_door(room.doors[target])
+	elif object.kind == "guard":  # speaking to a fake moderator is a fight, wherever he looks
+		for guard in _guards:
+			if guard.object == object:
+				_spot(guard)
 	else:
 		interacted.emit(object.id, object.kind)
 
@@ -640,6 +683,7 @@ func _build_props() -> void:
 	for sprite in _npc_sprites:
 		sprite.free()
 	_npc_sprites.clear()
+	_guards.clear()
 	_place_objects()
 	_anim_sprites.clear()
 	_pickup_sprites.clear()
@@ -649,6 +693,8 @@ func _build_props() -> void:
 		var object := room.objects[t]
 		if object.kind == "npc":
 			_add_actor(t, Art.npc(object.sprite), 2.0)
+		elif object.kind == "guard":
+			_add_guard(t, object)
 		elif object_used.call(object):
 			cast[t] = Art.used(object.sprite, room.tileset)
 			_add_prop(t, cast[t], 0.0)
@@ -664,12 +710,13 @@ func _build_props() -> void:
 	for t in room.doors:
 		var door := room.doors[t]
 		var barrier: bool = door.kind == "barrier"
-		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t), door.gate)
+		var soon: bool = String(door.gate).begins_with(RoomData.GATE_SOON)
+		var art := RoomData.door_art(t, door.kind, Vector2i(room.cols, room.rows), room.glyph(t), "" if soon and _gate_open(door.gate) else door.gate)
 		if art != "":
 			var sprite := _add_prop(t, Art.tile(art, room.tileset), 0.0 if barrier else 2.0)
 			if barrier:  # the barrier is its own padlock: it is there while the gate is shut
 				_lock_sprites[t] = sprite
-		if door.gate != "" and not barrier and door.gate != RoomData.GATE_LOCKED:  # the boarded door of a locked house is its own padlock
+		if door.gate != "" and not barrier and door.gate != RoomData.GATE_LOCKED and not soon:  # a boarded door is its own padlock
 			_lock_sprites[t] = _add_prop(t, Art.tile("ov_lock", room.tileset), 0.0)
 	for t in room.pickups:
 		if not _collected.has(room.pickups[t].id):
@@ -681,15 +728,24 @@ func _build_props() -> void:
 	refresh_gates()
 
 
-## Re-keys the room's objects by the tile each stands on now. An object that has nowhere to go stays on its home tile.
+## Re-keys the room's objects by the tile each stands on now. An object that has nowhere to go stays on its home tile. One that
+## `object_present` keeps out waits in `room.absent`, and so does one whose tile the player stands on (it comes with the next build).
 func _place_objects() -> void:
 	var placed: Dictionary[Vector2i, Dictionary] = {}
-	for object in room.objects.values():
+	var away: Array[Dictionary] = []
+	for object: Dictionary in room.objects.values() + room.absent:
+		if not object_present.call(object):
+			away.append(object)
+			continue
 		var at: Vector2i = place_object.call(object)
 		if placed.has(at) or (at != object.home and room.objects.has(at) and room.objects[at] != object):
 			at = object.home
+		if at == tile or placed.has(at):
+			away.append(object)
+			continue
 		placed[at] = object
 	room.objects = placed
+	room.absent = away
 
 
 func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _props) -> Sprite2D:
@@ -703,6 +759,75 @@ func _add_prop(at: Vector2i, texture: Texture2D, fps: float, parent: Node = _pro
 	if fps > 0.0 and sprite.hframes > 1:
 		_anim_sprites.append(sprite)
 	return sprite
+
+
+## A fake moderator on his tile, looking the first way of his row in data/guards.csv.
+func _add_guard(at: Vector2i, object: Dictionary) -> void:
+	var row: Dictionary = _guard_rows.get(String(object.id), {})
+	var facings: Array = row.get("facings", [Vector2i.DOWN])
+	var sprite := _add_actor(at, Art.facing(String(object.sprite), facings[0]), 2.0)
+	_guards.append({"object": object, "tile": at, "sprite": sprite, "facings": facings, "turn": 0, "t": 0.0, "sight": int(row.get("sight", 0))})
+
+
+## The guards turn to their next way every FAKE_TURN_SEC, and one that sees the player calls for the fight.
+func _tick_guards(delta: float) -> void:
+	for guard in _guards:
+		if guard.facings.size() > 1:
+			guard.t += delta
+			if guard.t >= _turn_sec:
+				guard.t -= _turn_sec
+				guard.turn = (guard.turn + 1) % guard.facings.size()
+				var texture := Art.facing(String(guard.object.sprite), guard.facings[guard.turn])
+				guard.sprite.texture = texture
+				guard.sprite.hframes = texture.get_width() / TILE
+	var seer := _spotted_by()
+	if not seer.is_empty():
+		_spot(seer)
+
+
+## The first guard that sees the player and has not seen them already; a guard whose line the player has left forgets them.
+func _spotted_by() -> Dictionary:
+	var found := {}
+	for guard in _guards:
+		var id := String(guard.object.id)
+		if not _sees(guard):
+			_guard_latch.erase(id)
+		elif found.is_empty() and not _guard_latch.has(id):
+			found = guard
+	return found
+
+
+## True when the player stands straight ahead of `guard`, within its sight, and every tile between is open floor with no object on it.
+func _sees(guard: Dictionary) -> bool:
+	var way: Vector2i = guard.facings[guard.turn]
+	for i in range(1, int(guard.sight) + 1):
+		var at: Vector2i = guard.tile + way * i
+		if at == tile:
+			return true
+		if room.glyph(at) == "#" or room.objects.has(at) or room.doors.has(at):
+			return false
+	return false
+
+
+## The guard has the player: the overworld locks, the player turns to him, the "!" goes up over his head and the fight is asked for.
+func _spot(guard: Dictionary) -> void:
+	_guard_latch[String(guard.object.id)] = true
+	locked = true
+	var to: Vector2i = guard.tile - tile
+	if absi(to.x) + absi(to.y) > 0:
+		facing = Vector2i(signi(to.x), 0) if to.y == 0 else Vector2i(0, signi(to.y))
+		var texture := Art.facing(String(guard.object.sprite), -facing)  # he turns to the player he caught (spoken to from his side)
+		guard.sprite.texture = texture
+		guard.sprite.hframes = texture.get_width() / TILE
+	var marker := Sprite2D.new()
+	marker.texture = BattleArt.marker()
+	marker.hframes = marker.texture.get_width() / 8
+	marker.centered = false
+	marker.position = Vector2(4, -9 - Art.rise(guard.sprite.texture))
+	marker.set_meta(&"fps", 4.0)
+	guard.sprite.add_child(marker)
+	_anim_sprites.append(marker)
+	guard_spotted.emit(guard.object)
 
 
 ## A person standing on a tile: a sprite of `Actors`, which sorts it with the player and the Moderator by the row of its feet. A clerk
@@ -742,7 +867,7 @@ func _update_player() -> void:
 ## How far above its tile the sprite of the object on `at` reaches: the head of a 24 px NPC. A board or a 16 px person does not.
 func _rise_at(at: Vector2i) -> int:
 	var object: Dictionary = room.objects.get(at, {})
-	return Art.rise(Art.npc(object.sprite)) if object.get("kind", "") == "npc" else 0
+	return Art.rise(Art.npc(object.sprite)) if object.get("kind", "") in ["npc", "guard"] else 0
 
 
 ## Puts the camera on the player (`RoomData.camera_for`). It moves in whole pixels, so the room scrolls as smoothly as a step.

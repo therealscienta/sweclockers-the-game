@@ -1,4 +1,4 @@
-# The story of Sajten (1.3.0)
+# The story of Sajten (1.3.0, with the 1.4.0 act)
 
 The narrative record of the game: the premise, the line that runs through it, the twist and how it is planted, the cliffhanger and
 what 1.4.0 takes over. Dennis chose the direction on 28 Oct 2026: twist A ("Dubbelkontot") built now, with his own idea E (the hack)
@@ -155,23 +155,65 @@ in plain words.
 on the player's side, and the hackers stay a joke (script kiddies, CAPTCHA gags), never a thriller. The glitch stays in the 16
 colours, never flashes the whole screen, changes eight times a second at most and does not move the picture when Skärmskakning is off.
 
-## 5. 1.4.0: the act after the credits (not built)
+## 5. 1.4.0: the act after the credits (built on a feature branch, 29 Oct)
 
-The outline from the review, for the thread that builds it; every part needs Dennis's go first, since the Concept Pack lists "a fifth
-boss" under Won't.
+Dennis asked for it on 29 Oct ("I want a new thread to start working on implementing twist option E"), not to ship yet, and that
+ask is his go for a fifth boss, which the Concept Pack lists under Won't (`docs/CONCEPT.md` notes it). The technical side is
+`docs/GDD-tech.md` section 36, the boss `docs/GDD-bosses.md` section 3.5.
 
-- The player wakes in S1 after "Fortsättning följer...". Fake moderators (the Moderator's sprite in other palette colours) stand at the
-  gates and patrol the roads; every door asks "Kan den köra Crysis?".
-- The real Moderator, locked out, hides in a pinned thread and guides the act.
-- A fake moderator's catch is a battle with a new wild enemy, Falsk moderator, whose trick is "Ange lösenord": the only right answer
-  is to refuse.
-- The trail leads to the locked S5, "Nya funktioner: kommer snart", which opens at last as the hackers' room.
-- Grindvakten is boss 5. Motive: "Nu när trollen är borta släpps vem som helst in. Inte på min vakt." His rule, "Behörighet": each
-  round he locks one menu row with Besserwissern's block code, and Faktakoll breaks it, so boss 1's lesson ends the game.
-- The Moderator restores the site, then the real epilogue, credits and statistics.
+**How it plays.** "Fortsättning följer..." no longer leads to the statistics. The screen fades and the player wakes on the floor of
+S1 behind the sofa (`hack_wake_1`, `_2`). The real Moderator crouches there, locked out of his own account (`hack_mod_brief_1` to
+`_6`): the moderators outside are not him, someone logged in with the moderators' accounts while everyone watched the troll war, no
+real moderator ever asks for a password (rule twelve, planted in 1.3.0), and Grindvakten got admin rights long ago, so read his
+screen in Grafikkort. His rotation then points at the next step (`hack_mod_hint_screen`, `_door`, `_boss`) and jokes while the
+player is between steps (`hack_mod_idle_1` to `_3`, "Det nya är hunter2. Säg inget.").
 
-Cost (≈): 60 to 90 text rows, a boss with rules, constants, checks and a balance pass, a 64 px battle sprite in four frames, music,
-the patrol, a new enemy and S5's first interior through `tools/build_world.py`.
+- **The fake moderators.** Seven stand by the roads into the towns, one each (`fake_s` to `fake_o`, `data/guards.csv`), in the
+  Moderator's robe in other colours with a toy hammer and a badge. Each looks one way of his row, turns every `FAKE_TURN_SEC`, and a
+  player who walks into his line within three tiles is stopped: a red "!", a line under the name "M0deratorn" (`hack_fake_spot_1` to
+  `_3`) and a battle with the new wild enemy Fejkmodden (Falsk moderator, `enemy_fake_*`). Speaking to one is the same fight. A beaten
+  one leaves the map for good (`fake_<x>_down`), and the statistics count them. His trick, every third turn, is "Ange lösenord": a
+  Håll god ton refuses, exposes him and makes him take more from then on; anything else gives the password away (every FOCUS point
+  and a hit). That is rule twelve as a battle rule.
+- **Grindvakten's monitor** stays at his empty post in G2 (`grind_screen`): logged in as ADMIN (by mistake), a to-do list that ends
+  in moving into Nya funktioner, and a sticky note with the CAPTCHA's answer, "Nej, men den kör Doom." (`hack_screen_note_1` to
+  `_3`). Buggjägaren's bug log points there too (`hack_bugs_log_1` to `_3`, once).
+- **The CAPTCHA.** S5, "Nya funktioner: kommer snart", the boarded house of Startsidan since 1.0, is where the hackers sit. Its
+  front asks "Bevisa att du inte är ett troll: Kan den köra Crysis?" with Ja and Nej, and the monitor's answer once it is read. Ja
+  and Nej are wrong ("Misstänkt troll!") and bring a fake moderator; the right answer takes the boards off the door
+  (`hack_s5_open`). The joke ends the 1.3.0 thread of "Kan den köra Crysis?" (Grindvakten's own quiz and gate) on its sequel meme.
+- **Boss 5, Grindvakten**, waits in S5 by the link "Adminpanelen: endast behöriga" (`hack_grind_motive_1` to `_5`: "Nu när
+  trollen är borta släpps vem som helst in. Inte på min vakt."; he took the moderators' accounts "just to keep order", and his
+  friends "look like moderators. Almost."). The title card says "Boss 5 av 4", on purpose. His rule is Behörighet: he locks the
+  menu row used last, and Faktakoll, boss 1's lesson, breaks the lock; every third round he asks the CAPTCHA and the answer is to
+  refuse it. So boss 1's lesson and rule twelve end the game.
+- **The finale** (`Ending.play_finale`) plays on the clear: the night street with Swec-gubben and Grindvakten, no throne, the
+  admin panel goes dark ("Någon trycker på Logga ut för första gången"), the Moderator walks in with his hammer and they talk
+  (`hack_finale_1` to `_7`: the fake moderators were "tre tolvåringar och en bot", Grindvakten gets a warning and goes back to his
+  gate with plain rights), the title card "Sajten är tillbaka!", seven epilogue boxes (`hack_epilogue_1` to `_7`), the credits
+  whole this time, and then the statistics (with "Falska moderatorer: n/7") and the last question of the 1.3.0 ending.
+- **After it** the Moderator is out from behind the sofa, Grindvakten is back at his post with new lines (`hack_grind_after_1`,
+  `_2` once, then `hack_grind_post`), his monitor shows his apology (`hack_screen_after`), and Buggjägaren closes his report
+  (`hack_bugs_fixed`). Stammisen, asked during the act, says it is not him this time (`hack_stammisen_1`, `_2`), which keeps
+  twist A whole: he was the troll, the hack is someone else. Regelvakten repeats rule twelve while it runs (`hack_rules`).
+
+**The quest** "Hacket" (`h`, a main quest) follows the four steps: the Moderator, the monitor, the CAPTCHA, Grindvakten. The map
+marks the house of the next one.
+
+**A save from 1.3.** A game that has seen the cliffhanger and not the act (`hack_teased` without `hack_on`) is taken into the act
+on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag
+is new, so nothing an older save holds changes meaning.
+
+### 5.1 Kan den köra Doom? (side quest, 1.4.0)
+
+Dennis's second ask of 29 Oct: find an obscure item that runs Doom, the running joke of the real world. Köpesökaren in Marknad
+(M3), the wanted-ad man, asks on his second talk: "Köpes: något som kör Doom. Inte en dator. Det är för lätt."
+(`npc_marknad_wanted_doom_ask_1` to `_3`, sets `doom_asked`, opens the quest `doom`). The item is **Brödrosten** (`key_brodrost`),
+a toaster with a tiny screen and an antenna, lying at the dead end of the stub road that runs west out of Stationära datorer, by its closed gate, the most
+obscure spot of the map. Picking it up says "Du hittade en brödrost med skärm. På skärmen: Doom. Den går." Shown to Köpesökaren
+(`npc_marknad_wanted_doom_show_1` to `_4`, sets `doom_done`) it pays the errand `doom_m3` once (ERRAND_DOOM_LIKES,
+ERRAND_DOOM_POINTS) and the player keeps it. Its bag line: "Kör Doom. Rostar bröd." The quest also starts when the toaster is
+found first. It is not part of the act and can be done at any time; the CAPTCHA's answer is its seed in the other direction.
 
 ## 6. The humor pass of 1.3.0
 
@@ -196,4 +238,14 @@ Only new flags and text keys were added; nothing a save holds was renamed, so ev
 | `reveal_seen` | `Ending._reveal()` when the tone is answered | post-game rotations, `Ending.reveal_pending()` |
 | `reveal_tone_saklig`, `_syrlig`, `_snall` | the same | nothing yet (free for 1.4.0) |
 | `heard_after_reveal` | Stammisen's S1 boxes after the reveal | `data/dialogues.csv` |
-| `hack_teased` | `Ending._cliffhanger()` after "Fortsättning följer..." | Buggjägaren's rotation; 1.4.0's act |
+| `hack_teased` | `Ending._cliffhanger()` after "Fortsättning följer..." | Buggjägaren's rotation; `HackAct.owed()` (a 1.3 save is taken into the act) |
+| `hack_on` | `HackAct.enter()` as the act begins | `HackAct.running()` (with `boss_5`), the quest `h`, the act's dialogue rows |
+| `hack_briefed` | the Moderator's brief behind the sofa | the quest step `h/brief`, his rotation |
+| `hack_note_read` | Grindvakten's monitor during the act | the CAPTCHA lists its answer; the quest step `h/screen` |
+| `hack_s5_open` | the right answer to the CAPTCHA | the gate atom `soon:hack_s5_open` of S5's front door; the quest step `h/captcha` |
+| `fake_s_down` to `fake_o_down` | a won fight with that fake moderator | `HackAct.present()` (he is gone), the statistics |
+| `boss_5` | `Profile.clear_boss(5)` | `HackAct.running()` ends; `HackAct.finale_owed()` |
+| `hack_done` | `Ending.play_finale()` after the credits | the act is over; the after-lines of Grindvakten, his monitor and Buggjägaren |
+| `heard_stammisen_hack`, `heard_bugs_hack`, `heard_grind_after_hack`, `met_grind_s5` | the once-only talks of the act | `data/dialogues.csv` |
+| `doom_asked`, `doom_done`, `doom_m3_paid` | Köpesökaren's talks, `Community.pay_errand` | the quest `doom`, the errand `doom_m3` |
+| `item_key_brodrost` | `Trade._on_pickup` for a key item | the quest step `doom/find`, Köpesökaren's show row |

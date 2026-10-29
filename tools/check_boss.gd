@@ -8,8 +8,10 @@ extends SceneTree
 ## The rules are loaded with load() on purpose: a `--script` run compiles its dependencies before the autoloads exist.
 
 const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
-const NAMES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]  # the enemy ids in boss_rules.gd, not strings
-const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd", "res://scripts/modes/boss_psu.gd", "res://scripts/modes/boss_troll.gd"]
+## The enemy ids in boss_rules.gd, not strings. Boss 5 (boss_gate, Grindvakten, 1.4.0) has its own check, tools/check_hack.gd; its source
+## is held to the same text and constant rules here.
+const NAMES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll", "boss_gate"]
+const SOURCES: Array[String] = ["res://scripts/modes/boss_rules.gd", "res://scripts/modes/boss_beige.gd", "res://scripts/modes/boss_gpu.gd", "res://scripts/modes/boss_psu.gd", "res://scripts/modes/boss_troll.gd", "res://scripts/modes/boss_gate.gd"]
 const STEPS: Array[String] = ["data", "frame", "beige", "gpu", "psu", "troll", "band", "scene"]
 ## The player at each boss, from docs/GDD-systems.md section 9 (gear included).
 const PLAYERS: Dictionary[String, Dictionary] = {

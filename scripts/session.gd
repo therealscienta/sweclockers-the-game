@@ -20,6 +20,9 @@ var overworld: Overworld
 var inventory: Inventory
 ## The Moderator's lines and ban (S16), a child of this node.
 var moderation: Moderation
+## Whether a story door's push (a `soon:` gate, 1.4.0) is answered by the story itself: `Main` sets it to `HackAct.owns_door`, which takes
+## S5's door while the hack act runs (the CAPTCHA). Otherwise the door reads as a locked house's.
+var door_owner: Callable = func(_gate: String) -> bool: return false
 var _hud: Hud
 var _loading := false
 var _ride_pm_due := false  ## the Turbostolen was handed over inside a running encounter: Stammisen's PM waits for the overworld
@@ -213,7 +216,9 @@ func _on_door_blocked(gate: String) -> void:
 	if gate == Overworld.GATE_MODERATOR:  # the building the Moderator locked: no reason to read, only who did it
 		await Dialogue.say(["thread_locked_mod"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 		return
-	if gate == Overworld.GATE_LOCKED:  # the front of a house that is not built yet: its own line (`thread_<id>_locked`), else the general one
+	if gate.begins_with(RoomData.GATE_SOON) and door_owner.call(gate):
+		return
+	if gate == Overworld.GATE_LOCKED or gate.begins_with(RoomData.GATE_SOON):  # the front of a house that is not built (or not opened) yet: its own line (`thread_<id>_locked`), else the general one
 		var own := String(overworld.facing_door().get("label", "")).replace("_title", "_locked")
 		await Dialogue.say([own if Loc.has(own) else "thread_locked_house"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 		return
@@ -238,7 +243,10 @@ func _on_interacted(target_id: String, kind: String) -> void:
 	if kind == "kaffe":
 		await _drink_coffee()
 	elif kind == "sign":  # a sign at a building's door: one box, no speaker; its text key is the object id under `thread_`
-		await Dialogue.say([overworld.sign_key(target_id)], {"tile_row": overworld.interact_tile_row})
+		var key := overworld.sign_key(target_id)
+		if overworld.sign_open(target_id) and Loc.has(key + "_open"):  # a house the story has opened (S5) has a sign of its own for it
+			key += "_open"
+		await Dialogue.say([key], {"tile_row": overworld.interact_tile_row})
 
 
 ## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player. Each pinned

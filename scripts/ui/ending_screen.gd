@@ -6,7 +6,9 @@ extends MenuScreen
 ## dialogue box), the title card "Sajten är räddad!", the seven epilogue boxes
 ## over a skyline that lights up window by window, the credits roll that breaks up into a glitch, the hacked notice and
 ## "Fortsättning följer..." (the cliffhanger), the statistics with the verdict for the rank, and the last screen with the
-## choice to go on exploring or to leave for the title. It shows and waits; `Ending` decides when it
+## choice to go on exploring or to leave for the title. The finale of 1.4.0's hack act reuses the street (`show_restore`: the Moderator,
+## Swec-gubben and Grindvakten, no throne), the title card with its own words, the epilogue boxes and the credits whole. It shows and
+## waits; `Ending` decides when it
 ## starts, what is said, what the numbers are and what the choice does.
 ##
 ## Input: btn_a shows the rest of a box and then moves on, holds the credits up to `CREDITS_FAST_MULT` times faster and
@@ -40,7 +42,7 @@ const SKY: Array[Color] = [Palette.INK, Palette.INK, Palette.INK, Palette.DUSK, 
 const BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
 const CAST_SCALE := 3
 const CAST_FEET_Y := 117
-const CAST_X: Dictionary[StringName, int] = {&"moderator": 16, &"player": 96}
+const CAST_X: Dictionary[StringName, int] = {&"moderator": 16, &"player": 96, &"grindvakten": 224}
 const WALK_SEC := 1.0
 const WALK_FPS := 4.0
 ## Stortrollet on his throne, at twice the size of his battle sprite, low on the street so his face and his lap stay above the box (it covers his
@@ -257,6 +259,7 @@ func _build_cast() -> void:
 	root.add_child(_cast)
 	_actors[&"moderator"] = _actor(Art.moderator("walk_r"))
 	_actors[&"player"] = _actor(Art.player("idle_r"))
+	_actors[&"grindvakten"] = _actor(Art.npc("grindvakten"))  # the finale's (1.4.0): he stands where the throne was
 	var atlas := AtlasTexture.new()
 	atlas.atlas = load(TROLL_PATH) as Texture2D
 	atlas.region = Rect2(0, 0, TROLL_FRAME, TROLL_FRAME)
@@ -433,10 +436,26 @@ func show_reveal() -> void:
 	_sky.visible = true
 	_sky.set_state(0.0, Palette.INK)
 	_cast.visible = true
+	_troll.visible = true
 	for who in _actors:
 		_actors[who].visible = who == &"player"
 		_actors[who].position.x = CAST_X[who]
 	_set_troll(0)
+	_walk_left = 0.0
+
+
+## The finale of the hack act (1.4.0) begins: the same night street, Swec-gubben and Grindvakten, no throne; `enter` brings in the
+## Moderator, and the windows light up a little as the site comes back.
+func show_restore() -> void:
+	_hide_all()
+	phase = &"restore"
+	_sky.visible = true
+	_sky.set_state(LIT[1], SKY[1])
+	_cast.visible = true
+	_troll.visible = false
+	for who in _actors:
+		_actors[who].visible = who != &"moderator"
+		_actors[who].position.x = CAST_X[who]
 	_walk_left = 0.0
 
 
@@ -448,8 +467,8 @@ func enter(who: StringName) -> void:
 		_actors[who].position.x = -Art.TILE * CAST_SCALE
 
 
-## Who is on the street now, from the left: the Moderator, Swec-gubben, and on the throne &"troll" until his face is off, then
-## &"stammisen".
+## Who is on the street now, from the left: the Moderator, Swec-gubben, Grindvakten (the finale's), and on the throne &"troll" until his
+## face is off, then &"stammisen".
 func cast_shown() -> Array[StringName]:
 	var shown: Array[StringName] = []
 	if not _cast.visible:
@@ -457,7 +476,8 @@ func cast_shown() -> Array[StringName]:
 	for who in CAST_X:
 		if _actors[who].visible:
 			shown.append(who)
-	shown.append(&"stammisen" if troll_frame >= FACE_OFF_FRAME else &"troll")
+	if _troll.visible:
+		shown.append(&"stammisen" if troll_frame >= FACE_OFF_FRAME else &"troll")
 	return shown
 
 
@@ -492,10 +512,12 @@ func ask(prompt: String, speaker: String, options: Array[String]) -> int:
 	return index
 
 
-## "Sajten är räddad!" on the ink, for a few seconds (a press after the first moment shortens it).
-func show_title_card() -> void:
+## "Sajten är räddad!" on the ink, for a few seconds (a press after the first moment shortens it); the finale's card says its own `key`.
+func show_title_card(key := "ending_title") -> void:
 	_hide_all()
 	phase = &"title"
+	for label: Label in _card.get_children():
+		label.text = Loc.text(key)
 	_card.visible = true
 	await _wait_press(TITLE_MIN_SEC, TITLE_MAX_SEC)
 
@@ -586,8 +608,8 @@ func glitch_level() -> float:
 	return _glitch.level
 
 
-## The statistics and the verdict. `numbers` holds the finished strings: time, rank, likes, points, collect, cheat (empty when
-## the Konami cheat was not used) and verdict.
+## The statistics and the verdict. `numbers` holds the finished strings: time, rank, likes, points, collect, fakes (the hack act's,
+## 1.4.0), cheat (empty when the Konami cheat was not used) and verdict.
 func show_stats(numbers: Dictionary) -> void:
 	_hide_all()
 	phase = &"stats"
@@ -600,7 +622,7 @@ func show_stats(numbers: Dictionary) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stats_lines.clear()
 	var y := PANEL_AT.y + FRAME + 18
-	for key in ["time", "rank", "likes", "points", "collect", "cheat"]:
+	for key in ["time", "rank", "likes", "points", "collect", "fakes", "cheat"]:
 		var line := String(numbers.get(key, ""))
 		if line.is_empty():
 			continue
@@ -689,7 +711,7 @@ func _set_frame(who: StringName, frame: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_open or Engine.get_process_frames() <= _armed_frame or phase == &"reveal":
+	if not is_open or Engine.get_process_frames() <= _armed_frame or phase == &"reveal" or phase == &"restore":
 		return
 	if event.is_action_pressed(&"btn_b", false) and phase == &"credits":
 		_skip_credits = true

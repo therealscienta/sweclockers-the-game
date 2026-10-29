@@ -1,0 +1,202 @@
+# res://scripts/hack_act.gd
+class_name HackAct
+extends Node
+## The act after the credits (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 36). Sajten is hacked: fake moderators
+## stand at the roads into the towns, the real Moderator hides behind the sofa of Startsidan's pinned thread, Grindvakten has left his
+## post in Grafikkort for Nya funktioner (S5, the boarded house of Startsidan), and the door of S5 asks the CAPTCHA "Kan den köra
+## Crysis?". Its answer is on Grindvakten's monitor. Behind the door is boss 5, and his clear is the finale (`Ending.play_finale`).
+##
+## Like `Trade` and `Ending` it is a listener. The overworld knows only that some objects are not there (`object_present`), that a guard
+## has seen the player (`guard_spotted`) and that a door is shut (`door_blocked`); the flags are `Profile`'s. The act starts from `Ending`
+## after "Fortsättning följer..." (`enter` while the screen is covered, then `wake`), or from a load of a 1.3 save that saw the
+## cliffhanger before the act existed (`start_from_load`, which `Ending` calls so the two never race at a load). Every flag is new, so an
+## older save loads as it was.
+
+## The act began: the player wakes in S1.
+signal began
+## The CAPTCHA at S5's door was answered (`right` for the answer from the monitor).
+signal answered(right: bool)
+
+## Set when the act begins; the people of the act are there from then until boss 5 falls.
+const FLAG_ON := "hack_on"
+const FLAG_BRIEFED := "hack_briefed"
+## Grindvakten's monitor read during the act: the CAPTCHA lists its right answer from then on.
+const FLAG_NOTE := "hack_note_read"
+## The CAPTCHA answered right: S5's front door opens (the atom `soon:hack_s5_open` of data/doors.csv).
+const FLAG_S5 := "hack_s5_open"
+## Set when the finale's statistics are reached: the act is over.
+const FLAG_DONE := "hack_done"
+## A fake moderator beaten: the flag is his object id and this.
+const DOWN := "_down"
+const FINAL_BOSS := 5
+const FINAL_STAGE := "B5"
+## The encounter table's id for a fake moderator (data/encounters.csv, the Falsk moderator).
+const FAKE_ZONE := "FAKE"
+const GATE_S5 := RoomData.GATE_SOON + FLAG_S5
+const KIND_GUARD := "guard"
+## Where the player wakes: S1, on the floor behind the sofa, beside the Moderator who hides there, facing him.
+const WAKE_ROOM := "S1"
+const WAKE_TILE := Vector2i(3, 5)
+const WAKE_FACE := Vector2i.RIGHT
+## Objects of data/objects.csv that are there only while the act runs, and those that are away from their post while it does.
+const ACT_ONLY: Array[String] = ["act_mod", "grindvakten_s5"]
+const AWAY_IN_ACT: Array[String] = ["grindvakten"]
+## The CAPTCHA's answers; the right one is listed only once the monitor is read, and the last is "Tillbaka".
+const ANSWER_RIGHT := "hack_captcha_doom"
+const ANSWERS: Array[String] = ["hack_captcha_yes", "hack_captcha_no"]
+## How long the red "!" stands over a guard before he speaks.
+const SPOT_SEC := 0.5
+
+var fights := 0  ## fights with fake moderators asked for in this run (the checks read it)
+var _world: Overworld
+var _fade: Fade
+var _guards := 0
+
+
+func begin(world: Overworld, fade: Fade) -> void:
+	_world = world
+	_fade = fade
+	_guards = RoomData.load_guards(world.data_dir).size()
+	world.object_present = present
+	world.guard_spotted.connect(_on_guard_spotted)
+	world.door_blocked.connect(_on_door_blocked)
+	EncounterManager.resolved.connect(_on_resolved)
+
+
+func _exit_tree() -> void:
+	if EncounterManager.resolved.is_connected(_on_resolved):
+		EncounterManager.resolved.disconnect(_on_resolved)
+
+
+## True from the wake until boss 5 falls.
+static func running() -> bool:
+	return Profile.has_flag(FLAG_ON) and not Profile.has_boss(FINAL_BOSS)
+
+
+## True for a save that has seen the cliffhanger and not the act (a 1.3 save, or a quit between the two).
+static func owed() -> bool:
+	return Profile.has_flag(Ending.FLAG_HACK) and not Profile.has_flag(FLAG_ON)
+
+
+## True while boss 5 is down and the finale's statistics have not been reached.
+static func finale_owed() -> bool:
+	return Profile.has_boss(FINAL_BOSS) and not Profile.has_flag(FLAG_DONE)
+
+
+## Whether an object of data/objects.csv stands in its room now (`Overworld.object_present`): a fake moderator while the act runs and he
+## is not beaten, the act's own people only while it runs, and Grindvakten off his post in G2 while it does. Static, so a tool that draws
+## a bare overworld (`tools/shoot_map.gd`) can ask it too: `Callable(load("res://scripts/hack_act.gd"), "present")`.
+static func present(object: Dictionary) -> bool:
+	var id := String(object.id)
+	if String(object.kind) == KIND_GUARD:
+		return running() and not Profile.has_flag(id + DOWN)
+	if ACT_ONLY.has(id):
+		return running()
+	if AWAY_IN_ACT.has(id):
+		return not running()
+	return true
+
+
+## True for the door the act answers itself (S5's, while it runs); `Session` then says nothing of it.
+func owns_door(gate: String) -> bool:
+	return gate == GATE_S5 and running()
+
+
+## The fake moderators beaten, and how many stand on the map.
+func fakes_down() -> int:
+	var count := 0
+	for id in RoomData.load_guards(_world.data_dir):
+		count += 1 if Profile.has_flag(id + DOWN) else 0
+	return count
+
+
+func fakes_total() -> int:
+	return _guards
+
+
+## The act begins while the screen is covered: the flag, the player on the floor of S1, the people of the act in their rooms, a save.
+func enter() -> void:
+	Profile.set_flag(FLAG_ON)
+	_world.start(WAKE_ROOM, WAKE_TILE, WAKE_FACE)
+	Save.autosave()
+	began.emit()
+
+
+## The two boxes of the wake, once the screen is the player's again (after any text the room itself says first, such as the Turbostolen's
+## PM on entering a house on it).
+func wake() -> void:
+	while Dialogue.active:
+		await Dialogue.finished
+	await Dialogue.say(Loc.series("hack_wake"), {"tile_row": _world.interact_tile_row})
+
+
+## For a save that saw the cliffhanger before the act existed: a fade into S1 and the wake.
+func start_from_load() -> void:
+	_world.locked = true
+	await _fade.fade_out()
+	enter()
+	await _fade.fade_in()
+	_world.locked = false
+	await wake()
+
+
+# ---- the fake moderators ----
+
+## A guard has seen the player (or been spoken to): the "!" a moment, his line, then the battle with a Falsk moderator.
+func _on_guard_spotted(object: Dictionary) -> void:
+	await get_tree().create_timer(SPOT_SEC).timeout
+	if Dialogue.active:
+		await Dialogue.finished
+	await Dialogue.bark("hack_fake_spot", {"speaker": "hack_fake_name", "tile_row": _world.interact_tile_row})
+	if Dialogue.active:
+		await Dialogue.finished  # in the same call as Dialogue's own unlock, so the overworld never gets a free frame
+	_fight(String(object.id))
+
+
+## The battle with a Falsk moderator: `guard` is the id of the one who saw the player ("" after a wrong CAPTCHA). Its Likes count as the
+## town's the player stands in.
+func _fight(guard: String) -> void:
+	fights += 1
+	var area := _world.region if not _world.region.is_empty() else _world.room.area
+	_world.request_encounter({"kind": "wild", "zone_id": FAKE_ZONE, "area": area, "guard": guard})
+
+
+## A beaten guard leaves the map for good; any guard's fight that ends gives the overworld back without his "!".
+func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
+	if not plan.has("guard"):
+		return
+	if not String(plan.guard).is_empty() and rewards.get("outcome") == "win":
+		Profile.set_flag(String(plan.guard) + DOWN)
+	_world.refresh_objects()
+
+
+# ---- the CAPTCHA of S5 ----
+
+func _on_door_blocked(gate: String) -> void:
+	if owns_door(gate):
+		await captcha()
+
+
+## "Bevisa att du inte är ett troll: Kan den köra Crysis?" Ja and Nej are wrong, the answer from Grindvakten's monitor opens the door,
+## and Tillbaka (or B) leaves it be. A wrong answer brings a fake moderator.
+func captcha() -> void:
+	var options: Array[String] = ANSWERS.duplicate()
+	if Profile.has_flag(FLAG_NOTE):
+		options.append(ANSWER_RIGHT)
+	options.append("ui_back")
+	var row := _world.interact_tile_row
+	var index := await Dialogue.ask("hack_captcha_ask", options, {"speaker": "hack_captcha_title", "cancel": options.size() - 1, "tile_row": row})
+	if index < 0 or index == options.size() - 1:
+		return
+	if options[index] == ANSWER_RIGHT:
+		Profile.set_flag(FLAG_S5)
+		_world.refresh_objects()  # the boards come off the front
+		Save.autosave()
+		answered.emit(true)
+		await Dialogue.say(["hack_captcha_right_1", "hack_captcha_right_2"], {"speaker": "hack_captcha_title", "tile_row": row})
+		return
+	answered.emit(false)
+	await Dialogue.say(["hack_captcha_wrong"], {"speaker": "hack_captcha_title", "tile_row": row})
+	if Dialogue.active:
+		await Dialogue.finished
+	_fight("")

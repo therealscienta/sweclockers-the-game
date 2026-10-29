@@ -88,7 +88,7 @@ func _strips() -> void:
 			for x in TILE:
 				feet = feet or image.get_pixel(frame * TILE + x, h - 1).a > 0.0
 			_expect(feet, "%s: frame %d has a pixel on the bottom row" % [file, frame])
-	_expect(seen == 27, "the 27 overworld strips were found: 6 of the Swec, 16 NPCs (8 painted in A3, 8 drawn in A6) and 5 of the Moderator (%d)" % seen)
+	_expect(seen == 34, "the 34 overworld strips were found: 6 of the Swec, 16 NPCs (8 painted in A3, 8 drawn in A6), 6 of the Moderator (his walk and the hack act's idle) and 6 of the hack act (a fake moderator's 5, Grindvakten's monitor) (%d)" % seen)
 	_expect(rode == 6, "and the 6 strips of the Swec on the Turbostolen (%d)" % rode)
 
 
@@ -134,6 +134,7 @@ func _world() -> void:
 		_ow.queue_free()
 		await process_frame
 	_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
+	_ow.object_present = Callable(load("res://scripts/hack_act.gd"), "present")  # the hack act's people only while it runs (1.4.0)
 	root.add_child(_ow)
 	await process_frame
 

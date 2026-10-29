@@ -7,7 +7,7 @@ extends RefCounted
 ## the hooks. Every number is a `BB_*` or `E_BOSS_*` row of data/constants.csv.
 
 ## Enemy id -> the number of its boss stage (the `boss_N` flag, the `BB<N>_CLEAR_LIKES` row).
-const NUMBERS: Dictionary[String, int] = {"boss_beige": 1, "boss_gpu": 2, "boss_psu": 3, "boss_troll": 4}
+const NUMBERS: Dictionary[String, int] = {"boss_beige": 1, "boss_gpu": 2, "boss_psu": 3, "boss_troll": 4, "boss_gate": 5}
 
 var r: BattleRules
 var page_no := 1  ## the page (phase) the fight is on, 1 to `pages`

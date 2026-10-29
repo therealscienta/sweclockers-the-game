@@ -1,2 +1,3 @@
 id,flag,likes,points,notes
 newbie_s3,newbie_s3_done,ERRAND_NEWBIE_LIKES,ERRAND_NEWBIE_POINTS,"Nya medlemmen (S3): paid when the report sets newbie_s3_done; likes and points are rows of constants.csv"
+doom_m3,doom_done,ERRAND_DOOM_LIKES,ERRAND_DOOM_POINTS,"Köpesökaren (M3, 1.4.0): paid when he has seen the Brödrosten run Doom (doom_done, set by his dialogue row)"

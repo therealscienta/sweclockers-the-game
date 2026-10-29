@@ -2,6 +2,7 @@ room,col,row,kind,id,sprite
 S1,2,1,kaffe,kaffe_s1,ov_kaffemaskin
 S1,9,4,npc,stammisen_s1,stammisen
 S1,15,1,news,news_s1,ov_board_news
+S1,4,5,npc,act_mod,ov_moderator
 M1,1,1,kaffe,kaffe_m1,ov_kaffemaskin
 M1,4,1,annons,annons_m1_1,ov_shop_annons
 M1,9,1,sell,sell_m1,ov_shop_sell
@@ -60,6 +61,13 @@ MAP,5,7,sign,sign_o1,ov_sign_door
 MAP,11,7,sign,sign_o2,ov_sign_door
 MAP,5,13,sign,sign_o3,ov_sign_door
 MAP,41,59,help,help_s2,ov_board_help
+MAP,46,50,guard,fake_s,ov_fake_mod
+MAP,19,56,guard,fake_m,ov_fake_mod
+MAP,68,56,guard,fake_f,ov_fake_mod
+MAP,36,36,guard,fake_d,ov_fake_mod
+MAP,65,33,guard,fake_g,ov_fake_mod
+MAP,41,9,guard,fake_k,ov_fake_mod
+MAP,18,9,guard,fake_o,ov_fake_mod
 MAP,77,44,sign,sign_ride_cut,ov_sign_door
 MAP,77,47,sign,sign_ride_cut,ov_sign_door
 MAP,21,46,sign,sign_ride_cut,ov_sign_door
@@ -67,6 +75,7 @@ MAP,21,50,sign,sign_ride_cut,ov_sign_door
 S2,5,2,npc,joke_s2,regelvakten
 S3,6,4,npc,newbie_s3,nyamedlemmen
 S4,5,2,npc,joke_s4,buggjagaren
+S5,5,2,npc,grindvakten_s5,grindvakten
 M2,3,1,annons,annons_m2_1,ov_shop_annons
 M2,10,1,annons,annons_m2_2,ov_shop_annons
 M3,2,2,npc,joke_m3,kopesokaren
@@ -76,6 +85,7 @@ F4,6,2,npc,joke_f4,kvittomannen
 D4,1,2,npc,joke_d4,chassifragaren
 G2,7,4,help,help_g2,ov_board_help
 G2,11,2,npc,grindvakten,grindvakten
+G2,10,1,npc,grind_screen,grindskarm
 G4,6,2,npc,joke_g4,kortagaren
 K2,7,4,help,help_k2,ov_board_help
 K4,6,3,npc,joke_k4,pastamannen

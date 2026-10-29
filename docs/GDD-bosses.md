@@ -47,7 +47,7 @@ The player's numbers at each boss, from `GDD-systems.md` section 9 (gear include
 
 **Not changed.** `Profile`, `Save` and `Session` (a boss clear already sets `boss_N`), the boss link and its confirm box, the gates, the Konami code, the Moderator.
 
-## 3. The four bosses
+## 3. The four bosses (and the fifth of 1.4.0)
 
 Terms: a **round** is the player's choice and then both acting (SPD below the player's 5 means the player first; all four bosses act after the player). **Hit** is a plain enemy hit, `ATK x 15 / (15 + DEF)` as for every enemy, halved by a Defend; the multipliers below are on top.
 
@@ -130,6 +130,48 @@ The cycle is about nine rounds: four clear, four in steam, the boil-over, the th
 A blow that crosses both lines moves two pages and he says both lines.
 
 **Targets.** Careful wins 90% or more with 30% to 55% HP left in 15 to 18 rounds (measured with the perks of a Legend: 100% won, 49% left, 16.1 rounds). Attack-only wins 0%: it takes about 11 rounds before he downs it (measured 0% over 400 tries), which was the plan's own conclusion ("he cannot be argued down by hitting") and is a change from the 15% to 35% first written down; the free retry and the gold star on the menu row are the cushion, and the policy that wins is the one a player who has read the star plays. The careful policy spends a charged Källhänvisning first, ignores a red bait with a Håll god ton and does not spend a full FOCUS bar on an uncharged one (`BossRules.saves_focus`).
+
+### 3.5 Grindvakten (boss 5, the hack act, 1.4.0)
+
+*Lesson: refuse what no one should ask for.* Built on a feature branch on 29 Oct for the act after the credits (`docs/STORY.md`
+section 5, `docs/GDD-tech.md` section 36); Dennis's ask for the act is his go for a fifth boss (the Concept Pack lists one under
+Won't). He is fought in S5, Nya funktioner, by the link "Adminpanelen: endast behöriga" (`B5`, `scripts/modes/boss_gate.gd`). The
+title card reads "Boss 5 av 4" on purpose.
+
+**Stats.** HP 240, ATK 16, DEF 6, SPD 4 (after the player). The first numbers (HP 180, ATK 10, Faktakoll x1.5) gave the careful
+player 100% won with 90% of its HP left in 9 rounds and Attack-only 99%: the refused CAPTCHA and the logout round after it leave
+him one hitting round in three, so each hit has to be hard.
+
+**Behörighet.** From round 2 he locks the menu row the player used last (Besserwissern's block, `BattleRules.trick_block`, the row
+reads Spärrad and the intent "Grindvakten spärrar {first}."). **Faktakoll** (boss 1's Special) is never locked, breaks the lock for
+the next round and deals x`BB_GATE_FAKTA_MULT` (1.2).
+
+**The CAPTCHA** (the red "!", telegraph pose, a red "?" on his monitor) every `BB_GATE_CAPTCHA_PERIOD` (3) rounds: "Kan den köra
+Crysis?". A **Håll god ton or a Faktakoll refuses** it ("Du svarar inte. Grindvakten väntar på svar... och loggas ut."): the next round he is logged out
+(dazed pose, the plate says Utloggad), skips his turn, locks nothing and takes x`BB_GATE_LOGOUT_MULT` (2.0), the window for a
+Källhänvisning. **Anything else answers wrongly**: a sure hit x`BB_GATE_CAPTCHA_MULT` (1.8) that takes `BB_GATE_CAPTCHA_FOCUS` (2)
+FOCUS. The lock and the CAPTCHA pull against each other: a Håll god ton the round before the CAPTCHA leaves the Defend locked when
+it comes, and then Faktakoll is the way out. The gauge is the countdown to the next CAPTCHA in pips.
+
+**Pages.** *Page 1.* As above. *Page 2 (under `BB_GATE_P2_AT`, 50%): "Adminläge".* The CAPTCHA every
+`BB_GATE_P2_CAPTCHA_PERIOD` (2) rounds and his hits x`BB_GATE_P2_ATK_MULT` (1.3). The tunes are the `page` rows `boss_gate:1`
+(`boss_stage`) and `boss_gate:2` (`final_boss`). No fleeing; a defeat costs nothing, as for every boss.
+
+**Clear.** `BB5_CLEAR_LIKES` (60) and `BB_CLEAR_POINTS` times the tier; it teaches nothing new (the act is after the rank race).
+The clear starts the finale (`Ending.play_finale`).
+
+**Targets and measures** (`tools/check_hack.gd -- band`, 400 fights each, the player at boss 5 with 70 HP, ATK 19, DEF 6, rank 5
+and the three Specials): careful 100% won, 52% HP left, 11.6 rounds (band: at least 90%, 30% to 60%); Attack-only 0% won (band 0%
+to 10%), since it alternates Attack and Håll god ton under the lock and answers half the CAPTCHAs wrongly. The playthrough bot beat
+him on four seeds with 8 to 27 HP left, once on its second try. The careful policy (`fight_policy.gd`, `_gate_choice`) refuses
+the CAPTCHA with a Håll god ton or a Faktakoll, spends the logout round on its biggest Special, breaks a locked Argumentera with a
+Faktakoll and never defends the round before a CAPTCHA (`BossGate.captcha_next`).
+
+**The Falsk moderator** (Fejkmodden, `mod_fake`, the wild enemy of the act at level 10): HP 26, ATK 6, DEF 2, SPD 4 at level 1.
+Every `TRICK_FAKE_PERIOD` (3) turns "Ange lösenord": a Håll god ton refuses it and exposes him (the player's hits deal
+x`TRICK_FAKE_EXPOSED_MULT`, 1.5, for the rest of the fight); anything else gives the password away, every FOCUS point and a hit
+x`TRICK_FAKE_PHISH_MULT` (1.3). Measured: careful 98% won with 66% HP left in 5.3 rounds, Attack-only 100% with 27% left. He is a
+road fight that teaches the boss's rule, not a wall.
 
 ## 4. Specials taught by the bosses (V13, Must)
 
