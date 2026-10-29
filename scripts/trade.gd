@@ -13,7 +13,8 @@ signal bought(listing_id: String, result: Dictionary)
 signal sold(result: Dictionary)
 ## Something was bought from a person and not from a listing: the Voltpryl of Överklockaren.
 signal npc_bought(npc_id: String, item_id: String, price: int)
-## Something was given by a person for nothing: the free Voltpryl of Överklockaren, Buggjägaren's cooler for the Doom quest.
+## Something was given by a person for nothing: the free Voltpryl of Överklockaren, Buggjägaren's cooler for the Doom quest,
+## Pastamannen's Guldexemplaret for Kisellotteriet (a chip goes the other way first).
 signal npc_gave(npc_id: String, item_id: String)
 signal gate_opened
 ## The bag switched the Turbostolen on or off (`ride_on`), for the sound (AudioDirector).
@@ -25,6 +26,9 @@ const VOLT_ITEM := "con_voltpryl"
 const BUGS_ID := "joke_s4"
 ## Buggjägaren's thanks for the Doom quest (docs/GDD-tech.md section 21): a gear piece, given once his report is given.
 const DOOM_GIFT := "cool_vapokyl"
+const PASTE_ID := "joke_k4"
+## Pastamannen's Kisellotteriet (docs/GDD-tech.md section 21): any chip from the bag goes in, this one comes back.
+const DELID_GIFT := "chip_guld"
 ## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
 const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
@@ -39,6 +43,9 @@ const FLAG_VOLT_SAMPLE := "got_volt_sample"
 ## Buggjägaren's report on Kylskåpet is given (data/dialogues.csv), and his cooler is in the bag.
 const FLAG_DOOM_DONE := "doom_s4_done"
 const FLAG_DOOM_GIFT := "got_doom_gift"
+## Pastamannen has asked for a processor to delid (data/dialogues.csv), and he has delidded one: the quest is done.
+const FLAG_DELID_ASKED := "met_delid_k4"
+const FLAG_DELID_DONE := "delid_k4_done"
 ## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
 const LEFT_GUARD_SEC := 0.35
 
@@ -119,6 +126,8 @@ func _on_interacted(target_id: String, kind: String) -> void:
 				await _volt_shop()
 			elif target_id == BUGS_ID:
 				await _doom_gift()
+			elif target_id == PASTE_ID:
+				await _delid()
 
 
 func _on_room_changed(room_id: String) -> void:
@@ -730,6 +739,47 @@ func _doom_gift() -> void:
 		await _say(Loc.series("npc_hub_bugs_doom_thanks"), {}, bugs)
 		npc_gave.emit(BUGS_ID, DOOM_GIFT)
 		await _say(["npc_hub_bugs_doom_gift_got"], {"item": Items.name_of(DOOM_GIFT)})
+	_leave()
+
+
+## Pastamannen's Kisellotteriet, after his table row while the quest is open: the question, the list of the chips in the bag
+## (one worn on the body is not offered), and for the one picked a single chip out and Guldexemplaret in, once
+## (`FLAG_DELID_DONE`). No chip in the bag, a no, or B on the list leaves it for the next talk; so does a full bag when the chip
+## picked does not free its stack.
+func _delid() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_DELID_ASKED) or Profile.has_flag(FLAG_DELID_DONE) or not _enter():
+		return
+	var paste := "npc_kylning_paste_name"
+	var chips: Array[int] = []
+	for i in inventory.stacks.size():
+		if Items.effects(String(inventory.stacks[i].item_id)).get("slot", "") == "chip":
+			chips.append(i)
+	if chips.is_empty():
+		await _say(["npc_kylning_paste_delid_none"], {}, paste)
+	elif await _ask("npc_kylning_paste_delid_offer", ["ui_yes", "ui_no"], 1, paste) != 0:
+		await _say(["npc_kylning_paste_delid_later"], {}, paste)
+	else:
+		var rows: Array[Dictionary] = []
+		for i in chips:
+			rows.append({"label": _stack_label(inventory.stacks[i]), "right": "", "card": _item_card(inventory.stacks[i])})
+		screen.open(Loc.text("npc_kylning_paste_delid_pick"), rows, 4)
+		var pick := await screen.wait_pick()
+		screen.close()
+		var grade := Items.award_of(DELID_GIFT)
+		if pick < 0 or pick >= chips.size():
+			await _say(["npc_kylning_paste_delid_later"], {}, paste)
+		elif int(inventory.stacks[chips[pick]].qty) > 1 and not inventory.can_add(DELID_GIFT, grade):
+			await _say(["npc_kylning_paste_delid_full"], {}, paste)
+		else:
+			inventory.take_unit(chips[pick])
+			inventory.add(DELID_GIFT, grade)
+			Profile.set_flag(FLAG_DELID_DONE)
+			await _say(Loc.series("npc_kylning_paste_delid_done"), {}, paste)
+			npc_gave.emit(PASTE_ID, DELID_GIFT)
+			await _say(["npc_kylning_paste_delid_got"], {"item": Items.name_of(DELID_GIFT)})
 	_leave()
 
 

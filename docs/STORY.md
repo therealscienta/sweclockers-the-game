@@ -189,6 +189,9 @@ The jokes added beside the story, all forum habits, never at a real person, comp
   Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`; the new flags
   `met_doom_s4`, `doom_s4_done`, `item_key_kylskap` and `got_doom_gift` are added only). The reward is Buggjägaren's old compressor
   cooler, Kompressorkylare VapoKyl, a nod to the forum's FAQ on kompressorkylning. Off the through-line: no clue or seed rides on it.
+- Kisellotteriet (29 Oct, Dennis): Pastamannen dreams of delidding a processor but will not risk his own; the player brings any chip,
+  even the worst, and it wins the silicon lottery (`npc_kylning_paste_delid_*`, the flags `met_delid_k4` and `delid_k4_done`,
+  added only). The reward is Guldexemplaret, the best chip in the game. Off the through-line.
   `docs/GDD-tech.md` section 21 has the build.
 
 Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,

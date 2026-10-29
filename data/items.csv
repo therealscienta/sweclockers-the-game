@@ -9,6 +9,7 @@ con_voltpryl,Volt Gizmo,Voltpryl,consumable,volt:VOLT_POWER;backfire:VOLT_BACKFI
 chip_dualcore,Overclocked Dual-Core,Överklockad dualcore,gear,slot:chip;atk:5;camp:none,40,missar_malet,common,marknad,scorched square chip with two cores
 chip_quadcore,Decent Quad-Core,Hyfsad quadcore,gear,slot:chip;atk:4;camp:none,60,bra_produkt,common,staple:unet;marknad,square chip with four tidy dots
 chip_karnkraft,Core Power 8,Kärnkraft 8,gear,slot:chip;atk:5;camp:none,100,utmarkt,rare,deal:unet;marknad,large chip with eight glowing cores
+chip_guld,Golden Sample,Guldexemplaret,gear,slot:chip;atk:5;camp:none,150,toppklass,unique,gift:delid_k4,"delidded chip with a shining liquid-metal die and a sparkle"
 chip_intal,Intal Core 9,Intal Kärna 9,gear,slot:chip;atk:4;camp:intal,80,bra_produkt,uncommon,deal:unet;marknad,blue-capped chip with tiny flag
 chip_amdo,AMDÖ Thread Shredder,AMDÖ Trådrivaren,gear,slot:chip;atk:4;camp:amdo,65,bra_produkt,uncommon,deal:unet;marknad,red-capped chip with coupon corner
 chip_nvidja,GrillForce Stove 60,GrillForce Spis 60,gear,slot:chip;atk:5;camp:nvidja,110,bra_produkt,rare,deal:webhallon;marknad,green graphics card shaped like a stove

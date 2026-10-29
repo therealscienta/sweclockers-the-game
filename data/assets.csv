@@ -126,6 +126,7 @@ con_energi,item,16x16,icon:1,all,P1,tall can with lightning bolt
 chip_dualcore,item,16x16,icon:1,all,P1,scorched square chip with two cores
 chip_quadcore,item,16x16,icon:1,all,P1,square chip with four tidy dots
 chip_karnkraft,item,16x16,icon:1,all,P1,large chip with eight glowing cores
+chip_guld,item,16x16,icon:1,all,P1,"Guldexemplaret (Kisellotteriet's reward): a delidded chip, a gold die frame round shining liquid metal, a sparkle, gold pins"
 chip_intal,item,16x16,icon:1,all,P1,blue-capped chip with tiny flag in Intal blue
 chip_amdo,item,16x16,icon:1,all,P1,red-capped chip with coupon corner in AMDÖ red
 chip_nvidja,item,16x16,icon:1,all,P1,green graphics card shaped like a stove in Nvidja green

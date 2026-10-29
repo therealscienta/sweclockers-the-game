@@ -202,6 +202,19 @@ def chip_karnkraft() -> list[str]:
     return c.rows()
 
 
+def chip_guld() -> list[str]:
+    """Guldexemplaret (Kisellotteriet, Pastamannen's quest): a delidded chip, its lid gone, the bare die a gold frame round a
+    shining pool of liquid metal, a paper sparkle beside it, gold pins. Colours: 0 ink, 3 mist, 4 paper, a gold."""
+    c = Canvas(16, 16)
+    _chip_body(c, 2, 2, 13, 13)
+    c.rect(5, 5, 10, 10, "a")                            # the bare die
+    c.rect(6, 6, 9, 9, "4")                              # the liquid metal on it
+    c.pts("a", (7, 7), (8, 8))                           # its shine
+    c.pts("4", (11, 10), (10, 11), (11, 11), (12, 11), (11, 12))   # a golden sample's sparkle
+    c.outline("0")
+    return c.rows()
+
+
 def chip_intal() -> list[str]:
     """Intal Kärna 9: a chip under a navy heat spreader with a sky lit edge, and a square navy flag on a pole planted on its
     top right (the Intal shape). Colours: 0 ink, 3 mist, d navy, e sky (the lit edge of the cap, the pins, the flag's glint)."""
@@ -508,6 +521,7 @@ ASSETS = [
     Asset("chip_dualcore", {"icon": [chip_dualcore()]}),
     Asset("chip_quadcore", {"icon": [chip_quadcore()]}),
     Asset("chip_karnkraft", {"icon": [chip_karnkraft()]}),
+    Asset("chip_guld", {"icon": [chip_guld()]}),
     Asset("chip_intal", {"icon": [chip_intal()]}),
     Asset("chip_amdo", {"icon": [chip_amdo()]}),
     Asset("chip_nvidja", {"icon": [chip_nvidja()]}),

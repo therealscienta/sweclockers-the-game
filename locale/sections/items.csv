@@ -9,6 +9,7 @@ item_con_voltpryl_name,Voltpryl,"Item name for con_voltpryl (from data/items.csv
 item_chip_dualcore_name,Överklockad dualcore,"Item name for chip_dualcore (from data/items.csv name_sv, kept as written).",24
 item_chip_quadcore_name,Hyfsad quadcore,"Item name for chip_quadcore (from data/items.csv name_sv, kept as written).",24
 item_chip_karnkraft_name,Kärnkraft 8,"Item name for chip_karnkraft (from data/items.csv name_sv, kept as written).",24
+item_chip_guld_name,Guldexemplaret,"Item name for chip_guld (from data/items.csv name_sv, kept as written): the reward of Kisellotteriet, Pastamannen's quest, a chip he delidded (lid off, liquid metal under it) that turned out a golden sample, the silicon lottery's top prize.",24
 item_chip_intal_name,Intal Kärna 9,"Item name for chip_intal (from data/items.csv name_sv, kept as written).",24
 item_chip_amdo_name,AMDÖ Trådrivaren,"Item name for chip_amdo (from data/items.csv name_sv, kept as written).",24
 item_chip_nvidja_name,GrillForce Spis 60,"Item name for chip_nvidja (from data/items.csv name_sv, kept as written).",24
@@ -37,6 +38,7 @@ item_con_voltpryl_desc,"Slår hårt, men smäller ibland.\nVad kan gå fel?","In
 item_chip_dualcore_desc,"Två kärnor, ett brännmärke och stor\ntro på framtiden.","Inventory description for chip_dualcore, two lines max. Missar målet grade.",72
 item_chip_quadcore_desc,Fyra kärnor och inga överraskningar.\nPrecis som tanken var.,"Inventory description for chip_quadcore, two lines max.",72
 item_chip_karnkraft_desc,Åtta kärnor och en elräkning som\nsyns från rymden.,"Inventory description for chip_karnkraft, two lines max.",72
+item_chip_guld_desc,"Deliddad, flytande metall under\nlocket. Vann kisellotteriet.","Inventory description for chip_guld, two lines max. Delidded, liquid metal under the lid; it won the silicon lottery.",72
 item_chip_intal_desc,Blå kåpa och liten flagga. Fansen\ntar hand om resten.,"Inventory description for chip_intal, two lines max.",72
 item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Fler\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
 item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"Inventory description for chip_nvidja, two lines max.",72

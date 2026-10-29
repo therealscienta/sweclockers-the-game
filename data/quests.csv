@@ -8,3 +8,4 @@ k,fact:region:K|boss:3,Kylning och överklockning: starts on the first step into
 o,fact:region:O|boss:4,Övriga ämnen: starts on the first step into the town (region O).,main
 n,fact:house:S3,"Hjälp den nya medlemmen: an optional errand from Nya medlemmen in S3. Starts when the player steps into S3 (Ny medlem? Presentera dig här). No gate step, so the quest stays hidden until then.",side
 doom,flag:met_doom_s4|flag:item_key_kylskap,"Kan den köra Doom?: an optional quest from Buggjägaren in S4. Starts when he files his Doom suggestion (the talk after his first), or when the player finds Kylskåpet at the closed gate of Modifikationer first. No gate step, so it stays hidden until then.",side
+delid,flag:met_delid_k4,"Kisellotteriet: an optional quest from Pastamannen in K4. Starts when he asks for a processor to delid (the talk after his first). No gate step, so it stays hidden until then.",side

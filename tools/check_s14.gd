@@ -21,8 +21,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom"]
-const STEP_COUNT := 41
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom", "delid"]
+const STEP_COUNT := 43
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -341,6 +341,14 @@ func _check_quests() -> void:
 	_expect(_profile.likes == likes_before + _game.const_int("ERRAND_DOOM_LIKES") and _profile.points == points_before + _game.const_int("ERRAND_DOOM_POINTS"), "it paid %d Likes and %d Points (%d, %d)" % [_game.const_int("ERRAND_DOOM_LIKES"), _game.const_int("ERRAND_DOOM_POINTS"), _profile.likes - likes_before, _profile.points - points_before])
 	await _close_dialogue()
 	_expect(_profile.has_flag("doom_s4_paid") and community.pay_errand("doom_s4") == Vector2i.ZERO, "once")
+
+	# Pastamannen's Kisellotteriet: out of the log until he asks for a processor, two steps from flags, no payout of its own.
+	_expect(q.status("delid") == &"hidden" and not _ids_of(q.list()).has("delid"), "Kisellotteriet is out of the log until Pastamannen asks")
+	_profile.set_flag("met_delid_k4")
+	_expect(await _until(func() -> bool: return q.status("delid") == &"open", 3.0), "his question opens it")
+	_expect(_steps_of(q.entry("delid")) == ["talk", "give"] and q.is_step_done("delid", "talk") and not q.is_step_done("delid", "give"), "with two steps, the talk ticked (%s)" % str(_steps_of(q.entry("delid"))))
+	_profile.set_flag("delid_k4_done")
+	_expect(await _until(func() -> bool: return q.status("delid") == &"done", 3.0), "and the chip handed in finishes it")
 
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()

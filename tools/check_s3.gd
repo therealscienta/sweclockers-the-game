@@ -78,7 +78,7 @@ func _check_house_npcs() -> void:
 	var d := _dialogue
 	var firsts := {"joke_s2": "met_rules_s2", "newbie_s3": "met_newbie_s3", "joke_s4": "met_bugs_s4", "joke_m3": "met_wanted_m3",
 		"joke_f4": "met_receipts_f4", "joke_d4": "met_chassis_d4", "joke_g4": "met_hotcard_g4", "joke_k4": "met_paste_k4"}
-	var seconds := {"joke_s4": "met_doom_s4"}
+	var seconds := {"joke_s4": "met_doom_s4", "joke_k4": "met_delid_k4"}
 	for id: String in firsts:
 		d.flags.clear()
 		var row: Dictionary = d._find_row(id)
@@ -86,7 +86,7 @@ func _check_house_npcs() -> void:
 		var boxes := Loc.series(String(row.get("text", "")))
 		_expect(not boxes.is_empty() and Loc.text(boxes[-1]).begins_with("Signatur: "), "%s: the first talk ends with a forum signature" % id)
 		d.flags[firsts[id]] = true
-		if seconds.has(id):  # a second talk said once, before the rotation: Buggjägaren's Doom suggestion
+		if seconds.has(id):  # a second talk said once, before the rotation: Buggjägaren's Doom suggestion, Pastamannen's Kisellotteriet
 			var second: Dictionary = d._find_row(id)
 			_expect(String(second.get("kind", "")) == "boxes" and String(second.get("sets", "")) == seconds[id], "%s: the second talk is boxes that set %s" % [id, seconds[id]])
 			d.flags[seconds[id]] = true
@@ -104,8 +104,9 @@ func _check_house_npcs() -> void:
 		["joke_d4", ["met_chassis_d4", "boss_1"], ["npc_stationara_chassis_beige"], ["npc_stationara_chassis_hint_stairs"]],
 		["joke_g4", ["met_hotcard_g4"], ["npc_grafikkort_hotcard_hint_curve"], ["npc_grafikkort_hotcard_gpu"]],
 		["joke_g4", ["met_hotcard_g4", "help_g2_done", "boss_2"], ["npc_grafikkort_hotcard_gpu"], ["npc_grafikkort_hotcard_hint_curve"]],
-		["joke_k4", ["met_paste_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu"]],
-		["joke_k4", ["met_paste_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu", "npc_kylning_paste_delid_after_1", "npc_kylning_paste_delid_after_2"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4", "delid_k4_done"], ["npc_kylning_paste_delid_after_1", "npc_kylning_paste_delid_after_2"], []],
 		# The silent hero: Grindvakten and Överklockaren notice that Swec-gubben says nothing.
 		["grindvakten", ["met_grindvakten", "crysis_open"], ["npc_grafikkort_grind_silent", "npc_grafikkort_grind_idle_1"], []],
 		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_silent", "npc_kylning_over_idle_1"], []],
