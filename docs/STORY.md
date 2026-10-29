@@ -204,17 +204,6 @@ marks the house of the next one.
 on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag
 is new, so nothing an older save holds changes meaning.
 
-### 5.1 Kan den köra Doom? (side quest, 1.4.0)
-
-Dennis's second ask of 29 Oct: find an obscure item that runs Doom, the running joke of the real world. Köpesökaren in Marknad
-(M3), the wanted-ad man, asks on his second talk: "Köpes: något som kör Doom. Inte en dator. Det är för lätt."
-(`npc_marknad_wanted_doom_ask_1` to `_3`, sets `doom_asked`, opens the quest `doom`). The item is **Brödrosten** (`key_brodrost`),
-a toaster with a tiny screen and an antenna, lying at the dead end of the stub road that runs west out of Stationära datorer, by its closed gate, the most
-obscure spot of the map. Picking it up says "Du hittade en brödrost med skärm. På skärmen: Doom. Den går." Shown to Köpesökaren
-(`npc_marknad_wanted_doom_show_1` to `_4`, sets `doom_done`) it pays the errand `doom_m3` once (ERRAND_DOOM_LIKES,
-ERRAND_DOOM_POINTS) and the player keeps it. Its bag line: "Kör Doom. Rostar bröd." The quest also starts when the toaster is
-found first. It is not part of the act and can be done at any time; the CAPTCHA's answer is its seed in the other direction.
-
 ## 6. The humor pass of 1.3.0
 
 The jokes added beside the story, all forum habits, never at a real person, company or member:
@@ -247,5 +236,3 @@ Only new flags and text keys were added; nothing a save holds was renamed, so ev
 | `boss_5` | `Profile.clear_boss(5)` | `HackAct.running()` ends; `HackAct.finale_owed()` |
 | `hack_done` | `Ending.play_finale()` after the credits | the act is over; the after-lines of Grindvakten, his monitor and Buggjägaren |
 | `heard_stammisen_hack`, `heard_bugs_hack`, `heard_grind_after_hack`, `met_grind_s5` | the once-only talks of the act | `data/dialogues.csv` |
-| `doom_asked`, `doom_done`, `doom_m3_paid` | Köpesökaren's talks, `Community.pay_errand` | the quest `doom`, the errand `doom_m3` |
-| `item_key_brodrost` | `Trade._on_pickup` for a key item | the quest step `doom/find`, Köpesökaren's show row |

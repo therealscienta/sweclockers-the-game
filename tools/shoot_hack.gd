@@ -1,13 +1,13 @@
 # res://tools/shoot_hack.gd
 extends SceneTree
-## Not a check: takes screenshots of the hack act (1.4.0, docs/STORY.md section 5, docs/GDD-tech.md section 36) and the Doom quest in the
+## Not a check: takes screenshots of the hack act (1.4.0, docs/STORY.md section 5, docs/GDD-tech.md section 36) in the
 ## real engine, played with key presses, so each new screen can be looked at in its first frames. Needs a renderer:
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_hack.gd -- --out=<dir>
 ## The shots: the wake in S1 and the Moderator's brief from behind the sofa, Grindvakten's monitor in G2, a fake moderator's "!" and his
 ## line on the road, S5's boarded front, its CAPTCHA and its right answer, S5 open and Grindvakten inside, the finale (the street, the
-## Moderator, the title card, an epilogue box, the credits, the statistics), S1 and G2 after it, and the Doom quest (the wish, the find,
-## the show). The fights run as stub modes (the battle screens are `tools/shoot_battle.gd -- mod_fake boss_gate`, the map with the
-## guards `tools/shoot_map.gd -- --act`). Its own save file, never the player's.
+## Moderator, the title card, an epilogue box, the credits, the statistics), and S1 and G2 after it. The fights run as stub modes (the
+## battle screens are `tools/shoot_battle.gd -- mod_fake boss_gate`, the map with the guards `tools/shoot_map.gd -- --act`). Its own save
+## file, never the player's.
 
 const SAVE_PATH := "user://shoot_hack.json"
 const TABLE_PATH := "user://shoot_hack_encounters.csv"
@@ -147,29 +147,6 @@ func _initialize() -> void:
 	_ow.start("G2", Vector2i(10, 3), Vector2i.UP)
 	await _wait(1.0)
 	await _shot("14-g2-after")
-	# The Doom quest.
-	_profile.set_flag("met_wanted_m3")
-	_ow.start("M3", Vector2i(2, 3), Vector2i.UP)
-	await _wait(1.0)
-	await _press(&"btn_a")
-	await _typed()
-	await _shot("15-doom-ask")
-	await _read()
-	_ow.start("MAP", Vector2i(6, 33), Vector2i.LEFT)
-	await _wait(1.0)
-	await _shot("16-doom-toaster")
-	await _press(&"btn_left")
-	await _typed()
-	await _shot("16b-doom-found")
-	await _read()
-	_ow.start("M3", Vector2i(2, 3), Vector2i.UP)
-	await _wait(1.0)
-	await _press(&"btn_a")
-	await _typed()
-	await _shot("17-doom-show")
-	await _read()
-	await _wait(1.0)
-	await _shot("17b-doom-paid")
 	print("shots: ", _shots)
 	for path in [SAVE_PATH, TABLE_PATH]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

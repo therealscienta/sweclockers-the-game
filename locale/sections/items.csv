@@ -81,7 +81,3 @@ item_effect_none,"Ingen effekt, bara stolthet",Effect line for collectibles.,36
 item_con_voltpryl_hit,Mer volt! Inlägget går i taket.\n{n} i skada.,"Battle: the Voltpryl hit, after ""Du använder Voltpryl."" {n} is the damage. It cannot miss and cannot crit.",72
 item_con_voltpryl_boom,Det smäller! Allt blir en ljusshow.\n-{hp} HP.,"Battle: the Voltpryl backfires (VOLT_BACKFIRE_CHANCE). {hp} is the HP lost. Callback to the Överklockaren brag ""Den blev en ljusshow.""",72
 item_con_voltpryl_boom_safe,Det smäller! Men du klarar dig\nutan en skråma.,"Battle: the Voltpryl backfires and costs no HP (the Konami invincibility, or 1 HP left).",72
-item_key_brodrost_name,Brödrosten,"Item name for key_brodrost (1.4.0): the toaster that runs Doom, the prize of Köpesökaren's errand.",24
-item_key_brodrost_desc,Brödrost med skärm. Ingen vet\nvarför. Den kör Doom.,"Inventory description for key_brodrost, two lines max.",72
-item_effect_doom_on,Kör Doom. Rostar bröd.,Effect line of the Brödrosten (effect doom:on).,36
-item_key_brodrost_found,Du hittade en brödrost med skärm.\nPå skärmen: Doom. Den går.,"Pickup line of the Brödrosten at the end of the west stub road, instead of ui_pickup_item.",72

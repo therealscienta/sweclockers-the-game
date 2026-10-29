@@ -47,6 +47,3 @@ quest_h_title,Hacket,Quest title of the hack act (1.4.0): it starts when the pla
 quest_h_brief,Prata med Moderatorn i Startsidan.,Step: the real Moderator behind the sofa of S1.,36
 quest_h_screen,Läs Grindvaktens skärm.,Step: the monitor at Grindvakten's post in G2.,36
 quest_h_captcha,Klara CAPTCHA:n i Startsidan.,"Step: answer the CAPTCHA at the door of S5, Nya funktioner.",36
-quest_doom_title,Kan den köra Doom?,"Quest title of Köpesökaren's Doom errand (M3, 1.4.0); echoes quest_g_title.",24
-quest_doom_find,Hitta något som kör Doom.,Step: the toaster at the dead end of the west stub road.,36
-quest_doom_show,Visa det för Köpesökaren.,Step: show it to Köpesökaren in M3.,36

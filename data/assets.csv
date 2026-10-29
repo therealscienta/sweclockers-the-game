@@ -167,4 +167,3 @@ ov_fake_mod,npc,16x24,idle:2;walk_d:2;walk_u:2;walk_r:2;walk_l:2,all,P1,"A fake 
 grindskarm,npc,16x24,idle:2,G,P1,"Grindvakten's huge monitor on a short stand, left on his post in G2 during the hack act (1.4.0): a dusk screen with lime login lines and a blinking cursor"
 mod_fake,enemy,64x64,idle:2;hurt:1,all,P1,"Falsk moderator (1.4.0): a hooded figure in dusk and violet with lime eyes, a crooked paper badge that says MOD and an orange toy ban hammer over the shoulder"
 boss_gate_battle,enemy,64x64,idle:2;telegraph:1;dazed:1;hurt:1,S,P1,"Grindvakten, boss 5 (1.4.0): helmet with an orange crest, stern face, mist jacket, arms crossed behind his tiny gate, the huge monitor beside him with a locked menu row; telegraph shows a red CAPTCHA question mark and a raised finger, dazed is logged out"
-key_brodrost,item,16x16,icon:1,all,P1,"Brödrosten (the Doom quest, 1.4.0): a mist toaster with two slots, an ink wifi antenna and a little side screen that runs Doom in red"

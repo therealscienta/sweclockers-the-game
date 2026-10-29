@@ -366,9 +366,7 @@ func _check_daily_data() -> void:
 ## data/errands.csv: each errand's flag is set by a talk of data/dialogues.csv and its pay is two rows of data/constants.csv.
 func _check_errand_data() -> void:
 	var errands := CsvTable.rows("res://data/errands.csv")
-	# Nya medlemmen's, and Köpesökaren's Doom wish (1.4.0, tools/check_hack.gd plays it): the errand and the talk that sets its flag.
-	var talks := {"newbie_s3": "newbie_s3", "doom_m3": "joke_m3"}
-	_expect(errands.size() == 2 and errands.all(func(row: Dictionary) -> bool: return talks.has(row.id)), "two errands, Nya medlemmen's and Köpesökaren's (%d)" % errands.size())
+	_expect(errands.size() == 1 and errands[0].id == "newbie_s3", "one errand, Nya medlemmen's (%d)" % errands.size())
 	var set_by := {}
 	for row in CsvTable.rows("res://data/dialogues.csv"):
 		for name in String(row.sets).split(" ", false):
@@ -377,7 +375,7 @@ func _check_errand_data() -> void:
 	for row in CsvTable.rows("res://data/constants.csv"):
 		pay[String(row.name)] = row.value
 	for errand in errands:
-		_expect(set_by.has(errand.flag) and set_by[errand.flag] == talks.get(errand.id), "%s: the flag %s is set by the talk %s (%s)" % [errand.id, errand.flag, talks.get(errand.id), set_by.get(errand.flag, "none")])
+		_expect(set_by.has(errand.flag) and set_by[errand.flag] == errand.id, "%s: the flag %s is set by the talk of the same id (%s)" % [errand.id, errand.flag, set_by.get(errand.flag, "none")])
 		for column in ["likes", "points"]:
 			_expect(pay.has(errand[column]) and String(pay[errand[column]]).is_valid_int() and _game.const_int(errand[column]) > 0, "%s: %s is a positive whole number in constants.csv (%s)" % [errand.id, errand[column], pay.get(errand[column], "missing")])
 	_expect(_game.const_int("ERRAND_NEWBIE_LIKES") == 30 and _game.const_int("ERRAND_NEWBIE_POINTS") == 100, "Nya medlemmen pays 30 Likes and 100 Points")

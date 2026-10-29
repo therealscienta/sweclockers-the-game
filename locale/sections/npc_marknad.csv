@@ -64,12 +64,3 @@ npc_marknad_wanted_reveal,Köpes: ett konto till. Skämt! Jag\nhar läst om Stam
 npc_marknad_wanted_hint_tells,"Kolla betyget, priset och säljaren.\nJag gör det. Därför köper jag\naldrig något.","M3 Köpesökaren hint (rotation): the three tells of a Marknad annons, said by someone who never buys.",108
 npc_marknad_wanted_alt,Fem stjärnor och två affärer? Då har\nsäljaren en vän som gillar allt.\nVännen är säljaren själv.,"M3 Köpesökaren, rotation. A Marknad tip that explains a second account (the fakefive seller tell). Twist A seed (Stortrollet is Stammisen's second account, revealed after boss 4): a joke first, a clue on the second look.",108
 npc_marknad_wanted_beige,Köpes: resterna av Beigetornet.\nSkick: spelar ingen roll. Pris: ett\nhandslag.,"M3 Köpesökaren, rotation entry that plays only after boss 1 is down (flag boss_1).",108
-npc_marknad_wanted_doom_ask_1,Köpes: något som kör Doom. Inte en\ndator. Det är för lätt.,"Köpesökaren (M3) asks for the Doom gadget, box 1 of 3 (1.4.0): his second talk starts the errand.",72
-npc_marknad_wanted_doom_ask_2,"Miniräknare, kylskåp, gräsklippare.\nAllt har gjorts. Jag vill ha något\ningen har sett.","Köpesökaren's Doom wish, box 2 of 3: running Doom on anything, the old internet joke.",108
-npc_marknad_wanted_doom_ask_3,"Någon sa att något ligger där vägen\nvästerut tar slut, vid Stationära.","Köpesökaren's Doom wish, box 3 of 3: where to look (the dead end of the west stub road).",72
-npc_marknad_wanted_doom_show_1,Är det... en brödrost? Med skärm?,"Köpesökaren sees the Brödrosten, box 1 of 4.",36
-npc_marknad_wanted_doom_show_2,Den kör Doom. På fyra bildrutor i\nsekunden. Och rostar samtidigt.,"Köpesökaren sees the Brödrosten, box 2 of 4.",72
-npc_marknad_wanted_doom_show_3,Det vackraste jag har sett på\nMarknad. Behåll den. Jag har sett\nden. Det räcker.,"Köpesökaren sees the Brödrosten, box 3 of 4: the player keeps it.",108
-npc_marknad_wanted_doom_show_4,Ta det här för besväret. Och lägg\nupp en bild i forumet. Med bröd.,"Köpesökaren sees the Brödrosten, box 4 of 4: the errand pays (ERRAND_DOOM_LIKES, ERRAND_DOOM_POINTS).",72
-npc_marknad_wanted_doom_hint,Doom-prylen? Där vägen västerut\ntar slut. Vid den stängda grinden.,Köpesökaren's reminder while the errand is open (a rotation entry).,72
-npc_marknad_wanted_doom_after,Jag har köpt en egen brödrost.\nDen kör bara bröd. Tråkigt.,Köpesökaren's rotation after the errand.,72

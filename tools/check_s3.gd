@@ -85,10 +85,6 @@ func _check_house_npcs() -> void:
 		var boxes := Loc.series(String(row.get("text", "")))
 		_expect(not boxes.is_empty() and Loc.text(boxes[-1]).begins_with("Signatur: "), "%s: the first talk ends with a forum signature" % id)
 		d.flags[firsts[id]] = true
-		if id == "joke_m3":  # 1.4.0: his second talk is the Doom wish (the quest doom), then the rotation
-			var wish: Dictionary = d._find_row(id)
-			_expect(String(wish.get("kind", "")) == "boxes" and String(wish.get("sets", "")) == "doom_asked", "joke_m3: the second talk is the Doom wish that sets doom_asked")
-			d.flags["doom_asked"] = true
 		_expect(String(d._find_row(id).get("kind", "")) == "rotate", "%s: later talks are a rotation" % id)
 	# Which entries a rotation plays under a set of flags: [id, flags, keys that play, keys that do not].
 	var cases: Array[Array] = [
@@ -96,8 +92,8 @@ func _check_house_npcs() -> void:
 		["joke_s2", ["met_rules_s2", "mod_warned", "mod_escaped", "boss_4"], ["npc_hub_rules_warned", "npc_hub_rules_escaped", "npc_hub_rules_saved"], []],
 		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_1", "npc_hub_bugs_6"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"]],
 		["joke_s4", ["met_bugs_s4", "cheat_konami", "boss_4"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"], []],
-		["joke_m3", ["met_wanted_m3", "doom_asked"], ["npc_marknad_wanted_1", "npc_marknad_wanted_hint_tells"], ["npc_marknad_wanted_beige"]],
-		["joke_m3", ["met_wanted_m3", "doom_asked", "boss_1"], ["npc_marknad_wanted_beige"], []],
+		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_1", "npc_marknad_wanted_hint_tells"], ["npc_marknad_wanted_beige"]],
+		["joke_m3", ["met_wanted_m3", "boss_1"], ["npc_marknad_wanted_beige"], []],
 		["joke_f4", ["met_receipts_f4"], ["npc_fynd_receipts_1", "npc_fynd_receipts_hint_warranty"], []],
 		["joke_d4", ["met_chassis_d4"], ["npc_stationara_chassis_hint_stairs"], ["npc_stationara_chassis_beige"]],
 		["joke_d4", ["met_chassis_d4", "boss_1"], ["npc_stationara_chassis_beige"], ["npc_stationara_chassis_hint_stairs"]],
@@ -113,8 +109,8 @@ func _check_house_npcs() -> void:
 		["joke_s2", ["met_rules_s2", "reveal_seen"], ["npc_hub_rules_8", "npc_hub_rules_reveal"], []],
 		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
 		["joke_s4", ["met_bugs_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
-		["joke_m3", ["met_wanted_m3", "doom_asked"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
-		["joke_m3", ["met_wanted_m3", "doom_asked", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
+		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
+		["joke_m3", ["met_wanted_m3", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
 		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_throne"], ["npc_kylning_over_reveal"]],
 		["overklockaren", ["met_overklockaren", "reveal_seen"], ["npc_kylning_over_throne", "npc_kylning_over_reveal"], []],
 		["stammisen_o1", ["met_stammisen_o1"], ["npc_ovriga_stammisen_slip"], []],
@@ -126,9 +122,6 @@ func _check_house_npcs() -> void:
 		["joke_s4", ["met_bugs_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
 		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
 		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
-		# The Doom quest (1.4.0): the reminder while the Brödrosten is not shown, the line after it.
-		["joke_m3", ["met_wanted_m3", "doom_asked"], ["npc_marknad_wanted_doom_hint"], ["npc_marknad_wanted_doom_after"]],
-		["joke_m3", ["met_wanted_m3", "doom_asked", "doom_done"], ["npc_marknad_wanted_doom_after"], ["npc_marknad_wanted_doom_hint"]],
 		# The hack act (1.4.0): Regelryttaren and Buggrapportören while it runs, and Buggrapportören's line after it.
 		["joke_s2", ["met_rules_s2", "hack_on"], ["hack_rules"], []],
 		["joke_s2", ["met_rules_s2", "hack_on", "boss_5"], [], ["hack_rules"]],

@@ -120,8 +120,6 @@ GUARDS = {
     "fake_s": (46, 50, "l r", 3), "fake_m": (19, 56, "r u", 3), "fake_f": (68, 56, "l r", 3), "fake_d": (36, 36, "d r", 3),
     "fake_g": (65, 33, "l r", 3), "fake_k": (41, 9, "l r", 3), "fake_o": (18, 9, "r l", 3),
 }
-# The Doom quest's prize (1.4.0): the toaster that runs Doom, at the dead end of the west stub road, by its closed gate.
-DOOM_PICKUP = (5, 33)
 STEPS = [  # unlock graph (docs/WORLD-1.0.md section 6): step, atoms met, houses reached (a locked house and a second floor included)
     ("0", [], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4"),
     ("1", ["rank:GATE_RANK_STATIONARA"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5"),
@@ -237,7 +235,6 @@ class World:
         self.put(*START, "P")
         self.put(*HELP, "A")
         self.put(*KAFFE_PICKUP, "I")
-        self.put(*DOOM_PICKUP, "I")
         for x, y, _, _ in GUARDS.values():
             assert self.at(x, y) == ".", (x, y)
             self.put(x, y, "N")
@@ -376,8 +373,7 @@ def build_files(world):
         for col, row, kind, oid, sprite in wr.ROOMS[rid]["objects"]:
             objs.append({"room": rid, "col": col, "row": row, "kind": kind, "id": oid, "sprite": sprite})
     files["data/objects.csv"] = merged("data/objects.csv", lambda r: r["room"] in owned, objs)
-    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"},
-             {"id": "p29", "room": "MAP", "col": DOOM_PICKUP[0], "row": DOOM_PICKUP[1], "item_id": "key_brodrost", "class": "key"}]
+    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"}]
     for rid in wr.ROOMS:
         for pid, col, row, item, cls in wr.ROOMS[rid]["pickups"]:
             picks.append({"id": pid, "room": rid, "col": col, "row": row, "item_id": item, "class": cls})

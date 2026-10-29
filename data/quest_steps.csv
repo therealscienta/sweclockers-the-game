@@ -41,5 +41,3 @@ h,brief,quest_h_brief,,flag:hack_briefed,,0,S1,The real Moderator behind the sof
 h,screen,quest_h_screen,,flag:hack_note_read|flag:hack_s5_open,,0,G2,"Grindvakten's monitor in G2 (his to-do list and the CAPTCHA's answer). Ticked by the open door too, for a lucky answer."
 h,captcha,quest_h_captcha,,flag:hack_s5_open,,0,S5,"The CAPTCHA at the front door of S5, Nya funktioner (HackAct)."
 h,beat,quest_step_beat_boss,boss=boss_name_gate,boss:5,,0,S5,Grindvakten (boss 5) behind the link in S5.
-doom,find,quest_doom_find,,flag:item_key_brodrost,,0,,The Brödrosten at the dead end of the west stub road (MAP pickup p29).
-doom,show,quest_doom_show,,flag:doom_done,,0,M3,Show it to Köpesökaren in M3 (his dialogue row sets doom_done and the errand pays).

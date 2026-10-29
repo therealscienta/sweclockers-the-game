@@ -23,8 +23,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "h", "doom"]
-const STEP_COUNT := 44
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "h"]
+const STEP_COUNT := 42
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",

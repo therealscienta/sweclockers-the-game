@@ -1174,7 +1174,7 @@ ASSUMED (sections 25 to 34):
 **Purpose.** The act after the credits that 1.3.0's cliffhanger promised (`docs/STORY.md` section 5): the site is hacked by a few
 script kiddies who pose as moderators, the real Moderator hides behind the sofa of S1, and Grindvakten, boss 5, waits in S5 behind a
 CAPTCHA. Dennis asked for it on 29 Oct on a branch of its own, not to ship yet; it is 1.4.0 content (a minor: a boss, a quest, a
-finale). The Doom side quest (`docs/STORY.md` section 5.1) came with the same ask.
+finale). The Doom side quest of the same ask is not here: Dennis kept the one with Kylskåpet (PR #244) over this branch's own.
 
 **`HackAct`** (`scripts/hack_act.gd`) is a plain node that `Main` adds after `Ending` and before `Session` (`Session` stays last),
 like `Trade` and `Ending` a listener: `begin(world, fade)` sets `Overworld.object_present`, connects `guard_spotted`,
@@ -1228,28 +1228,26 @@ with the battle mode and no stage. The `page` rows `boss_gate:1` and `boss_gate:
 **The world** (`tools/build_world.py`, `tools/world_rooms.py`): S5 became class `H` with the gate `soon:hack_s5_open`
 (`STORY_DOORS`) and its first interior (a small house: two reading desks, a clock, the Like poster, Grindvakten and the boss link north);
 the seven guards (`GUARDS`) stand on `N` tiles of the pavement beside the roads into the towns, never on a road, so the act never
-shuts a street; Grindvakten's monitor stands at his post in G2 (`grind_screen`); the Brödrosten is the map's pickup `p29`
-(`DOOM_PICKUP`, the dead end of the stub road west of Stationära datorer). S1 is a carried room, so its `N` behind the sofa is a
-hand edit of `data/rooms/S1.txt`. A key item picked up sets `item_<id>` (`Trade._on_pickup`) and says `item_<id>_found` when the
-text exists.
+shuts a street; Grindvakten's monitor stands at his post in G2 (`grind_screen`). S1 is a carried room, so its `N` behind the
+sofa is a hand edit of `data/rooms/S1.txt`.
 
 **Art** (the forge, `tools/forge_art/hackers.py`): `ov_fake_mod` (16x24, idle and a walk in four ways, of which the guards use
 the facing frames: `Art.facing`), `grindskarm` (the monitor, 16x24), `mod_fake` (64x64, idle and hurt) and `boss_gate_battle`
-(64x64, idle, telegraph with a red "?" on the monitor, dazed, hurt); the Moderator's idle (`ov_moderator`, `moderator.py`) and the
-Brödrosten's icon (`items.py`). All in the 16 colours; no Leonardo picture was tried.
+(64x64, idle, telegraph with a red "?" on the monitor, dazed, hurt) and the Moderator's idle (`ov_moderator`, `moderator.py`): sprite
+run 19. All in the 16 colours; no Leonardo picture was tried.
 
 **Saves.** Every flag is new and nothing is renamed. A 1.3 save past the cliffhanger is taken into the act on load; one in the act
 loads into it; one past boss 5 without the finale plays the finale.
 
-**Checks.** `tools/check_hack.gd` in seven parts (`data`, `fake`, `gate`, `band`, `world`, `flow`, `doom`, 288 checks): the
+**Checks.** `tools/check_hack.gd` in six parts (`data`, `fake`, `gate`, `band`, `world`, `flow`, 260 checks): the
 tables, texts and sprites; the Falsk moderator and Grindvakten with forced dice; 400 played fights of each with both policies
 against the bands; the real `Main` with the act begun (who stands where, a guard's turn, line, spot, fight and flag, A on a guard,
 S5's boards, the CAPTCHA's three answers and Tillbaka, a save); the act as the game plays it from B4's clear with key presses to
-the finale's statistics and the two load paths; the Doom quest from the wish to the pay, once. The fights of the game parts run as
+the finale's statistics and the two load paths. The fights of the game parts run as
 stub modes from a copy of the encounter table. `check_playthrough.gd` plays on through the act to the finale's question (the
-walk meets one or two guards; four seeds pass). `check_s2`, `s3`, `s4`, `s5`, `s6`, `s8`, `s9`, `s14`, `zones`, `characters`
-and `boss` follow the fifth boss, S5, the guards, the `FAKE` row, the second errand and Köpesökaren's new second talk.
-`tools/shoot_hack.gd` takes the first-frame screenshots of the act, the finale and the Doom quest under `xvfb-run`;
+walk meets one or two guards; four seeds pass). `check_s2`, `s3`, `s4`, `s5`, `s6`, `s14`, `zones`, `characters`
+and `boss` follow the fifth boss, S5, the guards and the `FAKE` row.
+`tools/shoot_hack.gd` takes the first-frame screenshots of the act and the finale under `xvfb-run`;
 `tools/shoot_battle.gd -- mod_fake boss_gate` the two battles; `tools/shoot_map.gd -- --act` the map with the guards.
 
 **Changed from the outline.** The guards stand watch and turn instead of patrolling (a patrol would cross the roads and block

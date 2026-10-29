@@ -603,15 +603,9 @@ func _can_take(pickup: Dictionary) -> bool:
 	return inventory.can_add(item_id, Items.award_of(item_id))
 
 
-## A key item found on the floor (the Brödrosten, 1.4.0) sets its flag `item_<id>` in the same call, as the Turbostolen's gift does (the gate
-## atom `item:<id>` and the dialogue table read it), and an item with a line of its own (`item_<id>_found`) is announced by it.
 func _on_pickup(_pickup_id: String, item_id: String) -> void:
 	inventory.add(item_id, Items.award_of(item_id), 1)
-	if Items.type_of(item_id) == "key":
-		Profile.set_flag("item_" + item_id)
 	var key := "ui_pickup_collectible" if Items.type_of(item_id) == "collectible" else "ui_pickup_item"
-	if Loc.has("item_%s_found" % item_id):
-		key = "item_%s_found" % item_id
 	await Dialogue.say([key], {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
 
 

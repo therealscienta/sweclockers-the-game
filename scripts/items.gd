@@ -127,7 +127,7 @@ static func effect_lines(item_id: String, grade: String) -> Array[String]:
 			lines.append(Loc.text("item_effect_" + stat, {"n": roundi(effect_value(fx[stat]) * power(grade))}))
 	if fx.has("camp"):
 		lines.append(Loc.text("item_effect_camp_" + String(fx.camp)))
-	for key in ["gate", "fix", "claim", "ride", "doom"]:
+	for key in ["gate", "fix", "claim", "ride"]:
 		if fx.has(key):
 			lines.append(Loc.text("item_effect_%s_%s" % [key, fx[key]]))
 	if lines.is_empty():

@@ -461,24 +461,6 @@ def key_turbostol() -> list[str]:
     return c.rows()
 
 
-def key_brodrost() -> list[str]:
-    """Brödrosten of the Doom quest (1.4.0): a mist toaster seen from the front, two slots on top, a little ink antenna, and on its
-    side a screen that runs Doom (a red frame of the game in four pixels). Colours: 0 ink, 3 mist, 4 paper, 8 red."""
-    c = Canvas(16, 16)
-    c.rect(2, 6, 13, 14, "3")                            # the body
-    c.rect(2, 6, 13, 6, "4")                             # the light top edge
-    c.rect(3, 7, 3, 13, "4")                             # and the left one
-    c.rect(4, 4, 6, 5, "0")                              # the two slots
-    c.rect(9, 4, 11, 5, "0")
-    c.rect(5, 9, 11, 12, "0")                            # the screen
-    c.pts("8", (6, 11), (7, 10), (8, 11), (10, 10), (9, 12))   # Doom on it: a corridor and a muzzle flash
-    c.rect(12, 9, 12, 10, "8")                           # the lever, lit
-    c.outline("0")
-    c.line(13, 5, 15, 1, "0")                            # the wifi antenna
-    c.px(15, 0, "8")
-    return c.rows()
-
-
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
@@ -502,7 +484,6 @@ ASSETS = [
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
     Asset("key_turbostol", {"icon": [key_turbostol()]}),
-    Asset("key_brodrost", {"icon": [key_brodrost()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

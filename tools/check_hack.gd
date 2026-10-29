@@ -1,13 +1,12 @@
 # res://tools/check_hack.gd
 extends SceneTree
-## Headless check of the hack act (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 36) and the Doom quest. Run:
-##   godot --headless --fixed-fps 60 --path . --script res://tools/check_hack.gd [-- data|fake|gate|band|world|flow|doom]
+## Headless check of the hack act (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 36). Run:
+##   godot --headless --fixed-fps 60 --path . --script res://tools/check_hack.gd [-- data|fake|gate|band|world|flow]
 ## `data`: the tables, texts and sprites the act reads, and the world `tools/build_world.py` laid out for it. `fake`: the Falsk moderator's
 ## "Ange lösenord" with forced dice. `gate`: boss 5 Grindvakten's Behörighet, his CAPTCHA and his pages with forced dice. `band`: played
 ## fights of both with the fight policies. `world`: the real Main with the act begun by hand: who stands where, a guard's line and turn,
 ## his fight and its flag, S5's boarded door and its CAPTCHA. `flow`: the act the way the game plays it, from the ending's cliffhanger to
-## the finale's statistics, with real key presses, and the two load paths (a 1.3 save owed the act, a save owed the finale). `doom`:
-## Köpesökaren's errand, the Brödrosten on the floor of the west stub road and the pay.
+## the finale's statistics, with real key presses, and the two load paths (a 1.3 save owed the act, a save owed the finale).
 ## The fights of the world and flow parts run on a copy of data/encounters.csv whose FAKE and B5 rows are stub modes, so a check never
 ## waits on a battle; `fake`, `gate` and `band` play the real rules. Its own save file (user://check_hack*) and never the player's.
 ## Each part ends with a marker; prints "HACK CHECK PASS" (exit 0), or every failure (exit 1).
@@ -19,7 +18,7 @@ class Clock extends Node:
 		seconds += delta
 
 
-const PARTS: Array[String] = ["data", "fake", "gate", "band", "world", "flow", "doom"]
+const PARTS: Array[String] = ["data", "fake", "gate", "band", "world", "flow"]
 const SAVE_PATH := "user://check_hack.json"
 const TABLE_PATH := "user://check_hack_encounters.csv"
 const GUARDS: Array[String] = ["fake_s", "fake_m", "fake_f", "fake_d", "fake_g", "fake_k", "fake_o"]
@@ -30,7 +29,7 @@ const SPRITES: Array[String] = [
 	"res://assets/characters/spr_npc_ov_moderator_idle.png", "res://assets/foes/spr_enemy_mod_fake_idle.png",
 	"res://assets/foes/spr_enemy_mod_fake_hurt.png", "res://assets/foes/spr_enemy_boss_gate_idle.png",
 	"res://assets/foes/spr_enemy_boss_gate_telegraph.png", "res://assets/foes/spr_enemy_boss_gate_dazed.png",
-	"res://assets/foes/spr_enemy_boss_gate_hurt.png", "res://assets/items/spr_item_key_brodrost_icon.png",
+	"res://assets/foes/spr_enemy_boss_gate_hurt.png",
 ]
 ## The player at boss 5: the one at boss 4 (check_boss.gd) a little further on, every Special taught.
 const PLAYER5 := {"hp": 70, "max_hp": 70, "atk": 19, "def": 6, "rank": 5, "likes": 300,
@@ -100,15 +99,13 @@ func _initialize() -> void:
 		_check_gate()
 	if wanted.has("band"):
 		_check_band()
-	if wanted.has("world") or wanted.has("flow") or wanted.has("doom"):
+	if wanted.has("world") or wanted.has("flow"):
 		_stub_table()
 		_em.resolved.connect(func(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void: _resolved.append([plan, result, rewards]))
 	if wanted.has("world"):
 		await _check_world()
 	if wanted.has("flow"):
 		await _check_flow()
-	if wanted.has("doom"):
-		await _check_doom()
 	for part in wanted:
 		_expect(_ran.has(part), "the part '%s' ran to its end" % part)
 	_cleanup()
@@ -178,7 +175,7 @@ func _check_data() -> void:
 	for key in ["E_MOD_FAKE_HP", "E_MOD_FAKE_ATK", "E_MOD_FAKE_DEF", "E_MOD_FAKE_SPD", "E_MOD_FAKE_LIKES", "E_MOD_FAKE_POINTS", "TRICK_FAKE_PERIOD",
 			"TRICK_FAKE_PHISH_MULT", "TRICK_FAKE_EXPOSED_MULT", "FAKE_TURN_SEC", "BB5_CLEAR_LIKES", "E_BOSS_GATE_HP", "E_BOSS_GATE_ATK", "E_BOSS_GATE_DEF",
 			"E_BOSS_GATE_SPD", "BB_GATE_CAPTCHA_PERIOD", "BB_GATE_P2_CAPTCHA_PERIOD", "BB_GATE_CAPTCHA_MULT", "BB_GATE_CAPTCHA_FOCUS", "BB_GATE_LOGOUT_MULT",
-			"BB_GATE_FAKTA_MULT", "BB_GATE_P2_AT", "BB_GATE_P2_ATK_MULT", "ERRAND_DOOM_LIKES", "ERRAND_DOOM_POINTS"]:
+			"BB_GATE_FAKTA_MULT", "BB_GATE_P2_AT", "BB_GATE_P2_ATK_MULT"]:
 		_expect(_game.constants.has(key), "constants.csv has %s" % key)
 	_expect(_game.const_int("E_MOD_FAKE_SPD") <= _game.const_int("SPD_PLAYER") and _game.const_int("E_BOSS_GATE_SPD") <= _game.const_int("SPD_PLAYER"), "both act after the player, so the Håll god ton that refuses comes first")
 	var stages := CsvTable.rows("res://data/stages.csv")
@@ -189,13 +186,11 @@ func _check_data() -> void:
 		"boss_gate_captcha_wrong", "boss_gate_logged_out", "boss_gate_status_logout", "boss_gate_status_captcha", "boss_gate_status_admin",
 		"enemy_fake_name", "enemy_fake_intro", "enemy_fake_low", "enemy_fake_defeat", "enemy_fake_win", "battle_trick_fake_intent", "battle_trick_fake_refuse",
 		"battle_trick_fake_refuse_again", "battle_trick_fake_phish", "hack_screen_name", "hack_captcha_title", "hack_captcha_ask", "hack_captcha_doom",
-		"hack_captcha_wrong", "hack_fake_name", "hack_finale_title", "hack_stats_fakes", "thread_sign_s5_open", "quest_h_title", "quest_doom_title",
-		"item_key_brodrost_name", "item_key_brodrost_desc", "item_effect_doom_on", "item_key_brodrost_found"]
+		"hack_captcha_wrong", "hack_fake_name", "hack_finale_title", "hack_stats_fakes", "thread_sign_s5_open", "quest_h_title"]
 	for key in keys:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for series: Array in [["hack_wake", 2], ["hack_mod_brief", 6], ["hack_screen_note", 3], ["hack_grind_motive", 5], ["hack_bugs_log", 3],
-			["hack_epilogue", 7], ["hack_fake_spot", 3], ["enemy_fake_bark", 2], ["boss_gate_hit", 2], ["npc_marknad_wanted_doom_ask", 3],
-			["npc_marknad_wanted_doom_show", 4]]:
+			["hack_epilogue", 7], ["hack_fake_spot", 3], ["enemy_fake_bark", 2], ["boss_gate_hit", 2]]:
 		_expect(Loc.series(series[0]).size() == series[1], "%s has %d boxes (%d)" % [series[0], series[1], Loc.series(series[0]).size()])
 	_expect(Loc.text("boss_intro_battle", {"n": 5}) == "Boss 5 av 4", "the title card says Boss 5 av 4, on purpose")
 	_expect(Loc.text(_em.enemy_name_key("boss_gate")) == "Grindvakten" and Loc.text(_em.enemy_name_key("mod_fake")) == "Fejkmodden", "the plates name Grindvakten and Fejkmodden")
@@ -203,29 +198,6 @@ func _check_data() -> void:
 	for line: Array in ending.RESTORE:
 		_expect(String(line[0]).is_empty() or Loc.has(line[0]), "restore text key %s exists" % line[0])
 		_expect(String(line[1]).is_empty() or ending.SPEAKERS.has(line[1]), "and its speaker %s has a name" % line[1])
-	# The Doom quest's item, pickup and errand.
-	var item: Dictionary = {}
-	for row: Dictionary in CsvTable.rows("res://data/items.csv"):
-		if row.id == "key_brodrost":
-			item = row
-	_expect(item.get("type") == "key" and item.get("effect") == "doom:on" and item.get("rarity") == "unique", "the Brödrosten is a unique key item that runs Doom (%s)" % str(item))
-	var pickup: Dictionary = {}
-	for row: Dictionary in CsvTable.rows("res://data/pickups.csv"):
-		if row.item_id == "key_brodrost":
-			pickup = row
-	var at := Vector2i(int(pickup.get("col", -1)), int(pickup.get("row", -1)))
-	_expect(pickup.get("room") == "MAP" and pickup.get("class") == "key" and world.glyph(at) == "I", "it lies on an I tile of the map (%s)" % str(pickup))
-	var dead_end := 0
-	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-		var next := at + way
-		if world.glyph(next) != "#" and not (world.doors.has(next) and world.doors[next].kind == "barrier"):
-			dead_end += 1
-	_expect(world.doors.get(at + Vector2i.LEFT, {}).get("gate") == "locked_road" and dead_end <= 2, "at the dead end of the west stub road, by its closed gate (%s)" % at)
-	var errand: Dictionary = {}
-	for row: Dictionary in CsvTable.rows("res://data/errands.csv"):
-		if row.id == "doom_m3":
-			errand = row
-	_expect(errand.get("flag") == "doom_done" and errand.get("likes") == "ERRAND_DOOM_LIKES", "Köpesökaren's errand pays on doom_done (%s)" % str(errand))
 	for path in SPRITES:
 		var texture: Texture2D = load(path) if ResourceLoader.exists(path) else null
 		_expect(texture != null, "%s exists" % path.get_file())
@@ -769,48 +741,6 @@ func _check_flow() -> void:
 	_expect(not _ending.running and _ending.finales == 2, "and plays nothing again")
 	await _quit_main()
 	_ran["flow"] = true
-
-
-# ---- part 7: the Doom quest ----
-
-func _check_doom() -> void:
-	await _boot()
-	_profile.set_flag("met_wanted_m3")
-	var quests: Node = _main.get_node("Quests")
-	_ow.start("M3", Vector2i(2, 3), Vector2i.UP)
-	await _frames(2)
-	await _key(KEY_Z)
-	_expect(await _until(func() -> bool: return _dialogue.active, 1.0), "Köpesökaren's second talk")
-	await _close_dialogue()
-	_expect(_profile.has_flag("doom_asked"), "asks for something that runs Doom")
-	await _wait(1.2)
-	_expect(quests.status("doom") == &"open", "the quest Kan den köra Doom? opens")
-	var likes: int = _profile.likes
-	_ow.start("MAP", Vector2i(6, 33), Vector2i.LEFT)
-	await _frames(2)
-	await _step(KEY_LEFT)
-	_expect(_ow.tile == Vector2i(5, 33), "the player steps onto the dead end of the stub road (%s)" % _ow.tile)
-	_expect(await _until(func() -> bool: return _dialogue.active, 1.0), "the find is told")
-	_expect(_dialogue._box.get_node("%Text").text.begins_with("Du hittade en brödrost"), "in its own line (%s)" % _dialogue._box.get_node("%Text").text)
-	await _close_dialogue()
-	_expect(_inventory.has_item("key_brodrost") and _profile.has_flag("item_key_brodrost"), "the Brödrosten is in the bag, and its flag is set")
-	await _wait(1.2)
-	_expect(quests.is_step_done("doom", "find"), "the find is ticked")
-	_ow.start("M3", Vector2i(2, 3), Vector2i.UP)
-	await _frames(2)
-	await _key(KEY_Z)
-	await _close_dialogue()
-	await _frames(5)
-	_expect(_profile.has_flag("doom_done"), "Köpesökaren has seen it run Doom")
-	_expect(_profile.likes == likes + _game.const_int("ERRAND_DOOM_LIKES"), "the errand pays ERRAND_DOOM_LIKES (%d)" % (_profile.likes - likes))
-	_expect(_inventory.has_item("key_brodrost"), "and the player keeps it")
-	await _wait(1.2)
-	_expect(quests.status("doom") == &"done", "the quest is done")
-	await _key(KEY_Z)
-	await _close_dialogue()
-	_expect(_profile.likes == likes + _game.const_int("ERRAND_DOOM_LIKES"), "it pays once")
-	await _quit_main()
-	_ran["doom"] = true
 
 
 func _write(path: String, text: String) -> void:
