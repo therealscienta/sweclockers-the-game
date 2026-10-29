@@ -1,0 +1,1 @@
+| 2026-10-29 | Fridge Doom, PR 3: Kylskåpet in the bag starts it | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | The bag hook (Trade._bag_action and open_bag), two texts, the Doom quest check's bag part, the tech design and CLAUDE.md |
