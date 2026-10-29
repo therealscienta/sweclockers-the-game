@@ -186,7 +186,7 @@ The jokes added beside the story, all forum habits, never at a real person, comp
 - The Doom quest (29 Oct, Dennis): Buggjägaren's second talk is a suggestion, "Sajten ska kunna köra Doom", the low-end twin of
   Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
   Vitvaror thread (the 2007 April Fools theme, never its real title) that a modder flashed with Doom and left at the closed gate of
-  Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`, `npc_fynd_eljatten_idle_5`; the new flags
+  Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`; the new flags
   `met_doom_s4`, `doom_s4_done` and `item_key_kylskap` are added only). Off the through-line: no clue or seed rides on it.
   `docs/GDD-tech.md` section 21 has the build.
 

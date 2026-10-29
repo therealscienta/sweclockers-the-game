@@ -1527,8 +1527,7 @@ func _check_review_d() -> void:
 	_expect(Loc.text("listing_l11_desc") == Loc.text("item_key_garantibevis_desc"), "the Garantibevis listing says what the item says (%s)" % Loc.text("listing_l11_desc").replace("\n", " / "))
 	_expect(Loc.text("community_fynd_confirm").contains("Dagens fynd"), "the Dagens fynd confirmation capitalises the name")
 	_expect(Loc.text("npc_marknad_rules_3").contains("Få affärer men fem stjärnor?"), "Regel 2 keeps the contrast of few sales and five stars")
-	# The appliance gag is Eljätten's fourth bark, and since the Doom quest (29 Oct) its fifth is the fridge from the same thread.
-	_expect(Loc.series("npc_fynd_eljatten_idle").size() == 5 and not Loc.has("npc_fynd_unet_stock") and not Loc.has("npc_fynd_eljatten_vitvaror"), "the appliance gags are Eljätten's fourth and fifth barks, and Unet has no stock line to play")
+	_expect(Loc.series("npc_fynd_eljatten_idle").size() == 4 and not Loc.has("npc_fynd_unet_stock") and not Loc.has("npc_fynd_eljatten_vitvaror"), "the appliance gag is Eljätten's fourth bark, and Unet has no stock line to play")
 
 	# Inventory.remove: the bag drains its part-full stack first, the key list its oldest entry (a receipt is its own entry).
 	bag.add("con_kaffe", "bra_produkt", 10)

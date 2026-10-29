@@ -24,7 +24,7 @@ const NPC := "joke_s4"
 const TEXTS: Array[String] = [
 	"item_key_kylskap_name", "item_key_kylskap_desc", "item_effect_doom_runs", "item_key_kylskap_found_1", "item_key_kylskap_found_2",
 	"item_key_kylskap_use", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
-	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom", "npc_fynd_eljatten_idle_5",
+	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom",
 ]
 ## The atoms the gates of the map have met at the steps of the unlock graph that matter here (docs/WORLD-1.0.md section 6).
 const BEFORE_KYLNING: Array[String] = ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol"]

@@ -19,7 +19,7 @@ item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv na
 item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
 item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
 item_key_turbostol_name,Turbostolen,Item name for key_turbostol (V8): the overclocked gaming chair Stammisen sends after boss 2. Kept as written in data/items.csv name_sv.,24
-item_key_kylskap_name,Kylskåpet,"Item name for key_kylskap (from data/items.csv name_sv): the key item of the Doom quest, a whole fridge with a small screen on its door that a modder flashed to run Doom. A veteran of Eljätten's old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real titles or names). Definite form, like Turbostolen. Kept as written.",24
+item_key_kylskap_name,Kylskåpet,"Item name for key_kylskap (from data/items.csv name_sv): the key item of the Doom quest, a whole fridge with a small screen on its door that a modder flashed to run Doom. A veteran of the forum's old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real titles or names). Definite form, like Turbostolen. Kept as written.",24
 item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
 item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
 item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
