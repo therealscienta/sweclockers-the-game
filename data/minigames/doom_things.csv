@@ -1,10 +1,10 @@
 glyph,id,kind,hp,speed,damage,reach,cooldown_sec,sight,radius,scale,sprite,frames,shot,shot_speed,camp,value,notes
-t,troll_bait,foe,30,1.6,8,0.9,0.9,8,0.3,0.8,res://assets/foes/spr_enemy_troll_bait_idle.png,2,,0,troll,0,"Fisketrollet: walks up and hits"
-s,bot_spam,foe,20,1.0,6,7,1.6,9,0.3,0.75,res://assets/foes/spr_enemy_bot_spam_idle.png,2,res://assets/items/spr_item_con_spamfilter_icon.png,3.0,bot,0,"Spambotten: keeps its distance and sends slow spam mail (stand-in sprite: the spam filter)"
-i,fan_intal,foe,12,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_intal_idle.png,2,res://assets/items/spr_item_chip_intal_icon.png,5.0,intal,0,"Intal-fanboy: fast and frail, throws Intal chips; a chip from another camp turns him on that camp"
-a,fan_amdo,foe,12,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_amdo_idle.png,2,res://assets/items/spr_item_chip_amdo_icon.png,5.0,amdo,0,AMDÖ-fanboy: the same with AMDÖ chips
-n,fan_nvidja,foe,12,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_nvidja_idle.png,2,res://assets/items/spr_item_chip_nvidja_icon.png,5.0,nvidja,0,Nvidja-fanboy: the same with Nvidja chips
-b,kanelbulle,health,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_con_pizza_icon.png,1,,0,,10,"Kanelbulle: +10 health (stand-in sprite: the pizza)"
+t,troll_bait,foe,40,1.6,10,0.9,0.9,8,0.3,0.8,res://assets/foes/spr_enemy_troll_bait_idle.png,2,,0,troll,0,"Fisketrollet: walks up and hits"
+s,bot_spam,foe,25,1.0,7,7,1.6,9,0.3,0.75,res://assets/foes/spr_enemy_bot_spam_idle.png,2,res://assets/items/spr_item_con_spamfilter_icon.png,3.0,bot,0,"Spambotten: keeps its distance and sends slow spam mail (the envelope of the spam filter's icon)"
+i,fan_intal,foe,15,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_intal_idle.png,2,res://assets/items/spr_item_chip_intal_icon.png,5.0,intal,0,"Intal-fanboy: fast and frail, throws Intal chips; a chip from another camp turns him on that camp"
+a,fan_amdo,foe,15,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_amdo_idle.png,2,res://assets/items/spr_item_chip_amdo_icon.png,5.0,amdo,0,AMDÖ-fanboy: the same with AMDÖ chips
+n,fan_nvidja,foe,15,2.2,4,6,1.1,8,0.3,0.75,res://assets/foes/spr_enemy_fan_nvidja_idle.png,2,res://assets/items/spr_item_chip_nvidja_icon.png,5.0,nvidja,0,Nvidja-fanboy: the same with Nvidja chips
+b,kanelbulle,health,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_md_kanelbulle_icon.png,1,,0,,10,"Kanelbulle: +10 health"
 c,kaffe,health,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_con_kaffe_icon.png,1,,0,,25,"Kaffe: +25 health, as the Kaffemaskin heals"
-o,isbitar,ammo,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_col_kylpasta_icon.png,1,,0,,8,"Isbitslåda: 8 ice cubes (stand-in sprite: the thermal paste)"
-k,modkortet,key,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_key_monsterkort_icon.png,1,,0,,0,"Modkortet: opens the locked doors (stand-in sprite: Mönsterkortet)"
+o,isbitar,ammo,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_md_isbitar_icon.png,1,,0,,8,"Isbitar: 8 ice cubes for Isbitskanonen"
+k,modkortet,key,0,0,0,0,0,0,0.3,0.3,res://assets/items/spr_item_md_modkortet_icon.png,1,,0,,0,"Modkortet, the moderator's keycard: opens the locked doors"

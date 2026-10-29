@@ -11,3 +11,4 @@ boss_stage,1,,0,,,
 final_boss,1,,0,,,
 victory,0,,0,,13.5,"One shot: a jingle. Its music ends at 13.6 s and the last 2 s of the file are silence, so a tune that waits for it (handoff) starts at 13.5 s"
 chase,1,,1,0.2,,The Moderator chase (events mod_chase_start and mod_chase_end); starts fast because he appears 0.6 s before he moves. Rendered 1 dB under the others (manifest rms_db)
+fridge_doom,1,,0,,,"Fridge Doom on Kylskåpet (docs/GDD-tech.md section 36), the mode mini_doom"

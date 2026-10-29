@@ -22,10 +22,9 @@ const FX_SHEETS := {
 	&"splat": "res://assets/fx/spr_fx_hit_spark_burst.png",
 }
 const FX_SEC := 0.3
-## Stand-in until the forge draws Isbitskanonen (PR 2): the Orkan cooler, three times its size.
-const WEAPON_SHEET := "res://assets/items/spr_item_cool_orkan_icon.png"
-const WEAPON_SCALE := 3
-const FLASH_SHEET := "res://assets/fx/spr_fx_hit_spark_burst.png"
+## Isbitskanonen (tools/forge_art/fridge.py): the frame it is held in, and the one with the frost burst of a shot.
+const WEAPON_SHEET := "res://assets/fx/spr_fx_md_cannon_idle.png"
+const WEAPON_FIRE_SHEET := "res://assets/fx/spr_fx_md_cannon_fire.png"
 const RECOIL_SEC := 0.12
 
 var sim: DoomSim
@@ -182,21 +181,16 @@ func _billboard(item: Dictionary) -> void:
 			run_start = -1
 
 
-## Isbitskanonen at the bottom of the screen: it bobs with the steps and kicks down with a spark on a shot.
+## Isbitskanonen at the bottom of the screen: it bobs with the steps, and on a shot it kicks down with the frost burst frame.
 func _draw_weapon() -> void:
-	var tex := _sheet(WEAPON_SHEET)
+	var firing := sim.since_fire < RECOIL_SEC
+	var tex := _sheet(WEAPON_FIRE_SHEET if firing else WEAPON_SHEET)
 	if tex == null:
 		return
-	var size := Vector2(tex.get_width(), tex.get_height()) * WEAPON_SCALE
+	var size := Vector2(tex.get_width(), tex.get_height())
 	var bob := Vector2(roundf(sin(sim.walked * 4.0) * 3.0), roundf(absf(cos(sim.walked * 4.0)) * 2.0))
-	var kick := Vector2(0, 4) if sim.since_fire < RECOIL_SEC else Vector2.ZERO
-	var at := Vector2(roundf((W - size.x) / 2.0), H - size.y + 6) + bob + kick
-	draw_texture_rect(tex, Rect2(at, size), false)
-	if sim.since_fire < RECOIL_SEC:
-		var flash := _sheet(FLASH_SHEET)
-		if flash != null:
-			var fw := flash.get_width() / maxi(flash.get_width() / maxi(flash.get_height(), 1), 1)
-			draw_texture_rect_region(flash, Rect2(at + Vector2((size.x - fw) / 2.0, -flash.get_height() / 2.0), Vector2(fw, flash.get_height())), Rect2(0, 0, fw, flash.get_height()))
+	var kick := Vector2(0, 4) if firing else Vector2.ZERO
+	draw_texture(tex, Vector2(roundf((W - size.x) / 2.0), H - size.y + 2) + bob + kick)
 
 
 func _sheet(path: String) -> Texture2D:
@@ -206,7 +200,7 @@ func _sheet(path: String) -> Texture2D:
 
 
 ## The wall atlas: a TEX-wide column for each glyph of doom_walls.csv, the light row on top and the dark row below. Each cell is
-## laid on ink first, so a transparent pixel of a stand-in tile shows ink and never the ceiling.
+## laid on ink first, so a transparent pixel of a tile shows ink and never the ceiling.
 func _build_atlas() -> void:
 	var walls := DoomMap.walls()
 	var atlas := Image.create_empty(TEX * maxi(walls.size(), 1), TEX * 2, false, Image.FORMAT_RGBA8)

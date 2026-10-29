@@ -170,7 +170,7 @@ func _check_data() -> void:
 		_expect(row.voices.to_int() >= 1 and row.cooldown_ms.to_int() >= 0, "%s: voices and cooldown are numbers" % row.id)
 		for other in String(row.cuts).split(" ", false):
 			_expect(sounds.has(other) or _row_ids(sfx_rows).has(other), "%s cuts %s, a sound of the table" % [row.id, other])
-	_expect(music_rows.size() == 12 and sfx_rows.size() == 26, "the tables name the 12 tracks and the 26 sounds of P-07 and V8 (%d, %d)" % [music_rows.size(), sfx_rows.size()])
+	_expect(music_rows.size() == 13 and sfx_rows.size() == 28, "the tables name the 13 tracks and the 28 sounds of P-07, V8 and fridge Doom (%d, %d)" % [music_rows.size(), sfx_rows.size()])
 	for dir_path in [MUSIC_DIR, SFX_DIR]:
 		for file in DirAccess.get_files_at(dir_path):
 			if file.ends_with(".ogg") or file.ends_with(".wav"):
@@ -266,12 +266,12 @@ func _scripts() -> Array[String]:
 
 func _check_manager() -> void:
 	var a := _audio
-	_expect(a.tracks.size() == 12 and a.sounds.size() == 26, "Audio loaded the 12 tracks and the 26 sounds")
+	_expect(a.tracks.size() == 13 and a.sounds.size() == 28, "Audio loaded the 13 tracks and the 28 sounds")
 	_expect(a.current_music() == &"" and a.music_voices_playing() == 0, "nothing plays before a game starts")
 	# The streams are loaded ahead of their first start (in a browser they are handed over as samples too): one stream each, kept.
 	await _frames(14)
-	_expect(a.warm_usec_of.size() == 12 and a._warm_queue.is_empty(), "the 12 tracks are warmed within a dozen frames (%d)" % a.warm_usec_of.size())
-	_expect(a._streams.size() == 12 and a._music_stream(&"hub") == a._music_stream(&"hub"), "and each stream is kept, so a start finds the one that was registered")
+	_expect(a.warm_usec_of.size() == 13 and a._warm_queue.is_empty(), "the 13 tracks are warmed within a dozen frames (%d)" % a.warm_usec_of.size())
+	_expect(a._streams.size() == 13 and a._music_stream(&"hub") == a._music_stream(&"hub"), "and each stream is kept, so a start finds the one that was registered")
 	# Every track starts, with the loop flag its row says; the jingle plays once.
 	for id: StringName in a.tracks:
 		a.play_music(id, 0.0)
@@ -418,7 +418,7 @@ func _check_manager() -> void:
 	for id: StringName in a.sounds:
 		a.sfx(id)
 		busy += 1
-	_expect(busy == 26 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 26 sounds at once need no more than the pool (%d players)" % a._pool.size())
+	_expect(busy == 28 and a._pool.size() == _game.const_int("AUDIO_SFX_POOL"), "all 28 sounds at once need no more than the pool (%d players)" % a._pool.size())
 	var playing := 0
 	for player: AudioStreamPlayer in a._pool:
 		playing += int(player.playing)

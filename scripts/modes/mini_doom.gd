@@ -28,9 +28,9 @@ const TEXT_RISE := 3  ## see Hud.TEXT_RISE
 const GUARD_SEC := 0.6
 const BLINK_SEC := 0.4
 const HURT_FLASH_SEC := 0.15
-## Stand-ins until the forge draws the magnets (PR 2): Swec-gubben's overworld sprite and Mönsterkortet's icon.
+## The magnets on the door: Swec-gubben's overworld sprite and Modkortet's icon (tools/forge_art/fridge.py).
 const FACE_SHEET := "res://assets/characters/spr_player_swec_ov_idle_d.png"
-const KEY_SHEET := "res://assets/items/spr_item_key_monsterkort_icon.png"
+const KEY_SHEET := "res://assets/items/spr_item_md_modkortet_icon.png"
 ## The sim's events the player reads a line about, by kind: the text key (a pickup's is per item).
 const LINES := {&"locked": "mini_doom_locked", &"secret": "mini_doom_secret", &"dry": "mini_doom_dry"}
 

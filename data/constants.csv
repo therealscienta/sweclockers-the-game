@@ -305,7 +305,7 @@ MD_HEALTH,100,pct,"Health at the start of a page and the most a pickup heals to 
 MD_AMMO,24,count,Ice cubes at the start of a page
 MD_AMMO_MAX,99,count,Most ice cubes held
 MD_FIRE_SEC,0.35,s,Time between two shots while A is held
-MD_SHOT_DAMAGE,10,hp,Least damage of an ice cube (Fisketrollet has 30)
+MD_SHOT_DAMAGE,10,hp,"Least damage of an ice cube (Fisketrollet has 40 hp, data/minigames/doom_things.csv)"
 MD_SHOT_SPREAD,5,hp,"An ice cube does up to this much more, by the sim's seeded dice"
 MD_AIM_WIDTH,0.35,cells,"How far beside the line of sight a foe may stand and still be hit: a forgiving aim, since a pad turns slower than a mouse"
 MD_RANGE,16,cells,How far an ice cube flies
