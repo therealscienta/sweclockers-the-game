@@ -65,7 +65,10 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await press("KeyZ", 500);
 	await shot("3-log-list");
 	await press("ArrowRight", 400);
+	await shot("4-log-done");
+	await press("ArrowRight", 400);
 	await shot("4-log-logg");
+	await press("ArrowLeft", 300);
 	await press("ArrowLeft", 300);
 	await press("KeyZ", 400);
 	await shot("5-log-detail");

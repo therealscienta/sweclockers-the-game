@@ -30,7 +30,7 @@ const ENDING_KEYS: Array[String] = [
 	"ending_the_end", "ending_roam", "ui_pause_to_title",
 ]
 const QUEST_KEYS: Array[String] = [
-	"quest_menu_title", "quest_menu_log", "quest_empty", "quest_status_open", "quest_status_done", "quest_status_locked",
+	"quest_menu_title", "quest_menu_done", "quest_menu_log", "quest_empty", "quest_empty_done", "quest_status_open", "quest_status_done",
 	"quest_toast_new", "quest_toast_step", "quest_toast_done", "quest_stat_time", "quest_stat_collect", "quest_stat_stages",
 	"quest_stat_wins", "ui_back",
 ]
@@ -413,27 +413,100 @@ func _check_log_screen() -> void:
 	await _key(KEY_DOWN)
 	await _key(KEY_Z)
 	_expect(screen.is_open and screen.list.active and not pause.menu.active, "Uppdrag opens the log")
-	var entries: Array = _quests.list()
+
+	# A new game: Kom igång is the only quest under way. The four gated areas are locked, which the log does not show.
 	var rows: Array[String] = []
-	for entry: Dictionary in entries:
-		rows.append("%s|%s" % [entry.title, {&"open": "Pågår", &"done": "Klart", &"locked": "Låst"}[entry.status]])
+	for entry: Dictionary in _quests.list_with(&"open"):
+		rows.append("%s|Pågår" % entry.title)
 	var shown: Array[String] = []
 	for row: Dictionary in screen.list.rows:
 		shown.append("%s|%s" % [row.label, row.value])
-	_expect(shown == rows and shown.size() == 5, "the list shows the quests with their status (%s)" % str(shown))
+	_expect(shown == rows and shown == ["Kom igång|Pågår"], "the list shows the quest under way and nothing that has not begun (%s)" % str(shown))
+	_expect(_quests.status("d") == &"locked" and screen._open_entries.size() == 1 and screen._done_entries.is_empty(), "although the areas are locked, not hidden (%s)" % str(_quests.status("d")))
+	_expect(screen._next.text == "Kommentera nyhetsartikeln.", "under it, the step the player is on (%s)" % screen._next.text)
+
+	# Avklarade has nothing yet. There is no row for the cursor, so the Tillbaka row takes the keys.
+	await _key(KEY_RIGHT)
+	_expect(screen.view == 0 and screen.tab == 1 and not screen.list.visible and not screen.list.active, "Right opens Avklarade")
+	_expect(screen._empty.visible and screen._empty.text == "Inga avklarade uppdrag ännu." and screen.back.active and screen._next.text == "", "which says it is empty (%s)" % screen._empty.text)
+	await _key(KEY_RIGHT)
+	_expect(screen.view == 2 and screen.tab == 2 and not screen._empty.visible, "Right again opens Logg")
+	await _key(KEY_LEFT)
+	await _key(KEY_LEFT)
+	_expect(screen.view == 0 and screen.tab == 0 and screen.list.active and screen.list.index == 0 and not screen.back.active and not screen._empty.visible, "Left twice is back on Uppdrag")
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_expect(not paused and not screen.is_open, "Esc closes the log")
+
+	# The log has no way to empty the Uppdrag tab with eleven quests, so a log with every quest finished is made by hand: its tab
+	# says so and still switches.
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	screen.set("_open_entries", [] as Array[Dictionary])
+	screen._show_list(0, 0)
+	_expect(screen._empty.visible and screen._empty.text == "Inga pågående uppdrag." and screen.back.active and not screen.list.active, "with no quest under way Uppdrag says so (%s)" % screen._empty.text)
+	await _key(KEY_RIGHT)
+	_expect(screen.tab == 1 and screen.view == 0, "and Right still switches tab")
+	await _key(KEY_Z)
+	_expect(not screen.is_open and pause.menu.active and pause.is_open, "A on its Tillbaka row closes the log, the pause menu is back")
+	await _key(KEY_ESCAPE)
+	await _frames(2)
+	_expect(not paused and not pause.is_open, "Esc resumes")
+
+	# Marknad and Stationära datorer under way, Dagens fynd done.
+	for fact in ["region:M", "region:D", "region:F", "fynd_bargain", "bought_retail_gear"]:
+		_quests.note(fact)
+	await _frames(4)
+	_toasts.clear()
+	_expect(_ids_of(_quests.list_with(&"open")) == ["s", "m", "d"] and _ids_of(_quests.list_with(&"done")) == ["f"], "Quests.list_with sorts them by status (%s %s)" % [str(_ids_of(_quests.list_with(&"open"))), str(_ids_of(_quests.list_with(&"done")))])
+	_expect(_ids_of(_quests.list()) == ["s", "m", "f", "d", "g", "k", "o"], "list() still has the locked ones (%s)" % str(_ids_of(_quests.list())))
+	await _key(KEY_ESCAPE)
+	await _key(KEY_DOWN)
+	await _key(KEY_Z)
+	_expect(screen.is_open and screen.list.active and screen.tab == 0, "the log opens on Uppdrag")
+	rows = []
+	for entry: Dictionary in _quests.list_with(&"open"):
+		rows.append("%s|Pågår" % entry.title)
+	shown = []
+	for row: Dictionary in screen.list.rows:
+		shown.append("%s|%s" % [row.label, row.value])
+	_expect(shown == rows and shown.size() == 3, "the list shows the three quests under way with their status (%s)" % str(shown))
+	for id in ["f", "g", "k", "o"]:
+		_expect(not _labels(screen.list).has(Loc.text("quest_%s_title" % id)), "%s is not among them" % id)
 	_expect(screen._next.text == "Kommentera nyhetsartikeln.", "under it, the step the player is on (%s)" % screen._next.text)
 	await _key(KEY_DOWN)
-	_expect(screen._next.text == "Nå rangen Medlem.", "the line follows the cursor (%s)" % screen._next.text)
+	_expect(screen._next.text == Loc.text("quest_m_read"), "the line follows the cursor (%s)" % screen._next.text)
+
+	# The Avklarade tab.
+	await _key(KEY_RIGHT)
+	_expect(screen.view == 0 and screen.tab == 1 and screen.list.active and screen.list.index == 0 and not screen._empty.visible, "Right opens Avklarade")
+	_expect(_labels(screen.list) == [Loc.text("quest_f_title")] and screen.list.rows[0].value == "Klart", "it lists the finished quest, as Klart (%s)" % str(screen.list.rows))
+	_expect(screen._next.text == "", "with no step to go on with")
+	await _key(KEY_Z)
+	_expect(screen.view == 1 and screen.current == "f" and screen.step_labels.size() == 2, "A opens it with its two steps")
+	var done_color: Color = screen.step_labels[0].get_theme_color(&"font_color")
+	_expect(done_color == screen.step_labels[1].get_theme_color(&"font_color"), "both ticked")
+	await _key(KEY_RIGHT)
+	_expect(screen.current == "f", "Right has no other finished quest to go to (%s)" % screen.current)
+	await _key(KEY_X)
+	_expect(screen.view == 0 and screen.tab == 1 and screen.list.active, "B goes back to the Avklarade list")
 
 	# The Logg tab.
 	await _key(KEY_RIGHT)
-	_expect(screen.view == 2 and screen.back.active and not screen.list.active, "Right opens Logg")
+	_expect(screen.view == 2 and screen.tab == 2 and screen.back.active and not screen.list.active, "Right opens Logg")
 	var lines: Array[String] = []
 	for label: Label in screen._log_lines:
 		lines.append(label.text)
 	_expect(lines[1] == "Samlarobjekt: 0/5" and lines[2] == "Bossar: 0/4" and lines[3] == "Vunna diskussioner: 0" and lines[0].begins_with("Speltid: 0:"), "the tab shows the run's numbers (%s)" % str(lines))
+	await _key(KEY_RIGHT)
+	_expect(screen.view == 2 and screen.tab == 2, "there is no tab after it")
 	await _key(KEY_LEFT)
-	_expect(screen.view == 0 and screen.list.active and screen.list.index == 0, "Left goes back to the list")
+	_expect(screen.view == 0 and screen.tab == 1, "Left goes back to Avklarade")
+	await _key(KEY_LEFT)
+	_expect(screen.view == 0 and screen.tab == 0 and screen.list.active and screen.list.index == 0, "and to the list")
+	await _key(KEY_LEFT)
+	_expect(screen.tab == 0 and screen.list.active, "there is no tab before it")
 
 	# A quest in detail.
 	await _key(KEY_Z)
@@ -444,16 +517,16 @@ func _check_log_screen() -> void:
 	_expect(texts == ["Prata med Stammisen.", "Kommentera nyhetsartikeln.", "Svara på den obesvarade frågan.", "Gå ut och besök en annan sektion."], "with its four steps (%s)" % str(texts))
 	_expect(screen.step_labels[0].get_theme_color(&"font_color") != screen.step_labels[1].get_theme_color(&"font_color"), "the ticked one has another colour")
 	await _key(KEY_RIGHT)
-	_expect(screen.current == "d" and screen.step_labels.size() == 1, "Right shows the next quest (%s)" % screen.current)
+	_expect(screen.current == "m" and screen.step_labels.size() == 2, "Right shows the next quest under way (%s)" % screen.current)
 	await _key(KEY_LEFT)
 	await _key(KEY_LEFT)
-	_expect(screen.current == "o", "Left wraps to the last (%s)" % screen.current)
+	_expect(screen.current == "d", "Left wraps to the last of them (%s)" % screen.current)
 	await _key(KEY_X)
-	_expect(screen.view == 0 and screen.list.active and screen.list.index == 4, "B goes back to the list with the cursor on that quest (%d)" % screen.list.index)
+	_expect(screen.view == 0 and screen.tab == 0 and screen.list.active and screen.list.index == 2, "B goes back to the list with the cursor on that quest (%d)" % screen.list.index)
 	await _key(KEY_X)
 	_expect(not screen.is_open and pause.menu.active and pause.is_open and paused, "B on the list closes the log and the pause menu is back")
 	await _key(KEY_Z)
-	_expect(screen.is_open, "the log opens again from the cursor's row")
+	_expect(screen.is_open and screen.tab == 0, "the log opens again from the cursor's row, on Uppdrag")
 	await _key(KEY_ESCAPE)
 	await _frames(2)
 	_expect(not paused and not screen.is_open and not pause.is_open, "Esc closes the log and the pause menu together")
@@ -500,6 +573,15 @@ func _check_widths() -> void:
 	for key in ["quest_stat_time", "quest_stat_collect", "quest_stat_stages", "quest_stat_wins"]:
 		probe.text = Loc.text(key, {"time": "99:59:59", "count": 999, "n": 99})
 		_expect(16 + probe.get_combined_minimum_size().x <= PANEL_RIGHT, "%s fits the Logg tab" % key)
+	for key in ["quest_empty", "quest_empty_done"]:
+		probe.text = Loc.text(key)
+		_expect(16 + probe.get_combined_minimum_size().x <= PANEL_RIGHT, "%s fits the panel" % key)
+	# The three tab names, the gaps between them and an arrow beyond each end fit the screen's width.
+	var tabs_w := 2 * 16.0 + 2 * 14.0
+	for key in ["quest_menu_title", "quest_menu_done", "quest_menu_log"]:
+		probe.text = Loc.text(key)
+		tabs_w += probe.get_combined_minimum_size().x
+	_expect(tabs_w <= 320.0 - 2 * 8.0, "the three tabs fit the top row (%d px)" % tabs_w)
 	# The ending: every box line, the credits and the statistics fit 320 px (a credits line has the whole width).
 	var epilogue := Loc.series("ending_epilogue")
 	for n in epilogue.size():

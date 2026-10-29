@@ -8,7 +8,7 @@ extends Node
 ## player never ticks anything off: `refresh()` evaluates the conditions and keeps a step ticked once it has held.
 ##
 ## Like `Trade`, `Community` and `Session` this is a listener: the overworld, the markets and the profile know nothing of
-## it. It tells `QuestToast` what to show (`toast`), the log screen (`QuestScreen`) reads `list()` and `stats()`, and the
+## it. It tells `QuestToast` what to show (`toast`), the log screen (`QuestScreen`) reads `list_with()` and `stats()`, and the
 ## save carries the section `quests`.
 
 ## A quest started (its gate opened, or the player came to its area).
@@ -206,11 +206,22 @@ func entry(quest_id: String) -> Dictionary:
 	return {"id": quest_id, "title": Loc.text("quest_%s_title" % quest_id), "status": state, "steps": steps}
 
 
-## The quests the log lists: everything but the hidden ones.
+## The quests that are known to the log: everything but the hidden ones, a locked quest (its gate not met) included.
 func list() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for quest in _quests:
 		if status(quest.id) != STATUS_HIDDEN:
+			out.append(entry(quest.id))
+	return out
+
+
+## The entries of the quests with one status, in log order: the log screen's Uppdrag tab is `list_with(STATUS_OPEN)` and its
+## Avklarade tab `list_with(STATUS_DONE)`. A locked quest and a hidden one are on neither, so the player sees a quest only once it
+## has started.
+func list_with(wanted: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for quest in _quests:
+		if status(quest.id) == wanted:
 			out.append(entry(quest.id))
 	return out
 

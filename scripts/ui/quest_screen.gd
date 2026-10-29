@@ -1,14 +1,17 @@
 # res://scripts/ui/quest_screen.gd
 class_name QuestScreen
 extends MenuScreen
-## The quest log (S14, docs/GDD-tech.md section 21): the screen behind "Uppdrag" in the pause menu. Two tabs, Uppdrag and
-## Logg (Left and Right switch). Uppdrag lists the quests with their status (Pågår, Klart, Låst) and the step the player is
-## on; A opens one quest with its steps ticked off, Left and Right then move to the next or previous quest, B goes back.
-## Logg shows the run's numbers: play time, collectibles, boss stages, battles won. B on the list closes the screen.
+## The quest log (S14, docs/GDD-tech.md section 21): the screen behind "Uppdrag" in the pause menu. Three tabs, Uppdrag,
+## Avklarade and Logg (Left and Right switch). Uppdrag lists the quests that are under way (Pågår) and the step the player is
+## on; a quest that has not started is not there, nor anywhere, until it does. Avklarade lists the finished ones (Klart). A opens
+## one quest with its steps ticked off, Left and Right then move to the next or previous quest of that tab, B goes back.
+## Logg shows the run's numbers: play time, collectibles, boss stages, battles won. B on a list closes the screen.
 ##
-## It reads `Quests` (`list()`, `entry()`, `stats()`) when it opens and owns nothing.
+## It reads `Quests` (`list_with()`, `stats()`) when it opens and owns nothing.
 
 enum View { LIST, DETAIL, LOG }
+## The tab that is shown, or that a quest in detail was opened from.
+enum Tab { OPEN, DONE, LOG }
 
 ## The panel is nearly as wide as the screen: a step is up to 36 characters of 8 px, and its checkbox comes before it.
 const PANEL_AT := Vector2(2, 20)
@@ -29,11 +32,11 @@ var view := View.LIST
 var list: MenuList
 var back: MenuList
 var current := ""
+var tab := Tab.OPEN
 ## The lines the screen shows now, for the checks.
 var step_labels: Array[Label] = []
 
-var _tab_quests: Label
-var _tab_log: Label
+var _tabs: Array[Label] = []
 var _arrow_left: Label
 var _arrow_right: Label
 var _underline: ColorRect
@@ -45,14 +48,17 @@ var _detail_title: Label
 var _detail_status: Label
 var _log: Control
 var _log_lines: Array[Label] = []
+var _open_entries: Array[Dictionary] = []
+var _done_entries: Array[Dictionary] = []
+## The quests of the tab that is shown.
 var _entries: Array[Dictionary] = []
 
 
 func _build() -> void:
 	make_ink(root)
 	_arrow_left = make_label(root, "<", Vector2.ZERO, Palette.STEEL)
-	_tab_quests = make_label(root, Loc.text("quest_menu_title"), Vector2.ZERO)
-	_tab_log = make_label(root, Loc.text("quest_menu_log"), Vector2.ZERO)
+	for key in ["quest_menu_title", "quest_menu_done", "quest_menu_log"]:
+		_tabs.append(make_label(root, Loc.text(key), Vector2.ZERO))
 	_arrow_right = make_label(root, ">", Vector2.ZERO, Palette.STEEL)
 	_underline = ColorRect.new()
 	_underline.color = Palette.GOLD
@@ -66,7 +72,7 @@ func _build() -> void:
 	list.adjusted.connect(func(_i: int, step: int) -> void: _switch_tab(step))
 	list.moved.connect(_show_next)
 	root.add_child(list)
-	_empty = make_label(root, Loc.text("quest_empty"), INNER_AT, Palette.STEEL)
+	_empty = make_label(root, "", INNER_AT, Palette.STEEL)
 	_next = make_label(root, "", Vector2(PANEL_AT.x + 4, NEXT_Y), Palette.GOLD)
 	_detail = Control.new()
 	_detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -90,8 +96,9 @@ func _build() -> void:
 
 func _opened() -> void:
 	_place_tabs()
-	_entries = quests.list() if quests != null else []
-	_show_list(0)
+	_open_entries = quests.list_with(Quests.STATUS_OPEN) if quests != null else []
+	_done_entries = quests.list_with(Quests.STATUS_DONE) if quests != null else []
+	_show_list(Tab.OPEN, 0)
 
 
 func _closed() -> void:
@@ -101,22 +108,29 @@ func _closed() -> void:
 
 # ---- the views ----
 
-func _show_list(start: int) -> void:
+func _show_list(which: Tab, start: int) -> void:
 	view = View.LIST
+	tab = which
+	_entries = _open_entries if which == Tab.OPEN else _done_entries
 	current = ""
-	_set_tab(true)
+	_set_tab()
 	_detail.visible = false
 	_log.visible = false
-	back.visible = false
-	back.active = false
 	var rows: Array[Dictionary] = []
 	for entry in _entries:
 		rows.append({"label": entry.title, "value": _tag(entry.status)})
-	_empty.visible = rows.is_empty()
-	list.visible = not rows.is_empty()
-	if not rows.is_empty():
+	var has_rows := not rows.is_empty()
+	_empty.text = Loc.text("quest_empty" if which == Tab.OPEN else "quest_empty_done")
+	_empty.visible = not has_rows
+	list.visible = has_rows
+	if has_rows:
 		list.set_rows(rows, LIST_WIDTH, clampi(start, 0, rows.size() - 1))
-	list.active = not rows.is_empty()
+	list.active = has_rows
+	# A tab with no quest has no row for the cursor, so the Tillbaka row takes Left, Right and B.
+	if not has_rows:
+		back.set_rows([{"label": Loc.text("ui_back")}] as Array[Dictionary], 120)
+	back.visible = not has_rows
+	back.active = not has_rows
 	_show_next()
 
 
@@ -159,7 +173,8 @@ func _show_detail(index: int) -> void:
 
 func _show_log() -> void:
 	view = View.LOG
-	_set_tab(false)
+	tab = Tab.LOG
+	_set_tab()
 	list.active = false
 	list.visible = false
 	_empty.visible = false
@@ -190,25 +205,28 @@ func _on_back() -> void:
 	if view == View.DETAIL:
 		var index := _index_of(current)
 		_clear_detail()
-		_show_list(index)
+		_show_list(tab, index)
 	else:
 		close()
 
 
-## Left and Right under a detail move to the neighbouring quest; under the log they go back to the list.
+## Left and Right under a detail move to the neighbouring quest of its tab; under the log, or a tab with no quest, they switch tab.
 func _step_view(step: int) -> void:
 	if view == View.DETAIL:
 		_clear_detail()
 		_show_detail(_index_of(current) + step)
-	elif view == View.LOG:
+	else:
 		_switch_tab(step)
 
 
 func _switch_tab(step: int) -> void:
-	if view == View.LIST and step > 0:
+	var to := clampi(tab + step, Tab.OPEN, Tab.LOG) as Tab
+	if to == tab:
+		return
+	if to == Tab.LOG:
 		_show_log()
-	elif view == View.LOG and step < 0:
-		_show_list(0)
+	else:
+		_show_list(to, 0)
 
 
 func _clear_detail() -> void:
@@ -227,25 +245,26 @@ func _index_of(quest_id: String) -> int:
 
 # ---- drawing helpers ----
 
-## The two tab names side by side in the middle of the top row, with an arrow beyond each end.
+## The tab names side by side in the middle of the top row, with an arrow beyond each end.
 func _place_tabs() -> void:
 	var gap := 16.0
-	var w1 := _tab_quests.get_combined_minimum_size().x
-	var w2 := _tab_log.get_combined_minimum_size().x
-	var x := roundf((Game.VIEW_SIZE.x - (w1 + gap + w2)) / 2.0)
-	_tab_quests.position = Vector2(x, TABS_Y - TEXT_RISE)
-	_tab_log.position = Vector2(x + w1 + gap, TABS_Y - TEXT_RISE)
+	var total := gap * (_tabs.size() - 1)
+	for label in _tabs:
+		total += label.get_combined_minimum_size().x
+	var x := roundf((Game.VIEW_SIZE.x - total) / 2.0)
 	_arrow_left.position = Vector2(x - 14, TABS_Y - TEXT_RISE)
-	_arrow_right.position = Vector2(x + w1 + gap + w2 + 6, TABS_Y - TEXT_RISE)
+	for label in _tabs:
+		label.position = Vector2(x, TABS_Y - TEXT_RISE)
+		x += label.get_combined_minimum_size().x + gap
+	_arrow_right.position = Vector2(x - gap + 6, TABS_Y - TEXT_RISE)
 
 
-func _set_tab(quests_tab: bool) -> void:
-	_tab_quests.add_theme_color_override(&"font_color", Palette.GOLD if quests_tab else Palette.MIST)
-	_tab_log.add_theme_color_override(&"font_color", Palette.MIST if quests_tab else Palette.GOLD)
-	var tab := _tab_quests if quests_tab else _tab_log
-	var width := tab.get_combined_minimum_size().x
-	_underline.position = Vector2(tab.position.x, TABS_Y + 9)
-	_underline.size = Vector2(width, 1)
+func _set_tab() -> void:
+	for i in _tabs.size():
+		_tabs[i].add_theme_color_override(&"font_color", Palette.GOLD if i == tab else Palette.MIST)
+	var label := _tabs[tab]
+	_underline.position = Vector2(label.position.x, TABS_Y + 9)
+	_underline.size = Vector2(label.get_combined_minimum_size().x, 1)
 
 
 func _add_box(at: Vector2, ticked: bool) -> void:
@@ -262,8 +281,6 @@ static func _tag(status: StringName) -> String:
 	match status:
 		Quests.STATUS_DONE:
 			return Loc.text("quest_status_done")
-		Quests.STATUS_LOCKED:
-			return Loc.text("quest_status_locked")
 	return Loc.text("quest_status_open")
 
 
@@ -271,6 +288,4 @@ static func _tag_color(status: StringName) -> Color:
 	match status:
 		Quests.STATUS_DONE:
 			return Palette.LIME
-		Quests.STATUS_LOCKED:
-			return Palette.STEEL
 	return Palette.GOLD
