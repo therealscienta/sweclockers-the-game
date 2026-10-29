@@ -46,6 +46,7 @@ var _trade: Node
 var _session: Node
 var _rooms: Dictionary = {}
 var _played := false
+var _rows_checked := false  ## the row layout part ran to its end
 
 
 func _initialize() -> void:
@@ -79,6 +80,8 @@ func _initialize() -> void:
 	await _check_card_layout()
 	_check_price_lengths()
 	_check_strip_layout()
+	await _check_row_layout()
+	_expect(_rows_checked, "the row layout part ran to the end")
 	await _check_review_d()
 	await _check_volt()
 	_main.queue_free()
@@ -1494,6 +1497,65 @@ func _check_strip_layout() -> void:
 	_expect(not screen._strip_mode and not screen._strips[0].visible and screen._list.size.y == 6 * screen.ROW + screen.FRAME * 2, "a market list opened without strips stays text rows (%d px)" % int(screen._list.size.y))
 	_expect(screen._row_labels[0].position == Vector2(screen.TEXT_X, screen.FRAME - screen.TEXT_RISE) and not screen._row_labels[0].clip_text and screen._cursor_sprite.visible, "with its text and cursor where they were")
 	screen.close()
+
+
+## Part 4c: no text row of the bag runs into its right-hand text. "Kylare: Kompressorkylare VapoKyl" once ran under "Utrustad"
+## on the equipment list (29 Oct) and neither could be read: a worn piece's row has no tag and shows every gear name whole, and a
+## row too long for its room (a cableless piece, a long name beside its count) is cut with an ellipsis, measured on the labels the
+## screen draws.
+func _check_row_layout() -> void:
+	var screen: Node = _trade.screen
+	var cut := 0
+	for item in CsvTable.rows("res://data/items.csv"):
+		if not _items.is_gear(item.id):
+			continue
+		var slot := String(_items.effects(item.id).slot)
+		for cable in [true, false]:
+			_fresh_game()
+			if cable:
+				_bag.add("key_kabel", "bra_produkt")
+			_bag.add(item.id, "toppklass", 1, {} if cable else {"nocable": true})
+			_bag.equip(_bag.stacks.size() - 1)
+			var rows: Array[Dictionary] = _trade._bag_rows()
+			var slot_row: Dictionary = {}
+			for i in rows.size():
+				if _trade._targets[i].kind == "slot" and _trade._targets[i].slot == slot:
+					slot_row = rows[i]
+			var label := String(slot_row.get("label", ""))
+			var shown: String = screen.fit_text(label, screen.row_room(slot_row))
+			if cable:
+				_expect(String(slot_row.get("right", "?")) == "" and shown == label and label.contains(Loc.text("item_%s_name" % item.id)), "%s worn: its row shows the whole name with no tag ('%s')" % [item.id, shown])
+			elif shown != label:
+				cut += 1
+				_expect(shown.ends_with(screen.ELLIPSIS) and screen.text_width(shown) <= screen.row_room(slot_row), "%s worn without the cable: the row is cut to its room ('%s')" % [item.id, shown])
+	_expect(cut > 0, "some cableless pieces are cut to fit (%d)" % cut)
+	# The drawn labels: a worn VapoKyl whole, a worn cableless Stabil 750 cut, a cableless dualcore beside its count.
+	_fresh_game()
+	await _stand(Vector2i(10, 5), Vector2i.UP, "S1")
+	for entry in [["cool_vapokyl", "toppklass", 1, {}], ["psu_stabil", "bra_produkt", 1, {"nocable": true}]]:
+		_bag.add(entry[0], entry[1], entry[2], entry[3])
+		_bag.equip(_bag.stacks.size() - 1)
+	_bag.add("chip_dualcore", "missar_malet", _game.const_int("STACK_MAX"), {"nocable": true})
+	await _tap(&"btn_b")
+	await _wait_screen()
+	var whole := "%s: %s" % [Loc.text(_items.SLOT_KEYS["cooler"]), Loc.text("item_cool_vapokyl_name")]
+	var drawn: Array[String] = []
+	var ellipses := 0
+	for i in screen.MAX_ROWS:
+		var label: Label = screen._row_labels[i]
+		if not label.visible:
+			continue
+		drawn.append(label.text)
+		ellipses += 1 if label.text.ends_with(screen.ELLIPSIS) else 0
+		var right: String = screen._row_rights[i].text
+		var limit: float = screen.RIGHT_EDGE - (screen.text_width(right) + screen.ROW_GAP if right != "" else 0.0)
+		_expect(label.position.x + screen.text_width(label.text) <= limit, "the row '%s' ends clear of '%s' (%d px, limit %d)" % [label.text, right, int(label.position.x + screen.text_width(label.text)), int(limit)])
+	_expect(drawn.has(whole), "the cooler's row reads '%s' whole (%s)" % [whole, str(drawn)])
+	_expect(ellipses >= 1, "and a row too long is cut with an ellipsis (%s)" % str(drawn))
+	await _close_screen()
+	await _frames(40)
+	_fresh_game()
+	_rows_checked = true
 
 
 func _check_battle_items() -> void:
