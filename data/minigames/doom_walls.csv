@@ -1,8 +1,9 @@
 glyph,kind,file,col,row,notes
-1,wall,res://assets/tiles/ts_st_beige.png,15,0,"Stand-in until the forge draws the fridge's own walls (PR 2): Beigetornet's stage ground"
-2,wall,res://assets/tiles/ts_st_troll.png,15,0,Stand-in: Stortrollet's stage ground
-3,wall,res://assets/tiles/ts_st_gpu.png,15,0,Stand-in: GrillForce's grille
-D,door,res://assets/tiles/ts_st_beige.png,8,1,"A door: it rises into the ceiling when the player or a foe walks into it, and stays open"
-L,locked,res://assets/tiles/ts_st_troll.png,8,1,A door that only the player with Modkortet opens
-S,secret,res://assets/tiles/ts_st_beige.png,15,0,"A secret wall: it looks like wall 1 and sinks into the floor when the player walks into it"
-X,exit,res://assets/tiles/ts_st_beige.png,9,1,"The LÖST switch: walking into it clears the page"
+1,wall,res://assets/tiles/ts_md_walls.png,0,0,"The enamel of the Vitvaror thread: a fridge's white panel with its seam and vent (tools/forge_art/fridge.py)"
+2,wall,res://assets/tiles/ts_md_walls.png,1,0,"Brushed steel with rivets: the kitchen hall and its pillars"
+3,wall,res://assets/tiles/ts_md_walls.png,2,0,"Freezer frost: the freezer hall, its corridor and Modkortet's room"
+4,wall,res://assets/tiles/ts_md_walls.png,3,0,"Enamel with a note pinned to it: the last room, a post on the thread's wall"
+D,door,res://assets/tiles/ts_md_walls.png,4,0,"A steel door: it rises into the ceiling when the player or a foe walks into it, and stays open"
+L,locked,res://assets/tiles/ts_md_walls.png,5,0,"The door with a violet moderator band and a card reader: only the player with Modkortet opens it"
+S,secret,res://assets/tiles/ts_md_walls.png,6,0,"A secret wall: the enamel with a hairline crack, which sinks into the floor when the player walks into it"
+X,exit,res://assets/tiles/ts_md_walls.png,7,0,"The LÖST switch, a lime button with a check mark: walking into it clears the page"
