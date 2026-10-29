@@ -202,6 +202,19 @@ def chip_karnkraft() -> list[str]:
     return c.rows()
 
 
+def chip_guld() -> list[str]:
+    """Guldexemplaret (Kisellotteriet, Pastamannen's quest): a delidded chip, its lid gone, the bare die a gold frame round a
+    shining pool of liquid metal, a paper sparkle beside it, gold pins. Colours: 0 ink, 3 mist, 4 paper, a gold."""
+    c = Canvas(16, 16)
+    _chip_body(c, 2, 2, 13, 13)
+    c.rect(5, 5, 10, 10, "a")                            # the bare die
+    c.rect(6, 6, 9, 9, "4")                              # the liquid metal on it
+    c.pts("a", (7, 7), (8, 8))                           # its shine
+    c.pts("4", (11, 10), (10, 11), (11, 11), (12, 11), (11, 12))   # a golden sample's sparkle
+    c.outline("0")
+    return c.rows()
+
+
 def chip_intal() -> list[str]:
     """Intal Kärna 9: a chip under a navy heat spreader with a sky lit edge, and a square navy flag on a pole planted on its
     top right (the Intal shape). Colours: 0 ink, 3 mist, d navy, e sky (the lit edge of the cap, the pins, the flag's glint)."""
@@ -276,6 +289,23 @@ def cool_orkan() -> list[str]:
     return c.rows()
 
 
+def cool_vapokyl() -> list[str]:
+    """Kompressorkylare VapoKyl (the Doom quest's reward): a steel compressor unit with mist vent slits, an ink hose that bends up
+    out of it and across into a mist evaporator head with sky frost on it. The hose goes in after the outline, so it stays two
+    pixels thick. Colours: 0 ink, 2 steel, 3 mist, e sky."""
+    c = Canvas(16, 16)
+    c.rect(1, 9, 11, 14, "2")                            # the compressor unit
+    for y in (11, 13):
+        c.rect(3, y, 9, y, "3")                          # its vents
+    c.rect(10, 2, 14, 6, "3")                            # the evaporator head on the chip
+    c.rect(10, 2, 14, 2, "e")                            # frost on it
+    c.pts("e", (12, 3), (11, 4), (14, 4), (13, 6))
+    c.outline("0")
+    c.rect(3, 3, 4, 7, "0")                              # the insulated hose, up out of the unit
+    c.rect(5, 3, 8, 4, "0")                              # and across into the head
+    return c.rows()
+
+
 def psu_stabil() -> list[str]:
     """Nätagg Stabil 750: a mist box with three steel vent slits and a gold label, and a steel cable bundle leaving it
     for a gold plug. Colours: 0 ink, 3 mist, 2 steel, a gold."""
@@ -288,6 +318,22 @@ def psu_stabil() -> list[str]:
     c.rect(12, 6, 13, 9, "2")
     c.rect(11, 6, 12, 6, "2")
     c.rect(13, 3, 14, 5, "a")
+    c.outline("0")
+    return c.rows()
+
+
+def psu_platina() -> list[str]:
+    """Nätagg Platina 1000 (Gemtestet's reward): the shape of the Stabil 750 in a dusk box with steel vent slits, a paper
+    platinum label and a paper plug at the end of the steel bundle. Colours: 0 ink, 1 dusk, 2 steel, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(1, 3, 10, 13, "1")
+    for y in (5, 7, 9):                                  # vent slits
+        c.rect(3, y, 8, y, "2")
+    c.rect(3, 11, 8, 12, "4")                            # the platinum label
+    c.rect(11, 8, 12, 9, "2")                            # the bundle: out of the box, up, to the plug
+    c.rect(12, 6, 13, 9, "2")
+    c.rect(11, 6, 12, 6, "2")
+    c.rect(13, 3, 14, 5, "4")
     c.outline("0")
     return c.rows()
 
@@ -441,6 +487,23 @@ def junk_guldkabel() -> list[str]:
     return c.rows()
 
 
+def key_gem() -> list[str]:
+    """Gem (Gemtestet): a steel paperclip standing on end, drawn as the Gem spiral of four mist legs and three bends (the
+    small one and the big one at the top, the middle one at the bottom), outlined in ink with a paper glint.
+    Colours: 0 ink, 3 mist, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(5, 1, 9, 1, "3")                              # the big bend, over everything
+    c.rect(4, 2, 4, 12, "3")                             # the outer left leg, full height
+    c.rect(10, 2, 10, 10, "3")                           # the outer right leg, the free end
+    c.rect(5, 13, 7, 13, "3")                            # the bottom bend
+    c.rect(8, 4, 8, 12, "3")                             # up the middle
+    c.px(7, 3, "3")                                      # the small bend
+    c.rect(6, 4, 6, 10, "3")                             # the inner leg, the other free end
+    c.pts("4", (5, 1), (4, 3), (4, 4))                   # glint
+    c.outline("0")
+    return c.rows()
+
+
 def key_turbostol() -> list[str]:
     """Turbostolen: an overclocked gaming chair seen from the front, a steel backrest with a mist headrest and a lime RGB strip down each
     edge, a mist seat, a gas lift and a five-star base on casters. Colours: 0 ink, 2 steel, 3 mist, c lime."""
@@ -461,6 +524,23 @@ def key_turbostol() -> list[str]:
     return c.rows()
 
 
+def key_kylskap() -> list[str]:
+    """Kylskåpet (the Doom quest): a paper-white fridge from the front, a veteran of the old Vitvaror thread, with a mist side, the seam
+    of the freezer door and two handles, a small red screen on its door with a horned ink face, the game it runs, and two ink feet under it.
+    The feet go in after the outline, so they stay one pixel. Colours: 0 ink, 3 mist, 4 paper, 8 red."""
+    c = Canvas(16, 16)
+    c.rect(3, 1, 12, 13, "4")                            # the body
+    c.rect(12, 1, 12, 13, "3")                           # its shaded side
+    c.rect(3, 5, 11, 5, "3")                             # the seam under the freezer door
+    c.rect(4, 2, 4, 3, "3")                              # the freezer handle
+    c.rect(4, 7, 4, 10, "3")                             # the door handle
+    c.rect(6, 7, 10, 10, "8")                            # the screen on the door
+    c.pts("0", (6, 7), (10, 7), (7, 8), (9, 8), (8, 10))  # a horned face, what runs on it
+    c.outline("0")
+    c.pts("0", (4, 15), (11, 15))                        # the feet
+    return c.rows()
+
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
@@ -474,16 +554,21 @@ ASSETS = [
     Asset("chip_dualcore", {"icon": [chip_dualcore()]}),
     Asset("chip_quadcore", {"icon": [chip_quadcore()]}),
     Asset("chip_karnkraft", {"icon": [chip_karnkraft()]}),
+    Asset("chip_guld", {"icon": [chip_guld()]}),
     Asset("chip_intal", {"icon": [chip_intal()]}),
     Asset("chip_amdo", {"icon": [chip_amdo()]}),
     Asset("chip_nvidja", {"icon": [chip_nvidja()]}),
     Asset("cool_orkan", {"icon": [cool_orkan()]}),
+    Asset("cool_vapokyl", {"icon": [cool_vapokyl()]}),
     Asset("psu_stabil", {"icon": [psu_stabil()]}),
+    Asset("psu_platina", {"icon": [psu_platina()]}),
     Asset("key_monsterkort", {"icon": [key_monsterkort()]}),
     Asset("key_kabel", {"icon": [key_kabel()]}),
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
     Asset("key_turbostol", {"icon": [key_turbostol()]}),
+    Asset("key_kylskap", {"icon": [key_kylskap()]}),
+    Asset("key_gem", {"icon": [key_gem()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

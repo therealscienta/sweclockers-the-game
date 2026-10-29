@@ -9,16 +9,21 @@ item_con_voltpryl_name,Voltpryl,"Item name for con_voltpryl (from data/items.csv
 item_chip_dualcore_name,Överklockad dualcore,"Item name for chip_dualcore (from data/items.csv name_sv, kept as written).",24
 item_chip_quadcore_name,Hyfsad quadcore,"Item name for chip_quadcore (from data/items.csv name_sv, kept as written).",24
 item_chip_karnkraft_name,Kärnkraft 8,"Item name for chip_karnkraft (from data/items.csv name_sv, kept as written).",24
+item_chip_guld_name,Guldexemplaret,"Item name for chip_guld (from data/items.csv name_sv, kept as written): the reward of Kisellotteriet, Pastamannen's quest, a chip he delidded (lid off, liquid metal under it) that turned out a golden sample, the silicon lottery's top prize.",24
 item_chip_intal_name,Intal Kärna 9,"Item name for chip_intal (from data/items.csv name_sv, kept as written).",24
 item_chip_amdo_name,AMDÖ Trådrivaren,"Item name for chip_amdo (from data/items.csv name_sv, kept as written).",24
 item_chip_nvidja_name,GrillForce Spis 60,"Item name for chip_nvidja (from data/items.csv name_sv, kept as written).",24
 item_cool_orkan_name,Luftkylare Orkan,"Item name for cool_orkan (from data/items.csv name_sv, kept as written).",24
+item_cool_vapokyl_name,Kompressorkylare VapoKyl,"Item name for cool_vapokyl (from data/items.csv name_sv, kept as written): the Doom quest's reward, a phase-change cooler that works like a fridge, the type the forum's old FAQ on kompressorkylning was about. VapoKyl is a parody of the commercial compressor coolers of that time (no real name, no logo).",24
 item_psu_stabil_name,Nätagg Stabil 750,"Item name for psu_stabil (from data/items.csv name_sv, kept as written).",24
+item_psu_platina_name,Nätagg Platina 1000,"Item name for psu_platina (from data/items.csv name_sv, kept as written): the reward of Gemtestet, the spare power supply Chassifrågaren panic-bought. Platina is the efficiency label, no brand.",24
 item_key_monsterkort_name,Monsterkortet,"Item name for key_monsterkort (from data/items.csv name_sv, kept as written).",24
 item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv name_sv, kept as written).",24
 item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
 item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
 item_key_turbostol_name,Turbostolen,Item name for key_turbostol (V8): the overclocked gaming chair Stammisen sends after boss 2. Kept as written in data/items.csv name_sv.,24
+item_key_kylskap_name,Kylskåpet,"Item name for key_kylskap (from data/items.csv name_sv): the key item of the Doom quest, a whole fridge with a small screen on its door that a modder flashed to run Doom. A veteran of the forum's old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real titles or names). Definite form, like Turbostolen. Kept as written.",24
+item_key_gem_name,Gem,"Item name for key_gem (from data/items.csv name_sv): the paperclip Regelvakten lends for Gemtestet, the paperclip test of a power supply (a wire between the green pin and a black one of the 24-pin plug starts it without a motherboard; PSU makers suggest it themselves). Kept as written.",24
 item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
 item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
 item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
@@ -35,16 +40,21 @@ item_con_voltpryl_desc,"Slår hårt, men smäller ibland.\nVad kan gå fel?","In
 item_chip_dualcore_desc,"Två kärnor, ett brännmärke och stor\ntro på framtiden.","Inventory description for chip_dualcore, two lines max. Missar målet grade.",72
 item_chip_quadcore_desc,Fyra kärnor och inga överraskningar.\nPrecis som tanken var.,"Inventory description for chip_quadcore, two lines max.",72
 item_chip_karnkraft_desc,Åtta kärnor och en elräkning som\nsyns från rymden.,"Inventory description for chip_karnkraft, two lines max.",72
+item_chip_guld_desc,"Deliddad, flytande metall under\nlocket. Vann kisellotteriet.","Inventory description for chip_guld, two lines max. Delidded, liquid metal under the lid; it won the silicon lottery.",72
 item_chip_intal_desc,Blå kåpa och liten flagga. Fansen\ntar hand om resten.,"Inventory description for chip_intal, two lines max.",72
 item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Fler\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
 item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"Inventory description for chip_nvidja, two lines max.",72
 item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
+item_cool_vapokyl_desc,"Minusgrader på kärnan. Läs FAQ:n\nförst, annars kommer kondensen.","Inventory description for cool_vapokyl, two lines max. Sub-zero on the core; the FAQ is the forum's old one on compressor cooling, and condensation is the classic warning of the hobby.",72
 item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
+item_psu_platina_desc,"Panikköpt, aldrig inkopplat. Han\nkollade strömbrytaren efteråt.","Inventory description for psu_platina, two lines max. Panic-bought, never plugged in; he checked the switch afterwards.",72
 item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. Troligen.,"Inventory description for key_monsterkort, two lines max. Both the real Toppklass card and the Undvik decoy share this name and text.",72
 item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72
 item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72
 item_key_returkvitto_desc,"Ett kvitto med pil. Lämna tillbaka\nett köp, en gång.","Inventory description for key_returkvitto, two lines max.",72
 item_key_turbostol_desc,Överklockad gamingstol med hjul.\nRullar inte in i trådar.,"Inventory description for key_turbostol, two lines max. The effect line above it (item_effect_ride_on) says the speed, so this one does not.",72
+item_key_kylskap_desc,Ett kylskåp med en skärm på dörren.\nRyms i väskan. Fråga inte hur.,"Inventory description for key_kylskap, two lines max. The effect line above it (item_effect_doom_runs) says it runs Doom, so this one does not. A whole fridge in the bag is the joke, as absurd as the Turbostolen.",72
+item_key_gem_desc,"Ett gem, uträtat för gemtestet.\nLånat av Regelvakten.","Inventory description for key_gem, two lines max.",72
 item_col_forsta_gilla_desc,"Din första upp-tumme, inramad. Där\nbörjade allt.","Inventory description for col_forsta_gilla, two lines max.",72
 item_col_diskett_desc,"1,44 MB ren nostalgi. Går inte att\nläsa.","Inventory description for col_diskett, two lines max.",72
 item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory description for col_flakt, two lines max.",72
@@ -78,6 +88,10 @@ item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömk
 item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
 item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36
 item_effect_none,"Ingen effekt, bara stolthet",Effect line for collectibles.,36
+item_effect_doom_runs,Kör Doom,"Effect line of Kylskåpet (effect doom:runs): what it does, and all it does.",36
+item_key_kylskap_found_1,Vid grinden står ett kylskåp med en\nliten skärm på dörren. Det surrar.,"Narrator box, no speaker, box 1 of 2 when the player steps on Kylskåpet at the closed gate of Modifikationer (Trade plays item_<id>_found before ui_pickup_item).",72
+item_key_kylskap_found_2,En lapp: Benchmarkat i vitvarutråden\nen första april. Nu flashat med\nDoom. Ta hand om det. /En moddare,"Narrator box, box 2 of 2 at the pickup: the note the modder left at the gate, signed forum style. The fridge was benchmarked in the old Vitvaror thread (appliances discussed like PC hardware, an April Fools section: theme only, no real thread title or member) and then flashed to run Doom. Then ui_pickup_item says what was taken.",108
+item_key_kylskap_use,Doom startar på dörrens skärm. Det\nsurrar och håller kylan. Av igen.,Narrator box when the player presses A on Kylskåpet in the bag (a key item whose effect is doom). It runs Doom on its door display and stays a fridge.,72
 item_con_voltpryl_hit,Mer volt! Inlägget går i taket.\n{n} i skada.,"Battle: the Voltpryl hit, after ""Du använder Voltpryl."" {n} is the damage. It cannot miss and cannot crit.",72
 item_con_voltpryl_boom,Det smäller! Allt blir en ljusshow.\n-{hp} HP.,"Battle: the Voltpryl backfires (VOLT_BACKFIRE_CHANCE). {hp} is the HP lost. Callback to the Överklockaren brag ""Den blev en ljusshow.""",72
 item_con_voltpryl_boom_safe,Det smäller! Men du klarar dig\nutan en skråma.,"Battle: the Voltpryl backfires and costs no HP (the Konami invincibility, or 1 HP left).",72

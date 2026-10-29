@@ -78,6 +78,7 @@ func _check_house_npcs() -> void:
 	var d := _dialogue
 	var firsts := {"joke_s2": "met_rules_s2", "newbie_s3": "met_newbie_s3", "joke_s4": "met_bugs_s4", "joke_m3": "met_wanted_m3",
 		"joke_f4": "met_receipts_f4", "joke_d4": "met_chassis_d4", "joke_g4": "met_hotcard_g4", "joke_k4": "met_paste_k4"}
+	var seconds := {"joke_s4": "met_doom_s4", "joke_k4": "met_delid_k4"}
 	for id: String in firsts:
 		d.flags.clear()
 		var row: Dictionary = d._find_row(id)
@@ -85,13 +86,17 @@ func _check_house_npcs() -> void:
 		var boxes := Loc.series(String(row.get("text", "")))
 		_expect(not boxes.is_empty() and Loc.text(boxes[-1]).begins_with("Signatur: "), "%s: the first talk ends with a forum signature" % id)
 		d.flags[firsts[id]] = true
+		if seconds.has(id):  # a second talk said once, before the rotation: Buggjägaren's Doom suggestion, Pastamannen's Kisellotteriet
+			var second: Dictionary = d._find_row(id)
+			_expect(String(second.get("kind", "")) == "boxes" and String(second.get("sets", "")) == seconds[id], "%s: the second talk is boxes that set %s" % [id, seconds[id]])
+			d.flags[seconds[id]] = true
 		_expect(String(d._find_row(id).get("kind", "")) == "rotate", "%s: later talks are a rotation" % id)
 	# Which entries a rotation plays under a set of flags: [id, flags, keys that play, keys that do not].
 	var cases: Array[Array] = [
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_1", "npc_hub_rules_7"], ["npc_hub_rules_warned", "npc_hub_rules_escaped", "npc_hub_rules_saved"]],
 		["joke_s2", ["met_rules_s2", "mod_warned", "mod_escaped", "boss_4"], ["npc_hub_rules_warned", "npc_hub_rules_escaped", "npc_hub_rules_saved"], []],
-		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_1", "npc_hub_bugs_6"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"]],
-		["joke_s4", ["met_bugs_s4", "cheat_konami", "boss_4"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"], []],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_1", "npc_hub_bugs_6"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "cheat_konami", "boss_4"], ["npc_hub_bugs_cheat", "npc_hub_bugs_troll"], []],
 		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_1", "npc_marknad_wanted_hint_tells"], ["npc_marknad_wanted_beige"]],
 		["joke_m3", ["met_wanted_m3", "boss_1"], ["npc_marknad_wanted_beige"], []],
 		["joke_f4", ["met_receipts_f4"], ["npc_fynd_receipts_1", "npc_fynd_receipts_hint_warranty"], []],
@@ -99,16 +104,17 @@ func _check_house_npcs() -> void:
 		["joke_d4", ["met_chassis_d4", "boss_1"], ["npc_stationara_chassis_beige"], ["npc_stationara_chassis_hint_stairs"]],
 		["joke_g4", ["met_hotcard_g4"], ["npc_grafikkort_hotcard_hint_curve"], ["npc_grafikkort_hotcard_gpu"]],
 		["joke_g4", ["met_hotcard_g4", "help_g2_done", "boss_2"], ["npc_grafikkort_hotcard_gpu"], ["npc_grafikkort_hotcard_hint_curve"]],
-		["joke_k4", ["met_paste_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu"]],
-		["joke_k4", ["met_paste_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4"], ["npc_kylning_paste_hint_film"], ["npc_kylning_paste_psu", "npc_kylning_paste_delid_after_1", "npc_kylning_paste_delid_after_2"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4", "help_k2_done", "boss_3"], ["npc_kylning_paste_psu"], ["npc_kylning_paste_hint_film"]],
+		["joke_k4", ["met_paste_k4", "met_delid_k4", "delid_k4_done"], ["npc_kylning_paste_delid_after_1", "npc_kylning_paste_delid_after_2"], []],
 		# The silent hero: Grindvakten and Överklockaren notice that Swec-gubben says nothing.
 		["grindvakten", ["met_grindvakten", "crysis_open"], ["npc_grafikkort_grind_silent", "npc_grafikkort_grind_idle_1"], []],
 		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_silent", "npc_kylning_over_idle_1"], []],
 		# Twist A: the seeds play before the reveal, and the second look (flag reveal_seen) after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_8"], ["npc_hub_rules_reveal"]],
 		["joke_s2", ["met_rules_s2", "reveal_seen"], ["npc_hub_rules_8", "npc_hub_rules_reveal"], []],
-		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
-		["joke_s4", ["met_bugs_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
 		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
 		["joke_m3", ["met_wanted_m3", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
 		["overklockaren", ["met_overklockaren"], ["npc_kylning_over_throne"], ["npc_kylning_over_reveal"]],
@@ -118,10 +124,20 @@ func _check_house_npcs() -> void:
 		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_4", "reveal_seen"], ["npc_hub_newbie_react_troll", "npc_hub_newbie_react_reveal"], []],
 		# The hack cliffhanger's seeds, and the line after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_9"], []],
-		["joke_s4", ["met_bugs_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
-		["joke_s4", ["met_bugs_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
 		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
 		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
+		# The Doom quest: Buggjägaren's hint while it is open and the item not found, his two lines after it; Överklockaren's rumour once the K2 help post is closed (his film hint keeps every second talk until then) and until it is found.
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_doom_wait", "npc_hub_bugs_1"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "doom_s4_done"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"], ["npc_hub_bugs_doom_wait"]],
+		["overklockaren", ["met_overklockaren"], [], ["npc_kylning_over_doom"]],
+		["overklockaren", ["met_overklockaren", "help_k2_done"], ["npc_kylning_over_doom"], []],
+		["overklockaren", ["met_overklockaren", "help_k2_done", "item_key_kylskap"], [], ["npc_kylning_over_doom"]],
+		# Gemtestet: Chassifrågaren's hint while the paperclip is not borrowed, his two lines after the test.
+		["joke_d4", ["met_chassis_d4", "boss_1"], [], ["npc_stationara_chassis_gem_wait", "npc_stationara_chassis_gem_after_1", "npc_stationara_chassis_gem_after_2"]],
+		["joke_d4", ["met_chassis_d4", "boss_1", "boss_3", "met_gem_d4"], ["npc_stationara_chassis_gem_wait", "npc_stationara_chassis_beige"], ["npc_stationara_chassis_gem_after_1", "npc_stationara_chassis_gem_after_2"]],
+		["joke_d4", ["met_chassis_d4", "boss_1", "boss_3", "met_gem_d4", "item_key_gem", "gem_d4_done"], ["npc_stationara_chassis_gem_after_1", "npc_stationara_chassis_gem_after_2"], ["npc_stationara_chassis_gem_wait"]],
 		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
 		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
 		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
@@ -160,6 +176,44 @@ func _check_house_npcs() -> void:
 	_expect(String(report["kind"]) == "boxes" and String(report["sets"]) == "newbie_s3_done" and Loc.series(String(report["text"])).size() == 5, "newbie_s3: with all three done the report is five boxes that set newbie_s3_done")
 	d.flags["newbie_s3_done"] = true
 	_expect(String(d._find_row("newbie_s3")["kind"]) == "rotate" and String(d._find_row("newbie_s3")["text"]).contains("npc_hub_newbie_after_1"), "newbie_s3: after the report the after-talk takes over for good")
+	# The Doom quest: the report comes whenever Kylskåpet is held, before the suggestion too (a player who found it first), sets
+	# both flags, and the rotation takes over for good.
+	for met: Array in [["met_bugs_s4"], ["met_bugs_s4", "met_doom_s4"]]:
+		d.flags.clear()
+		for flag: String in met:
+			d.flags[flag] = true
+		d.flags["item_key_kylskap"] = true
+		var doom: Dictionary = d._find_row("joke_s4")
+		_expect(String(doom["kind"]) == "boxes" and String(doom["text"]) == "npc_hub_bugs_doom_report" and String(doom["sets"]) == "met_doom_s4 doom_s4_done" and Loc.series(String(doom["text"])).size() == 4, "joke_s4 with %s and the item: the report, four boxes that set met_doom_s4 and doom_s4_done (%s)" % [", ".join(met), doom["text"]])
+	d.flags["doom_s4_done"] = true
+	_expect(String(d._find_row("joke_s4")["kind"]) == "rotate", "joke_s4: after the report the rotation takes over for good")
+	d.flags.clear()
+	d.flags["met_bugs_s4"] = true
+	var ask: Dictionary = d._find_row("joke_s4")
+	_expect(String(ask["text"]) == "npc_hub_bugs_doom_ask" and Loc.series(String(ask["text"])).size() == 4, "joke_s4: the suggestion is four boxes (%s)" % ask["text"])
+	# Gemtestet: Chassifrågaren asks once boss 3 is down, Regelvakten's paperclip talk plays while the clip is not lent, and the
+	# test plays once the clip is held; each then gives way to the rotation for good.
+	var gem_rows: Array[Array] = [
+		["joke_d4", ["boss_3"], "npc_stationara_chassis_intro", "met_chassis_d4"],
+		["joke_d4", ["met_chassis_d4"], "rotate", ""],
+		["joke_d4", ["met_chassis_d4", "boss_3"], "npc_stationara_chassis_gem_ask", "met_gem_d4"],
+		["joke_d4", ["met_chassis_d4", "boss_3", "met_gem_d4"], "rotate", ""],
+		["joke_d4", ["met_chassis_d4", "boss_3", "met_gem_d4", "item_key_gem"], "npc_stationara_chassis_gem_test", "gem_d4_done"],
+		["joke_d4", ["met_chassis_d4", "boss_3", "met_gem_d4", "item_key_gem", "gem_d4_done"], "rotate", ""],
+		["joke_s2", ["met_rules_s2", "boss_3"], "rotate", ""],
+		["joke_s2", ["met_rules_s2", "met_gem_d4"], "npc_hub_rules_gem", "heard_gem_s2"],
+		["joke_s2", ["met_rules_s2", "met_gem_d4", "heard_gem_s2", "item_key_gem"], "rotate", ""],
+		["joke_s2", ["met_rules_s2", "met_gem_d4", "heard_gem_s2", "item_key_gem", "gem_d4_done"], "rotate", ""],
+		["joke_s2", ["met_gem_d4"], "npc_hub_rules_intro", "met_rules_s2"],
+	]
+	for case in gem_rows:
+		d.flags.clear()
+		for flag: String in case[1]:
+			d.flags[flag] = true
+		var gem_row: Dictionary = d._find_row(String(case[0]))
+		var what := "rotate" if String(gem_row.get("kind", "")) == "rotate" else String(gem_row.get("text", ""))
+		_expect(what == case[2] and String(gem_row.get("sets", "")) == case[3], "%s with %s: %s (%s, sets %s)" % [case[0], ", ".join(case[1]), case[2], what, gem_row.get("sets", "")])
+	_expect(Loc.series("npc_stationara_chassis_gem_ask").size() == 4 and Loc.series("npc_stationara_chassis_gem_test").size() == 4 and Loc.series("npc_hub_rules_gem").size() == 2, "Gemtestet's talks are four, four and two boxes")
 	# Stammisen in S1 after the reveal: two boxes once, then his rotation again.
 	d.flags.clear()
 	d.flags["met_stammisen_s1"] = true

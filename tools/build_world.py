@@ -109,6 +109,9 @@ LAMP_TOP = {"S": 340, "M": 341, "F": 342, "D": 343, "G": 344, "K": 345, "O": 346
 HELP = (41, 59)
 START = (44, 59)
 KAFFE_PICKUP = (47, 60)
+# Kylskåpet, the fridge of the Doom quest (docs/GDD-tech.md section 21) lies at the closed gate at the end of the north-east stub road, Modifikationer,
+# where the modder who built it could not get in: the tile in front of the gate's west half (STUB_NE's barrier is (80,11) and (81,11)).
+DOOM_PICKUP = (80, 12)
 CRUMB_LANDING = START
 STEPS = [  # unlock graph (docs/WORLD-1.0.md section 6): step, atoms met, houses reached (a locked house and a second floor included)
     ("0", [], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4"),
@@ -225,6 +228,7 @@ class World:
         self.put(*START, "P")
         self.put(*HELP, "A")
         self.put(*KAFFE_PICKUP, "I")
+        self.put(*DOOM_PICKUP, "I")
 
     # ---- checks of the layout ----
     def flood(self, start, passable=".RPI"):
@@ -358,7 +362,8 @@ def build_files(world):
         for col, row, kind, oid, sprite in wr.ROOMS[rid]["objects"]:
             objs.append({"room": rid, "col": col, "row": row, "kind": kind, "id": oid, "sprite": sprite})
     files["data/objects.csv"] = merged("data/objects.csv", lambda r: r["room"] in owned, objs)
-    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"}]
+    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"},
+             {"id": "p29", "room": "MAP", "col": DOOM_PICKUP[0], "row": DOOM_PICKUP[1], "item_id": "key_kylskap", "class": "key"}]
     for rid in wr.ROOMS:
         for pid, col, row, item, cls in wr.ROOMS[rid]["pickups"]:
             picks.append({"id": pid, "room": rid, "col": col, "row": row, "item_id": item, "class": cls})

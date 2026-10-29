@@ -37,3 +37,11 @@ n,talk,quest_n_talk,,flag:met_newbie_s3,,0,,Talk to Nya medlemmen in S3.
 n,marknad,quest_n_marknad,,flag:seen_marknad_rules,,0,,"Step into M1, Handla säkert på Marknad (Trade sets seen_marknad_rules there)."
 n,shops,quest_n_shops,,flag:met_rep_unet+flag:met_rep_webhallon,,0,,"Talk to both store reps, Unet in F3 and Webhallon in F2 (their first talks set the flags)."
 n,report,quest_n_report,,flag:newbie_s3_done,,0,,Go back to S3 for the report (its dialogue sets newbie_s3_done).
+doom,talk,quest_doom_talk,,flag:met_doom_s4,,0,S4,"Talk to Buggjägaren in S4: the talk after his first is the Doom suggestion (sets met_doom_s4); his report sets it too, for a player who found the item first."
+doom,find,quest_doom_find,,flag:item_key_kylskap,,0,,"Pick up Kylskåpet, the fridge, at the closed gate of the Modifikationer stub road, MAP (80,12): past the R5 barrier (boss 2 and Entusiast). No map marker: it lies on a road, not in a house. Picking up a key item sets item_<id>."
+doom,show,quest_doom_show,,flag:doom_s4_done,,0,S4,"Show it to Buggjägaren: his report row sets doom_s4_done, and the errand doom_s4 pays."
+delid,talk,quest_delid_talk,,flag:met_delid_k4,,0,K4,"Talk to Pastamannen in K4: the talk after his first asks for a processor (sets met_delid_k4)."
+delid,give,quest_delid_give,,flag:delid_k4_done,,0,K4,"Give him a chip from the bag (Trade asks after every talk with him); he delids it and gives back Guldexemplaret (sets delid_k4_done)."
+gem,talk,quest_gem_talk,,flag:met_gem_d4,,0,D4,"Talk to Chassifrågaren in D4 after boss 3: his new build will not start (sets met_gem_d4)."
+gem,clip,quest_gem_clip,,flag:item_key_gem,,0,S2,"Borrow the paperclip from Regelvakten in S2 (Trade puts key_gem on the key list after his row and sets item_key_gem)."
+gem,test,quest_gem_test,,flag:gem_d4_done,,0,D4,"Do the paperclip test with Chassifrågaren: his row sets gem_d4_done, and Trade takes the clip and gives Nätagg Platina 1000."

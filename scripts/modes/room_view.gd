@@ -141,7 +141,7 @@ func _strip_of(tile: Vector2i, zone: Dictionary) -> Texture2D:
 	var strip := _floor
 	if glyph == "R" or (glyph == "D" and room.doors.get(tile, {}).get("kind", "") == "barrier"):  # a road, and under a barrier
 		strip = _road
-	elif glyph == "P" and _touches_road(tile):  # the map's start tile lies in a road
+	elif (glyph == "P" or glyph == "I") and _touches_road(tile):  # the map's start tile and its two pickups lie in a road
 		strip = _road
 	elif glyph == "A" and _in_street(tile):  # a door sign stands in the street in front of its house
 		strip = _road
