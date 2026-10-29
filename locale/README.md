@@ -52,6 +52,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | community | `community_` |
 | trade | `trade_`, `ride_` (the Turbostolen's PM) |
 | controller | `pad_` |
+| minigame_doom | `mini_doom_` (fridge Doom, docs/GDD-tech.md section 36) |
 
 ## Reading the text in code (S3)
 

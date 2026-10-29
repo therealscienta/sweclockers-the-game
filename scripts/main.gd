@@ -230,7 +230,14 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 		print("[PAD] state pads=%d family=%s lock_hint=%d unlocked=%d audio=%d title=%d paused=%d touch=%d" % [
 			pads.size(), Pad.family(), int(Game.lock_hint), int(Game.input_unlocked), int(Audio.unlocked), menus.title.state if menus.title.is_open else -1,
 			int(get_tree().paused), int(Game.touch)]))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state])
+	# Fridge Doom (docs/GDD-tech.md section 36, tools/perf_web.cjs): the mini-game through the real EncounterManager, and where it stands.
+	var mini_doom := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		EncounterManager.start({"kind": "mini", "mini_id": "MINI_DOOM", "page": String(args[0]) if args.size() > 0 else "p1"}))
+	var doom_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var node := EncounterManager.mode_node as MiniDoom
+		if node != null and node.sim != null:
+			print("[MD] state phase=%d x=%.2f y=%.2f angle=%.2f health=%d ammo=%d kills=%d time=%.1f" % [node.phase, node.sim.pos.x, node.sim.pos.y, node.sim.angle, node.sim.health, node.sim.ammo, node.sim.kills, node.sim.time]))
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state, mini_doom, doom_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -252,5 +259,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.questState = quest_state
 	api.state = state
 	api.padState = pad_state
+	api.miniDoom = mini_doom
+	api.doomState = doom_state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

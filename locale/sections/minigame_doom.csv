@@ -1,0 +1,25 @@
+key,sv,_context,_max_chars
+mini_doom_boot,Kylskåpet surrar igång.\nLaddar DOOM.EXE...,"Fridge Doom (docs/GDD-tech.md section 36): the line on the ink between the fade and the mini-game, as a battle's ""X dyker upp"" (EncounterManager._line for kind mini). Doom is named in plain text only, never as a logo (docs/CULTURE.md). ""Det surrar"" is how Kylskåpet's texts describe it.",48
+mini_doom_p1_title,Sida 1: Vitvarutråden,"The name of page 1, shown under the door screen when the page starts. The old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real title). Sida as a forum page.",34
+mini_doom_fps,{n} FPS,"The counter in the corner of the door screen. Always MD_FPS_SHOWN (4): Buggjägaren's report says it runs Doom at four frames a second, and the counter keeps the joke while the game runs smoothly.",8
+mini_doom_hud_health,Hälsa\n{n} %,"Magnet on the fridge door under the screen: the player's health in the mini-game, 0 to 100. Two lines in a 64 px magnet (7 characters a line).",14
+mini_doom_hud_ammo,Isbitar\n{n},"Magnet on the fridge door: the ice cubes left, the ammo of Isbitskanonen (the fridge's ice dispenser as the weapon). Two lines, 7 characters a line.",14
+mini_doom_pickup_kanelbulle,Du tog en kanelbulle.,"Line under the door screen when a cinnamon bun is picked up (+10 health). One line of the 34 under the screen.",34
+mini_doom_pickup_kaffe,Du tog en kopp kaffe.,"Line under the door screen when a coffee is picked up (+25 health, as the Kaffemaskin heals).",34
+mini_doom_pickup_isbitar,Du tog en låda isbitar.,Line under the door screen when an ice cube tray is picked up (ammo).,34
+mini_doom_pickup_modkortet,Du tog Modkortet.,"Line under the door screen when the keycard is picked up. Modkortet, the moderator's card, opens the locked doors (Låst tråd).",34
+mini_doom_locked,Låst tråd. Du behöver Modkortet.,"Line under the door screen when the player walks into a locked door without the keycard. Låst tråd is the forum's locked thread.",34
+mini_doom_secret,En hemlig tråd!,Line under the door screen when a secret wall starts to sink.,34
+mini_doom_dry,Slut på isbitar!,Line under the door screen when the player fires with no ammo left.,34
+mini_doom_pause,Kylskåpet står på paus.,"Box at the top when the pause key is pressed in the mini-game: the fridge's own pause, with mini_doom_resume and mini_doom_off as the choices.",36
+mini_doom_resume,Fortsätt,Choice in the fridge's pause box: back to the game.,18
+mini_doom_off,Stäng av kylskåpet,Choice in the fridge's pause box and death box: leave the mini-game and go back to Sajten. Nothing is lost.,18
+mini_doom_dead,Kylskåpet hängde sig.,"Box at the top when the player's health reaches 0. A fridge that hangs, as a computer does. Choices: mini_doom_retry and mini_doom_off; nothing is lost either way.",36
+mini_doom_retry,Starta om sidan,Choice in the death box: start the page over from its start.,18
+mini_doom_tally_title,Tråden är löst!,"First line of the tally on the door screen after the LÖST switch (the exit switch marks the thread solved, as Buggjägaren closes his tickets). The tally is 20 characters wide.",20
+mini_doom_tally_kills,Nedlagda: {n}/{count},Tally line: foes downed of the page's foes.,20
+mini_doom_tally_items,Föremål: {n}/{count},Tally line: pickups taken of the page's pickups.,20
+mini_doom_tally_secrets,Hemligheter: {n}/{count},Tally line: secret walls found of the page's secrets.,20
+mini_doom_tally_time,Tid: {time},"Tally line: the time of the run, m:ss.",20
+mini_doom_tally_par,Par: {time},"Tally line: the page's par time, m:ss (doom_pages.csv par_sec).",20
+mini_doom_tally_best,Rekord: {time},"Tally line, only after a page cleared before: the best time, this run's included.",20

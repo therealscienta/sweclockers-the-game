@@ -20,6 +20,8 @@ var overworld: Overworld
 var inventory: Inventory
 ## The Moderator's lines and ban (S16), a child of this node.
 var moderation: Moderation
+## The mini-games' records (docs/GDD-tech.md section 36), saved as their own section.
+var mini_games := MiniGames.new()
 var _hud: Hud
 var _loading := false
 var _ride_pm_due := false  ## the Turbostolen was handed over inside a running encounter: Stammisen's PM waits for the overworld
@@ -32,6 +34,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Profile.in_game = false
 	Save.unregister(SAVE_SECTION)
+	Save.unregister(MiniGames.SAVE_SECTION)
 	if EncounterManager.player_state == _player_state:
 		EncounterManager.player_state = Callable()
 
@@ -62,6 +65,7 @@ func begin(world: Overworld, hud: Hud, fresh := false, start := true) -> void:
 	EncounterManager.player_state = _player_state
 	EncounterManager.resolved.connect(_on_resolved)
 	Save.register(SAVE_SECTION, EncounterManager.snapshot, _restore_encounters)
+	Save.register(MiniGames.SAVE_SECTION, mini_games.snapshot, mini_games.restore)
 	hud.attach(world)
 	moderation = Moderation.new()
 	moderation.name = "Moderation"
@@ -127,6 +131,7 @@ func _player_state() -> Dictionary:
 		"atk": Profile.atk, "def": Profile.def, "flags": Profile.flags,
 		"inventory": inventory.battle_stacks() if inventory != null else [],
 		"equipment": inventory.equipment_ids() if inventory != null else {},
+		"minigames": mini_games.snapshot(),
 	}
 
 
@@ -134,7 +139,7 @@ func _player_state() -> Dictionary:
 ## so a rank-up from the new Points still heals fully; a defeat wakes the player at the last Kaffemaskin. The Likes of a
 ## defeat are already in `rewards.likes`. The items the battle used, lost and won go to the bag first, since a heal of the
 ## gear can change the HP ceiling.
-func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
+func _on_resolved(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void:
 	if inventory != null:
 		inventory.apply_result(rewards.get("items_gained", []), rewards.get("items_lost", []))
 	Profile.set_hp(int(rewards.hp))
@@ -144,6 +149,10 @@ func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) ->
 		Profile.clear_boss(String(plan.get("stage_id", "B0")).trim_prefix("B").to_int())
 	if plan.get("kind") == "mod" and rewards.outcome == "lose":  # a ban clears the warning: the next derail link warns again
 		Profile.set_flag(Moderation.FLAG_WARNED, false)
+	if plan.get("kind") == "mini" and rewards.outcome == "clear":  # the page's first-clear flag, which stops it paying again, and its record
+		var page := String(result.get("page", ""))
+		Profile.set_flag(MiniGames.clear_flag(String(plan.get("mode", "")), page))
+		mini_games.note_clear(String(plan.get("mode", "")), page, float(result.get("time_sec", 0.0)))
 	if rewards.respawn:
 		wake_at_rest()
 	Save.autosave()
