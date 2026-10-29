@@ -600,8 +600,8 @@ func _check_main() -> void:
 	await _frames(30)
 	var walked: float = mode.sim.time
 	_expect(walked > 0.3, "the sim runs on the physics tick (%.2f s)" % walked)
-	# the pause key opens the fridge's own box, not the pause menu
-	await _tap(&"btn_pause")
+	# the pause key opens the fridge's own box, not the pause menu, even when it is let go within the frame (a quick tap in a browser)
+	await _flick(&"btn_pause")
 	await _frames(2)
 	_expect(_dialogue.active and _box_text() == Loc.text("mini_doom_pause") and not paused, "the pause key opens Kylskåpet står på paus, and the tree runs on (%s)" % _box_text())
 	var held: float = mode.sim.time
@@ -610,7 +610,7 @@ func _check_main() -> void:
 	await _answer(0)
 	await _frames(20)
 	_expect(not _dialogue.active and mode.sim.time > held, "Fortsätt plays on")
-	await _tap(&"btn_pause")
+	await _press(&"btn_pause")
 	await _frames(2)
 	await _answer(1)
 	_expect(await _until(func() -> bool: return _resolved.size() == 1, 5.0), "Stäng av kylskåpet ends the encounter")
@@ -675,7 +675,7 @@ func _check_main() -> void:
 		mode.cheat_applied(true)
 		_expect(mode.sim.god and mode.sim.health == _game.const_int("MD_HEALTH"), "and turns on god mode with full health")
 		_expect(Rect2(Vector2.ZERO, Vector2(320, 180)).has_point(mode.cheat_spot()), "the flash lands on the screen")
-		await _tap(&"btn_pause")
+		await _press(&"btn_pause")
 		await _frames(2)
 		await _answer(1)
 		await _until(func() -> bool: return _resolved.size() == 5, 5.0)
@@ -713,10 +713,10 @@ func _clear(replay := false) -> Dictionary:
 	var text: String = (mode._tally.get_child(0) as Label).text
 	_expect(text.begins_with(Loc.text("mini_doom_tally_title")) and text.contains(Loc.text("mini_doom_tally_par", {"time": "3:00"})), "the tally names the page cleared and its par (%s)" % text.replace("\n", " / "))
 	_expect(text.contains(Loc.text("mini_doom_tally_best", {"time": ""}).strip_edges()) == replay, "and the record only once there is one")
-	await _tap(&"btn_a")
+	await _press(&"btn_a")
 	_expect(_resolved.size() == count, "A within the guard does not end it")
 	await _frames(40)
-	await _tap(&"btn_a")
+	await _flick(&"btn_a")
 	_expect(await _until(func() -> bool: return _resolved.size() == count + 1, 5.0), "A on the tally ends the encounter")
 	return _resolved.back()[2] if _resolved.size() == count + 1 else {}
 
@@ -778,9 +778,11 @@ func _press(action: StringName) -> void:
 		await process_frame
 
 
-## One tap that the polling code sees: the action is down for exactly one frame.
-func _tap(action: StringName) -> void:
-	Input.action_press(action)
-	await process_frame
-	Input.action_release(action)
+## A key pressed and let go within one frame, as a quick tap in a browser or a play test's key press arrives.
+func _flick(action: StringName) -> void:
+	for pressed in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
 	await process_frame

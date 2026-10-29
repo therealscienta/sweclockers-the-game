@@ -252,7 +252,7 @@ async function processMemory(browserSession) {
 	await sleep(2500);
 
 	// 4c. Fridge Doom (docs/GDD-tech.md section 36): the raycaster on Kylskåpet's door, walking, turning and firing on page 1, then switched off
-	// from its own pause box (Esc, A to type the box out, down, A).
+	// from its own pause box (Esc, then down and A once its short line has typed out; an A before that would take Fortsätt).
 	logs.length = 0;
 	await hook("miniDoom", "p1");
 	if (!(await waitFor(logs, "[S4] mode mini_doom", 15000))) console.log("note: fridge Doom did not start");
@@ -272,7 +272,7 @@ async function processMemory(browserSession) {
 		return (logs.find((l) => l.startsWith("[MD] state")) || "").replace("[MD] state ", "");
 	});
 	for (let end = Date.now() + 30000; Date.now() < end && !logs.some((l) => l.startsWith("[S4] done")); ) {
-		await press("Escape", 600); await press("z", 400); await press("ArrowDown", 200); await press("z", 1200);
+		await press("Escape", 1500); await press("ArrowDown", 200); await press("z", 2000);
 	}
 	await hook("teleport", "MAP", front[0], front[1], 0, 1);
 	await sleep(2500);
