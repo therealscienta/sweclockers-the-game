@@ -1,6 +1,6 @@
 # res://tools/check_hack.gd
 extends SceneTree
-## Headless check of the hack act (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 36). Run:
+## Headless check of the hack act (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 37). Run:
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/check_hack.gd [-- data|fake|gate|band|world|flow]
 ## `data`: the tables, texts and sprites the act reads, and the world `tools/build_world.py` laid out for it. `fake`: the Falsk moderator's
 ## "Ange lösenord" with forced dice. `gate`: boss 5 Grindvakten's Behörighet, his CAPTCHA and his pages with forced dice. `band`: played

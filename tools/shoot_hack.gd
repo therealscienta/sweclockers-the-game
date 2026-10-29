@@ -1,6 +1,6 @@
 # res://tools/shoot_hack.gd
 extends SceneTree
-## Not a check: takes screenshots of the hack act (1.4.0, docs/STORY.md section 5, docs/GDD-tech.md section 36) in the
+## Not a check: takes screenshots of the hack act (1.4.0, docs/STORY.md section 5, docs/GDD-tech.md section 37) in the
 ## real engine, played with key presses, so each new screen can be looked at in its first frames. Needs a renderer:
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_hack.gd -- --out=<dir>
 ## The shots: the wake in S1 and the Moderator's brief from behind the sofa, Grindvakten's monitor in G2, a fake moderator's "!" and his

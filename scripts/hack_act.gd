@@ -1,7 +1,7 @@
 # res://scripts/hack_act.gd
 class_name HackAct
 extends Node
-## The act after the credits (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 36). Sajten is hacked: fake moderators
+## The act after the credits (1.4.0, twist E: docs/STORY.md section 5, docs/GDD-tech.md section 37). Sajten is hacked: fake moderators
 ## stand at the roads into the towns, the real Moderator hides behind the sofa of Startsidan's pinned thread, Grindvakten has left his
 ## post in Grafikkort for Nya funktioner (S5, the boarded house of Startsidan), and the door of S5 asks the CAPTCHA "Kan den köra
 ## Crysis?". Its answer is on Grindvakten's monitor. Behind the door is boss 5, and his clear is the finale (`Ending.play_finale`).

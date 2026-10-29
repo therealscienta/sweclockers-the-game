@@ -8,3 +8,6 @@ k,fact:region:K|boss:3,Kylning och överklockning: starts on the first step into
 o,fact:region:O|boss:4,Övriga ämnen: starts on the first step into the town (region O).,main
 n,fact:house:S3,"Hjälp den nya medlemmen: an optional errand from Nya medlemmen in S3. Starts when the player steps into S3 (Ny medlem? Presentera dig här). No gate step, so the quest stays hidden until then.",side
 h,flag:hack_on,"The hack act (1.4.0, docs/STORY.md section 5): starts when the player wakes in S1 after Fortsättning följer...",main
+doom,flag:met_doom_s4|flag:item_key_kylskap,"Kan den köra Doom?: an optional quest from Buggjägaren in S4. Starts when he files his Doom suggestion (the talk after his first), or when the player finds Kylskåpet at the closed gate of Modifikationer first. No gate step, so it stays hidden until then.",side
+delid,flag:met_delid_k4,"Kisellotteriet: an optional quest from Pastamannen in K4. Starts when he asks for a processor to delid (the talk after his first). No gate step, so it stays hidden until then.",side
+gem,boss:3|flag:met_gem_d4,"Gemtestet: an optional quest from Chassifrågaren in D4. Starts when boss 3 (Glödvolt, the burnt power supply) is down, with the talk as its first step, so the log points the way back to him; his ask (which needs boss 3) starts it too. No gate step, so it stays hidden until then.",side

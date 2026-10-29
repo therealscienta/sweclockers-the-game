@@ -95,7 +95,7 @@ Optional faction triangle: Intal > AMDÖ > Nvidja > Intal (numbers: P-02).
 - **Kan den köra Crysis?** Grindvakten asks it at the Grafikkort gate, and only a Toppklass GPU item opens it.
 - **Overheating GPU:** boss 2, with fan-whirr SFX and steam. No real product named.
 - **Burnt PSU:** boss 3 puffs "doft" clouds. Smell only, no real fire claimed.
-- **Vitvaror:** Eljätten links to the old thread where appliances are hardware: overclock the oven, benchmark the fridge. Theme only (2007 April Fools).
+- **Vitvaror:** Eljätten links to the old thread where appliances are hardware: overclock the oven, benchmark the fridge. Theme only (2007 April Fools). Dropped on 29 Oct: the theme is the forum's own and no retailer mentions it (Dennis); it lives on in the Doom quest's fridge, `docs/GDD-tech.md` section 21.
 - **Konami code:** ↑↑↓↓←→←→BA works in all three modes (+99 Likes, full HP, invincibility toggle, joke message). Stammisen drops a hint.
 
 ## 7. Scope (MoSCoW)

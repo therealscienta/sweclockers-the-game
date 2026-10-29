@@ -64,7 +64,7 @@ const ZONE_STAND := ".ZIPR~"
 const GATE_LOCKED := "locked"
 ## The same for a road: the closed gate at the end of a stub (docs/WORLD-1.0.md section 5), a board that says the section is under construction.
 const GATE_LOCKED_ROAD := "locked_road"
-## The atom of the front of a house that opens in the story (class `H`, 1.4.0: S5, which the hack act opens; docs/GDD-tech.md section 36):
+## The atom of the front of a house that opens in the story (class `H`, 1.4.0: S5, which the hack act opens; docs/GDD-tech.md section 37):
 ## `soon:<flag>` is shut and boarded like a locked house's front while the flag is unset, then an ordinary door.
 const GATE_SOON := "soon:"
 
@@ -169,7 +169,7 @@ static func load_all(dir := DATA) -> Dictionary[String, RoomData]:
 	return rooms
 
 
-## The fake moderators' watch (1.4.0, docs/GDD-tech.md section 36): `guards.csv` (id, facings, sight) of a data folder, id -> {facings:
+## The fake moderators' watch (1.4.0, docs/GDD-tech.md section 37): `guards.csv` (id, facings, sight) of a data folder, id -> {facings:
 ## Array of Vector2i, the ways the guard looks in turn (`d`, `u`, `l`, `r` separated by spaces), sight: tiles it sees ahead}. A folder without
 ## the file has none, and an object of kind `guard` with no row looks down and sees nothing (it only fights when spoken to).
 static func load_guards(dir := DATA) -> Dictionary[String, Dictionary]:

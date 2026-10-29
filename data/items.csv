@@ -9,16 +9,21 @@ con_voltpryl,Volt Gizmo,Voltpryl,consumable,volt:VOLT_POWER;backfire:VOLT_BACKFI
 chip_dualcore,Overclocked Dual-Core,Överklockad dualcore,gear,slot:chip;atk:5;camp:none,40,missar_malet,common,marknad,scorched square chip with two cores
 chip_quadcore,Decent Quad-Core,Hyfsad quadcore,gear,slot:chip;atk:4;camp:none,60,bra_produkt,common,staple:unet;marknad,square chip with four tidy dots
 chip_karnkraft,Core Power 8,Kärnkraft 8,gear,slot:chip;atk:5;camp:none,100,utmarkt,rare,deal:unet;marknad,large chip with eight glowing cores
+chip_guld,Golden Sample,Guldexemplaret,gear,slot:chip;atk:5;camp:none,150,toppklass,unique,gift:delid_k4,"delidded chip with a shining liquid-metal die and a sparkle"
 chip_intal,Intal Core 9,Intal Kärna 9,gear,slot:chip;atk:4;camp:intal,80,bra_produkt,uncommon,deal:unet;marknad,blue-capped chip with tiny flag
 chip_amdo,AMDÖ Thread Shredder,AMDÖ Trådrivaren,gear,slot:chip;atk:4;camp:amdo,65,bra_produkt,uncommon,deal:unet;marknad,red-capped chip with coupon corner
 chip_nvidja,GrillForce Stove 60,GrillForce Spis 60,gear,slot:chip;atk:5;camp:nvidja,110,bra_produkt,rare,deal:webhallon;marknad,green graphics card shaped like a stove
 cool_orkan,Hurricane Air Cooler,Luftkylare Orkan,gear,slot:cooler;def:2,60,bra_produkt,uncommon,staple:eljatten;marknad,tower cooler with large spinning fan
+cool_vapokyl,VapoKyl Compressor Cooler,Kompressorkylare VapoKyl,gear,slot:cooler;def:3,120,toppklass,unique,gift:doom_s4,"compressor unit with an insulated hose up to a frosted evaporator head"
 psu_stabil,Stable PSU 750,Nätagg Stabil 750,gear,slot:psu;hp:14,75,bra_produkt,uncommon,staple:inkomplett;marknad,grey power supply box with cable bundle
+psu_platina,Platinum PSU 1000,Nätagg Platina 1000,gear,slot:psu;hp:13,140,toppklass,unique,gift:gem_d4,"black power supply with a platinum label"
 key_monsterkort,Monster Card,Monsterkortet,key,gate:crysis,55,toppklass,unique,marknad,"huge triple-fan graphics card, gold trim"
 key_kabel,Power Cable,Strömkabel,key,fix:cable,6,bra_produkt,common,staple:inkomplett,coiled black cable with plug
 key_garantibevis,Warranty Certificate,Garantibevis,key,claim:warranty,12,bra_produkt,uncommon,staple:eljatten,folded certificate with red stamp
 key_returkvitto,Return Slip,Returkvitto,key,claim:return,0,bra_produkt,unique,service:netoffnet,receipt with curved return arrow
 key_turbostol,Turbo Chair,Turbostolen,key,ride:on,0,bra_produkt,unique,gift:boss2,"gaming chair with wheels and an RGB strip"
+key_kylskap,Fridge,Kylskåpet,key,doom:runs,2,toppklass,unique,pickup,"white fridge with a small red screen on its door"
+key_gem,Paperclip,Gem,key,none,1,bra_produkt,unique,gift:rules_s2,"straightened steel paperclip"
 col_forsta_gilla,First Thumbs-Up,Första upp-tummen,collectible,none,8,toppklass,rare,pickup,framed thumbs-up on a wall
 col_diskett,Floppy Disk,"Diskett 1,44 MB",collectible,none,6,bra_produkt,common,pickup,blue floppy disk with metal shutter
 col_flakt,Broken Fan,Trasig fläkt,collectible,none,10,missar_malet,common,pickup,cracked fan missing one blade

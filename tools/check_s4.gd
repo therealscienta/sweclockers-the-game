@@ -94,7 +94,7 @@ func _check_data() -> void:
 	for id in stages:
 		_expect(not _em.rows_for(id).is_empty(), "stage %s has an encounter row" % id)
 	for id: String in ids:
-		_expect(zones.has(id) or stages.has(id) or id == "MOD" or id == "FAKE", "encounters.csv row id %s is a zone or stage of the rooms (or the Moderator's ban, MOD, or the fake moderators of the hack act, FAKE)" % id)
+		_expect(zones.has(id) or stages.has(id) or id == "MOD" or id == "FAKE" or id.begins_with("MINI_"), "encounters.csv row id %s is a zone or stage of the rooms (or the Moderator's ban, MOD, the fake moderators of the hack act, FAKE, or a mini-game, MINI_*)" % id)
 	var seen_modes: Dictionary[String, bool] = {}
 	for id: String in ids:
 		for row: Dictionary in _em.rows_for(id):
@@ -102,6 +102,9 @@ func _check_data() -> void:
 			seen_modes[row.mode] = true
 			if id == "MOD":  # the Moderator's ban (S16, check_s16): a `mod` row that runs the ban notice, with no enemy to fight
 				_expect(row.kind == "mod" and row.mode == "ban", "MOD: the ban row is a mod row that runs the ban mode")
+				continue
+			if id.begins_with("MINI_"):  # a mini-game (docs/GDD-tech.md section 36, check_minigame_doom): a `mini` row with no enemy, whose mode boots with a line
+				_expect(row.kind == "mini" and row.enemy_id == "" and Loc.has("%s_boot" % row.mode), "%s: a mini row runs its mode, fights no enemy and has a boot line (%s)" % [id, str(row)])
 				continue
 			if stages.has(id):
 				# V12: a boss that has its battle (tools/check_boss.gd) names its boss_ enemy and runs the battle mode; the others are stage rows.

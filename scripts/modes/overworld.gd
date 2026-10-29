@@ -19,7 +19,7 @@ extends Node2D
 ## overworld knows nothing of Likes, flags or bans. A plain house with a landing tile is one he guards (1.3.0: Stortrollet's hall, O3): while
 ## `mod_guards` says so its front door stops the player the same way (`guard_stopped`), so every player has met him before the reveal.
 ##
-## 1.4.0 (section 36): an object of kind `guard` is a fake moderator of the hack act. It stands facing one way of its row in data/guards.csv,
+## 1.4.0 (section 37): an object of kind `guard` is a fake moderator of the hack act. It stands facing one way of its row in data/guards.csv,
 ## turns to the next every FAKE_TURN_SEC, and when the player stands in its line of sight (straight ahead, up to `sight` tiles, nothing solid
 ## between) the overworld locks, a red "!" goes up over it and `guard_spotted` asks for the fight. `object_present` keeps the people of the act
 ## off the rooms until it lets them in (and the ones it is over for out again).

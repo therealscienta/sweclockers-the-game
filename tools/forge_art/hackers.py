@@ -1,4 +1,4 @@
-"""The hack act of 1.4.0 (docs/STORY.md section 5, docs/GDD-tech.md section 36): the fake moderators and Grindvakten as the fifth boss.
+"""The hack act of 1.4.0 (docs/STORY.md section 5, docs/GDD-tech.md section 37): the fake moderators and Grindvakten as the fifth boss.
 
 - `ov_fake_mod` (16x24): a fake moderator on the map, the Moderator's own drawing (moderator.py) in other colours, as the outline asked:
   a dusk robe with a violet rim instead of his ink and steel, lime eyes instead of red, and the ban hammer an orange toy. Frames `idle`

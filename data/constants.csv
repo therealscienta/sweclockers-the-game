@@ -305,6 +305,31 @@ SE_SCALPER_DASH_SEC,1.4,s,Longest dash (S7)
 SE_SCALPER_REST_SEC,1.0,s,Pause between dashes (S7)
 SE_SCALPER_FLEE_SEC,4.0,s,A thief runs this long before it is gone with the coins (S7)
 ST_HURT_FRAME_SEC,0.3,s,"How long a stomped enemy or a popped capacitor stays on screen in its hurt frame, flickering the last half (S7)"
+MD_FOV_DEG,70,deg,"Fridge Doom (docs/GDD-tech.md section 36), the shooter on Kylskåpet's door screen: the field of view of the 192 px screen"
+MD_WALK_SPEED,3.0,cells/s,Walk speed forward and back; a cell is one wall wide
+MD_STRAFE_SPEED,2.6,cells/s,Strafe speed (B held with left or right)
+MD_TURN_SPEED,150,deg/s,Turn speed
+MD_PLAYER_RADIUS,0.25,cells,The player's half width against walls and doors
+MD_HEALTH,100,pct,"Health at the start of a page and the most a pickup heals to (Hälsa on the door); the encounter's own HP comes back untouched"
+MD_AMMO,24,count,Ice cubes at the start of a page
+MD_AMMO_MAX,99,count,Most ice cubes held
+MD_FIRE_SEC,0.35,s,Time between two shots while A is held
+MD_SHOT_DAMAGE,10,hp,Least damage of an ice cube (Fisketrollet has 30)
+MD_SHOT_SPREAD,5,hp,"An ice cube does up to this much more, by the sim's seeded dice"
+MD_AIM_WIDTH,0.35,cells,"How far beside the line of sight a foe may stand and still be hit: a forgiving aim, since a pad turns slower than a mouse"
+MD_RANGE,16,cells,How far an ice cube flies
+MD_DOOR_SEC,0.5,s,A door rises in this long and stays open
+MD_SECRET_SEC,1.0,s,A secret wall sinks in this long
+MD_OPEN_AT,0.9,ratio,A door or secret this far open can be walked and seen through
+MD_HURT_SEC,0.25,s,A hit foe stands still in its hurt frame this long
+MD_SHOT_RADIUS,0.2,cells,The half width of a foe's shot (spam mail or a chip)
+MD_PICKUP_RADIUS,0.5,cells,How near a pickup has to be to be taken
+MD_HEAR_CELLS,6,cells,Sleeping foes this near wake when the player fires
+MD_WAKE_SEC,0.4,s,A foe that has seen or heard the player waits this long before it moves: time to react
+MD_DARK_CELLS,7,cells,Walls this far away or more are drawn in the dark row (the same as a wall that faces north or south)
+MD_CLEAR_LIKES,25,likes,"The first clear of a page pays this once, and a replay nothing (about two help threads, less than the Doom quest's 40)"
+MD_CLEAR_POINTS,100,points,Same payout
+MD_FPS_SHOWN,4,fps,"The counter in the corner of the door screen: Buggjägaren's ""fyra bilder per sekund"", a joke and never measured"
 BOSS_START_PAUSE_SEC,1.0,s,The boss waits this long after its intro before the first attack (S7)
 BOSS_HIT_FLASH_SEC,0.6,s,A boss flickers this long after a hit and cannot be hit again (S7)
 BOSS_DEFEAT_SEC,1.4,s,The boss blinks out this long after the last hit before the defeat line (S7)
@@ -373,6 +398,8 @@ HELP_MAX_REQUESTS,5,count,One per forum region plus one in Startsidan
 HELP_TONE_MATCH_MULT,1.2,ratio,Tone fits the asker
 ERRAND_NEWBIE_LIKES,30,likes,Nya medlemmen's errand (S3): paid once when the report is given; about two help threads' worth
 ERRAND_NEWBIE_POINTS,100,points,Same payout
+ERRAND_DOOM_LIKES,40,likes,"Buggjägaren's Doom quest (S4): paid once when he has run Doom on Kylskåpet; a little over a help post in Kylning, since the item lies past boss 2 and the rank Entusiast"
+ERRAND_DOOM_POINTS,150,points,Same payout
 GRADE_PRICE_TOPPKLASS,2.0,ratio,Fair value multiplier
 GRADE_PRICE_UTMARKT,1.5,ratio,
 GRADE_PRICE_BRA,1.0,ratio,
@@ -467,7 +494,7 @@ MOD_BAN_LIKES_CAP,120,likes,Moderator: the most Likes a ban costs (a battle defe
 MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; later escapes pay nothing, so it cannot be farmed"
 MOD_ESCAPE_MARGIN,5,tiles,"Moderator: how far ahead a straight run to every way out must stay of him, held by tools/check_s16.gd (2 until 26 Oct, when O2 landed 4 tiles ahead on its way to O1: raised to the closest margin of the shipped landings)"
 MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"
-FAKE_TURN_SEC,2.0,s,"Fake moderators (1.4.0, docs/GDD-tech.md section 36): how long one looks one way of his data/guards.csv row before he turns to the next"
+FAKE_TURN_SEC,2.0,s,"Fake moderators (1.4.0, docs/GDD-tech.md section 37): how long one looks one way of his data/guards.csv row before he turns to the next"
 BB_TURN_LIMIT,40,rounds,"Boss battle: after this many rounds the thread is locked: a fail with no penalty (a stalemate guard; wild fights use B_TURN_LIMIT). docs/GDD-bosses.md section 2"
 BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteenths of its pixels for each page after the first (page 2 a quarter dark, page 3 half; the cap is 8); a boss page with its own backdrop PNG gets none. docs/GDD-bosses.md section 6"
 BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"

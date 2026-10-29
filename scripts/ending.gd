@@ -9,7 +9,7 @@ extends Node
 ## keep exploring Sajten or go to the title. The screen does the showing (`EndingScreen`); this node decides when it starts,
 ## what is said, what the numbers are and what the answer does.
 ##
-## 1.4.0 (docs/GDD-tech.md section 36): with the hack act wired (`act`), "Fortsättning följer..." goes on into the act (`HackAct`) instead
+## 1.4.0 (docs/GDD-tech.md section 37): with the hack act wired (`act`), "Fortsättning följer..." goes on into the act (`HackAct`) instead
 ## of the statistics, and boss 5's first clear plays the finale (`play_finale`): the Moderator restores the site on the night street with
 ## Grindvakten and Swec-gubben, the title card "Sajten är tillbaka!", the finale's epilogue, the credits whole, then the statistics and the
 ## last question that the ending had. A load picks up whichever of the four is owed: the ending, the reveal, the act, the finale.

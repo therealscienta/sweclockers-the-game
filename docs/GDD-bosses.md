@@ -134,7 +134,7 @@ A blow that crosses both lines moves two pages and he says both lines.
 ### 3.5 Grindvakten (boss 5, the hack act, 1.4.0)
 
 *Lesson: refuse what no one should ask for.* Built on a feature branch on 29 Oct for the act after the credits (`docs/STORY.md`
-section 5, `docs/GDD-tech.md` section 36); Dennis's ask for the act is his go for a fifth boss (the Concept Pack lists one under
+section 5, `docs/GDD-tech.md` section 37); Dennis's ask for the act is his go for a fifth boss (the Concept Pack lists one under
 Won't). He is fought in S5, Nya funktioner, by the link "Adminpanelen: endast behöriga" (`B5`, `scripts/modes/boss_gate.gd`). The
 title card reads "Boss 5 av 4" on purpose.
 

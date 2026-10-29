@@ -1,0 +1,8 @@
+glyph,kind,file,col,row,notes
+1,wall,res://assets/tiles/ts_st_beige.png,15,0,"Stand-in until the forge draws the fridge's own walls (PR 2): Beigetornet's stage ground"
+2,wall,res://assets/tiles/ts_st_troll.png,15,0,Stand-in: Stortrollet's stage ground
+3,wall,res://assets/tiles/ts_st_gpu.png,15,0,Stand-in: GrillForce's grille
+D,door,res://assets/tiles/ts_st_beige.png,8,1,"A door: it rises into the ceiling when the player or a foe walks into it, and stays open"
+L,locked,res://assets/tiles/ts_st_troll.png,8,1,A door that only the player with Modkortet opens
+S,secret,res://assets/tiles/ts_st_beige.png,15,0,"A secret wall: it looks like wall 1 and sinks into the floor when the player walks into it"
+X,exit,res://assets/tiles/ts_st_beige.png,9,1,"The LÖST switch: walking into it clears the page"

@@ -83,7 +83,7 @@ ROOMS = {
         blocks=[], singles=[], decor=[],
         kit=[(6, 1, 112, 2, 2), (2, 2, 127, 1, 1), (3, 0, 156, 0, 0), (5, 0, 157, 0, 0)],
         objects=[(5, 2, "npc", "joke_s4", "buggjagaren")], pickups=[("p23", 7, 4, "con_spamfilter", "consumable")]),
-    # 1.4.0: Nya funktioner, the hackers' thread behind S5's boarded front, which the hack act opens (docs/GDD-tech.md section 36). Two
+    # 1.4.0: Nya funktioner, the hackers' thread behind S5's boarded front, which the hack act opens (docs/GDD-tech.md section 37). Two
     # reading desks for their screens, Grindvakten between them during the act, and the link to boss 5 in the north wall.
     "S5": dict(area="S", row=("S", 1, "", "", 0, "", 0, 0), grid=[
         "####B####",

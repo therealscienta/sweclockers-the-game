@@ -112,8 +112,11 @@ LAMP_TOP = {"S": 340, "M": 341, "F": 342, "D": 343, "G": 344, "K": 345, "O": 346
 HELP = (41, 59)
 START = (44, 59)
 KAFFE_PICKUP = (47, 60)
+# Kylskåpet, the fridge of the Doom quest (docs/GDD-tech.md section 21) lies at the closed gate at the end of the north-east stub road, Modifikationer,
+# where the modder who built it could not get in: the tile in front of the gate's west half (STUB_NE's barrier is (80,11) and (81,11)).
+DOOM_PICKUP = (80, 12)
 CRUMB_LANDING = START
-# The fake moderators of the hack act (1.4.0, docs/GDD-tech.md section 36): id: (col, row, facings, sight). Each stands on a `N` tile of
+# The fake moderators of the hack act (1.4.0, docs/GDD-tech.md section 37): id: (col, row, facings, sight). Each stands on a `N` tile of
 # floor beside a road that comes into its town and turns between the ways of `facings` (d, l, u, r; data/guards.csv); the act keeps them
 # off the map until it starts and takes each away when it is beaten. On floor, not on the road, so an absent one leaves no hole in a street.
 GUARDS = {
@@ -235,6 +238,7 @@ class World:
         self.put(*START, "P")
         self.put(*HELP, "A")
         self.put(*KAFFE_PICKUP, "I")
+        self.put(*DOOM_PICKUP, "I")
         for x, y, _, _ in GUARDS.values():
             assert self.at(x, y) == ".", (x, y)
             self.put(x, y, "N")
@@ -373,7 +377,8 @@ def build_files(world):
         for col, row, kind, oid, sprite in wr.ROOMS[rid]["objects"]:
             objs.append({"room": rid, "col": col, "row": row, "kind": kind, "id": oid, "sprite": sprite})
     files["data/objects.csv"] = merged("data/objects.csv", lambda r: r["room"] in owned, objs)
-    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"}]
+    picks = [{"id": "p02", "room": "MAP", "col": KAFFE_PICKUP[0], "row": KAFFE_PICKUP[1], "item_id": "con_kaffe", "class": "consumable"},
+             {"id": "p29", "room": "MAP", "col": DOOM_PICKUP[0], "row": DOOM_PICKUP[1], "item_id": "key_kylskap", "class": "key"}]
     for rid in wr.ROOMS:
         for pid, col, row, item, cls in wr.ROOMS[rid]["pickups"]:
             picks.append({"id": pid, "room": rid, "col": col, "row": row, "item_id": item, "class": cls})

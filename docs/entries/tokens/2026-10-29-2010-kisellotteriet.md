@@ -1,0 +1,1 @@
+| 2026-10-29 | Kisellotteriet (1.3.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | Pastamannen's chip quest (Guldexemplaret, its icon, the question, the hand-in in Trade, the quest log, check_delid and the updates to check_s3 and check_s14) |

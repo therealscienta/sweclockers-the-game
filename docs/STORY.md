@@ -159,7 +159,7 @@ colours, never flashes the whole screen, changes eight times a second at most an
 
 Dennis asked for it on 29 Oct ("I want a new thread to start working on implementing twist option E"), not to ship yet, and that
 ask is his go for a fifth boss, which the Concept Pack lists under Won't (`docs/CONCEPT.md` notes it). The technical side is
-`docs/GDD-tech.md` section 36, the boss `docs/GDD-bosses.md` section 3.5.
+`docs/GDD-tech.md` section 37, the boss `docs/GDD-bosses.md` section 3.5.
 
 **How it plays.** "Fortsättning följer..." no longer leads to the statistics. The screen fades and the player wakes on the floor of
 S1 behind the sofa (`hack_wake_1`, `_2`). The real Moderator crouches there, locked out of his own account (`hack_mod_brief_1` to
@@ -214,6 +214,21 @@ The jokes added beside the story, all forum habits, never at a real person, comp
   side-scrolling boss stages asleep in the cellar (`npc_hub_bugs_7`, `_8`).
 - Grindvakten and Överklockaren notice the silent hero (`npc_grafikkort_grind_silent`, `npc_kylning_over_silent`).
 - Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen."
+- The Doom quest (29 Oct, Dennis): Buggjägaren's second talk is a suggestion, "Sajten ska kunna köra Doom", the low-end twin of
+  Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
+  Vitvaror thread (the 2007 April Fools theme, never its real title) that a modder flashed with Doom and left at the closed gate of
+  Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`; the new flags
+  `met_doom_s4`, `doom_s4_done`, `item_key_kylskap` and `got_doom_gift` are added only). The reward is Buggjägaren's old compressor
+  cooler, Kompressorkylare VapoKyl, a nod to the forum's FAQ on kompressorkylning. Off the through-line: no clue or seed rides on it.
+- Kisellotteriet (29 Oct, Dennis): Pastamannen dreams of delidding a processor but will not risk his own; the player brings any chip,
+  even the worst, and it wins the silicon lottery (`npc_kylning_paste_delid_*`, the flags `met_delid_k4` and `delid_k4_done`,
+  added only). The reward is Guldexemplaret, the best chip in the game. Off the through-line.
+- Gemtestet (29 Oct, Dennis): after Glödvolt, Chassifrågaren's first build will not start and he dares not touch the power supply;
+  the forum says paperclip test, Regelvakten lends a clip from his rules, and the test finds the switch on the back at 0 all along
+  (`npc_stationara_chassis_gem_*`, `npc_hub_rules_gem_*`, the flags `met_gem_d4`, `heard_gem_s2`, `item_key_gem`, `gem_d4_done`
+  and `got_gem_gift`, added only). The reward is his panic-bought spare, Nätagg Platina 1000, the best power supply in the game.
+  Off the through-line.
+  `docs/GDD-tech.md` section 21 has the build.
 
 Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,
 classic Marknad ad phrases on honest listings, the Vitvaror plot sign, and news follow-ups after each boss.
