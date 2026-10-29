@@ -26,11 +26,13 @@ Before 1.3.0 Stortrollet was first named in the last town and the three hardware
 
 ## 3. Twist A: Dubbelkontot
 
-**The truth.** Stortrollet is Stammisen's second account. In 2019 Stammisen came to Sajten with one question, "Mitt nätagg luktar
+**The truth.** Stortrollet is Stammisen's second account, and Stammisen played him all the way: every troll post and the fight on
+the throne were his (Dennis, 29 Oct). In 2019 Stammisen came to Sajten with one question, "Mitt nätagg luktar
 konstigt. Är det normalt?", and got "Använd sökfunktionen" before the thread drifted into LAN pizza (the O1 news article is that
-thread, now on page 91). He stayed and answered everyone else, and watched the forum go quiet while only bait got replies. So he made
-a second account to wake the threads up; every reply fed it, until he could no longer log it out. Then he went looking for a member
-who reads the thread before answering, and walked him to his own throne.
+thread, now on page 91). He stayed and answered everyone else, and watched the forum go quiet while only the trolls got replies. So he
+became Stortrollet to wake the threads up. It worked, and he could not stop: the more people answered, the bigger he grew. Then he
+went looking for a member who reads the thread first and could beat him, and walked him to his own throne. Under the troll face he
+is still Stammisen, in a costume: the violet hoodie, the green gloves and legs.
 
 **Why it fits.** The crime is the forum's own: one account per member is a real forum rule (Regelvakten's rule four). The Moderator
 exists to hand down the sentence, Marknad already teaches the player to see through a seller's friend who is himself, and the
@@ -69,26 +71,32 @@ New in 1.3.0:
 | Early | S4 Buggjägaren, rotation (until the reveal) | `npc_hub_bugs_login` | Stammisen and Stortrollet are never logged in at the same time. "Status: slump." |
 | Middle | The Turbostolen PM after boss 2, box 3 | `ride_gift_3` | "PS. Min egen stol står i Övriga ämnen." |
 | Middle | K1 Överklockaren, rotation | `npc_kylning_over_throne` | Stammisen borrowed his soldering iron for a throne. "En stol, menar jag. Med hjul." |
-| Late | O1 Stammisen, rotation (until boss 4) | `npc_ovriga_stammisen_slip` | "Mitt andra konto... mitt gamla, menar jag." It posts without him |
+| Late | O1 Stammisen, rotation (until boss 4) | `npc_ovriga_stammisen_slip` | "Mitt andra konto... mitt gamla, menar jag. Det har jag inte rört på länge. Sedan i går." |
 | Late | B4 preview | `boss_b4_preview` | "Signatur: Läs tråden innan du svarar", his motto under the troll's thread |
 | Late | Boss 4, the first red bait the player starves | `boss_troll_ignored_first` | "Bra. Du läser tråden först." Sarcasm, or the mentor's pride |
 
 ### 3.2 The reveal
 
-After the boss 4 clear and its outro ("Stortrollet loggar ut."), before the title card, on the night street (`Ending.REVEAL`,
-`docs/GDD-tech.md` section 21):
+After the boss 4 win, before the title card, on the night street (`Ending.REVEAL`, `docs/GDD-tech.md` section 21). Dennis found the
+first version too fast and unclear on 29 Oct (the narrator named Stammisen, and a lost password made the troll sound like someone
+else), so it is shown now, with beats:
 
-1. Narration: someone logs in to the thread the same second. It is Stammisen, stepping down from the troll's throne, which has wheels.
-2. Stammisen repeats his D1 greeting and turns it: "Och troll, visar det sig."
-3. The Moderator walks in: "Två konton. Samma IP. Regel fyra."
-4. Stammisen tells why, in five boxes: the 2019 question, "Använd sökfunktionen", the quiet forum, the second account that grew with
-   every reply and could not be logged out (the bridge to the hack), and the member he went looking for.
-5. The game's last choice, in a tone. None of them fails, none pays anything (`reveal_tone_<tone>` records it):
+1. The beaten Stortrollet sits on his throne beside Swec-gubben. A beat with no text, then the narration "Stortrollet sitter kvar på
+   tronen. Han skriver ingenting." and his last line in the troll face: "...Okej. Du vann diskussionen." (the battle's win header).
+2. The unmasking, with no text: a hand to his jaw, the troll face coming up over a grey beard, held up high, then laid in his lap.
+   Stammisen's own face is under it (`EndingScreen.unmask`, the strip `spr_enemy_boss_troll_reveal_unmask.png`).
+3. A beat, then the narration pays off the chair clues: "Tronen har hjul. Det är Stammisens egen stol."
+4. Stammisen repeats his D1 greeting and turns it: "Och troll, visar det sig."
+5. A beat, and the Moderator walks in: "Två konton. Samma IP. Regel fyra."
+6. Stammisen tells why, in five boxes: the 2019 question, "Använd sökfunktionen", the quiet forum where only the trolls got answers,
+   "Så jag blev Stortrollet", "Men jag kunde inte sluta. Ju fler som svarade, desto större blev jag.", and the member he went looking
+   for: "någon som läser tråden först. Någon som kunde slå mig. Dig."
+7. The game's last choice, in a tone. None of them fails, none pays anything (`reveal_tone_<tone>` records it):
    - **Saklig**, "Regel fyra gäller alla.": the Moderator says "Instämmer.", Stammisen agrees it applies to him.
    - **Snäll**, "Vad var din fråga?": he asks the 2019 question, the hero answers what Glödvolt taught ("Nej. Det är
      kondensatorerna."), and "Sju år. Och svaret var nej. Tack."
    - **Syrlig**, "Använd sökfunktionen.": "...Den förtjänade jag."
-6. The Moderator: the account Stortrollet is banned, Stammisen gets a warning (the rules' "först en varning"). He offers coffee.
+8. The Moderator: the account Stortrollet is banned, Stammisen gets a warning (the rules' "först en varning"). He offers coffee.
 
 The epilogue keeps its first five boxes. Box 6 becomes "Du läste tråden innan du svarade. Även min." and box 7 is new: "Hans kaffe var
 varmt. För första gången på sju år." The credits say of Stammisen "Läste tråden först. Skrev den också."
@@ -115,8 +123,10 @@ with a red heading: "Sajten har tagits över. Alla konton granskas. Behörighet 
 Sajten vår. Mvh Moderatorerna", with a CAPTCHA, "Bevisa att du inte är ett troll: Kan den köra Crysis?". Then "Fortsättning
 följer...", the statistics and the last question as before. The flag `hack_teased` records it.
 
-**How it sits with A.** It explains A's loose end. Stammisen could not log his second account out because someone had taken it over:
-the hackers hijacked the troll account, kept it posting, and the troll traffic hid the break-in. Stammisen's confession stays true.
+**How it sits with A.** The hackers never had the troll account: Stammisen was Stortrollet to the end. They got in while the whole
+site watched the troll war, and his ban took away the last account loud enough to notice them, which is why the notice thanks the
+player for clearing the troll away. (The first version of 1.3.0 had them hijack the troll account, which made the troll sound like
+someone other than Stammisen; Dennis settled it on 29 Oct.)
 
 **The seeds**, each a plain joke until the notice:
 
@@ -126,7 +136,6 @@ the hackers hijacked the troll account, kept it posting, and the troll traffic h
 | S2 Regelvakten | `npc_hub_rules_9` | Rule twelve: no moderator asks for your password |
 | S4 Buggjägaren | `npc_hub_bugs_admin` | "Grindvakten har adminbehörighet. Varför? Status: under utredning." |
 | G1 Grindvakten after boss 2 | `npc_grafikkort_grind_after_gpu` | "Såg du något konstigt i tråden nyss? Nej. Ingenting hände. Gå vidare." |
-| The reveal | `ending_reveal_why_4` | The password stopped working and the account went on posting |
 | G1 Grindvakten after the reveal | `npc_grafikkort_grind_reveal` | "Alla konton ska granskas. Alla." |
 | The credits | `EndingScreen` | The glitch starts on Grindvakten's own credit line |
 | S4 Buggjägaren after the cliffhanger | `npc_hub_bugs_glitch` | "Eftertexterna glitchade. Någon skrev Moderatorerna." |

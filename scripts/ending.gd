@@ -2,7 +2,8 @@
 class_name Ending
 extends Node
 ## The ending sequence (S14, docs/GDD-tech.md section 21): what happens when the Stortrollet (boss stage B4) is beaten.
-## The reveal of twist A (Stortrollet is Stammisen's second account, and the player answers him in a tone), the title card
+## The reveal of twist A (Stortrollet is Stammisen's second account: the beaten troll pulls off his troll face, Stammisen is
+## under it, and the player answers him in a tone), the title card
 ## "Sajten är räddad!", seven epilogue boxes, the credits that break up into the cliffhanger (Sajten is hacked by fake
 ## moderators; "Fortsättning följer...", the act is 1.4.0's), the statistics with a verdict for the rank and a last question:
 ## keep exploring Sajten or go to the title. The screen does the showing (`EndingScreen`); this node decides when it starts,
@@ -35,11 +36,18 @@ const FINAL_BOSS := 4
 const MUSIC := &"hub"
 ## Frames to let a loaded game settle (the title closing, the session starting) before the load-path ending starts.
 const SETTLE_FRAMES := 3
-## The reveal (twist A), box by box: the text key, who speaks it ("" is the narrator) and who steps onto the street first.
+## The reveal (twist A), step by step: the text key ("" for a step with no text), who speaks it ("" is the narrator) and what
+## happens first: "beat" (a pause with no text), "unmask" (the troll face comes off, `EndingScreen.unmask`) or "moderator" (he
+## walks in).
 const REVEAL: Array[Array] = [
-	["ending_reveal_login", "", ""],
-	["ending_reveal_chair", "", "stammisen"],
+	["", "", "beat"],
+	["ending_reveal_quiet", "", ""],
+	["ending_reveal_ok", "troll", ""],
+	["", "", "unmask"],
+	["", "", "beat"],
+	["ending_reveal_chair", "", ""],
 	["ending_reveal_hello", "stammisen", ""],
+	["", "", "beat"],
 	["ending_reveal_mod", "moderator", "moderator"],
 	["ending_reveal_why_1", "stammisen", ""],
 	["ending_reveal_why_2", "stammisen", ""],
@@ -55,7 +63,9 @@ const REVEAL_TONES: Dictionary[StringName, Array] = {
 }
 const REVEAL_END: Array[Array] = [["ending_reveal_verdict", "moderator"], ["ending_reveal_bye", "stammisen"]]
 ## The name on the tab for each speaker of the reveal.
-const SPEAKERS: Dictionary[String, String] = {"stammisen": "npc_hub_stammisen_name", "moderator": "mod_name", "player": "ui_player_name"}
+const SPEAKERS: Dictionary[String, String] = {
+	"troll": "boss_name_troll", "stammisen": "npc_hub_stammisen_name", "moderator": "mod_name", "player": "ui_player_name",
+}
 
 var screen: EndingScreen
 var running := false
@@ -192,14 +202,20 @@ func _back_to_world() -> void:
 	_world.locked = false
 
 
-## Twist A, before the title card: Stammisen logs in to the thread Stortrollet just left, the Moderator names the crime, he tells
-## why, and the player answers in a tone. Sets `reveal_seen` and the tone's flag, and saves.
+## Twist A, before the title card: the beaten Stortrollet pulls off his troll face and Stammisen is under it, the Moderator
+## names the crime, he tells why, and the player answers in a tone. Sets `reveal_seen` and the tone's flag, and saves.
 func _reveal() -> void:
 	screen.show_reveal()
 	for line: Array in REVEAL:
-		if not String(line[2]).is_empty():
-			screen.enter(StringName(line[2]))
-		await screen.say(Loc.text(line[0]), _speaker(line[1]))
+		match String(line[2]):
+			"beat":
+				await screen.beat()
+			"unmask":
+				await screen.unmask()
+			"moderator":
+				screen.enter(&"moderator")
+		if not String(line[0]).is_empty():
+			await screen.say(Loc.text(line[0]), _speaker(line[1]))
 	var labels: Array[String] = []
 	for key in Dialogue.TONE_KEYS:
 		labels.append(Loc.text(key))

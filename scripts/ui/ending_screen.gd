@@ -1,8 +1,9 @@
 # res://scripts/ui/ending_screen.gd
 class_name EndingScreen
 extends MenuScreen
-## The screen of the ending (S14, docs/GDD-tech.md section 21): the reveal of twist A (Stammisen, the Moderator and Swec-gubben
-## on the night street, talking in the game's own dialogue box), the title card "Sajten är räddad!", the seven epilogue boxes
+## The screen of the ending (S14, docs/GDD-tech.md section 21): the reveal of twist A (the beaten Stortrollet on his throne pulls
+## off his troll face and Stammisen is under it; he, the Moderator and Swec-gubben talk on the night street in the game's own
+## dialogue box), the title card "Sajten är räddad!", the seven epilogue boxes
 ## over a skyline that lights up window by window, the credits roll that breaks up into a glitch, the hacked notice and
 ## "Fortsättning följer..." (the cliffhanger), the statistics with the verdict for the rank, and the last screen with the
 ## choice to go on exploring or to leave for the title. It shows and waits; `Ending` decides when it
@@ -33,14 +34,26 @@ const MASCOT_FPS := 2.0
 ## What the sky does over the seven epilogue boxes: the share of windows that are lit and the colour behind the skyline.
 const LIT: Array[float] = [0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 1.0]
 const SKY: Array[Color] = [Palette.INK, Palette.INK, Palette.INK, Palette.DUSK, Palette.DUSK, Palette.NAVY, Palette.NAVY]
-## The reveal: the overworld sprites at three times their size, their feet a row above the street's edge (so the speaker tab
-## of the box, which reaches up to y 117, never covers one), the left edge of each when it stands, and the Moderator's walk in.
+## The reveal: Swec-gubben and the Moderator are their overworld sprites at three times their size, their feet a row above the
+## street's edge (so the speaker tab of the box, which reaches up to y 117, never covers one), the left edge of each when it
+## stands, and the Moderator's walk in.
 const BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
 const CAST_SCALE := 3
 const CAST_FEET_Y := 117
-const CAST_X: Dictionary[StringName, int] = {&"moderator": 16, &"player": 96, &"stammisen": 184}
+const CAST_X: Dictionary[StringName, int] = {&"moderator": 16, &"player": 96}
 const WALK_SEC := 1.0
 const WALK_FPS := 4.0
+## Stortrollet on his throne, at twice the size of his battle sprite, low on the street so his face and his lap stay above the box (it covers his
+## legs while a line shows). His strip's frame 0 is the beaten troll; `unmask` holds frames 1 to 3 (a hand to the jaw, the troll
+## face coming up, held up beside his own face) for the times in `UNMASK_SEC` and ends on frame 4, Stammisen with the troll face
+## in his lap, which stays. A beat is a pause with no text.
+const TROLL_PATH := "res://assets/foes/spr_enemy_boss_troll_reveal_unmask.png"
+const TROLL_FRAME := 80
+const TROLL_SCALE := 2
+const TROLL_AT := Vector2(150, 8)
+const UNMASK_SEC: Array[float] = [0.7, 0.6, 1.0]
+const FACE_OFF_FRAME := 3
+const BEAT_SEC := 1.0
 ## The cliffhanger: bars of palette colours, a new set every `GLITCH_STEP_SEC` (eight a second: a flicker, never a strobe). They
 ## come now and then at `GLITCH_SUBTLE` once Grindvakten's credit line has risen to `GLITCH_FROM_Y`, grow to 1 over
 ## `GLITCH_RAMP_SEC` after the last line rests, and stay at `GLITCH_NOTICE` over the hacked notice. From half the full level the
@@ -93,6 +106,9 @@ var _press_ok_at := 0.0
 var _armed_frame := -1
 var _cast: Control
 var _actors: Dictionary[StringName, TextureRect] = {}
+var _troll: TextureRect
+## The frame of Stortrollet's strip on screen (0 the beaten troll, 4 Stammisen with the troll face in his lap).
+var troll_frame := 0
 var _talk: DialogueBox
 var _walk_left := 0.0
 var _gate_y := 0.0  ## Grindvakten's credit line, from the top of the credits
@@ -233,7 +249,7 @@ func _build() -> void:
 	root.add_child(_glitch)  # over everything
 
 
-## The reveal's three people and its dialogue box: the box is the game's own (`Dialogue` draws its box on layer 11, under this
+## The reveal's people, Stortrollet on his throne and its dialogue box: the box is the game's own (`Dialogue` draws its box on layer 11, under this
 ## screen), with its blips and cursor sounds sent on through `Dialogue`'s signals to the audio director.
 func _build_cast() -> void:
 	_cast = Control.new()
@@ -241,7 +257,16 @@ func _build_cast() -> void:
 	root.add_child(_cast)
 	_actors[&"moderator"] = _actor(Art.moderator("walk_r"))
 	_actors[&"player"] = _actor(Art.player("idle_r"))
-	_actors[&"stammisen"] = _actor(Art.npc("stammisen"))
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load(TROLL_PATH) as Texture2D
+	atlas.region = Rect2(0, 0, TROLL_FRAME, TROLL_FRAME)
+	_troll = TextureRect.new()
+	_troll.texture = atlas
+	_troll.size = atlas.region.size
+	_troll.scale = Vector2.ONE * TROLL_SCALE
+	_troll.position = TROLL_AT
+	_troll.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cast.add_child(_troll)
 	_talk = BOX_SCENE.instantiate() as DialogueBox
 	root.add_child(_talk)
 	_talk.cps = Game.const_float("DIALOGUE_CPS")
@@ -400,7 +425,8 @@ func _hide_all() -> void:
 
 # ---- the parts, each awaitable ----
 
-## The reveal of twist A begins: the night street with Swec-gubben alone on it; `enter` brings in the others.
+## The reveal of twist A begins: the night street with Swec-gubben and the beaten Stortrollet on his throne; `enter` brings in
+## the Moderator.
 func show_reveal() -> void:
 	_hide_all()
 	phase = &"reveal"
@@ -410,10 +436,11 @@ func show_reveal() -> void:
 	for who in _actors:
 		_actors[who].visible = who == &"player"
 		_actors[who].position.x = CAST_X[who]
+	_set_troll(0)
 	_walk_left = 0.0
 
 
-## `who` (&"stammisen" or &"moderator") steps onto the street: Stammisen is there at once, the Moderator walks in from the left.
+## `who` (&"moderator") walks onto the street from the left.
 func enter(who: StringName) -> void:
 	_actors[who].visible = true
 	if who == &"moderator":
@@ -421,13 +448,33 @@ func enter(who: StringName) -> void:
 		_actors[who].position.x = -Art.TILE * CAST_SCALE
 
 
-## Who stands on the street now, in the order of `CAST_X`.
+## Who is on the street now, from the left: the Moderator, Swec-gubben, and on the throne &"troll" until his face is off, then
+## &"stammisen".
 func cast_shown() -> Array[StringName]:
 	var shown: Array[StringName] = []
+	if not _cast.visible:
+		return shown
 	for who in CAST_X:
-		if _cast.visible and _actors[who].visible:
+		if _actors[who].visible:
 			shown.append(who)
+	shown.append(&"stammisen" if troll_frame >= FACE_OFF_FRAME else &"troll")
 	return shown
+
+
+## A pause with no text: the box closes and the street holds still for `seconds`.
+func beat(seconds := BEAT_SEC) -> void:
+	_talk.close()
+	await get_tree().create_timer(seconds, true).timeout
+
+
+## Stortrollet lifts a hand to his jaw, pulls the troll face off and lays it in his lap: Stammisen's own face is under it. No
+## text, nothing to press.
+func unmask() -> void:
+	_talk.close()
+	for i in UNMASK_SEC.size():
+		_set_troll(i + 1)
+		await get_tree().create_timer(UNMASK_SEC[i], true).timeout
+	_set_troll(UNMASK_SEC.size() + 1)
 
 
 ## One box of the reveal, typed in the dialogue box with `speaker` on its tab ("" for the narrator). Returns when it is read.
@@ -620,15 +667,19 @@ func _process(delta: float) -> void:
 		_arrow.modulate.a = 1.0 if fmod(_time, 0.8) < 0.5 else 0.0
 
 
-## Stammisen's idle loop, and the Moderator's two-frame walk until he stands at his place.
+## The Moderator's two-frame walk until he stands at his place.
 func _animate_cast(delta: float) -> void:
-	_set_frame(&"stammisen", int(_time * MASCOT_FPS) % 2)
 	var mod := _actors[&"moderator"]
 	if _walk_left > 0.0:
 		_walk_left = maxf(_walk_left - delta, 0.0)
 		var from := -Art.TILE * CAST_SCALE
 		mod.position.x = roundf(lerpf(CAST_X[&"moderator"], from, _walk_left / WALK_SEC))
 	_set_frame(&"moderator", int(_time * WALK_FPS) % 2 if _walk_left > 0.0 else 0)
+
+
+func _set_troll(frame: int) -> void:
+	troll_frame = frame
+	(_troll.texture as AtlasTexture).region.position.x = frame * TROLL_FRAME
 
 
 func _set_frame(who: StringName, frame: int) -> void:

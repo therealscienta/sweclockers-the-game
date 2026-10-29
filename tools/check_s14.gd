@@ -4,8 +4,8 @@ extends SceneTree
 ## Part 1 checks the data (the two quest tables, the strings, the constants, the door gates against the gate steps). Part 2 plays
 ## the real `Main` and drives `Quests` (statuses, toasts, facts, gates, a quest finished, the save round trip, a save from before
 ## the log) and `QuestToast`. Part 3 opens the log from the pause menu with real key presses. Part 4 measures every text of the
-## log, the toasts and the ending against the room it has. Part 5 plays the ending with real key presses (the reveal of twist A
-## with its tone question, title card, seven boxes, credits fast, broken and skipped, the hacked notice and "Fortsättning
+## log, the toasts and the ending against the room it has. Part 5 plays the ending with real key presses (the reveal of twist A,
+## where the beaten Stortrollet pulls off his troll face, with its beats and its tone question, title card, seven boxes, credits fast, broken and skipped, the hacked notice and "Fortsättning
 ## följer...", statistics, roam and title). Part 6 starts it the two
 ## ways it starts in the game: a cleared B4 through the `EncounterManager`, and a loaded save that holds boss 4 without the flag;
 ## and a save that saw the ending before the reveal existed gets the reveal and the cliffhanger alone.
@@ -118,8 +118,20 @@ func _check_data() -> void:
 	_expect(_ending_rules().REVEAL_TONES.size() == _dialogue.TONES.size(), "and has an answer for each of the three")
 	reveal_lines.append_array(_ending_rules().REVEAL_END)
 	for line: Array in reveal_lines:
+		var action := String(line[2]) if line.size() > 2 else ""
+		if String(line[0]).is_empty():
+			_expect(action in ["beat", "unmask"], "a reveal step with no text is a beat or the unmasking (%s)" % action)
+			continue
 		_expect(Loc.has(line[0]), "reveal text key %s exists" % line[0])
 		_expect(String(line[1]).is_empty() or _ending_rules().SPEAKERS.has(line[1]), "and its speaker %s has a name" % line[1])
+		_expect(action in ["", "moderator"], "and what happens before it is known (%s)" % action)
+	var actions: Array[String] = []
+	for line: Array in _ending_rules().REVEAL:
+		actions.append(String(line[2]))
+	_expect(actions.count("unmask") == 1 and actions.find("unmask") < actions.find("moderator"), "the troll face comes off once, before the Moderator walks in (%s)" % str(actions))
+	var troll: Texture2D = load(_ending_script().TROLL_PATH)
+	var frame: int = _ending_script().TROLL_FRAME
+	_expect(troll != null and troll.get_width() == frame * (_ending_script().UNMASK_SEC.size() + 2) and troll.get_height() == frame, "Stortrollet's reveal strip has the beaten troll, the three steps of the unmasking and the end frame (%s)" % (str(troll.get_size()) if troll != null else "missing"))
 	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses"]:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for key in CONSTANTS:
@@ -491,8 +503,8 @@ func _check_ending() -> void:
 	await _frames(3)
 	_expect(_ending.running and screen.is_open and screen.phase == &"reveal", "play() opens the reveal of twist A")
 	_expect(_ow.locked and not _hud_visible(), "the overworld is locked and the HUD is gone")
-	_expect(_parts_shown(screen) == ["sky", "cast", "talk"], "the reveal shows the night street, the cast and the dialogue box (%s)" % str(_parts_shown(screen)))
-	_expect(screen.cast_shown() == [&"player"], "Swec-gubben stands alone on the street at first (%s)" % str(screen.cast_shown()))
+	_expect(_parts_shown(screen) == ["sky", "cast"], "the reveal opens on the night street and its cast, a beat with no box (%s)" % str(_parts_shown(screen)))
+	_expect(screen.cast_shown() == [&"player", &"troll"] and screen.troll_frame == 0, "Swec-gubben and the beaten Stortrollet on his throne (%s, frame %d)" % [str(screen.cast_shown()), screen.troll_frame])
 	await _key(KEY_ESCAPE)
 	_expect(not paused and not _menus.pause_menu.is_open, "the pause menu does not open in the ending")
 	_expect(not _profile.has_flag("reveal_seen"), "the reveal is not marked before it is answered")
@@ -816,12 +828,17 @@ func _skip_to_end(screen: Node) -> void:
 func _play_reveal(screen: Node, tone_row: int) -> void:
 	var talk: Node = screen._talk
 	var rules: Variant = _ending_rules()
-	var lines: Array = rules.REVEAL
-	for n in lines.size():
-		await _read_reveal_box(screen, lines[n])
-		if n == 1:
-			_expect(screen.cast_shown() == [&"player", &"stammisen"], "Stammisen is on the street from the second box (%s)" % str(screen.cast_shown()))
-		if n == 3:
+	for line: Array in rules.REVEAL:
+		if String(line[0]).is_empty():
+			if line[2] == "unmask":
+				await _watch_unmask(screen)
+			continue
+		if line[0] == "ending_reveal_ok":
+			_expect(screen.cast_shown() == [&"player", &"troll"] and screen.troll_frame == 0, "Stortrollet still wears his troll face when he speaks (%s)" % str(screen.cast_shown()))
+		await _read_reveal_box(screen, line)
+		if line[0] == "ending_reveal_chair":
+			_expect(screen.cast_shown() == [&"player", &"stammisen"] and screen.troll_frame == screen.FACE_OFF_FRAME + 1, "then Stammisen sits on the throne, the troll face in his lap (%s, frame %d)" % [str(screen.cast_shown()), screen.troll_frame])
+		if line[0] == "ending_reveal_mod":
 			_expect(screen.cast_shown() == [&"moderator", &"player", &"stammisen"], "the Moderator walks in with his line (%s)" % str(screen.cast_shown()))
 	await _wait(0.2)
 	_expect(int(talk.state) == 3 and talk.speaker_name == Loc.text("ui_player_name") and screen.box_text == Loc.text("ui_tone_prompt"), "then the player picks a tone (%d, %s)" % [int(talk.state), talk.speaker_name])
@@ -839,10 +856,30 @@ func _play_reveal(screen: Node, tone_row: int) -> void:
 		await _read_reveal_box(screen, line)
 
 
+## The unmasking after Stortrollet's line: the box closes, the frames of the strip come one by one with nothing to press, and it
+## ends on Stammisen with the troll face in his lap. A pressed meanwhile changes nothing.
+func _watch_unmask(screen: Node) -> void:
+	var talk: Node = screen._talk
+	var seen: Array[int] = []
+	var boxed := false
+	var until := _clock.seconds + 6.0
+	while screen.troll_frame < screen.FACE_OFF_FRAME + 1 and _clock.seconds < until:
+		if screen.troll_frame > 0 and screen.troll_frame not in seen:
+			seen.append(screen.troll_frame)
+			if seen.size() == 2:
+				await _key(KEY_Z)
+		boxed = boxed or (screen.troll_frame > 0 and (talk as CanvasItem).visible)
+		await process_frame
+	if screen.troll_frame not in seen:
+		seen.append(screen.troll_frame)
+	_expect(seen == [1, 2, 3, 4], "the troll face comes off frame by frame: a hand to the jaw, up, held up, in his lap (%s)" % str(seen))
+	_expect(not boxed, "with no box on screen while it does")
+
+
 ## One box of the reveal: its text and the name on its tab; A shows the rest at once, and the next A goes on.
 func _read_reveal_box(screen: Node, line: Array) -> void:
 	var talk: Node = screen._talk
-	await _until(func() -> bool: return screen.box_text == Loc.text(line[0]), 2.0)
+	await _until(func() -> bool: return screen.box_text == Loc.text(line[0]), 4.0)
 	_expect(screen.box_text == Loc.text(line[0]), "the reveal shows %s (%s)" % [line[0], screen.box_text])
 	_expect(talk.speaker_name == _ending_rules()._speaker(line[1]), "%s is said by %s (%s)" % [line[0], line[1] if not String(line[1]).is_empty() else "the narrator", talk.speaker_name])
 	if int(talk.state) == 1:

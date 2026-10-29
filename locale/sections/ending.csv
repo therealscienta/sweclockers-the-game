@@ -1,14 +1,15 @@
 key,sv,_context,_max_chars
 ending_title,Sajten är räddad!,Ending title card.,24
-ending_reveal_login,Samma sekund loggar någon in\ni tråden.,"Reveal (twist A), narration box 1, right after the boss 4 outro (Stortrollet loggar ut). The scene runs before the title card.",72
-ending_reveal_chair,Det är Stammisen. Han kliver ner\nfrån trollets tron. Den har hjul.,"Reveal, narration. The throne has wheels: it is his own gaming chair (ride_gift_3, npc_kylning_over_throne).",72
-ending_reveal_hello,"Ja, jag igen. Jag är överallt.\nDet kallas att vara stammis. Och\ntroll, visar det sig.","Reveal, Stammisen. Repeats his D1 greeting (npc_stationara_stammisen_greet_1) and turns it.",108
+ending_reveal_quiet,Stortrollet sitter kvar på tronen.\nHan skriver ingenting.,"Reveal (twist A), narration box 1, after a beat with no text on the night street: the beaten troll on his throne, at 2x. The old stage outro said Stortrollet loggar ut; here he stays. The epilogue opens with Tråden blev tyst, so this does not.",72
+ending_reveal_ok,...Okej. Du vann diskussionen.,"Reveal, Stortrollet's last line in his troll face (tab: boss_name_troll). Echoes the battle's win header (battle_win_header). Then he pulls the face off with no text (EndingScreen.unmask).",36
+ending_reveal_chair,Tronen har hjul. Det är Stammisens\negen stol.,"Reveal, narration after the unmasking and a beat: Stammisen sits in the troll costume, the troll face in his lap. The throne is his own gaming chair (ride_gift_3, npc_kylning_over_throne).",72
+ending_reveal_hello,"Ja, jag igen. Jag är överallt.\nDet kallas att vara stammis. Och\ntroll, visar det sig.","Reveal, Stammisen, his first line with his own face. Repeats his D1 greeting (npc_stationara_stammisen_greet_1) and turns it.",108
 ending_reveal_mod,Två konton. Samma IP. Regel fyra.,"Reveal, the Moderator, who walks in. Rule four is npc_hub_rules_8: one account per member.",36
 ending_reveal_why_1,Jag kom hit 2019 med en fråga. Mitt\nnätagg luktade. Svaret jag fick var:\nAnvänd sökfunktionen.,"Reveal, Stammisen, the motive, box 1 of 5. His question is the nätagg of the O1 news (the LAN pizza thread) and of npc_ovriga_stammisen_idle_1 (Det var 2019).",108
-ending_reveal_why_2,Jag stannade och svarade alla andra.\nSen blev det tyst. Bara bete fick\nsvar.,"Reveal, Stammisen, the motive, box 2 of 5.",108
-ending_reveal_why_3,"Så jag skapade ett konto till, för\natt väcka trådarna. Varje svar\ngjorde honom större.","Reveal, Stammisen, the motive, box 3 of 5.",108
-ending_reveal_why_4,Till slut gick han inte att logga\nut. Lösenordet slutade fungera. Och\nkontot fortsatte att posta.,"Reveal, Stammisen, the motive, box 4 of 5. The bridge to the hack cliffhanger: someone else had the account.",108
-ending_reveal_why_5,Så jag letade upp någon som läser\ntråden innan den svarar. Dig.,"Reveal, Stammisen, the motive, box 5 of 5. Then the player picks a tone (ui_tone_prompt), the game's last choice; none of them fails.",72
+ending_reveal_why_2,Jag stannade och svarade alla andra.\nSen blev det tyst. Bara trollen\nfick svar.,"Reveal, Stammisen, the motive, box 2 of 5.",108
+ending_reveal_why_3,"Så jag blev Stortrollet, för att\nväcka trådarna. Det fungerade. Alla\nsvarade mig.","Reveal, Stammisen, the motive, box 3 of 5. He says it outright: he played Stortrollet himself, every post and the fight (Dennis, 29 Oct).",108
+ending_reveal_why_4,"Men jag kunde inte sluta. Ju fler\nsom svarade, desto större blev jag.","Reveal, Stammisen, the motive, box 4 of 5.",108
+ending_reveal_why_5,Så jag letade upp någon som läser\ntråden först. Någon som kunde slå\nmig. Dig.,"Reveal, Stammisen, the motive, box 5 of 5. Then the player picks a tone (ui_tone_prompt), the game's last choice; none of them fails.",108
 ending_reveal_saklig_1,Regel fyra gäller alla.,"Reveal, the player's answer in the tone Saklig, box 1 of 3.",36
 ending_reveal_saklig_2,Instämmer.,"Reveal, Saklig, the Moderator, box 2 of 3.",36
 ending_reveal_saklig_3,Alla. Även mig. Det är rättvist.,"Reveal, Saklig, Stammisen, box 3 of 3.",36
