@@ -1,10 +1,11 @@
 key,sv,_context,_max_chars
 quest_menu_title,Uppdrag,Pause menu entry and screen title: the objective list.,16
+quest_menu_done,Avklarade,Tab on the same screen: the finished quests.,16
 quest_menu_log,Logg,Tab on the same screen: the run statistics.,16
-quest_empty,Inga uppdrag ännu.,Shown when no quest has started.,36
+quest_empty,Inga pågående uppdrag.,Shown on the Uppdrag tab when no quest is under way.,36
+quest_empty_done,Inga avklarade uppdrag ännu.,Shown on the Avklarade tab when no quest is finished.,36
 quest_status_open,Pågår,Quest status tag.,12
 quest_status_done,Klart,Quest status tag.,12
-quest_status_locked,Låst,Quest status tag: the gate is not met yet.,12
 quest_toast_new,Nytt uppdrag:\n{title},Toast when a quest starts. {title} is a quest title (up to 24 characters).,72
 quest_toast_step,Uppdraget har uppdaterats.,Toast when a step is ticked off.,36
 quest_toast_done,Uppdrag klart:\n{title},Toast when a quest is finished.,72
