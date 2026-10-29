@@ -553,7 +553,8 @@ func _bag_rows() -> Array[Dictionary]:
 	for slot in Items.SLOTS:
 		var piece: Dictionary = inventory.equipment.get(slot, {})
 		var label := "%s: %s" % [Loc.text(Items.SLOT_KEYS[slot]), _stack_label(piece) if not piece.is_empty() else Loc.text("ui_inv_slot_empty")]
-		rows.append({"label": label, "right": Loc.text("ui_inv_equipped") if not piece.is_empty() else "", "card": _item_card(piece) if not piece.is_empty() else {"head": Loc.text(Items.SLOT_KEYS[slot]), "body": [Loc.text("ui_inv_slot_empty")]}})
+		# No Utrustad tag here: the heading says it, and the tag took the room of a long name (Kompressorkylare VapoKyl).
+		rows.append({"label": label, "right": "", "card": _item_card(piece) if not piece.is_empty() else {"head": Loc.text(Items.SLOT_KEYS[slot]), "body": [Loc.text("ui_inv_slot_empty")]}})
 		_targets.append({"kind": "slot", "slot": slot})
 	rows.append({"label": Loc.text("ui_inv_title", {"count": inventory.stacks_used(), "n": inventory.capacity()}), "selectable": false})
 	_targets.append({"kind": "heading"})
