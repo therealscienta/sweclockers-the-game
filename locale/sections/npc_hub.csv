@@ -59,6 +59,9 @@ npc_hub_rules_warned,"Du har fått en varning, hör jag.\nDet stod i reglerna. R
 npc_hub_rules_escaped,Du kom undan Moderatorn. Det borde\nvara mot reglerna. Jag kollar.,"S2 Regelvakten, rotation entry that plays only after the player escaped the Moderator (flag mod_escaped).",72
 npc_hub_rules_saved,Du räddade Sajten. Det kräver tre\nvittnen och en bifogad skärmdump.,"S2 Regelvakten, rotation entry that plays only after Stortrollet is down (flag boss_4).",72
 npc_hub_rules_reveal,Ett konto per medlem. Regel fyra.\nJag sa det. Ingen lyssnade. Som\nvanligt.,"S2 Regelvakten, rotation entry. Plays only after the reveal (flag reveal_seen): the second look admits the clue.",108
+npc_hub_rules_gem_1,"Ett gem? Till gemtestet? Regel ett:\ndra ur sladden först. Regel två:\nett gem, inte en spik.","S2 Regelvakten, Gemtestet open and the paperclip not yet lent, box 1 of 2: the safety rule of the paperclip test, unplugged first, said as rules.",108
+npc_hub_rules_gem_2,"Varsågod. Det höll ihop regel\ntretton till tjugo. Nu är de lösa.","S2 Regelvakten, Gemtestet, box 2 of 2: the clip held his rules thirteen to twenty together (Trade gives it after this talk).",72
+npc_hub_rules_gem_got,Du fick ett gem.,"Narrator box, no speaker, like ui_pickup_item: the paperclip (key_gem) is on the key list.",36
 npc_hub_newbie_name,Nya medlemmen,"Name tag: the new member in S3 (class B, the story NPC of Ny medlem? Presentera dig här). Eager, anxious, takes everything literally. The first errand beyond S1: read Handla säkert på Marknad and talk to the two store reps.",24
 npc_hub_newbie_intro_1,"Hej! Jag är ny här. Jag skrev en\npresentation i tråden, men ingen\nsvarade. Är det normalt?","S3 Nya medlemmen, first talk, box 1 of 5.",108
 npc_hub_newbie_intro_2,Jag vågar inte posta något mer innan\njag vet hur Sajten funkar. Man ska\nvisst läsa de klistrade trådarna.,"S3 Nya medlemmen, first talk, box 2 of 5. Sets up the errand: the pinned threads.",108

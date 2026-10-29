@@ -42,6 +42,7 @@ RUNS = {
     17: ["swec_ride", "key_turbostol"],   # the Turbostolen (V8): the Swec on the chair, 16x24, and its bag icon
     18: ["key_kylskap", "cool_vapokyl"],   # the Doom quest: Kylskåpet, its icon in the bag and on the ground, and the reward
     19: ["chip_guld"],   # Kisellotteriet, Pastamannen's quest: its reward, the delidded golden sample
+    20: ["key_gem", "psu_platina"],   # Gemtestet, Chassifrågaren's quest: the paperclip and the reward
     15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",

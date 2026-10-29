@@ -16,12 +16,14 @@ item_chip_nvidja_name,GrillForce Spis 60,"Item name for chip_nvidja (from data/i
 item_cool_orkan_name,Luftkylare Orkan,"Item name for cool_orkan (from data/items.csv name_sv, kept as written).",24
 item_cool_vapokyl_name,Kompressorkylare VapoKyl,"Item name for cool_vapokyl (from data/items.csv name_sv, kept as written): the Doom quest's reward, a phase-change cooler that works like a fridge, the type the forum's old FAQ on kompressorkylning was about. VapoKyl is a parody of the commercial compressor coolers of that time (no real name, no logo).",24
 item_psu_stabil_name,Nätagg Stabil 750,"Item name for psu_stabil (from data/items.csv name_sv, kept as written).",24
+item_psu_platina_name,Nätagg Platina 1000,"Item name for psu_platina (from data/items.csv name_sv, kept as written): the reward of Gemtestet, the spare power supply Chassifrågaren panic-bought. Platina is the efficiency label, no brand.",24
 item_key_monsterkort_name,Monsterkortet,"Item name for key_monsterkort (from data/items.csv name_sv, kept as written).",24
 item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv name_sv, kept as written).",24
 item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
 item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
 item_key_turbostol_name,Turbostolen,Item name for key_turbostol (V8): the overclocked gaming chair Stammisen sends after boss 2. Kept as written in data/items.csv name_sv.,24
 item_key_kylskap_name,Kylskåpet,"Item name for key_kylskap (from data/items.csv name_sv): the key item of the Doom quest, a whole fridge with a small screen on its door that a modder flashed to run Doom. A veteran of the forum's old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real titles or names). Definite form, like Turbostolen. Kept as written.",24
+item_key_gem_name,Gem,"Item name for key_gem (from data/items.csv name_sv): the paperclip Regelvakten lends for Gemtestet, the paperclip test of a power supply (a wire between the green pin and a black one of the 24-pin plug starts it without a motherboard; PSU makers suggest it themselves). Kept as written.",24
 item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
 item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
 item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
@@ -45,12 +47,14 @@ item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"
 item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
 item_cool_vapokyl_desc,"Minusgrader på kärnan. Läs FAQ:n\nförst, annars kommer kondensen.","Inventory description for cool_vapokyl, two lines max. Sub-zero on the core; the FAQ is the forum's old one on compressor cooling, and condensation is the classic warning of the hobby.",72
 item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
+item_psu_platina_desc,"Panikköpt, aldrig inkopplat. Han\nkollade strömbrytaren efteråt.","Inventory description for psu_platina, two lines max. Panic-bought, never plugged in; he checked the switch afterwards.",72
 item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. Troligen.,"Inventory description for key_monsterkort, two lines max. Both the real Toppklass card and the Undvik decoy share this name and text.",72
 item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72
 item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72
 item_key_returkvitto_desc,"Ett kvitto med pil. Lämna tillbaka\nett köp, en gång.","Inventory description for key_returkvitto, two lines max.",72
 item_key_turbostol_desc,Överklockad gamingstol med hjul.\nRullar inte in i trådar.,"Inventory description for key_turbostol, two lines max. The effect line above it (item_effect_ride_on) says the speed, so this one does not.",72
 item_key_kylskap_desc,Ett kylskåp med en skärm på dörren.\nRyms i väskan. Fråga inte hur.,"Inventory description for key_kylskap, two lines max. The effect line above it (item_effect_doom_runs) says it runs Doom, so this one does not. A whole fridge in the bag is the joke, as absurd as the Turbostolen.",72
+item_key_gem_desc,"Ett gem, uträtat för gemtestet.\nLånat av Regelvakten.","Inventory description for key_gem, two lines max.",72
 item_col_forsta_gilla_desc,"Din första upp-tumme, inramad. Där\nbörjade allt.","Inventory description for col_forsta_gilla, two lines max.",72
 item_col_diskett_desc,"1,44 MB ren nostalgi. Går inte att\nläsa.","Inventory description for col_diskett, two lines max.",72
 item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory description for col_flakt, two lines max.",72

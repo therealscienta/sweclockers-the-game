@@ -42,3 +42,6 @@ doom,find,quest_doom_find,,flag:item_key_kylskap,,0,,"Pick up Kylskåpet, the fr
 doom,show,quest_doom_show,,flag:doom_s4_done,,0,S4,"Show it to Buggjägaren: his report row sets doom_s4_done, and the errand doom_s4 pays."
 delid,talk,quest_delid_talk,,flag:met_delid_k4,,0,K4,"Talk to Pastamannen in K4: the talk after his first asks for a processor (sets met_delid_k4)."
 delid,give,quest_delid_give,,flag:delid_k4_done,,0,K4,"Give him a chip from the bag (Trade asks after every talk with him); he delids it and gives back Guldexemplaret (sets delid_k4_done)."
+gem,talk,quest_gem_talk,,flag:met_gem_d4,,0,D4,"Talk to Chassifrågaren in D4 after boss 3: his new build will not start (sets met_gem_d4)."
+gem,clip,quest_gem_clip,,flag:item_key_gem,,0,S2,"Borrow the paperclip from Regelvakten in S2 (Trade puts key_gem on the key list after his row and sets item_key_gem)."
+gem,test,quest_gem_test,,flag:gem_d4_done,,0,D4,"Do the paperclip test with Chassifrågaren: his row sets gem_d4_done, and Trade takes the clip and gives Nätagg Platina 1000."

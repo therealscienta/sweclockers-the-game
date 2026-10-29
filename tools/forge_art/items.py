@@ -322,6 +322,22 @@ def psu_stabil() -> list[str]:
     return c.rows()
 
 
+def psu_platina() -> list[str]:
+    """Nätagg Platina 1000 (Gemtestet's reward): the shape of the Stabil 750 in a dusk box with steel vent slits, a paper
+    platinum label and a paper plug at the end of the steel bundle. Colours: 0 ink, 1 dusk, 2 steel, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(1, 3, 10, 13, "1")
+    for y in (5, 7, 9):                                  # vent slits
+        c.rect(3, y, 8, y, "2")
+    c.rect(3, 11, 8, 12, "4")                            # the platinum label
+    c.rect(11, 8, 12, 9, "2")                            # the bundle: out of the box, up, to the plug
+    c.rect(12, 6, 13, 9, "2")
+    c.rect(11, 6, 12, 6, "2")
+    c.rect(13, 3, 14, 5, "4")
+    c.outline("0")
+    return c.rows()
+
+
 # ---------------------------------------------------------------- run 12: the key items, the collectibles and the junk
 
 def key_monsterkort() -> list[str]:
@@ -471,6 +487,23 @@ def junk_guldkabel() -> list[str]:
     return c.rows()
 
 
+def key_gem() -> list[str]:
+    """Gem (Gemtestet): a steel paperclip standing on end, drawn as the Gem spiral of four mist legs and three bends (the
+    small one and the big one at the top, the middle one at the bottom), outlined in ink with a paper glint.
+    Colours: 0 ink, 3 mist, 4 paper."""
+    c = Canvas(16, 16)
+    c.rect(5, 1, 9, 1, "3")                              # the big bend, over everything
+    c.rect(4, 2, 4, 12, "3")                             # the outer left leg, full height
+    c.rect(10, 2, 10, 10, "3")                           # the outer right leg, the free end
+    c.rect(5, 13, 7, 13, "3")                            # the bottom bend
+    c.rect(8, 4, 8, 12, "3")                             # up the middle
+    c.px(7, 3, "3")                                      # the small bend
+    c.rect(6, 4, 6, 10, "3")                             # the inner leg, the other free end
+    c.pts("4", (5, 1), (4, 3), (4, 4))                   # glint
+    c.outline("0")
+    return c.rows()
+
+
 def key_turbostol() -> list[str]:
     """Turbostolen: an overclocked gaming chair seen from the front, a steel backrest with a mist headrest and a lime RGB strip down each
     edge, a mist seat, a gas lift and a five-star base on casters. Colours: 0 ink, 2 steel, 3 mist, c lime."""
@@ -528,12 +561,14 @@ ASSETS = [
     Asset("cool_orkan", {"icon": [cool_orkan()]}),
     Asset("cool_vapokyl", {"icon": [cool_vapokyl()]}),
     Asset("psu_stabil", {"icon": [psu_stabil()]}),
+    Asset("psu_platina", {"icon": [psu_platina()]}),
     Asset("key_monsterkort", {"icon": [key_monsterkort()]}),
     Asset("key_kabel", {"icon": [key_kabel()]}),
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
     Asset("key_turbostol", {"icon": [key_turbostol()]}),
     Asset("key_kylskap", {"icon": [key_kylskap()]}),
+    Asset("key_gem", {"icon": [key_gem()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

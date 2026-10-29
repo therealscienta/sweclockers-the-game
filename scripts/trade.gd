@@ -29,6 +29,11 @@ const DOOM_GIFT := "cool_vapokyl"
 const PASTE_ID := "joke_k4"
 ## Pastamannen's Kisellotteriet (docs/GDD-tech.md section 21): any chip from the bag goes in, this one comes back.
 const DELID_GIFT := "chip_guld"
+const RULES_ID := "joke_s2"
+const CHASSIS_ID := "joke_d4"
+## Gemtestet (docs/GDD-tech.md section 21): Regelvakten lends the paperclip, Chassifrågaren keeps it and gives his spare.
+const GEM_ITEM := "key_gem"
+const GEM_GIFT := "psu_platina"
 ## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
 const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
@@ -46,6 +51,12 @@ const FLAG_DOOM_GIFT := "got_doom_gift"
 ## Pastamannen has asked for a processor to delid (data/dialogues.csv), and he has delidded one: the quest is done.
 const FLAG_DELID_ASKED := "met_delid_k4"
 const FLAG_DELID_DONE := "delid_k4_done"
+## Regelvakten's paperclip talk has played, he has lent the clip (set with the key list, and kept once the clip is gone,
+## since the quest's step reads it), Chassifrågaren's test is done, and his spare power supply is in the bag.
+const FLAG_GEM_HEARD := "heard_gem_s2"
+const FLAG_GEM_LENT := "item_key_gem"
+const FLAG_GEM_DONE := "gem_d4_done"
+const FLAG_GEM_GIFT := "got_gem_gift"
 ## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
 const LEFT_GUARD_SEC := 0.35
 
@@ -128,6 +139,10 @@ func _on_interacted(target_id: String, kind: String) -> void:
 				await _doom_gift()
 			elif target_id == PASTE_ID:
 				await _delid()
+			elif target_id == RULES_ID:
+				await _gem_clip()
+			elif target_id == CHASSIS_ID:
+				await _gem_gift()
 
 
 func _on_room_changed(room_id: String) -> void:
@@ -780,6 +795,44 @@ func _delid() -> void:
 			await _say(Loc.series("npc_kylning_paste_delid_done"), {}, paste)
 			npc_gave.emit(PASTE_ID, DELID_GIFT)
 			await _say(["npc_kylning_paste_delid_got"], {"item": Items.name_of(DELID_GIFT)})
+	_leave()
+
+
+## Regelvakten's paperclip for Gemtestet, after his paperclip talk (`FLAG_GEM_HEARD`, so his intro is never followed by it): the
+## clip on the key list, once (`FLAG_GEM_LENT`, which also ends that talk's row). The key list always has room.
+func _gem_clip() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_GEM_HEARD) or Profile.has_flag(FLAG_GEM_LENT) or Profile.has_flag(FLAG_GEM_DONE) or not _enter():
+		return
+	inventory.add(GEM_ITEM, Items.award_of(GEM_ITEM))
+	Profile.set_flag(FLAG_GEM_LENT)
+	npc_gave.emit(RULES_ID, GEM_ITEM)
+	await _say(["npc_hub_rules_gem_got"])
+	_leave()
+
+
+## Chassifrågaren's thanks for Gemtestet, after the talk whose test set `FLAG_GEM_DONE`: the paperclip leaves the key list (it
+## stays in his power supply, said once, as it goes) and his spare Nätagg Platina 1000 goes in the bag at its award. With no
+## room in the bag he says so, and the gift waits for the next talk with him. Given once (`FLAG_GEM_GIFT`).
+func _gem_gift() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_GEM_DONE) or Profile.has_flag(FLAG_GEM_GIFT) or not _enter():
+		return
+	var kept := inventory.remove(GEM_ITEM) > 0
+	var grade := Items.award_of(GEM_GIFT)
+	if not inventory.can_add(GEM_GIFT, grade):
+		await _say(["npc_stationara_chassis_gem_full"], {}, "npc_stationara_chassis_name")
+	else:
+		inventory.add(GEM_GIFT, grade)
+		Profile.set_flag(FLAG_GEM_GIFT)
+		npc_gave.emit(CHASSIS_ID, GEM_GIFT)
+		await _say(["npc_stationara_chassis_gem_got"], {"item": Items.name_of(GEM_GIFT)})
+	if kept:
+		await _say(["npc_stationara_chassis_gem_kept"])
 	_leave()
 
 

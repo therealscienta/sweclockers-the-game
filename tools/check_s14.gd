@@ -21,8 +21,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom", "delid"]
-const STEP_COUNT := 43
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom", "delid", "gem"]
+const STEP_COUNT := 46
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -349,6 +349,17 @@ func _check_quests() -> void:
 	_expect(_steps_of(q.entry("delid")) == ["talk", "give"] and q.is_step_done("delid", "talk") and not q.is_step_done("delid", "give"), "with two steps, the talk ticked (%s)" % str(_steps_of(q.entry("delid"))))
 	_profile.set_flag("delid_k4_done")
 	_expect(await _until(func() -> bool: return q.status("delid") == &"done", 3.0), "and the chip handed in finishes it")
+
+	# Chassifrågaren's Gemtestet: out of the log until boss 3 is down or he asks (check_gem.gd starts it from boss 3 on the real
+	# Main; boss 3 here would change the stats below), three steps from flags, no payout of its own.
+	_expect(q.status("gem") == &"hidden" and not _ids_of(q.list()).has("gem"), "Gemtestet is out of the log before boss 3")
+	_profile.set_flag("met_gem_d4")
+	_expect(await _until(func() -> bool: return q.status("gem") == &"open", 3.0), "his ask opens it")
+	_expect(_steps_of(q.entry("gem")) == ["talk", "clip", "test"] and q.is_step_done("gem", "talk") and not q.is_step_done("gem", "clip"), "with three steps, the talk ticked (%s)" % str(_steps_of(q.entry("gem"))))
+	_profile.set_flag("item_key_gem")
+	_expect(await _until(func() -> bool: return q.is_step_done("gem", "clip"), 3.0) and q.status("gem") == &"open", "the clip ticks from the flag the key list sets, and the quest waits for the test")
+	_profile.set_flag("gem_d4_done")
+	_expect(await _until(func() -> bool: return q.status("gem") == &"done", 3.0), "and the test finishes it")
 
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()

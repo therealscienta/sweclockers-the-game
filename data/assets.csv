@@ -133,12 +133,14 @@ chip_nvidja,item,16x16,icon:1,all,P1,green graphics card shaped like a stove in 
 cool_orkan,item,16x16,icon:1,all,P1,tower cooler with large spinning fan
 cool_vapokyl,item,16x16,icon:1,all,P1,"Kompressorkylare VapoKyl (the Doom quest's reward, a parody of the old phase-change coolers): a steel compressor unit with mist vents, an ink hose up into a mist evaporator head with sky frost"
 psu_stabil,item,16x16,icon:1,all,P1,grey power supply box with cable bundle
+psu_platina,item,16x16,icon:1,all,P1,"Nätagg Platina 1000 (Gemtestet's reward): the Stabil 750's shape in dusk, steel vents and bundle, a paper platinum label and plug"
 key_monsterkort,item,16x16,icon:1,all,P1,"huge triple-fan graphics card, gold trim"
 key_kabel,item,16x16,icon:1,all,P1,coiled black cable with plug
 key_garantibevis,item,16x16,icon:1,all,P1,folded certificate with red stamp
 key_returkvitto,item,16x16,icon:1,all,P1,receipt with curved return arrow
 key_turbostol,item,16x16,icon:1,all,P1,"gaming chair with wheels, a lime RGB strip and a high backrest"
 key_kylskap,item,16x16,icon:1,all,P1,"Kylskåpet (the Doom quest): a paper-white fridge with a mist side, door seam and handles, a small red screen on its door with a horned ink face, two ink feet"
+key_gem,item,16x16,icon:1,all,P1,"Gem (Gemtestet): a steel paperclip on end, two nested loops of mist wire with a paper glint"
 col_flakt,item,16x16,icon:1,all,P1,cracked fan missing one blade
 col_kylpasta,item,16x16,icon:1,all,P1,flat empty tube with cap off
 col_bannhammare,item,16x16,icon:1,all,P1,small gavel with red band

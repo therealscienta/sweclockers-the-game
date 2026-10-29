@@ -192,6 +192,11 @@ The jokes added beside the story, all forum habits, never at a real person, comp
 - Kisellotteriet (29 Oct, Dennis): Pastamannen dreams of delidding a processor but will not risk his own; the player brings any chip,
   even the worst, and it wins the silicon lottery (`npc_kylning_paste_delid_*`, the flags `met_delid_k4` and `delid_k4_done`,
   added only). The reward is Guldexemplaret, the best chip in the game. Off the through-line.
+- Gemtestet (29 Oct, Dennis): after Glödvolt, Chassifrågaren's first build will not start and he dares not touch the power supply;
+  the forum says paperclip test, Regelvakten lends a clip from his rules, and the test finds the switch on the back at 0 all along
+  (`npc_stationara_chassis_gem_*`, `npc_hub_rules_gem_*`, the flags `met_gem_d4`, `heard_gem_s2`, `item_key_gem`, `gem_d4_done`
+  and `got_gem_gift`, added only). The reward is his panic-bought spare, Nätagg Platina 1000, the best power supply in the game.
+  Off the through-line.
   `docs/GDD-tech.md` section 21 has the build.
 
 Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,
