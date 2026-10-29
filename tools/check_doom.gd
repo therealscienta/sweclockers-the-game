@@ -9,8 +9,9 @@ extends SceneTree
 ## talk is his intro, the next one runs Doom on it (the report, before any suggestion), the payout box pays the errand once, the
 ## quest is done and he gives his cooler at Toppklass; after that his rotation is back. `full`: with no room in the bag the cooler
 ## waits, and the next talk with room gives it. `ask`: a new game: his second talk is the Doom suggestion, which opens the quest with
-## the talk ticked and the find open, and his rotation then carries the hint. `bag`: the fridge's row in the bag, its card, and A, which
-## says Doom starts and changes nothing. Each part ends with a mark, and a part that stops early fails the run.
+## the talk ticked and the find open, and his rotation then carries the hint. `bag`: the fridge's row in the bag, its card, and A:
+## not while the Moderator chases, Nej keeps the bag, and Ja shuts it and starts fridge Doom (docs/GDD-tech.md section 36), which
+## switched off hands the player back with the fridge, HP and Likes as before. Each part ends with a mark, and a part that stops early fails the run.
 ## Prints "DOOM CHECK PASS" (exit 0), or every failure (exit 1). The check uses its own save file and never touches the player's. A
 ## `--script` run compiles before the autoloads exist, so everything that uses one is met at run time (`load`, `get_node`).
 
@@ -26,7 +27,7 @@ const GIFT := "cool_vapokyl"
 const GIFT_FLAG := "got_doom_gift"
 const TEXTS: Array[String] = [
 	"item_key_kylskap_name", "item_key_kylskap_desc", "item_effect_doom_runs", "item_key_kylskap_found_1", "item_key_kylskap_found_2",
-	"item_key_kylskap_use", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
+	"item_key_kylskap_ask", "item_key_kylskap_chase", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
 	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom", "item_cool_vapokyl_name", "item_cool_vapokyl_desc",
 	"npc_hub_bugs_doom_thanks_1", "npc_hub_bugs_doom_thanks_2", "npc_hub_bugs_doom_gift_got", "npc_hub_bugs_doom_gift_full",
 ]
@@ -345,13 +346,30 @@ func _check_bag() -> void:
 	_expect(card.contains(Loc.text("item_effect_doom_runs")) and card.contains(Loc.text("item_key_kylskap_desc").split("\n")[0]), "its card says it runs Doom and what it is (%s)" % card.replace("\n", " / "))
 	var hp: int = _profile.hp
 	var likes: int = _profile.likes
+	# not while the Moderator chases (the bag holds the overworld, so he stands still for the moment the flag is up)
+	_ow.chasing = true
 	await _tap(&"btn_a")
 	var boxes := await _talk_through()
-	_expect(_texts_of(boxes) == [Loc.text("item_key_kylskap_use")], "A starts Doom on it (%s)" % " | ".join(_texts_of(boxes)))
-	_expect(_bag.count(KEY) == 1 and _profile.hp == hp and _profile.likes == likes, "and changes nothing: it is still there, HP and Likes as before")
-	_expect(await _until(func() -> bool: return screen.is_open and screen._waiting, 3.0), "the bag is back after the line")
-	await _tap(&"btn_b")
-	await _until(func() -> bool: return not screen.is_open, 2.0)
+	_ow.chasing = false
+	_expect(_texts_of(boxes) == [Loc.text("item_key_kylskap_chase")], "while the Moderator chases, A says not now (%s)" % " | ".join(_texts_of(boxes)))
+	_expect(await _until(func() -> bool: return screen.is_open and screen._waiting, 3.0) and not _encounters.running, "and the bag is back, with nothing started")
+	# Nej keeps the bag
+	await _tap(&"btn_a")
+	_expect(await _answer(1) == Loc.text("item_key_kylskap_ask"), "A asks whether to start Doom")
+	_expect(await _until(func() -> bool: return screen.is_open and screen._waiting, 3.0) and not _encounters.running, "Nej keeps the bag open and starts nothing")
+	# Ja shuts the bag and starts fridge Doom
+	await _tap(&"btn_a")
+	await _answer(0)
+	_expect(await _until(func() -> bool: return _encounters.running, 3.0) and not screen.is_open, "Ja shuts the bag and starts an encounter")
+	_expect(await _until(func() -> bool: return _encounters.mode_node != null and _encounters.mode_node.get("sim") != null and not _encounters._holding_line, 8.0), "fridge Doom runs")
+	var mode: Node = _encounters.mode_node
+	_expect(mode != null and mode.scene_file_path == "res://scenes/modes/mini_doom.tscn" and mode.page_id == "p1", "on its first page (%s)" % (mode.scene_file_path if mode != null else "none"))
+	# switched off from its own pause box, the player is back on the overworld
+	await _press(&"btn_pause")
+	await _answer(1)
+	_expect(await _until(func() -> bool: return not _encounters.running, 8.0), "Stäng av kylskåpet ends it")
+	await _frames(3)
+	_expect(_bag.count(KEY) == 1 and _profile.hp == hp and _profile.likes == likes and not _ow.locked and not screen.is_open, "back on the overworld with the fridge, HP and Likes as before, the bag shut")
 
 
 # ---- helpers ----
@@ -400,6 +418,22 @@ func _talk_through(wait := 1.0) -> Array[Dictionary]:
 			_:
 				await process_frame
 	return seen
+
+
+## Answers the open question with option `index` (A types it out, down moves the cursor, A picks) and returns the question's text.
+func _answer(index: int) -> String:
+	var box: DialogueBox = _dialogue._box
+	await _until(func() -> bool: return _dialogue.active, 2.0)
+	var guard := 0
+	while box.state != DialogueBox.State.CHOOSING and guard < 30:
+		await _press(&"btn_a")
+		guard += 1
+	var text: String = box.get_node("%Text").text
+	for i in index:
+		await _press(&"btn_down")
+	await _press(&"btn_a")
+	await _frames(2)
+	return text
 
 
 func _texts_of(boxes: Array[Dictionary]) -> Array:

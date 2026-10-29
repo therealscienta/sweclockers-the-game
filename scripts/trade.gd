@@ -34,6 +34,8 @@ const CHASSIS_ID := "joke_d4"
 ## Gemtestet (docs/GDD-tech.md section 21): Regelvakten lends the paperclip, Chassifrågaren keeps it and gives his spare.
 const GEM_ITEM := "key_gem"
 const GEM_GIFT := "psu_platina"
+## The mini-game Kylskåpet runs (A on it in the bag): fridge Doom, docs/GDD-tech.md section 36.
+const DOOM_MINI := "MINI_DOOM"
 ## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
 const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
@@ -532,13 +534,19 @@ func open_bag() -> void:
 	if not _enter():
 		return
 	screen.open(_bag_title(), _bag_rows(), 7)
+	var mini := ""
 	while true:
 		var pick := await screen.wait_pick()
 		if pick < 0:
 			break
-		await _bag_action(_targets[pick])
+		mini = await _bag_action(_targets[pick])
+		if not mini.is_empty():
+			break
 		screen.set_rows(_bag_rows(), _bag_title())
 	_leave()
+	if not mini.is_empty():  # the bag is shut: the overworld goes to the encounter locked, as for a rolled fight
+		_ow.locked = true
+		EncounterManager.start({"kind": "mini", "mini_id": mini})
 
 
 func _bag_title() -> String:
@@ -576,16 +584,19 @@ func _bag_rows() -> Array[Dictionary]:
 
 
 ## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen, start Doom on
-## Kylskåpet. Anything else only shows its card.
-func _bag_action(target: Dictionary) -> void:
+## Kylskåpet. Anything else only shows its card. Returns the `mini_id` of a mini-game to start once the bag is shut, else "".
+func _bag_action(target: Dictionary) -> String:
 	match target.kind:
 		"key":
 			if target.item_id == Inventory.KEY_RIDE:  # no stats, no slot: A flips the flag that `Overworld.riding()` reads
 				var on := not Profile.has_flag(Inventory.FLAG_RIDE_ON)
 				Profile.set_flag(Inventory.FLAG_RIDE_ON, on)
 				ride_toggled.emit(on)
-			elif Items.effects(target.item_id).has("doom"):  # it changes nothing; it only says so
-				await _say(["item_%s_use" % target.item_id])
+			elif Items.effects(target.item_id).has("doom"):  # Ja starts fridge Doom; not while the Moderator chases
+				if _ow.chasing:
+					await _say(["item_%s_chase" % target.item_id])
+				elif await _ask("item_%s_ask" % target.item_id, ["ui_yes", "ui_no"], 1) == 0:
+					return DOOM_MINI
 		"slot":
 			var result := inventory.unequip(String(target.slot))
 			if not result.ok and result.reason == "full":
@@ -606,6 +617,7 @@ func _bag_action(target: Dictionary) -> void:
 						await _say(["trade_use_heal"], {"item": item_name, "hp": result.hp})
 				else:
 					await _say(["ui_inv_hp_full" if result.reason == "hp_full" else "ui_inv_cant_use"])
+	return ""
 
 
 func _stack_label(stack: Dictionary) -> String:
