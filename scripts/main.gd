@@ -222,6 +222,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	Audio.sfx_played.connect(func(id: StringName, pitch: float) -> void: print("[S10] sfx ", id, " ", pitch))
 	# S14 (tools/smoke_s14_web.cjs): start the ending at once, and log what the quest log holds.
 	var ending_play := JavaScriptBridge.create_callback(func(_args: Array) -> void: (get_node("Ending") as Ending).play())
+	# 1.4.0: the finale of the hack act at once (the restore, the title card, the epilogue, the credits, the statistics, the question).
+	var finale_play := JavaScriptBridge.create_callback(func(_args: Array) -> void: (get_node("Ending") as Ending).play_finale())
 	var quest_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		var quests_node := get_node("Quests") as Quests
 		var parts: Array[String] = []
@@ -239,7 +241,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 		print("[PAD] state pads=%d family=%s lock_hint=%d unlocked=%d audio=%d title=%d paused=%d touch=%d" % [
 			pads.size(), Pad.family(), int(Game.lock_hint), int(Game.input_unlocked), int(Audio.unlocked), menus.title.state if menus.title.is_open else -1,
 			int(get_tree().paused), int(Game.touch)]))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state])
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, finale_play, quest_state, state, pad_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -258,6 +260,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.music = play_music
 	api.volume = set_volume
 	api.endingPlay = ending_play
+	api.finalePlay = finale_play
 	api.questState = quest_state
 	api.state = state
 	api.padState = pad_state

@@ -1,7 +1,8 @@
-// Web smoke test for the four boss battles (V12 and V11): serves build/web, loads it in Chromium and, for each boss, puts the player
+// Web smoke test for the boss battles (V12 and V11, and Grindvakten, boss 5 of the 1.4.0 act): serves build/web, loads it in Chromium and, for each boss, puts the player
 // in front of the boss link of its thread (the rows of kind `boss` in data/doors.csv, read through tools/smoke_lib.cjs), steps onto the
 // link with the keyboard, answers Ja to "Öppna tråden?", and checks that the battle mode starts with the boss's name on the transition
-// line, opens its menu, and plays up to three more rounds with A (Argumentera; a boss may win first, which counts). A boss battle is long;
+// line, opens its menu, and plays up to three more rounds, Argumentera and Försvara in turn (Grindvakten's Behörighet locks the row
+// used last; a boss may win first, which counts). A boss battle is long;
 // playing one to its end is the job of tools/check_boss.gd and tools/check_playthrough.gd (headless, with a bot). Screenshots go to the output directory.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_boss_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
@@ -54,7 +55,7 @@ async function waitFor(logs, text, ms = 60000) {
 	};
 
 	const links = lib.readCsv("doors.csv").filter((d) => d.kind === "boss");
-	expect(links.length === 4, `the data has four boss links (${links.map((d) => d.room + ">" + d.to).join(", ")})`);
+	expect(links.length === 5, `the data has five boss links (${links.map((d) => d.room + ">" + d.to).join(", ")})`);
 	for (const link of links) {
 		const id = link.to;
 		logs = [];
@@ -84,12 +85,18 @@ async function waitFor(logs, text, ms = 60000) {
 		}
 		expect(logs.some((l) => l.startsWith("[S5] menu round 1")), `${id}: the battle opens its menu once Z has closed the opening line`);
 		await shot(`boss-${id.toLowerCase()}-2-menu.png`);
-		// up to three more rounds: Z picks Argumentera, and the lines of the round wait for Z. A boss can win first (the player only argues, at
+		// up to three more rounds: Z picks the row, and the lines of the round wait for Z. A boss can win first (the player only argues, at
 		// level 1 and 30 HP), and that is a fine end here: it must come as the result of a defeat, which costs nothing, and the overworld must be back.
 		const ended = () => logs.some((l) => l.startsWith("[S4] done"));
 		let beaten = false;
 		for (let round = 2; round <= 4 && !beaten; round++) {
 			const opened = () => logs.some((l) => l.startsWith(`[S5] menu round ${round}`));
+			// the menu opens on Argumentera each round: Försvara is one row down, for the even rounds
+			if (round % 2 === 1) {
+				await sleep(300);
+				await page.keyboard.press("ArrowDown");
+				await sleep(200);
+			}
 			for (let end = Date.now() + 30000; Date.now() < end && !opened() && !ended(); ) {
 				await page.keyboard.press("KeyZ");
 				await sleep(350);

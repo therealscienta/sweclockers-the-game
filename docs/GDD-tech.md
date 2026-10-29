@@ -1256,6 +1256,8 @@ and `boss` follow the fifth boss, S5, the guards, the `FAKE` row, the second err
 them); one door asks the CAPTCHA, not every door; the fake moderators are their own sprite (a hood, a toy hammer, a paper badge "MOD" printed at home), not
 the Moderator's in other colours, so a player never mistakes the real one for a fake.
 
-**Not done.** No web play test of the act (a `smoke_*_web.cjs`), no Windows run and no Firefox run of it; no tune of its own (the
+**Web play tests.** `tools/smoke_s14_web.cjs` plays the ending into the wake (the player in S1, the overworld free after the two boxes), a reload that repeats neither, and the finale twice through the hook `finalePlay` (restore, title card, epilogue, credits whole with no hacked notice, statistics with the fake moderators' line, both answers); `tools/smoke_boss_web.cjs` takes Grindvakten's link in S5 with the other four and plays three rounds, Argumentera and Försvara in turn, because Behörighet locks the row used last.
+
+**Not done.** No web play test of the act's middle (the guards, the CAPTCHA, the monitor; `check_hack.gd` plays them headless), no Windows run and no Firefox run of it; no tune of its own (the
 boss uses `boss_stage` and `final_boss`); the map screen shows the guards nowhere; Leonardo pictures for the two new battle sprites
 were not tried; `docs/GDD-levels.md` and the world sketch do not show S5's interior.
