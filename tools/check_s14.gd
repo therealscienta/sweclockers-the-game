@@ -21,8 +21,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n"]
-const STEP_COUNT := 38
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom", "delid", "gem"]
+const STEP_COUNT := 46
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -321,6 +321,45 @@ func _check_quests() -> void:
 	_dialogue.finished.emit()
 	await _frames(6)
 	_expect(not _dialogue.active and _profile.likes == likes_paid and community.pay_errand("newbie_s3") == Vector2i.ZERO, "a later talk pays nothing more")
+
+	# Buggjägaren's Doom quest: out of the log until he files the suggestion or the item is found, three steps from flags, and its pay.
+	_expect(q.status("doom") == &"hidden" and not _ids_of(q.list()).has("doom"), "the Doom quest is out of the log until Buggjägaren files it")
+	_profile.set_flag("met_doom_s4")
+	_expect(await _until(func() -> bool: return q.status("doom") == &"open", 3.0), "his suggestion opens it")
+	_expect(_steps_of(q.entry("doom")) == ["talk", "find", "show"] and q.is_step_done("doom", "talk") and not q.is_step_done("doom", "find"), "with three steps, the talk ticked (%s)" % str(_steps_of(q.entry("doom"))))
+	_expect(_toasts.any(func(t: Array) -> bool: return t[0] == &"new" and t[1] == "Nytt uppdrag:\n" + Loc.text("quest_doom_title")), "with Nytt uppdrag (%s)" % str(_toasts))
+	_profile.set_flag("item_key_kylskap")
+	_expect(await _until(func() -> bool: return q.is_step_done("doom", "find"), 3.0) and q.status("doom") == &"open", "the find ticks from the flag the pickup sets, and the quest waits for the report")
+	_profile.set_flag("doom_s4_done")
+	_expect(await _until(func() -> bool: return q.status("doom") == &"done", 3.0), "and the report finishes it")
+	_toasts.clear()
+	likes_before = _profile.likes
+	points_before = _profile.points
+	_expect(community.errand_owed("doom_s4"), "the report leaves the Doom payout owed")
+	_dialogue.finished.emit()
+	_expect(await _until(func() -> bool: return _dialogue.active, 2.0), "the talk closing opens its payout box")
+	_expect(_profile.likes == likes_before + _game.const_int("ERRAND_DOOM_LIKES") and _profile.points == points_before + _game.const_int("ERRAND_DOOM_POINTS"), "it paid %d Likes and %d Points (%d, %d)" % [_game.const_int("ERRAND_DOOM_LIKES"), _game.const_int("ERRAND_DOOM_POINTS"), _profile.likes - likes_before, _profile.points - points_before])
+	await _close_dialogue()
+	_expect(_profile.has_flag("doom_s4_paid") and community.pay_errand("doom_s4") == Vector2i.ZERO, "once")
+
+	# Pastamannen's Kisellotteriet: out of the log until he asks for a processor, two steps from flags, no payout of its own.
+	_expect(q.status("delid") == &"hidden" and not _ids_of(q.list()).has("delid"), "Kisellotteriet is out of the log until Pastamannen asks")
+	_profile.set_flag("met_delid_k4")
+	_expect(await _until(func() -> bool: return q.status("delid") == &"open", 3.0), "his question opens it")
+	_expect(_steps_of(q.entry("delid")) == ["talk", "give"] and q.is_step_done("delid", "talk") and not q.is_step_done("delid", "give"), "with two steps, the talk ticked (%s)" % str(_steps_of(q.entry("delid"))))
+	_profile.set_flag("delid_k4_done")
+	_expect(await _until(func() -> bool: return q.status("delid") == &"done", 3.0), "and the chip handed in finishes it")
+
+	# Chassifrågaren's Gemtestet: out of the log until boss 3 is down or he asks (check_gem.gd starts it from boss 3 on the real
+	# Main; boss 3 here would change the stats below), three steps from flags, no payout of its own.
+	_expect(q.status("gem") == &"hidden" and not _ids_of(q.list()).has("gem"), "Gemtestet is out of the log before boss 3")
+	_profile.set_flag("met_gem_d4")
+	_expect(await _until(func() -> bool: return q.status("gem") == &"open", 3.0), "his ask opens it")
+	_expect(_steps_of(q.entry("gem")) == ["talk", "clip", "test"] and q.is_step_done("gem", "talk") and not q.is_step_done("gem", "clip"), "with three steps, the talk ticked (%s)" % str(_steps_of(q.entry("gem"))))
+	_profile.set_flag("item_key_gem")
+	_expect(await _until(func() -> bool: return q.is_step_done("gem", "clip"), 3.0) and q.status("gem") == &"open", "the clip ticks from the flag the key list sets, and the quest waits for the test")
+	_profile.set_flag("gem_d4_done")
+	_expect(await _until(func() -> bool: return q.status("gem") == &"done", 3.0), "and the test finishes it")
 
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()

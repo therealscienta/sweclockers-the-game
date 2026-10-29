@@ -13,7 +13,8 @@ signal bought(listing_id: String, result: Dictionary)
 signal sold(result: Dictionary)
 ## Something was bought from a person and not from a listing: the Voltpryl of Överklockaren.
 signal npc_bought(npc_id: String, item_id: String, price: int)
-## Something was given by a person for nothing: the free Voltpryl of Överklockaren.
+## Something was given by a person for nothing: the free Voltpryl of Överklockaren, Buggjägaren's cooler for the Doom quest,
+## Pastamannen's Guldexemplaret for Kisellotteriet (a chip goes the other way first).
 signal npc_gave(npc_id: String, item_id: String)
 signal gate_opened
 ## The bag switched the Turbostolen on or off (`ride_on`), for the sound (AudioDirector).
@@ -22,6 +23,17 @@ signal ride_toggled(on: bool)
 const GRIND_ID := "grindvakten"
 const OVER_ID := "overklockaren"
 const VOLT_ITEM := "con_voltpryl"
+const BUGS_ID := "joke_s4"
+## Buggjägaren's thanks for the Doom quest (docs/GDD-tech.md section 21): a gear piece, given once his report is given.
+const DOOM_GIFT := "cool_vapokyl"
+const PASTE_ID := "joke_k4"
+## Pastamannen's Kisellotteriet (docs/GDD-tech.md section 21): any chip from the bag goes in, this one comes back.
+const DELID_GIFT := "chip_guld"
+const RULES_ID := "joke_s2"
+const CHASSIS_ID := "joke_d4"
+## Gemtestet (docs/GDD-tech.md section 21): Regelvakten lends the paperclip, Chassifrågaren keeps it and gives his spare.
+const GEM_ITEM := "key_gem"
+const GEM_GIFT := "psu_platina"
 ## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
 const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
@@ -33,6 +45,18 @@ const FLAG_GRIND_HINT := "heard_grind_hint"
 const FLAG_HELP_K2_SOLVED := "help_k2_solved"
 ## The free Voltpryl of Överklockaren is in the bag. Set once, so it is given once.
 const FLAG_VOLT_SAMPLE := "got_volt_sample"
+## Buggjägaren's report on Kylskåpet is given (data/dialogues.csv), and his cooler is in the bag.
+const FLAG_DOOM_DONE := "doom_s4_done"
+const FLAG_DOOM_GIFT := "got_doom_gift"
+## Pastamannen has asked for a processor to delid (data/dialogues.csv), and he has delidded one: the quest is done.
+const FLAG_DELID_ASKED := "met_delid_k4"
+const FLAG_DELID_DONE := "delid_k4_done"
+## Regelvakten's paperclip talk has played, he has lent the clip (set with the key list, and kept once the clip is gone,
+## since the quest's step reads it), Chassifrågaren's test is done, and his spare power supply is in the bag.
+const FLAG_GEM_HEARD := "heard_gem_s2"
+const FLAG_GEM_LENT := "item_key_gem"
+const FLAG_GEM_DONE := "gem_d4_done"
+const FLAG_GEM_GIFT := "got_gem_gift"
 ## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
 const LEFT_GUARD_SEC := 0.35
 
@@ -111,6 +135,14 @@ func _on_interacted(target_id: String, kind: String) -> void:
 				await _grind_gate()
 			elif target_id == OVER_ID:
 				await _volt_shop()
+			elif target_id == BUGS_ID:
+				await _doom_gift()
+			elif target_id == PASTE_ID:
+				await _delid()
+			elif target_id == RULES_ID:
+				await _gem_clip()
+			elif target_id == CHASSIS_ID:
+				await _gem_gift()
 
 
 func _on_room_changed(room_id: String) -> void:
@@ -542,7 +574,8 @@ func _bag_rows() -> Array[Dictionary]:
 	return rows
 
 
-## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen. Anything else only shows its card.
+## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen, start Doom on
+## Kylskåpet. Anything else only shows its card.
 func _bag_action(target: Dictionary) -> void:
 	match target.kind:
 		"key":
@@ -550,6 +583,8 @@ func _bag_action(target: Dictionary) -> void:
 				var on := not Profile.has_flag(Inventory.FLAG_RIDE_ON)
 				Profile.set_flag(Inventory.FLAG_RIDE_ON, on)
 				ride_toggled.emit(on)
+			elif Items.effects(target.item_id).has("doom"):  # it changes nothing; it only says so
+				await _say(["item_%s_use" % target.item_id])
 		"slot":
 			var result := inventory.unequip(String(target.slot))
 			if not result.ok and result.reason == "full":
@@ -603,10 +638,16 @@ func _can_take(pickup: Dictionary) -> bool:
 	return inventory.can_add(item_id, Items.award_of(item_id))
 
 
+## A key item found on the ground also sets `item_<id>`, the flag the gate atom `item:<id>` and the quest steps read (Kylskåpet of
+## the Doom quest), and an item with its own find text (`item_<id>_found_1`, `_2`: the note at the gate) says it before what was taken.
 func _on_pickup(_pickup_id: String, item_id: String) -> void:
 	inventory.add(item_id, Items.award_of(item_id), 1)
+	if Items.is_key(item_id):
+		Profile.set_flag("item_" + item_id)
 	var key := "ui_pickup_collectible" if Items.type_of(item_id) == "collectible" else "ui_pickup_item"
-	await Dialogue.say([key], {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
+	var keys := Loc.series("item_%s_found" % item_id)
+	keys.append(key)
+	await Dialogue.say(keys, {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
 
 
 func _on_pickup_blocked(_pickup_id: String, item_id: String) -> void:
@@ -690,6 +731,108 @@ func _volt_shop() -> void:
 		npc_bought.emit(OVER_ID, VOLT_ITEM, price)
 		await _bark("npc_kylning_over_shop_sold", over)
 		offer = "npc_kylning_over_shop_more"
+	_leave()
+
+
+## Buggjägaren's thanks for the Doom quest, after the talk whose report set `FLAG_DOOM_DONE` and the errand's payout box that
+## `Community` shows when that talk closes: his VapoKyl at its award, then what was given. With no room in the bag he says
+## so, and it waits for the next talk with him. Given once (`FLAG_DOOM_GIFT`).
+func _doom_gift() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	while Dialogue.active:  # his row, then the payout box, which starts as the row closes
+		await Dialogue.finished
+		await get_tree().process_frame
+	if not Profile.has_flag(FLAG_DOOM_DONE) or Profile.has_flag(FLAG_DOOM_GIFT) or not _enter():
+		return
+	var bugs := "npc_hub_bugs_name"
+	var grade := Items.award_of(DOOM_GIFT)
+	if not inventory.can_add(DOOM_GIFT, grade):
+		await _say(["npc_hub_bugs_doom_gift_full"], {}, bugs)
+	else:
+		inventory.add(DOOM_GIFT, grade)
+		Profile.set_flag(FLAG_DOOM_GIFT)
+		await _say(Loc.series("npc_hub_bugs_doom_thanks"), {}, bugs)
+		npc_gave.emit(BUGS_ID, DOOM_GIFT)
+		await _say(["npc_hub_bugs_doom_gift_got"], {"item": Items.name_of(DOOM_GIFT)})
+	_leave()
+
+
+## Pastamannen's Kisellotteriet, after his table row while the quest is open: the question, the list of the chips in the bag
+## (one worn on the body is not offered), and for the one picked a single chip out and Guldexemplaret in, once
+## (`FLAG_DELID_DONE`). No chip in the bag, a no, or B on the list leaves it for the next talk; so does a full bag when the chip
+## picked does not free its stack.
+func _delid() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_DELID_ASKED) or Profile.has_flag(FLAG_DELID_DONE) or not _enter():
+		return
+	var paste := "npc_kylning_paste_name"
+	var chips: Array[int] = []
+	for i in inventory.stacks.size():
+		if Items.effects(String(inventory.stacks[i].item_id)).get("slot", "") == "chip":
+			chips.append(i)
+	if chips.is_empty():
+		await _say(["npc_kylning_paste_delid_none"], {}, paste)
+	elif await _ask("npc_kylning_paste_delid_offer", ["ui_yes", "ui_no"], 1, paste) != 0:
+		await _say(["npc_kylning_paste_delid_later"], {}, paste)
+	else:
+		var rows: Array[Dictionary] = []
+		for i in chips:
+			rows.append({"label": _stack_label(inventory.stacks[i]), "right": "", "card": _item_card(inventory.stacks[i])})
+		screen.open(Loc.text("npc_kylning_paste_delid_pick"), rows, 4)
+		var pick := await screen.wait_pick()
+		screen.close()
+		var grade := Items.award_of(DELID_GIFT)
+		if pick < 0 or pick >= chips.size():
+			await _say(["npc_kylning_paste_delid_later"], {}, paste)
+		elif int(inventory.stacks[chips[pick]].qty) > 1 and not inventory.can_add(DELID_GIFT, grade):
+			await _say(["npc_kylning_paste_delid_full"], {}, paste)
+		else:
+			inventory.take_unit(chips[pick])
+			inventory.add(DELID_GIFT, grade)
+			Profile.set_flag(FLAG_DELID_DONE)
+			await _say(Loc.series("npc_kylning_paste_delid_done"), {}, paste)
+			npc_gave.emit(PASTE_ID, DELID_GIFT)
+			await _say(["npc_kylning_paste_delid_got"], {"item": Items.name_of(DELID_GIFT)})
+	_leave()
+
+
+## Regelvakten's paperclip for Gemtestet, after his paperclip talk (`FLAG_GEM_HEARD`, so his intro is never followed by it): the
+## clip on the key list, once (`FLAG_GEM_LENT`, which also ends that talk's row). The key list always has room.
+func _gem_clip() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_GEM_HEARD) or Profile.has_flag(FLAG_GEM_LENT) or Profile.has_flag(FLAG_GEM_DONE) or not _enter():
+		return
+	inventory.add(GEM_ITEM, Items.award_of(GEM_ITEM))
+	Profile.set_flag(FLAG_GEM_LENT)
+	npc_gave.emit(RULES_ID, GEM_ITEM)
+	await _say(["npc_hub_rules_gem_got"])
+	_leave()
+
+
+## Chassifrågaren's thanks for Gemtestet, after the talk whose test set `FLAG_GEM_DONE`: the paperclip leaves the key list (it
+## stays in his power supply, said once, as it goes) and his spare Nätagg Platina 1000 goes in the bag at its award. With no
+## room in the bag he says so, and the gift waits for the next talk with him. Given once (`FLAG_GEM_GIFT`).
+func _gem_gift() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	if Dialogue.active:
+		await Dialogue.finished
+	if not Profile.has_flag(FLAG_GEM_DONE) or Profile.has_flag(FLAG_GEM_GIFT) or not _enter():
+		return
+	var kept := inventory.remove(GEM_ITEM) > 0
+	var grade := Items.award_of(GEM_GIFT)
+	if not inventory.can_add(GEM_GIFT, grade):
+		await _say(["npc_stationara_chassis_gem_full"], {}, "npc_stationara_chassis_name")
+	else:
+		inventory.add(GEM_GIFT, grade)
+		Profile.set_flag(FLAG_GEM_GIFT)
+		npc_gave.emit(CHASSIS_ID, GEM_GIFT)
+		await _say(["npc_stationara_chassis_gem_got"], {"item": Items.name_of(GEM_GIFT)})
+	if kept:
+		await _say(["npc_stationara_chassis_gem_kept"])
 	_leave()
 
 

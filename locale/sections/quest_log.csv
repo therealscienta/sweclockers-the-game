@@ -43,3 +43,14 @@ quest_n_talk,Prata med Nya medlemmen.,Step: talk to the new member in S3 (Ny med
 quest_n_marknad,"Läs ""Handla säkert på Marknad"".","Step: step into M1, the pinned thread of Marknad (thread_m1_title: keep the two in step).",36
 quest_n_shops,Prata med Unet och Webhallon.,Step: talk to the two store reps of Fyndtrådar (F3 and F2).,36
 quest_n_report,Gå tillbaka till Nya medlemmen.,Step: go back to the new member in S3 for the report.,36
+quest_doom_title,Kan den köra Doom?,Quest title of the optional Doom quest from Buggjägaren in S4: the low-end twin of quest_g_title (Kan den köra Crysis?).,24
+quest_doom_talk,Prata med Buggjägaren.,"Doom quest step: talk to Buggjägaren in S4 (Förslag och buggrapporter), who files the Doom suggestion.",36
+quest_doom_find,Hitta något som kör Doom.,"Doom quest step: find Kylskåpet at the closed gate of Modifikationer. Says what, not where: Buggjägaren and Överklockaren give the where.",36
+quest_doom_show,Ta med det till Buggjägaren.,Doom quest step: bring the find back to Buggjägaren in S4.,36
+quest_delid_title,Kisellotteriet,"Quest title of the optional quest from Pastamannen in K4: he delids a chip the player brings, and it wins the silicon lottery.",24
+quest_delid_talk,Prata med Pastamannen.,"Kisellotteriet step: talk to Pastamannen in K4 (Termisk pasta: hur mycket?), who wants to delid a processor.",36
+quest_delid_give,Ge honom en processor.,"Kisellotteriet step: give him any chip from the bag; Marknad sells cheap ones.",36
+quest_gem_title,Gemtestet,"Quest title of the optional quest from Chassifrågaren in D4, open once boss 3 is down: his new build will not start, and the forum says do the paperclip test.",24
+quest_gem_talk,Prata med Chassifrågaren.,"Gemtestet step: talk to Chassifrågaren in D4 (Vilket chassi ska jag köpa?).",36
+quest_gem_clip,Låna ett gem av Regelvakten.,"Gemtestet step: borrow a paperclip from Regelvakten in S2 (Forumregler).",36
+quest_gem_test,Gör gemtestet med Chassifrågaren.,"Gemtestet step: bring the paperclip back to Chassifrågaren and do the test.",36
