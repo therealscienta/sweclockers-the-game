@@ -18,6 +18,10 @@ extends Node
 ## mode reports (steals and returns). Every other outcome pays the mode's deltas as they are, and a `lose` also costs
 ## DEFEAT_LIKES_PCT of the Likes held, at most DEFEAT_LIKES_CAP. The Moderator's ban (S16, kind `mod`, mode `ban`) is a `lose` that costs
 ## MOD_BAN_LIKES_PCT, at most MOD_BAN_LIKES_CAP, and the ctx the mode gets carries that number as `ban_likes`.
+##
+## A mini-game (kind `mini`, a `MINI_*` row such as MINI_DOOM, started with `{kind: "mini", mini_id: "MINI_DOOM"}`: docs/GDD-tech.md
+## section 36) answers `clear`, `fail` or `flee` and never `lose`, so it costs nothing; a clear pays the mode's deltas, and the
+## Session notes the clear (its flag and record) from the result's `page`.
 
 ## An encounter was accepted; `plan` is the encounter with the mode, enemy_id and level filled in.
 signal started(plan: Dictionary)
@@ -133,7 +137,7 @@ func zone_ids() -> Array:
 ## The encounter with `mode`, `enemy_id` and `level` filled in from the table. Keys the encounter already holds win
 ## (a debug start can name its own mode). An empty dictionary, and an error, when nothing says which mode to run.
 func resolve(encounter: Dictionary) -> Dictionary:
-	var id := String(encounter.get("zone_id", encounter.get("stage_id", "")))
+	var id := String(encounter.get("zone_id", encounter.get("stage_id", encounter.get("mini_id", ""))))
 	var plan := encounter.duplicate()
 	plan.erase("confirm")
 	var rows := rows_for(id)
@@ -388,11 +392,13 @@ func _pick(rows: Array) -> Dictionary:
 	return rows.back()
 
 
-## The transition line: a wild encounter names the enemy, a boss link names the stage and the thread it opens, and the Moderator's catch
-## is his own line.
+## The transition line: a wild encounter names the enemy, a boss link names the stage and the thread it opens, the Moderator's catch
+## is his own line and a mini-game boots.
 func _line(plan: Dictionary) -> String:
 	if plan.get("kind") == "mod":
 		return Loc.text("mod_catch")
+	if plan.get("kind") == "mini":  # the mini-game's boot line: mini_doom_boot
+		return Loc.text("%s_boot" % plan.get("mode", ""))
 	if plan.get("kind") == "boss":
 		var n := String(plan.get("stage_id", "")).trim_prefix("B")
 		return "%s\n%s" % [Loc.text("boss_intro_battle" if plan.get("mode") == "battle" else "boss_intro_stage", {"n": n}), Loc.text("thread_b%s_title" % n)]

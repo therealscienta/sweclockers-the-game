@@ -11,11 +11,13 @@ mode,stub_battle,battle,
 mode,stage,boss_stage,"Used when stages.csv names no music"
 mode,stub_stage,boss_stage,
 mode,ban,,"The ban notice is silent: the music stops at the hammer (event mod_ban) and the area's comes back when the player wakes"
+mode,mini_doom,boss_stage,"Fridge Doom (docs/GDD-tech.md section 36): a stand-in until the fridge has its own chip loop (PR 2)"
 mode,chase,chase,"The Moderator chase (S16): replaces the area tune while he is on the screen"
 page,boss_troll:1,boss_stage,"Stortrollet opens on the calmer tune (the stage tunes are in data/stages.csv) and Alla är emot mig brings the final boss tune in"
 page,boss_troll:2,final_boss,"A page with no row keeps the tune before it: page 3 stays on this one"
 start,wild,error,The sound at the flash of a wild encounter
 start,boss,dialup_burst,The sound at the flash of a boss link
+start,mini,new_game,"A mini-game boots: the BIOS beep of Nytt spel, until the fridge has a sound of its own"
 start,mod,,"Silent on purpose: the hammer (event mod_ban) is the sound"
 fx,player_hit,hit,Battle events (event.fx)
 fx,player_crit,hit like_earned,A Toppklass hit
@@ -37,6 +39,21 @@ fx,flee_fail,error,
 fx,player_out,award_avoid,
 fx,refused,error,
 fx,none,,Silent on purpose
+fx,doom_fire,stomp,"Fridge Doom: an ice cube leaves Isbitskanonen (stand-ins until PR 2)"
+fx,doom_dry,error,A at no ice cubes
+fx,doom_miss,,"Silent on purpose: the shot is the sound"
+fx,doom_hit,hit,A foe is hit
+fx,doom_kill,enemy_defeated,A foe is down
+fx,doom_hurt,hurt,The player is hit
+fx,doom_dead,award_avoid,"The player is down: Kylskåpet hängde sig"
+fx,doom_pickup,like_earned,A pickup is taken
+fx,doom_door,door,A door rises or a secret starts to sink
+fx,doom_locked,error,A locked door without Modkortet
+fx,doom_secret,rank_up,A secret is found
+fx,doom_clear,cheat_on,"The LÖST switch: the page is cleared"
+fx,doom_melee,hit,Fisketrollet hits
+fx,doom_throw,jump,A foe throws spam mail or a chip
+fx,doom_splat,,"Silent on purpose: a shot meets a wall"
 event,rank_up,rank_up,
 event,buy,buy,
 event,buy_scam,award_avoid,A Garantibevis can pay it back; the Undvik is the same

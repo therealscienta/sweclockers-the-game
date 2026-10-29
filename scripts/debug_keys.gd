@@ -13,12 +13,14 @@ extends Node
 ##   F7  likes   +DEBUG_LIKES Likes
 ##   F8  god     flips invincibility and fills HP, without the Konami payout or its flag
 ##   F9  warp    the next room, in the order of data/rooms.csv, at the tile inside its first door
+##   F10 mini    fridge Doom (docs/GDD-tech.md section 36), the mini-game of Kylskåpet, page 1
 ##
 ## Everything but F2 and F7 waits for a free overworld (no dialogue, fight, step or fade), so a shortcut never lands on
 ## top of a running screen.
 
 const KEYS: Dictionary[int, StringName] = {
 	KEY_F2: &"zones", KEY_F3: &"fight", KEY_F4: &"stage", KEY_F6: &"rank", KEY_F7: &"likes", KEY_F8: &"god", KEY_F9: &"warp",
+	KEY_F10: &"mini",
 }
 const STAGES: Array[String] = ["B1", "B2", "B3", "B4"]
 const DEBUG_LIKES := 100
@@ -71,6 +73,8 @@ func run(id: StringName, shift := false) -> bool:
 			done = _stage(shift) if _free() else false
 		&"warp":
 			done = _warp() if _free() else false
+		&"mini":
+			done = _mini() if _free() else false
 	print("[S12] debug %s %s" % [id, "ok" if done else "ignored"])
 	return done
 
@@ -117,6 +121,12 @@ func _stage(from_arena: bool) -> bool:
 		plan["debug_start"] = "arena"
 	overworld.locked = true
 	EncounterManager.start(plan)
+	return true
+
+
+func _mini() -> bool:
+	overworld.locked = true
+	EncounterManager.start({"kind": "mini", "mini_id": "MINI_DOOM"})
 	return true
 
 

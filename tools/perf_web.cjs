@@ -1,8 +1,8 @@
 // Performance check of the web build in Chromium (the polish list of docs/PLAN.md: "performance and audio-latency check in the browser").
 // It MEASURES and asserts nothing: it plays the game through the same test hooks as the smoke tests (`?test_hooks`) and prints, for each
-// phase (boot, the title, a thread, the world map (on foot and on the Turbostolen), a battle, two boss stages, the Moderator chase, scene churn), the frame pacing the
-// browser saw and the memory the page holds, then how long the first start of each tune takes (the audio warm-up of S10 keeps that low
-// and costs memory).
+// phase (boot, the title, a thread, the world map (on foot and on the Turbostolen), a battle, a boss battle, fridge Doom, two boss stages,
+// the Moderator chase, scene churn), the frame pacing the browser saw and the memory the page holds, then how long the first start of each
+// tune takes (the audio warm-up of S10 keeps that low and costs memory).
 //   Frame pacing: a `requestAnimationFrame` wrapper times the game's own main-loop callback, so `interval` is the time between two
 //   frames (16.7 ms is 60 fps) and `work` is the time the game spent inside one (script, scene tree and the draw calls; the GPU's own
 //   time is not in it). `longtask` is the browser's own list of main-thread blocks over 50 ms.
@@ -248,6 +248,32 @@ async function processMemory(browserSession) {
 		while (Date.now() < end) { await press("z", 600); }
 	});
 	await finishFight();
+	await hook("teleport", "MAP", front[0], front[1], 0, 1);
+	await sleep(2500);
+
+	// 4c. Fridge Doom (docs/GDD-tech.md section 36): the raycaster on Kylskåpet's door, walking, turning and firing on page 1, then switched off
+	// from its own pause box (Esc, then down and A once its short line has typed out; an A before that would take Fortsätt).
+	logs.length = 0;
+	await hook("miniDoom", "p1");
+	if (!(await waitFor(logs, "[S4] mode mini_doom", 15000))) console.log("note: fridge Doom did not start");
+	await sleep(2500);
+	await phase("fridge Doom (p1)", async () => {
+		await page.keyboard.down("z");
+		const end = Date.now() + seconds * 1000;
+		for (let i = 0; Date.now() < end; i++) {
+			await page.keyboard.down("ArrowUp"); await sleep(700); await page.keyboard.up("ArrowUp");
+			const turn = i % 3 === 2 ? "ArrowLeft" : "ArrowRight";
+			await page.keyboard.down(turn); await sleep(350); await page.keyboard.up(turn);
+		}
+		await page.keyboard.up("z");
+		logs.length = 0;
+		await hook("doomState");
+		await sleep(300);
+		return (logs.find((l) => l.startsWith("[MD] state")) || "").replace("[MD] state ", "");
+	});
+	for (let end = Date.now() + 30000; Date.now() < end && !logs.some((l) => l.startsWith("[S4] done")); ) {
+		await press("Escape", 1500); await press("ArrowDown", 200); await press("z", 2000);
+	}
 	await hook("teleport", "MAP", front[0], front[1], 0, 1);
 	await sleep(2500);
 
