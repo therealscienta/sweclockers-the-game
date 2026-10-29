@@ -18,10 +18,11 @@ npc_fynd_webhallon_thanks_1,TACK! Du är min favoritkund idag!,"Webhallon clerk 
 npc_fynd_webhallon_thanks_2,"Kvitto i påsen, glädje i hjärtat!\nHallå!","Webhallon clerk after a purchase, variant 2 of 2.",72
 npc_fynd_eljatten_name,Eljätten-säljaren,Name tag: Eljätten clerk.,24
 npc_fynd_eljatten_greet,Välkommen till Eljätten. Ta dig tid.\nVi har gott om... garantier.,"Eljätten clerk, opening the Eljätten deal post in F1. Smooth, upselling.",72
-npc_fynd_eljatten_idle_1,Förlängd garanti? Klart du vill.,"Eljätten clerk bark, variant 1 of 4. Sample line from the Concept Pack.",36
-npc_fynd_eljatten_idle_2,Den här produkten är fantastisk.\nMen vad händer om den går sönder?,"Eljätten clerk bark, variant 2 of 4.",72
-npc_fynd_eljatten_idle_3,En garanti är en present till ditt\nframtida jag.,"Eljätten clerk bark, variant 3 of 4.",72
-npc_fynd_eljatten_idle_4,"Se även: vår gamla tråd om vitvaror.\nÖverklocka ugnen, benchmarka kylen.","Eljätten clerk bark, variant 4 of 4. The appliances-as-hardware running joke (2007 April Fools theme only, no real titles or names), spoken as a see-also link.",72
+npc_fynd_eljatten_idle_1,Förlängd garanti? Klart du vill.,"Eljätten clerk bark, variant 1 of 5. Sample line from the Concept Pack.",36
+npc_fynd_eljatten_idle_2,Den här produkten är fantastisk.\nMen vad händer om den går sönder?,"Eljätten clerk bark, variant 2 of 5.",72
+npc_fynd_eljatten_idle_3,En garanti är en present till ditt\nframtida jag.,"Eljätten clerk bark, variant 3 of 5.",72
+npc_fynd_eljatten_idle_4,"Se även: vår gamla tråd om vitvaror.\nÖverklocka ugnen, benchmarka kylen.","Eljätten clerk bark, variant 4 of 5. The appliances-as-hardware running joke (2007 April Fools theme only, no real titles or names), spoken as a see-also link.",72
+npc_fynd_eljatten_idle_5,"Ett kylskåp ur vår gamla vitvarutråd\nkör visst Doom nu. Garantin täcker\ninte det.","Eljätten clerk bark, variant 5 of 5 (the Doom quest, 29 Oct): a fridge from the store's old Vitvaror thread (idle_4, 2007 April Fools theme only) now runs Doom, which is Kylskåpet at the gate of Modifikationer. It comes at any time, so it reads as a rumour before the quest and a nod after it. The upseller adds that the warranty does not cover it.",108
 npc_fynd_eljatten_upsell,Dessutom: ett Garantibevis kostar\nbara en bråkdel. Tänk på framtiden.,Eljätten clerk upsell shown after any purchase at Eljätten.,72
 npc_fynd_eljatten_warranty_1,Garantibevis gäller en annons på\nMarknad. Du väljer själv vilken.,"Eljätten clerk explaining the Garantibevis, box 1 of 2. One use, covers one Marknad purchase.",72
 npc_fynd_eljatten_warranty_2,"Blir det skräp eller kommer inget,\nfår du största delen tillbaka.","Eljätten clerk explaining the Garantibevis, box 2 of 2. Refund is 80 % of the price; no number in the text on purpose.",72

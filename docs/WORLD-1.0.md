@@ -175,7 +175,7 @@ Lengths are path tiles from gate to gate as drawn in the sketch script. At 0.25 
 | SC2 | Grafikkort to Fyndtrådar | 18 | none | `boss:2` | |
 | SC3 | Kylning to Startsidan | 38 | none | `boss:3`, two gates | The long straight road down the middle, back to the hub and its Kaffemaskin. It crosses R4, so it has a gate on each side of the junction: with only the north one, the hub could walk up SC3 and along R4 to Grafikkort before rank Medlem and boss 1. |
 | Stub W | Stationära datorer, west | 16 | none | closed | "Under uppbyggnad: Processorer, moderkort och minnen". |
-| Stub NE | R5, north-east | 18 | none | closed | "Under uppbyggnad: Modifikationer och egna konstruktioner". Since 29 Oct the Potatisdatorn of the Doom quest lies on the road in front of its gate (`DOOM_PICKUP`, `docs/GDD-tech.md` section 21). |
+| Stub NE | R5, north-east | 18 | none | closed | "Under uppbyggnad: Modifikationer och egna konstruktioner". Since 29 Oct Kylskåpet, the fridge of the Doom quest, lies on the road in front of its gate (`DOOM_PICKUP`, `docs/GDD-tech.md` section 21). |
 
 A shortcut gate is a barrier that opens when the boss flag is set and stays open, and the player sees the road open: the barrier tile turns to road (the existing `barrier` behaviour). Shortcuts are open roads without fields, so a return trip is quick and safe, which is the point of them.
 

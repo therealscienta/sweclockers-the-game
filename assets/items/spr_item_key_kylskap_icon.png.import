@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fdu2u6v1iw2p"
-path="res://.godot/imported/spr_item_key_potatis_icon.png-d77952afcba0d67d632bd386d788873e.ctex"
+uid="uid://07ulsheecapn"
+path="res://.godot/imported/spr_item_key_kylskap_icon.png-7325af234943e67d7daef5dadfd4f441.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/spr_item_key_potatis_icon.png"
-dest_files=["res://.godot/imported/spr_item_key_potatis_icon.png-d77952afcba0d67d632bd386d788873e.ctex"]
+source_file="res://assets/items/spr_item_key_kylskap_icon.png"
+dest_files=["res://.godot/imported/spr_item_key_kylskap_icon.png-7325af234943e67d7daef5dadfd4f441.ctex"]
 
 [params]
 

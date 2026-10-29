@@ -132,7 +132,7 @@ func _check_house_npcs() -> void:
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "doom_s4_done"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"], ["npc_hub_bugs_doom_wait"]],
 		["overklockaren", ["met_overklockaren"], [], ["npc_kylning_over_doom"]],
 		["overklockaren", ["met_overklockaren", "help_k2_done"], ["npc_kylning_over_doom"], []],
-		["overklockaren", ["met_overklockaren", "help_k2_done", "item_key_potatis"], [], ["npc_kylning_over_doom"]],
+		["overklockaren", ["met_overklockaren", "help_k2_done", "item_key_kylskap"], [], ["npc_kylning_over_doom"]],
 		# Nya medlemmen: the reminder follows what is left of the errand, and the reactions follow the bosses.
 		["newbie_s3", ["met_newbie_s3"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_1", "npc_hub_newbie_wait_2"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
 		["newbie_s3", ["met_newbie_s3", "seen_marknad_rules"], ["npc_hub_newbie_wait_shops", "npc_hub_newbie_wait_1"], ["npc_hub_newbie_wait_marknad", "npc_hub_newbie_wait_unet", "npc_hub_newbie_wait_webhallon"]],
@@ -171,13 +171,13 @@ func _check_house_npcs() -> void:
 	_expect(String(report["kind"]) == "boxes" and String(report["sets"]) == "newbie_s3_done" and Loc.series(String(report["text"])).size() == 5, "newbie_s3: with all three done the report is five boxes that set newbie_s3_done")
 	d.flags["newbie_s3_done"] = true
 	_expect(String(d._find_row("newbie_s3")["kind"]) == "rotate" and String(d._find_row("newbie_s3")["text"]).contains("npc_hub_newbie_after_1"), "newbie_s3: after the report the after-talk takes over for good")
-	# The Doom quest: the report comes whenever the Potatisdatorn is held, before the suggestion too (a player who found it first), sets
+	# The Doom quest: the report comes whenever Kylskåpet is held, before the suggestion too (a player who found it first), sets
 	# both flags, and the rotation takes over for good.
 	for met: Array in [["met_bugs_s4"], ["met_bugs_s4", "met_doom_s4"]]:
 		d.flags.clear()
 		for flag: String in met:
 			d.flags[flag] = true
-		d.flags["item_key_potatis"] = true
+		d.flags["item_key_kylskap"] = true
 		var doom: Dictionary = d._find_row("joke_s4")
 		_expect(String(doom["kind"]) == "boxes" and String(doom["text"]) == "npc_hub_bugs_doom_report" and String(doom["sets"]) == "met_doom_s4 doom_s4_done" and Loc.series(String(doom["text"])).size() == 4, "joke_s4 with %s and the item: the report, four boxes that set met_doom_s4 and doom_s4_done (%s)" % [", ".join(met), doom["text"]])
 	d.flags["doom_s4_done"] = true

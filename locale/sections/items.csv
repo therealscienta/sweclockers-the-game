@@ -19,7 +19,7 @@ item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv na
 item_key_garantibevis_name,Garantibevis,"Item name for key_garantibevis (from data/items.csv name_sv, kept as written).",24
 item_key_returkvitto_name,Returkvitto,"Item name for key_returkvitto (from data/items.csv name_sv, kept as written).",24
 item_key_turbostol_name,Turbostolen,Item name for key_turbostol (V8): the overclocked gaming chair Stammisen sends after boss 2. Kept as written in data/items.csv name_sv.,24
-item_key_potatis_name,Potatisdatorn,"Item name for key_potatis (from data/items.csv name_sv): the key item of the Doom quest, a modder's potato with two wires and a tiny screen that runs Doom. Kept as written.",24
+item_key_kylskap_name,Kylskåpet,"Item name for key_kylskap (from data/items.csv name_sv): the key item of the Doom quest, a whole fridge with a small screen on its door that a modder flashed to run Doom. A veteran of Eljätten's old Vitvaror thread (the 2007 April Fools theme, docs/CULTURE.md: theme only, no real titles or names). Definite form, like Turbostolen. Kept as written.",24
 item_col_forsta_gilla_name,Första upp-tummen,"Item name for col_forsta_gilla (from data/items.csv name_sv, kept as written).",24
 item_col_diskett_name,"Diskett 1,44 MB","Item name for col_diskett (from data/items.csv name_sv, kept as written).",24
 item_col_flakt_name,Trasig fläkt,"Item name for col_flakt (from data/items.csv name_sv, kept as written).",24
@@ -46,7 +46,7 @@ item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory descript
 item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72
 item_key_returkvitto_desc,"Ett kvitto med pil. Lämna tillbaka\nett köp, en gång.","Inventory description for key_returkvitto, two lines max.",72
 item_key_turbostol_desc,Överklockad gamingstol med hjul.\nRullar inte in i trådar.,"Inventory description for key_turbostol, two lines max. The effect line above it (item_effect_ride_on) says the speed, so this one does not.",72
-item_key_potatis_desc,En potatis med två sladdar och en\nliten skärm. Doftar svagt pommes.,"Inventory description for key_potatis, two lines max. The effect line above it (item_effect_doom_runs) says it runs Doom, so this one does not.",72
+item_key_kylskap_desc,Ett kylskåp med en skärm på dörren.\nRyms i väskan. Fråga inte hur.,"Inventory description for key_kylskap, two lines max. The effect line above it (item_effect_doom_runs) says it runs Doom, so this one does not. A whole fridge in the bag is the joke, as absurd as the Turbostolen.",72
 item_col_forsta_gilla_desc,"Din första upp-tumme, inramad. Där\nbörjade allt.","Inventory description for col_forsta_gilla, two lines max.",72
 item_col_diskett_desc,"1,44 MB ren nostalgi. Går inte att\nläsa.","Inventory description for col_diskett, two lines max.",72
 item_col_flakt_desc,Saknar ett blad. Och numera även sin\nfunktion.,"Inventory description for col_flakt, two lines max.",72
@@ -80,10 +80,10 @@ item_effect_fix_cable,Full effekt på prylar utan kabel,Effect line: the Strömk
 item_effect_claim_warranty,Täcker ett köp på Marknad,Effect line: Garantibevis.,36
 item_effect_claim_return,Lämna tillbaka ett köp,Effect line: Returkvitto.,36
 item_effect_none,"Ingen effekt, bara stolthet",Effect line for collectibles.,36
-item_effect_doom_runs,Kör Doom,"Effect line of the Potatisdatorn (effect doom:runs): what it does, and all it does.",36
-item_key_potatis_found_1,Vid grinden ligger en potatis med\ntvå sladdar och en liten skärm.,"Narrator box, no speaker, box 1 of 2 when the player steps on the Potatisdatorn at the closed gate of Modifikationer (Trade plays item_<id>_found before ui_pickup_item).",72
-item_key_potatis_found_2,En lapp: Forumdelen är stängd. Ta\nhand om den. Den kör Doom.\n/En moddare,"Narrator box, box 2 of 2 at the pickup: the note the modder left at the gate, signed forum style. Then ui_pickup_item says what was taken.",108
-item_key_potatis_use,Du startar Doom. Potatisen surrar\noch blir ljummen. Du stänger av den.,"Narrator box when the player presses A on the Potatisdatorn in the bag (a key item whose effect is doom). Warm, never burning.",72
+item_effect_doom_runs,Kör Doom,"Effect line of Kylskåpet (effect doom:runs): what it does, and all it does.",36
+item_key_kylskap_found_1,Vid grinden står ett kylskåp med en\nliten skärm på dörren. Det surrar.,"Narrator box, no speaker, box 1 of 2 when the player steps on Kylskåpet at the closed gate of Modifikationer (Trade plays item_<id>_found before ui_pickup_item).",72
+item_key_kylskap_found_2,En lapp: Benchmarkat i vitvarutråden\nen första april. Nu flashat med\nDoom. Ta hand om det. /En moddare,"Narrator box, box 2 of 2 at the pickup: the note the modder left at the gate, signed forum style. The fridge was benchmarked in the old Vitvaror thread (appliances discussed like PC hardware, an April Fools section: theme only, no real thread title or member) and then flashed to run Doom. Then ui_pickup_item says what was taken.",108
+item_key_kylskap_use,Doom startar på dörrens skärm. Det\nsurrar och håller kylan. Av igen.,Narrator box when the player presses A on Kylskåpet in the bag (a key item whose effect is doom). It runs Doom on its door display and stays a fridge.,72
 item_con_voltpryl_hit,Mer volt! Inlägget går i taket.\n{n} i skada.,"Battle: the Voltpryl hit, after ""Du använder Voltpryl."" {n} is the damage. It cannot miss and cannot crit.",72
 item_con_voltpryl_boom,Det smäller! Allt blir en ljusshow.\n-{hp} HP.,"Battle: the Voltpryl backfires (VOLT_BACKFIRE_CHANCE). {hp} is the HP lost. Callback to the Överklockaren brag ""Den blev en ljusshow.""",72
 item_con_voltpryl_boom_safe,Det smäller! Men du klarar dig\nutan en skråma.,"Battle: the Voltpryl backfires and costs no HP (the Konami invincibility, or 1 HP left).",72

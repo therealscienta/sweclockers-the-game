@@ -461,23 +461,22 @@ def key_turbostol() -> list[str]:
     return c.rows()
 
 
-def key_potatis() -> list[str]:
-    """Potatisdatorn (the Doom quest): a sand potato with brown eyes and a brown underside, two ink wires out of its top into a small lime
-    screen with a grin on it, the game it runs. The wires go in after the outline, so they stay one pixel thin. Colours: 0 ink, 5 brown,
-    6 sand, c lime."""
+def key_kylskap() -> list[str]:
+    """Kylskåpet (the Doom quest): a paper-white fridge from the front, a veteran of the old Vitvaror thread, with a mist side, the seam
+    of the freezer door and two handles, a small red screen on its door with a horned ink face, the game it runs, and two ink feet under it.
+    The feet go in after the outline, so they stay one pixel. Colours: 0 ink, 3 mist, 4 paper, 8 red."""
     c = Canvas(16, 16)
-    c.ellipse(6.5, 10.6, 5.3, 4.0, "6")                  # the potato
-    for y in range(16):
-        for x in range(16):
-            if c.get(x, y) == "6" and (x - 6.5) * 0.5 + (y - 10.6) > 1.3:
-                c.px(x, y, "5")                          # its shaded underside
-    c.pts("5", (4, 9), (8, 8), (10, 11), (5, 12))        # the eyes
-    c.rect(9, 1, 14, 5, "c")                             # the screen
-    c.pts("0", (10, 2), (13, 2), (10, 3), (13, 3), (11, 4), (12, 4))   # the grin on it
+    c.rect(3, 1, 12, 13, "4")                            # the body
+    c.rect(12, 1, 12, 13, "3")                           # its shaded side
+    c.rect(3, 5, 11, 5, "3")                             # the seam under the freezer door
+    c.rect(4, 2, 4, 3, "3")                              # the freezer handle
+    c.rect(4, 7, 4, 10, "3")                             # the door handle
+    c.rect(6, 7, 10, 10, "8")                            # the screen on the door
+    c.pts("0", (6, 7), (10, 7), (7, 8), (9, 8), (8, 10))  # a horned face, what runs on it
     c.outline("0")
-    c.pts("0", (6, 5), (6, 4), (7, 3), (8, 3))           # one wire into the side of the screen
-    c.pts("0", (8, 6), (8, 5))                           # and one into its foot
+    c.pts("0", (4, 15), (11, 15))                        # the feet
     return c.rows()
+
 
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
@@ -502,7 +501,7 @@ ASSETS = [
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
     Asset("key_turbostol", {"icon": [key_turbostol()]}),
-    Asset("key_potatis", {"icon": [key_potatis()]}),
+    Asset("key_kylskap", {"icon": [key_kylskap()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

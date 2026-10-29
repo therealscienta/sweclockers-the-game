@@ -328,7 +328,7 @@ func _check_quests() -> void:
 	_expect(await _until(func() -> bool: return q.status("doom") == &"open", 3.0), "his suggestion opens it")
 	_expect(_steps_of(q.entry("doom")) == ["talk", "find", "show"] and q.is_step_done("doom", "talk") and not q.is_step_done("doom", "find"), "with three steps, the talk ticked (%s)" % str(_steps_of(q.entry("doom"))))
 	_expect(_toasts.any(func(t: Array) -> bool: return t[0] == &"new" and t[1] == "Nytt uppdrag:\n" + Loc.text("quest_doom_title")), "with Nytt uppdrag (%s)" % str(_toasts))
-	_profile.set_flag("item_key_potatis")
+	_profile.set_flag("item_key_kylskap")
 	_expect(await _until(func() -> bool: return q.is_step_done("doom", "find"), 3.0) and q.status("doom") == &"open", "the find ticks from the flag the pickup sets, and the quest waits for the report")
 	_profile.set_flag("doom_s4_done")
 	_expect(await _until(func() -> bool: return q.status("doom") == &"done", 3.0), "and the report finishes it")

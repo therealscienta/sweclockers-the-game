@@ -2,29 +2,29 @@
 extends SceneTree
 ## Headless check of the Doom quest, "Kan den köra Doom?" (docs/GDD-tech.md section 21, "The Doom quest"). Run:
 ##   godot --headless --fixed-fps 60 --path . --script res://tools/check_doom.gd   (`-- data`, `find`, `ask` or `bag` runs one part)
-## `data`: the Potatisdatorn in items.csv (a key item that runs Doom and nothing else) with its icon, its pickup on the map at the closed
+## `data`: Kylskåpet in items.csv (a key item that runs Doom and nothing else) with its icon, its pickup on the map at the closed
 ## gate of the Modifikationer stub road, out of reach until boss 2 and the rank Entusiast have opened the road to Kylning, the quest, its
-## three steps, the errand and every text key. `find`: the real `Main` with real key presses: the step onto the potato says the modder's
-## note and what was taken, puts it on the key list, sets `item_key_potatis` and opens the quest with the find ticked; Buggjägaren's first
+## three steps, the errand and every text key. `find`: the real `Main` with real key presses: the step onto the fridge says the modder's
+## note and what was taken, puts it on the key list, sets `item_key_kylskap` and opens the quest with the find ticked; Buggjägaren's first
 ## talk is his intro, the next one runs Doom on it (the report, before any suggestion), the payout box pays the errand once and the
 ## quest is done; after that his rotation is back. `ask`: a new game: his second talk is the Doom suggestion, which opens the quest with
-## the talk ticked and the find open, and his rotation then carries the hint. `bag`: the potato's row in the bag, its card, and A, which
+## the talk ticked and the find open, and his rotation then carries the hint. `bag`: the fridge's row in the bag, its card, and A, which
 ## says Doom starts and changes nothing. Each part ends with a mark, and a part that stops early fails the run.
 ## Prints "DOOM CHECK PASS" (exit 0), or every failure (exit 1). The check uses its own save file and never touches the player's. A
 ## `--script` run compiles before the autoloads exist, so everything that uses one is met at run time (`load`, `get_node`).
 
 const PARTS: Array[String] = ["data", "find", "ask", "bag"]
 const SAVE_PATH := "user://check_doom.json"
-const KEY := "key_potatis"
-const ITEM_FLAG := "item_key_potatis"
+const KEY := "key_kylskap"
+const ITEM_FLAG := "item_key_kylskap"
 const PICKUP := "p29"
 const PICKUP_TILE := Vector2i(80, 12)
 const STUB_GATE: Array[Vector2i] = [Vector2i(80, 11), Vector2i(81, 11)]
 const NPC := "joke_s4"
 const TEXTS: Array[String] = [
-	"item_key_potatis_name", "item_key_potatis_desc", "item_effect_doom_runs", "item_key_potatis_found_1", "item_key_potatis_found_2",
-	"item_key_potatis_use", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
-	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom",
+	"item_key_kylskap_name", "item_key_kylskap_desc", "item_effect_doom_runs", "item_key_kylskap_found_1", "item_key_kylskap_found_2",
+	"item_key_kylskap_use", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
+	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom", "npc_fynd_eljatten_idle_5",
 ]
 ## The atoms the gates of the map have met at the steps of the unlock graph that matter here (docs/WORLD-1.0.md section 6).
 const BEFORE_KYLNING: Array[String] = ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol"]
@@ -113,14 +113,14 @@ func _expect(ok: bool, what: String) -> void:
 
 func _check_data() -> void:
 	var row: Dictionary = _items.get_item(KEY)
-	_expect(_items.is_key(KEY) and row.get("award") == "toppklass" and row.get("source") == "pickup", "the Potatisdatorn is a Toppklass key item found on the ground (%s)" % str(row))
+	_expect(_items.is_key(KEY) and row.get("award") == "toppklass" and row.get("source") == "pickup", "Kylskåpet is a Toppklass key item found on the ground (%s)" % str(row))
 	_expect(_items.effects(KEY) == {"doom": "runs"} and _items.effect_lines(KEY, "toppklass") == [Loc.text("item_effect_doom_runs")], "it runs Doom and does nothing else (%s)" % str(_items.effect_lines(KEY, "toppklass")))
 	for key in TEXTS:
 		_expect(Loc.has(key), "text key %s exists" % key)
 	for prefix in ["npc_hub_bugs_doom_ask", "npc_hub_bugs_doom_report"]:
 		_expect(Loc.series(prefix).size() == 4, "%s is four boxes (%d)" % [prefix, Loc.series(prefix).size()])
-	_expect(Loc.series("item_key_potatis_found").size() == 2, "the find is two boxes before the pickup line")
-	var icon := load("res://assets/items/spr_item_key_potatis_icon.png") as Texture2D
+	_expect(Loc.series("item_key_kylskap_found").size() == 2, "the find is two boxes before the pickup line")
+	var icon := load("res://assets/items/spr_item_key_kylskap_icon.png") as Texture2D
 	_expect(icon != null and icon.get_size() == Vector2(16, 16), "its icon is 16x16 (%s)" % (str(icon.get_size()) if icon != null else "missing"))
 	_expect(CsvTable.rows("res://data/assets.csv").any(func(asset: Dictionary) -> bool: return asset.id == KEY and asset.type == "item"), "data/assets.csv has its row")
 	for listing in CsvTable.rows("res://data/listings.csv"):
@@ -195,7 +195,7 @@ func _check_find() -> void:
 	await _stand(PICKUP_TILE + Vector2i.DOWN, Vector2i.UP, "MAP")
 	await _walk(&"btn_up", PICKUP_TILE)
 	var boxes := await _talk_through()
-	var want := [Loc.text("item_key_potatis_found_1"), Loc.text("item_key_potatis_found_2"), Loc.text("ui_pickup_item", {"item": "Potatisdatorn"})]
+	var want := [Loc.text("item_key_kylskap_found_1"), Loc.text("item_key_kylskap_found_2"), Loc.text("ui_pickup_item", {"item": "Kylskåpet"})]
 	_expect(_texts_of(boxes) == want, "the step onto it says the note and what was taken (%s)" % " | ".join(_texts_of(boxes)))
 	_expect(boxes.all(func(box: Dictionary) -> bool: return box.speaker == ""), "in the narrator's voice")
 	_expect(_bag.count(KEY, "toppklass") == 1 and _bag.keys.size() == 1 and _bag.stacks.is_empty(), "it goes on the key list, at Toppklass")
@@ -225,7 +225,7 @@ func _check_find() -> void:
 	_expect(_texts_of(boxes).slice(report.size()) == [Loc.plural("community_paid", paid_likes, {"points": paid_points})] and boxes[-1].speaker == "", "then, as the talk closes, the payout box (%s)" % " | ".join(_texts_of(boxes).slice(report.size())))
 	_expect(_profile.likes == likes + paid_likes and _profile.points == points + paid_points and _profile.has_flag("doom_s4_paid"), "which pays %d Likes and %d Points once (%d, %d)" % [paid_likes, paid_points, _profile.likes - likes, _profile.points - points])
 	_expect(await _until(func() -> bool: return _quests.status("doom") == &"done", 3.0), "the quest is done, all three steps")
-	_expect(_bag.count(KEY) == 1, "and the player keeps the potato")
+	_expect(_bag.count(KEY) == 1, "and the player keeps the fridge")
 	await _frames(30)
 	await _tap(&"btn_a")
 	boxes = await _talk_through()
@@ -272,20 +272,20 @@ func _check_bag() -> void:
 	_expect(await _until(func() -> bool: return screen.is_open and screen._waiting and screen._armed, 6.0), "B opens the bag")
 	var row := -1
 	for i in screen.rows.size():
-		if screen.rows[i].label == Loc.text("item_key_potatis_name"):
+		if screen.rows[i].label == Loc.text("item_key_kylskap_name"):
 			row = i
-	_expect(row >= 0, "the potato has a row under the key items")
+	_expect(row >= 0, "the fridge has a row under the key items")
 	var guard := 0
 	while screen.cursor != row and guard < 40:
 		await _tap(&"btn_down")
 		guard += 1
 	var card: String = screen.card_text()
-	_expect(card.contains(Loc.text("item_effect_doom_runs")) and card.contains(Loc.text("item_key_potatis_desc").split("\n")[0]), "its card says it runs Doom and what it is (%s)" % card.replace("\n", " / "))
+	_expect(card.contains(Loc.text("item_effect_doom_runs")) and card.contains(Loc.text("item_key_kylskap_desc").split("\n")[0]), "its card says it runs Doom and what it is (%s)" % card.replace("\n", " / "))
 	var hp: int = _profile.hp
 	var likes: int = _profile.likes
 	await _tap(&"btn_a")
 	var boxes := await _talk_through()
-	_expect(_texts_of(boxes) == [Loc.text("item_key_potatis_use")], "A starts Doom on it (%s)" % " | ".join(_texts_of(boxes)))
+	_expect(_texts_of(boxes) == [Loc.text("item_key_kylskap_use")], "A starts Doom on it (%s)" % " | ".join(_texts_of(boxes)))
 	_expect(_bag.count(KEY) == 1 and _profile.hp == hp and _profile.likes == likes, "and changes nothing: it is still there, HP and Likes as before")
 	_expect(await _until(func() -> bool: return screen.is_open and screen._waiting, 3.0), "the bag is back after the line")
 	await _tap(&"btn_b")

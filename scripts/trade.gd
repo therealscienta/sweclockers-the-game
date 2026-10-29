@@ -542,8 +542,8 @@ func _bag_rows() -> Array[Dictionary]:
 	return rows
 
 
-## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen, start Doom on the
-## Potatisdatorn. Anything else only shows its card.
+## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen, start Doom on
+## Kylskåpet. Anything else only shows its card.
 func _bag_action(target: Dictionary) -> void:
 	match target.kind:
 		"key":
@@ -606,7 +606,7 @@ func _can_take(pickup: Dictionary) -> bool:
 	return inventory.can_add(item_id, Items.award_of(item_id))
 
 
-## A key item found on the ground also sets `item_<id>`, the flag the gate atom `item:<id>` and the quest steps read (the Potatisdatorn of
+## A key item found on the ground also sets `item_<id>`, the flag the gate atom `item:<id>` and the quest steps read (Kylskåpet of
 ## the Doom quest), and an item with its own find text (`item_<id>_found_1`, `_2`: the note at the gate) says it before what was taken.
 func _on_pickup(_pickup_id: String, item_id: String) -> void:
 	inventory.add(item_id, Items.award_of(item_id), 1)
