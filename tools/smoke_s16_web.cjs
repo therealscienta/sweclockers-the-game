@@ -2,7 +2,8 @@
 // (`?test_hooks`) put the player on a tile and hand over Likes; every step after that is a real key press. It checks the first entry
 // to the derail house O1 (it works, and the Moderator warns), the second (the post is moved, the player stands at the house's landing
 // tile on the map, he appears), a catch (the ban notice, 40 percent of the Likes gone, a wake-up at the Kaffemaskin, the warning
-// cleared), the warning again, and an escape through the other derail house (the first escape pays 30 Points). The walks are planned
+// cleared), the warning again, an escape through the other derail house (the first escape pays 30 Points), and Stortrollet's door
+// (1.3.0: the first time there he stops the player and chases them from O3's landing; after the escape the door takes them in). The walks are planned
 // from the room files and `data/derail_landings.csv` (tools/smoke_lib.cjs). The ban notice is a new screen, so it takes a
 // screenshot in its first frame, and another a moment later. Screenshots go to the output directory.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s16_web.cjs [outdir]   (needs the playwright package)
@@ -86,6 +87,7 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	const landings = Object.fromEntries(lib.readCsv("derail_landings.csv").map((r) => [r.house, { x: +r.col, y: +r.row }]));
 	const o1 = lib.doorTo(map, "O1");
 	const o2 = lib.doorTo(map, "O2");
+	const o3 = lib.doorTo(map, "O3");
 	// The key press that walks into the front door of O1 from the tile below it (a derail door is a front door on the map).
 	const enterO1 = async () => {
 		await hook("teleport", "MAP", o1.x, o1.y + 1, 0, -1);
@@ -168,6 +170,37 @@ async function waitFor(logs, text, ms = 60000, count = 1) {
 	await sleep(300);
 	const after = lastState();
 	expect(after !== null && after.points >= 30, `the first escape pays 30 Points (${JSON.stringify(after)})`);
+
+	// 5. Stortrollet's door, the first time: he stops the player there (his line is new text on the map, so a screenshot), throws them
+	// out to O3's landing with the door locked, and after the escape the door takes them in. The reward's box is still up first.
+	await closeBox();
+	await hook("teleport", "MAP", o3.x, o3.y + 1, 0, -1);
+	await sleep(500);
+	logs.length = 0;
+	await walk("ArrowUp", 300);
+	await sleep(1500);
+	await shot("s16-7-guard.png");
+	expect(!logs.some((l) => l.startsWith("[S2] room O3")), "the first time at Stortrollet's door the player does not get in");
+	await closeBox();
+	expect(await waitFor(logs, "[S16] chase started", 6000), "and the Moderator chases them");
+	const guarded = lastRoom();
+	expect(guarded !== null && guarded.id === "MAP" && guarded.x === landings.O3.x && guarded.y === landings.O3.y, `the player stands at O3's landing tile (${JSON.stringify(guarded)})`);
+	await sleep(300);
+	await shot("s16-8-guard-chase.png");
+	logs.length = 0;
+	const away = lib.planPath(map, [landings.O3.x, landings.O3.y], [o2.x, o2.y]);
+	expect(away !== null, `there is a way from O3's landing to O2's front door (${away && away.length} tiles)`);
+	await runPath(away);
+	expect(await waitFor(logs, "[S16] chase ended building", 6000), "walking into O2 ends the chase");
+	await sleep(1500);
+	await closeBox();
+	await hook("teleport", "MAP", o3.x, o3.y + 1, 0, -1);
+	await sleep(500);
+	logs.length = 0;
+	await walk("ArrowUp", 300);
+	expect(await waitFor(logs, "[S2] room O3", 5000), "after one chase Stortrollet's door takes the player in");
+	await sleep(1200);
+	await shot("s16-9-o3.png");
 
 	const bad = errors.filter((e) => !/GPU stall|WebGL: INVALID_OPERATION|swiftshader/i.test(e));
 	expect(bad.length === 0, `no console errors${bad.length ? ": " + bad.join(" | ") : ""}`);

@@ -38,6 +38,12 @@ is still Stammisen, in a costume: the violet hoodie, the green gloves and legs.
 exists to hand down the sentence, Marknad already teaches the player to see through a seller's friend who is himself, and the
 most-seen character gets an arc. The motive keeps it warm: he is sad, never cruel, and he chose to be stopped.
 
+**Every player meets the Moderator first (29 Oct).** The reveal brings him in to read the sentence, so he must not be a stranger by
+then. The first time the player walks to Stortrollet's door (O3) he stops them, "Stortrollets tråd? Här matar ingen trollet. Inte
+under min vakt." (`mod_guard_o3`), and chases them from the corner of the block; a ban there reads "Orsak: misstänkt trollmatning."
+(`ban_reason_o3`). He does it once, and not for a save that has beaten boss 4 (GDD-tech section 23). Before this the chase came only
+to a player who walked into an Övriga house they had been in.
+
 **The rules for the clues** (they hold for anything added later):
 
 - At least three clues, one in each third of the run. One is a coincidence, three are a pattern.
@@ -137,6 +143,7 @@ someone other than Stammisen; Dennis settled it on 29 Oct.)
 | S4 Buggjägaren | `npc_hub_bugs_admin` | "Grindvakten har adminbehörighet. Varför? Status: under utredning." |
 | G1 Grindvakten after boss 2 | `npc_grafikkort_grind_after_gpu` | "Såg du något konstigt i tråden nyss? Nej. Ingenting hände. Gå vidare." |
 | G1 Grindvakten after the reveal | `npc_grafikkort_grind_reveal` | "Alla konton ska granskas. Alla." |
+| G1 Grindvakten's rotation, gate open | `npc_grafikkort_grind_hammer` | "Moderatorn har en hammare. Jag har bara en grind. Än så länge." |
 | The credits | `EndingScreen` | The glitch starts on Grindvakten's own credit line |
 | S4 Buggjägaren after the cliffhanger | `npc_hub_bugs_glitch` | "Eftertexterna glitchade. Någon skrev Moderatorerna." |
 

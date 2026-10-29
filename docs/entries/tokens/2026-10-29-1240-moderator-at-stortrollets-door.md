@@ -1,0 +1,1 @@
+| 2026-10-29 | Moderator at Stortrollet's door (1.3.0) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | The Moderator's guard at O3's door (overworld, Moderation, the ban reason, the landing, the route model, check_s16, the playthrough bot, the web smoke) and Grindvakten's hammer line |

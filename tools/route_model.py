@@ -477,7 +477,8 @@ def typical_run():
     R.act("shop", "unet")
     leave()
     # Övriga ämnen: O1 (Stammisen, news; the front door works once and the Moderator warns), O2 by the chase (the post is moved,
-    # the player runs for O2's door from the landing; the chase rolls no fights), O3 (boss link)
+    # the player runs for O2's door from the landing; the chase rolls no fights), O3 (boss link), whose door the Moderator guards the
+    # first time (1.3.0): out to O3's landing, the run for O2's door, the nearest, and back to O3
     leave = visit("O1", ("stammisen_o1", "Stammisen"), ("news_o1", "news"))
     R.act("enter_area", "O")
     R.act("news", "news_o1")
@@ -487,6 +488,9 @@ def typical_run():
     R.near(obj("O2", "help_o2"), "help post")
     R.act("help", "help_o2")
     R.door(door_to("O2", "MAP"), "out of O2")
+    R.throw_out(door_to("MAP", "O3"), LANDINGS["O3"], "Stortrollet's door: the Moderator")
+    R.chase(door_to("MAP", "O2"), "run for O2 again")
+    R.door(door_to("O2", "MAP"), "out of O2 again")
     R.door(door_to("MAP", "O3"), "to O3")
     R.stage([t for t, d in G["O3"]["doors"].items() if d["kind"] == "boss"][0], "boss 4")
     R.act("stage", "B4")
