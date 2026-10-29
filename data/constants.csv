@@ -364,6 +364,8 @@ HELP_MAX_REQUESTS,5,count,One per forum region plus one in Startsidan
 HELP_TONE_MATCH_MULT,1.2,ratio,Tone fits the asker
 ERRAND_NEWBIE_LIKES,30,likes,Nya medlemmen's errand (S3): paid once when the report is given; about two help threads' worth
 ERRAND_NEWBIE_POINTS,100,points,Same payout
+ERRAND_DOOM_LIKES,40,likes,"Buggjägaren's Doom quest (S4): paid once when he has run Doom on the Potatisdatorn; a little over a help post in Kylning, since the item lies past boss 2 and the rank Entusiast"
+ERRAND_DOOM_POINTS,150,points,Same payout
 GRADE_PRICE_TOPPKLASS,2.0,ratio,Fair value multiplier
 GRADE_PRICE_UTMARKT,1.5,ratio,
 GRADE_PRICE_BRA,1.0,ratio,

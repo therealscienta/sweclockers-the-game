@@ -366,7 +366,8 @@ func _check_daily_data() -> void:
 ## data/errands.csv: each errand's flag is set by a talk of data/dialogues.csv and its pay is two rows of data/constants.csv.
 func _check_errand_data() -> void:
 	var errands := CsvTable.rows("res://data/errands.csv")
-	_expect(errands.size() == 1 and errands[0].id == "newbie_s3", "one errand, Nya medlemmen's (%d)" % errands.size())
+	var ids: Array = errands.map(func(row: Dictionary) -> String: return String(row.id))
+	_expect(ids == ["newbie_s3", "doom_s4"], "two errands, Nya medlemmen's and Buggjägaren's Doom quest (%s)" % str(ids))
 	var set_by := {}
 	for row in CsvTable.rows("res://data/dialogues.csv"):
 		for name in String(row.sets).split(" ", false):
@@ -375,10 +376,11 @@ func _check_errand_data() -> void:
 	for row in CsvTable.rows("res://data/constants.csv"):
 		pay[String(row.name)] = row.value
 	for errand in errands:
-		_expect(set_by.has(errand.flag) and set_by[errand.flag] == errand.id, "%s: the flag %s is set by the talk of the same id (%s)" % [errand.id, errand.flag, set_by.get(errand.flag, "none")])
+		_expect(set_by.has(errand.flag), "%s: the flag %s is set by a talk (%s)" % [errand.id, errand.flag, set_by.get(errand.flag, "none")])
 		for column in ["likes", "points"]:
 			_expect(pay.has(errand[column]) and String(pay[errand[column]]).is_valid_int() and _game.const_int(errand[column]) > 0, "%s: %s is a positive whole number in constants.csv (%s)" % [errand.id, errand[column], pay.get(errand[column], "missing")])
 	_expect(_game.const_int("ERRAND_NEWBIE_LIKES") == 30 and _game.const_int("ERRAND_NEWBIE_POINTS") == 100, "Nya medlemmen pays 30 Likes and 100 Points")
+	_expect(set_by.get("doom_s4_done", "") == "joke_s4" and _game.const_int("ERRAND_DOOM_LIKES") == 40 and _game.const_int("ERRAND_DOOM_POINTS") == 150, "Buggjägaren's report sets doom_s4_done and the Doom quest pays 40 Likes and 150 Points")
 	_expect(Loc.has("community_paid_one") and Loc.has("community_paid_other"), "the payout box has its texts")
 
 

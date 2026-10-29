@@ -183,6 +183,11 @@ The jokes added beside the story, all forum habits, never at a real person, comp
   side-scrolling boss stages asleep in the cellar (`npc_hub_bugs_7`, `_8`).
 - Grindvakten and Överklockaren notice the silent hero (`npc_grafikkort_grind_silent`, `npc_kylning_over_silent`).
 - Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen."
+- The Doom quest (29 Oct, Dennis): Buggjägaren's second talk is a suggestion, "Sajten ska kunna köra Doom", the low-end twin of
+  Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for an odd machine a modder left at the
+  closed gate of Modifikationer (`npc_hub_bugs_doom_*`, `item_key_potatis_*`, `npc_kylning_over_doom`; the new flags
+  `met_doom_s4`, `doom_s4_done` and `item_key_potatis` are added only). Off the through-line: no clue or seed rides on it.
+  `docs/GDD-tech.md` section 21 has the build.
 
 Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,
 classic Marknad ad phrases on honest listings, the Vitvaror plot sign, and news follow-ups after each boss.

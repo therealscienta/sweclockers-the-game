@@ -461,6 +461,24 @@ def key_turbostol() -> list[str]:
     return c.rows()
 
 
+def key_potatis() -> list[str]:
+    """Potatisdatorn (the Doom quest): a sand potato with brown eyes and a brown underside, two ink wires out of its top into a small lime
+    screen with a grin on it, the game it runs. The wires go in after the outline, so they stay one pixel thin. Colours: 0 ink, 5 brown,
+    6 sand, c lime."""
+    c = Canvas(16, 16)
+    c.ellipse(6.5, 10.6, 5.3, 4.0, "6")                  # the potato
+    for y in range(16):
+        for x in range(16):
+            if c.get(x, y) == "6" and (x - 6.5) * 0.5 + (y - 10.6) > 1.3:
+                c.px(x, y, "5")                          # its shaded underside
+    c.pts("5", (4, 9), (8, 8), (10, 11), (5, 12))        # the eyes
+    c.rect(9, 1, 14, 5, "c")                             # the screen
+    c.pts("0", (10, 2), (13, 2), (10, 3), (13, 3), (11, 4), (12, 4))   # the grin on it
+    c.outline("0")
+    c.pts("0", (6, 5), (6, 4), (7, 3), (8, 3))           # one wire into the side of the screen
+    c.pts("0", (8, 6), (8, 5))                           # and one into its foot
+    return c.rows()
+
 ASSETS = [
     Asset("con_kaffe", {"icon": [con_kaffe()]}),
     Asset("con_spamfilter", {"icon": [con_spamfilter()]}),
@@ -484,6 +502,7 @@ ASSETS = [
     Asset("key_garantibevis", {"icon": [key_garantibevis()]}),
     Asset("key_returkvitto", {"icon": [key_returkvitto()]}),
     Asset("key_turbostol", {"icon": [key_turbostol()]}),
+    Asset("key_potatis", {"icon": [key_potatis()]}),
     Asset("col_flakt", {"icon": [col_flakt()]}),
     Asset("col_kylpasta", {"icon": [col_kylpasta()]}),
     Asset("col_bannhammare", {"icon": [col_bannhammare()]}),

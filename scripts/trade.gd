@@ -542,7 +542,8 @@ func _bag_rows() -> Array[Dictionary]:
 	return rows
 
 
-## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen. Anything else only shows its card.
+## What a press on a bag row does: take a piece off, put gear on, use a consumable, switch the Turbostolen, start Doom on the
+## Potatisdatorn. Anything else only shows its card.
 func _bag_action(target: Dictionary) -> void:
 	match target.kind:
 		"key":
@@ -550,6 +551,8 @@ func _bag_action(target: Dictionary) -> void:
 				var on := not Profile.has_flag(Inventory.FLAG_RIDE_ON)
 				Profile.set_flag(Inventory.FLAG_RIDE_ON, on)
 				ride_toggled.emit(on)
+			elif Items.effects(target.item_id).has("doom"):  # it changes nothing; it only says so
+				await _say(["item_%s_use" % target.item_id])
 		"slot":
 			var result := inventory.unequip(String(target.slot))
 			if not result.ok and result.reason == "full":
@@ -603,10 +606,16 @@ func _can_take(pickup: Dictionary) -> bool:
 	return inventory.can_add(item_id, Items.award_of(item_id))
 
 
+## A key item found on the ground also sets `item_<id>`, the flag the gate atom `item:<id>` and the quest steps read (the Potatisdatorn of
+## the Doom quest), and an item with its own find text (`item_<id>_found_1`, `_2`: the note at the gate) says it before what was taken.
 func _on_pickup(_pickup_id: String, item_id: String) -> void:
 	inventory.add(item_id, Items.award_of(item_id), 1)
+	if Items.is_key(item_id):
+		Profile.set_flag("item_" + item_id)
 	var key := "ui_pickup_collectible" if Items.type_of(item_id) == "collectible" else "ui_pickup_item"
-	await Dialogue.say([key], {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
+	var keys := Loc.series("item_%s_found" % item_id)
+	keys.append(key)
+	await Dialogue.say(keys, {"vars": {"item": Items.name_of(item_id)}, "tile_row": _tile_row()})
 
 
 func _on_pickup_blocked(_pickup_id: String, item_id: String) -> void:

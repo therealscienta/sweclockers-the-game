@@ -21,8 +21,8 @@ class Clock extends Node:
 
 
 const SAVE_PATH := "user://check_s14.json"
-const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n"]
-const STEP_COUNT := 38
+const QUEST_IDS: Array[String] = ["s", "m", "f", "d", "g", "k", "o", "n", "doom"]
+const STEP_COUNT := 41
 const ATOMS: Array[String] = ["always", "fact", "flag", "boss", "rank"]
 const ENDING_KEYS: Array[String] = [
 	"ending_title", "ending_credits_title", "ending_thanks", "ending_vote", "ending_stats_title", "ending_stats_time",
@@ -321,6 +321,26 @@ func _check_quests() -> void:
 	_dialogue.finished.emit()
 	await _frames(6)
 	_expect(not _dialogue.active and _profile.likes == likes_paid and community.pay_errand("newbie_s3") == Vector2i.ZERO, "a later talk pays nothing more")
+
+	# Buggjägaren's Doom quest: out of the log until he files the suggestion or the item is found, three steps from flags, and its pay.
+	_expect(q.status("doom") == &"hidden" and not _ids_of(q.list()).has("doom"), "the Doom quest is out of the log until Buggjägaren files it")
+	_profile.set_flag("met_doom_s4")
+	_expect(await _until(func() -> bool: return q.status("doom") == &"open", 3.0), "his suggestion opens it")
+	_expect(_steps_of(q.entry("doom")) == ["talk", "find", "show"] and q.is_step_done("doom", "talk") and not q.is_step_done("doom", "find"), "with three steps, the talk ticked (%s)" % str(_steps_of(q.entry("doom"))))
+	_expect(_toasts.any(func(t: Array) -> bool: return t[0] == &"new" and t[1] == "Nytt uppdrag:\n" + Loc.text("quest_doom_title")), "with Nytt uppdrag (%s)" % str(_toasts))
+	_profile.set_flag("item_key_potatis")
+	_expect(await _until(func() -> bool: return q.is_step_done("doom", "find"), 3.0) and q.status("doom") == &"open", "the find ticks from the flag the pickup sets, and the quest waits for the report")
+	_profile.set_flag("doom_s4_done")
+	_expect(await _until(func() -> bool: return q.status("doom") == &"done", 3.0), "and the report finishes it")
+	_toasts.clear()
+	likes_before = _profile.likes
+	points_before = _profile.points
+	_expect(community.errand_owed("doom_s4"), "the report leaves the Doom payout owed")
+	_dialogue.finished.emit()
+	_expect(await _until(func() -> bool: return _dialogue.active, 2.0), "the talk closing opens its payout box")
+	_expect(_profile.likes == likes_before + _game.const_int("ERRAND_DOOM_LIKES") and _profile.points == points_before + _game.const_int("ERRAND_DOOM_POINTS"), "it paid %d Likes and %d Points (%d, %d)" % [_game.const_int("ERRAND_DOOM_LIKES"), _game.const_int("ERRAND_DOOM_POINTS"), _profile.likes - likes_before, _profile.points - points_before])
+	await _close_dialogue()
+	_expect(_profile.has_flag("doom_s4_paid") and community.pay_errand("doom_s4") == Vector2i.ZERO, "once")
 
 	# The numbers of the log tab.
 	var stats: Dictionary = q.stats()
