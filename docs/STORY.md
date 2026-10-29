@@ -187,7 +187,8 @@ The jokes added beside the story, all forum habits, never at a real person, comp
   Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
   Vitvaror thread (the 2007 April Fools theme, never its real title) that a modder flashed with Doom and left at the closed gate of
   Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`; the new flags
-  `met_doom_s4`, `doom_s4_done` and `item_key_kylskap` are added only). Off the through-line: no clue or seed rides on it.
+  `met_doom_s4`, `doom_s4_done`, `item_key_kylskap` and `got_doom_gift` are added only). The reward is Buggjägaren's old compressor
+  cooler, Kompressorkylare VapoKyl, a nod to the forum's FAQ on kompressorkylning. Off the through-line: no clue or seed rides on it.
   `docs/GDD-tech.md` section 21 has the build.
 
 Left for later, with drafts in the review: a flavour line for each rank-up, the Sökfunktionen terminal that never finds anything,

@@ -276,6 +276,23 @@ def cool_orkan() -> list[str]:
     return c.rows()
 
 
+def cool_vapokyl() -> list[str]:
+    """Kompressorkylare VapoKyl (the Doom quest's reward): a steel compressor unit with mist vent slits, an ink hose that bends up
+    out of it and across into a mist evaporator head with sky frost on it. The hose goes in after the outline, so it stays two
+    pixels thick. Colours: 0 ink, 2 steel, 3 mist, e sky."""
+    c = Canvas(16, 16)
+    c.rect(1, 9, 11, 14, "2")                            # the compressor unit
+    for y in (11, 13):
+        c.rect(3, y, 9, y, "3")                          # its vents
+    c.rect(10, 2, 14, 6, "3")                            # the evaporator head on the chip
+    c.rect(10, 2, 14, 2, "e")                            # frost on it
+    c.pts("e", (12, 3), (11, 4), (14, 4), (13, 6))
+    c.outline("0")
+    c.rect(3, 3, 4, 7, "0")                              # the insulated hose, up out of the unit
+    c.rect(5, 3, 8, 4, "0")                              # and across into the head
+    return c.rows()
+
+
 def psu_stabil() -> list[str]:
     """Nätagg Stabil 750: a mist box with three steel vent slits and a gold label, and a steel cable bundle leaving it
     for a gold plug. Colours: 0 ink, 3 mist, 2 steel, a gold."""
@@ -495,6 +512,7 @@ ASSETS = [
     Asset("chip_amdo", {"icon": [chip_amdo()]}),
     Asset("chip_nvidja", {"icon": [chip_nvidja()]}),
     Asset("cool_orkan", {"icon": [cool_orkan()]}),
+    Asset("cool_vapokyl", {"icon": [cool_vapokyl()]}),
     Asset("psu_stabil", {"icon": [psu_stabil()]}),
     Asset("key_monsterkort", {"icon": [key_monsterkort()]}),
     Asset("key_kabel", {"icon": [key_kabel()]}),

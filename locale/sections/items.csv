@@ -13,6 +13,7 @@ item_chip_intal_name,Intal Kärna 9,"Item name for chip_intal (from data/items.c
 item_chip_amdo_name,AMDÖ Trådrivaren,"Item name for chip_amdo (from data/items.csv name_sv, kept as written).",24
 item_chip_nvidja_name,GrillForce Spis 60,"Item name for chip_nvidja (from data/items.csv name_sv, kept as written).",24
 item_cool_orkan_name,Luftkylare Orkan,"Item name for cool_orkan (from data/items.csv name_sv, kept as written).",24
+item_cool_vapokyl_name,Kompressorkylare VapoKyl,"Item name for cool_vapokyl (from data/items.csv name_sv, kept as written): the Doom quest's reward, a phase-change cooler that works like a fridge, the type the forum's old FAQ on kompressorkylning was about. VapoKyl is a parody of the commercial compressor coolers of that time (no real name, no logo).",24
 item_psu_stabil_name,Nätagg Stabil 750,"Item name for psu_stabil (from data/items.csv name_sv, kept as written).",24
 item_key_monsterkort_name,Monsterkortet,"Item name for key_monsterkort (from data/items.csv name_sv, kept as written).",24
 item_key_kabel_name,Strömkabel,"Item name for key_kabel (from data/items.csv name_sv, kept as written).",24
@@ -40,6 +41,7 @@ item_chip_intal_desc,Blå kåpa och liten flagga. Fansen\ntar hand om resten.,"I
 item_chip_amdo_desc,Röd kåpa och kupong i hörnet. Fler\nkärnor för pengarna.,"Inventory description for chip_amdo, two lines max.",72
 item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"Inventory description for chip_nvidja, two lines max.",72
 item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
+item_cool_vapokyl_desc,"Minusgrader på kärnan. Läs FAQ:n\nförst, annars kommer kondensen.","Inventory description for cool_vapokyl, two lines max. Sub-zero on the core; the FAQ is the forum's old one on compressor cooling, and condensation is the classic warning of the hobby.",72
 item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
 item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. Troligen.,"Inventory description for key_monsterkort, two lines max. Both the real Toppklass card and the Undvik decoy share this name and text.",72
 item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72

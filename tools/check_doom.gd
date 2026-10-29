@@ -1,19 +1,20 @@
 # res://tools/check_doom.gd
 extends SceneTree
 ## Headless check of the Doom quest, "Kan den köra Doom?" (docs/GDD-tech.md section 21, "The Doom quest"). Run:
-##   godot --headless --fixed-fps 60 --path . --script res://tools/check_doom.gd   (`-- data`, `find`, `ask` or `bag` runs one part)
+##   godot --headless --fixed-fps 60 --path . --script res://tools/check_doom.gd   (`-- data`, `find`, `full`, `ask` or `bag` runs one part)
 ## `data`: Kylskåpet in items.csv (a key item that runs Doom and nothing else) with its icon, its pickup on the map at the closed
 ## gate of the Modifikationer stub road, out of reach until boss 2 and the rank Entusiast have opened the road to Kylning, the quest, its
-## three steps, the errand and every text key. `find`: the real `Main` with real key presses: the step onto the fridge says the modder's
+## three steps, the errand, the reward (the cooler Kompressorkylare VapoKyl) and every text key. `find`: the real `Main` with real key presses: the step onto the fridge says the modder's
 ## note and what was taken, puts it on the key list, sets `item_key_kylskap` and opens the quest with the find ticked; Buggjägaren's first
-## talk is his intro, the next one runs Doom on it (the report, before any suggestion), the payout box pays the errand once and the
-## quest is done; after that his rotation is back. `ask`: a new game: his second talk is the Doom suggestion, which opens the quest with
+## talk is his intro, the next one runs Doom on it (the report, before any suggestion), the payout box pays the errand once, the
+## quest is done and he gives his cooler at Toppklass; after that his rotation is back. `full`: with no room in the bag the cooler
+## waits, and the next talk with room gives it. `ask`: a new game: his second talk is the Doom suggestion, which opens the quest with
 ## the talk ticked and the find open, and his rotation then carries the hint. `bag`: the fridge's row in the bag, its card, and A, which
 ## says Doom starts and changes nothing. Each part ends with a mark, and a part that stops early fails the run.
 ## Prints "DOOM CHECK PASS" (exit 0), or every failure (exit 1). The check uses its own save file and never touches the player's. A
 ## `--script` run compiles before the autoloads exist, so everything that uses one is met at run time (`load`, `get_node`).
 
-const PARTS: Array[String] = ["data", "find", "ask", "bag"]
+const PARTS: Array[String] = ["data", "find", "full", "ask", "bag"]
 const SAVE_PATH := "user://check_doom.json"
 const KEY := "key_kylskap"
 const ITEM_FLAG := "item_key_kylskap"
@@ -21,10 +22,13 @@ const PICKUP := "p29"
 const PICKUP_TILE := Vector2i(80, 12)
 const STUB_GATE: Array[Vector2i] = [Vector2i(80, 11), Vector2i(81, 11)]
 const NPC := "joke_s4"
+const GIFT := "cool_vapokyl"
+const GIFT_FLAG := "got_doom_gift"
 const TEXTS: Array[String] = [
 	"item_key_kylskap_name", "item_key_kylskap_desc", "item_effect_doom_runs", "item_key_kylskap_found_1", "item_key_kylskap_found_2",
 	"item_key_kylskap_use", "quest_doom_title", "quest_doom_talk", "quest_doom_find", "quest_doom_show", "npc_hub_bugs_doom_wait",
-	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom",
+	"npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2", "npc_kylning_over_doom", "item_cool_vapokyl_name", "item_cool_vapokyl_desc",
+	"npc_hub_bugs_doom_thanks_1", "npc_hub_bugs_doom_thanks_2", "npc_hub_bugs_doom_gift_got", "npc_hub_bugs_doom_gift_full",
 ]
 ## The atoms the gates of the map have met at the steps of the unlock graph that matter here (docs/WORLD-1.0.md section 6).
 const BEFORE_KYLNING: Array[String] = ["rank:GATE_RANK_STATIONARA", "boss:1", "flag:crysis_open", "boss:2", "item:key_turbostol"]
@@ -82,6 +86,9 @@ func _initialize() -> void:
 	if "find" in wanted:
 		await _check_find()
 		_marks.append("find")
+	if "full" in wanted:
+		await _check_full()
+		_marks.append("full")
 	if "ask" in wanted:
 		await _check_ask()
 		_marks.append("ask")
@@ -124,7 +131,22 @@ func _check_data() -> void:
 	_expect(icon != null and icon.get_size() == Vector2(16, 16), "its icon is 16x16 (%s)" % (str(icon.get_size()) if icon != null else "missing"))
 	_expect(CsvTable.rows("res://data/assets.csv").any(func(asset: Dictionary) -> bool: return asset.id == KEY and asset.type == "item"), "data/assets.csv has its row")
 	for listing in CsvTable.rows("res://data/listings.csv"):
-		_expect(listing.item_id != KEY, "listing %s does not sell it" % listing.id)
+		_expect(listing.item_id != KEY and listing.item_id != GIFT, "listing %s sells neither it nor the reward" % listing.id)
+
+	# The reward: the best cooler there is, from no shop.
+	var gift: Dictionary = _items.get_item(GIFT)
+	_expect(_items.is_gear(GIFT) and _items.effects(GIFT).get("slot") == "cooler" and gift.get("award") == "toppklass" and gift.get("rarity") == "unique" and gift.get("source") == "gift:doom_s4", "the reward is a unique Toppklass cooler that only the quest gives (%s)" % str(gift))
+	var gift_def := roundi(_items.effect_value(_items.effects(GIFT).def) * _items.power("toppklass"))
+	var best_def := 0
+	for item in CsvTable.rows("res://data/items.csv"):
+		if item.id != GIFT and _items.is_gear(item.id) and _items.effects(item.id).get("slot") == "cooler":
+			best_def = maxi(best_def, roundi(_items.effect_value(_items.effects(item.id).def) * _items.power("toppklass")))
+	_expect(gift_def > best_def, "and it guards better than any other cooler at its best grade (%d against %d)" % [gift_def, best_def])
+	_expect(_items.effect_lines(GIFT, "toppklass").has(Loc.text("item_effect_def", {"n": gift_def})), "its card says Försvar +%d (%s)" % [gift_def, str(_items.effect_lines(GIFT, "toppklass"))])
+	var gift_icon := load("res://assets/items/spr_item_cool_vapokyl_icon.png") as Texture2D
+	_expect(gift_icon != null and gift_icon.get_size() == Vector2(16, 16), "its icon is 16x16")
+	_expect(CsvTable.rows("res://data/assets.csv").any(func(asset: Dictionary) -> bool: return asset.id == GIFT and asset.type == "item"), "data/assets.csv has the reward's row")
+	_expect(Loc.series("npc_hub_bugs_doom_thanks").size() == 2, "his thanks are two boxes")
 
 	# One pickup, on the road in front of the stub's closed gate.
 	var pickups := CsvTable.rows("res://data/pickups.csv").filter(func(pickup: Dictionary) -> bool: return pickup.item_id == KEY)
@@ -226,13 +248,53 @@ func _check_find() -> void:
 	_expect(_profile.likes == likes + paid_likes and _profile.points == points + paid_points and _profile.has_flag("doom_s4_paid"), "which pays %d Likes and %d Points once (%d, %d)" % [paid_likes, paid_points, _profile.likes - likes, _profile.points - points])
 	_expect(await _until(func() -> bool: return _quests.status("doom") == &"done", 3.0), "the quest is done, all three steps")
 	_expect(_bag.count(KEY) == 1, "and the player keeps the fridge")
+	boxes = await _talk_through()
+	_expect(_texts_of(boxes) == _gift_texts() and boxes[0].speaker == Loc.text("npc_hub_bugs_name") and boxes[-1].speaker == "", "then he gives his cooler, and the narrator says what was given (%s)" % " | ".join(_texts_of(boxes)))
+	_expect(_bag.count(GIFT, "toppklass") == 1 and _profile.has_flag(GIFT_FLAG), "the VapoKyl is in the bag at Toppklass")
 	await _frames(30)
 	await _tap(&"btn_a")
 	boxes = await _talk_through()
 	_expect(boxes.size() == 1 and not _texts_of(boxes).has(Loc.text("npc_hub_bugs_doom_report_1")) and _profile.likes == likes + paid_likes, "a later talk is his rotation and pays nothing (%s)" % " | ".join(_texts_of(boxes)))
+	boxes = await _talk_through()
+	_expect(boxes.is_empty() and _bag.count(GIFT) == 1, "and gives nothing more (%s)" % " | ".join(_texts_of(boxes)))
 
 
-# ---- part 3: asked first ----
+# ---- part 3: the reward with a full bag ----
+
+func _check_full() -> void:
+	await _new_game()
+	_bag.add(KEY, "toppklass")
+	_profile.set_flag(ITEM_FLAG)
+	_profile.set_flag("met_bugs_s4")
+	var fill := 0
+	for item_id in ["con_kaffe", "con_pizza", "con_energi"]:
+		for grade in ["toppklass", "utmarkt", "bra_produkt", "missar_malet", "undvik"]:
+			if fill < _game.const_int("INV_SLOTS"):
+				_bag.add(item_id, grade)
+				fill += 1
+	_expect(not _bag.can_add(GIFT, "toppklass"), "the bag is full (%d stacks)" % _bag.stacks.size())
+	var tile := _tile_of("S4", NPC)
+	await _stand(tile + Vector2i.DOWN, Vector2i.UP, "S4")
+	await _tap(&"btn_a")
+	await _talk_through()  # the report and the payout box
+	_expect(_profile.has_flag("doom_s4_paid"), "the report is given and paid")
+	var boxes := await _talk_through()
+	_expect(_texts_of(boxes) == [Loc.text("npc_hub_bugs_doom_gift_full")], "with no room he says the cooler waits (%s)" % " | ".join(_texts_of(boxes)))
+	_expect(_bag.count(GIFT) == 0 and not _profile.has_flag(GIFT_FLAG), "and gives nothing")
+	_bag.remove("con_kaffe", "toppklass")
+	await _frames(30)
+	await _tap(&"btn_a")
+	await _talk_through()  # his rotation
+	boxes = await _talk_through()
+	_expect(_texts_of(boxes) == _gift_texts(), "the next talk with room gives it (%s)" % " | ".join(_texts_of(boxes)))
+	_expect(_bag.count(GIFT, "toppklass") == 1 and _profile.has_flag(GIFT_FLAG), "once, at Toppklass")
+
+
+func _gift_texts() -> Array:
+	return _series("npc_hub_bugs_doom_thanks") + [Loc.text("npc_hub_bugs_doom_gift_got", {"item": Loc.text("item_cool_vapokyl_name")})]
+
+
+# ---- part 4: asked first ----
 
 func _check_ask() -> void:
 	await _new_game()
@@ -259,7 +321,7 @@ func _check_ask() -> void:
 	_expect(_quests.status("doom") == &"open" and not _profile.has_flag("doom_s4_done"), "talking does not finish the quest")
 
 
-# ---- part 4: the bag ----
+# ---- part 5: the bag ----
 
 func _check_bag() -> void:
 	await _new_game()

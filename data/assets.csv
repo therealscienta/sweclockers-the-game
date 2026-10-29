@@ -130,6 +130,7 @@ chip_intal,item,16x16,icon:1,all,P1,blue-capped chip with tiny flag in Intal blu
 chip_amdo,item,16x16,icon:1,all,P1,red-capped chip with coupon corner in AMDÖ red
 chip_nvidja,item,16x16,icon:1,all,P1,green graphics card shaped like a stove in Nvidja green
 cool_orkan,item,16x16,icon:1,all,P1,tower cooler with large spinning fan
+cool_vapokyl,item,16x16,icon:1,all,P1,"Kompressorkylare VapoKyl (the Doom quest's reward, a parody of the old phase-change coolers): a steel compressor unit with mist vents, an ink hose up into a mist evaporator head with sky frost"
 psu_stabil,item,16x16,icon:1,all,P1,grey power supply box with cable bundle
 key_monsterkort,item,16x16,icon:1,all,P1,"huge triple-fan graphics card, gold trim"
 key_kabel,item,16x16,icon:1,all,P1,coiled black cable with plug

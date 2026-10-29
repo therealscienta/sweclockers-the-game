@@ -40,7 +40,7 @@ RUN_SIZE = 12
 # merged modules need first, so a run is listed by id (still 12 at most). `--run N` reads this table before it slices the file.
 RUNS = {
     17: ["swec_ride", "key_turbostol"],   # the Turbostolen (V8): the Swec on the chair, 16x24, and its bag icon
-    18: ["key_kylskap"],   # Kylskåpet of the Doom quest: its icon in the bag and on the ground
+    18: ["key_kylskap", "cool_vapokyl"],   # the Doom quest: Kylskåpet, its icon in the bag and on the ground, and the reward
     15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",

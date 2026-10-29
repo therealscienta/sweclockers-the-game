@@ -13,7 +13,7 @@ signal bought(listing_id: String, result: Dictionary)
 signal sold(result: Dictionary)
 ## Something was bought from a person and not from a listing: the Voltpryl of Överklockaren.
 signal npc_bought(npc_id: String, item_id: String, price: int)
-## Something was given by a person for nothing: the free Voltpryl of Överklockaren.
+## Something was given by a person for nothing: the free Voltpryl of Överklockaren, Buggjägaren's cooler for the Doom quest.
 signal npc_gave(npc_id: String, item_id: String)
 signal gate_opened
 ## The bag switched the Turbostolen on or off (`ride_on`), for the sound (AudioDirector).
@@ -22,6 +22,9 @@ signal ride_toggled(on: bool)
 const GRIND_ID := "grindvakten"
 const OVER_ID := "overklockaren"
 const VOLT_ITEM := "con_voltpryl"
+const BUGS_ID := "joke_s4"
+## Buggjägaren's thanks for the Doom quest (docs/GDD-tech.md section 21): a gear piece, given once his report is given.
+const DOOM_GIFT := "cool_vapokyl"
 ## Where he steps to from his post, in order of preference: east first, away from the side the road from Stationära datorer arrives on.
 const ASIDE_STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
 ## Object id of an annonstavla -> its board number (M1 twice, then M2 twice; docs/GDD-levels.md section 7).
@@ -33,6 +36,9 @@ const FLAG_GRIND_HINT := "heard_grind_hint"
 const FLAG_HELP_K2_SOLVED := "help_k2_solved"
 ## The free Voltpryl of Överklockaren is in the bag. Set once, so it is given once.
 const FLAG_VOLT_SAMPLE := "got_volt_sample"
+## Buggjägaren's report on Kylskåpet is given (data/dialogues.csv), and his cooler is in the bag.
+const FLAG_DOOM_DONE := "doom_s4_done"
+const FLAG_DOOM_GIFT := "got_doom_gift"
 ## After a flow ends, a btn_b this soon is one tap too many of the player backing out (question, list, list), not a request for the bag.
 const LEFT_GUARD_SEC := 0.35
 
@@ -111,6 +117,8 @@ func _on_interacted(target_id: String, kind: String) -> void:
 				await _grind_gate()
 			elif target_id == OVER_ID:
 				await _volt_shop()
+			elif target_id == BUGS_ID:
+				await _doom_gift()
 
 
 func _on_room_changed(room_id: String) -> void:
@@ -699,6 +707,29 @@ func _volt_shop() -> void:
 		npc_bought.emit(OVER_ID, VOLT_ITEM, price)
 		await _bark("npc_kylning_over_shop_sold", over)
 		offer = "npc_kylning_over_shop_more"
+	_leave()
+
+
+## Buggjägaren's thanks for the Doom quest, after the talk whose report set `FLAG_DOOM_DONE` and the errand's payout box that
+## `Community` shows when that talk closes: his VapoKyl at its award, then what was given. With no room in the bag he says
+## so, and it waits for the next talk with him. Given once (`FLAG_DOOM_GIFT`).
+func _doom_gift() -> void:
+	await get_tree().process_frame  # Dialogue's own handler starts the table row first
+	while Dialogue.active:  # his row, then the payout box, which starts as the row closes
+		await Dialogue.finished
+		await get_tree().process_frame
+	if not Profile.has_flag(FLAG_DOOM_DONE) or Profile.has_flag(FLAG_DOOM_GIFT) or not _enter():
+		return
+	var bugs := "npc_hub_bugs_name"
+	var grade := Items.award_of(DOOM_GIFT)
+	if not inventory.can_add(DOOM_GIFT, grade):
+		await _say(["npc_hub_bugs_doom_gift_full"], {}, bugs)
+	else:
+		inventory.add(DOOM_GIFT, grade)
+		Profile.set_flag(FLAG_DOOM_GIFT)
+		await _say(Loc.series("npc_hub_bugs_doom_thanks"), {}, bugs)
+		npc_gave.emit(BUGS_ID, DOOM_GIFT)
+		await _say(["npc_hub_bugs_doom_gift_got"], {"item": Items.name_of(DOOM_GIFT)})
 	_leave()
 
 
