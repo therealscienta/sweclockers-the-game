@@ -209,8 +209,10 @@ The jokes added beside the story, all forum habits, never at a real person, comp
 - Grindvakten and Överklockaren notice the silent hero (`npc_grafikkort_grind_silent`, `npc_kylning_over_silent`).
 - Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen." S1's is Stammisen's cold
   coffee until the reveal and warm after it (`ui_coffee_use_s1_reveal`, 30 Oct).
-- The Doom quest (29 Oct, Dennis): Buggjägaren's second talk is a suggestion, "Sajten ska kunna köra Doom", the low-end twin of
-  Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
+- The Doom quest (29 Oct, Dennis; the ask rewritten 30 Oct): Buggjägaren's second talk is his motive, "Min dator klarar inte att
+  köra Doom. En miniräknare kan. En skrivare kan. En bankomat kan. Men inte min dator.", then a request for a machine that can, the
+  low-end twin of Grindvakten's Crysis question. His hints stay vague on purpose ("Sök där ingen söker", later "Prova stängda
+  grindar") and Överklockaren names the place. The side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
   Vitvaror thread (the 2007 April Fools theme, never its real title) that a modder flashed with Doom and left at the closed gate of
   Modifikationer (`npc_hub_bugs_doom_*`, `item_key_kylskap_*`, `npc_kylning_over_doom`; the new flags
   `met_doom_s4`, `doom_s4_done`, `item_key_kylskap` and `got_doom_gift` are added only). The reward is Buggjägaren's old compressor
