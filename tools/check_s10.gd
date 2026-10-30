@@ -696,6 +696,13 @@ func _check_stage() -> void:
 	a._current.player.seek(float(a.tracks[&"victory"].handoff) - 0.3)
 	await _wall(0.6)
 	_expect(_tracks.back() == "hub" and a.current_music() == &"hub", "and the hub tune comes in at its handoff (%s)" % str(_tracks))
+	# The first clear of B1 leaves Stortrollet's reply in the thread on the overworld (Session); it is read before the next stage.
+	var wait := 0
+	while not _dialogue.active and wait < 120:
+		await process_frame
+		wait += 1
+	_expect(_dialogue.active and _dialogue.current_speaker() == Loc.text("boss_troll_reply_title"), "the clear leaves Stortrollet's reply on the overworld (%s)" % _dialogue.current_speaker())
+	await _close_dialogue()
 	# The last stage has the last tune.
 	_tracks.clear()
 	_em.start({"kind": "boss", "stage_id": "B4", "mode": "stage"})

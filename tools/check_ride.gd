@@ -24,7 +24,7 @@ const MAX_THICK := 3
 const DT := 1.0 / 60.0
 const TEXTS: Array[String] = [
 	"item_key_turbostol_name", "item_key_turbostol_desc", "item_effect_ride_on", "thread_locked_need_item", "thread_sign_ride_cut", "ride_gift_title",
-	"ride_gift_1", "ride_gift_2", "ui_inv_equipped",
+	"ride_gift_1", "ride_gift_2", "ui_inv_equipped", "boss_troll_reply_title", "boss_troll_reply_b1", "boss_troll_reply_b2", "boss_troll_reply_b3",
 ]
 
 
@@ -459,9 +459,29 @@ func _check_gift() -> void:
 	_expect(not _dialogue.active, "the PM is not sent in the middle of the fight")
 	_encounters.running = false
 	session._on_resolved({"kind": "boss", "stage_id": "B2"}, {}, {"hp": _profile.hp, "likes": 0, "points": 0, "outcome": "clear", "respawn": false, "items_gained": [], "items_lost": []})
-	_expect(await _until(func() -> bool: return _dialogue.active, 3.0), "once the encounter is resolved the PM from Stammisen opens")
-	_expect(_dialogue._box.get_node("%Text").text != "" and not session._ride_pm_due, "with the text of the gift, and it is not owed twice")
+	var box: Node = _dialogue._box
+	_expect(await _until(func() -> bool: return _dialogue.active, 3.0), "once the encounter is resolved the posts open")
+	_expect(box.speaker_name == Loc.text("boss_troll_reply_title") and box.get_node("%Text").text == Loc.text("boss_troll_reply_b2"), "first Stortrollet's reply in the thread (%s: %s)" % [box.speaker_name, box.get_node("%Text").text])
+	var end := _clock.seconds + 5.0
+	while _dialogue.active and box.speaker_name == Loc.text("boss_troll_reply_title") and _clock.seconds < end:
+		await _press(&"btn_a")
+	_expect(_dialogue.active and box.speaker_name == Loc.text("ride_gift_title") and box.get_node("%Text").text == Loc.text("ride_gift_1"), "then the PM from Stammisen, right after it (%s)" % box.speaker_name)
+	_expect(not session._ride_pm_due and session._troll_reply_due == 0, "and neither is owed twice")
 	_expect(await _close_dialogue(), "and A closes it")
+	# bosses 1 and 3: Stortrollet's reply alone, and only for a clear that an encounter resolved
+	for boss in [1, 3]:
+		_fresh_game()
+		_profile.clear_boss(boss)
+		await _frames(3)
+		_expect(not _dialogue.active and session._troll_reply_due == 0, "boss %d cleared with no encounter: no reply" % boss)
+		_fresh_game()
+		_encounters.running = true
+		_profile.clear_boss(boss)
+		_expect(session._troll_reply_due == boss, "boss %d cleared inside an encounter: his reply is owed" % boss)
+		_encounters.running = false
+		session._on_resolved({"kind": "boss", "stage_id": "B%d" % boss}, {}, {"hp": _profile.hp, "likes": 0, "points": 0, "outcome": "clear", "respawn": false, "items_gained": [], "items_lost": []})
+		_expect(await _until(func() -> bool: return _dialogue.active, 3.0) and box.speaker_name == Loc.text("boss_troll_reply_title") and box.get_node("%Text").text == Loc.text("boss_troll_reply_b%d" % boss), "and it opens once the overworld is free (%s)" % box.get_node("%Text").text)
+		_expect(await _close_dialogue(), "and A closes it, with no PM after it")
 	# a save made after boss 2 and before the chair existed gets it when it is loaded
 	_fresh_game()
 	_profile.set_flag("boss_2")

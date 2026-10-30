@@ -27,8 +27,8 @@ const TITLE_MAX_SEC := 3.5
 const CREDITS_REST_Y := 110
 const CREDITS_GAP := 12
 const CAST_KEYS: Array[String] = [
-	"ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members",
-	"ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
+	"ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_over", "ending_cast_clerks",
+	"ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
 ]
 const MASCOT_FPS := 2.0
 ## What the sky does over the seven epilogue boxes: the share of windows that are lit and the colour behind the skyline.
@@ -320,7 +320,7 @@ func _build_box() -> void:
 		_arrow.add_child(bar)
 
 
-## The credits are built once: the title, the nine cast entries (name over role), the thanks and the closing joke, centred,
+## The credits are built once: the title, the ten cast entries (name over role), the thanks and the closing joke, centred,
 ## from y = 0 down. `scroll` moves the whole block up from below the screen.
 func _build_credits() -> void:
 	_credits = Control.new()
@@ -560,7 +560,7 @@ func show_credits(broken := false) -> void:
 		_apply_scroll()
 
 
-## The notice that cuts in after the broken credits: Sajten is taken over, signed Moderatorerna, with the CAPTCHA. The glitch
+## The notice that cuts in after the broken credits: Sajten is taken over, signed M0deratorerna, with the CAPTCHA. The glitch
 ## goes on over it, lower. Waits for btn_a.
 func show_hacked() -> void:
 	_hide_all()
