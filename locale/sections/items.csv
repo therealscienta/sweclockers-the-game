@@ -47,7 +47,7 @@ item_chip_nvidja_desc,Ett grafikkort format som en spis.\nVärmer hela stugan.,"
 item_cool_orkan_desc,"Stor fläkt, hög ljudnivå. En orkan i\nminiatyr.","Inventory description for cool_orkan, two lines max.",72
 item_cool_vapokyl_desc,"Minusgrader på kärnan. Läs FAQ:en\nförst, annars kommer kondensen.","Inventory description for cool_vapokyl, two lines max. Sub-zero on the core; the FAQ is the forum's old one on compressor cooling, and condensation is the classic warning of the hobby.",72
 item_psu_stabil_desc,Grå låda med sladdar. Håller både\nspänningen och humöret.,"Inventory description for psu_stabil, two lines max.",72
-item_psu_platina_desc,"Panikköpt, aldrig inkopplat. Han\nkollade strömbrytaren efteråt.","Inventory description for psu_platina, two lines max. Panic-bought, never plugged in; he checked the switch afterwards.",72
+item_psu_platina_desc,Panikköpt och aldrig inkopplat.\nFelet var strömbrytaren.,"Inventory description for psu_platina, two lines max. Panic-bought, never plugged in; the fault was the switch on the back all along (Gemtestet). No pronoun: the bag has nobody for one to point back to.",72
 item_key_monsterkort_desc,Tre fläktar och guldkant. Kan den\nköra Crysis? Ja. Troligen.,"Inventory description for key_monsterkort, two lines max. Both the real Toppklass card and the Undvik decoy share this name and text.",72
 item_key_kabel_desc,En svart kabel. Säljs separat.\nAlltid.,"Inventory description for key_kabel, two lines max.",72
 item_key_garantibevis_desc,Gäller en annons på Marknad.\nInte egen dumhet.,"Inventory description for key_garantibevis, two lines max.",72

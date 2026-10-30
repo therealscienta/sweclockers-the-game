@@ -42,7 +42,7 @@ most-seen character gets an arc. The motive keeps it warm: he is sad, never crue
 
 **Every player meets the Moderator first (29 Oct).** The reveal brings him in to read the sentence, so he must not be a stranger by
 then. The first time the player walks to Stortrollet's door (O3) he stops them, "Stortrollets tråd? Här matar ingen trollet. Inte
-under min vakt." (`mod_guard_o3`), and chases them from the corner of the block; a ban there reads "Orsak: misstänkt trollmatning."
+när jag modererar." (`mod_guard_o3`), and chases them from the corner of the block; a ban there reads "Orsak: misstänkt trollmatning."
 (`ban_reason_o3`), and that ban costs no Likes ("Indragna upp-tummar: inga i dag", `ban_cost_free`): the player broke no rule. He
 does it once, and not for a save that has beaten boss 4 or has been inside O3 before (GDD-tech section 23). Before this the chase came only
 to a player who walked into an Övriga house they had been in. The reveal closes it (30 Oct): after the verdict he tells the player
@@ -66,7 +66,7 @@ Already in the game before 1.3.0, and now read twice:
 | S1, Stammisen's first box | `npc_hub_stammisen_intro_1` | "Eller ett gammalt med ny avatar. Jag minns inte." He is forgetful | He knows all about new avatars |
 | D1, his first box | `npc_stationara_stammisen_greet_1` | "Jag är överallt." A joke on the hint NPC | So are the trolls; he repeats it in the reveal |
 | S1 rotation | `npc_hub_stammisen_idle_1` | "Läs tråden innan du svarar." His motto | Nobody read his |
-| S1 rotation | `npc_hub_stammisen_idle_2` | "Kaffet är kallt." Grumpy | He is never at his desk; paid off by epilogue box 7 |
+| S1 rotation | `npc_hub_stammisen_idle_2` | "Kaffet är kallt." Grumpy | He is never at his desk; paid off by epilogue box 7, and after the reveal the line stops and S1's coffee is warm (section 3.3) |
 | O1 rotation | `npc_ovriga_stammisen_idle_1` | "Jag kom hit för att ställa en fråga. Det var 2019." | Boss 4's thread is "Jag ställer bara en fråga" |
 | O1 news | `npc_ovriga_news_o1_body_1` | The pizza thread "började som en fråga om nätagg" | It was his question |
 | B4, page 3 | `boss_troll_phase3` | "Jag har sett allt förut." | Stammisen's "Allt har diskuterats förut." |
@@ -131,6 +131,8 @@ varmt. För första gången på sju år." The credits say of Stammisen "Läste t
 | Nya medlemmen | `npc_hub_newbie_react_reveal` | `reveal_seen` |
 | Köpesökaren | `npc_marknad_wanted_reveal` | `reveal_seen` |
 | Överklockaren | `npc_kylning_over_reveal` | `reveal_seen` |
+| Stammisen, S1 rotation | `npc_hub_stammisen_idle_2` ("Kaffet är kallt") stops | `!reveal_seen` in its rotation entry |
+| S1's Kaffemaskin | `ui_coffee_use_s1_reveal`: "Kaffet är varmt. Stammisen bjuder." in place of the cold coffee | `reveal_seen` (`Session._drink_coffee` takes a room's `_reveal` line when there is one) |
 
 A save that finished the game before 1.3.0 (`ending_done` without `reveal_seen`) gets the reveal and the cliffhanger alone when it
 loads, then the overworld.
@@ -170,9 +172,10 @@ What already pointed at Grindvakten: he reads every card's hidden grade, which n
 datorer and the gate of Kylning; "Här finns regler"; and his look (a helmet, a tiny gate, a huge monitor). A gatekeeper is a firewall
 in plain words.
 
-**Guardrails.** Moderators are real people on SweClockers. The villains only pose as moderators, the real Moderator is one person and
-on the player's side, and the hackers stay a joke (script kiddies, CAPTCHA gags), never a thriller. The glitch stays in the 16
-colours, never flashes the whole screen, changes eight times a second at most and does not move the picture when Skärmskakning is off.
+**Guardrails.** Moderators are real people on SweClockers. Sajten has several moderators, but before the hack the game shows only
+one of them, the Moderator, and he is on the player's side (Dennis, 30 Oct). The villains only pose as moderators, and the hackers
+stay a joke (script kiddies, CAPTCHA gags), never a thriller. The glitch stays in the 16 colours, never flashes the whole screen,
+changes eight times a second at most and does not move the picture when Skärmskakning is off.
 
 ## 5. 1.4.0: the act after the credits (not built)
 
@@ -181,7 +184,10 @@ boss" under Won't.
 
 - The player wakes in S1 after "Fortsättning följer...". Fake moderators (the Moderator's sprite in other palette colours) stand at the
   gates and patrol the roads; every door asks "Kan den köra Crysis?".
-- The real Moderator, locked out, hides in a pinned thread and guides the act.
+- The real Moderator, locked out, hides in a pinned thread and guides the act. Sajten has several moderators and the hackers took
+  all their accounts (Dennis, 30 Oct), so he is the only one the player meets, not the only one there is: the draft's
+  `hack_mod_brief_2` ("Jag är den enda moderatorn på Sajten") needs a new line, such as "De där moderatorerna där ute är falska.
+  Vi riktiga är utelåsta. Alla.".
 - A fake moderator's catch is a battle with a new wild enemy, Falsk moderator, whose trick is "Ange lösenord": the only right answer
   is to refuse.
 - The trail leads to the locked S5, "Nya funktioner: kommer snart", which opens at last as the hackers' room.
@@ -201,7 +207,8 @@ The jokes added beside the story, all forum habits, never at a real person, comp
 - Buggjägaren files two true bugs from the dev log: the pause menu that said "Pausad" all game for want of a `super()`, and the
   side-scrolling boss stages asleep in the cellar (`npc_hub_bugs_7`, `_8`).
 - Grindvakten and Överklockaren notice the silent hero (`npc_grafikkort_grind_silent`, `npc_kylning_over_silent`).
-- Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen."
+- Each pinned thread's Kaffemaskin has its own line (`ui_coffee_use_<room>`), all ending "Full HP igen." S1's is Stammisen's cold
+  coffee until the reveal and warm after it (`ui_coffee_use_s1_reveal`, 30 Oct).
 - The Doom quest (29 Oct, Dennis): Buggjägaren's second talk is a suggestion, "Sajten ska kunna köra Doom", the low-end twin of
   Grindvakten's Crysis question, and the side quest "Kan den köra Doom?" sends the player for Kylskåpet, a fridge from the old
   Vitvaror thread (the 2007 April Fools theme, never its real title) that a modder flashed with Doom and left at the closed gate of

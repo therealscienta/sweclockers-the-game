@@ -123,6 +123,9 @@ func _check_house_npcs() -> void:
 		["stammisen_o1", ["met_stammisen_o1"], ["npc_ovriga_stammisen_slip"], []],
 		["stammisen_o1", ["met_stammisen_o1", "boss_4"], [], ["npc_ovriga_stammisen_slip"]],
 		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_4", "reveal_seen"], ["npc_hub_newbie_react_troll", "npc_hub_newbie_react_reveal"], []],
+		# Stammisen's coffee is cold until the reveal, warm after it (epilogue box 7), so his cold-coffee line stops.
+		["stammisen_s1", ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint"], ["npc_hub_stammisen_idle_2"], []],
+		["stammisen_s1", ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint", "reveal_seen", "heard_after_reveal"], ["npc_hub_stammisen_idle_1"], ["npc_hub_stammisen_idle_2"]],
 		# The hack cliffhanger's seeds, and the line after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_9"], []],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
@@ -422,10 +425,11 @@ func _check_flows() -> void:
 	d.flags["heard_after_news_s1"] = true
 	d.flags["help_s2_done"] = true
 	d.flags["heard_konami_hint"] = true
-	var entries: Array[String] = []  # what the row can say with the S2 help post closed
+	var entries: Array[String] = []  # what the row can say with the S2 help post closed (an entry with a condition plays while it holds)
 	for item in String(d._find_row("stammisen_s1")["text"]).split(" ", false):
-		if not item.contains("|"):
-			entries.append(Loc.text(item))
+		var parts := item.split("|", true, 1)
+		if parts.size() == 1 or d._when_holds(parts[1].replace("+", " ")):
+			entries.append(Loc.text(parts[0]))
 	var last := ""
 	var distinct := {}
 	for i in entries.size() * 2:

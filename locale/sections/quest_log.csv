@@ -50,7 +50,7 @@ quest_doom_find,Hitta något som kör Doom.,"Doom quest step: find Kylskåpet at
 quest_doom_show,Ta med det till Buggjägaren.,Doom quest step: bring the find back to Buggjägaren in S4.,36
 quest_delid_title,Kisellotteriet,"Quest title of the optional quest from Pastamannen in K4: he delids a chip the player brings, and it wins the silicon lottery.",24
 quest_delid_talk,Prata med Pastamannen.,"Kisellotteriet step: talk to Pastamannen in K4 (Termisk pasta: hur mycket?), who wants to delid a processor.",36
-quest_delid_give,Ge honom en processor.,"Kisellotteriet step: give him any chip from the bag; Marknad sells cheap ones.",36
+quest_delid_give,Ge Pastamannen en processor.,"Kisellotteriet step: give Pastamannen any chip from the bag; Marknad sells cheap ones. Names him, as the other steps name their person.",36
 quest_gem_title,Gemtestet,"Quest title of the optional quest from Chassifrågaren in D4, open once boss 3 is down: his new build will not start, and the forum says do the paperclip test.",24
 quest_gem_talk,Prata med Chassifrågaren.,"Gemtestet step: talk to Chassifrågaren in D4 (Vilket chassi ska jag köpa?).",36
 quest_gem_clip,Låna ett gem av Regelvakten.,"Gemtestet step: borrow a paperclip from Regelvakten in S2 (Forumregler).",36
