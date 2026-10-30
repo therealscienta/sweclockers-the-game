@@ -113,7 +113,8 @@ func _check_house_npcs() -> void:
 		# Twist A: the seeds play before the reveal, and the second look (flag reveal_seen) after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_8"], ["npc_hub_rules_reveal"]],
 		["joke_s2", ["met_rules_s2", "reveal_seen"], ["npc_hub_rules_8", "npc_hub_rules_reveal"], []],
-		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_login", "npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "boss_2"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
 		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
 		["joke_m3", ["met_wanted_m3", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
@@ -130,7 +131,8 @@ func _check_house_npcs() -> void:
 		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
 		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
-		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2"], ["npc_grafikkort_grind_after_gpu"], ["npc_grafikkort_grind_reveal"]],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "boss_3", "reveal_seen"], ["npc_grafikkort_grind_reveal"], ["npc_grafikkort_grind_after_gpu"]],
 		# The Doom quest: Buggjägaren's hint while it is open and the item not found, his two lines after it; Överklockaren's rumour once the K2 help post is closed (his film hint keeps every second talk until then) and until it is found.
 		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_doom_wait", "npc_hub_bugs_1"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "doom_s4_done"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"], ["npc_hub_bugs_doom_wait"]],
@@ -225,6 +227,17 @@ func _check_house_npcs() -> void:
 	_expect(String(after["kind"]) == "boxes" and String(after["text"]) == "npc_hub_stammisen_after_reveal" and String(after["sets"]) == "heard_after_reveal", "stammisen_s1: after the reveal he says so once (%s)" % after["text"])
 	d.flags["heard_after_reveal"] = true
 	_expect(String(d._find_row("stammisen_s1")["text"]) != "npc_hub_stammisen_after_reveal", "and then not again")
+	# Stammisen in O1 after the reveal, where the ending hands the player back: two boxes once (boss 3's thread was his
+	# question, the trolls were never all his), then his rotation again.
+	d.flags.clear()
+	d.flags["met_stammisen_o1"] = true
+	_expect(String(d._find_row("stammisen_o1")["kind"]) == "rotate", "stammisen_o1: before the reveal his rotation")
+	d.flags["reveal_seen"] = true
+	var after_o1: Dictionary = d._find_row("stammisen_o1")
+	_expect(String(after_o1["kind"]) == "boxes" and String(after_o1["text"]) == "npc_ovriga_stammisen_after_reveal" and String(after_o1["sets"]) == "heard_o1_after_reveal", "stammisen_o1: after the reveal he says so once (%s)" % after_o1["text"])
+	_expect(Loc.series("npc_ovriga_stammisen_after_reveal").size() == 2, "in two boxes")
+	d.flags["heard_o1_after_reveal"] = true
+	_expect(String(d._find_row("stammisen_o1")["kind"]) == "rotate", "and then not again")
 	d.flags.clear()
 	_house_npcs_done = true
 
