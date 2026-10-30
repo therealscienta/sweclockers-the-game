@@ -662,7 +662,7 @@ func _check_psu() -> void:
 	q.e_hp = 4 + core_hp
 	var qev: Array = q.play_round("attack")
 	_expect(q.boss.page_no == 2 and q.view().boss.tag == "Sida 2/2" and _has_key(qev, "boss_psu_cap") and _has_key(qev, "boss_psu_core"), "the last capacitor pops: page 2 and the boss's line")
-	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Kärnan är blottad and the pose is core")
+	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Naken trafo and the pose is core")
 	_expect(q.view().boss.gauge.full == 0, "no capacitor pip is lit")
 	var q2: Dictionary = q.begin_round()
 	_expect(q.boss.lanes().size() == 2 and q2.key == "boss_psu_intent_lane2" and not q2.special and q2.pose == "core", "page 2: two lanes every round (%s)" % q2.key)
@@ -1064,6 +1064,7 @@ func _check_scene() -> void:
 		var pips_lit := func() -> Array: return tb._gauge_cells.slice(0, 3).map(func(c: TextureRect) -> bool: return c.visible and c.texture == art.gauge_cell("pip_full"))
 		_expect(tb._gauge_cells[0].visible and tb._gauge_cells[1].visible and not tb._gauge_cells[2].visible and pips_lit.call() == [false, false, false], "two empty pips lead the status row")
 		_expect(tb._enemy_status.position.x == tb.ENEMY_STATUS_AT.x + 2.0 * tb.STATUS_ICON + tb.GAUGE_GAP, "and the words stand after them (%s)" % str(tb._enemy_status.position.x))
+		_expect(_status_fits(tb), "and they end inside the plate (%s)" % _status_end(tb))
 		var special_label := Loc.text("battle_menu_specials" if tb.rules.specials.size() > 1 else "battle_menu_special")  # the clears above taught the Knep list
 		_expect(tb._menu_rows[2].text == special_label, "the Special row is plain while Källhänvisning is not charged (%s)" % tb._menu_rows[2].text)
 		tb.rules.boss.gold = 2
@@ -1077,7 +1078,33 @@ func _check_scene() -> void:
 		tb.choose("attack")
 		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves Stortrollet")
 		await _until(func() -> bool: return not _em.running, 5.0)
+	# Glödvolt's plate: the status row (three pips, then the words) stays inside the plate with three, one and no capacitor left (the core's words ran 28 px past it)
+	var pb := await _start_fight({"stage_id": "B3", "area": "K", "seed": 6})
+	if pb != null:
+		_expect(pb._enemy_status.text == Loc.text("boss_psu_status_caps") and _status_fits(pb), "three capacitors: the plate says %s and it ends inside the plate (%s)" % [pb._enemy_status.text, _status_end(pb)])
+		pb.rules.boss._caps = [pb.rules.boss._caps[0]]
+		pb._apply_view(pb.rules.view(), false)
+		_expect(pb._enemy_status.text == Loc.text("boss_psu_status_caps") and _status_fits(pb), "one capacitor: the same words end inside the plate (%s)" % _status_end(pb))
+		pb.rules.boss._caps = []
+		pb.rules.boss.page_no = 2
+		pb._apply_view(pb.rules.view(), false)
+		_expect(pb._enemy_status.text == Loc.text("boss_psu_status_core") and _status_fits(pb), "no capacitor: the plate says %s and it ends inside the plate (%s)" % [pb._enemy_status.text, _status_end(pb)])
+		_before = _resolved.size()
+		pb.rules.e_hp = 1
+		pb.choose("attack")
+		_expect(await _until(func() -> bool: return _resolved.size() > _before, 20.0), "the last blow resolves Glödvolt")
+		await _until(func() -> bool: return not _em.running, 5.0)
 	_done("scene")
+
+
+## Where the words of the enemy plate's status row end, in the plate's own pixels.
+func _status_end(b: Node) -> float:
+	return b._enemy_status.position.x + b._enemy_status.get_minimum_size().x
+
+
+## The status row ends inside the plate's frame (4 px thick), after the gauge and the icon that lead it.
+func _status_fits(b: Node) -> bool:
+	return _status_end(b) <= b._enemy_status.get_parent().size.x - 4.0
 
 
 func _start_fight(plan: Dictionary) -> Node:
