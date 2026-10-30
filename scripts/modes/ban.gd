@@ -4,8 +4,8 @@ extends Control
 ## S16: the Moderator's ban notice (docs/GDD-tech.md section 23), the mode of the encounter row `MOD` (kind `mod`). It looks like the
 ## notice a forum shows a banned member: a red heading, the reason (the text key `ctx.reason`, `ban_reason` when it has none), how long it
 ## lasts and what it cost, and it waits for btn_a. There is no fight, so it answers `lose`: the EncounterManager takes the Likes
-## (`ctx.ban_likes`, MOD_BAN_LIKES_PCT of them, at most MOD_BAN_LIKES_CAP, never the rank), and the Session wakes the player at the last
-## Kaffemaskin with full HP, as after any defeat.
+## (`ctx.ban_likes`, MOD_BAN_LIKES_PCT of them, at most MOD_BAN_LIKES_CAP, never the rank; none when `ctx.free`, and the cost line says
+## so), and the Session wakes the player at the last Kaffemaskin with full HP, as after any defeat.
 
 signal finished(result: Dictionary)
 
@@ -45,7 +45,8 @@ func begin(ctx: Dictionary) -> void:
 	_label(Loc.text("ban_title"), Vector2(0, 2), heading, Palette.PAPER).size.x = heading.size.x
 	_label(Loc.text(String(ctx.get("reason", "ban_reason"))), Vector2(MARGIN, 28), panel, Palette.PAPER)
 	_label(Loc.text("ban_until"), Vector2(MARGIN, 46), panel, Palette.MIST)  # three lines, so the cost has moved down to make room
-	_label(Loc.text("ban_cost", {"likes": int(ctx.get("ban_likes", 0))}), Vector2(MARGIN, 84), panel, Palette.GOLD)
+	var cost := Loc.text("ban_cost_free") if bool(ctx.get("free", false)) else Loc.text("ban_cost", {"likes": int(ctx.get("ban_likes", 0))})
+	_label(cost, Vector2(MARGIN, 84), panel, Palette.GOLD)
 	_more = _label(char(0x2193), Vector2(PANEL.size.x - 20.0, PANEL.size.y - 18.0), panel, Palette.PAPER)
 
 
