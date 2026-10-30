@@ -662,7 +662,7 @@ func _check_psu() -> void:
 	q.e_hp = 4 + core_hp
 	var qev: Array = q.play_round("attack")
 	_expect(q.boss.page_no == 2 and q.view().boss.tag == "Sida 2/2" and _has_key(qev, "boss_psu_cap") and _has_key(qev, "boss_psu_core"), "the last capacitor pops: page 2 and the boss's line")
-	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Bar trafo and the pose is core")
+	_expect(q.view().boss.status == Loc.text("boss_psu_status_core") and q.view().boss.pose == "core", "the plate says Naken trafo and the pose is core")
 	_expect(q.view().boss.gauge.full == 0, "no capacitor pip is lit")
 	var q2: Dictionary = q.begin_round()
 	_expect(q.boss.lanes().size() == 2 and q2.key == "boss_psu_intent_lane2" and not q2.special and q2.pose == "core", "page 2: two lanes every round (%s)" % q2.key)
