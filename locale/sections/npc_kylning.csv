@@ -71,5 +71,5 @@ npc_kylning_paste_delid_done_1,"Perfekt. Kniven, lite värme,\nförsiktigt... Lo
 npc_kylning_paste_delid_done_2,"Flytande metall under, locket på.\nNu testar vi. 5 GHz på en volt?!","K4 Pastamannen, Kisellotteriet, box 2 of 3: liquid metal, the lid back on, and a test that would make any overclocker jealous.",72
 npc_kylning_paste_delid_done_3,"Ett guldexemplar! Du vann\nkisellotteriet. Den är din.","K4 Pastamannen, Kisellotteriet, box 3 of 3: a golden sample, the silicon lottery won; the chip is the player's again, as Guldexemplaret.",72
 npc_kylning_paste_delid_got,Du fick {item}.,"Narrator box, no speaker, like ui_pickup_item: Kisellotteriet's reward is in the bag. {item} is the item name (Guldexemplaret).",36
-npc_kylning_paste_delid_after_1,"Guldexemplaret, va? Jag deliddar\nalla mina nu. Utom min egen.","K4 Pastamannen, rotation entry after Kisellotteriet (delid_k4_done).",72
+npc_kylning_paste_delid_after_1,"Guldexemplaret, va? Nu deliddar jag\nallas processorer. Utom min egen.","K4 Pastamannen, rotation entry after Kisellotteriet (delid_k4_done): he delids everyone's chips now, except his own.",72
 npc_kylning_paste_delid_after_2,"Kisellotteriet: jag vann en gång.\nSen tappade jag locket i pastan.","K4 Pastamannen, rotation entry after Kisellotteriet (delid_k4_done).",72
