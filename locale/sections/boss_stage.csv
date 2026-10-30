@@ -28,7 +28,7 @@ boss_hud_throttled,Strypt,GrillForce heat meter at 100: throttling (blue).,12
 boss_prompt_stomp_fan,Stampa fläkten!,Beigetornet is dazed: stomp the top fan.,24
 boss_prompt_stomp_gpu,Strypt! Stampa nu!,GrillForce throttles: one stomp resets heat and counts as a hit.,24
 boss_prompt_stomp_cap,Stampa kondensatorn!,Glödvolt: stomp a swollen capacitor from a moving platform.,24
-boss_prompt_stomp_core,Kärnan är blottad! Stampa!,"Glödvolt: all capacitors gone, stomp the core.",36
+boss_prompt_stomp_core,Trafon ligger bar! Stampa!,"Glödvolt: all capacitors gone, stomp the core (the transformer, trafo).",36
 boss_prompt_catch,Guldmynt: {count}/{n},Stortrollet: gold coins caught toward a charged stomp. {n} is BOSS_TROLL_CHARGE_LIKES.,24
 boss_prompt_charged,Laddad! Stampa Stortrollet!,Stortrollet: stomp charged.,36
 boss_prompt_red,Röda mynt är trollmat. Undvik dem!,Stortrollet: red Undvik coins hurt.,36
