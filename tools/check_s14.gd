@@ -776,13 +776,15 @@ func _check_triggers() -> void:
 	await _frames(3)
 	_expect(_audio.current_music() == &"ovriga", "and the area's tune is back (%s)" % _audio.current_music())
 	_expect(_ending.plays == 1 and _profile.has_flag("ending_done"), "it played once and is marked")
+	_expect(_tones() == [&"saklig"], "with one tone, the one answered (%s)" % str(_tones()))
 	# The same stage again.
 	_em.start({"kind": "boss", "stage_id": "B4", "mode": "stub_stage"})
 	_expect(await _until(func() -> bool: return _em.running, 3.0) and await _until(func() -> bool: return not _em.running, WAIT), "B4 can be cleared again")
 	await _frames(5)
 	_expect(_ending.plays == 1 and not _ending.running, "and does not play the ending twice")
 
-	# A save that holds boss 4 without the flag (quit during the ending, or older than the ending).
+	# A save that holds boss 4 without the flag (quit during the ending, or older than the ending). This one quit after the reveal was
+	# answered, so the ending goes on at the title card and the question is not asked again.
 	var data := _saved()
 	var flags: Dictionary = data.get("flags", {})
 	flags.erase("ending_done")
@@ -792,12 +794,18 @@ func _check_triggers() -> void:
 	_session.new_game()
 	await _frames(3)
 	_write(SAVE_PATH, text)
+	var resumed: Array[StringName] = []
+	var log_resumed := func(phase: StringName) -> void: resumed.append(phase)
+	screen.phase_changed.connect(log_resumed)
 	_expect(_session.continue_game(), "the save loads")
 	_expect(await _until(func() -> bool: return _ending.running, 2.0), "a loaded game with boss 4 and no flag starts the ending")
 	_expect(_ending.plays == 2 and screen.is_open and _ow.locked, "after the load settles (%d)" % _ending.plays)
 	await _skip_to_end(screen)
 	await _key(KEY_Z)
 	_expect(await _until(func() -> bool: return not _ending.running, WAIT), "and ends")
+	screen.phase_changed.disconnect(log_resumed)
+	_expect(not resumed.has(&"reveal") and not resumed.is_empty() and resumed[0] == &"title", "the reveal answered before the quit is not played again: it starts at the title card (%s)" % str(resumed))
+	_expect(_tones() == [&"saklig"], "and the save keeps the one tone it had (%s)" % str(_tones()))
 	var plays: int = _ending.plays
 	_write(SAVE_PATH, JSON.stringify(_saved()))
 	_expect(_session.continue_game(), "the save with the flag loads")
@@ -844,6 +852,15 @@ func _check_triggers() -> void:
 
 
 # ---- helpers ----
+
+## The reveal tones the profile holds, in the order of `Ending.REVEAL_TONES` (one, once the reveal is answered).
+func _tones() -> Array[StringName]:
+	var held: Array[StringName] = []
+	for tone: StringName in [&"saklig", &"syrlig", &"snall"]:
+		if _profile.has_flag("reveal_tone_" + String(tone)):
+			held.append(tone)
+	return held
+
 
 func _boot() -> void:
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
