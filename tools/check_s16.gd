@@ -701,14 +701,21 @@ func _check_flow() -> void:
 	await _advance_to(Loc.text("mod_escape_reward", {"points": 30}))
 	_expect(_box_text() == Loc.text("mod_escape_reward", {"points": 30}) and p.points == points + 30, "the first escape in a save pays 30 Points (%d -> %d)" % [points, p.points])
 	await _close_dialogue()
-	_expect(p.has_flag("mod_warned"), "an escape keeps the warning")
+	_expect(not p.has_flag("mod_warned"), "an escape clears the warning: he lost them (30 Oct)")
 
-	# 5: the next front door chases at once; the escape on the road pays nothing
+	# 5: after an escape the next front door takes them in and warns again, and only the one after it chases; the escape on the road pays
+	# nothing and clears the warning too
 	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
 	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "with the warning kept, the next front door moves the post at once (%s)" % _box_text().replace("\n", " / "))
+	_expect(_ow.room.id == "O1" and p.has_flag("mod_warned") and _box_text() == Loc.text("mod_warning"), "after an escape O1's door takes them in and he warns again, though they have been in (%s: %s)" % [_ow.room.id, _box_text().replace("\n", " / ")])
+	await _close_dialogue()
+	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o1.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "warned again, the next front door moves the post (%s)" % _box_text().replace("\n", " / "))
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
 	_expect(_ow.room.id == "MAP" and _ow.tile == o1.landing and _ow.sign_key("sign_o1") == "thread_o1_title_locked", "out of O1 they stand at its landing, its door now locked")
@@ -724,9 +731,11 @@ func _check_flow() -> void:
 	_expect(_audio.current_music() == _director.area_track(_ow.room.area), "and the map's tune comes back (%s)" % _audio.current_music())
 	await _close_dialogue()
 	_expect(p.points == points, "the second escape pays nothing (%d -> %d)" % [points, p.points])
+	_expect(not p.has_flag("mod_warned"), "and the road escape clears the warning too")
 	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 
 	# 6: with the invincibility on, the catch is a joke and nothing is lost
+	p.set_flag("mod_warned")
 	p.set_flag("mod_seen_o2")  # a house they have been in (the escape above may have gone to O3)
 	p.set_flag("invincible")
 	var likes: int = p.likes

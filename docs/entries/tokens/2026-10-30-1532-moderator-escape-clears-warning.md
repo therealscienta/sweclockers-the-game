@@ -1,0 +1,1 @@
+| 2026-10-30 | The Moderator: an escape clears the warning | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | The map of Övriga ämnen's town with the Moderator's doors, landings and spawns, the answer on his trigger, the escape clearing the warning, check_s16's new cycle and the tech design |

@@ -6,7 +6,9 @@ extends Node
 ## the warning after the first derail link, the line before the player is thrown out, the shouts on the status bar, the lines and the
 ## 30 Points of an escape (the first one in a save), and the ban after a catch, through the EncounterManager like any encounter (the
 ## `ban` mode, `ban_cost` and the wake-up are the defeat path's). `mod_warned` is the memory of the warning: a ban clears it (the
-## Session does, in the same step that takes the Likes), an escape keeps it. `mod_seen_o1` and `mod_seen_o2` are the memory of the houses
+## Session does, in the same step that takes the Likes), and so does an escape: he lost them, so the next derail link is warned again before
+## he comes back (30 Oct, Dennis: a looming threat, not a hurdle to solve to get into a house; while an escape kept the warning, every later
+## visit to a house the player had been in was a chase until a ban). `mod_seen_o1` and `mod_seen_o2` are the memory of the houses
 ## the player has been in: a warned player is let into a house they have not been in, once, and a ban does not clear them. A house he
 ## guards (1.3.0, Dennis 29 Oct: O3, Stortrollet's hall, so every player has met him before he walks in at the reveal) stops the player at
 ## its door until `mod_seen_o3` is set, which the stop itself does: he chases them once, whether they get away or not. A save that has
@@ -87,10 +89,12 @@ func _on_bark() -> void:
 	_hud.show_notice(Loc.text("mod_bark_%d" % (1 + (_barks - 1) % BARKS)))
 
 
-## An escape says how it went; the first one in a save also pays MOD_ESCAPE_POINTS Points. A catch and a cancelled chase say nothing here.
+## An escape says how it went and clears the warning; the first one in a save also pays MOD_ESCAPE_POINTS Points. A catch and a cancelled
+## chase say nothing here, and a dismissed one (the invincibility) keeps the warning.
 func _on_chase_ended(how: String) -> void:
 	if how != "building" and how != "road":
 		return
+	Profile.set_flag(FLAG_WARNED, false)
 	var boxes: Array = ["mod_escape_building" if how == "building" else "mod_escape_road"]
 	var points := Game.const_int("MOD_ESCAPE_POINTS")
 	if not Profile.has_flag(FLAG_ESCAPED):
