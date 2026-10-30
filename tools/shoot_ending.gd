@@ -3,14 +3,14 @@ extends SceneTree
 ## player plays it, so each new screen can be looked at in its first frames. Needs a renderer:
 ##   xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_ending.gd -- --out=<dir> [--tone=N]
 ## The shots: the reveal of twist A (the beaten troll on the street, his line, each frame of the unmasking, Stammisen on the throne,
-## the Moderator walking in, the tone question and the verdict), the last epilogue box, the credits as they break up, the hacked notice and "Fortsättning följer...". `--tone` picks the
+## the Moderator walking in, the tone question, the verdict and his word to the player), the last epilogue box, the credits as they break up, the hacked notice and "Fortsättning följer...". `--tone` picks the
 ## answer by its row (0 Saklig, 1 Syrlig, 2 Snäll; default 2).
 
 ## [text key, shot name]: a shot is taken when that box of the reveal is typed out.
 const REVEAL_SHOTS: Array[Array] = [
 	["ending_reveal_quiet", "1-reveal-street"], ["ending_reveal_ok", "1b-reveal-troll"], ["ending_reveal_chair", "2-reveal-stammisen"],
 	["ending_reveal_mod", "3-reveal-moderator"], ["ending_reveal_why_1", "4-reveal-why"], ["ui_tone_prompt", "5-reveal-tone"],
-	["ending_reveal_verdict", "6-reveal-verdict"],
+	["ending_reveal_verdict", "6-reveal-verdict"], ["ending_reveal_mod_cleared", "6b-reveal-mod-cleared"],
 ]
 
 var _out := "user://shots"

@@ -55,13 +55,17 @@ const REVEAL: Array[Array] = [
 	["ending_reveal_why_4", "stammisen", ""],
 	["ending_reveal_why_5", "stammisen", ""],
 ]
-## The answer to Stammisen in each tone, the game's last choice (none of them fails), and the verdict after any of them.
+## The answer to Stammisen in each tone, the game's last choice (none of them fails).
 const REVEAL_TONES: Dictionary[StringName, Array] = {
 	&"saklig": [["ending_reveal_saklig_1", "player"], ["ending_reveal_saklig_2", "moderator"], ["ending_reveal_saklig_3", "stammisen"]],
 	&"syrlig": [["ending_reveal_syrlig_1", "player"], ["ending_reveal_syrlig_2", "stammisen"]],
 	&"snall": [["ending_reveal_snall_1", "player"], ["ending_reveal_snall_2", "stammisen"], ["ending_reveal_snall_3", "player"], ["ending_reveal_snall_4", "stammisen"]],
 }
-const REVEAL_END: Array[Array] = [["ending_reveal_verdict", "moderator"], ["ending_reveal_bye", "stammisen"]]
+## After any tone: the verdict, the Moderator's word to the player he once chased from Stortrollet's door, and Stammisen's
+## last line.
+const REVEAL_END: Array[Array] = [
+	["ending_reveal_verdict", "moderator"], ["ending_reveal_mod_cleared", "moderator"], ["ending_reveal_bye", "stammisen"],
+]
 ## The name on the tab for each speaker of the reveal.
 const SPEAKERS: Dictionary[String, String] = {
 	"troll": "boss_name_troll", "stammisen": "npc_hub_stammisen_name", "moderator": "mod_name", "player": "ui_player_name",

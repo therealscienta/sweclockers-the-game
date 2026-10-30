@@ -132,8 +132,9 @@ func _check_data() -> void:
 	var troll: Texture2D = load(_ending_script().TROLL_PATH)
 	var frame: int = _ending_script().TROLL_FRAME
 	_expect(troll != null and troll.get_width() == frame * (_ending_script().UNMASK_SEC.size() + 2) and troll.get_height() == frame, "Stortrollet's reveal strip has the beaten troll, the three steps of the unmasking and the end frame (%s)" % (str(troll.get_size()) if troll != null else "missing"))
-	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses"]:
+	for key in _ending_script().CAST_KEYS:
 		_expect(Loc.has(key), "text key %s exists" % key)
+	_expect("ending_cast_gate" in _ending_script().CAST_KEYS and Loc.text("ending_cast_gate").split("\n")[0] == Loc.text("npc_grafikkort_grind_name"), "Grindvakten has a credit line of his own, where the glitch starts")
 	for key in CONSTANTS:
 		_expect(_game.constants.has(key), "constants.csv has %s" % key)
 	_expect(_game.const_float("CREDITS_SPEED") > 0.0 and _game.const_float("CREDITS_FAST_MULT") > 1.0, "the credits move, and A makes them faster")
@@ -588,7 +589,7 @@ func _check_widths() -> void:
 		for line in Loc.text(epilogue[n]).split("\n"):
 			probe.text = line
 			_expect(probe.get_combined_minimum_size().x <= 288, "epilogue %d line '%s' fits its box" % [n + 1, line])
-	for key in ["ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_clerks", "ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses", "ending_thanks", "ending_vote"]:
+	for key in _ending_script().CAST_KEYS + ["ending_thanks", "ending_vote"]:
 		for line in Loc.text(key).split("\n"):
 			probe.text = line
 			_expect(probe.get_combined_minimum_size().x <= 312, "credits line '%s' fits the screen" % line)
@@ -755,6 +756,8 @@ func _check_triggers() -> void:
 	_expect(await _until(func() -> bool: return _em.running, 3.0) and await _until(func() -> bool: return not _em.running, WAIT), "a lost B4 ends")
 	_em.start({"kind": "boss", "stage_id": "B1", "mode": "stub_stage"})
 	_expect(await _until(func() -> bool: return _em.running, 3.0) and await _until(func() -> bool: return not _em.running, WAIT), "a cleared B1 ends")
+	_expect(await _until(func() -> bool: return _dialogue.active, 3.0) and _dialogue._box.speaker_name == Loc.text("boss_troll_reply_title"), "with Stortrollet's reply in the thread (%s)" % _dialogue._box.speaker_name)
+	await _close_dialogue()
 	await _frames(5)
 	_expect(_ending.plays == 0 and not _ending.running and not _profile.has_boss(4), "neither starts the ending")
 	# A cleared B4.

@@ -9,7 +9,7 @@ ending_reveal_why_1,Jag kom hit 2019 med en fråga. Mitt\nnätagg luktade. Svare
 ending_reveal_why_2,Jag stannade och svarade alla andra.\nSen blev det tyst. Bara trollen\nfick svar.,"Reveal, Stammisen, the motive, box 2 of 5.",108
 ending_reveal_why_3,"Så jag blev Stortrollet, för att\nväcka trådarna. Det fungerade. Alla\nsvarade mig.","Reveal, Stammisen, the motive, box 3 of 5. He says it outright: he played Stortrollet himself, every post and the fight (Dennis, 29 Oct).",108
 ending_reveal_why_4,"Men jag kunde inte sluta. Ju fler\nsom svarade, desto större blev jag.","Reveal, Stammisen, the motive, box 4 of 5.",108
-ending_reveal_why_5,Så jag letade upp någon som läser\ntråden först. Någon som kunde slå\nmig. Dig.,"Reveal, Stammisen, the motive, box 5 of 5. Then the player picks a tone (ui_tone_prompt), the game's last choice; none of them fails.",108
+ending_reveal_why_5,Så jag väntade på någon som läser\ntråden först. Någon som kunde slå\nmig. Dig.,"Reveal, Stammisen, the motive, box 5 of 5. He waited at Startsidan and tested the newcomer on the news headline (npc_hub_stammisen_intro_4); väntade, not letade, as his after-reveal line says (npc_hub_stammisen_after_reveal_2). Then the player picks a tone (ui_tone_prompt), the game's last choice; none of them fails.",108
 ending_reveal_saklig_1,Regel fyra gäller alla.,"Reveal, the player's answer in the tone Saklig, box 1 of 3.",36
 ending_reveal_saklig_2,Instämmer.,"Reveal, Saklig, the Moderator, box 2 of 3.",36
 ending_reveal_saklig_3,Alla. Även mig. Det är rättvist.,"Reveal, Saklig, Stammisen, box 3 of 3.",36
@@ -20,6 +20,7 @@ ending_reveal_snall_4,Sju år. Och svaret var nej. Tack.,"Reveal, Snäll, Stammi
 ending_reveal_syrlig_1,Använd sökfunktionen.,"Reveal, the player's answer in the tone Syrlig, box 1 of 2: the non-answer he got in 2019.",36
 ending_reveal_syrlig_2,...Den förtjänade jag.,"Reveal, Syrlig, Stammisen, box 2 of 2.",36
 ending_reveal_verdict,Kontot Stortrollet är avstängt.\nStammisen får en varning.,"Reveal, the Moderator's verdict after any tone. Stammisen keeps his own account (warning first, then the hammer: npc_hub_rules_intro_3).",72
+ending_reveal_mod_cleared,Och du. Du lät trollet svälta.\nMisstanken mot dig är avskriven.,"Reveal, the Moderator to the player, after the verdict and before Stammisen's last line. Closes the chase from Stortrollet's door, where he took the player for one more troll feeder (mod_guard_o3, ban_reason_o3: misstänkt trollmatning). Svälta echoes boss_troll_ignored.",72
 ending_reveal_bye,En varning. Rättvist. Jag bjuder\npå kaffe.,"Reveal, Stammisen's last line before the title card. The coffee is paid off by ending_epilogue_7.",72
 ending_epilogue_1,Tråden blev tyst. Först trodde du\natt den hade blivit låst.,Epilogue box 1 of 7 (narration).,72
 ending_epilogue_2,Sedan kom det första svaret. Ett\nsakligt svar. Sedan ett till.,Epilogue box 2 of 7.,72
@@ -31,7 +32,8 @@ ending_epilogue_7,Hans kaffe var varmt. För första\ngången på sju år.,Epilo
 ending_credits_title,Medverkande,Credits roll title.,24
 ending_cast_player,"Swec-gubben\nTyst, men med åsikter",Credits entry: the player.,72
 ending_cast_stammisen,Stammisen\nLäste tråden först. Skrev den också.,Credits entry. Line 2 after the reveal: he started Stortrollet's thread too.,72
-ending_cast_gate,Grindvakten och Överklockaren\nKrav och volt,Credits entry: the gatekeeper and the overclocker.,72
+ending_cast_gate,Grindvakten\nKan den köra Crysis?,"Credits entry: the gatekeeper, on a line of his own because the glitch of the hack cliffhanger starts on it (EndingScreen). His gate question, which the CAPTCHA of the hacked notice repeats.",72
+ending_cast_over,Överklockaren\nMer volt. Alltid.,"Credits entry: the overclocker, after Grindvakten (they shared a line until the glitch needed Grindvakten alone). His greeting, Mer volt.",72
 ending_cast_clerks,Alla expediter\nSom räknade lagersaldo,Credits entry: the five clerks and the two store reps.,72
 ending_cast_members,Alla i de små trådarna\nAnvänd sökfunktionen,"Credits entry: the people of the small threads (Regelvakten, Nya medlemmen, Buggjägaren, Köpesökaren, Kvittomannen, Chassifrågaren, Kortägaren, Pastamannen). The tagline is the new member's punchline.",72
 ending_cast_trolls,"Fisketrollet, Besserwissern och\nGnällspiken\nTack för att ni frågade",Credits entry: the trolls.,72
@@ -39,9 +41,9 @@ ending_cast_bots,Spambotten och Skalpbotten\nKLICKA HÄR!!!,Credits entry: the b
 ending_cast_camps,"Blått, rött och grönt\nÖverens om ingenting","Credits entry: the three camps. Tribalism, not the companies.",72
 ending_cast_bosses,"Beigetornet, GrillForce Ugn 9000,\nGlödvolt 850 och Stortrollet",Credits entry: the four bosses.,72
 ending_hack_title,Sajten har tagits över,"Heading of the hacked notice that cuts into the end of the credits (the cliffhanger). The look of the ban notice, with a red heading.",24
-ending_hack_body,Alla konton granskas.\nBehörighet krävs.,"Hacked notice, box text under the heading. Fake moderators speaking in gatekeeper words.",72
-ending_hack_thanks,Tack för att ni rensade bort\ntrollet. Nu är Sajten vår.,Hacked notice: the hackers thank the player. Ties to Stammisen's lost password in the reveal: the troll account was taken over and hid the break-in.,72
-ending_hack_sign,Mvh Moderatorerna,"Hacked notice, the signature in gold. Plural and fake: the real Moderator is one person and on the player's side.",24
+ending_hack_body,Alla konton granskas. Ange\nlösenord. Behörighet krävs.,"Hacked notice, box text under the heading. Fake moderators speaking in gatekeeper words, and asking for the password: rule twelve (npc_hub_rules_9) says no moderator ever does, and Spambotten's bark (enemy_spam_bark_3) asked the same, so the player can tell they are fake. At most 35 characters a line (the notice's 280 px).",72
+ending_hack_thanks,Tack för att ni rensade bort\ntrollet. Nu är Sajten vår.,"Hacked notice: the hackers thank the player. They never had the troll account (Stammisen was Stortrollet to the end): they got in while the whole site watched the troll war, and the ban of Stortrollet silenced the last account loud enough to notice them (docs/STORY.md section 4, Dennis 29 Oct).",72
+ending_hack_sign,Mvh M0deratorerna,"Hacked notice, the signature in gold. Plural, and spelled with a zero for the o: the tell that they are fake (the real Moderator is one person and on the player's side), the spelling the planned 1.4.0 act gives them (M0deratorn). Buggjägaren spots it afterwards (npc_hub_bugs_glitch).",24
 ending_hack_captcha,Bevisa att du inte är ett troll:\nKan den köra Crysis?,"Hacked notice, the CAPTCHA box: Grindvakten's gate question (npc_grafikkort_grind_ask) as the test on every door.",72
 ending_to_be_continued,Fortsättning följer...,"The cliffhanger's last screen, alone on the ink, before the statistics. The act after the credits is planned for 1.4.0.",24
 ending_thanks,Tack till alla som någonsin frågat\nom den kan köra Crysis.,Credits closing line.,72

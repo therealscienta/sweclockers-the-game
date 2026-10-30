@@ -14,6 +14,9 @@ extends Node
 const SAVE_SECTION := "encounters"
 ## The boss whose first clear hands over the Turbostolen (V8, docs/GDD-tech.md section 31): boss 2, GrillForce Ugn 9000.
 const RIDE_GIFT_BOSS := 2
+## The bosses whose first clear Stortrollet answers in their thread (`boss_troll_reply_b<N>`, docs/STORY.md): the three
+## hardware bosses, whose threads he started. Boss 4 is his own, and the ending follows it.
+const TROLL_REPLY_BOSSES: Array[int] = [1, 2, 3]
 
 var overworld: Overworld
 ## The bag (S9): Main adds it before the session and sets it here, so the battle gets its stacks and gives its items back.
@@ -25,6 +28,7 @@ var mini_games := MiniGames.new()
 var _hud: Hud
 var _loading := false
 var _ride_pm_due := false  ## the Turbostolen was handed over inside a running encounter: Stammisen's PM waits for the overworld
+var _troll_reply_due := 0  ## a hardware boss fell inside a running encounter: Stortrollet's reply waits for the overworld
 
 
 func _ready() -> void:
@@ -156,16 +160,19 @@ func _on_resolved(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> 
 	if rewards.respawn:
 		wake_at_rest()
 	Save.autosave()
-	if _ride_pm_due:
+	if _troll_reply_due > 0 or _ride_pm_due:
+		_send_posts(_troll_reply_due, _ride_pm_due)
+		_troll_reply_due = 0
 		_ride_pm_due = false
-		_send_ride_pm()
 
 
 ## The first clear of boss 2 hands over the Turbostolen: the key item in the bag, the flag the gate atom `item:key_turbostol` reads, and `ride_on`
 ## (it rolls from the first step, the bag turns it off). Key items sit outside the 12 stacks, so a full bag cannot refuse it and nothing sells or
 ## loses it, which is why the flag cannot go stale. Every path to `Profile.boss_cleared` gets the chair, the debug keys and the cheat among them;
-## only a clear that an encounter resolves also gets the PM.
+## only a clear that an encounter resolves also gets the PM, and Stortrollet's reply for bosses 1 to 3.
 func _on_boss_cleared(boss: int) -> void:
+	if boss in TROLL_REPLY_BOSSES and EncounterManager.running:
+		_troll_reply_due = boss
 	if boss == RIDE_GIFT_BOSS and _ride_owed():
 		_grant_ride()
 		_ride_pm_due = EncounterManager.running
@@ -182,13 +189,30 @@ func _grant_ride() -> void:
 	Profile.set_flag(Inventory.FLAG_RIDE_ON)
 
 
+## What the first clear of a boss thread leaves on the overworld once the fade is over: Stortrollet's reply in the thread
+## (bosses 1 to 3), then, after boss 2, Stammisen's PM. The PM comes right after the reply on purpose: both open with "Ugnen
+## är släckt", a twist A seed (docs/STORY.md section 3.1).
+func _send_posts(troll_boss: int, ride_pm: bool) -> void:
+	if troll_boss > 0:
+		await _overworld_free()
+		if is_inside_tree():
+			await Dialogue.say(["boss_troll_reply_b%d" % troll_boss], {"speaker": "boss_troll_reply_title", "tile_row": overworld.interact_tile_row})
+	if ride_pm:
+		await _send_ride_pm()
+
+
 ## Stammisen's PM, a forum private message (the boxes `ride_gift_1`, `ride_gift_2`, ...), once the fade is over and the overworld
 ## is the player's again.
 func _send_ride_pm() -> void:
-	while is_inside_tree() and (EncounterManager.running or overworld.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
-		await get_tree().process_frame
+	await _overworld_free()
 	if is_inside_tree():
 		await Dialogue.say(Loc.series("ride_gift"), {"speaker": "ride_gift_title", "tile_row": overworld.interact_tile_row})
+
+
+## Returns once the overworld is the player's: no encounter, no lock, no dialogue and no full-screen screen.
+func _overworld_free() -> void:
+	while is_inside_tree() and (EncounterManager.running or overworld.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
+		await get_tree().process_frame
 
 
 func _restore_encounters(data: Variant) -> void:
