@@ -1919,6 +1919,10 @@ func _check_flow() -> void:
 	var ranked_up: bool = _profile.rank > rank0
 	_expect(_profile.hp == (_profile.max_hp if ranked_up else 17), "so the HP is 17, or full when the Points made a new rank (HP %d, rank %d to %d)" % [_profile.hp, rank0, _profile.rank])
 	var hp1: int = _profile.hp
+	# The first clear leaves Stortrollet's reply in the thread (Session); the player reads it, and then the overworld is theirs.
+	_expect(await _until(func() -> bool: return _dialogue.active, 3.0) and _dialogue._box.speaker_name == Loc.text("boss_troll_reply_title"), "Stortrollet's reply in the thread opens (%s)" % _dialogue._box.speaker_name)
+	_expect(await _tap_until(func() -> bool: return not _dialogue.active, 10.0), "and A closes it")
+	await _frames(2)
 	_expect(ow.visible and not ow.locked and hud.visible and ow.room.id == "D3" and ow.tile == Vector2i(16, 0), "the overworld is back on the boss link and free to move (%s %s)" % [ow.room.id, str(ow.tile)])
 	var saved := _saved()
 	_expect(saved.get("flags", {}).get("boss_1") == true and saved.get("likes") == float(_profile.likes) and saved.get("points") == float(_profile.points), "the clear was autosaved: the boss flag, the Likes and the Points")
