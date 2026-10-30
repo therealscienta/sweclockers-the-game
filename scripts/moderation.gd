@@ -9,7 +9,9 @@ extends Node
 ## Session does, in the same step that takes the Likes), an escape keeps it. `mod_seen_o1` and `mod_seen_o2` are the memory of the houses
 ## the player has been in: a warned player is let into a house they have not been in, once, and a ban does not clear them. A house he
 ## guards (1.3.0, Dennis 29 Oct: O3, Stortrollet's hall, so every player has met him before he walks in at the reveal) stops the player at
-## its door until `mod_seen_o3` is set, which the stop itself does: he chases them once, whether they get away or not.
+## its door until `mod_seen_o3` is set, which the stop itself does: he chases them once, whether they get away or not. A save that has
+## been inside that house before (boss 4 beaten, or the quest log's fact `house:O3`, from a save of 1.2 that never had the flag) is let in,
+## and a catch in that chase costs no Likes (`free` in the encounter): the player broke no rule, so the ban is a warning with a notice.
 
 const FLAG_WARNED := "mod_warned"
 ## Set by the first escape, which is the only one that pays.
@@ -22,10 +24,13 @@ const SPEAKER := "mod_name"
 const BARKS := 3
 
 var overworld: Overworld
+## True for a house the player has been inside in this save: the quest log's facts, which `Main` wires here (`Quests.has_fact`).
+var been_in: Callable = func(_house: String) -> bool: return false
 
 var _hud: Hud
 var _barks := 0
 var _reason := "ban_reason"  ## the ban notice's reason for a catch in this chase: off topic after a warning, or the guarded house's own
+var _free := false  ## a catch in this chase takes no Likes: the chase from a guarded house's door, which no warning came before
 
 
 func begin(world: Overworld, hud: Hud) -> void:
@@ -33,7 +38,8 @@ func begin(world: Overworld, hud: Hud) -> void:
 	_hud = hud
 	world.derail_warned = func() -> bool: return Profile.has_flag(FLAG_WARNED)
 	world.derail_seen = func(house: String) -> bool: return Profile.has_flag(FLAG_SEEN + house.to_lower())
-	world.mod_guards = func(house: String) -> bool: return not Profile.has_flag(FLAG_SEEN + house.to_lower()) and not Profile.has_boss(GUARD_UNTIL_BOSS)
+	world.mod_guards = func(house: String) -> bool:
+		return not Profile.has_flag(FLAG_SEEN + house.to_lower()) and not Profile.has_boss(GUARD_UNTIL_BOSS) and not been_in.call(house)
 	world.derail_entered.connect(func(house: String) -> void: Profile.set_flag(FLAG_SEEN + house.to_lower()))
 	world.derail_warning.connect(_on_warning)
 	world.derail_moved.connect(_on_moved)
@@ -52,6 +58,7 @@ func _on_warning() -> void:
 ## A derail link after the warning: "Ditt inlägg har flyttats", then out onto the map.
 func _on_moved(_door: Dictionary) -> void:
 	_reason = "ban_reason"
+	_free = false
 	await Dialogue.say(["mod_moved"], _box())
 	while Dialogue.active:  # the box holds the overworld for a moment after its last text
 		await get_tree().process_frame
@@ -59,11 +66,13 @@ func _on_moved(_door: Dictionary) -> void:
 
 
 ## The door of a house he guards, the first time: his line (`mod_guard_<house>`), then out onto the map with him behind; a catch in this
-## chase is banned for `ban_reason_<house>`. The house counts as seen from the stop, so a catch does not bring him back to the door.
+## chase is banned for `ban_reason_<house>` and costs no Likes. The house counts as seen from the stop, so a catch does not bring him back
+## to the door.
 func _on_guard(door: Dictionary) -> void:
 	var house := String(door.to).to_lower()
 	Profile.set_flag(FLAG_SEEN + house)
 	_reason = "ban_reason_" + house
+	_free = true
 	await Dialogue.say(["mod_guard_" + house], _box())
 	while Dialogue.active:
 		await get_tree().process_frame
@@ -91,14 +100,14 @@ func _on_chase_ended(how: String) -> void:
 	await Dialogue.say(boxes, {"vars": {"points": points}, "tile_row": overworld.interact_tile_row})
 
 
-## The hammer is down. The ban is a defeat that costs more: an encounter of kind `mod`. With the invincibility on (the Konami code or
-## F8) he finds no ban button, leaves, and nothing is lost; the player stays warned.
+## The hammer is down. The ban is a defeat that costs more: an encounter of kind `mod` (free after a guarded door, `_free`). With the
+## invincibility on (the Konami code or F8) he finds no ban button, leaves, and nothing is lost; the player stays warned.
 func _on_caught() -> void:
 	if Profile.has_flag(Profile.FLAG_INVINCIBLE):
 		await Dialogue.say(["mod_invincible"], _box())
 		overworld.dismiss_moderator()
 		return
-	await EncounterManager.start({"kind": "mod", "zone_id": "MOD", "reason": _reason})
+	await EncounterManager.start({"kind": "mod", "zone_id": "MOD", "reason": _reason, "free": _free})
 
 
 ## A box in his name, placed by the player's row like any dialogue of the overworld.

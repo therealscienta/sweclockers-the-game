@@ -41,7 +41,8 @@ most-seen character gets an arc. The motive keeps it warm: he is sad, never crue
 **Every player meets the Moderator first (29 Oct).** The reveal brings him in to read the sentence, so he must not be a stranger by
 then. The first time the player walks to Stortrollet's door (O3) he stops them, "Stortrollets tråd? Här matar ingen trollet. Inte
 under min vakt." (`mod_guard_o3`), and chases them from the corner of the block; a ban there reads "Orsak: misstänkt trollmatning."
-(`ban_reason_o3`). He does it once, and not for a save that has beaten boss 4 (GDD-tech section 23). Before this the chase came only
+(`ban_reason_o3`), and that ban costs no Likes ("Indragna upp-tummar: inga i dag", `ban_cost_free`): the player broke no rule. He
+does it once, and not for a save that has beaten boss 4 or has been inside O3 before (GDD-tech section 23). Before this the chase came only
 to a player who walked into an Övriga house they had been in.
 
 **The rules for the clues** (they hold for anything added later):
@@ -209,6 +210,6 @@ Only new flags and text keys were added; nothing a save holds was renamed, so ev
 | Flag | Set by | Read by |
 |---|---|---|
 | `reveal_seen` | `Ending._reveal()` when the tone is answered | post-game rotations, `Ending.reveal_pending()` |
-| `reveal_tone_saklig`, `_syrlig`, `_snall` | the same | nothing yet (free for 1.4.0) |
+| `reveal_tone_saklig`, `_syrlig`, `_snall` | the same (one set, the other two cleared; an ending resumed after the answer does not ask again) | nothing yet (free for 1.4.0) |
 | `heard_after_reveal` | Stammisen's S1 boxes after the reveal | `data/dialogues.csv` |
 | `hack_teased` | `Ending._cliffhanger()` after "Fortsättning följer..." | Buggjägaren's rotation; 1.4.0's act |
