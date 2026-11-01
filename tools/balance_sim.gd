@@ -21,6 +21,10 @@ extends SceneTree
 ##   --lvl=ZONE=N,ZONE=N   every encounter row of the zone at level N (FIELD_A=2,YARD_M=3)
 ##   --buy=chip,psu,cooler   the order the player buys gear in when Likes allow (default chip,psu,cooler)
 ##   --volts=N        Voltpryl bought at Överklockaren on the volt policy (default 2)
+##   --gifts=chip,cooler,psu,pay   the optional quests' rewards for a player who does them all (default none: the typical run does no
+##                    optional quest). chip is Guldexemplaret (Kisellotteriet) and cooler the VapoKyl (the Doom quest), both taken once
+##                    boss 2 is down; psu is Nätagg Platina 1000 (Gemtestet), taken once boss 3 is down; pay is the Doom quest's errand,
+##                    the first Doom page and the Moderator's first escape, in Likes and Points, after boss 2. all takes every part.
 ## The player's fights follow tools/fight_policy.gd (the same policy `tools/check_playthrough.gd` plays through the real battle scene);
 ## the route is tools/route_model.py's typical run. The output of a default run is what the balance hand-over quotes. This is a
 ## tool and not a check: it asserts nothing (`check_s5` holds the sanity bands, `check_playthrough` the end to end run).
@@ -47,6 +51,8 @@ const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll
 const BOSS_NAMES: Array[String] = ["Beigetornet", "GrillForce Ugn 9000", "Glödvolt 850", "Stortrollet"]
 const BOSS_DESIGN_RANK: Array[int] = [2, 3, 4, 5]
 const BOSS_TRIES_MAX := 30
+## The gear the optional quests give (--gifts): the slot it takes, its item and the boss that has to be down before the quest opens.
+const GIFTS: Dictionary[String, Array] = {"chip": ["chip_guld", 2], "cooler": ["cool_vapokyl", 2], "psu": ["psu_platina", 3]}
 ## A player who has lost BOSS_GRIND_AFTER tries in a row goes back out and fights BOSS_GRIND_FIGHTS wild fights in the boss's own thread (Points, loot, a
 ## rank-up that heals fully) (and the shop, with the Likes they brought) before the next try. The fights are booked apart (not in the fight tables, which stay the typical run) and shown per boss.
 const BOSS_GRIND_AFTER := 3
@@ -433,6 +439,23 @@ func _boss(h: Dictionary, stage_id: String) -> void:
 	h.boss[n] = true
 	(h.boss_rec as Dictionary)[n] = rec
 	h.snap["B%d" % n] = _snapshot(h)
+	if _opts.has("gifts"):
+		_take_gifts(h, n)
+
+
+## --gifts: a gift takes the place of the piece in its slot (the quests give gear and nothing else), and `pay` is what the Doom quest, its
+## Doom page and the Moderator's first escape pay, the Doom quest's item lying past boss 2.
+func _take_gifts(h: Dictionary, boss: int) -> void:
+	var wanted := String(_opts.get("gifts", "")).split(",", false)
+	var all := wanted.has("all")
+	for slot: String in GIFTS:
+		var gift: Array = GIFTS[slot]
+		if boss == int(gift[1]) and (all or wanted.has(slot)):
+			var item_id: String = gift[0]
+			h.gear[slot] = {"item_id": item_id, "grade": String(_items[item_id].award)}
+	if boss == 2 and (all or wanted.has("pay")):
+		_gain_likes(h, _g.const_int("ERRAND_DOOM_LIKES") + _g.const_int("MD_CLEAR_LIKES"))
+		_gain_points(h, _g.const_int("ERRAND_DOOM_POINTS") + _g.const_int("MD_CLEAR_POINTS") + _g.const_int("MOD_ESCAPE_POINTS"))
 
 
 func _rest_if_low(h: Dictionary) -> void:
@@ -586,7 +609,7 @@ func _career_report(runs: int) -> void:
 
 func _settings_line() -> String:
 	var parts: Array[String] = []
-	for key in ["set", "psu", "lvl", "buy", "volts", "route"]:
+	for key in ["set", "psu", "lvl", "buy", "volts", "route", "gifts"]:
 		if _opts.has(key):
 			parts.append("%s=%s" % [key, _opts[key]])
 	return "Overrides: " + (", ".join(parts) if not parts.is_empty() else "none (the files as they stand)")

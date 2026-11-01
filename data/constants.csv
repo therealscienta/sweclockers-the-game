@@ -18,7 +18,7 @@ RANK_POINTS_MEDLEM,100,points,Threshold for rank index 1
 RANK_POINTS_VETERAN,300,points,Threshold for rank index 2
 RANK_POINTS_ENTUSIAST,800,points,Threshold for rank index 3
 RANK_POINTS_HEDERSMEDLEM,1400,points,Threshold for rank index 4
-RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; a clean run ends near 2,450 (balance pass, tools/balance_sim.gd --mode=economy), a casual one near 1,450"
+RANK_POINTS_LEGEND,2200,points,"Threshold for rank index 5; a competent run is Legend at Stortrollet's door (10th percentile 2,281 Points) and ends near 2,750, an average one ends near 2,400 and an Attack-only one near 2,150 (tools/balance_sim.gd --mode=career, V10 and the review of 1 Nov)"
 PERK_MEDLEM_HAGGLE,1,flag,Medlem unlocks haggling in Marknad
 PERK_VETERAN_BARGAIN_SLOTS,1,slots,Veteran adds one bargain annons per Marknad cycle
 PERK_ENTUSIAST_SELL_BONUS,0.05,ratio,Added to SELL_RATE; stays below MIN_BUY_RATIO
