@@ -165,7 +165,10 @@ and the three Specials): careful 100% won, 52% HP left, 11.6 rounds (band: at le
 to 10%), since it alternates Attack and Håll god ton under the lock and answers half the CAPTCHAs wrongly. The playthrough bot beat
 him on four seeds with 8 to 27 HP left, once on its second try. The careful policy (`fight_policy.gd`, `_gate_choice`) refuses
 the CAPTCHA with a Håll god ton or a Faktakoll, spends the logout round on its biggest Special, breaks a locked Argumentera with a
-Faktakoll and never defends the round before a CAPTCHA (`BossGate.captcha_next`).
+Faktakoll and never defends the round before a CAPTCHA (`BossGate.captcha_next`). With the three side quests' gear of 1.3.0 worn (Guldexemplaret, the
+VapoKyl and Nätagg Platina 1000: 76 HP, ATK 23, DEF 9, what `balance_sim.gd -- --gifts=all` adds to the typical run) careful play
+wins 100% with 77% HP left and Attack-only wins 10% (3 Nov); the numbers stay, as 1.3.0 left Stortrollet's (47% to 55% HP left with
+the same gear): the gear is the reward, and the rule still has to be played (`GATE_GIFT_BAND`).
 
 **The Falsk moderator** (Fejkmodden, `mod_fake`, the wild enemy of the act at level 10): HP 26, ATK 6, DEF 2, SPD 4 at level 1.
 Every `TRICK_FAKE_PERIOD` (3) turns "Ange lösenord": a Håll god ton refuses it and exposes him (the player's hits deal

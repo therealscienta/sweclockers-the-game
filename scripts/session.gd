@@ -284,12 +284,15 @@ func _on_interacted(target_id: String, kind: String) -> void:
 
 ## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player. Each pinned
 ## thread's machine has its own line (`ui_coffee_use_<room>`, such as `ui_coffee_use_d1`), and `ui_coffee_use` covers any other.
-## After the reveal a machine with a `_reveal` line says that one: S1's coffee is warm at last (docs/STORY.md section 3.2).
+## After the reveal a machine with a `_reveal` line says that one: S1's coffee is warm at last (docs/STORY.md section 3.2). While the hack
+## act runs a machine with a `_hack` line says that one instead (1.4.0: S1's coffee has gone cold again, and the machine wants a password).
 func _drink_coffee() -> void:
 	Profile.set_rest(overworld.room.id, overworld.tile.x, overworld.tile.y, overworld.facing)
 	Profile.heal_full()
 	Save.autosave()
 	var own := "ui_coffee_use_" + overworld.room.id.to_lower()
-	if Profile.has_flag(Ending.FLAG_REVEAL) and Loc.has(own + "_reveal"):
+	if HackAct.running() and Loc.has(own + "_hack"):
+		own += "_hack"
+	elif Profile.has_flag(Ending.FLAG_REVEAL) and Loc.has(own + "_reveal"):
 		own += "_reveal"
 	await Dialogue.say([own if Loc.has(own) else "ui_coffee_use"], {"tile_row": overworld.interact_tile_row})

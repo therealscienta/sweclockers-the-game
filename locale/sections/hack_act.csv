@@ -1,8 +1,8 @@
 key,sv,_context,_max_chars
-hack_wake_1,Du vaknar på golvet i Startsidans\nklistrade tråd. Kaffet har kallnat.,"Narration box 1 of 2, the hack act (1.4.0, docs/STORY.md section 5): the player wakes in S1 after Fortsättning följer...",72
+hack_wake_1,Du vaknar på golvet i Startsidans\nklistrade tråd. Kaffet hann kallna.,"Narration box 1 of 2, the hack act (1.4.0, docs/STORY.md section 5): the player wakes in S1 after Fortsättning följer... The coffee Stammisen served warm after the reveal (ui_coffee_use_s1_reveal) went cold while the player was out; S1's machine says so during the act (ui_coffee_use_s1_hack).",72
 hack_wake_2,Någon viskar bakom soffan:\nPsst. Hit. Tyst.,Narration box 2 of 2 of the wake: the real Moderator hides behind the sofa of S1 (act_mod).,72
-hack_mod_brief_1,"Psst. Bakom soffan. Ja, jag gömmer\nmig. Säg inget.","The Moderator's brief, box 1 of 6 (the hack act (1.4.0, docs/STORY.md section 5)). He is the one real moderator, locked out of his account. Comic, never a thriller.",72
-hack_mod_brief_2,De där moderatorerna där ute är\ninte vi. Jag är den enda\nmoderatorn på Sajten.,"The Moderator's brief, box 2 of 6: the fake moderators only pose as moderators (guardrail: the real Moderator is one person, on the player's side).",108
+hack_mod_brief_1,"Psst. Bakom soffan. Ja, jag gömmer\nmig. Säg inget.","The Moderator's brief, box 1 of 6 (the hack act (1.4.0, docs/STORY.md section 5)). He is the real moderator the player knows, locked out of his account like all the others. Comic, never a thriller.",72
+hack_mod_brief_2,"De där moderatorerna där ute är\nfalska. Vi riktiga är utelåsta.\nAlla, inte bara jag.","The Moderator's brief, box 2 of 6: the fake moderators only pose as moderators. Sajten has several moderators and the hackers took all their accounts (Dennis, 30 Oct), so he is the only one the player meets, not the only one there is (the guardrail of docs/STORY.md section 4).",108
 hack_mod_brief_3,Någon loggade in med våra konton\nmedan alla tittade på trollkriget.,"The Moderator's brief, box 3 of 6: the hackers hid behind the troll war (canon of 29 Oct: they never had the troll account).",72
 hack_mod_brief_4,Mitt lösenord funkar inte längre.\nJag är utelåst. Hammaren också.,"The Moderator's brief, box 4 of 6: he is locked out, and so is his ban hammer.",72
 hack_mod_brief_5,De ber folk om lösenord. Svara\naldrig. Ingen riktig moderator\nfrågar om det. Regel tolv.,"The Moderator's brief, box 5 of 6: the rule the Falsk moderator battle teaches (refuse, with Håll god ton); rule twelve is Regelvakten's (npc_hub_rules_9).",108
@@ -51,6 +51,7 @@ hack_bugs_fixed,Buggrapport: Sajten hackad.\nStatus: åtgärdad. Av dig. Tack.,B
 hack_stammisen_1,Jag vet vad du tänker. Nej. Jag\nhar ett konto nu. Bara ett.,"Stammisen in S1 during the act, once, box 1 of 2: he was Stortrollet, the hack is not his (canon of 29 Oct).",72
 hack_stammisen_2,Trollet var jag. Det här är\nnågon annan. Ärligt talat.,"Stammisen during the act, box 2 of 2.",72
 hack_rules,Regel tolv gäller. Ingen moderator\nber om ditt lösenord. Ingen!,Regelvakten's rotation during the act: rule twelve again.,72
+ui_coffee_use_s1_hack,Kaffemaskinen ber om lösenord. Du\ntrycker på knappen ändå. Kallt.\nFull HP igen.,"Kaffemaskin used in S1 while the hack act runs (1.4.0; session.gd picks the _hack key over _reveal then): the hacked site asks even the coffee machine for a password, and the coffee Stammisen served warm after the reveal has gone cold again (hack_wake_1). Keeps Full HP igen.",108
 hack_finale_1,Adminpanelen släcks. Någon trycker\npå Logga ut för första gången.,"Finale after boss 5 (the restore on the night street), narration, box 1 of 7.",72
 hack_finale_2,Lösenorden är återställda. Alla\nkonton är tillbaka hos sina ägare.,"Finale box 2 of 7, the Moderator: he restores the site.",72
 hack_finale_3,Jag ville bara hålla ordning. Det\nblev lite för mycket ordning.,"Finale box 3 of 7, Grindvakten.",72

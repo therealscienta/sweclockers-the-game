@@ -1276,6 +1276,12 @@ rebuild of the room behind the screen, and `_stats_and_choice()` with the line "
 of: the 1.3 ending owed, the reveal owed, the act owed (`start_from_load`: a fade into S1 and the wake), the finale owed. With
 `act` null (`check_s14`) the ending plays as in 1.3.
 
+**The Moderator is away** while the act runs: `Moderation.away` (a Callable `Main` wires to `HackAct.running`) makes
+`derail_warned` and `mod_guards` false and `_on_warning` silent, so no derail link is warned or moved and no door is guarded; he is
+locked out behind the sofa, and the fake moderators are the act's threat. S1's Kaffemaskin says `ui_coffee_use_s1_hack` then
+(`Session._drink_coffee` takes a room's `_hack` line over its `_reveal` line while `HackAct.running()`). An ending resumed after the
+reveal's answer (1.3.0: it starts at the title card) goes on into the act as a whole one does.
+
 **Battles.** `BattleRules` gained `mod_fake` (`trick_password`, the `exposed` flag) and `BossGate` (`scripts/modes/boss_gate.gd`,
 `BossRules.NUMBERS` `boss_gate: 5`); both are `docs/GDD-bosses.md` section 3.5. `B5` is a `boss` row of `data/encounters.csv`
 with the battle mode and no stage. The `page` rows `boss_gate:1` and `boss_gate:2` of `data/audio_routes.csv` pick the tunes.
@@ -1294,11 +1300,14 @@ run 22 (21 is fridge Doom's). All in the 16 colours; no Leonardo picture was tri
 **Saves.** Every flag is new and nothing is renamed. A 1.3 save past the cliffhanger is taken into the act on load; one in the act
 loads into it; one past boss 5 without the finale plays the finale.
 
-**Checks.** `tools/check_hack.gd` in six parts (`data`, `fake`, `gate`, `band`, `world`, `flow`, 260 checks): the
+**Checks.** `tools/check_hack.gd` in six parts (`data`, `fake`, `gate`, `band`, `world`, `flow`): the
 tables, texts and sprites; the Falsk moderator and Grindvakten with forced dice; 400 played fights of each with both policies
-against the bands; the real `Main` with the act begun (who stands where, a guard's turn, line, spot, fight and flag, A on a guard,
-S5's boards, the CAPTCHA's three answers and Tillbaka, a save); the act as the game plays it from B4's clear with key presses to
-the finale's statistics and the two load paths. The fights of the game parts run as
+against the bands, and Grindvakten again against a player who wears the three side quests' gear (`PLAYER5_GIFTS`, from
+`balance_sim.gd -- --gifts=all`: 3 Nov, 100% won with 77% HP left against 52% without, Attack-only 10%; held under
+`GATE_GIFT_BAND`); the real `Main` with the act begun (who stands where, the Moderator away, S1's coffee, a guard's turn, line,
+spot, fight and flag, A on a guard, S5's boards, the CAPTCHA's three answers and Tillbaka, a save); the act as the game plays it
+from B4's clear with key presses to the finale's statistics, the quest on the Uppdrag and then the Avklarade tab, the Moderator
+back after it, and three load paths (an ending resumed after the reveal's answer, a 1.3 save, a quit in the finale). The fights of the game parts run as
 stub modes from a copy of the encounter table. `check_playthrough.gd` plays on through the act to the finale's question (the
 walk meets one or two guards; four seeds pass). `check_s2`, `s3`, `s4`, `s5`, `s6`, `s14`, `zones`, `characters`
 and `boss` follow the fifth boss, S5, the guards and the `FAKE` row.

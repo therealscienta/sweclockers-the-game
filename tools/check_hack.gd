@@ -35,6 +35,12 @@ const SPRITES: Array[String] = [
 const PLAYER5 := {"hp": 70, "max_hp": 70, "atk": 19, "def": 6, "rank": 5, "likes": 300,
 	"inventory": [{"item_id": "con_kaffe", "grade": "bra_produkt", "qty": 2}],
 	"flags": {"boss_1": true, "boss_2": true, "boss_3": true, "boss_4": true}}
+## The same player with the three side quests' gear worn (1.3.0: Guldexemplaret, the VapoKyl and Nätagg Platina 1000), by what
+## `tools/balance_sim.gd -- --gifts=all` adds at the end of the typical run: 6 HP, 4 ATK and 3 DEF.
+const PLAYER5_GIFTS := {"hp": 76, "max_hp": 76, "atk": 23, "def": 9}
+## With that gear the fight still has to be played (3 Nov: 100% won with 77% HP left, Attack-only 10%; Stortrollet goes from 47% to
+## 55% HP left with the same gifts): [careful HP left at most, Attack-only win rate at most].
+const GATE_GIFT_BAND: Array[float] = [0.85, 0.25]
 ## The player who meets a fake moderator: the same, at full HP.
 const PLAYER_FAKE := {"hp": 70, "max_hp": 70, "atk": 19, "def": 6, "rank": 5, "likes": 300, "inventory": [],
 	"flags": {"boss_1": true, "boss_2": true, "boss_3": true, "boss_4": true}}
@@ -376,6 +382,11 @@ func _check_band() -> void:
 	_expect(careful.wins >= GATE_BAND[0], "Grindvakten: the careful player wins at least %.0f%% (%.0f%%)" % [GATE_BAND[0] * 100.0, careful.wins * 100.0])
 	_expect(careful.hp_left >= GATE_BAND[1] and careful.hp_left <= GATE_BAND[2], "Grindvakten: the careful player ends with %.0f%% to %.0f%% HP (%.0f%%)" % [GATE_BAND[1] * 100.0, GATE_BAND[2] * 100.0, careful.hp_left * 100.0])
 	_expect(mash.wins >= GATE_BAND[3] and mash.wins <= GATE_BAND[4], "Grindvakten: Attack-only wins %.0f%% to %.0f%% (%.0f%%)" % [GATE_BAND[3] * 100.0, GATE_BAND[4] * 100.0, mash.wins * 100.0])
+	var gifted := _band("boss_gate", "careful", PLAYER5.merged(PLAYER5_GIFTS, true), FIGHTS)
+	var gifted_mash := _band("boss_gate", "attack", PLAYER5.merged(PLAYER5_GIFTS, true), FIGHTS)
+	print("[HACK] boss_gate with the side quests' gear careful: %.0f%% won, %.0f%% HP left, %.1f rounds | Attack-only: %.0f%% won, %.0f%% HP left" % [gifted.wins * 100.0, gifted.hp_left * 100.0, gifted.rounds, gifted_mash.wins * 100.0, gifted_mash.hp_left * 100.0])
+	_expect(gifted.wins >= GATE_BAND[0] and gifted.hp_left <= GATE_GIFT_BAND[0], "Grindvakten with the side quests' gear: the careful player wins and loses HP doing it (%.0f%% left)" % (gifted.hp_left * 100.0))
+	_expect(gifted_mash.wins <= GATE_GIFT_BAND[1], "and Attack-only still loses most fights (%.0f%% won)" % (gifted_mash.wins * 100.0))
 	var fake := _band("mod_fake", "careful", PLAYER_FAKE.merged({"level": 10}, true), FIGHTS)
 	var fake_mash := _band("mod_fake", "attack", PLAYER_FAKE.merged({"level": 10}, true), FIGHTS)
 	print("[HACK] mod_fake L10 careful: %.0f%% won, %.0f%% HP left, %.1f rounds | Attack-only: %.0f%% won, %.0f%% HP left" % [fake.wins * 100.0, fake.hp_left * 100.0, fake.rounds, fake_mash.wins * 100.0, fake_mash.hp_left * 100.0])
@@ -540,6 +551,18 @@ func _check_world() -> void:
 	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 5) and _ow.facing == Vector2i.RIGHT, "the player is on the floor of S1 behind the sofa, facing right (%s %s)" % [_ow.room.id, _ow.tile])
 	_expect(_ow.room.objects.get(Vector2i(4, 5), {}).get("id") == "act_mod", "where the Moderator hides beside them")
 	_expect(not _present("G2", "grindvakten") and _present("G2", "grind_screen") and _present("S5", "grindvakten_s5"), "Grindvakten has left his post for S5, his monitor stays")
+	# The real Moderator is locked out (1.3.0 left him with a warning flag and two derail houses): no move, no warning, no guarded door.
+	_profile.set_flag("mod_warned")
+	_expect(not _ow.derail_warned.call() and not _ow.mod_guards.call("O3"), "while the act runs the Moderator moves nobody and guards no door")
+	_profile.set_flag("mod_warned", false)
+	_ow.derail_warning.emit()
+	await _frames(3)
+	_expect(not _profile.has_flag("mod_warned") and not _dialogue.active, "and a first derail link is not warned")
+	# S1's coffee went cold again (1.3.0 made it warm after the reveal).
+	_profile.set_flag("reveal_seen")
+	_session._drink_coffee()
+	_expect(await _until(func() -> bool: return _dialogue.active, 1.0) and String(_dialogue._box._text.text).begins_with("Kaffemaskinen ber om lösenord."), "S1's coffee machine asks for a password during the act (%s)" % String(_dialogue._box._text.text).replace("\n", "|"))
+	await _close_dialogue()
 	# The guards.
 	_ow.start("MAP", Vector2i(44, 49), Vector2i.DOWN)  # the road above the left line of the one by Startsidan's north road
 	await _frames(2)
@@ -659,6 +682,7 @@ func _check_flow() -> void:
 	var quests: Node = _main.get_node("Quests")
 	await _wait(1.2)
 	_expect(quests.status("h") == &"open" and quests.is_step_done("h", "brief"), "the quest Hacket is open with the brief ticked")
+	_expect(quests.list_with(&"open").any(func(e: Dictionary) -> bool: return e.id == "h"), "it is on the Uppdrag tab, the quests under way (1.3.0)")
 	_expect(_next_where(quests, "h") == "G2", "the quest marks G2 next (%s)" % _next_where(quests, "h"))
 	# The monitor.
 	_ow.start("G2", Vector2i(10, 2), Vector2i.UP)
@@ -709,6 +733,31 @@ func _check_flow() -> void:
 	_expect(_ow._guards.is_empty(), "and no fake moderator is left on the map")
 	await _wait(1.2)
 	_expect(quests.status("h") == &"done", "the quest Hacket is done")
+	_expect(quests.list_with(&"done").any(func(e: Dictionary) -> bool: return e.id == "h") and not quests.list_with(&"open").any(func(e: Dictionary) -> bool: return e.id == "h"), "and moved to the Avklarade tab")
+	_profile.set_flag("mod_warned")
+	_expect(_ow.derail_warned.call(), "the Moderator is back on the map after the act")
+	_profile.set_flag("mod_warned", false)
+	# A quit after the reveal's answer (1.3.0 resumes the ending at the title card): no reveal again, and on into the act.
+	var resumed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var kept: Dictionary = resumed.get("flags", {})
+	_expect(kept.get("reveal_seen") == true, "the save holds the reveal's answer")
+	for flag: String in kept.keys():
+		if flag.begins_with("hack_") or flag.begins_with("fake_") or flag == "boss_5" or flag == "ending_done":
+			kept.erase(flag)
+	resumed["flags"] = kept
+	resumed["position"] = {"room": "O1", "col": 6, "row": 6, "facing": [0, -1], "collected": []}
+	_write(SAVE_PATH, JSON.stringify(resumed))
+	_expect(_session.continue_game(), "a save that quit in the ending after the reveal's answer loads")
+	_expect(await _until(func() -> bool: return _ending.running, 4.0), "and the ending goes on")
+	var seen: Dictionary[StringName, bool] = {}
+	until = _clock.seconds + 200.0
+	while not _profile.has_flag("hack_on") and _clock.seconds < until:
+		seen[screen.phase] = true
+		await _key(KEY_X if screen.phase == &"credits" else KEY_Z)
+		await _wait(0.6)
+	_expect(not seen.has(&"reveal") and seen.has(&"title") and seen.has(&"cliff") and _profile.has_flag("hack_on"), "from the title card, with no reveal, into the act (%s)" % str(seen.keys()))
+	_expect(await _until(func() -> bool: return _ow.room.id == "S1" and _dialogue.active, 6.0), "in S1, with the wake")
+	await _close_dialogue()
 	# The load paths: a 1.3 save is owed the act, a quit in the finale is owed the finale.
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	var flags: Dictionary = data.get("flags", {})

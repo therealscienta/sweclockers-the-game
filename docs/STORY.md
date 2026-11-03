@@ -185,9 +185,11 @@ ask is his go for a fifth boss, which the Concept Pack lists under Won't (`docs/
 
 **How it plays.** "Fortsättning följer..." no longer leads to the statistics. The screen fades and the player wakes on the floor of
 S1 behind the sofa (`hack_wake_1`, `_2`). The real Moderator crouches there, locked out of his own account (`hack_mod_brief_1` to
-`_6`): the moderators outside are not him, someone logged in with the moderators' accounts while everyone watched the troll war, no
+`_6`): the moderators outside are fake and every real one is locked out, not only he (Sajten has several moderators and the game
+shows one of them, Dennis, 30 Oct), someone logged in with the moderators' accounts while everyone watched the troll war, no
 real moderator ever asks for a password (rule twelve, planted in 1.3.0), and Grindvakten got admin rights long ago, so read his
-screen in Grafikkort. His rotation then points at the next step (`hack_mod_hint_screen`, `_door`, `_boss`) and jokes while the
+screen in Grafikkort. While the act runs he is off the map: no derail link is warned or moved and no door is guarded, so the fake
+moderators are the act's only threat. His rotation then points at the next step (`hack_mod_hint_screen`, `_door`, `_boss`) and jokes while the
 player is between steps (`hack_mod_idle_1` to `_3`, "Det nya är hunter2. Säg inget.").
 
 - **The fake moderators.** Seven stand by the roads into the towns, one each (`fake_s` to `fake_o`, `data/guards.csv`), in the
@@ -221,6 +223,11 @@ player is between steps (`hack_mod_idle_1` to `_3`, "Det nya är hunter2. Säg i
 
 **The quest** "Hacket" (`h`, a main quest) follows the four steps: the Moderator, the monitor, the CAPTCHA, Grindvakten. The map
 marks the house of the next one.
+
+**Against 1.3.0 (3 Nov).** Dennis asked for the act to be checked against the releases since it was built. 1.3.0 made S1's coffee
+warm after the reveal ("Stammisen bjuder"), so the wake says it went cold while the player was out ("Kaffet hann kallna",
+`hack_wake_1`) and S1's machine asks for a password while the act runs (`ui_coffee_use_s1_hack`). 1.3.0's hacked notice already
+signs "M0deratorerna" and asks "Ange lösenord", the act's spelling and its fake moderators' trick, so those stand as built.
 
 **A save from 1.3.** A game that has seen the cliffhanger and not the act (`hack_teased` without `hack_on`) is taken into the act
 on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag

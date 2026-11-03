@@ -28,6 +28,9 @@ const BARKS := 3
 var overworld: Overworld
 ## True for a house the player has been inside in this save: the quest log's facts, which `Main` wires here (`Quests.has_fact`).
 var been_in: Callable = func(_house: String) -> bool: return false
+## True while the Moderator is off the map: the hack act (1.4.0) locked him out of his account and took his hammer, so while it runs no
+## derail link is warned or moved and no door is guarded; the fake moderators are the act's threat. `Main` wires it to `HackAct.running`.
+var away: Callable = func() -> bool: return false
 
 var _hud: Hud
 var _barks := 0
@@ -38,10 +41,10 @@ var _free := false  ## a catch in this chase takes no Likes: the chase from a gu
 func begin(world: Overworld, hud: Hud) -> void:
 	overworld = world
 	_hud = hud
-	world.derail_warned = func() -> bool: return Profile.has_flag(FLAG_WARNED)
+	world.derail_warned = func() -> bool: return Profile.has_flag(FLAG_WARNED) and not away.call()
 	world.derail_seen = func(house: String) -> bool: return Profile.has_flag(FLAG_SEEN + house.to_lower())
 	world.mod_guards = func(house: String) -> bool:
-		return not Profile.has_flag(FLAG_SEEN + house.to_lower()) and not Profile.has_boss(GUARD_UNTIL_BOSS) and not been_in.call(house)
+		return not Profile.has_flag(FLAG_SEEN + house.to_lower()) and not Profile.has_boss(GUARD_UNTIL_BOSS) and not been_in.call(house) and not away.call()
 	world.derail_entered.connect(func(house: String) -> void: Profile.set_flag(FLAG_SEEN + house.to_lower()))
 	world.derail_warning.connect(_on_warning)
 	world.derail_moved.connect(_on_moved)
@@ -51,8 +54,10 @@ func begin(world: Overworld, hud: Hud) -> void:
 	world.moderator_caught.connect(_on_caught)
 
 
-## The first derail link: the door worked, and the Moderator says it will not the next time.
+## The first derail link: the door worked, and the Moderator says it will not the next time (not while he is `away`).
 func _on_warning() -> void:
+	if away.call():
+		return
 	Profile.set_flag(FLAG_WARNED)
 	await Dialogue.say(["mod_warning"], _box())
 
