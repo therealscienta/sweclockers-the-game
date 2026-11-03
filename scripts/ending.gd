@@ -236,12 +236,21 @@ func play_finale() -> void:
 	await screen.show_title_card(FINALE_TITLE)
 	var boxes := Loc.series(FINALE_EPILOGUE)
 	for i in boxes.size():
-		await screen.show_epilogue(i, Loc.text(boxes[i]))
+		await screen.show_epilogue(i, Loc.text(toned(boxes[i])))
 	await screen.show_credits()
 	Profile.set_flag(HackAct.FLAG_DONE)  # a quit from here on does not repeat the finale
 	Save.autosave()
 	_world.refresh_objects()  # behind the screen: Grindvakten back at his post, the Moderator out from behind the sofa
 	await _stats_and_choice()
+
+
+## `key` in the tone the player answered Stammisen in at the reveal (`<key>_<tone>`, 1.4.0: the finale's epilogue box about him),
+## or `key` itself when it has no line for that tone or no tone was answered.
+static func toned(key: String) -> String:
+	for tone: StringName in REVEAL_TONES:
+		if Profile.has_flag(FLAG_TONE + String(tone)) and Loc.has(key + "_" + String(tone)):
+			return key + "_" + String(tone)
+	return key
 
 
 ## The reveal and the cliffhanger alone, for a save that saw the ending before they existed: then back to the overworld, as after

@@ -28,6 +28,8 @@ const TITLE_MAX_SEC := 3.5
 ## The credits' last line comes to rest this far from the top of the screen.
 const CREDITS_REST_Y := 110
 const CREDITS_GAP := 12
+## Grindvakten's role in the finale's credits (1.4.0), in place of the second line of `ending_cast_gate`.
+const FINALE_GATE_ROLE := "hack_credits_gate"
 const CAST_KEYS: Array[String] = [
 	"ending_cast_player", "ending_cast_stammisen", "ending_cast_gate", "ending_cast_over", "ending_cast_clerks",
 	"ending_cast_members", "ending_cast_trolls", "ending_cast_bots", "ending_cast_camps", "ending_cast_bosses",
@@ -114,6 +116,7 @@ var troll_frame := 0
 var _talk: DialogueBox
 var _walk_left := 0.0
 var _gate_y := 0.0  ## Grindvakten's credit line, from the top of the credits
+var _gate_role: Label  ## the second line of Grindvakten's credit: his Crysis question, or his plain rights in the credits whole (the finale)
 var _hack: Control
 var _cliff: Control
 var _glitch: Glitch
@@ -341,7 +344,9 @@ func _build_credits() -> void:
 			_gate_y = y
 		var parts := Loc.text(key).split("\n")
 		for i in parts.size():
-			_credit_line(parts[i], Vector2(0, y + i * LINE), Palette.GOLD if i == 0 else Palette.MIST)
+			var line := _credit_line(parts[i], Vector2(0, y + i * LINE), Palette.GOLD if i == 0 else Palette.MIST)
+			if key == "ending_cast_gate" and i == 1:
+				_gate_role = line
 		y += parts.size() * LINE + CREDITS_GAP
 	y += 8
 	for line in Loc.text("ending_thanks").split("\n"):
@@ -547,9 +552,13 @@ func show_epilogue(index: int, text: String) -> void:
 
 ## The credits roll up from below the screen until the last line rests; btn_a speeds them up and btn_b skips to the end. With
 ## `broken` they glitch from Grindvakten's line on and fall apart while the last line rests (the cliffhanger).
+## The credits whole (`broken` false) are the finale's (1.4.0): there Grindvakten's role is his plain rights (`FINALE_GATE_ROLE`), not
+## the Crysis question the glitch of the broken ones starts on.
 func show_credits(broken := false) -> void:
 	_hide_all()
 	phase = &"credits"
+	if _gate_role != null:
+		_gate_role.text = Loc.text("ending_cast_gate").split("\n")[1] if broken else Loc.text(FINALE_GATE_ROLE)
 	_sky.visible = false
 	_credits.visible = true
 	scroll = 0.0

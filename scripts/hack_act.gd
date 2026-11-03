@@ -14,8 +14,10 @@ extends Node
 
 ## The act began: the player wakes in S1.
 signal began
-## The CAPTCHA at S5's door was answered (`right` for the answer from the monitor).
+## The CAPTCHA at S5's door was answered (`right` for the answer from the monitor or the fridge).
 signal answered(right: bool)
+## One of Grindvakten's replies as "M0deratorn" is about to show (`what`: fake or captcha).
+signal replied(what: String)
 
 ## Set when the act begins; the people of the act are there from then until boss 5 falls.
 const FLAG_ON := "hack_on"
@@ -43,6 +45,13 @@ const ACT_ONLY: Array[String] = ["act_mod", "grindvakten_s5"]
 const AWAY_IN_ACT: Array[String] = ["grindvakten"]
 ## The CAPTCHA's answers; the right one is listed only once the monitor is read, and the last is "Tillbaka".
 const ANSWER_RIGHT := "hack_captcha_doom"
+## The answer of a player who carries Kylskåpet (the Doom quest of 1.3.0): it runs Doom, so it is right too, monitor or not.
+const ANSWER_FRIDGE := "hack_captcha_fridge"
+const FLAG_FRIDGE := "item_key_kylskap"
+## Grindvakten's replies as "M0deratorn", once each (`hack_reply_<what>`, the flag `hack_posted_<what>`): after the first fake moderator
+## falls and after the CAPTCHA, as Stortrollet answers in his threads after bosses 1 to 3 (1.3.0, `Session._send_posts`).
+const REPLY_TITLE := "hack_reply_title"
+const FLAG_POSTED := "hack_posted_"
 const ANSWERS: Array[String] = ["hack_captcha_yes", "hack_captcha_no"]
 ## How long the red "!" stands over a guard before he speaks.
 const SPOT_SEC := 0.5
@@ -167,7 +176,20 @@ func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) ->
 		return
 	if not String(plan.guard).is_empty() and rewards.get("outcome") == "win":
 		Profile.set_flag(String(plan.guard) + DOWN)
+		_post("fake")
 	_world.refresh_objects()
+
+
+## One of Grindvakten's replies, once, when the overworld is the player's again.
+func _post(what: String) -> void:
+	if Profile.has_flag(FLAG_POSTED + what):
+		return
+	Profile.set_flag(FLAG_POSTED + what)
+	while is_inside_tree() and (EncounterManager.running or _world.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
+		await get_tree().process_frame
+	if is_inside_tree() and running():
+		replied.emit(what)
+		await Dialogue.say(["hack_reply_" + what], {"speaker": REPLY_TITLE, "tile_row": _world.interact_tile_row})
 
 
 # ---- the CAPTCHA of S5 ----
@@ -183,17 +205,21 @@ func captcha() -> void:
 	var options: Array[String] = ANSWERS.duplicate()
 	if Profile.has_flag(FLAG_NOTE):
 		options.append(ANSWER_RIGHT)
+	if Profile.has_flag(FLAG_FRIDGE):
+		options.append(ANSWER_FRIDGE)
 	options.append("ui_back")
 	var row := _world.interact_tile_row
 	var index := await Dialogue.ask("hack_captcha_ask", options, {"speaker": "hack_captcha_title", "cancel": options.size() - 1, "tile_row": row})
 	if index < 0 or index == options.size() - 1:
 		return
-	if options[index] == ANSWER_RIGHT:
+	if options[index] == ANSWER_RIGHT or options[index] == ANSWER_FRIDGE:
 		Profile.set_flag(FLAG_S5)
 		_world.refresh_objects()  # the boards come off the front
 		Save.autosave()
 		answered.emit(true)
-		await Dialogue.say(["hack_captcha_right_1", "hack_captcha_right_2"], {"speaker": "hack_captcha_title", "tile_row": row})
+		var first := "hack_captcha_fridge_right" if options[index] == ANSWER_FRIDGE else "hack_captcha_right_1"
+		await Dialogue.say([first, "hack_captcha_right_2"], {"speaker": "hack_captcha_title", "tile_row": row})
+		_post("captcha")
 		return
 	answered.emit(false)
 	await Dialogue.say(["hack_captcha_wrong"], {"speaker": "hack_captcha_title", "tile_row": row})

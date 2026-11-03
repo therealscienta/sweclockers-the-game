@@ -1,13 +1,14 @@
 key,sv,_context,_max_chars
 hack_wake_1,Du vaknar på golvet i Startsidans\nklistrade tråd. Kaffet hann kallna.,"Narration box 1 of 2, the hack act (1.4.0, docs/STORY.md section 5): the player wakes in S1 after Fortsättning följer... The coffee Stammisen served warm after the reveal (ui_coffee_use_s1_reveal) went cold while the player was out; S1's machine says so during the act (ui_coffee_use_s1_hack).",72
 hack_wake_2,Någon viskar bakom soffan:\nPsst. Hit. Tyst.,Narration box 2 of 2 of the wake: the real Moderator hides behind the sofa of S1 (act_mod).,72
-hack_mod_brief_1,"Psst. Bakom soffan. Ja, jag gömmer\nmig. Säg inget.","The Moderator's brief, box 1 of 6 (the hack act (1.4.0, docs/STORY.md section 5)). He is the real moderator the player knows, locked out of his account like all the others. Comic, never a thriller.",72
-hack_mod_brief_2,"De där moderatorerna där ute är\nfalska. Vi riktiga är utelåsta.\nAlla, inte bara jag.","The Moderator's brief, box 2 of 6: the fake moderators only pose as moderators. Sajten has several moderators and the hackers took all their accounts (Dennis, 30 Oct), so he is the only one the player meets, not the only one there is (the guardrail of docs/STORY.md section 4).",108
-hack_mod_brief_3,Någon loggade in med våra konton\nmedan alla tittade på trollkriget.,"The Moderator's brief, box 3 of 6: the hackers hid behind the troll war (canon of 29 Oct: they never had the troll account).",72
-hack_mod_brief_4,Mitt lösenord funkar inte längre.\nJag är utelåst. Hammaren också.,"The Moderator's brief, box 4 of 6: he is locked out, and so is his ban hammer.",72
-hack_mod_brief_5,De ber folk om lösenord. Svara\naldrig. Ingen riktig moderator\nfrågar om det. Regel tolv.,"The Moderator's brief, box 5 of 6: the rule the Falsk moderator battle teaches (refuse, with Håll god ton); rule twelve is Regelvakten's (npc_hub_rules_9).",108
-hack_mod_brief_6,Grindvakten fick adminbehörighet\nför länge sedan. Ingen vet varför.\nKolla hans skärm i Grafikkort.,"The Moderator's brief, box 6 of 6: the first step of the trail (Grindvakten's monitor in G2). Buggjägaren's admin clue paid off.",108
-hack_mod_hint_screen,Grindvaktens skärm står i hans\ntråd i Grafikkort. Läs den.,The Moderator's hint while the monitor in G2 is unread (a rotation entry).,72
+hack_mod_brief_1,"Psst. Bakom soffan. Ja, jag gömmer\nmig. Säg inget.","The Moderator's brief, box 1 of 7 (the hack act (1.4.0, docs/STORY.md section 5)). He is the real moderator the player knows, locked out of his account like all the others. Comic, never a thriller.",72
+hack_mod_brief_2,I går skrev jag av misstanken mot\ndig. I dag granskar de alla konton.,"The Moderator's brief, box 2 of 7: his last words to the player at the reveal were Misstanken mot dig är avskriven (ending_reveal_mod_cleared, 1.3.0); now the fake moderators review every account (the hacked notice: Alla konton granskas). I går: the player slept on S1's floor (hack_wake_1).",72
+hack_mod_brief_3,"De där moderatorerna där ute är\nfalska. Vi riktiga är utelåsta.\nAlla, inte bara jag.","The Moderator's brief, box 3 of 7: the fake moderators only pose as moderators. Sajten has several moderators and the hackers took all their accounts (Dennis, 30 Oct), so he is the only one the player meets, not the only one there is (the guardrail of docs/STORY.md section 4).",108
+hack_mod_brief_4,Någon loggade in med våra konton\nmedan alla tittade på trollkriget.,"The Moderator's brief, box 4 of 7: the hackers hid behind the troll war (canon of 29 Oct: they never had the troll account).",72
+hack_mod_brief_5,Mitt lösenord funkar inte längre.\nJag är utelåst. Hammaren också.,"The Moderator's brief, box 5 of 7: he is locked out, and so is his ban hammer.",72
+hack_mod_brief_6,De ber folk om lösenord. Svara\naldrig. Ingen riktig moderator\nfrågar om det. Regel tolv.,"The Moderator's brief, box 6 of 7: the rule the Falsk moderator battle teaches (refuse, with Håll god ton); rule twelve is Regelvakten's (npc_hub_rules_9).",108
+hack_mod_brief_7,Grindvakten fick adminbehörighet\nför länge sedan. Ingen vet varför.\nKolla hans skärm i Grafikkort.,"The Moderator's brief, box 7 of 7: the first step of the trail (Grindvakten's monitor in G2). Buggjägaren's admin clue paid off.",108
+hack_mod_hint_screen,Grindvaktens skärm står i hans\ntråd i Grafikkort. Läs innan du\nsvarar. Det sa Stammisen alltid.,"The Moderator's hint while the monitor in G2 is unread (a rotation entry). Stammisen's motto, Läs tråden innan du svarar (npc_hub_stammisen_idle_1), is the act's key: the CAPTCHA's answer is on the monitor, so the player who reads first gets in. He quotes the member he sentenced at the reveal.",108
 hack_mod_hint_door,Nya funktioner på Startsidan. Den\nlåsta tråden. Där sitter de.,The Moderator's hint once the monitor is read and S5's door is still shut: the CAPTCHA is asked at that door.,72
 hack_mod_hint_boss,Du är inne. Länken längst in leder\ntill adminpanelen. Lycka till.,The Moderator's hint once S5 is open: the boss link to boss 5 in its north wall.,72
 hack_mod_idle_1,Om någon frågar: soffan är tom.,"The Moderator behind the sofa, idle line 1 of 3 (rotation).",36
@@ -26,6 +27,8 @@ hack_captcha_ask,Bevisa att du inte är ett troll:\nKan den köra Crysis?,"The C
 hack_captcha_yes,Ja.,CAPTCHA answer: wrong.,24
 hack_captcha_no,Nej.,CAPTCHA answer: wrong.,24
 hack_captcha_doom,"Nej, men den kör Doom.","CAPTCHA answer, the right one; listed only once Grindvakten's monitor has been read.",24
+hack_captcha_fridge,Mitt kylskåp kör Doom.,"CAPTCHA answer, right too; listed when the player carries Kylskåpet (item_key_kylskap, the Doom quest of 1.3.0), monitor or not.",24
+hack_captcha_fridge_right,"Ett kylskåp kör Doom. Det räknas.\nVälkommen, admin.","The CAPTCHA after the fridge's answer, in place of hack_captcha_right_1; then hack_captcha_right_2.",72
 hack_captcha_right_1,"Korrekt. Välkommen, admin.",The CAPTCHA answered right.,36
 hack_captcha_right_2,Brädorna faller av dörren.\nNya funktioner är öppen.,Narration after the right answer: S5's boarded front opens for good.,72
 hack_captcha_wrong,Fel svar. Misstänkt troll!\nEn moderator är på väg.,A wrong CAPTCHA answer: a fight with a Falsk moderator follows.,72
@@ -33,6 +36,9 @@ hack_fake_name,M0deratorn,Name tab of a fake moderator on the map (the zero give
 hack_fake_spot_1,"Halt! Rutinkontroll. Ange ditt\nlösenord, tack.","A fake moderator has seen the player: variant 1 of 3, then the battle. Script-kiddie bluster.",72
 hack_fake_spot_2,Stopp! Det här är en moderator.\nEn helt vanlig moderator.,A fake moderator has seen the player: variant 2 of 3.,72
 hack_fake_spot_3,Ditt konto ska granskas. Allt är\nhelt i sin ordning. Lösenord?,A fake moderator has seen the player: variant 3 of 3.,72
+hack_reply_title,Svar från M0deratorn,"Name tab of Grindvakten's replies as the fake moderators' voice during the act (HackAct._post), like Stortrollet's replies after bosses 1 to 3 (boss_troll_reply_title, 1.3.0). The zero is the fakes' tell.",24
+hack_reply_fake,Du slog en av våra moderatorer.\nDet blir en varning. För dig.\nVi har fler moderatorer. Sex till.,"Grindvakten's reply after the first fake moderator falls, once (the flag hack_posted_fake). Seven stand on the map, so six are left.",108
+hack_reply_captcha,Grattis till CAPTCHA:n. Svaret\nvar hemligt. Vem läste min skärm?,"Grindvakten's reply after the CAPTCHA is answered right, once (hack_posted_captcha). Min skärm: he gives himself away, the answer was on his own monitor in G2.",72
 hack_grind_motive_1,Du igen. Du kom förbi CAPTCHA:n.\nImponerande. Och olagligt.,"Grindvakten in S5, first talk, box 1 of 5 (the motive).",72
 hack_grind_motive_2,Nu när trollen är borta släpps\nvem som helst in. Inte på min vakt.,"Grindvakten in S5, box 2 of 5: his motive, as the outline has it.",72
 hack_grind_motive_3,Så jag tog moderatorernas konton.\nBara för att hålla ordning.,"Grindvakten in S5, box 3 of 5.",72
@@ -41,15 +47,27 @@ hack_grind_motive_5,Vill du in? Visa behörighet.\nLänken bakom mig. Om du våg
 hack_grind_s5_1,Behörighet först. Sedan pratar vi.,"Grindvakten in S5, later talks, line 1 of 3 (rotation).",36
 hack_grind_s5_2,En grind är bara en brandvägg\nmed staket.,"Grindvakten in S5, later talks, line 2 of 3.",72
 hack_grind_s5_3,Jag har adminbehörighet. Jag vet\ninte hur. Men jag har den.,"Grindvakten in S5, later talks, line 3 of 3.",72
+hack_grind_s5_4,Ingen läser tråden innan de\nsvarar. Därför behövs en grind.,"Grindvakten in S5, a later talk: Stammisen's motto (Läs tråden innan du svarar) turned into his motive for a gate.",72
 hack_grind_after_1,Jag är tillbaka vid min grind.\nVanlig behörighet. Inget mer.,"Grindvakten back in G2 after boss 5, once, box 1 of 2.",72
 hack_grind_after_2,Moderatorn gav mig en varning.\nOch ett nytt lösenord: grind123.,"Grindvakten back in G2 after boss 5, box 2 of 2.",72
 hack_grind_post,Moderatorn har en hammare. Jag har\nen grind. Det räcker gott.,"Grindvakten's rotation after boss 5: the answer to his old seed (npc_grafikkort_grind_hammer, Än så länge).",72
 hack_bugs_log_1,Buggrapport: alla moderatorer bytte\nlösenord samma sekund. Status: hm.,"Buggjägaren in S4 during the act, once, box 1 of 3.",72
 hack_bugs_log_2,Spåret leder till ett konto med\nadminbehörighet. Grindvakten.,"Buggjägaren during the act, box 2 of 3: his admin clue (npc_hub_bugs_admin) pays off.",72
 hack_bugs_log_3,Hans skärm står i Grafikkort. Den\nloggar aldrig ut. Klassisk bugg.,"Buggjägaren during the act, box 3 of 3: points at the monitor in G2.",72
+hack_bugs_fridge,Om de frågar om Crysis: ditt\nkylskåp kör Doom. Det borde räcka.,Buggjägaren's rotation during the act while S5 is shut and the player carries Kylskåpet: the hint for the fridge's answer to the CAPTCHA (hack_captcha_fridge).,72
 hack_bugs_fixed,Buggrapport: Sajten hackad.\nStatus: åtgärdad. Av dig. Tack.,Buggjägaren's rotation after boss 5.,72
-hack_stammisen_1,Jag vet vad du tänker. Nej. Jag\nhar ett konto nu. Bara ett.,"Stammisen in S1 during the act, once, box 1 of 2: he was Stortrollet, the hack is not his (canon of 29 Oct).",72
-hack_stammisen_2,Trollet var jag. Det här är\nnågon annan. Ärligt talat.,"Stammisen during the act, box 2 of 2.",72
+hack_stammisen_1,Jag vet vad du tänker. Nej. Jag\nhar ett konto nu. Bara ett.,"Stammisen in S1 during the act, once, box 1 of 3, when no tone of the reveal is on the save (the rows for saklig, snall and syrlig come first): he was Stortrollet, the hack is not his (canon of 29 Oct).",72
+hack_stammisen_2,Trollet var jag. Det här är\nnågon annan. Ärligt talat.,"Stammisen during the act, box 2 of 3 (no tone).",72
+hack_stammisen_3,"Och ett andra konto känner jag\nigen. Sju moderatorer, tre\nIP-adresser. Några få personer.","Stammisen during the act, box 3 of 3 (no tone): twist A made him the game's expert in second accounts, so his crime is the help now. Echoes the Moderator's Två konton. Samma IP. (ending_reveal_mod) and sets up the finale's Tre tolvåringar och en bot (hack_finale_5).",108
+hack_stammisen_saklig_1,Regel fyra gäller mig också. Ett\nkonto. Det här är inte jag.,"Stammisen in S1 during the act, once, box 1 of 3, when the player answered him Saklig at the reveal (Regel fyra gäller alla., flag reveal_tone_saklig): he agreed rule four applies to him, and keeps to it.",72
+hack_stammisen_saklig_2,"Men ett andra konto känner jag\nigen. Sju moderatorer, tre\nIP-adresser.","Stammisen, Saklig, box 2 of 3: the second accounts he can spot (see hack_stammisen_3).",108
+hack_stammisen_saklig_3,"Det är inte sju personer. Det är\nnågra få, med väldigt många flikar.","Stammisen, Saklig, box 3 of 3: a few kids with many browser tabs, the finale's Tre tolvåringar och en bot.",72
+hack_stammisen_snall_1,Du frågade vad min fråga var. Nu\nhar jag en ny: vem är det här?,"Stammisen in S1 during the act, once, box 1 of 3, when the player answered him Snäll at the reveal (Vad var din fråga?, flag reveal_tone_snall): seven years for his 2019 question, and now a new one.",72
+hack_stammisen_snall_2,"Inte jag. Men ett andra konto\nkänner jag igen. Sju moderatorer,\ntre IP-adresser.","Stammisen, Snäll, box 2 of 3: the second accounts he can spot (see hack_stammisen_3).",108
+hack_stammisen_snall_3,Alltså bara några få personer.\nMed väldigt många flikar.,"Stammisen, Snäll, box 3 of 3.",72
+hack_stammisen_syrlig_1,"Jag använde sökfunktionen, som du\nsa. Det här är inte jag.","Stammisen in S1 during the act, once, box 1 of 3, when the player answered him Syrlig at the reveal (Använd sökfunktionen., flag reveal_tone_syrlig): he took the advice he gave for years.",72
+hack_stammisen_syrlig_2,"Andra konton kan jag. Sju\nmoderatorer, tre IP-adresser.\nRäkna själv.","Stammisen, Syrlig, box 2 of 3: the second accounts he can spot (see hack_stammisen_3).",108
+hack_stammisen_syrlig_3,Några få amatörer med väldigt\nmånga flikar. Jag var bättre.,"Stammisen, Syrlig, box 3 of 3: sour about his own past as the troll, never proud of it for long.",72
 hack_rules,Regel tolv gäller. Ingen moderator\nber om ditt lösenord. Ingen!,Regelvakten's rotation during the act: rule twelve again.,72
 ui_coffee_use_s1_hack,Kaffemaskinen ber om lösenord. Du\ntrycker på knappen ändå. Kallt.\nFull HP igen.,"Kaffemaskin used in S1 while the hack act runs (1.4.0; session.gd picks the _hack key over _reveal then): the hacked site asks even the coffee machine for a password, and the coffee Stammisen served warm after the reveal has gone cold again (hack_wake_1). Keeps Full HP igen.",108
 hack_finale_1,Adminpanelen släcks. Någon trycker\npå Logga ut för första gången.,"Finale after boss 5 (the restore on the night street), narration, box 1 of 7.",72
@@ -60,10 +78,14 @@ hack_finale_5,Tre tolvåringar och en bot. De\nhar loggat ut. Läggdags.,"Finale
 hack_finale_6,Du får en varning. Och tillbaka\ntill din grind. Vanlig behörighet.,"Finale box 6 of 7, the Moderator to Grindvakten.",72
 hack_finale_7,Och du. Tack. Sajten är din\nockså. Den har alltid varit det.,"Finale box 7 of 7, the Moderator to Swec-gubben.",72
 hack_finale_title,Sajten är tillbaka!,The finale's title card (the ending's is ending_title).,24
+hack_credits_gate,Vanlig behörighet,"The finale's credits, whole this time (EndingScreen.FINALE_GATE_ROLE): Grindvakten's role under his name, in place of Kan den köra Crysis? (ending_cast_gate), where the glitch of 1.3.0's broken credits starts.",36
 hack_epilogue_1,Moderatorn har sin hammare igen.\nHan har bytt till ett starkare\nlösenord. Med siffror.,"The finale's epilogue, box 1 of 7 (narration over the skyline).",108
 hack_epilogue_2,Grindvakten står vid sin grind.\nHan frågar om Crysis ibland.\nBara av gammal vana.,"The finale's epilogue, box 2 of 7.",108
 hack_epilogue_3,De falska moderatorerna loggade\nut. Mamma sa att det var läggdags.,"The finale's epilogue, box 3 of 7.",72
-hack_epilogue_4,Stammisen har ett konto. Ett.\nHan svarar sakligt. Oftast.,"The finale's epilogue, box 4 of 7.",72
+hack_epilogue_4,Stammisen har ett konto. Ett.\nHan svarar sakligt. Oftast.,"The finale's epilogue, box 4 of 7, when no tone of the reveal is on the save (the toned lines follow).",72
+hack_epilogue_4_saklig,Stammisen har ett konto. Ett.\nHan citerar regel fyra. Ofta.,"The finale's epilogue, box 4 of 7, when the reveal was answered Saklig (Ending.toned picks hack_epilogue_4_<tone>).",72
+hack_epilogue_4_snall,Stammisen har ett konto. Ett.\nHan svarar på varje nätaggsfråga.,"The finale's epilogue, box 4 of 7, after a Snäll answer: his 2019 question was about a power supply.",72
+hack_epilogue_4_syrlig,Stammisen har ett konto. Ett.\nHan länkar till sökfunktionen. Ofta.,"The finale's epilogue, box 4 of 7, after a Syrlig answer (Använd sökfunktionen.).",72
 hack_epilogue_5,Buggjägaren stängde sin rapport.\nStatus: åtgärdad.,"The finale's epilogue, box 5 of 7.",72
 hack_epilogue_6,Nya funktioner kommer fortfarande\nsnart. Det har sagts förut.,"The finale's epilogue, box 6 of 7: a callback to thread_s5_locked.",72
 hack_epilogue_7,"Och Sajten? Den lever. Tack vare\ndig, och alla som skriver sakligt.","The finale's epilogue, box 7 of 7.",72

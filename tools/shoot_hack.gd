@@ -51,7 +51,8 @@ func _initialize() -> void:
 	await _wait(0.5)
 	_ow = _main.get_node("ModeHost").get_child(0)
 	_ending = _main.get_node("Ending")
-	for flag in ["boss_1", "boss_2", "boss_3", "boss_4", "ending_done", "reveal_seen", "reveal_tone_snall", "hack_teased", "crysis_open", "item_key_turbostol", "met_grindvakten"]:
+	for flag in ["boss_1", "boss_2", "boss_3", "boss_4", "ending_done", "reveal_seen", "reveal_tone_snall", "hack_teased", "crysis_open", "item_key_turbostol", "met_grindvakten",
+			"item_key_kylskap", "met_stammisen_s1", "heard_after_reveal"]:
 		_profile.set_flag(flag)
 	var hack: Node = _main.get_node("HackAct")
 	# The wake and the brief.
@@ -63,6 +64,11 @@ func _initialize() -> void:
 	await _press(&"btn_a")
 	await _typed()
 	await _shot("02-brief")
+	await _read()
+	# Stammisen in the tone of the reveal's answer (Snäll here).
+	_dialogue.start_for("stammisen_s1")
+	await _typed()
+	await _shot("02b-stammisen-snall")
 	await _read()
 	# Grindvakten's monitor.
 	_ow.start("G2", Vector2i(10, 2), Vector2i.UP)
@@ -79,7 +85,13 @@ func _initialize() -> void:
 	await _typed()
 	await _shot("04b-fake-line")
 	await _read()
-	await _wait(3.0)
+	var until_reply := Time.get_ticks_msec() + 8000
+	while not (_dialogue.active and _dialogue.current_speaker() == "Svar från M0deratorn") and Time.get_ticks_msec() < until_reply:
+		await process_frame
+	await _typed()
+	await _shot("04c-reply-fake")
+	await _read()
+	await _wait(1.0)
 	# S5's front, the CAPTCHA, the door open.
 	_ow.start("MAP", Vector2i(51, 60), Vector2i.UP)
 	await _wait(1.0)
@@ -97,6 +109,14 @@ func _initialize() -> void:
 	await _press(&"btn_a")
 	await _typed()
 	await _shot("05d-captcha-right")
+	var until_captcha := Time.get_ticks_msec() + 8000
+	while not (_dialogue.active and _dialogue.current_speaker() == "Svar från M0deratorn") and Time.get_ticks_msec() < until_captcha:
+		if _dialogue.active and _dialogue._box.visible and not _dialogue.asking:
+			await _press(&"btn_a")  # the CAPTCHA's own boxes, up to the reply
+		else:
+			await process_frame
+	await _typed()
+	await _shot("05d2-reply-captcha")
 	await _read()
 	await _shot("05e-s5-open")
 	# Grindvakten in S5.

@@ -229,6 +229,28 @@ warm after the reveal ("Stammisen bjuder"), so the wake says it went cold while 
 `hack_wake_1`) and S1's machine asks for a password while the act runs (`ui_coffee_use_s1_hack`). 1.3.0's hacked notice already
 signs "M0deratorerna" and asks "Ange lösenord", the act's spelling and its fake moderators' trick, so those stand as built.
 
+The act builds on what 1.3.0 left (the report "Hack act vs 1.3.0", a Claude Doc in the project thread; Dennis was asked which to
+take and the thread went ahead with all seven, its recommendation):
+
+1. **Stammisen spots the fakes.** Twist A made him the game's expert in second accounts, so in the act his crime is the help: "Sju
+   moderatorer, tre IP-adresser", a few kids with many tabs (`hack_stammisen_3` and its toned twins), which echoes the Moderator's
+   "Två konton. Samma IP." and sets up the finale's "Tre tolvåringar och en bot".
+2. **The reveal's tone carries on.** His first box in the act answers the tone the player picked (`hack_stammisen_saklig`,
+   `_snall`, `_syrlig`: rule four applies to him, a new question, he used the search), and so does the finale's box about him
+   (`hack_epilogue_4_<tone>`). A save with no tone gets `hack_stammisen` and `hack_epilogue_4`.
+3. **The Moderator picks up where he left off.** His brief opens on his last words at the reveal: "I går skrev jag av misstanken
+   mot dig. I dag granskar de alla konton." (`hack_mod_brief_2`, so the brief is seven boxes).
+4. **Grindvakten posts like Stortrollet did.** "Svar från M0deratorn" after the first fake moderator falls ("Sex till.") and after
+   the CAPTCHA ("Vem läste min skärm?", he gives himself away), as Stortrollet answered after bosses 1 to 3.
+5. **"Läs tråden innan du svarar" is the act's key.** The Moderator's hint quotes it (`hack_mod_hint_screen`: the CAPTCHA's answer
+   is on the monitor, so the one who reads first gets in), and Grindvakten turns it into his motive in S5 (`hack_grind_s5_4`:
+   "Ingen läser tråden innan de svarar. Därför behövs en grind.").
+6. **The fridge answers the CAPTCHA.** A player who carries Kylskåpet (the Doom quest) gets a fourth answer, "Mitt kylskåp kör
+   Doom." (`hack_captcha_fridge`), right with or without the monitor, and Buggjägaren's rotation hints at it while S5 is shut
+   (`hack_bugs_fridge`).
+7. **The credits run clean for Grindvakten too.** The finale's credits give him "Vanlig behörighet" (`hack_credits_gate`) where the
+   broken credits of 1.3.0 had "Kan den köra Crysis?", the line the glitch starts on.
+
 **A save from 1.3.** A game that has seen the cliffhanger and not the act (`hack_teased` without `hack_on`) is taken into the act
 on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag
 is new, so nothing an older save holds changes meaning.
@@ -273,7 +295,7 @@ Only new flags and text keys were added; nothing a save holds was renamed, so ev
 | Flag | Set by | Read by |
 |---|---|---|
 | `reveal_seen` | `Ending._reveal()` when the tone is answered | post-game rotations, `Ending.reveal_pending()` |
-| `reveal_tone_saklig`, `_syrlig`, `_snall` | the same (one set, the other two cleared; an ending resumed after the answer does not ask again) | nothing yet (free for 1.4.0) |
+| `reveal_tone_saklig`, `_syrlig`, `_snall` | the same (one set, the other two cleared; an ending resumed after the answer does not ask again) | 1.4.0's act: Stammisen's talk in S1 and the finale's box about him (`Ending.toned`) |
 | `heard_after_reveal` | Stammisen's S1 boxes after the reveal | `data/dialogues.csv` |
 | `heard_o1_after_reveal` | Stammisen's O1 boxes after the reveal | `data/dialogues.csv` |
 | `hack_teased` | `Ending._cliffhanger()` after "Fortsättning följer..." | Buggjägaren's rotation; `HackAct.owed()` (a 1.3 save is taken into the act) |
@@ -285,3 +307,4 @@ Only new flags and text keys were added; nothing a save holds was renamed, so ev
 | `boss_5` | `Profile.clear_boss(5)` | `HackAct.running()` ends; `HackAct.finale_owed()` |
 | `hack_done` | `Ending.play_finale()` after the credits | the act is over; the after-lines of Grindvakten, his monitor and Buggjägaren |
 | `heard_stammisen_hack`, `heard_bugs_hack`, `heard_grind_after_hack`, `met_grind_s5` | the once-only talks of the act | `data/dialogues.csv` |
+| `hack_posted_fake`, `hack_posted_captcha` | Grindvakten's two replies as "M0deratorn" (`HackAct._post`) | the replies themselves, once each |

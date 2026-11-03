@@ -114,6 +114,7 @@ func _ready() -> void:
 	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
 	hack.began.connect(func() -> void: print("[H] act began"))
 	hack.answered.connect(func(right: bool) -> void: print("[H] captcha ", "right" if right else "wrong"))
+	hack.replied.connect(func(what: String) -> void: print("[H] reply ", what))
 	overworld.guard_spotted.connect(func(object: Dictionary) -> void: print("[H] spotted ", object.id))
 	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in, " quest=", menus.map_screen.quest_house))
 	menus.map_screen.moved.connect(func() -> void: print("[V7] map cursor ", menus.map_screen.selected))

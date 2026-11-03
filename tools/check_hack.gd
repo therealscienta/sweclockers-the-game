@@ -195,8 +195,9 @@ func _check_data() -> void:
 		"hack_captcha_wrong", "hack_fake_name", "hack_finale_title", "hack_stats_fakes", "thread_sign_s5_open", "quest_h_title"]
 	for key in keys:
 		_expect(Loc.has(key), "text key %s exists" % key)
-	for series: Array in [["hack_wake", 2], ["hack_mod_brief", 6], ["hack_screen_note", 3], ["hack_grind_motive", 5], ["hack_bugs_log", 3],
-			["hack_epilogue", 7], ["hack_fake_spot", 3], ["enemy_fake_bark", 2], ["boss_gate_hit", 2]]:
+	for series: Array in [["hack_wake", 2], ["hack_mod_brief", 7], ["hack_screen_note", 3], ["hack_grind_motive", 5], ["hack_bugs_log", 3],
+			["hack_epilogue", 7], ["hack_fake_spot", 3], ["enemy_fake_bark", 2], ["boss_gate_hit", 2], ["hack_stammisen", 3],
+			["hack_stammisen_saklig", 3], ["hack_stammisen_snall", 3], ["hack_stammisen_syrlig", 3]]:
 		_expect(Loc.series(series[0]).size() == series[1], "%s has %d boxes (%d)" % [series[0], series[1], Loc.series(series[0]).size()])
 	_expect(Loc.text("boss_intro_battle", {"n": 5}) == "Boss 5 av 4", "the title card says Boss 5 av 4, on purpose")
 	_expect(Loc.text(_em.enemy_name_key("boss_gate")) == "Grindvakten" and Loc.text(_em.enemy_name_key("mod_fake")) == "Fejkmodden", "the plates name Grindvakten and Fejkmodden")
@@ -592,6 +593,9 @@ func _check_world() -> void:
 	var last: Array = _resolved.back()
 	_expect(last[0].get("zone_id") == "FAKE" and last[0].get("guard") == "fake_s" and last[0].get("area") == "S" and _hack.fights == fights_before + 1, "it is FAKE, his, at the town's rate (%s)" % str(last[0]))
 	_expect(_profile.has_flag("fake_s_down") and _hack.fakes_down() == 1, "the win marks him beaten")
+	_expect(await _until(func() -> bool: return _dialogue.active and _dialogue.current_speaker() == "Svar från M0deratorn", 3.0), "then Grindvakten replies as M0deratorn (%s)" % _dialogue.current_speaker())
+	_expect(String(_dialogue._box._text.text).ends_with("Sex till."), "six moderators left, he says (%s)" % String(_dialogue._box._text.text).replace("\n", "|"))
+	await _close_dialogue()
 	await _frames(3)
 	_expect(not _ow.room.objects.values().any(func(o: Dictionary) -> bool: return o.id == "fake_s") and _ow._guards.size() == GUARDS.size() - 1, "and he is gone from the map")
 	_expect(not _ow.locked, "the overworld is the player's again")
@@ -637,6 +641,30 @@ func _check_world() -> void:
 	await _close_dialogue()
 	_expect(_profile.has_flag("hack_s5_open") and not _em.running, "the right answer opens the door")
 	_expect(_ow._props.get_children().any(func(c: Node) -> bool: return c is Sprite2D and c.position == Vector2(51, 59) * 16 and (c as Sprite2D).texture == Art.tile("ov_door_building", "MAP")), "the boards are off")
+	_expect(await _until(func() -> bool: return _dialogue.active and _dialogue.current_speaker() == "Svar från M0deratorn", 3.0) and String(_dialogue._box._text.text).begins_with("Grattis till CAPTCHA:n."), "and Grindvakten replies to the CAPTCHA")
+	await _close_dialogue()
+	_expect(_profile.has_flag("hack_posted_fake") and _profile.has_flag("hack_posted_captcha"), "each reply once")
+	# The fridge's answer (the Doom quest of 1.3.0): right too, without the monitor.
+	_profile.set_flag("hack_s5_open", false)
+	_profile.set_flag("hack_note_read", false)
+	_profile.set_flag("item_key_kylskap")
+	_ow.start("MAP", Vector2i(51, 60), Vector2i.UP)
+	await _frames(2)
+	await _key(KEY_UP)
+	await _until(func() -> bool: return _dialogue.asking, 2.0)
+	await _until(func() -> bool: return _dialogue._box._choices.visible, 3.0)
+	if not _dialogue._box._choices.visible:
+		await _key(KEY_Z)
+		await _until(func() -> bool: return _dialogue._box._choices.visible, 3.0)
+	_expect(_choices() == [" Ja.", " Nej.", " Mitt kylskåp kör Doom.", " Tillbaka"], "with Kylskåpet in the bag its answer is listed (%s)" % str(_choices()))
+	await _answer(2)
+	await _until(func() -> bool: return _dialogue._box.visible and not _dialogue.asking, 2.0)
+	_expect(String(_dialogue._box._text.text).begins_with("Ett kylskåp kör Doom."), "and counts (%s)" % String(_dialogue._box._text.text).replace("\n", "|"))
+	await _close_dialogue()
+	await _frames(10)
+	_expect(_profile.has_flag("hack_s5_open") and not _dialogue.active, "the door opens, and no second reply")
+	_profile.set_flag("item_key_kylskap", false)
+	_profile.set_flag("hack_note_read")
 	await _step(KEY_UP)
 	_expect(await _until(func() -> bool: return _ow.room != null and _ow.room.id == "S5", 3.0), "and the player walks into S5")
 	_expect(_ow.room.objects.values().any(func(o: Dictionary) -> bool: return o.id == "grindvakten_s5"), "where Grindvakten waits")
@@ -675,6 +703,14 @@ func _check_flow() -> void:
 	_expect(_ow.room.id == "S1" and _ow.tile == Vector2i(3, 5), "in S1, on the floor")
 	await _close_dialogue()
 	_expect(not _ow.locked, "then the player is free")
+	_expect(_ending.screen._gate_role.text == "Kan den köra Crysis?", "the broken credits gave Grindvakten his Crysis question (%s)" % _ending.screen._gate_role.text)
+	_expect(_profile.has_flag("reveal_tone_saklig") and _ending.toned("hack_epilogue_4") == "hack_epilogue_4_saklig" and _ending.toned("hack_epilogue_5") == "hack_epilogue_5", "the reveal was answered Saklig, and the finale's box about Stammisen follows it")
+	_profile.set_flag("met_stammisen_s1")  # met at the start of the game, and his after-reveal talk heard: the act's talk is next
+	_profile.set_flag("heard_after_reveal")
+	_dialogue.start_for("stammisen_s1")
+	_expect(await _until(func() -> bool: return _dialogue.active, 1.0) and String(_dialogue._box._text.text).begins_with("Regel fyra gäller mig också."), "Stammisen answers in the reveal's tone (%s)" % String(_dialogue._box._text.text).replace("\n", "|"))
+	await _close_dialogue()
+	_expect(_profile.has_flag("heard_stammisen_hack"), "once")
 	await _key(KEY_Z)
 	_expect(await _until(func() -> bool: return _dialogue.active, 1.0), "A on the sofa: the Moderator's brief")
 	await _close_dialogue()
@@ -697,6 +733,8 @@ func _check_flow() -> void:
 	await _answer(2)
 	await _close_dialogue()
 	_expect(_profile.has_flag("hack_s5_open"), "the CAPTCHA answered from the monitor")
+	_expect(await _until(func() -> bool: return _dialogue.active and _dialogue.current_speaker() == "Svar från M0deratorn", 3.0), "Grindvakten replies to it")
+	await _close_dialogue()
 	await _wait(1.2)
 	_expect(_next_where(quests, "h") == "S5", "then S5 (%s)" % _next_where(quests, "h"))
 	# Boss 5 and the finale.
@@ -721,6 +759,7 @@ func _check_flow() -> void:
 	_expect(phases.has(&"title") and phases.has(&"epilogue") and phases.has(&"credits") and not phases.has(&"hack") and not phases.has(&"cliff"), "title card, epilogue, the credits whole, no hack (%s)" % str(phases))
 	_expect(cast.has(&"moderator") and not cast.has(&"troll") and not cast.has(&"stammisen"), "the Moderator walked in, and no troll was on the street (%s)" % str(cast.keys()))
 	_expect(screen.phase == &"stats" and _profile.has_flag("hack_done"), "then the statistics, and the act is marked done")
+	_expect(screen._gate_role.text == "Vanlig behörighet", "the credits whole gave Grindvakten his plain rights (%s)" % screen._gate_role.text)
 	_expect(screen.stats_lines.has("Falska moderatorer: 0/7"), "with the fake moderators beaten (%s)" % str(screen.stats_lines))
 	await _wait(0.7)
 	await _key(KEY_Z)

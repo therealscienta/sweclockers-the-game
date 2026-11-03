@@ -1282,6 +1282,14 @@ locked out behind the sofa, and the fake moderators are the act's threat. S1's K
 (`Session._drink_coffee` takes a room's `_hack` line over its `_reveal` line while `HackAct.running()`). An ending resumed after the
 reveal's answer (1.3.0: it starts at the title card) goes on into the act as a whole one does.
 
+**What builds on 1.3.0** (3 Nov, `docs/STORY.md` section 5): `HackAct._post(what)` shows one of Grindvakten's replies once
+(`hack_reply_<what>` under the tab `hack_reply_title`, the flag `hack_posted_<what>`, the signal `replied`) when the overworld is the
+player's again, after the first guard's win and after the CAPTCHA, as `Session._send_posts` does Stortrollet's; the CAPTCHA lists
+`hack_captcha_fridge` while `item_key_kylskap` is set, and it opens the door as the monitor's answer does; `Ending.toned(key)` (static)
+takes `<key>_<tone>` for the tone flag of the reveal's answer when the text has one, which the finale's epilogue uses; and
+`EndingScreen.show_credits(broken)` sets Grindvakten's role line, the Crysis question in the broken credits and `FINALE_GATE_ROLE`
+("Vanlig behörighet") in the whole ones. Stammisen's toned talk is three rows of `data/dialogues.csv` on the tone flags.
+
 **Battles.** `BattleRules` gained `mod_fake` (`trick_password`, the `exposed` flag) and `BossGate` (`scripts/modes/boss_gate.gd`,
 `BossRules.NUMBERS` `boss_gate: 5`); both are `docs/GDD-bosses.md` section 3.5. `B5` is a `boss` row of `data/encounters.csv`
 with the battle mode and no stage. The `page` rows `boss_gate:1` and `boss_gate:2` of `data/audio_routes.csv` pick the tunes.
@@ -1305,8 +1313,9 @@ tables, texts and sprites; the Falsk moderator and Grindvakten with forced dice;
 against the bands, and Grindvakten again against a player who wears the three side quests' gear (`PLAYER5_GIFTS`, from
 `balance_sim.gd -- --gifts=all`: 3 Nov, 100% won with 77% HP left against 52% without, Attack-only 10%; held under
 `GATE_GIFT_BAND`); the real `Main` with the act begun (who stands where, the Moderator away, S1's coffee, a guard's turn, line,
-spot, fight and flag, A on a guard, S5's boards, the CAPTCHA's three answers and Tillbaka, a save); the act as the game plays it
-from B4's clear with key presses to the finale's statistics, the quest on the Uppdrag and then the Avklarade tab, the Moderator
+spot, fight and flag and his reply, A on a guard, S5's boards, the CAPTCHA's three answers and Tillbaka, its reply, the fridge's
+answer, a save); the act as the game plays it from B4's clear with key presses to the finale's statistics, Stammisen in the
+reveal's tone, Grindvakten's credit line broken and whole, the quest on the Uppdrag and then the Avklarade tab, the Moderator
 back after it, and three load paths (an ending resumed after the reveal's answer, a 1.3 save, a quit in the finale). The fights of the game parts run as
 stub modes from a copy of the encounter table. `check_playthrough.gd` plays on through the act to the finale's question (the
 walk meets one or two guards; four seeds pass). `check_s2`, `s3`, `s4`, `s5`, `s6`, `s14`, `zones`, `characters`
