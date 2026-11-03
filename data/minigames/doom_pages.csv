@@ -1,2 +1,2 @@
 id,file,title,facing,par_sec,notes
-p1,p1.txt,mini_doom_p1_title,E,180,"Sida 1: Vitvarutråden. A stand-in layout for the engine (PR 1): seven foes of three kinds and three camps, four pickups, a door to rise, a locked door for Modkortet, a secret wall and the exit switch. PR 2 redraws it as the Vitvaror thread"
+p1,p1.txt,mini_doom_p1_title,E,120,"Sida 1: Vitvarutråden, the old appliance thread: the start (a klistrad tråd) with a secret closet, a corridor, the kitchen hall with steel pillars and fanboys of three camps, its secret pantry, the freezer hall and Modkortet's room, and the last room behind the locked door with the LÖST switch. 16 foes, 11 pickups, 2 secrets. Par 2:00, about twice the time the bot takes"

@@ -309,6 +309,14 @@ SFX = {
                   V(f=hz(midi("G4")), f2=hz(midi("G5")), dur=.17, at=.03, d=.125, dec=.12, v=.6),
                   V("n", f=30000, f2=9000, dur=.06, at=.02, dec=.025, v=.35),
                   V(f=hz(midi("E6")), dur=.1, at=.17, d=.25, dec=.07, v=.7)], lvl=.75),
+    # Fridge Doom (section 36): Isbitskanonen's shot, a pulse dropping from high to low with a crisp burst of noise and the tink of
+    # an ice cube; and the fridge booting, the relay's clunk, the compressor's low hum and a beep on its door screen.
+    "ice_shot": X([V(f=1800, f2=520, dur=.07, d=.125, dec=.04), V("n", f=40000, f2=18000, dur=.05, dec=.02, v=.6),
+                   V(f=hz(midi("E7")), dur=.08, at=.03, d=.5, dec=.03, v=.45)], lvl=.7),
+    "fridge_boot": X([V("n", f=9000, f2=2000, dur=.05, dec=.02, v=.7),
+                      V("t", f=hz(midi("A1")), dur=.7, at=.04, a=.08, dec=.5, am=(9, .4), v=.9),
+                      V("t", f=hz(midi("E2")), dur=.6, at=.06, a=.08, dec=.45, am=(9, .4), v=.5),
+                      V(f=1200, dur=.1, at=.52, d=.5, a=.001, v=.7)], lvl=.8),
 }
 
 
@@ -460,6 +468,19 @@ TRACKS = {
             " A6:4 F6:2 D6:2 A5:4 D6:2 F6:2 | G#6:4 F6:2 D6:2 B5:4 D6:2 F6:2 | B5:2 D6:2 E6:2 G#6:2 B6:4 G#6:2 E6:2 | E6:1 F6:1 E6:1 D#6:1 E6:4 B5:2 G#5:2 E5:4",
             "1358135813581358", "1.1.1.1.1.1.1.8.", "k.h.s.hhk.h.s.hx", over={0: dict(dr="chh.s.hhk.h.s.hx"), 7: dict(dr="k.s.k.s.ssssTTtt")}),
         A2=dict(CHASE_A, p2="1358135813581358", dr="k.hks.hhk.hks.hh"))),
+    # Fridge Doom (docs/GDD-tech.md section 36): a cold C minor loop for Kylskåpet's door screen. The bass climbs root, octave, fifth
+    # under a 25 % lead, B turns the lead into stabs over Ab and Bb, and each half ends on G7 back to the top. Nothing in it is from Doom.
+    "fridge_doom": dict(BASE, bpm=132, key="C minor", order="A B", motif="Fridge Doom: a cold, chugging minor loop with a stab bridge",
+                        inst=dict(p1="lead25", p2="arp", tr="bass"), sec=dict(
+        A=S("Cm Cm Ab Bb Cm Cm Fm G7",
+            "C5:2 Eb5:2 G5:4 F5:2 Eb5:2 D5:2 Eb5:2 | C5:4 .:2 G4:2 C5:2 D5:2 Eb5:4 | Ab5:3 G5:1 F5:2 Eb5:2 C5:4 Eb5:4 | D5:2 F5:2 Bb5:4 Ab5:2 G5:2 F5:4 |"
+            " G5:2 C6:2 Eb6:4 D6:2 C6:2 G5:4 | Eb6:3 D6:1 C6:2 Bb5:2 G5:4 Eb5:4 | F5:2 Ab5:2 C6:4 Bb5:2 Ab5:2 F5:4 | G5:2 B5:2 D6:4 F6:2 D6:2 B5:4",
+            "1358135813581358", "1.18.1.51.18.5..", "k.h.s.hkk.h.s.hh", over={0: dict(dr="c.h.s.hkk.h.s.hh")}),
+        B=S("Ab Bb Cm Cm Fm Ab G7 G7",
+            "@stac C6:1 .:1 C6:1 .:1 Eb6:2 C6:2 Ab5:4 .:4 | D6:1 .:1 D6:1 .:1 F6:2 D6:2 Bb5:4 .:4 | @lead25 Eb6:2 D6:2 C6:2 G5:2 Eb5:4 G5:4 |"
+            " C6:4 Bb5:2 G5:2 C6:8 | Ab5:2 C6:2 F6:4 Eb6:2 C6:2 Ab5:4 | Eb6:2 C6:2 Ab5:2 C6:2 Eb6:4 Ab6:4 | G6:4 F6:2 D6:2 B5:4 D6:2 F6:2 |"
+            " G6:2 F6:2 D6:2 B5:2 G5:4 .:4",
+            "1-3-5-8-5-3-1-3-", "1.1.1.1.5.5.8.5.", "k.hhs.h.k.hhs.hs", over={7: dict(dr="k.k.s.s.ttttTTss")}))),
     "victory": dict(BASE, bpm=140, key="D major", motif="8-bar victory jingle (one shot)", order="A", loop=False, sec=dict(
         A=S("D G A D Bm G A D",
             "D5:2 F#5:2 A5:4 F#5:2 A5:2 D6:4 | B5:2 D6:2 G6:4 D6:2 B5:2 G5:4 | E5:2 A5:2 C#6:4 E6:4 D6:2 C#6:2 | D6:6 A5:2 F#5:4 A5:4 |"

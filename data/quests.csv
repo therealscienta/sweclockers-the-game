@@ -2,7 +2,7 @@ id,start,notes,line
 s,always,Startsidan: the first quest. It starts with the game.,main
 m,fact:region:M|flag:seen_marknad_rules,"Marknad: starts on the first step into the town (region M), or in M1.",side
 f,fact:region:F,Dagens fynd: starts on the first step into the town (region F).,side
-d,fact:region:D|boss:1,"Stationära datorer: starts on the first step into the town (region D). The gate step (rank) is listed from the start, as Låst.",main
+d,fact:region:D|boss:1,"Stationära datorer: starts on the first step into the town (region D).",main
 g,fact:region:G|boss:2,Grafikkort: starts on the first step into the town (region G). The gate step is the boss before it.,main
 k,fact:region:K|boss:3,Kylning och överklockning: starts on the first step into the town (region K).,main
 o,fact:region:O|boss:4,Övriga ämnen: starts on the first step into the town (region O).,main

@@ -8,14 +8,16 @@ extends SceneTree
 ## grids: the raycaster against a fine march, doors, the locked door and Modkortet, the secret, the switch, sliding along a
 ## wall, the ice cubes (aim, cool-down, damage, a miss, dry), the foes (waking, chasing through a door and never through a
 ## locked one, melee, shots, infighting between camps and none within a camp), the pickups, god mode and the seeded dice.
-## `view`: the wall atlas of DoomView holds only palette colours, light row and dark row. `play`: tools/doom_bot.gd clears
-## page 1 on the real data for three seeds, without god mode. `main`: the real Main: F10 and the boot line, the fridge's own
-## pause box (Fortsätt, and Stäng av kylskåpet as a flee that costs nothing), the death box (start over, or switch off as a
-## fail that costs nothing), the first clear paying MD_CLEAR_LIKES and MD_CLEAR_POINTS once with its flag and record saved,
-## a replay paying nothing, the HP untouched, the Konami cheat, and the save's `minigames` section (and a save without it).
-## Each part ends with a mark, and a part that stops early fails the run. Prints "CHECK PASS" (exit 0), or every failure
-## (exit 1). The check uses its own save file. A `--script` run compiles before the autoloads exist, so the mode, the
-## Session and anything else that names one is met at run time (`load`, `get_node`).
+## `view`: the wall atlas of DoomView holds only palette colours, light row and dark row, and Isbitskanonen has its two
+## frames. `play`: tools/doom_bot.gd clears page 1 on the real data for three seeds without god mode, within the par as a
+## sharp player and at all as a clumsy one (slow to react, slow to turn, its aim off). `main`: the real Main: F10 and the
+## boot line, the fridge's own pause box (Fortsätt, and Stäng av kylskåpet as a flee that costs nothing), the death box
+## (start over, or switch off as a fail that costs nothing), the first clear paying MD_CLEAR_LIKES and MD_CLEAR_POINTS
+## once with its flag and record saved, a replay paying nothing, the HP untouched, the Konami cheat, and the save's
+## `minigames` section (and a save without it). Each part ends with a mark, and a part that stops early fails the run.
+## Prints "CHECK PASS" (exit 0), or every failure (exit 1). The check uses its own save file. A `--script` run compiles
+## before the autoloads exist, so the mode, the Session and anything else that names one is met at run time (`load`,
+## `get_node`).
 
 const PARTS: Array[String] = ["data", "rules", "view", "play", "main"]
 const SAVE_PATH := "user://check_minigame_doom.json"
@@ -304,7 +306,10 @@ func _check_cast() -> void:
 		return
 	var real := DoomSim.new(p1, _const(), 3)
 	var worst := 0.0
-	for origin: Vector2 in [real.pos, Vector2(13.3, 2.7), Vector2(4.2, 12.6)]:
+	var origins: Array[Vector2] = [real.pos]
+	for near: Vector2i in [Vector2i(real.map.cols / 2, real.map.rows / 4), Vector2i(real.map.cols * 3 / 4, real.map.rows * 5 / 6)]:
+		origins.append(_floor_near(real.map, near) + Vector2(0.3, 0.2))  # off the middle of a cell, so no ray runs along a grid line
+	for origin: Vector2 in origins:
 		for i in 120:
 			var ray := Vector2.from_angle(TAU * i / 120.0 + 0.013)
 			var hit := real.cast(origin, ray)
@@ -321,6 +326,16 @@ func _check_cast() -> void:
 			worst = maxf(worst, absf(float(hit.dist) - t))
 	_expect(worst < 0.002, "on page 1 every ray meets its wall where a fine march does (worst %.4f cells)" % worst)
 	_expect(not real.clear_line(real.pos, Vector2(13.5, 6.5)) and real.clear_line(real.pos, real.pos + Vector2(3.0, 0.0)), "a line through a wall is blocked, a line along the floor is clear")
+
+
+## The middle of the floor cell nearest `cell` on `page` (by rings of cells around it).
+func _floor_near(page: DoomMap, cell: Vector2i) -> Vector2:
+	for r in maxi(page.cols, page.rows):
+		for y in range(cell.y - r, cell.y + r + 1):
+			for x in range(cell.x - r, cell.x + r + 1):
+				if page.kind(Vector2i(x, y)) == "floor":
+					return Vector2(x, y) + Vector2(0.5, 0.5)
+	return page.start
 
 
 func _check_doors() -> void:
@@ -382,7 +397,8 @@ func _check_moving() -> void:
 func _check_shooting() -> void:
 	var sim := _sim(["111111111", "1@....t.1", "111111111"])
 	var troll: Dictionary = sim.foes[0]
-	_expect(sim.foes.size() == 1 and troll.state == &"idle" and troll.hp == 30, "the troll stands asleep with its 30 hp")
+	var troll_hp := int(DoomMap.thing_rows()["t"].hp)
+	_expect(sim.foes.size() == 1 and troll.state == &"idle" and troll.hp == troll_hp, "the troll stands asleep with its %d hp" % troll_hp)
 	sim.step(DT, {"fire": true})
 	var kinds: Array[String] = []
 	for event: Dictionary in sim.events:
@@ -405,7 +421,7 @@ func _check_shooting() -> void:
 	var width: float = _game.const_float("MD_AIM_WIDTH")
 	for off: float in [width * 0.8, width * 1.3]:
 		sim = _sim(["111111111", "1.......1", "1@......1", "1.......1", "111111111"])
-		sim.foes.append({"row": DoomMap.thing_rows()["t"], "pos": Vector2(5.5, 2.5 + off), "hp": 30, "state": &"idle", "cool": 0.0, "hurt": 0.0,
+		sim.foes.append({"row": DoomMap.thing_rows()["t"], "pos": Vector2(5.5, 2.5 + off), "hp": int(DoomMap.thing_rows()["t"].hp), "state": &"idle", "cool": 0.0, "hurt": 0.0,
 			"wake": 0.0, "target": -1, "path": [], "path_left": 0.0, "stuck": 0.0, "stuck_dir": Vector2.ZERO, "anim": 0.0})
 		sim.step(DT, {"fire": true})
 		var hits := sim.events.filter(func(e: Dictionary) -> bool: return e.kind == &"hit").size()
@@ -413,7 +429,7 @@ func _check_shooting() -> void:
 	# a wall stops the shot
 	sim = _sim(["111111111", "1@..1.t.1", "111111111"])
 	kinds = _run(sim, {"fire": true}, 0.1)
-	_expect(kinds.has("miss") and sim.foes[0].hp == 30, "a wall stands between the shot and the foe (%s)" % str(kinds))
+	_expect(kinds.has("miss") and sim.foes[0].hp == int(DoomMap.thing_rows()["t"].hp), "a wall stands between the shot and the foe (%s)" % str(kinds))
 
 
 func _check_foes() -> void:
@@ -425,7 +441,7 @@ func _check_foes() -> void:
 	_expect(sim.foes[0].pos == Vector2(6.5, 1.5), "and stands still for MD_WAKE_SEC")
 	kinds = _run(sim, {}, 4.0)
 	_expect(kinds.has("melee") and kinds.has("hurt") and sim.health < _game.const_int("MD_HEALTH"), "then walks up and hits (%s)" % str(kinds))
-	_expect(sim.health == _game.const_int("MD_HEALTH") - 8 * kinds.count("hurt"), "for its damage a hit (%d)" % sim.health)
+	_expect(sim.health == _game.const_int("MD_HEALTH") - int(DoomMap.thing_rows()["t"].damage) * kinds.count("hurt"), "for its damage a hit (%d)" % sim.health)
 	var health := sim.health
 	sim.god = true
 	kinds = _run(sim, {}, 3.0)
@@ -476,7 +492,7 @@ func _check_foes() -> void:
 	sim.foes[0].row = sim.foes[0].row.duplicate()
 	sim.foes[0].row.speed = 0.0
 	kinds = _run(sim, {}, 4.0)
-	_expect(sim.foes[0].hp == 12 and sim.foes[0].target == -1 and kinds.has("hurt"), "a chip passes a fanboy of its own camp and hits the player (%s)" % str(kinds))
+	_expect(sim.foes[0].hp == int(DoomMap.thing_rows()["i"].hp) and sim.foes[0].target == -1 and kinds.has("hurt"), "a chip passes a fanboy of its own camp and hits the player (%s)" % str(kinds))
 
 
 func _check_pickups() -> void:
@@ -542,6 +558,11 @@ func _check_view() -> void:
 	_expect(darker > image.get_width() * 8, "the dark row is darker (%d of %d pixels)" % [darker, image.get_width() * 16])
 	_expect(palette.has(DoomView.CEILING.to_html(false)) and palette.has(DoomView.FLOOR.to_html(false)), "the ceiling and the floor are palette colours")
 	_expect(is_equal_approx(view.focal, (DoomView.W / 2.0) / tan(deg_to_rad(_game.const_float("MD_FOV_DEG")) / 2.0)), "the focal length follows MD_FOV_DEG")
+	var idle := load(DoomView.WEAPON_SHEET) as Texture2D
+	var fire := load(DoomView.WEAPON_FIRE_SHEET) as Texture2D
+	_expect(idle != null and fire != null and idle.get_size() == fire.get_size() and idle.get_height() <= DoomView.H / 2, "Isbitskanonen has its two frames, one size, at most half the view tall")
+	if idle != null and fire != null:
+		_expect(idle.get_image().get_data() != fire.get_image().get_data(), "and the fire frame is not the idle one")
 	view.queue_free()
 
 
@@ -551,23 +572,28 @@ func _check_play() -> void:
 	var page := DoomMap.load_page("p1")
 	if page == null:
 		return
-	for seed_value in SEEDS:
+	for run in SEEDS.size() * 2:
+		var seed_value := SEEDS[run % SEEDS.size()]
+		var clumsy := run >= SEEDS.size()
 		var sim := DoomSim.new(page, _const(), seed_value)
 		var bot: RefCounted = _bot_script.new()
 		bot.setup(sim)
+		if clumsy:
+			bot.clumsy()
 		var kinds: Dictionary[String, int] = {}
 		while sim.time < PLAY_LIMIT_SEC and not sim.done and not sim.dead:
 			sim.step(DT, bot.input())
 			for event: Dictionary in sim.events:
 				kinds[String(event.kind)] = kinds.get(String(event.kind), 0) + 1
 			sim.events.clear()
-		print("[MD] bot seed %d: %s in %.1f s, health %d, ammo %d, kills %d/%d, items %d/%d, goals %s, events %s" % [
-			seed_value, "clear" if sim.done else ("dead" if sim.dead else "stuck"), sim.time, sim.health, sim.ammo, sim.kills, sim.foe_total(), sim.items,
+		print("[MD] %s bot seed %d: %s in %.1f s, health %d, ammo %d, kills %d/%d, items %d/%d, goals %s, events %s" % [
+			"clumsy" if clumsy else "sharp", seed_value, "clear" if sim.done else ("dead" if sim.dead else "stuck"), sim.time, sim.health, sim.ammo, sim.kills, sim.foe_total(), sim.items,
 			sim.item_total(), str(bot.goals), str(kinds)])
-		_expect(sim.done, "seed %d: the bot clears page 1 without god mode (%s at %.1f s, %s)" % [seed_value, "dead" if sim.dead else "stuck", sim.time, str(sim.pos)])
-		_expect(bot.goals.has("key") and bot.goals.back() == "exit", "seed %d: it fetched Modkortet before the switch (%s)" % [seed_value, str(bot.goals)])
-		_expect(sim.time <= page.par_sec * 2.0, "seed %d: in less than twice the par time (%.1f s)" % [seed_value, sim.time])
-		_expect(kinds.get("hurt", 0) > 0 and kinds.get("kill", 0) > 0, "seed %d: the page fights back, and is fought" % seed_value)
+		var who := "%s bot, seed %d" % ["clumsy" if clumsy else "sharp", seed_value]
+		_expect(sim.done, "%s: clears page 1 without god mode (%s at %.1f s, %s)" % [who, "dead" if sim.dead else "stuck", sim.time, str(sim.pos)])
+		_expect(bot.goals.has("key") and bot.goals.back() == "exit", "%s: fetched Modkortet before the switch (%s)" % [who, str(bot.goals)])
+		_expect(clumsy or sim.time <= page.par_sec, "%s: within the par time (%.1f s)" % [who, sim.time])
+		_expect(kinds.get("hurt", 0) > 0 and kinds.get("kill", 0) > 0, "%s: the page fights back, and is fought" % who)
 
 
 # ---- part 5: the real Main ----
@@ -645,7 +671,7 @@ func _check_main() -> void:
 	# the first clear pays once, sets the flag and keeps the record
 	var rank: int = _profile.rank
 	var paid := await _clear()
-	_expect(paid.outcome == "clear" and paid.likes == _game.const_int("MD_CLEAR_LIKES") and paid.points == _game.const_int("MD_CLEAR_POINTS"), "the first clear pays MD_CLEAR_LIKES and MD_CLEAR_POINTS (%s)" % str(paid))
+	_expect(paid.get("outcome") == "clear" and paid.get("likes") == _game.const_int("MD_CLEAR_LIKES") and paid.get("points") == _game.const_int("MD_CLEAR_POINTS"), "the first clear pays MD_CLEAR_LIKES and MD_CLEAR_POINTS (%s)" % str(paid))
 	await _settle()
 	_expect(_profile.likes == likes + _game.const_int("MD_CLEAR_LIKES") and _profile.points == points + _game.const_int("MD_CLEAR_POINTS"), "into the profile (%d, %d)" % [_profile.likes, _profile.points])
 	_expect(_profile.hp == hp or _profile.rank > rank and _profile.hp == _profile.max_hp, "with the HP untouched, unless the inlägg ranked the player up, which heals as always (%d, rank %d)" % [_profile.hp, _profile.rank])
@@ -658,7 +684,7 @@ func _check_main() -> void:
 	# a replay pays nothing and shows the record
 	likes = _profile.likes
 	var again := await _clear(true)
-	_expect(again.outcome == "clear" and again.likes == 0 and again.points == 0, "a replay pays nothing (%s)" % str(again))
+	_expect(again.get("outcome") == "clear" and again.get("likes") == 0 and again.get("points") == 0, "a replay pays nothing (%s)" % str(again))
 	await _settle()
 	_expect(_profile.likes == likes and int(session.mini_games.records["mini_doom:p1"].clears) == 2, "and counts a second clear")
 	_expect(float(session.mini_games.records["mini_doom:p1"].best_sec) <= first_best, "and the best time never gets worse")
@@ -706,12 +732,14 @@ func _clear(replay := false) -> Dictionary:
 	_expect(mode.first_clear != replay, "the mode knows whether this is the first clear (%s)" % mode.first_clear)
 	await _frames(3)
 	var exit: Vector2i = mode.sim.map.cells_of("exit")[0]
-	mode.sim.pos = Vector2(exit) + Vector2(1.5, 0.5)
-	mode.sim.angle = PI
+	for way: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:  # the floor in front of the switch, facing it
+		if mode.sim.map.kind(exit + way) == "floor":
+			mode.sim.pos = Vector2(exit + way) + Vector2(0.5, 0.5)
+			mode.sim.angle = Vector2(-way).angle()
 	mode.input_source = func() -> Dictionary: return {"move": 1.0}
 	_expect(await _until(func() -> bool: return mode._tally.visible, 3.0), "walking into the switch shows the tally")
 	var text: String = (mode._tally.get_child(0) as Label).text
-	_expect(text.begins_with(Loc.text("mini_doom_tally_title")) and text.contains(Loc.text("mini_doom_tally_par", {"time": "3:00"})), "the tally names the page cleared and its par (%s)" % text.replace("\n", " / "))
+	_expect(text.begins_with(Loc.text("mini_doom_tally_title")) and text.contains(Loc.text("mini_doom_tally_par", {"time": mode.clock(mode.sim.map.par_sec)})), "the tally names the page cleared and its par (%s)" % text.replace("\n", " / "))
 	_expect(text.contains(Loc.text("mini_doom_tally_best", {"time": ""}).strip_edges()) == replay, "and the record only once there is one")
 	await _press(&"btn_a")
 	_expect(_resolved.size() == count, "A within the guard does not end it")

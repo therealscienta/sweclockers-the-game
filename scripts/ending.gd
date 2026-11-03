@@ -18,7 +18,8 @@ extends Node
 ## two places. `EncounterManager.resolved` for a cleared B4 starts it while the screen is still covered by the fade, so the
 ## overworld never shows in between. `Save.loaded` starts it for a game whose save holds boss 4 but not the flag
 ## `ending_done` (the player quit during the ending, or the save is from before this existed). The flag is set when the
-## statistics are reached, so a replayed B4 or a later load does not play it again. A save that saw the ending before the reveal
+## statistics are reached, so a replayed B4 or a later load does not play it again; an ending resumed after the reveal was
+## answered (`reveal_seen`) starts at the title card, so the answer is never asked twice. A save that saw the ending before the reveal
 ## existed (1.2 and older: `ending_done` without `reveal_seen`) gets the reveal and the cliffhanger alone when it is loaded
 ## (`play_reveal`).
 ##
@@ -60,13 +61,17 @@ const REVEAL: Array[Array] = [
 	["ending_reveal_why_4", "stammisen", ""],
 	["ending_reveal_why_5", "stammisen", ""],
 ]
-## The answer to Stammisen in each tone, the game's last choice (none of them fails), and the verdict after any of them.
+## The answer to Stammisen in each tone, the game's last choice (none of them fails).
 const REVEAL_TONES: Dictionary[StringName, Array] = {
 	&"saklig": [["ending_reveal_saklig_1", "player"], ["ending_reveal_saklig_2", "moderator"], ["ending_reveal_saklig_3", "stammisen"]],
 	&"syrlig": [["ending_reveal_syrlig_1", "player"], ["ending_reveal_syrlig_2", "stammisen"]],
 	&"snall": [["ending_reveal_snall_1", "player"], ["ending_reveal_snall_2", "stammisen"], ["ending_reveal_snall_3", "player"], ["ending_reveal_snall_4", "stammisen"]],
 }
-const REVEAL_END: Array[Array] = [["ending_reveal_verdict", "moderator"], ["ending_reveal_bye", "stammisen"]]
+## After any tone: the verdict, the Moderator's word to the player he once chased from Stortrollet's door, and Stammisen's
+## last line.
+const REVEAL_END: Array[Array] = [
+	["ending_reveal_verdict", "moderator"], ["ending_reveal_mod_cleared", "moderator"], ["ending_reveal_bye", "stammisen"],
+]
 ## The finale's restore (1.4.0), in REVEAL's shape: the Moderator walks in, Grindvakten owns up, the site is the members' again.
 const RESTORE: Array[Array] = [
 	["", "", "beat"],
@@ -185,7 +190,8 @@ func play() -> void:
 	started.emit()
 	await get_tree().process_frame  # the audio director returns to the area's tune at the end of this frame; the ending's comes after
 	_music()
-	await _reveal()
+	if not Profile.has_flag(FLAG_REVEAL):  # an ending picked up after a quit past the answer goes on at the title card
+		await _reveal()
 	await screen.show_title_card()
 	var boxes := Loc.series("ending_epilogue")
 	for i in boxes.size():
@@ -299,7 +305,8 @@ func _restore() -> void:
 
 
 ## Twist A, before the title card: the beaten Stortrollet pulls off his troll face and Stammisen is under it, the Moderator
-## names the crime, he tells why, and the player answers in a tone. Sets `reveal_seen` and the tone's flag, and saves.
+## names the crime, he tells why, and the player answers in a tone. Sets `reveal_seen` and the tone's flag (and clears the other
+## two, so a save holds one answer), and saves.
 func _reveal() -> void:
 	screen.show_reveal()
 	for line: Array in REVEAL:
@@ -319,7 +326,8 @@ func _reveal() -> void:
 	reveal_tone = Dialogue.TONES[clampi(index, 0, Dialogue.TONES.size() - 1)]
 	for line: Array in REVEAL_TONES[reveal_tone] + REVEAL_END:
 		await screen.say(Loc.text(line[0]), _speaker(line[1]))
-	Profile.set_flag(FLAG_TONE + String(reveal_tone))
+	for tone: StringName in REVEAL_TONES:
+		Profile.set_flag(FLAG_TONE + String(tone), tone == reveal_tone)
 	Profile.set_flag(FLAG_REVEAL)
 	Save.autosave()
 

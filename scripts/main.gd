@@ -102,6 +102,7 @@ func _ready() -> void:
 	# The autosave, unless there is none or a new game is asked for; with the title first the player's pick starts the game.
 	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
 	menus.map_target = quests.map_target  # the map screen's "!" is the next step of the main line (V7)
+	session.moderation.been_in = func(house: String) -> bool: return quests.has_fact("house:" + house)  # a save of 1.2 that was in O3 is not stopped at its door
 	menus.begin(overworld, session, _fade, title_first)
 	quests.toast.connect(func(kind: StringName, text: String) -> void: print("[S14] toast ", kind, " ", text.replace("\n", "|")))
 	quests.quest_started.connect(func(id: String) -> void: print("[S14] quest started ", id))

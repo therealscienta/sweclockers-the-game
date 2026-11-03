@@ -36,6 +36,10 @@ const CURSOR_X := 8
 const TEXT_X := 18
 const RIGHT_EDGE := 296
 const ARROW_X := 298
+## A text row keeps a glyph of room before its right-hand text; a label that would run into it is cut and ends with `ELLIPSIS`
+## (`fit_text`), and the card under the list carries the whole name.
+const ROW_GAP := 8
+const ELLIPSIS := "…"
 const CARD_GAP := 2
 ## An item icon on a card: 16x16 at the card's left edge, up so that its foot clears the first line of the card's left column,
 ## and the headline moves right by `ITEM_ICON_SHIFT` to make room.
@@ -369,7 +373,7 @@ func _redraw() -> void:
 				color = Palette.MIST
 			elif row.get("dim", false):
 				color = Palette.STEEL
-			_row_labels[i].text = String(row.get("label", ""))
+			_row_labels[i].text = fit_text(String(row.get("label", "")), row_room(row))
 			_row_rights[i].text = String(row.get("right", ""))
 			_row_labels[i].add_theme_color_override(&"font_color", color)
 			_row_rights[i].add_theme_color_override(&"font_color", color)
@@ -424,6 +428,25 @@ func _draw_strip(i: int, row: Dictionary, selected: bool) -> void:
 	title.clip_text = true
 	for label in [title, price]:
 		label.add_theme_color_override(&"font_color", color)
+
+
+## The width a text row has for its label: from where the label starts to `ROW_GAP` short of its right-hand text, or to the
+## right edge when it has none.
+func row_room(row: Dictionary) -> float:
+	var right := String(row.get("right", ""))
+	var x := TEXT_X if row.get("selectable", true) else CURSOR_X
+	return RIGHT_EDGE - x - (text_width(right) + ROW_GAP if right != "" else 0.0)
+
+
+## `text` as it fits in `room` px: whole, or cut after a character and ended with `ELLIPSIS` (a whole name once ran into
+## "Utrustad" on the equipment list and neither could be read).
+func fit_text(text: String, room: float) -> String:
+	if text_width(text) <= room:
+		return text
+	var cut := text.length()
+	while cut > 0 and text_width(text.left(cut).strip_edges(false, true) + ELLIPSIS) > room:
+		cut -= 1
+	return text.left(cut).strip_edges(false, true) + ELLIPSIS
 
 
 ## The width a title has on a strip beside `price`: what the titles of the listings are checked against.

@@ -90,7 +90,8 @@ ui_pickup_item,Du tog {item}.,One-time overworld pickup.,36
 ui_pickup_collectible,Ett samlarobjekt!\n{item},Pickup of a collectible.,72
 ui_pickup_full,Väskan är full.\n{item} blev kvar.,Pickup refused because the 12 stacks are full; the pickup stays.,72
 ui_coffee_use,"Du dricker en kopp.\nFull HP igen.","Kaffemaskin used: full heal, free and unlimited. Statuses only exist inside a battle, so the line does not mention them.",72
-ui_coffee_use_s1,Kaffet är kallt. Stammisen har stått\nhär länge. Full HP igen.,"Kaffemaskin used in S1, Startsidan's pinned thread (session.gd picks ui_coffee_use_<room>, else ui_coffee_use). Echoes Stammisen's idle line about cold coffee. Keeps Full HP igen.",72
+ui_coffee_use_s1,Kaffet är kallt. Stammisen har stått\nhär länge. Full HP igen.,"Kaffemaskin used in S1, Startsidan's pinned thread (session.gd picks ui_coffee_use_<room>, else ui_coffee_use). Echoes Stammisen's idle line about cold coffee. Keeps Full HP igen. Until the reveal: after it ui_coffee_use_s1_reveal plays (session.gd picks the _reveal key once reveal_seen is set).",72
+ui_coffee_use_s1_reveal,Kaffet är varmt. Stammisen bjuder.\nFull HP igen.,"Kaffemaskin used in S1 after the reveal of twist A (flag reveal_seen): the coffee is warm at last, as Stammisen says (npc_hub_stammisen_after_reveal_2) and the epilogue shows (ending_epilogue_7), and he pays, as he offered (ending_reveal_bye). Keeps Full HP igen.",72
 ui_coffee_use_m1,"Begagnat kaffe, inget kvitto.\nFull HP igen.","Kaffemaskin used in M1, Marknad's pinned thread: second-hand coffee without a receipt, the Marknad tell.",72
 ui_coffee_use_f1,Dagens fynd: gratis kaffe. Gäller\nså långt lagret räcker.\nFull HP igen.,"Kaffemaskin used in F1, Fyndtrådar's pinned thread: the deal-thread small print.",108
 ui_coffee_use_d1,Kaffet är beige. Det smakar 1997.\nFull HP igen.,"Kaffemaskin used in D1, Stationära datorer's pinned thread. Beige and 1997 are Beigetornet, boss 1.",72

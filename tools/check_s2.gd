@@ -123,6 +123,7 @@ func _check_data() -> void:
 		for room: RoomData in first:  # Session reads ui_coffee_use_<room> first; each pinned thread's machine has its own line
 			var own := "ui_coffee_use_" + room.id.to_lower()
 			_expect(Loc.has(own) and Loc.text(own).ends_with(Loc.text("ui_coffee_use").get_slice("\n", 1)), "%s: its Kaffemaskin has its own line (%s) that still says the HP is full" % [room.id, own])
+			_expect(not Loc.has(own + "_reveal") or Loc.text(own + "_reveal").ends_with(Loc.text("ui_coffee_use").get_slice("\n", 1)), "%s: so does its line after the reveal" % room.id)
 	_expect(not _rooms["K2"].tiles_of("~").is_empty() and not _rooms["K3"].tiles_of("~").is_empty(), "K2 has vents and K3 has pool tiles")
 	# thread titles: every house names its thread and its section, and the three threads of two floors say so
 	var paged: Array[String] = []

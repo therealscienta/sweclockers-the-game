@@ -113,7 +113,8 @@ func _check_house_npcs() -> void:
 		# Twist A: the seeds play before the reveal, and the second look (flag reveal_seen) after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_8"], ["npc_hub_rules_reveal"]],
 		["joke_s2", ["met_rules_s2", "reveal_seen"], ["npc_hub_rules_8", "npc_hub_rules_reveal"], []],
-		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_login", "npc_hub_bugs_reveal"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "boss_2"], ["npc_hub_bugs_login", "npc_hub_bugs_7", "npc_hub_bugs_8"], ["npc_hub_bugs_reveal"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "boss_4", "reveal_seen"], ["npc_hub_bugs_reveal", "npc_hub_bugs_troll"], ["npc_hub_bugs_login"]],
 		["joke_m3", ["met_wanted_m3"], ["npc_marknad_wanted_alt"], ["npc_marknad_wanted_reveal"]],
 		["joke_m3", ["met_wanted_m3", "reveal_seen"], ["npc_marknad_wanted_alt", "npc_marknad_wanted_reveal"], []],
@@ -122,12 +123,16 @@ func _check_house_npcs() -> void:
 		["stammisen_o1", ["met_stammisen_o1"], ["npc_ovriga_stammisen_slip"], []],
 		["stammisen_o1", ["met_stammisen_o1", "boss_4"], [], ["npc_ovriga_stammisen_slip"]],
 		["newbie_s3", ["met_newbie_s3", "newbie_s3_done", "boss_4", "reveal_seen"], ["npc_hub_newbie_react_troll", "npc_hub_newbie_react_reveal"], []],
+		# Stammisen's coffee is cold until the reveal, warm after it (epilogue box 7), so his cold-coffee line stops.
+		["stammisen_s1", ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint"], ["npc_hub_stammisen_idle_2"], []],
+		["stammisen_s1", ["met_stammisen_s1", "news_s1_done", "heard_after_news_s1", "heard_konami_hint", "reveal_seen", "heard_after_reveal"], ["npc_hub_stammisen_idle_1"], ["npc_hub_stammisen_idle_2"]],
 		# The hack cliffhanger's seeds, and the line after it.
 		["joke_s2", ["met_rules_s2"], ["npc_hub_rules_9"], []],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_admin"], ["npc_hub_bugs_glitch"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "hack_teased"], ["npc_hub_bugs_admin", "npc_hub_bugs_glitch"], []],
 		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
-		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "reveal_seen"], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"], []],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2"], ["npc_grafikkort_grind_after_gpu"], ["npc_grafikkort_grind_reveal"]],
+		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "boss_3", "reveal_seen"], ["npc_grafikkort_grind_reveal"], ["npc_grafikkort_grind_after_gpu"]],
 		# The hack act (1.4.0): Regelryttaren and Buggrapportören while it runs, and Buggrapportören's line after it (past his Doom suggestion).
 		["joke_s2", ["met_rules_s2", "hack_on"], ["hack_rules"], []],
 		["joke_s2", ["met_rules_s2", "hack_on", "boss_5"], [], ["hack_rules"]],
@@ -227,6 +232,17 @@ func _check_house_npcs() -> void:
 	_expect(String(after["kind"]) == "boxes" and String(after["text"]) == "npc_hub_stammisen_after_reveal" and String(after["sets"]) == "heard_after_reveal", "stammisen_s1: after the reveal he says so once (%s)" % after["text"])
 	d.flags["heard_after_reveal"] = true
 	_expect(String(d._find_row("stammisen_s1")["text"]) != "npc_hub_stammisen_after_reveal", "and then not again")
+	# Stammisen in O1 after the reveal, where the ending hands the player back: two boxes once (boss 3's thread was his
+	# question, the trolls were never all his), then his rotation again.
+	d.flags.clear()
+	d.flags["met_stammisen_o1"] = true
+	_expect(String(d._find_row("stammisen_o1")["kind"]) == "rotate", "stammisen_o1: before the reveal his rotation")
+	d.flags["reveal_seen"] = true
+	var after_o1: Dictionary = d._find_row("stammisen_o1")
+	_expect(String(after_o1["kind"]) == "boxes" and String(after_o1["text"]) == "npc_ovriga_stammisen_after_reveal" and String(after_o1["sets"]) == "heard_o1_after_reveal", "stammisen_o1: after the reveal he says so once (%s)" % after_o1["text"])
+	_expect(Loc.series("npc_ovriga_stammisen_after_reveal").size() == 2, "in two boxes")
+	d.flags["heard_o1_after_reveal"] = true
+	_expect(String(d._find_row("stammisen_o1")["kind"]) == "rotate", "and then not again")
 	d.flags.clear()
 	_house_npcs_done = true
 
@@ -414,10 +430,11 @@ func _check_flows() -> void:
 	d.flags["heard_after_news_s1"] = true
 	d.flags["help_s2_done"] = true
 	d.flags["heard_konami_hint"] = true
-	var entries: Array[String] = []  # what the row can say with the S2 help post closed
+	var entries: Array[String] = []  # what the row can say with the S2 help post closed (an entry with a condition plays while it holds)
 	for item in String(d._find_row("stammisen_s1")["text"]).split(" ", false):
-		if not item.contains("|"):
-			entries.append(Loc.text(item))
+		var parts := item.split("|", true, 1)
+		if parts.size() == 1 or d._when_holds(parts[1].replace("+", " ")):
+			entries.append(Loc.text(parts[0]))
 	var last := ""
 	var distinct := {}
 	for i in entries.size() * 2:

@@ -32,6 +32,7 @@ const KEYS: Array[String] = [
 	"mod_name", "mod_warning", "mod_moved", "mod_bark_1", "mod_bark_2", "mod_bark_3", "thread_locked_mod", "thread_o1_title_locked",
 	"thread_o2_title_locked", "mod_escape_building", "mod_escape_road", "mod_escape_reward", "mod_catch", "ban_title", "ban_reason",
 	"ban_until", "ban_cost", "mod_invincible", "npc_ovriga_stammisen_hint_derail", "mod_guard_o3", "thread_o3_title_locked", "ban_reason_o3",
+	"ban_cost_free",
 ]
 const CONSTANTS := {
 	"MOD_SPAWN_STEPS": 8.0, "MOD_WAIT_SEC": 0.6, "MOD_STEP_SEC": 0.30, "MOD_SPEEDUP_SEC": 3.0, "MOD_SPEEDUP_STEP": 0.01,
@@ -312,6 +313,9 @@ func _check_data() -> void:
 	_expect(_em.defeat_cost(100) == 25 and _em.defeat_cost(900) == 60, "a battle defeat still costs 25 percent, at most 60")
 	var lose: Dictionary = _em.rewards_for({"kind": "mod", "mode": "ban"}, {"likes": 200}, {"outcome": "lose", "tier": "", "hp": 1, "likes_delta": 0, "points_delta": 0, "items_gained": [], "items_lost": []})
 	_expect(lose.likes == -80 and lose.points == 0 and lose.respawn, "the manager takes 80 of 200 Likes for a ban, no Points, and wakes the player (%s)" % str(lose))
+	var free: Dictionary = _em.rewards_for({"kind": "mod", "mode": "ban", "free": true}, {"likes": 200}, {"outcome": "lose", "tier": "", "hp": 1, "likes_delta": 0, "points_delta": 0, "items_gained": [], "items_lost": []})
+	_expect(free.likes == 0 and free.points == 0 and free.respawn, "a free ban (the chase from a guarded door) takes no Likes and still wakes the player (%s)" % str(free))
+	_expect(_em.ban_likes({"kind": "mod", "free": true}, 200) == 0 and _em.ban_likes({"kind": "mod"}, 200) == 80, "and the notice is told the same number")
 	# the sounds: a row for every event the director plays, every target a sound of the table
 	var routes := {}
 	for row in CsvTable.rows("res://data/audio_routes.csv"):
@@ -329,16 +333,17 @@ func _check_data() -> void:
 ## The ban notice with the most Likes in its cost line, laid out by the engine: no line is wider than the panel less its margins and no line
 ## sits on another or on the panel's bottom edge.
 func _check_notice() -> void:
-	for reason in ["ban_reason"] + GUARDED.map(func(id: String) -> String: return "ban_reason_" + id.to_lower()):
-		await _check_notice_with(reason)
+	await _check_notice_with("ban_reason", false)
+	for id in GUARDED:  # a catch after a guarded door is free, and its cost line says so
+		await _check_notice_with("ban_reason_" + id.to_lower(), true)
 
 
-## The notice with the reason `reason` (the ctx key a catch passes; the derail one when it has none).
-func _check_notice_with(reason: String) -> void:
+## The notice with the reason `reason` (the ctx key a catch passes; the derail one when it has none), free or at the most it costs.
+func _check_notice_with(reason: String, free: bool) -> void:
 	var scene := load("res://scenes/modes/ban.tscn") as PackedScene
 	var node = scene.instantiate()
 	root.add_child(node)
-	node.begin({"ban_likes": 120, "hp": 1} if reason == "ban_reason" else {"ban_likes": 120, "hp": 1, "reason": reason})
+	node.begin({"ban_likes": 120, "hp": 1} if reason == "ban_reason" else {"ban_likes": 0, "hp": 1, "reason": reason, "free": free})
 	await process_frame
 	var panel: Rect2 = node.PANEL
 	var margin: float = node.MARGIN
@@ -346,6 +351,8 @@ func _check_notice_with(reason: String) -> void:
 	_labels_under(node, labels)
 	_expect(labels.size() == 5, "the ban notice has five labels: the heading, the reason, how long, the cost and the arrow (%d)" % labels.size())
 	_expect(labels.any(func(l: Label) -> bool: return l.text == Loc.text(reason)), "the notice gives the reason %s" % reason)
+	var cost := Loc.text("ban_cost_free") if free else Loc.text("ban_cost", {"likes": 120})
+	_expect(labels.any(func(l: Label) -> bool: return l.text == cost), "and the cost '%s'" % cost)
 	var rects: Array[Rect2] = []
 	for label in labels:
 		var wide := label.get_minimum_size().x
@@ -694,14 +701,21 @@ func _check_flow() -> void:
 	await _advance_to(Loc.text("mod_escape_reward", {"points": 30}))
 	_expect(_box_text() == Loc.text("mod_escape_reward", {"points": 30}) and p.points == points + 30, "the first escape in a save pays 30 Points (%d -> %d)" % [points, p.points])
 	await _close_dialogue()
-	_expect(p.has_flag("mod_warned"), "an escape keeps the warning")
+	_expect(not p.has_flag("mod_warned"), "an escape clears the warning: he lost them (30 Oct)")
 
-	# 5: the next front door chases at once; the escape on the road pays nothing
+	# 5: after an escape the next front door takes them in and warns again, and only the one after it chases; the escape on the road pays
+	# nothing and clears the warning too
 	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
 	await _run([o1.door])
 	await _wait_for(func() -> bool: return _dialogue.active)
-	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "with the warning kept, the next front door moves the post at once (%s)" % _box_text().replace("\n", " / "))
+	_expect(_ow.room.id == "O1" and p.has_flag("mod_warned") and _box_text() == Loc.text("mod_warning"), "after an escape O1's door takes them in and he warns again, though they have been in (%s: %s)" % [_ow.room.id, _box_text().replace("\n", " / ")])
+	await _close_dialogue()
+	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o1.door])
+	await _wait_for(func() -> bool: return _dialogue.active)
+	_expect(_ow.room.id == "MAP" and _box_text() == Loc.text("mod_moved"), "warned again, the next front door moves the post (%s)" % _box_text().replace("\n", " / "))
 	await _close_dialogue()
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
 	_expect(_ow.room.id == "MAP" and _ow.tile == o1.landing and _ow.sign_key("sign_o1") == "thread_o1_title_locked", "out of O1 they stand at its landing, its door now locked")
@@ -717,9 +731,11 @@ func _check_flow() -> void:
 	_expect(_audio.current_music() == _director.area_track(_ow.room.area), "and the map's tune comes back (%s)" % _audio.current_music())
 	await _close_dialogue()
 	_expect(p.points == points, "the second escape pays nothing (%d -> %d)" % [points, p.points])
+	_expect(not p.has_flag("mod_warned"), "and the road escape clears the warning too")
 	_expect(_ow.sign_key("sign_o1") == "thread_sign_o1", "and the house is open again")
 
 	# 6: with the invincibility on, the catch is a joke and nothing is lost
+	p.set_flag("mod_warned")
 	p.set_flag("mod_seen_o2")  # a house they have been in (the escape above may have gone to O3)
 	p.set_flag("invincible")
 	var likes: int = p.likes
@@ -782,7 +798,9 @@ func _check_flow() -> void:
 	# 9 (1.3.0): Stortrollet's door. The first time there the Moderator stops the player, warned or not, and chases them from O3's landing;
 	# a catch there is banned for its own reason; after one chase the door is a door
 	var o3 := _front("O3")
+	var quests := _main.get_node("Quests")
 	p.set_flag("mod_seen_o3", false)  # the escape of step 4 may have gone into O3, which counts as having been through its door
+	quests._facts.erase("house:O3")  # and the quest log noted the house
 	_expect(not p.has_flag("mod_seen_o3") and not p.has_flag("boss_4") and _ow.mod_guards.call("O3"), "a game that has not been to Stortrollet's door is guarded there")
 	p.add_likes(200 - p.likes)
 	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
@@ -805,18 +823,20 @@ func _check_flow() -> void:
 	if _ban_up():
 		var guard_texts := _labels(_em.mode_node)
 		_expect(guard_texts.has(Loc.text("ban_reason_o3")) and not guard_texts.has(Loc.text("ban_reason")), "for suspected troll feeding, not for off topic after a warning (%s)" % str(guard_texts))
+		_expect(guard_texts.has(Loc.text("ban_cost_free")) and not guard_texts.has(Loc.text("ban_cost", {"likes": 80})), "and it takes no Likes, as the notice says (%s)" % str(guard_texts))
 		await _wait(0.6)
 		await _press(&"btn_a")
 	await _wait_for(func() -> bool: return not _em.running and _ow.room.id != "MAP", 10.0)
-	_expect(p.likes == 120 and _ow.room.id == "O1", "the ban costs as any other and wakes them at the Kaffemaskin (%d Likes, %s)" % [p.likes, _ow.room.id])
+	_expect(p.likes == 200 and _ow.room.id == "O1", "the ban keeps their Likes and wakes them at the Kaffemaskin (%d Likes, %s)" % [p.likes, _ow.room.id])
 	_expect(not _ow.mod_guards.call("O3"), "after one chase, caught or not, he no longer guards the door")
 	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
 	await _run([o3.door])
 	await _wait_for(func() -> bool: return _ow.room.id == "O3" and not _ow.is_fading())
 	_expect(_ow.room.id == "O3" and not _ow.chasing and not _dialogue.active, "and the door takes them in (%s)" % _ow.room.id)
-	# the next catch after a derail stop is banned for the derail reason again
+	# the next catch after a derail stop is banned for the derail reason again, and costs Likes again
 	p.set_flag("mod_warned")
+	p.add_likes(200 - p.likes)
 	_ow.start("MAP", o1.door + Vector2i.DOWN, Vector2i.UP)
 	await _frames(2)
 	await _run([o1.door])
@@ -826,12 +846,13 @@ func _check_flow() -> void:
 	await _wait_for(func() -> bool: return _ow.chasing and not _ow.is_fading())
 	await _wait_for(func() -> bool: return _ban_up(), 12.0)
 	if _ban_up():
-		_expect(_labels(_em.mode_node).has(Loc.text("ban_reason")), "a catch after a derail link is banned for off topic again")
+		_expect(_labels(_em.mode_node).has(Loc.text("ban_reason")) and _labels(_em.mode_node).has(Loc.text("ban_cost", {"likes": 80})), "a catch after a derail link is banned for off topic again, at the price of one")
 		await _wait(0.6)
 		await _press(&"btn_a")
 	else:
 		_expect(false, "a player who stands still after a derail link is caught and banned")
 	await _wait_for(func() -> bool: return not _em.running and _ow.room.id != "MAP", 10.0)
+	_expect(p.likes == 120, "and it takes 80 of their 200 Likes (%d)" % p.likes)
 	# any way in counts: a house he guards is seen once the player has been through its door (an escape from another chase, say)
 	p.set_flag("mod_seen_o3", false)
 	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
@@ -843,6 +864,16 @@ func _check_flow() -> void:
 	p.set_flag("boss_4")
 	_expect(not _ow.mod_guards.call("O3"), "a game that has beaten boss 4 is not guarded at Stortrollet's door")
 	p.set_flag("boss_4", false)
+	# nor a save of 1.2 that was inside his hall: the quest log has the house, the flag is not set
+	quests._facts.erase("house:O3")
+	_expect(_ow.mod_guards.call("O3"), "with neither the flag nor the house in the quest log he guards the door again")
+	quests.note("house:O3")
+	_expect(not _ow.mod_guards.call("O3"), "a game whose quest log has been inside O3 is not guarded at its door")
+	_ow.start("MAP", o3.door + Vector2i.DOWN, Vector2i.UP)
+	await _frames(2)
+	await _run([o3.door])
+	await _wait_for(func() -> bool: return _ow.room.id == "O3" and not _ow.is_fading(), 5.0)
+	_expect(_ow.room.id == "O3" and not _ow.chasing and not _dialogue.active, "and the door takes them in (%s)" % _ow.room.id)
 	_main.queue_free()
 	await process_frame
 

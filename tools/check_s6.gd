@@ -568,6 +568,21 @@ func _check_session() -> void:
 	_expect(hud._notice_left == 0.0 and p.hp == 1, "a step that costs nothing says nothing")
 	p.heal_full()
 
+	# S1's Kaffemaskin: Stammisen's cold coffee until the reveal, his warm one after it.
+	_ow.start("S1", Vector2i(2, 2), Vector2i.UP)
+	await _tap(&"btn_a")
+	await _frames(2)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == Loc.text("ui_coffee_use_s1"), "S1's Kaffemaskin says its own line (%s)" % _dialogue._box.get_node("%Text").text)
+	await _close_dialogue()
+	await _frames(2)
+	p.set_flag("reveal_seen")
+	await _tap(&"btn_a")
+	await _frames(2)
+	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == Loc.text("ui_coffee_use_s1_reveal"), "after the reveal its coffee is warm (%s)" % _dialogue._box.get_node("%Text").text)
+	await _close_dialogue()
+	await _frames(2)
+	p.set_flag("reveal_seen", false)
+
 	# The Kaffemaskin: full HP, a rest point, a line of text and a save.
 	p.hp = 3
 	_ow.start("D1", Vector2i(2, 2), Vector2i.UP)
