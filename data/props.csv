@@ -285,6 +285,10 @@ S4,6,1,112,reading desk (screen and binders),2,2
 S4,2,2,127,plant,1,1
 S4,3,0,156,window,,
 S4,5,0,157,clock,,
+S5,2,1,112,reading desk (screen and binders),2,2
+S5,6,1,114,reading desk (plant and screen),2,2
+S5,1,0,172,Like poster,,
+S5,5,0,157,clock,,
 M2,3,3,112,market stall,2,2
 M2,9,3,116,glass case of used parts,2,2
 M2,1,0,122,string of lights,,

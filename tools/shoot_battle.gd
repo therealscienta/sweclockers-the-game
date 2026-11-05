@@ -2,12 +2,13 @@
 extends SceneTree
 ## Not a check: takes screenshots of the battle screen in the real engine, one per enemy, so a layout or a sprite can be seen
 ## in place. Needs a renderer: xvfb-run -a godot --path . --rendering-method gl_compatibility --script res://tools/shoot_battle.gd -- --out=<dir> [enemy ...]
-## (no enemy ids = all eight; a boss_ id fights its boss battle and shoots its poses too). The enemy plays its first line, then the shot is taken once the intro typed out; `hurt` also
+## (no enemy ids = all eight; a boss_ id fights its boss battle and shoots its poses too; `mod_fake`, the hack act's Falsk moderator, fights at
+## level 10 as on the map). The enemy plays its first line, then the shot is taken once the intro typed out; `hurt` also
 ## takes the hit pose of both sides, and `fx` plays an attack so the spark and the damage number are in the frame.
 
-const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll"]
+const BOSSES: Array[String] = ["boss_beige", "boss_gpu", "boss_psu", "boss_troll", "boss_gate"]
 ## The area whose room a boss's link is in, which is the area the fight reports (and so the backdrop it stands on).
-const BOSS_AREAS: Array[String] = ["D", "G", "K", "O"]
+const BOSS_AREAS: Array[String] = ["D", "G", "K", "O", "S"]
 const ENEMIES: Array[String] = ["troll_bait", "troll_pedant", "troll_whiner", "bot_spam", "bot_scalper", "fan_intal", "fan_amdo", "fan_nvidja"]
 
 var _out := "user://shots"
@@ -38,7 +39,7 @@ func _initialize() -> void:
 		if boss:
 			em.start({"kind": "boss", "stage_id": "B%d" % (BOSSES.find(id) + 1), "mode": "battle", "level": 1, "enemy_id": id, "seed": 5, "area": BOSS_AREAS[BOSSES.find(id)]})
 		else:
-			em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 3, "enemy_id": id, "seed": 5, "area": "S"})
+			em.start({"kind": "wild", "zone_id": "S2", "mode": "battle", "level": 10 if id == "mod_fake" else 3, "enemy_id": id, "seed": 5, "area": "S"})
 		await _wait(func() -> bool: return em.mode_node != null, 30.0)
 		var battle: Node = em.mode_node
 		await _wait(func() -> bool: return false, 1.5)

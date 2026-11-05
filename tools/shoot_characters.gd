@@ -68,6 +68,7 @@ func _case(name: String, room: String, tile: Vector2i, face: Vector2i, pair: boo
 		_ow.queue_free()
 		await process_frame
 	_ow = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
+	_ow.object_present = Callable(load("res://scripts/hack_act.gd"), "present")  # the hack act's people only while it runs (1.4.0)
 	root.add_child(_ow)
 	_ow.set_process(false)  # nothing animates: a board's frame or an NPC's idle cannot differ between the two shots
 	await process_frame

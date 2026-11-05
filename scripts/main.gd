@@ -87,9 +87,15 @@ func _ready() -> void:
 	ending.name = "Ending"
 	add_child(ending)
 	ending.begin(overworld, quests, toast, menus, _fade)
+	var hack := HackAct.new()  # the act after the credits (1.4.0): the fake moderators, the CAPTCHA of S5, boss 5; the finale is Ending's
+	hack.name = "HackAct"
+	add_child(hack)
+	hack.begin(overworld, _fade)
+	ending.act = hack
 	var session := Session.new()
 	session.name = "Session"
 	session.inventory = inventory
+	session.door_owner = hack.owns_door
 	add_child(session)
 	# Till titelskärmen (`Menus.arrive_covered`) always lands on the title, whatever the page URL asks for.
 	var title_first: bool = bool(show_title) if show_title != null else Menus.arrive_covered or _wants_title()
@@ -97,6 +103,7 @@ func _ready() -> void:
 	session.begin(overworld, $Ui/Hud, _wants_new_game(), not title_first)
 	menus.map_target = quests.map_target  # the map screen's "!" is the next step of the main line (V7)
 	session.moderation.been_in = func(house: String) -> bool: return quests.has_fact("house:" + house)  # a save of 1.2 that was in O3 is not stopped at its door
+	session.moderation.away = func() -> bool: return HackAct.running()  # locked out during the hack act: no warning, move or guarded door
 	menus.begin(overworld, session, _fade, title_first)
 	quests.toast.connect(func(kind: StringName, text: String) -> void: print("[S14] toast ", kind, " ", text.replace("\n", "|")))
 	quests.quest_started.connect(func(id: String) -> void: print("[S14] quest started ", id))
@@ -105,6 +112,10 @@ func _ready() -> void:
 	ending.finished.connect(func(choice: StringName) -> void: print("[S14] ending chose ", choice))
 	ending.screen.phase_changed.connect(func(phase: StringName) -> void: print("[S14] ending phase ", phase))
 	ending.screen.box_shown.connect(func(index: int) -> void: print("[S14] ending box ", index + 1))
+	hack.began.connect(func() -> void: print("[H] act began"))
+	hack.answered.connect(func(right: bool) -> void: print("[H] captcha ", "right" if right else "wrong"))
+	hack.replied.connect(func(what: String) -> void: print("[H] reply ", what))
+	overworld.guard_spotted.connect(func(object: Dictionary) -> void: print("[H] spotted ", object.id))
 	menus.map_screen.shown.connect(func(house: String, player_in: String) -> void: print("[V7] map open ", house, " in=", player_in, " quest=", menus.map_screen.quest_house))
 	menus.map_screen.moved.connect(func() -> void: print("[V7] map cursor ", menus.map_screen.selected))
 	menus.map_screen.closed.connect(func() -> void: print("[V7] map closed"))
@@ -214,6 +225,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	Audio.sfx_played.connect(func(id: StringName, pitch: float) -> void: print("[S10] sfx ", id, " ", pitch))
 	# S14 (tools/smoke_s14_web.cjs): start the ending at once, and log what the quest log holds.
 	var ending_play := JavaScriptBridge.create_callback(func(_args: Array) -> void: (get_node("Ending") as Ending).play())
+	# 1.4.0: the finale of the hack act at once (the restore, the title card, the epilogue, the credits, the statistics, the question).
+	var finale_play := JavaScriptBridge.create_callback(func(_args: Array) -> void: (get_node("Ending") as Ending).play_finale())
 	var quest_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		var quests_node := get_node("Quests") as Quests
 		var parts: Array[String] = []
@@ -238,7 +251,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 		var node := EncounterManager.mode_node as MiniDoom
 		if node != null and node.sim != null:
 			print("[MD] state phase=%d x=%.2f y=%.2f angle=%.2f health=%d ammo=%d kills=%d time=%.1f" % [node.phase, node.sim.pos.x, node.sim.pos.y, node.sim.angle, node.sim.health, node.sim.ammo, node.sim.kills, node.sim.time]))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, quest_state, state, pad_state, mini_doom, doom_state])
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, finale_play, quest_state, state, pad_state, mini_doom, doom_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -257,6 +270,7 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.music = play_music
 	api.volume = set_volume
 	api.endingPlay = ending_play
+	api.finalePlay = finale_play
 	api.questState = quest_state
 	api.state = state
 	api.padState = pad_state

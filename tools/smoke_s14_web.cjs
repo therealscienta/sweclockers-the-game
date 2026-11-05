@@ -2,8 +2,9 @@
 // toast of the first quest; the pause menu has Uppdrag and the log (the list, Logg, a quest in detail) answers the keys; a step
 // into Marknad starts a quest and says so; boss 4 down and the page reloaded with ?continue plays the ending from the load
 // (the reveal of twist A read through with A, which answers the tone question with its first row; title card, seven boxes,
-// credits, the hacked notice, Fortsättning följer..., statistics, the question), Utforska Sajten igen frees the overworld, a second visit does not
-// repeat the ending, and the other answer, Till titelskärmen, goes back to the title.
+// credits, the hacked notice, Fortsättning följer...) goes on into the hack act of 1.4.0 (the wake in S1, then the overworld is free), a
+// second visit repeats neither, the act's finale (on demand: the restore, title card, epilogue, credits whole, statistics, the question)
+// ends with Utforska Sajten igen freeing the overworld, and a second finale's other answer, Till titelskärmen, goes back to the title.
 // Run: GODOT=/path/to/godot tools/build.sh web, then NODE_PATH=$(npm root -g) node tools/smoke_s14_web.cjs [outdir]   (needs the playwright package)
 const http = require("http");
 const fs = require("fs");
@@ -130,42 +131,69 @@ async function waitFor(text, ms = 60000, times = 1) {
 	await sleep(1800);
 	await shot("13-to-be-continued");
 	await press("KeyZ", 300);
-	expect(await waitFor("[S14] ending phase stats", 8000), "and the statistics follow");
-	await sleep(1200);
-	await shot("14-stats");
-	await press("KeyZ", 600);
-	expect(await waitFor("[S14] ending phase end", 8000), "A leaves the statistics for the last question");
-	await shot("15-the-end");
-	await press("KeyZ", 300);
-	expect(await waitFor("[S14] ending chose roam", 8000), "Utforska Sajten igen is the first answer");
-	await sleep(1200);
-	await shot("16-roam");
+	// 1.4.0: the story goes on. The player wakes in Startsidan's pinned thread for the hack act, and the statistics wait for its finale.
+	expect(await waitFor("[H] act began", 8000), "A leaves Fortsättning följer... for the hack act");
+	expect(await waitFor("[S2] room S1", 5000), "the player wakes in Startsidan's pinned thread");
+	expect(count("[S14] ending phase stats") === 0, "and the statistics wait for the finale");
+	// The wake's two boxes, each read out before A (the Moderator stands to the right, so no A after the second box).
+	await sleep(3000);
+	await shot("14-wake");
+	await press("KeyZ", 2500);
+	await press("KeyZ", 1500);
 	logs = logs.filter((l) => !l.startsWith("[S2] step"));
 	for (const key of ["ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"]) await press(key, 600);
-	expect(count("[S2] step") > 0, "the overworld is free again: the arrow keys step");
+	expect(count("[S2] step") > 0, "after the wake the overworld is free: the arrow keys step");
+	await shot("16-act");
 
-	// 5. A second visit does not repeat the ending.
+	// 5. A second visit repeats neither the ending nor the wake.
 	await sleep(2500);
 	logs = [];
 	await page.goto(`${base}?log_steps&test_hooks&continue`);
 	expect(await waitFor("[S2] ready"), "the page booted a third time");
 	await sleep(4000);
 	expect(count("[S14] ending started") === 0, "the ending does not play twice");
+	expect(count("[H] act began") === 0, "nor does the wake");
 	await hook("questState");
 	await sleep(300);
 	expect(last("[S14] quests").includes("o:"), `the log came back with the save (${last("[S14] quests")})`);
 
-	// 6. The other answer: Till titelskärmen.
-	await hook("endingPlay");
-	expect(await waitFor("[S14] ending phase reveal", 5000), "the ending starts on demand, on the reveal");
-	// A through the reveal and the boxes, B through the credits (A does not skip them), A through the notice and the rest.
-	for (let i = 0; i < 160 && count("[S14] ending phase end") === 0; i++) {
-		await page.keyboard.press(count("[S14] ending phase credits") > 0 && count("[S14] ending phase hack") === 0 ? "KeyX" : "KeyZ");
-		await sleep(450);
-	}
+	// 6. The finale (boss 5's first clear, on demand here): the restore, the title card, the epilogue, the credits whole (B skips them),
+	// the statistics and the last question; Utforska Sajten igen frees the overworld.
+	const finale = async (what) => {
+		await hook("finalePlay");
+		expect(await waitFor("[S14] ending phase restore", 5000), `${what}: the finale starts on the restore`);
+		for (let i = 0; i < 160 && count("[S14] ending phase stats") === 0; i++) {
+			await page.keyboard.press(count("[S14] ending phase credits") > 0 ? "KeyX" : "KeyZ");
+			await sleep(450);
+		}
+		expect(count("[S14] ending phase title") > 0 && count("[S14] ending phase epilogue") > 0 && count("[S14] ending phase credits") > 0,
+			`${what}: the title card, the epilogue and the credits come`);
+		expect(count("[S14] ending phase hack") === 0, `${what}: the credits do not break this time`);
+		expect(count("[S14] ending phase stats") > 0, `${what}: the statistics follow`);
+	};
+	logs = [];
+	await finale("first");
+	await sleep(1200);
+	await shot("17-stats");
+	await press("KeyZ", 600);
+	expect(await waitFor("[S14] ending phase end", 8000), "A leaves the statistics for the last question");
+	await shot("18-the-end");
+	await press("KeyZ", 300);
+	expect(await waitFor("[S14] ending chose roam", 8000), "Utforska Sajten igen is the first answer");
+	await sleep(1200);
+	await shot("19-roam");
+	logs = logs.filter((l) => !l.startsWith("[S2] step"));
+	for (const key of ["ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"]) await press(key, 600);
+	expect(count("[S2] step") > 0, "the overworld is free again: the arrow keys step");
+
+	// 7. The other answer: Till titelskärmen.
+	await sleep(1000);
+	logs = [];
+	await finale("again");
+	for (let i = 0; i < 20 && count("[S14] ending phase end") === 0; i++) await press("KeyZ", 450);
 	expect(count("[S14] ending phase end") > 0, "the last question comes");
 	await press("ArrowDown", 300);
-	await shot("17-the-end-title-row");
+	await shot("20-the-end-title-row");
 	await press("KeyZ", 300);
 	expect(await waitFor("[S14] ending chose title", 5000), "the second answer is Till titelskärmen");
 	expect(await waitFor("[S11] title", 8000), "and the game goes back to the title");

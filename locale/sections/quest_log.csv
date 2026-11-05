@@ -44,6 +44,10 @@ quest_n_talk,Prata med Nya medlemmen.,Step: talk to the new member in S3 (Ny med
 quest_n_marknad,"Läs ""Handla säkert på Marknad"".","Step: step into M1, the pinned thread of Marknad (thread_m1_title: keep the two in step).",36
 quest_n_shops,Prata med Unet och Webhallon.,Step: talk to the two store reps of Fyndtrådar (F3 and F2).,36
 quest_n_report,Gå tillbaka till Nya medlemmen.,Step: go back to the new member in S3 for the report.,36
+quest_h_title,Hacket,Quest title of the hack act (1.4.0): it starts when the player wakes after Fortsättning följer...,24
+quest_h_brief,Prata med Moderatorn i Startsidan.,Step: the real Moderator behind the sofa of S1.,36
+quest_h_screen,Läs Grindvaktens skärm.,Step: the monitor at Grindvakten's post in G2.,36
+quest_h_captcha,Klara CAPTCHA:n i Startsidan.,"Step: answer the CAPTCHA at the door of S5, Nya funktioner.",36
 quest_doom_title,Kan den köra Doom?,Quest title of the optional Doom quest from Buggjägaren in S4: the low-end twin of quest_g_title (Kan den köra Crysis?).,24
 quest_doom_talk,Prata med Buggjägaren.,"Doom quest step: talk to Buggjägaren in S4 (Förslag och buggrapporter), who files the Doom suggestion.",36
 quest_doom_find,Hitta en maskin som orkar Doom.,"Doom quest step: find Kylskåpet at the closed gate of Modifikationer. Says what, not where, and not that it is a fridge: Buggjägaren only hints (sök där ingen söker, prova stängda grindar) and Överklockaren gives the place. Uses his word orkar from the request.",36

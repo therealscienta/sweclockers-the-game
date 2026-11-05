@@ -1,7 +1,7 @@
 # res://tools/check_s2.gd
 extends SceneTree
 ## Headless S2 check. Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_s2.gd
-## Part 1 checks the data of the 26 house rooms (docs/GDD-tech.md section 25). Part 2 drives the Overworld with real input actions.
+## Part 1 checks the data of the 27 house rooms (26, and Nya funktioner, S5, of the hack act) (docs/GDD-tech.md section 25). Part 2 drives the Overworld with real input actions.
 ## Exits 1 and lists every failure; prints "S2 CHECK PASS" when all checks hold.
 ## Waits count game seconds (the summed process delta), so the result is the same with or without --fixed-fps.
 
@@ -58,7 +58,7 @@ func _expect(ok: bool, what: String) -> void:
 # ---- part 1: data ----
 
 func _check_data() -> void:
-	_expect(_rooms.size() == 26 and _all.size() == 27, "26 house rooms and the map in rooms.csv (%d, %d)" % [_rooms.size(), _all.size()])
+	_expect(_rooms.size() == 27 and _all.size() == 28, "27 house rooms and the map in rooms.csv (%d, %d)" % [_rooms.size(), _all.size()])
 	var door_rows := 0
 	var ids: Dictionary[String, bool] = {}
 	for id in _rooms:
@@ -116,7 +116,7 @@ func _check_data() -> void:
 		_expect(room.safe == room.tiles_of("Z").is_empty() or room.zone == "all", "%s: Z lanes only in a house with a hidden zone (%s)" % [id, room.zone])
 		_expect(room.zone != "hidden" or not room.tiles_of("Z").is_empty(), "%s: a hidden zone has its Z lanes" % id)
 		_check_reachable(room)
-	_expect(door_rows == 33, "33 door, stairs and boss link rows inside the houses: 23 ways out, 6 stairs, 4 boss links (%d)" % door_rows)
+	_expect(door_rows == 35, "35 door, stairs and boss link rows inside the houses: 24 ways out, 6 stairs, 5 boss links (%d)" % door_rows)
 	for area in "SMFDGKO":
 		var first := _rooms.values().filter(func(r: RoomData) -> bool: return r.area == area and r.safe and r.objects.values().any(func(o: Dictionary) -> bool: return o.kind == "kaffe"))
 		_expect(not first.is_empty(), "area %s has a safe house with a Kaffemaskin" % area if area != "F" else "F1 has the Kaffemaskin")

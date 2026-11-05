@@ -87,7 +87,9 @@ func _check_data() -> void:
 			if atom in [RoomData.GATE_LOCKED, RoomData.GATE_LOCKED_ROAD]:  # never opens: the front of a locked house, the end of a stub
 				_expect(row.room == "MAP", "door %s %s,%s: a gate that never opens is on the map" % [row.room, row.col, row.row])
 				continue
-			_expect(kind in ["boss", "rank", "flag", "item"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
+			_expect(kind in ["boss", "rank", "flag", "item", "soon"], "door %s %s,%s: gate atom '%s' has a known kind" % [row.room, row.col, row.row, atom])
+			if kind == "soon":  # 1.4.0: the boarded front of a house the story opens (class H), on the map; check_s14 holds its flag to a quest step
+				_expect(row.room == "MAP" and row.kind == "house" and not arg.is_empty(), "door %s %s,%s: a soon gate is the front of a house on the map, with a flag" % [row.room, row.col, row.row])
 			if kind == "item":  # V8: a key item handed over, named in the notice "Krävs: Turbostolen."
 				_expect(Loc.has("item_%s_name" % arg) and not _profile.gate_need(atom).is_empty(), "gate atom '%s' names an item with a name and a notice" % atom)
 			if kind == "rank":
@@ -489,10 +491,11 @@ func _check_session() -> void:
 	await _wait(0.4)
 	_expect(_dialogue.active and _dialogue._box.get_node("%Text").text == "Krävs: besegra GrillForce Ugn 9000.\nKrävs: rangen Entusiast.", "and then both, one to a line (%s)" % _dialogue._box.get_node("%Text").text)
 	await _close_dialogue()
-	# A locked house says a line of its own under the same heading (`thread_<id>_locked`, V9).
+	# A locked house says a line of its own under the same heading (`thread_<id>_locked`, V9), and so does the house the story opens (class
+	# H, 1.4.0) until it does.
 	var locked_checked := 0
 	for house: Dictionary in CsvTable.rows("res://data/houses.csv"):
-		if String(house["class"]) != "L":
+		if not String(house["class"]) in ["L", "H"]:
 			continue
 		var locked_near := _near(_ow.room, Vector2i(int(house["col"]), int(house["row"])))
 		_ow.start("MAP", locked_near.tile, locked_near.facing)
@@ -503,7 +506,7 @@ func _check_session() -> void:
 		_expect(_dialogue.active and _dialogue.current_speaker() == "Ingen behörighet" and _dialogue._box.get_node("%Text").text == Loc.text(own_key), "pushing the door of %s says it (%s)" % [house["id"], _dialogue._box.get_node("%Text").text])
 		await _close_dialogue()
 		locked_checked += 1
-	_expect(locked_checked == 5, "all five locked houses were pushed (%d)" % locked_checked)
+	_expect(locked_checked == 5, "all five locked houses (four, and the one the hack act opens) were pushed (%d)" % locked_checked)
 	_ow.start("MAP", boss_near.tile, boss_near.facing)
 	p.clear_boss(1)
 	_expect(not _ow._lock_sprites[boss_door].visible, "clearing boss 1 takes the barrier away without a room change")

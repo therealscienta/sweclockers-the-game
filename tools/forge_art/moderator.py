@@ -8,7 +8,8 @@ or upper neighbour is empty turns steel, the light from the top left of docs/ART
 He stands on the 16x24 skeleton of docs/ART-BIBLE.md section 12.2: the cowl on rows 0 to 11, the robe on rows 11 to 22, the feet
 on row 23. Frames: `walk_d`, `walk_u`, `walk_r`, `walk_l` (2 each: the robe sits on the ground, then lifts 1 px and the hammer
 drops 1 px) and `swing` (the hammer slammed down in front, with the thud). `walk_l` is `walk_r` mirrored, so the build can use it
-or flip east.
+or flip east. `idle` (the front and a blink) is his stand as a person in a thread (`Art.npc`), where the hack act of 1.4.0 hides him.
+The fake moderators of that act are these frames in other colours (hackers.py).
 """
 from forge_art.pix import Asset, Canvas, flip_h
 
@@ -106,7 +107,13 @@ def swing() -> list[str]:
     return c.rows()
 
 
+def blink() -> list[str]:
+    """The front frame with the eyes shut, the second frame of his idle (1.4.0: he stands in S1 as a person of the hack act)."""
+    return [row.replace("8", "0") for row in front(False)]
+
+
 ov_moderator = Asset("ov_moderator", {
+    "idle": [front(False), blink()],
     "walk_d": [front(False), front(True)],
     "walk_u": [back(False), back(True)],
     "walk_r": [right(False), right(True)],

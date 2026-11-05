@@ -1,7 +1,9 @@
 # res://tools/check_playthrough.gd
 extends SceneTree
 ## Headless playthrough check (M6, the balance pass): a bot plays the game from the title to the ending on the real thing, so the
-## numbers of the balance pass are proven end to end and not only by the model of `tools/balance_sim.gd`.
+## numbers of the balance pass are proven end to end and not only by the model of `tools/balance_sim.gd`. Since 1.4.0 it plays on through
+## the hack act (docs/STORY.md section 5): the Moderator behind the sofa, Grindvakten's monitor, the CAPTCHA at S5, the fake moderators
+## the walk meets, boss 5 and the finale to its question.
 ##
 ## Run: godot --headless --fixed-fps 60 --path . --script res://tools/check_playthrough.gd [-- --seed=N --policy=attack|careful --set=NAME=V,NAME=V]
 ## The seed (default SEED) is the dice of the walk, the fights (their flavour dice too) and the market, so a seed plays the same
@@ -131,6 +133,7 @@ var _inventory: Node
 var _market: Node
 var _community: Node
 var _ending: Node
+var _hack: Node
 var _news: Dictionary = {}
 var _help: Dictionary = {}
 var _started: Array[StringName] = []
@@ -177,8 +180,10 @@ func _initialize() -> void:
 		await _check_career()
 	if _parts.has("career"):
 		await _check_ending()
+	if _parts.has("ending"):
+		await _check_act()
 	_cleanup()
-	for part in ["title", "career", "ending"]:
+	for part in ["title", "career", "ending", "act"]:
 		_expect(_parts.has(part), "the %s part ran to its end (a script error stops it early)" % part)
 	if _failures.is_empty():
 		print("PLAYTHROUGH CHECK PASS (seed %d, policy %s)" % [_seed, _policy_kind])
@@ -227,6 +232,7 @@ func _check_title() -> void:
 	_market = _main.get_node("Market")
 	_community = _main.get_node("Community")
 	_ending = _main.get_node("Ending")
+	_hack = _main.get_node("HackAct")
 	_ending.screen.phase_changed.connect(func(phase: StringName) -> void: _phases.append(phase))
 	_menus.started.connect(func(kind: StringName) -> void: _started.append(kind))
 	_em.started.connect(_on_started)
@@ -1091,6 +1097,19 @@ func _steer(stage: Node, bot: RefCounted) -> void:
 func _check_ending() -> void:
 	_expect(_ending.plays == 1, "the ending started once, with the clear of B4 (%d)" % _ending.plays)
 	var screen: Node = _ending.screen
+	await _play_ending(screen)
+	_expect(not _ending.running and _profile.has_flag("hack_on"), "the ending ran to Fortsättning följer... and the hack act began")
+	_expect(_phases == [&"reveal", &"title", &"epilogue", &"credits", &"hack", &"cliff"], "its parts came in order, the statistics kept for the finale (%s)" % str(_phases))
+	_expect(_profile.has_flag("reveal_seen") and _profile.has_flag("reveal_tone_saklig") and _profile.has_flag("hack_teased"), "the reveal was answered with the first tone (Saklig), and the cliffhanger seen")
+	_expect(_profile.has_flag("ending_done"), "the ending is marked as seen")
+	await _settle()  # reads the wake
+	_expect(not _ow.locked and _ow.room.id == "S1", "and the player wakes in S1, free (%s)" % _ow.room.id)
+	_mark("end")
+	_parts["ending"] = true
+
+
+## The ending's screen, or the finale's, to its end: A through the boxes, B through the credits, the first answer at the question.
+func _play_ending(screen: Node) -> void:
 	var until := _clock.seconds + 400.0
 	while _ending.running and _clock.seconds < until:
 		if screen.phase == &"credits":
@@ -1100,14 +1119,37 @@ func _check_ending() -> void:
 		else:
 			await _tap_key(&"btn_a")
 		await _frames(4)
-	_expect(not _ending.running and _ending.choice == &"roam", "the ending ran to its question and the player stayed (%s)" % str(_ending.choice))
-	_expect(_phases == [&"reveal", &"title", &"epilogue", &"credits", &"hack", &"cliff", &"stats", &"end"], "its parts came in order (%s)" % str(_phases))
-	_expect(_profile.has_flag("reveal_seen") and _profile.has_flag("reveal_tone_saklig") and _profile.has_flag("hack_teased"), "the reveal was answered with the first tone (Saklig), and the cliffhanger seen")
-	_expect(_profile.has_flag("ending_done"), "the ending is marked as seen")
+
+
+# ---- part 4: the hack act (1.4.0) ----
+
+## The act the way a player who listens plays it: the Moderator's brief behind the sofa of S1, Grindvakten's monitor in G2, the CAPTCHA at
+## S5's boarded door answered from it, boss 5 fought with the policy, and the finale to its question. The fake moderators by the roads
+## see the bot as they would see a player, so the walk fights some of them.
+func _check_act() -> void:
+	var fights0: int = _stats.fights
+	await _use_object("S1", "act_mod", _flow_plain)
+	_expect(_profile.has_flag("hack_briefed"), "the Moderator behind the sofa gave the brief")
+	await _use_object("G2", "grind_screen", _flow_plain)
+	_expect(_profile.has_flag("hack_note_read"), "Grindvakten's monitor was read")
+	_mark("monitor")
+	var front: Vector2i = _ow.room_of("MAP").houses["S5"].door
+	if await _travel("MAP", [front + Vector2i.DOWN]):
+		await _tap(&"btn_up")  # the boarded door asks the CAPTCHA
+		await _flow_plain([2])  # Nej, men den kör Doom.
+	_expect(_profile.has_flag("hack_s5_open"), "the CAPTCHA was answered and S5 is open")
+	_phases.clear()
+	await _do_stage("S5", "B5")
+	_expect(_ending.finales == 1, "boss 5 started the finale (%d)" % _ending.finales)
+	await _play_ending(_ending.screen)
+	_expect(not _ending.running and _ending.choice == &"roam", "the finale ran to its question and the player stayed (%s)" % str(_ending.choice))
+	_expect(_phases == [&"restore", &"title", &"epilogue", &"credits", &"stats", &"end"], "its parts came in order (%s)" % str(_phases))
+	_expect(_profile.has_flag("hack_done") and _profile.has_boss(5), "boss 5 is down and the act is marked done")
 	await _settle()
 	_expect(not _ow.locked, "and the overworld is free again")
-	_mark("end")
-	_parts["ending"] = true
+	print("[PLAY] the act: %d fights on the way (fake moderators), %d of %d fake moderators beaten" % [int(_stats.fights) - fights0, _hack.fakes_down(), _hack.fakes_total()])
+	_mark("finale")
+	_parts["act"] = true
 
 
 # ---- report ----

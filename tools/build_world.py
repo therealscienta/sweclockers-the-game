@@ -38,9 +38,10 @@ TOWNS = {
     "O": (3, 3, 17, 12, ["O1", "O2", 3], ["O3", 3]),
 }
 PLAZA_W = 10
-# id: (size, class, up, landmark)
+# id: (size, class, up, landmark). Class `H` (1.4.0) is a house the story opens: boarded like a locked one (`L`) until the flag of its
+# `soon:` gate (STORY_DOORS) is set, with an interior behind it all along. S5 is the hackers' thread the act of the hack opens.
 HOUSES = {
-    "S1": ("L", "A", "", ""), "S2": ("S", "C", "", ""), "S3": ("M", "B", "", ""), "S4": ("S", "C", "", ""), "S5": ("S", "L", "", ""),
+    "S1": ("L", "A", "", ""), "S2": ("S", "C", "", ""), "S3": ("M", "B", "", ""), "S4": ("S", "C", "", ""), "S5": ("S", "H", "", ""),
     "M1": ("L", "A", "", ""), "M2": ("M", "A", "", ""), "M3": ("S", "C", "", ""), "M4": ("S", "L", "", ""),
     "F1": ("L", "A", "", ""), "F2": ("S", "B", "", ""), "F3": ("S", "B", "", ""), "F4": ("S", "C", "", ""),
     "D1": ("L", "A", "", ""), "D2": ("L", "A", "D3", "hall_d"), "D4": ("S", "C", "", ""), "D5": ("S", "L", "", ""),
@@ -49,6 +50,8 @@ HOUSES = {
     "O1": ("L", "A", "", ""), "O2": ("M", "B", "", ""), "O3": ("L", "A", "", "hall_o"),
 }
 DERAIL = ("O1", "O2")
+# the gate of each class H house's front door (RoomData.GATE_SOON): the flag that opens it
+STORY_DOORS = {"S5": "soon:hack_s5_open"}
 AREA_KEY = {"S": "startsidan", "M": "marknad", "F": "fyndtradar", "D": "stationara", "G": "grafikkort", "K": "kylning", "O": "ovriga"}
 
 # routes: kind, width (road 3, shortcut and stub 2), polyline of tile centres; a band is centred on a 3-wide road and runs c..c+1 on a 2-wide one
@@ -113,6 +116,13 @@ KAFFE_PICKUP = (47, 60)
 # where the modder who built it could not get in: the tile in front of the gate's west half (STUB_NE's barrier is (80,11) and (81,11)).
 DOOM_PICKUP = (80, 12)
 CRUMB_LANDING = START
+# The fake moderators of the hack act (1.4.0, docs/GDD-tech.md section 37): id: (col, row, facings, sight). Each stands on a `N` tile of
+# floor beside a road that comes into its town and turns between the ways of `facings` (d, l, u, r; data/guards.csv); the act keeps them
+# off the map until it starts and takes each away when it is beaten. On floor, not on the road, so an absent one leaves no hole in a street.
+GUARDS = {
+    "fake_s": (46, 50, "l r", 3), "fake_m": (19, 56, "r u", 3), "fake_f": (68, 56, "l r", 3), "fake_d": (36, 36, "d r", 3),
+    "fake_g": (65, 33, "l r", 3), "fake_k": (41, 9, "l r", 3), "fake_o": (18, 9, "r l", 3),
+}
 STEPS = [  # unlock graph (docs/WORLD-1.0.md section 6): step, atoms met, houses reached (a locked house and a second floor included)
     ("0", [], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4"),
     ("1", ["rank:GATE_RANK_STATIONARA"], "S1 S2 S3 S4 S5 M1 M2 M3 M4 F1 F2 F3 F4 D1 D2 D3 D4 D5"),
@@ -229,6 +239,9 @@ class World:
         self.put(*HELP, "A")
         self.put(*KAFFE_PICKUP, "I")
         self.put(*DOOM_PICKUP, "I")
+        for x, y, _, _ in GUARDS.values():
+            assert self.at(x, y) == ".", (x, y)
+            self.put(x, y, "N")
 
     # ---- checks of the layout ----
     def flood(self, start, passable=".RPI"):
@@ -334,7 +347,7 @@ def build_files(world):
             continue
         cols, rows = INTERIOR[size]
         ix, iy = cols // 2, rows - 1
-        door("MAP", dx, dy, "derail" if hid in DERAIL else "house", hid, ix, iy, label=f"thread_{hid.lower()}_title")
+        door("MAP", dx, dy, "derail" if hid in DERAIL else "house", hid, ix, iy, gate=STORY_DOORS.get(hid, ""), label=f"thread_{hid.lower()}_title")
         door(hid, ix, iy, "house", "MAP", dx, dy, label="thread_link_back", place=f"thread_area_{AREA_KEY[h['town']]}", way="s")
     for rid, (col, row, boss) in wr.BOSS_LINKS.items():
         door(rid, col, row, "boss", boss, 0, 0, label=f"thread_{boss.lower()}_title")
@@ -354,8 +367,10 @@ def build_files(world):
     objs = []
     for hid, h in world.houses.items():
         objs.append({"room": "MAP", "col": h["sign"][0], "row": h["sign"][1], "kind": "sign", "id": f"sign_{hid.lower()}",
-                     "sprite": "ov_sign_closed" if HOUSES[hid][1] == "L" else "ov_sign_door"})
+                     "sprite": "ov_sign_closed" if HOUSES[hid][1] in "LH" else "ov_sign_door"})
     objs.append({"room": "MAP", "col": HELP[0], "row": HELP[1], "kind": "help", "id": "help_s2", "sprite": "ov_board_help"})
+    for gid, (x, y, _, _) in GUARDS.items():
+        objs.append({"room": "MAP", "col": x, "row": y, "kind": "guard", "id": gid, "sprite": "ov_fake_mod"})
     for x, y in CUT_SIGNS:
         objs.append({"room": "MAP", "col": x, "row": y, "kind": "sign", "id": "sign_ride_cut", "sprite": "ov_sign_door"})
     for rid in wr.ROOMS:
@@ -369,6 +384,7 @@ def build_files(world):
             picks.append({"id": pid, "room": rid, "col": col, "row": row, "item_id": item, "class": cls})
     picks.sort(key=lambda r: r["id"])
     files["data/pickups.csv"] = merged("data/pickups.csv", lambda r: r["room"] in owned, picks)
+    files["data/guards.csv"] = csv_text(["id", "facings", "sight"], [{"id": g, "facings": f, "sight": n} for g, (_, _, f, n) in GUARDS.items()])
     props = []
     for tx, ty, wd in [(x, y, w) for _, x, y, w in world.plots]:
         for dy, row in enumerate((lot_row(LOT_BACK, wd), lot_row(LOT_SIDES, wd), lot_row(LOT_FRONT, wd))):
@@ -444,7 +460,7 @@ def check_room(rid, spec):
         if got != want and not (want == "." and got == "Z"):
             out.append(f"{rid}: {x},{y} is {got!r}, the prop list wants {want!r}")
     for col, row, kind, oid, sprite in spec["objects"]:
-        want = {"npc": "N", "help": "A", "annons": "S", "kaffe": "K", "news": "A", "sell": "S"}.get(kind)
+        want = {"npc": "N", "guard": "N", "help": "A", "annons": "S", "kaffe": "K", "news": "A", "sell": "S"}.get(kind)
         if glyph(col, row) != want:
             out.append(f"{rid}: object {oid} at {col},{row} stands on {glyph(col, row)!r}, not {want!r}")
     for pid, col, row, item, cls in spec["pickups"]:

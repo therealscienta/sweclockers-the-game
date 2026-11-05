@@ -23,6 +23,9 @@ var overworld: Overworld
 var inventory: Inventory
 ## The Moderator's lines and ban (S16), a child of this node.
 var moderation: Moderation
+## Whether a story door's push (a `soon:` gate, 1.4.0) is answered by the story itself: `Main` sets it to `HackAct.owns_door`, which takes
+## S5's door while the hack act runs (the CAPTCHA). Otherwise the door reads as a locked house's.
+var door_owner: Callable = func(_gate: String) -> bool: return false
 ## The mini-games' records (docs/GDD-tech.md section 36), saved as their own section.
 var mini_games := MiniGames.new()
 var _hud: Hud
@@ -246,7 +249,9 @@ func _on_door_blocked(gate: String) -> void:
 	if gate == Overworld.GATE_MODERATOR:  # the building the Moderator locked: no reason to read, only who did it
 		await Dialogue.say(["thread_locked_mod"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 		return
-	if gate == Overworld.GATE_LOCKED:  # the front of a house that is not built yet: its own line (`thread_<id>_locked`), else the general one
+	if gate.begins_with(RoomData.GATE_SOON) and door_owner.call(gate):
+		return
+	if gate == Overworld.GATE_LOCKED or gate.begins_with(RoomData.GATE_SOON):  # the front of a house that is not built (or not opened) yet: its own line (`thread_<id>_locked`), else the general one
 		var own := String(overworld.facing_door().get("label", "")).replace("_title", "_locked")
 		await Dialogue.say([own if Loc.has(own) else "thread_locked_house"], {"speaker": "thread_locked_title", "tile_row": overworld.interact_tile_row})
 		return
@@ -271,17 +276,23 @@ func _on_interacted(target_id: String, kind: String) -> void:
 	if kind == "kaffe":
 		await _drink_coffee()
 	elif kind == "sign":  # a sign at a building's door: one box, no speaker; its text key is the object id under `thread_`
-		await Dialogue.say([overworld.sign_key(target_id)], {"tile_row": overworld.interact_tile_row})
+		var key := overworld.sign_key(target_id)
+		if overworld.sign_open(target_id) and Loc.has(key + "_open"):  # a house the story has opened (S5) has a sign of its own for it
+			key += "_open"
+		await Dialogue.say([key], {"tile_row": overworld.interact_tile_row})
 
 
 ## The free Kaffemaskin of an area's pinned thread: full HP, and this tile is where a defeat wakes the player. Each pinned
 ## thread's machine has its own line (`ui_coffee_use_<room>`, such as `ui_coffee_use_d1`), and `ui_coffee_use` covers any other.
-## After the reveal a machine with a `_reveal` line says that one: S1's coffee is warm at last (docs/STORY.md section 3.2).
+## After the reveal a machine with a `_reveal` line says that one: S1's coffee is warm at last (docs/STORY.md section 3.2). While the hack
+## act runs a machine with a `_hack` line says that one instead (1.4.0: S1's coffee has gone cold again, and the machine wants a password).
 func _drink_coffee() -> void:
 	Profile.set_rest(overworld.room.id, overworld.tile.x, overworld.tile.y, overworld.facing)
 	Profile.heal_full()
 	Save.autosave()
 	var own := "ui_coffee_use_" + overworld.room.id.to_lower()
-	if Profile.has_flag(Ending.FLAG_REVEAL) and Loc.has(own + "_reveal"):
+	if HackAct.running() and Loc.has(own + "_hack"):
+		own += "_hack"
+	elif Profile.has_flag(Ending.FLAG_REVEAL) and Loc.has(own + "_reveal"):
 		own += "_reveal"
 	await Dialogue.say([own if Loc.has(own) else "ui_coffee_use"], {"tile_row": overworld.interact_tile_row})

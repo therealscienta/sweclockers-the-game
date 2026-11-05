@@ -128,15 +128,16 @@ func _check_data() -> void:
 	var boss := 0
 	for row in CsvTable.rows("res://data/encounters.csv"):
 		if row.kind == "wild":
-			wild += 0 if row.id == "FIELD_A" else 1  # the map's rows are not among the threads' 45
+			# The map's rows are not among the threads' 45, nor the hack act's fake moderators (FAKE, tools/check_hack.gd).
+			wild += 0 if row.id == "FIELD_A" or row.id == "FAKE" else 1
 			_expect(row.mode == "battle", "wild row %s/%s runs the battle mode (%s)" % [row.id, row.enemy_id, row.mode])
 		elif row.kind == "boss":
 			boss += 1
 			# V12: a boss row that names a boss_ enemy runs as a battle (tools/check_boss.gd), the others still run their side-scroll stage.
 			var expected := "battle" if String(row.enemy_id).begins_with("boss_") else "stage"
 			_expect(row.mode == expected, "boss row %s runs the %s mode (%s)" % [row.id, expected, row.mode])
-		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id), "%s names a known enemy (%s)" % [row.id, row.enemy_id])
-	_expect(wild == 45 and boss == 4, "the table has 45 wild thread rows and 4 boss rows (%d, %d)" % [wild, boss])
+		_expect(row.kind != "wild" or ENEMIES.has(row.enemy_id) or row.id == "FAKE" and row.enemy_id == "mod_fake", "%s names a known enemy (%s)" % [row.id, row.enemy_id])
+	_expect(wild == 45 and boss == 5, "the table has 45 wild thread rows and 5 boss rows, the fifth the hack act's (%d, %d)" % [wild, boss])
 	_expect(ResourceLoader.exists("res://scenes/modes/battle.tscn"), "scenes/modes/battle.tscn exists")
 	for enemy in ENEMIES:
 		for stat in ["HP", "ATK", "DEF", "SPD", "LIKES", "POINTS"]:

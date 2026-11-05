@@ -1223,3 +1223,112 @@ ASSUMED (sections 25 to 34):
 4. By hand: start a new game, press F10 (on the web add `?debug`), or take Kylskåpet at the Modifikationer gate and press A on it in the bag; go east through the corridor and the kitchen, down to the freezer hall, through the door at its west end for Modkortet, then through the locked door in its south wall to the switch at the east end of the last room. The secrets: the third cell from the west of the start room's north wall, and the middle of the kitchen's east wall.
 
 **Open items.** The balance is the bots', not yet a person's: the playtest should say whether the par of 2:00 and a clumsy run's last 14 to 26 health feel right. The foes are the battle's sprites, scaled; the fridge has no foe art of its own. The view is 192 rays of GDScript a frame; the web speed of the phase is the number to watch before a second page or mini-game grows it.
+
+## 37. The hack act (1.4.0, twist E, built on a feature branch)
+
+**Purpose.** The act after the credits that 1.3.0's cliffhanger promised (`docs/STORY.md` section 5): the site is hacked by a few
+script kiddies who pose as moderators, the real Moderator hides behind the sofa of S1, and Grindvakten, boss 5, waits in S5 behind a
+CAPTCHA. Dennis asked for it on 29 Oct on a branch of its own, not to ship yet; it is 1.4.0 content (a minor: a boss, a quest, a
+finale). The Doom side quest of the same ask is not here: Dennis kept the one with Kylskåpet (PR #244) over this branch's own.
+
+**`HackAct`** (`scripts/hack_act.gd`) is a plain node that `Main` adds after `Ending` and before `Session` (`Session` stays last),
+like `Trade` and `Ending` a listener: `begin(world, fade)` sets `Overworld.object_present`, connects `guard_spotted`,
+`door_blocked` and `EncounterManager.resolved`, and `Session.door_owner` is its `owns_door`. It holds no state of its own beyond a
+count for the checks: the act is `Profile` flags (`hack_on`, `hack_briefed`, `hack_note_read`, `hack_s5_open`, `fake_<x>_down`,
+`hack_done`, and `boss_5`). `running()` is `hack_on` without `boss_5`; `owed()` is a save that saw the cliffhanger (`hack_teased`)
+without `hack_on`; `finale_owed()` is `boss_5` without `hack_done`. `present(object)` is static, so a tool that draws a bare
+overworld asks it too: a guard while the act runs and he is not beaten, the act's own people (`act_mod` in S1, `grindvakten_s5`)
+only while it runs, and Grindvakten off his post in G2 (`AWAY_IN_ACT`) while it does.
+
+**The overworld** knows nothing of the act. What it gained:
+- `object_present` (a Callable, true by default): an object that is not there now waits in `RoomData.absent` and its `N` tile is
+  floor; each build of the room asks again, and `refresh_objects()` rebuilds the current one (after a guard falls, the CAPTCHA, the
+  finale).
+- Objects of kind `guard` (a fake moderator), with `data/guards.csv` (`id,facings,sight`: the ways he looks in turn, `l r u d`,
+  and how far). He stands on his tile, turns every `FAKE_TURN_SEC` (2 s), and sees the player straight ahead within `sight` tiles
+  when every tile between is open floor without an object or a door. Then the overworld locks, the player turns to him, he turns to
+  the player, a red "!" (the battle's marker) goes up over his head and `guard_spotted(object)` is emitted. A guard that saw the
+  player does not see them again until they have left his line (a latch, kept over a rebuild). A on a guard is the same spot. He
+  ticks only while the overworld is free and the player stands still between steps.
+- `request_encounter(encounter)`, the public form of the roller's request, which `HackAct` uses for a guard's fight with the plan
+  `{kind: wild, zone_id: FAKE, area: <the town's region>, guard: <id>}`: the `FAKE` row of `data/encounters.csv` (Falsk moderator,
+  level 10) is in no zone, and the Likes count at the rate of the town the player stands in. The plan keeps `guard`, so `HackAct`
+  marks the winner's flag on `resolved`.
+- A gate atom `soon:<flag>` (`RoomData.GATE_SOON`): the boarded front of a house the story opens (house class `H`). It is drawn
+  boarded and is its own padlock while the flag is unset, opens with the flag (`Profile.gate_check` reads it as `flag:`), and its
+  sign reads `thread_sign_<id>_open` once it is open (`Overworld.sign_open`). While the act runs `HackAct` answers S5's door
+  itself (the CAPTCHA); otherwise `Session` says the house's own locked line as for a class `L` house. `check_s14` holds that a
+  `soon` flag is the condition of a quest step.
+
+**The CAPTCHA** (`HackAct.captcha`) is a `Dialogue.ask` under the tab "CAPTCHA": Ja, Nej, the answer from the monitor once
+`hack_note_read` is set, and Tillbaka (B). The right answer sets `hack_s5_open`, refreshes the room (the boards come off) and
+autosaves; a wrong one says so and requests a fake moderator's fight with no guard id.
+
+**The ending and the finale** (`scripts/ending.gd`). With `act` set, `play()` and `play_reveal()` end after "Fortsättning
+följer..." in `_into_act()`: fade out, close the screen, `act.enter()` (the flag, the player on S1's floor at `WAKE_TILE`, a
+save), the area's tune, fade in, and the wake's boxes (`HackAct.wake`, which waits for any text the room says first). The
+statistics and the last question moved to the finale. B5's clear calls `play_finale()` from `_on_resolved`, which reads
+`hack_done`, not `finale_owed()`, because `Session` records `boss_5` after this listener has run (the first version waited for
+the flag and the finale never started; `check_hack.gd`'s flow part found it). The finale: the night street of the reveal without
+the throne (`EndingScreen.show_restore`, Grindvakten in the cast at `CAST_X`), the lines of `RESTORE` with the Moderator's walk,
+the title card with its own key (`show_title_card(FINALE_TITLE)`), seven epilogue boxes, the credits whole, `hack_done`, a save, a
+rebuild of the room behind the screen, and `_stats_and_choice()` with the line "Falska moderatorer: n/7". A load runs the first
+of: the 1.3 ending owed, the reveal owed, the act owed (`start_from_load`: a fade into S1 and the wake), the finale owed. With
+`act` null (`check_s14`) the ending plays as in 1.3.
+
+**The Moderator is away** while the act runs: `Moderation.away` (a Callable `Main` wires to `HackAct.running`) makes
+`derail_warned` and `mod_guards` false and `_on_warning` silent, so no derail link is warned or moved and no door is guarded; he is
+locked out behind the sofa, and the fake moderators are the act's threat. S1's Kaffemaskin says `ui_coffee_use_s1_hack` then
+(`Session._drink_coffee` takes a room's `_hack` line over its `_reveal` line while `HackAct.running()`). An ending resumed after the
+reveal's answer (1.3.0: it starts at the title card) goes on into the act as a whole one does.
+
+**What builds on 1.3.0** (3 Nov, `docs/STORY.md` section 5): `HackAct._post(what)` shows one of Grindvakten's replies once
+(`hack_reply_<what>` under the tab `hack_reply_title`, the flag `hack_posted_<what>`, the signal `replied`) when the overworld is the
+player's again, after the first guard's win and after the CAPTCHA, as `Session._send_posts` does Stortrollet's; the CAPTCHA lists
+`hack_captcha_fridge` while `item_key_kylskap` is set, and it opens the door as the monitor's answer does; `Ending.toned(key)` (static)
+takes `<key>_<tone>` for the tone flag of the reveal's answer when the text has one, which the finale's epilogue uses; and
+`EndingScreen.show_credits(broken)` sets Grindvakten's role line, the Crysis question in the broken credits and `FINALE_GATE_ROLE`
+("Vanlig behörighet") in the whole ones. Stammisen's toned talk is three rows of `data/dialogues.csv` on the tone flags.
+
+**Battles.** `BattleRules` gained `mod_fake` (`trick_password`, the `exposed` flag) and `BossGate` (`scripts/modes/boss_gate.gd`,
+`BossRules.NUMBERS` `boss_gate: 5`); both are `docs/GDD-bosses.md` section 3.5. `B5` is a `boss` row of `data/encounters.csv`
+with the battle mode and no stage. The `page` rows `boss_gate:1` and `boss_gate:2` of `data/audio_routes.csv` pick the tunes.
+
+**The world** (`tools/build_world.py`, `tools/world_rooms.py`): S5 became class `H` with the gate `soon:hack_s5_open`
+(`STORY_DOORS`) and its first interior (a small house: two reading desks, a clock, the Like poster, Grindvakten and the boss link north);
+the seven guards (`GUARDS`) stand on `N` tiles of the pavement beside the roads into the towns, never on a road, so the act never
+shuts a street; Grindvakten's monitor stands at his post in G2 (`grind_screen`). S1 is a carried room, so its `N` behind the
+sofa is a hand edit of `data/rooms/S1.txt`.
+
+**Art** (the forge, `tools/forge_art/hackers.py`): `ov_fake_mod` (16x24, idle and a walk in four ways, of which the guards use
+the facing frames: `Art.facing`), `grindskarm` (the monitor, 16x24), `mod_fake` (64x64, idle and hurt) and `boss_gate_battle`
+(64x64, idle, telegraph with a red "?" on the monitor, dazed, hurt) and the Moderator's idle (`ov_moderator`, `moderator.py`): sprite
+run 22 (21 is fridge Doom's). All in the 16 colours; no Leonardo picture was tried.
+
+**Saves.** Every flag is new and nothing is renamed. A 1.3 save past the cliffhanger is taken into the act on load; one in the act
+loads into it; one past boss 5 without the finale plays the finale.
+
+**Checks.** `tools/check_hack.gd` in six parts (`data`, `fake`, `gate`, `band`, `world`, `flow`): the
+tables, texts and sprites; the Falsk moderator and Grindvakten with forced dice; 400 played fights of each with both policies
+against the bands, and Grindvakten again against a player who wears the three side quests' gear (`PLAYER5_GIFTS`, from
+`balance_sim.gd -- --gifts=all`: 3 Nov, 100% won with 77% HP left against 52% without, Attack-only 10%; held under
+`GATE_GIFT_BAND`); the real `Main` with the act begun (who stands where, the Moderator away, S1's coffee, a guard's turn, line,
+spot, fight and flag and his reply, A on a guard, S5's boards, the CAPTCHA's three answers and Tillbaka, its reply, the fridge's
+answer, a save); the act as the game plays it from B4's clear with key presses to the finale's statistics, Stammisen in the
+reveal's tone, Grindvakten's credit line broken and whole, the quest on the Uppdrag and then the Avklarade tab, the Moderator
+back after it, and three load paths (an ending resumed after the reveal's answer, a 1.3 save, a quit in the finale). The fights of the game parts run as
+stub modes from a copy of the encounter table. `check_playthrough.gd` plays on through the act to the finale's question (the
+walk meets one or two guards; four seeds pass). `check_s2`, `s3`, `s4`, `s5`, `s6`, `s14`, `zones`, `characters`
+and `boss` follow the fifth boss, S5, the guards and the `FAKE` row.
+`tools/shoot_hack.gd` takes the first-frame screenshots of the act and the finale under `xvfb-run`;
+`tools/shoot_battle.gd -- mod_fake boss_gate` the two battles; `tools/shoot_map.gd -- --act` the map with the guards.
+
+**Changed from the outline.** The guards stand watch and turn instead of patrolling (a patrol would cross the roads and block
+them); one door asks the CAPTCHA, not every door; the fake moderators are their own sprite (a hood, a toy hammer, a paper badge "MOD" printed at home), not
+the Moderator's in other colours, so a player never mistakes the real one for a fake.
+
+**Web play tests.** `tools/smoke_s14_web.cjs` plays the ending into the wake (the player in S1, the overworld free after the two boxes), a reload that repeats neither, and the finale twice through the hook `finalePlay` (restore, title card, epilogue, credits whole with no hacked notice, statistics with the fake moderators' line, both answers); `tools/smoke_boss_web.cjs` takes Grindvakten's link in S5 with the other four and plays three rounds, Argumentera and Försvara in turn, because Behörighet locks the row used last.
+
+**Not done.** No web play test of the act's middle (the guards, the CAPTCHA, the monitor; `check_hack.gd` plays them headless), no Windows run and no Firefox run of it; no tune of its own (the
+boss uses `boss_stage` and `final_boss`); the map screen shows the guards nowhere; Leonardo pictures for the two new battle sprites
+were not tried; `docs/GDD-levels.md` and the world sketch do not show S5's interior.

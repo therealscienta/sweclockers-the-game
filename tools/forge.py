@@ -44,6 +44,7 @@ RUNS = {
     19: ["chip_guld"],   # Kisellotteriet, Pastamannen's quest: its reward, the delidded golden sample
     20: ["key_gem", "psu_platina"],   # Gemtestet, Chassifrågaren's quest: the paperclip and the reward
     21: ["md_walls", "md_cannon", "md_kanelbulle", "md_isbitar", "md_modkortet"],   # fridge Doom (docs/GDD-tech.md section 36): its walls, weapon and pickups
+    22: ["ov_moderator", "ov_fake_mod", "grindskarm", "mod_fake", "boss_gate_battle"],   # the hack act (1.4.0)
     15: ["ov_map", "ov_sign_crumb"],   # the world map's tileset (runs 11 to 13 are the item, UI and effects redraw, 14 the mascot jacket)
     16: ["ov_moderator"],   # the Moderator (runs 11 to 13: item, UI and effects; 14: mascot jacket; 15: map tileset)
     6: ["swec_side", "grindvakten", "troll_whiner", "bot_scalper", "fan_nvidja", "troll_bait_st", "troll_pedant_st",
@@ -112,9 +113,9 @@ def area_sheet(a, area):
 
 
 def load_assets():
-    from forge_art import area_tiles, awards, bosses, font, fridge, fx, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
+    from forge_art import area_tiles, awards, bosses, font, fridge, fx, hackers, items, mascot, moderator, npcs, ride, stage_foes, stage_hazards, stage_tiles, tiles, tilesets, tilesets_areas, tilesets_map, title_logo, ui
     found = {}
-    for mod in (mascot, moderator, npcs, ride, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo, fridge):
+    for mod in (mascot, moderator, hackers, npcs, ride, stage_foes, bosses, stage_tiles, stage_hazards, awards, items, ui, fx, font, tiles, area_tiles, tilesets, tilesets_areas, tilesets_map, title_logo, fridge):
         for a in mod.ASSETS:
             if a.id in found:
                 sys.exit(f"duplicate asset id {a.id}")

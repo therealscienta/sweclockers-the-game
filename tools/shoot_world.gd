@@ -42,6 +42,7 @@ func _initialize() -> void:
 func _room(id: String, tile: Vector2i, shot_name: String) -> void:
 	var ow: Node = (load("res://scenes/modes/overworld.tscn") as PackedScene).instantiate()
 	ow.data_dir = _data
+	ow.object_present = Callable(load("res://scripts/hack_act.gd"), "present")  # the hack act's people only while it runs (1.4.0)
 	root.add_child(ow)
 	await process_frame
 	await process_frame

@@ -85,6 +85,9 @@ TRICK_INTAL_STACK_MAX,5,stacks,Defend resets to 0
 TRICK_AMDO_HEAL_PCT,0.2,ratio,Of its max HP when you use an Item
 TRICK_NVIDJA_PERIOD,3,turns,'!' every 3rd action raises Exklusiv funktion
 TRICK_NVIDJA_REFLECT_ROUNDS,2,rounds,A Special in this window is reflected at full damage
+TRICK_FAKE_PERIOD,3,turns,"Falsk moderator (1.4.0): every 3rd action is the '!' Ange lösenord; a Defend refuses it, anything else gives the password away"
+TRICK_FAKE_PHISH_MULT,1.3,ratio,"Falsk moderator: the hit that comes with a password given away; every FOCUS point goes too"
+TRICK_FAKE_EXPOSED_MULT,1.5,ratio,"Falsk moderator: the player's damage for the rest of the fight once the password was refused (it is no moderator)"
 TRI_ENABLED,1,flag,0 turns the triangle off (Should tier)
 TRI_ADV,1.25,ratio,"Intal > AMDÖ > Nvidja > Intal, by the Chip slot's camp, both directions"
 TRI_DIS,0.8,ratio,
@@ -150,6 +153,12 @@ E_FAN_NVIDJA_DEF,2,def,Level 1
 E_FAN_NVIDJA_SPD,5,spd,Acts before the player if higher than SPD_PLAYER
 E_FAN_NVIDJA_LIKES,12,likes,"Base reward before area, tier and repeat multipliers"
 E_FAN_NVIDJA_POINTS,22,points,Base reward
+E_MOD_FAKE_HP,26,hp,"Falsk moderator (1.4.0), level 1; it fights at level 10 (encounters.csv FAKE), after boss 4"
+E_MOD_FAKE_ATK,6,atk,Level 1
+E_MOD_FAKE_DEF,2,def,Level 1
+E_MOD_FAKE_SPD,4,spd,Acts after the player: the Defend that refuses comes first
+E_MOD_FAKE_LIKES,13,likes,"Base reward before area, tier and repeat multipliers"
+E_MOD_FAKE_POINTS,24,points,Base reward
 GEAR_CHIP_ATK_MIN,2,atk,"Chip slot at Bra produkt: CPU or GPU, carries a camp tag or none"
 GEAR_CHIP_ATK_MAX,6,atk,
 GEAR_COOLER_DEF_MIN,1,def,Cooler slot at Bra produkt
@@ -485,6 +494,7 @@ MOD_BAN_LIKES_CAP,120,likes,Moderator: the most Likes a ban costs (a battle defe
 MOD_ESCAPE_POINTS,30,points,"Moderator: Points for the first escape in a save; later escapes pay nothing, so it cannot be farmed"
 MOD_ESCAPE_MARGIN,5,tiles,"Moderator: how far ahead a straight run to every way out must stay of him, held by tools/check_s16.gd (2 until 26 Oct, when O2 landed 4 tiles ahead on its way to O1: raised to the closest margin of the shipped landings)"
 MOD_SWING_SEC,0.5,s,"Moderator: how long the hammer is up (one frame and a thud) before the screen goes to the ban notice"
+FAKE_TURN_SEC,2.0,s,"Fake moderators (1.4.0, docs/GDD-tech.md section 37): how long one looks one way of his data/guards.csv row before he turns to the next"
 BB_TURN_LIMIT,40,rounds,"Boss battle: after this many rounds the thread is locked: a fail with no penalty (a stalemate guard; wild fights use B_TURN_LIMIT). docs/GDD-bosses.md section 2"
 BB_PAGE_DIM,4,of 16,"Boss battle: the dither over a page's backdrop, in sixteenths of its pixels for each page after the first (page 2 a quarter dark, page 3 half; the cap is 8); a boss page with its own backdrop PNG gets none. docs/GDD-bosses.md section 6"
 BB_TIER_TOPPKLASS_HP,0.7,ratio,"Boss clear tier: HP share left for Toppklass (no round count, a boss fight has no round budget)"
@@ -495,6 +505,7 @@ BB1_CLEAR_LIKES,28,likes,"Boss 1 clear: Likes on the first clear, times the tier
 BB2_CLEAR_LIKES,34,likes,"Boss 2 clear: Likes on the first clear, times the tier"
 BB3_CLEAR_LIKES,42,likes,"Boss 3 clear: Likes on the first clear, times the tier"
 BB4_CLEAR_LIKES,50,likes,"Boss 4 clear: Likes on the first clear, times the tier"
+BB5_CLEAR_LIKES,60,likes,"Boss 5 clear (Grindvakten, 1.4.0): Likes on the first clear, times the tier"
 E_BOSS_BEIGE_HP,100,hp,"Beigetornet (boss 1), no level scaling"
 E_BOSS_BEIGE_ATK,7,atk,Beigetornet
 E_BOSS_BEIGE_DEF,4,def,Beigetornet
@@ -546,6 +557,18 @@ BB_TROLL_CHARGED_PCT,0.28,ratio,"Stortrollet: a charged Källhänvisning always 
 BB_TROLL_P2_AT,0.66,ratio,"Stortrollet: page 2 (Alla är emot mig) starts at this HP share"
 BB_TROLL_P3_AT,0.33,ratio,"Stortrollet: page 3 (Det här är ju en gammal fråga) starts at this HP share"
 BB_TROLL_P2_ATK_MULT,1.35,ratio,"Stortrollet pages 2 and 3: his hits"
+E_BOSS_GATE_HP,240,hp,"Grindvakten (boss 5, 1.4.0), no level scaling"
+E_BOSS_GATE_ATK,16,atk,"Grindvakten: he hits one round in three when the CAPTCHA is refused, so each hit is hard"
+E_BOSS_GATE_DEF,6,def,Grindvakten
+E_BOSS_GATE_SPD,4,spd,Grindvakten acts after the player
+BB_GATE_CAPTCHA_PERIOD,3,rounds,"Grindvakten: every this many rounds is the CAPTCHA (the red '!'); a Håll god ton or a Faktakoll refuses it"
+BB_GATE_P2_CAPTCHA_PERIOD,2,rounds,"Grindvakten page 2 (Adminläge): the CAPTCHA comes this often"
+BB_GATE_CAPTCHA_MULT,1.8,ratio,"Grindvakten: the hit of a CAPTCHA answered (wrongly); it always lands, a Håll god ton was not the answer"
+BB_GATE_CAPTCHA_FOCUS,2,focus,"Grindvakten: FOCUS a wrong answer to the CAPTCHA takes"
+BB_GATE_LOGOUT_MULT,2.0,ratio,"Grindvakten: the player's damage in the round after a refused CAPTCHA, when he is logged out and skips his turn"
+BB_GATE_FAKTA_MULT,1.2,ratio,"Grindvakten: a Faktakoll's damage on him (he has admin rights on a gate, not on a site); Faktakoll is never locked and breaks the lock"
+BB_GATE_P2_AT,0.5,ratio,"Grindvakten: page 2 (Adminläge) starts at this HP share"
+BB_GATE_P2_ATK_MULT,1.3,ratio,"Grindvakten page 2: his hits"
 SPECIAL_FAKTAKOLL_COST,2,focus,"Faktakoll (taught by boss 1): FOCUS it costs (Källhänvisning costs B_SPECIAL_COST)"
 SPECIAL_FAKTAKOLL_POWER,1.5,ratio,"Faktakoll: its damage against an Argumentera's 1.0 and a Källhänvisning's B_SPECIAL_POWER"
 SPECIAL_FAKTAKOLL_ACC,0.9,ratio,"Faktakoll: hit chance; it is not refused when the Special is blocked and it breaks Besserwissern's block and Nvidja-fanboy's Studs"

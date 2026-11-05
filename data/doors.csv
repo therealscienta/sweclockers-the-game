@@ -7,7 +7,8 @@ MAP,47,53,house,S3,7,7,,thread_s3_title,,
 S3,7,7,house,MAP,47,53,,thread_link_back,thread_area_startsidan,s
 MAP,36,59,house,S4,4,5,,thread_s4_title,,
 S4,4,5,house,MAP,36,59,,thread_link_back,thread_area_startsidan,s
-MAP,51,59,house,,0,0,locked,thread_s5_title,,
+MAP,51,59,house,S5,4,5,soon:hack_s5_open,thread_s5_title,,
+S5,4,5,house,MAP,51,59,,thread_link_back,thread_area_startsidan,s
 MAP,6,53,house,M1,10,10,,thread_m1_title,,
 M1,10,10,house,MAP,6,53,,thread_link_back,thread_area_marknad,s
 MAP,12,53,house,M2,7,7,,thread_m2_title,,
@@ -54,6 +55,7 @@ D3,16,0,boss,B1,0,0,,thread_b1_title,,
 G3,7,0,boss,B2,0,0,,thread_b2_title,,
 K3,7,0,boss,B3,0,0,,thread_b3_title,,
 O3,16,0,boss,B4,0,0,,thread_b4_title,,
+S5,4,0,boss,B5,0,0,,thread_b5_title,,
 M1,8,9,crumb,MAP,44,59,,thread_link_crumb,,here
 F1,1,7,crumb,MAP,44,59,,thread_link_crumb,,here
 D1,8,9,crumb,MAP,44,59,,thread_link_crumb,,here

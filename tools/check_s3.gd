@@ -133,6 +133,11 @@ func _check_house_npcs() -> void:
 		["grindvakten", ["met_grindvakten", "crysis_open"], [], ["npc_grafikkort_grind_after_gpu", "npc_grafikkort_grind_reveal"]],
 		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2"], ["npc_grafikkort_grind_after_gpu"], ["npc_grafikkort_grind_reveal"]],
 		["grindvakten", ["met_grindvakten", "crysis_open", "boss_2", "boss_3", "reveal_seen"], ["npc_grafikkort_grind_reveal"], ["npc_grafikkort_grind_after_gpu"]],
+		# The hack act (1.4.0): Regelryttaren and Buggrapportören while it runs, and Buggrapportören's line after it (past his Doom suggestion).
+		["joke_s2", ["met_rules_s2", "hack_on"], ["hack_rules"], []],
+		["joke_s2", ["met_rules_s2", "hack_on", "boss_5"], [], ["hack_rules"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "hack_on", "heard_bugs_hack"], [], ["hack_bugs_fixed"]],
+		["joke_s4", ["met_bugs_s4", "met_doom_s4", "hack_done"], ["hack_bugs_fixed"], []],
 		# The Doom quest: Buggjägaren's hint while it is open and the item not found, his two lines after it; Överklockaren's rumour once the K2 help post is closed (his film hint keeps every second talk until then) and until it is found.
 		["joke_s4", ["met_bugs_s4", "met_doom_s4"], ["npc_hub_bugs_doom_wait", "npc_hub_bugs_1"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"]],
 		["joke_s4", ["met_bugs_s4", "met_doom_s4", "doom_s4_done"], ["npc_hub_bugs_doom_after_1", "npc_hub_bugs_doom_after_2"], ["npc_hub_bugs_doom_wait"]],

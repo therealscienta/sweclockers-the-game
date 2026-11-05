@@ -51,4 +51,6 @@ B2,boss,boss_gpu,1,1,battle
 B3,boss,boss_psu,1,1,battle
 B4,boss,boss_troll,1,1,battle
 MOD,mod,moderator,1,1,ban
+FAKE,wild,mod_fake,1,10,battle
+B5,boss,boss_gate,1,1,battle
 MINI_DOOM,mini,,1,1,mini_doom

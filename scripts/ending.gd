@@ -9,6 +9,11 @@ extends Node
 ## keep exploring Sajten or go to the title. The screen does the showing (`EndingScreen`); this node decides when it starts,
 ## what is said, what the numbers are and what the answer does.
 ##
+## 1.4.0 (docs/GDD-tech.md section 37): with the hack act wired (`act`), "Fortsättning följer..." goes on into the act (`HackAct`) instead
+## of the statistics, and boss 5's first clear plays the finale (`play_finale`): the Moderator restores the site on the night street with
+## Grindvakten and Swec-gubben, the title card "Sajten är tillbaka!", the finale's epilogue, the credits whole, then the statistics and the
+## last question that the ending had. A load picks up whichever of the four is owed: the ending, the reveal, the act, the finale.
+##
 ## Like `Trade`, `Community` and `Quests` it is a listener: the overworld and the stage know nothing of it. It starts from
 ## two places. `EncounterManager.resolved` for a cleared B4 starts it while the screen is still covered by the fade, so the
 ## overworld never shows in between. `Save.loaded` starts it for a game whose save holds boss 4 but not the flag
@@ -67,9 +72,24 @@ const REVEAL_TONES: Dictionary[StringName, Array] = {
 const REVEAL_END: Array[Array] = [
 	["ending_reveal_verdict", "moderator"], ["ending_reveal_mod_cleared", "moderator"], ["ending_reveal_bye", "stammisen"],
 ]
-## The name on the tab for each speaker of the reveal.
+## The finale's restore (1.4.0), in REVEAL's shape: the Moderator walks in, Grindvakten owns up, the site is the members' again.
+const RESTORE: Array[Array] = [
+	["", "", "beat"],
+	["hack_finale_1", "", ""],
+	["", "", "moderator"],
+	["hack_finale_2", "moderator", ""],
+	["hack_finale_3", "grindvakten", ""],
+	["hack_finale_4", "moderator", ""],
+	["hack_finale_5", "grindvakten", ""],
+	["hack_finale_6", "moderator", ""],
+	["hack_finale_7", "moderator", ""],
+]
+const FINALE_TITLE := "hack_finale_title"
+const FINALE_EPILOGUE := "hack_epilogue"
+## The name on the tab for each speaker of the reveal and the restore.
 const SPEAKERS: Dictionary[String, String] = {
 	"troll": "boss_name_troll", "stammisen": "npc_hub_stammisen_name", "moderator": "mod_name", "player": "ui_player_name",
+	"grindvakten": "npc_grafikkort_grind_name",
 }
 
 var screen: EndingScreen
@@ -80,6 +100,10 @@ var choice: StringName = &""
 ## How many times the reveal alone played (for a save that saw the ending before it existed), and the tone of the last answer.
 var reveals := 0
 var reveal_tone: StringName = &""
+## The act after the credits (1.4.0); null leaves the ending as 1.3 had it, statistics after the cliffhanger. `Main` sets it.
+var act: HackAct
+## How many times the finale started in this run.
+var finales := 0
 
 var _world: Overworld
 var _quests: Quests
@@ -128,10 +152,13 @@ func reveal_pending() -> bool:
 
 
 func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
-	if running or Profile.has_flag(FLAG_DONE):
+	if running or plan.get("kind") != "boss" or rewards.get("outcome") != "clear":
 		return
-	if plan.get("kind") == "boss" and String(plan.get("stage_id", "")) == FINAL_STAGE and rewards.get("outcome") == "clear":
+	var stage := String(plan.get("stage_id", ""))
+	if stage == FINAL_STAGE and not Profile.has_flag(FLAG_DONE):
 		play()
+	elif act != null and stage == HackAct.FINAL_STAGE and not Profile.has_flag(HackAct.FLAG_DONE):
+		play_finale()  # not `finale_owed()`: Session records the boss after this listener has run
 
 
 func _on_loaded() -> void:
@@ -143,6 +170,10 @@ func _on_loaded() -> void:
 		play()
 	elif reveal_pending():
 		play_reveal()
+	elif act != null and act.owed():
+		act.start_from_load()
+	elif act != null and act.finale_owed():
+		play_finale()
 
 
 ## Plays the whole sequence. Returns when the player has answered the last question (for `&"title"` the scene is about to
@@ -169,6 +200,14 @@ func play() -> void:
 	await _cliffhanger()
 	Profile.set_flag(FLAG_DONE)  # the credits have been seen: a quit from here on does not repeat the ending
 	Save.autosave()
+	if act != null:  # 1.4.0: the story goes on, and the statistics wait for the finale
+		await _into_act()
+		return
+	await _stats_and_choice()
+
+
+## The statistics under the hub's tune and the last question; `&"title"` leaves for the title, `&"roam"` goes back to the overworld.
+func _stats_and_choice() -> void:
 	_music()  # the hub's tune again, under the statistics
 	await screen.show_stats(numbers())
 	choice = await screen.choose_end()
@@ -177,6 +216,41 @@ func play() -> void:
 		await _menus.leave_to_title()  # fades out and asks Main to start over; `running` stays true until then
 		return
 	await _back_to_world()
+
+
+## The finale of the hack act (1.4.0): boss 5's first clear, while the screen is still covered. The restore, the title card "Sajten är
+## tillbaka!", the finale's epilogue over the skyline, the credits whole, `hack_done`, then the statistics and the last question.
+func play_finale() -> void:
+	if running:
+		return
+	running = true
+	finales += 1
+	_world.locked = true
+	if _toast != null:
+		_toast.clear()
+	screen.open()
+	started.emit()
+	await get_tree().process_frame  # the audio director returns to the area's tune at the end of this frame; the finale's comes after
+	_music()
+	await _restore()
+	await screen.show_title_card(FINALE_TITLE)
+	var boxes := Loc.series(FINALE_EPILOGUE)
+	for i in boxes.size():
+		await screen.show_epilogue(i, Loc.text(toned(boxes[i])))
+	await screen.show_credits()
+	Profile.set_flag(HackAct.FLAG_DONE)  # a quit from here on does not repeat the finale
+	Save.autosave()
+	_world.refresh_objects()  # behind the screen: Grindvakten back at his post, the Moderator out from behind the sofa
+	await _stats_and_choice()
+
+
+## `key` in the tone the player answered Stammisen in at the reveal (`<key>_<tone>`, 1.4.0: the finale's epilogue box about him),
+## or `key` itself when it has no line for that tone or no tone was answered.
+static func toned(key: String) -> String:
+	for tone: StringName in REVEAL_TONES:
+		if Profile.has_flag(FLAG_TONE + String(tone)) and Loc.has(key + "_" + String(tone)):
+			return key + "_" + String(tone)
+	return key
 
 
 ## The reveal and the cliffhanger alone, for a save that saw the ending before they existed: then back to the overworld, as after
@@ -194,6 +268,9 @@ func play_reveal() -> void:
 	_music()
 	await _reveal()
 	await _cliffhanger()
+	if act != null:
+		await _into_act()
+		return
 	await _back_to_world()
 
 
@@ -206,6 +283,34 @@ func _back_to_world() -> void:
 	await _fade.fade_in()
 	running = false
 	_world.locked = false
+
+
+## From the cliffhanger into the act: the player wakes in S1 while the screen is covered, the area's tune, then the wake's boxes once the
+## overworld is the player's.
+func _into_act() -> void:
+	await _fade.fade_out()
+	screen.close()
+	if _toast != null:
+		_toast.clear()
+	act.enter()
+	_resume_area_music()
+	await _fade.fade_in()
+	running = false
+	_world.locked = false
+	await act.wake()
+
+
+## The restore of the finale: the night street, Swec-gubben and Grindvakten, the Moderator walks in, and they talk.
+func _restore() -> void:
+	screen.show_restore()
+	for line: Array in RESTORE:
+		match String(line[2]):
+			"beat":
+				await screen.beat()
+			"moderator":
+				screen.enter(&"moderator")
+		if not String(line[0]).is_empty():
+			await screen.say(Loc.text(line[0]), _speaker(line[1]))
 
 
 ## Twist A, before the title card: the beaten Stortrollet pulls off his troll face and Stammisen is under it, the Moderator
@@ -251,8 +356,8 @@ func _speaker(who: String) -> String:
 	return Loc.text(SPEAKERS[who]) if SPEAKERS.has(who) else ""
 
 
-## The finished lines of the statistics screen, keyed time, rank, likes, points, collect, cheat (only when the Konami cheat
-## was used) and verdict.
+## The finished lines of the statistics screen, keyed time, rank, likes, points, collect, fakes (the fake moderators beaten, once the
+## hack act has begun), cheat (only when the Konami cheat was used) and verdict.
 func numbers() -> Dictionary:
 	var stats := _quests.stats() if _quests != null else {}
 	var result := {
@@ -263,6 +368,8 @@ func numbers() -> Dictionary:
 		"collect": Loc.text("ending_stats_collect", {"count": int(stats.get("collect", 0)), "n": int(stats.get("collect_n", 0))}),
 		"verdict": Loc.text("ending_rank_%d" % (Profile.rank + 1)),
 	}
+	if act != null and Profile.has_flag(HackAct.FLAG_ON):
+		result["fakes"] = Loc.text("hack_stats_fakes", {"count": act.fakes_down(), "n": act.fakes_total()})
 	if Profile.has_flag(Cheat.FLAG_KONAMI):
 		result["cheat"] = Loc.text("ending_stats_cheat")
 	return result

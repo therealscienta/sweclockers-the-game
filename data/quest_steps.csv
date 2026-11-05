@@ -37,6 +37,10 @@ n,talk,quest_n_talk,,flag:met_newbie_s3,,0,,Talk to Nya medlemmen in S3.
 n,marknad,quest_n_marknad,,flag:seen_marknad_rules,,0,,"Step into M1, Handla säkert på Marknad (Trade sets seen_marknad_rules there)."
 n,shops,quest_n_shops,,flag:met_rep_unet+flag:met_rep_webhallon,,0,,"Talk to both store reps, Unet in F3 and Webhallon in F2 (their first talks set the flags)."
 n,report,quest_n_report,,flag:newbie_s3_done,,0,,Go back to S3 for the report (its dialogue sets newbie_s3_done).
+h,brief,quest_h_brief,,flag:hack_briefed,,0,S1,The real Moderator behind the sofa of S1.
+h,screen,quest_h_screen,,flag:hack_note_read|flag:hack_s5_open,,0,G2,"Grindvakten's monitor in G2 (his to-do list and the CAPTCHA's answer). Ticked by the open door too, for a lucky answer."
+h,captcha,quest_h_captcha,,flag:hack_s5_open,,0,S5,"The CAPTCHA at the front door of S5, Nya funktioner (HackAct)."
+h,beat,quest_step_beat_boss,boss=boss_name_gate,boss:5,,0,S5,Grindvakten (boss 5) behind the link in S5.
 doom,talk,quest_doom_talk,,flag:met_doom_s4,,0,S4,"Talk to Buggjägaren in S4: the talk after his first is the Doom suggestion (sets met_doom_s4); his report sets it too, for a player who found the item first."
 doom,find,quest_doom_find,,flag:item_key_kylskap,,0,,"Pick up Kylskåpet, the fridge, at the closed gate of the Modifikationer stub road, MAP (80,12): past the R5 barrier (boss 2 and Entusiast). No map marker: it lies on a road, not in a house. Picking up a key item sets item_<id>."
 doom,show,quest_doom_show,,flag:doom_s4_done,,0,S4,"Show it to Buggjägaren: his report row sets doom_s4_done, and the errand doom_s4 pays."

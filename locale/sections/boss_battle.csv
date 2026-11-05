@@ -1,5 +1,5 @@
 key,sv,_context,_max_chars
-boss_intro_battle,Boss {n} av 4,"Boss battle title card line above the thread title (the stage's is boss_intro_stage). {n} is 1 to 4.",14
+boss_intro_battle,Boss {n} av 4,"Boss battle title card line above the thread title (the stage's is boss_intro_stage). {n} is 1 to 5: boss 5 (1.4.0, Grindvakten after the credits) reads Boss 5 av 4 on purpose, the game was over.",14
 boss_hud_page,Sida {n}/{count},Boss battle: the enemy plate's tag where a wild enemy shows its level. A boss changes page at fixed shares of its HP.,12
 boss_no_flee,Tråden är klistrad.\nDen går inte att lämna.,"Boss battle: Lämna tråden (hold B, or A on the row) is refused. Also the help line on that menu row.",72
 boss_locked,Tråden fick för många inlägg\noch blev låst.,Boss battle: after BB_TURN_LIMIT rounds the thread is locked. A fail with no penalty.,72
