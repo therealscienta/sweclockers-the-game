@@ -72,17 +72,19 @@ const REVEAL_TONES: Dictionary[StringName, Array] = {
 const REVEAL_END: Array[Array] = [
 	["ending_reveal_verdict", "moderator"], ["ending_reveal_mod_cleared", "moderator"], ["ending_reveal_bye", "stammisen"],
 ]
-## The finale's restore (1.4.0), in REVEAL's shape: the Moderator walks in, Grindvakten owns up, the site is the members' again.
+## The finale's restore (1.4.0), in REVEAL's shape: the Moderator walks in, everyone changes their password, Grindvakten owns up, the
+## site is the members' again.
 const RESTORE: Array[Array] = [
 	["", "", "beat"],
 	["hack_finale_1", "", ""],
 	["", "", "moderator"],
 	["hack_finale_2", "moderator", ""],
-	["hack_finale_3", "grindvakten", ""],
-	["hack_finale_4", "moderator", ""],
-	["hack_finale_5", "grindvakten", ""],
-	["hack_finale_6", "moderator", ""],
+	["hack_finale_3", "moderator", ""],
+	["hack_finale_4", "grindvakten", ""],
+	["hack_finale_5", "moderator", ""],
+	["hack_finale_6", "grindvakten", ""],
 	["hack_finale_7", "moderator", ""],
+	["hack_finale_8", "moderator", ""],
 ]
 const FINALE_TITLE := "hack_finale_title"
 const FINALE_EPILOGUE := "hack_epilogue"

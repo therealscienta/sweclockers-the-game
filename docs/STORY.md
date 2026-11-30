@@ -185,8 +185,9 @@ ask is his go for a fifth boss, which the Concept Pack lists under Won't (`docs/
 
 **How it plays.** "Fortsättning följer..." no longer leads to the statistics. The screen fades and the player wakes on the floor of
 S1 behind the sofa (`hack_wake_1`, `_2`). The real Moderator crouches there, locked out of his own account (`hack_mod_brief_1` to
-`_6`): the moderators outside are fake and every real one is locked out, not only he (Sajten has several moderators and the game
-shows one of them, Dennis, 30 Oct), someone logged in with the moderators' accounts while everyone watched the troll war, no
+`_8`): the moderators outside are fake and every real one is locked out, not only he (Sajten has several moderators and the game
+shows one of them, Dennis, 30 Oct), someone logged in with the moderators' accounts while everyone watched the troll war, they
+hold an old copy of the member register whose passwords are salted so they cannot read them, so they ask people instead, and no
 real moderator ever asks for a password (rule twelve, planted in 1.3.0), and Grindvakten got admin rights long ago, so read his
 screen in Grafikkort. While the act runs he is off the map: no derail link is warned or moved and no door is guarded, so the fake
 moderators are the act's only threat. His rotation then points at the next step (`hack_mod_hint_screen`, `_door`, `_boss`) and jokes while the
@@ -199,21 +200,23 @@ player is between steps (`hack_mod_idle_1` to `_3`, "Det nya är hunter2. Säg i
   one leaves the map for good (`fake_<x>_down`), and the statistics count them. His trick, every third turn, is "Ange lösenord": a
   Håll god ton refuses, exposes him and makes him take more from then on; anything else gives the password away (every FOCUS point
   and a hit). That is rule twelve as a battle rule.
-- **Grindvakten's monitor** stays at his empty post in G2 (`grind_screen`): logged in as ADMIN (by mistake), a to-do list that ends
-  in moving into Nya funktioner, and a sticky note with the CAPTCHA's answer, "Nej, men den kör Doom." (`hack_screen_note_1` to
-  `_3`). Buggjägaren's bug log points there too (`hack_bugs_log_1` to `_3`, once).
+- **Grindvakten's monitor** stays at his empty post in G2 (`grind_screen`): logged in as ADMIN (by mistake), a to-do list that moves
+  into Nya funktioner and never deletes the backup it gave his friends, and a sticky note with the CAPTCHA's answer, "Nej, men den kör Doom." (`hack_screen_note_1` to
+  `_4`). Buggjägaren's bug log points there too and finds the backup (`hack_bugs_log_1` to `_4`, once).
 - **The CAPTCHA.** S5, "Nya funktioner: kommer snart", the boarded house of Startsidan since 1.0, is where the hackers sit. Its
   front asks "Bevisa att du inte är ett troll: Kan den köra Crysis?" with Ja and Nej, and the monitor's answer once it is read. Ja
   and Nej are wrong ("Misstänkt troll!") and bring a fake moderator; the right answer takes the boards off the door
   (`hack_s5_open`). The joke ends the 1.3.0 thread of "Kan den köra Crysis?" (Grindvakten's own quiz and gate) on its sequel meme.
-- **Boss 5, Grindvakten**, waits in S5 by the link "Adminpanelen: endast behöriga" (`hack_grind_motive_1` to `_5`: "Nu när
+- **Boss 5, Grindvakten**, waits in S5 by the link "Adminpanelen: endast behöriga" (`hack_grind_motive_1` to `_6`: "Nu när
   trollen är borta släpps vem som helst in. Inte på min vakt."; he took the moderators' accounts "just to keep order", and his
-  friends "look like moderators. Almost."). The title card says "Boss 5 av 4", on purpose. His rule is Behörighet: he locks the
+  friends "look like moderators. Almost." and ask for passwords because they got the old member register and could not read
+  it). The title card says "Boss 5 av 4", on purpose. His rule is Behörighet: he locks the
   menu row used last, and Faktakoll, boss 1's lesson, breaks the lock; every third round he asks the CAPTCHA and the answer is to
   refuse it. So boss 1's lesson and rule twelve end the game.
 - **The finale** (`Ending.play_finale`) plays on the clear: the night street with Swec-gubben and Grindvakten, no throne, the
   admin panel goes dark ("Någon trycker på Logga ut för första gången"), the Moderator walks in with his hammer and they talk
-  (`hack_finale_1` to `_7`: the fake moderators were "tre tolvåringar och en bot", Grindvakten gets a warning and goes back to his
+  (`hack_finale_1` to `_8`: everyone changes their password, also on other sites where they used the same one, the fake
+  moderators were "tre tolvåringar och en bot", Grindvakten gets a warning and goes back to his
   gate with plain rights), the title card "Sajten är tillbaka!", seven epilogue boxes (`hack_epilogue_1` to `_7`), the credits
   whole this time, and then the statistics (with "Falska moderatorer: n/7") and the last question of the 1.3.0 ending.
 - **After it** the Moderator is out from behind the sofa, Grindvakten is back at his post with new lines (`hack_grind_after_1`,
@@ -239,7 +242,7 @@ take and the thread went ahead with all seven, its recommendation):
    `_snall`, `_syrlig`: rule four applies to him, a new question, he used the search), and so does the finale's box about him
    (`hack_epilogue_4_<tone>`). A save with no tone gets `hack_stammisen` and `hack_epilogue_4`.
 3. **The Moderator picks up where he left off.** His brief opens on his last words at the reveal: "I går skrev jag av misstanken
-   mot dig. I dag granskar de alla konton." (`hack_mod_brief_2`, so the brief is seven boxes).
+   mot dig. I dag granskar de alla konton." (`hack_mod_brief_2`, so the brief became seven boxes; the leak's box of 30 Nov makes eight).
 4. **Grindvakten posts like Stortrollet did.** "Svar från M0deratorn" after the first fake moderator falls ("Sex till.") and after
    the CAPTCHA ("Vem läste min skärm?", he gives himself away), as Stortrollet answered after bosses 1 to 3.
 5. **"Läs tråden innan du svarar" is the act's key.** The Moderator's hint quotes it (`hack_mod_hint_screen`: the CAPTCHA's answer
@@ -250,6 +253,19 @@ take and the thread went ahead with all seven, its recommendation):
    (`hack_bugs_fridge`).
 7. **The credits run clean for Grindvakten too.** The finale's credits give him "Vanlig behörighet" (`hack_credits_gate`) where the
    broken credits of 1.3.0 had "Kan den köra Crysis?", the line the glitch starts on.
+
+**The 2015 leak (30 Nov).** Dennis asked for the act to be based on the real event: in 2015 someone got an older copy of
+SweClockers' member database (usernames, email addresses and salted, hashed passwords), and the site told every member to change
+their password, also on other services where they used the same one, and later moved to a modern hash function. The act takes
+that as its why, in text only, with no new flag or mechanic: Grindvakten gave his friends an old copy of the member register, its
+passwords are salted, so the kids cannot read them and dress up as moderators to ask instead (`hack_mod_brief_6`,
+`hack_grind_motive_5`, `hack_screen_note_3`, `hack_bugs_log_4`); the finale has everyone change their password, the player too
+(`hack_finale_3`), the epilogue gives the site a new hash function "mer salt än kommentarsfälten" (`hack_epilogue_5`) and the
+Moderator the password hunter3 (`hack_epilogue_1`, after his hunter2). The guardrails: no attacker, real date or account count is
+named, the game never says how the real copy got out (the forgotten backup is its own fiction), the jokes land on the kids,
+Grindvakten and password reuse and never on the members whose data leaked, and the advice (never give your password away, change
+it where you reused it) is played straight. The research and the beat-by-beat table are in the Claude Doc "Hack act: story summary
+and the 2015 leak" in the project thread.
 
 **A save from 1.3.** A game that has seen the cliffhanger and not the act (`hack_teased` without `hack_on`) is taken into the act
 on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag
