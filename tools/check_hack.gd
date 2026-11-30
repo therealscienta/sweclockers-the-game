@@ -195,7 +195,7 @@ func _check_data() -> void:
 		"hack_captcha_wrong", "hack_fake_name", "hack_finale_title", "hack_stats_fakes", "thread_sign_s5_open", "quest_h_title"]
 	for key in keys:
 		_expect(Loc.has(key), "text key %s exists" % key)
-	for series: Array in [["hack_wake", 2], ["hack_mod_brief", 7], ["hack_screen_note", 3], ["hack_grind_motive", 5], ["hack_bugs_log", 3],
+	for series: Array in [["hack_wake", 2], ["hack_mod_brief", 8], ["hack_screen_note", 4], ["hack_grind_motive", 6], ["hack_bugs_log", 4],
 			["hack_epilogue", 7], ["hack_fake_spot", 3], ["enemy_fake_bark", 2], ["boss_gate_hit", 2], ["hack_stammisen", 3],
 			["hack_stammisen_saklig", 3], ["hack_stammisen_snall", 3], ["hack_stammisen_syrlig", 3]]:
 		_expect(Loc.series(series[0]).size() == series[1], "%s has %d boxes (%d)" % [series[0], series[1], Loc.series(series[0]).size()])
