@@ -665,6 +665,7 @@ func _check_world() -> void:
 	_expect(_profile.has_flag("hack_s5_open") and not _dialogue.active, "the door opens, and no second reply")
 	_profile.set_flag("item_key_kylskap", false)
 	_profile.set_flag("hack_note_read")
+	_profile.set_flag("hack_pw_done")  # the first step into S5 would start the password mini-game (section 38, played by check_minigame_pw.gd)
 	await _step(KEY_UP)
 	_expect(await _until(func() -> bool: return _ow.room != null and _ow.room.id == "S5", 3.0), "and the player walks into S5")
 	_expect(_ow.room.objects.values().any(func(o: Dictionary) -> bool: return o.id == "grindvakten_s5"), "where Grindvakten waits")
@@ -737,6 +738,9 @@ func _check_flow() -> void:
 	await _close_dialogue()
 	await _wait(1.2)
 	_expect(_next_where(quests, "h") == "S5", "then S5 (%s)" % _next_where(quests, "h"))
+	# The password mini-game owed on the first step into S5 (docs/GDD-tech.md section 38; tools/check_minigame_pw.gd plays it): here it counts as played.
+	_expect(_hack.raid_due() and _next_where(quests, "h") == "S5", "the first step into S5 owes the password mini-game")
+	_profile.set_flag("hack_pw_done")
 	# Boss 5 and the finale.
 	_ow.start("S5", Vector2i(4, 1), Vector2i.UP)
 	await _frames(2)

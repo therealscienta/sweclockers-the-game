@@ -247,11 +247,23 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	# Fridge Doom (docs/GDD-tech.md section 36, tools/perf_web.cjs): the mini-game through the real EncounterManager, and where it stands.
 	var mini_doom := JavaScriptBridge.create_callback(func(args: Array) -> void:
 		EncounterManager.start({"kind": "mini", "mini_id": "MINI_DOOM", "page": String(args[0]) if args.size() > 0 else "p1"}))
+	# The password mini-game (docs/GDD-tech.md section 38, tools/smoke_pw_web.cjs): through the real EncounterManager; `step` 2 skips step 1.
+	var mini_pw := JavaScriptBridge.create_callback(func(args: Array) -> void:
+		var plan := {"kind": "mini", "mini_id": "MINI_PW"}
+		if args.size() > 0 and int(args[0]) == 2:
+			plan["step"] = 2
+			plan["pass_tier"] = int(args[1]) if args.size() > 1 else 2
+		EncounterManager.start(plan))
+	var pw_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
+		var node := EncounterManager.mode_node as MiniPw
+		if node != null:
+			print("[PW] state phase=%d mail=%d right=%d picks=%d cursor=%d,%d credits=%d free=%d wave=%d leak=%.1f asking=%d dialogue=%d box=%d" % [node.phase, node.mail_index, node.mails_right, node.picks.size(),
+				node.cursor.x, node.cursor.y, int(node.sim.credits) if node.sim != null else -1, node.sim.free_salt if node.sim != null else -1, node.sim.wave if node.sim != null else -1, node.sim.leak if node.sim != null else -1.0, int(Dialogue.asking), int(Dialogue.active), int(Dialogue._box.state)]))
 	var doom_state := JavaScriptBridge.create_callback(func(_args: Array) -> void:
 		var node := EncounterManager.mode_node as MiniDoom
 		if node != null and node.sim != null:
 			print("[MD] state phase=%d x=%.2f y=%.2f angle=%.2f health=%d ammo=%d kills=%d time=%.1f" % [node.phase, node.sim.pos.x, node.sim.pos.y, node.sim.angle, node.sim.health, node.sim.ammo, node.sim.kills, node.sim.time]))
-	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, finale_play, quest_state, state, pad_state, mini_doom, doom_state])
+	_hooks.append_array([add_likes, add_points, fight, battle, play_stage, stage_state, teleport, camera_now, give, clear_boss, clear_bag, bag_state, market_state, audio_state, play_sfx, play_music, set_volume, ending_play, finale_play, quest_state, state, pad_state, mini_doom, doom_state, mini_pw, pw_state])
 	api.teleport = teleport
 	api.cameraNow = camera_now
 	api.give = give
@@ -275,6 +287,8 @@ func _install_test_hooks(overworld: Overworld, inventory: Inventory, market: Mar
 	api.state = state
 	api.padState = pad_state
 	api.miniDoom = mini_doom
+	api.miniPw = mini_pw
+	api.pwState = pw_state
 	api.doomState = doom_state
 	JavaScriptBridge.get_interface("window").sweclockersTest = api
 	log_state.call()

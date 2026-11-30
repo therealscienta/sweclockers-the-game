@@ -11,6 +11,9 @@ extends BossRules
 ## BB_GATE_P2_AT of his HP), asks the CAPTCHA every BB_GATE_P2_CAPTCHA_PERIOD rounds and hits harder. A Faktakoll always deals
 ## BB_GATE_FAKTA_MULT: he has admin rights on a gate, not on a whole site.
 
+## The leak of the password mini-game that boss 5 carries into his fight (section 38, the flags `hack_leak_<tier>` of `HackAct`): 0 Tät to 3 Totalläcka,
+## -1 when it was never played, which is the baseline of GDD-bosses section 3.5 (the numbers of tier 1).
+var leak_tier := -1
 var _kind := "plain"  ## this round: "plain", "captcha" or "logout"
 var _count := 0  ## the rounds since the last CAPTCHA (it comes when this reaches the period)
 var _logout_next := false  ## the CAPTCHA was refused: the next round he is logged out
@@ -18,6 +21,30 @@ var _logout_next := false  ## the CAPTCHA was refused: the next round he is logg
 
 func _init() -> void:
 	pages = 2
+
+
+## The leak scales his HP and his hits (BB_GATE_LEAK_HP_<tier> and BB_GATE_LEAK_ATK_<tier>); the numbers of tier 1 are 1.0, the old balance.
+func setup(ctx: Dictionary) -> void:
+	var flags: Variant = ctx.get("flags", {})
+	leak_tier = -1
+	if flags is Dictionary:
+		for tier in range(3, -1, -1):
+			if bool((flags as Dictionary).get("hack_leak_%d" % tier, false)):
+				leak_tier = tier
+				break
+	if leak_tier < 0:
+		return
+	r.e_max_hp = roundi(r.e_max_hp * Game.const_float("BB_GATE_LEAK_HP_%d" % leak_tier))
+	r.e_hp = r.e_max_hp
+	r.e_atk *= Game.const_float("BB_GATE_LEAK_ATK_%d" % leak_tier)
+
+
+## The line that says what the password mini-game of S5 left him with, when it was played.
+func intro_events() -> Array[Dictionary]:
+	var events := super()
+	if leak_tier >= 0:
+		events.append(r.line_event("boss_gate_leak_%d" % leak_tier, {}, "none"))
+	return events
 
 
 func _period() -> int:

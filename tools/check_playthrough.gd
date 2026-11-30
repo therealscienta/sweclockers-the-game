@@ -1138,6 +1138,9 @@ func _check_act() -> void:
 		await _tap(&"btn_up")  # the boarded door asks the CAPTCHA
 		await _flow_plain([2])  # Nej, men den kör Doom.
 	_expect(_profile.has_flag("hack_s5_open"), "the CAPTCHA was answered and S5 is open")
+	# The first step into S5 starts the password mini-game (section 38); this bot has no hands for it (check_minigame_pw.gd plays it, and its
+	# `act` part plays the raid on the real Main), so it is marked as played with no leak: boss 5 keeps the baseline the policy was tuned on.
+	_profile.set_flag("hack_pw_done")
 	_phases.clear()
 	await _do_stage("S5", "B5")
 	_expect(_ending.finales == 1, "boss 5 started the finale (%d)" % _ending.finales)

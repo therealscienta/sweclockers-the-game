@@ -18,6 +18,8 @@ signal began
 signal answered(right: bool)
 ## One of Grindvakten's replies as "M0deratorn" is about to show (`what`: fake or captcha).
 signal replied(what: String)
+## The password mini-game of S5 (docs/GDD-tech.md section 38) is over: `tier` is the leak (0 Tät to 3 Totalläcka), which boss 5 carries into his fight.
+signal raided(tier: int)
 
 ## Set when the act begins; the people of the act are there from then until boss 5 falls.
 const FLAG_ON := "hack_on"
@@ -28,6 +30,13 @@ const FLAG_NOTE := "hack_note_read"
 const FLAG_S5 := "hack_s5_open"
 ## Set when the finale's statistics are reached: the act is over.
 const FLAG_DONE := "hack_done"
+## The password mini-game (section 38), the act's climax before boss 5: it starts on the first step into S5 after the CAPTCHA, until it has been
+## played (a flee counts as played, with the worst leak). `hack_leak_<tier>` holds its result; no such flag is the boss's baseline.
+const FLAG_PW := "hack_pw_done"
+const FLAG_LEAK := "hack_leak_"
+const RAID_ROOM := "S5"
+const RAID_MINI := "MINI_PW"
+const AFTER := "mini_pw_after_"
 ## A fake moderator beaten: the flag is his object id and this.
 const DOWN := "_down"
 const FINAL_BOSS := 5
@@ -60,6 +69,7 @@ var fights := 0  ## fights with fake moderators asked for in this run (the check
 var _world: Overworld
 var _fade: Fade
 var _guards := 0
+var _raiding := false
 
 
 func begin(world: Overworld, fade: Fade) -> void:
@@ -69,6 +79,8 @@ func begin(world: Overworld, fade: Fade) -> void:
 	world.object_present = present
 	world.guard_spotted.connect(_on_guard_spotted)
 	world.door_blocked.connect(_on_door_blocked)
+	world.room_changed.connect(func(_id: String) -> void: _check_raid())
+	world.stepped.connect(func(_at: Vector2i) -> void: _check_raid())  # also a save that was made inside S5 before the mini-game was played
 	EncounterManager.resolved.connect(_on_resolved)
 
 
@@ -104,6 +116,19 @@ static func present(object: Dictionary) -> bool:
 	if AWAY_IN_ACT.has(id):
 		return not running()
 	return true
+
+
+## True when the password mini-game is owed: the act runs, S5's front is open and the mini-game has not been played.
+static func raid_due() -> bool:
+	return running() and Profile.has_flag(FLAG_S5) and not Profile.has_flag(FLAG_PW)
+
+
+## The leak tier the mini-game left on the save (0 Tät to 3 Totalläcka), or -1 when it was never played (the boss then has his baseline).
+static func leak_tier() -> int:
+	for tier in range(3, -1, -1):
+		if Profile.has_flag(FLAG_LEAK + str(tier)):
+			return tier
+	return -1
 
 
 ## True for the door the act answers itself (S5's, while it runs); `Session` then says nothing of it.
@@ -171,7 +196,10 @@ func _fight(guard: String) -> void:
 
 
 ## A beaten guard leaves the map for good; any guard's fight that ends gives the overworld back without his "!".
-func _on_resolved(plan: Dictionary, _result: Dictionary, rewards: Dictionary) -> void:
+func _on_resolved(plan: Dictionary, result: Dictionary, rewards: Dictionary) -> void:
+	if String(plan.get("mini_id", "")) == RAID_MINI:
+		_on_raid_done(result)
+		return
 	if not plan.has("guard"):
 		return
 	if not String(plan.guard).is_empty() and rewards.get("outcome") == "win":
@@ -190,6 +218,47 @@ func _post(what: String) -> void:
 	if is_inside_tree() and running():
 		replied.emit(what)
 		await Dialogue.say(["hack_reply_" + what], {"speaker": REPLY_TITLE, "tile_row": _world.interact_tile_row})
+
+
+# ---- the password mini-game of S5 ----
+
+## On the first step into S5 after the CAPTCHA: three boxes of narration and the mini-game, once the overworld is the player's.
+func _check_raid() -> void:
+	if _raiding or not raid_due() or _world.room.id != RAID_ROOM or EncounterManager.running:
+		return
+	_raiding = true
+	_raid()
+
+
+func _raid() -> void:
+	while is_inside_tree() and (_world.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
+		await get_tree().process_frame
+	if is_inside_tree() and raid_due() and _world.room.id == RAID_ROOM:
+		await Dialogue.say(Loc.series("mini_pw_raid"), {"tile_row": _world.interact_tile_row})
+		if Dialogue.active:
+			await Dialogue.finished  # in the same call as Dialogue's own unlock, so the overworld never gets a free frame
+		_world.request_encounter({"kind": "mini", "mini_id": RAID_MINI})
+	_raiding = false
+
+
+## The mini-game ended (clear, fail or flee): its leak tier is on the save, a clear and a flee alike, and the act goes on to boss 5.
+func _on_raid_done(result: Dictionary) -> void:
+	var tier := clampi(int(result.get("leak_tier", 3)), 0, 3)
+	if not running():  # a run from the debug key, outside the act: nothing to carry
+		return
+	for i in 4:
+		Profile.set_flag(FLAG_LEAK + str(i), i == tier)
+	Profile.set_flag(FLAG_PW)
+	Save.autosave()
+	raided.emit(tier)
+	_after_raid(tier)
+
+
+func _after_raid(tier: int) -> void:
+	while is_inside_tree() and (EncounterManager.running or _world.locked or Dialogue.active or get_tree().get_first_node_in_group(&"modal_screen") != null):
+		await get_tree().process_frame
+	if is_inside_tree() and running():
+		await Dialogue.say([AFTER + str(tier)], {"tile_row": _world.interact_tile_row})
 
 
 # ---- the CAPTCHA of S5 ----

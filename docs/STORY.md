@@ -267,6 +267,15 @@ Grindvakten and password reuse and never on the members whose data leaked, and t
 it where you reused it) is played straight. The research and the beat-by-beat table are in the Claude Doc "Hack act: story summary
 and the 2015 leak" in the project thread.
 
+**The password mini-game (30 Nov, `docs/GDD-tech.md` section 38).** Dennis's idea, in two steps, as the climax before boss 5: the first step
+into S5 after the CAPTCHA sits the player at Grindvakten's open admin console (`mini_pw_raid_1` to `_3`). The kids' old copy of the member
+register was salted, so now they go for today's database. Step 1 protects the player's own account (sort five private messages from real
+and fake moderators, then build a passphrase from forum words and watch a cracker bot fail or not), step 2 protects the database (four
+cables, four waves, a handful of defences). The leak is the result and boss 5 carries it: a tight database makes Grindvakten weaker, a
+total leak makes him stronger and says so (`boss_gate_leak_<tier>`). Rule twelve gets its lesson in play (the fake moderators ask for a
+password, the real ones never do), and so does the advice of the finale (a long passphrase of odd words, not 123456). It never asks for a
+real password and names no real account or leak.
+
 **A save from 1.3.** A game that has seen the cliffhanger and not the act (`hack_teased` without `hack_on`) is taken into the act
 on its next load, with a fade into S1 and the wake; one that beat boss 5 and quit in the finale plays the finale again. Every flag
 is new, so nothing an older save holds changes meaning.

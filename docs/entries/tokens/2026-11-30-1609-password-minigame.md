@@ -1,0 +1,1 @@
+| 2026-11-30 | The password mini-game (two-step: own account, then the database) | Claude (project thread) | Claude | 0 | ≈ TBD | estimate from the usage page, method to describe | A new mode with a sim, a view, a bot, six tables, 32 sprite cells, 168 rows of Swedish, the act trigger, the boss scaling, a debug key, a check in five parts, section 38 of GDD-tech and a draft PR |

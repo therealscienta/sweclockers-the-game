@@ -53,6 +53,7 @@ Columns: `key,sv,_context,_max_chars`. Godot imports every column after the firs
 | trade | `trade_`, `ride_` (the Turbostolen's PM) |
 | controller | `pad_` |
 | minigame_doom | `mini_doom_` (fridge Doom, docs/GDD-tech.md section 36) |
+| minigame_pw_s1, minigame_pw_s2 | `mini_pw_` (the password mini-game, docs/GDD-tech.md section 38: step 1 and the shell, step 2, the report and the raid) |
 
 ## Reading the text in code (S3)
 

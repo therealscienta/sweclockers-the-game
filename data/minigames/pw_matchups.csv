@@ -1,0 +1,13 @@
+defence,attacker,dmg,slow
+salt,brute,1.0,1.0
+salt,fake,0.5,1.0
+salt,worm,2.0,1.0
+rate,brute,2.0,1.0
+rate,fake,0.5,0.5
+rate,worm,0.5,0.0
+gate,brute,1.0,1.0
+gate,fake,3.0,1.0
+gate,worm,0.5,1.0
+badge,brute,0.0,1.0
+badge,fake,1.0,1.0
+badge,worm,0.0,1.0

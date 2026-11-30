@@ -1,0 +1,4 @@
+id,cell,hp,speed,leak,chew,phish
+brute,4,4,0.9,1.5,1.0,0
+fake,5,9,0.45,8,0.0,1
+worm,6,14,0.55,10,3.0,0
