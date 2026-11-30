@@ -14,12 +14,14 @@ extends Node
 ##   F8  god     flips invincibility and fills HP, without the Konami payout or its flag
 ##   F9  warp    the next room, in the order of data/rooms.csv, at the tile inside its first door
 ##   F10 mini    fridge Doom (docs/GDD-tech.md section 36), the mini-game of Kylskåpet, page 1
+##   F1  pw      the password mini-game (section 38) from step 1 (Shift+F1: straight to step 2 with Modkoll open and an Okej passphrase);
+##               it plays without the hack act, and a run started here only pays its first clear and sets no act flag unless the act runs
 ##
 ## Everything but F2 and F7 waits for a free overworld (no dialogue, fight, step or fade), so a shortcut never lands on
 ## top of a running screen.
 
 const KEYS: Dictionary[int, StringName] = {
-	KEY_F2: &"zones", KEY_F3: &"fight", KEY_F4: &"stage", KEY_F6: &"rank", KEY_F7: &"likes", KEY_F8: &"god", KEY_F9: &"warp",
+	KEY_F1: &"pw", KEY_F2: &"zones", KEY_F3: &"fight", KEY_F4: &"stage", KEY_F6: &"rank", KEY_F7: &"likes", KEY_F8: &"god", KEY_F9: &"warp",
 	KEY_F10: &"mini",
 }
 const STAGES: Array[String] = ["B1", "B2", "B3", "B4"]
@@ -75,6 +77,8 @@ func run(id: StringName, shift := false) -> bool:
 			done = _warp() if _free() else false
 		&"mini":
 			done = _mini() if _free() else false
+		&"pw":
+			done = _pw(shift) if _free() else false
 	print("[S12] debug %s %s" % [id, "ok" if done else "ignored"])
 	return done
 
@@ -127,6 +131,17 @@ func _stage(from_arena: bool) -> bool:
 func _mini() -> bool:
 	overworld.locked = true
 	EncounterManager.start({"kind": "mini", "mini_id": "MINI_DOOM"})
+	return true
+
+
+## The password mini-game (section 38); `step2` skips the messages and the passphrase (Modkoll open, an Okej passphrase's free Saltkar).
+func _pw(step2: bool) -> bool:
+	overworld.locked = true
+	var plan := {"kind": "mini", "mini_id": "MINI_PW"}
+	if step2:
+		plan["step"] = 2
+		plan["pass_tier"] = 2
+	EncounterManager.start(plan)
 	return true
 
 

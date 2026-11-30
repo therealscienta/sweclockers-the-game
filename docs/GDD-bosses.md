@@ -176,6 +176,12 @@ x`TRICK_FAKE_EXPOSED_MULT`, 1.5, for the rest of the fight); anything else gives
 x`TRICK_FAKE_PHISH_MULT` (1.3). Measured: careful 98% won with 66% HP left in 5.3 rounds, Attack-only 100% with 27% left. He is a
 road fight that teaches the boss's rule, not a wall.
 
+**The leak (30 Nov, `docs/GDD-tech.md` section 38).** The password mini-game before him leaves a leak tier on the save (`hack_leak_0` to `_3`:
+Tät, Liten läcka, Stor läcka, Totalläcka). `BossGate.setup` multiplies his HP by `BB_GATE_LEAK_HP_<tier>` (0.85, 1.0, 1.12, 1.25) and his hits
+by `BB_GATE_LEAK_ATK_<tier>` (0.9, 1.0, 1.1, 1.2), and his opening gets the line `boss_gate_leak_<tier>`. Tier 1 and no flag at all are the
+numbers above, so every band of this section holds for a player who played badly enough or not at all; the other tiers move the careful
+player's HP left by a few points either way and were not re-tuned.
+
 ## 4. Specials taught by the bosses (V13, Must)
 
 The menu's third row stops being one move. With one Special known (as today) it is "Källhänvisning"; with more it is **Knep** and opens a list like the item list (the Specials with their FOCUS cost, `Tillbaka` last, B closes it), and the help line of the row under the cursor types into the message box. **The existing Special keeps its name, Källhänvisning**, x2 damage, 3 FOCUS, which removes all Spambotten copies. The decision note used the same name for "breaks Besserwissern's block"; the shipped Special already has it, so that move is **Faktakoll**.

@@ -1,0 +1,61 @@
+key,sv,_context,_max_chars
+mini_pw_s2_title,Steg 2: Databasen,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the title of the second card.",24
+mini_pw_s2_body,Fyra kablar leder till databasen.\nBotar kommer ner för dem. Placera\nförsvar i rutorna.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): card 2, body: what step 2 is.",100
+mini_pw_s2_salt,Gratis saltkar: {n},"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): card 2: the free Saltkar the passphrase of step 1 gave.",24
+mini_pw_s2_badge_on,Modkoll: upplåst,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): card 2: Modkoll is open (enough messages sorted right in step 1).",24
+mini_pw_s2_badge_off,Modkoll: låst,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): card 2: Modkoll is locked.",24
+mini_pw_field_title,Databasen,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the title bar of the defence field (short: the wave, the free Saltkar and the bandwidth sit to its right).",12
+mini_pw_hud_wave,Våg {n}/{count},"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the wave counter in the title bar.",12
+mini_pw_hud_ready,Förbered,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the title bar's wave counter before the attack starts.",12
+mini_pw_hud_free,Gratis: {n},"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the title bar: free Saltkar left.",12
+mini_pw_hud_leak,Läcka,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the label under the leak meter before the attack (5 characters of room); during the attack the percent shows.",6
+mini_pw_def_salt_name,Saltkar,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the plate of the defence salt (9 characters of room): salts the password hashes; shoots along its cable; best against the SQL worm.",10
+mini_pw_def_salt_desc,Saltkar: skjuter salt längs kabeln.\nDubbel skada på SQL-maskar.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the two-line description under the plates while salt is chosen (salts the password hashes; shoots along its cable; best against the SQL worm).",72
+mini_pw_def_rate_name,Fartspärr,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the plate of the defence rate (9 characters of room): the rate limiter; best against brute force, slows the fake moderators.",10
+mini_pw_def_rate_desc,Fartspärr: dubbel skada på brute\nforce-botar. Bromsar fejkmoddar.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the two-line description under the plates while rate is chosen (the rate limiter; best against brute force, slows the fake moderators).",72
+mini_pw_def_gate_name,2FA-grind,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the plate of the defence gate (9 characters of room): the two-factor gate; blocks the cable, cannot be phished, hurts the fake moderators.",10
+mini_pw_def_gate_desc,2FA-grind: blockerar kabeln och\ntål fiske. Skadar fejkmoddar.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the two-line description under the plates while gate is chosen (the two-factor gate; blocks the cable, cannot be phished, hurts the fake moderators).",72
+mini_pw_def_badge_name,Modkoll,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the plate of the defence badge (9 characters of room): the badge check; removes a fake moderator that gets next to it; locked until step 1 was sorted right.",10
+mini_pw_def_badge_desc,Modkoll: kollar märket. Fejkmoddar\nsom kommer nära åker ut direkt.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the two-line description under the plates while badge is chosen (the badge check; removes a fake moderator that gets next to it; locked until step 1 was sorted right).",72
+mini_pw_def_locked,Låst. Sortera meddelandena rätt\ni steg 1 för att låsa upp.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the description under the plates while a locked defence (Modkoll) is chosen.",64
+mini_pw_def_free,Gratis,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the cost on the Saltkar plate while free Saltkar are left.",8
+mini_pw_hint_prep,"A: placera, B: byt, A på DB: start","The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the hint bar before the attack: A places, B changes defence, A on the database starts (34 characters).",36
+mini_pw_hint_play,"A: placera/ta bort, B: byt försvar","The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the hint bar during the attack.",36
+mini_pw_prep_line,Gå till databasen och tryck A.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line before the attack: how to start.",32
+mini_pw_start_line,Attacken börjar!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when the attack starts.",32
+mini_pw_msg_poor,För lite bandbredd.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when a defence is too expensive.",32
+mini_pw_msg_locked,Modkoll är låst.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when the locked defence is placed.",32
+mini_pw_msg_removed,Borttaget. Hälften tillbaka.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when a defence is taken away (PW_REFUND_PCT).",32
+mini_pw_msg_leak,Läcka! {n} % av registret ute.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when an attacker reaches the database: the leak so far.",32
+mini_pw_msg_phish,Fejkmodd fiskar efter lösenord!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when a fake moderator asks a defence for its password and switches it off for a while.",32
+mini_pw_msg_gate,En grind har fallit!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the message line when a 2FA-grind is chewed through.",32
+mini_pw_wave_1,Våg 1: Brute force,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's first line when wave 1 comes (20 characters of room).",22
+mini_pw_wave_tip_1,Billiga botar i rad.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's second line for wave 1: the tip.",22
+mini_pw_wave_2,Våg 2: Fejkmoddar,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's first line when wave 2 comes (20 characters of room).",22
+mini_pw_wave_tip_2,De ber om lösenord!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's second line for wave 2: the tip.",22
+mini_pw_wave_3,Våg 3: SQL-maskar,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's first line when wave 3 comes (20 characters of room).",22
+mini_pw_wave_tip_3,Salt tar dem bäst.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's second line for wave 3: the tip.",22
+mini_pw_wave_4,Våg 4: Slutattacken,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's first line when wave 4 comes (20 characters of room).",22
+mini_pw_wave_tip_4,Håll ut till slutet!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the banner's second line for wave 4: the tip.",22
+mini_pw_report_title,Läckrapport,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the title of the report after the attack.",16
+mini_pw_report_pct,Läckt: {n} % av registret,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: the leak meter's end value.",30
+mini_pw_leak_tier_0,Tät!,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: leak tier 0 (PW_LEAK_TIER*), shown in the tier colour; the act hands it on to boss 5 as the flag hack_leak_0.",16
+mini_pw_leak_tier_1,Liten läcka,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: leak tier 1 (PW_LEAK_TIER*), shown in the tier colour; the act hands it on to boss 5 as the flag hack_leak_1.",16
+mini_pw_leak_tier_2,Stor läcka,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: leak tier 2 (PW_LEAK_TIER*), shown in the tier colour; the act hands it on to boss 5 as the flag hack_leak_2.",16
+mini_pw_leak_tier_3,Totalläcka,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: leak tier 3 (PW_LEAK_TIER*), shown in the tier colour; the act hands it on to boss 5 as the flag hack_leak_3.",16
+mini_pw_report_boss_0,Inget läckte. Grindvakten har\ningenting att utnyttja och\nblir svagare.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: what leak tier 0 does to boss 5 (BB_GATE_LEAK_HP_0 and BB_GATE_LEAK_ATK_0).",100
+mini_pw_report_boss_1,Lite läckte. Grindvakten är\nsom vanligt. Ingen fördel.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: what leak tier 1 does to boss 5 (BB_GATE_LEAK_HP_1 and BB_GATE_LEAK_ATK_1).",100
+mini_pw_report_boss_2,Mycket läckte. Grindvakten har\nfått tag i konton och är\nstarkare.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: what leak tier 2 does to boss 5 (BB_GATE_LEAK_HP_2 and BB_GATE_LEAK_ATK_2).",100
+mini_pw_report_boss_3,Allt läckte. Grindvakten loggar\nin som vem som helst och är\nmycket starkare.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: what leak tier 3 does to boss 5 (BB_GATE_LEAK_HP_3 and BB_GATE_LEAK_ATK_3).",100
+mini_pw_report_pay,"+{likes} upp-tummar, +{points} inlägg","The password mini-game (docs/GDD-tech.md section 38, 1.4.0): the report: the first clear's payout (PW_CLEAR_LIKES, PW_CLEAR_POINTS).",34
+mini_pw_retry_ask_2,Stor läcka. Försvara igen?,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): box at the top after a leak of tier 2: try step 2 again? Choices mini_pw_retry_yes and mini_pw_retry_no.",36
+mini_pw_retry_ask_3,Totalläcka. Försvara igen?,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): box at the top after a leak of tier 3.",36
+mini_pw_retry_yes,"Ja, försök igen",Choice after a big leak: step 2 again with the same passphrase.,18
+mini_pw_retry_no,"Nej, gå vidare",Choice after a big leak: leave it as it is (boss 5 gets stronger).,18
+mini_pw_raid_1,Grindvaktens adminkonsol står\nöppen. Någon är på väg in.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration when the player first walks into S5 after the CAPTCHA, box 1 of 3 (HackAct).",72
+mini_pw_raid_2,Det gamla registret var saltat.\nNu provar gänget dagens databas.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration, box 2 of 3.",72
+mini_pw_raid_3,Du sätter dig vid konsolen.\nDet här blir en lång kväll.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration, box 3 of 3: then the mini-game starts.",72
+mini_pw_after_0,"Gänget loggar ut, sura. Inget\nläckte. Registret är tätt.","The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration when the overworld is the player's again after the mini-game, for leak tier 0 (HackAct, once; not a series: the tier is the number).",72
+mini_pw_after_1,Några konton läckte. Moderatorn\nbyter deras lösenord. Det går.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration when the overworld is the player's again after the mini-game, for leak tier 1 (HackAct, once; not a series: the tier is the number).",72
+mini_pw_after_2,Många konton läckte. Moderatorn\nmåste nollställa en massa lösenord.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration when the overworld is the player's again after the mini-game, for leak tier 2 (HackAct, once; not a series: the tier is the number).",72
+mini_pw_after_3,Hela registret läckte. Gänget är\ninne överallt. Nu gäller bossen.,"The password mini-game (docs/GDD-tech.md section 38, 1.4.0): narration when the overworld is the player's again after the mini-game, for leak tier 3 (HackAct, once; not a series: the tier is the number).",72

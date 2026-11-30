@@ -59,3 +59,4 @@ quest_gem_title,Gemtestet,"Quest title of the optional quest from Chassifrågare
 quest_gem_talk,Prata med Chassifrågaren.,"Gemtestet step: talk to Chassifrågaren in D4 (Vilket chassi ska jag köpa?).",36
 quest_gem_clip,Låna ett gem av Regelvakten.,"Gemtestet step: borrow a paperclip from Regelvakten in S2 (Forumregler).",36
 quest_gem_test,Gör gemtestet med Chassifrågaren.,"Gemtestet step: bring the paperclip back to Chassifrågaren and do the test.",36
+quest_h_pw,Försvara databasen i Nya funktioner.,Step: the password mini-game that starts on the first step into S5 after the CAPTCHA (HackAct).,36

@@ -147,7 +147,9 @@ func _on_chase_ended(how: String) -> void:
 
 
 func _on_encounter_started(plan: Dictionary) -> void:
-	play_route("start", String(plan.get("kind", "wild")))
+	var start_key := String(plan.get("kind", "wild"))
+	var by_mode := "%s:%s" % [start_key, plan.get("mode", "")]  # a mini-game may have its own start sound (`mini:mini_pw`)
+	play_route("start", by_mode if routes["start"].has(by_mode) else start_key)
 	var track := encounter_track(plan)
 	_boss = String(plan.get("enemy_id", "")) if String(plan.get("mode", "")) == "battle" else ""  # the pages are a battle's; a stage has one tune
 	_boss_page = 0

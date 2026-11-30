@@ -74,3 +74,25 @@ event,cheat_off,cheat_on,Pitched down
 event,mod_chase_start,mod_alert,"The sting at the red exclamation mark when the Moderator appears. The tune `chase` has no route yet: S16 decides how a chase starts and ends it"
 event,mod_ban,ban_hammer,The hammer when the Moderator catches the player
 event,ride_on,ride_on,"The Turbostolen switched on in the bag (V8). Switched off has no route: the bag's own A press plays menu_select"
+mode,mini_pw,chase,"The password mini-game (docs/GDD-tech.md section 38): the tense chase tune; it has no tune of its own yet"
+start,mini:mini_pw,dialup_burst,"The password mini-game boots: the dial-up burst of the admin console logging in"
+fx,pw_move,menu_move,Cursor moves on a console screen
+fx,pw_pick,menu_select,A word is picked or a defence is chosen
+fx,pw_remove,menu_move,A word or a defence is taken away
+fx,pw_denied,error,A refused action
+fx,pw_right,like_earned,A message was sorted right
+fx,pw_wrong,error,A message was sorted wrong
+fx,pw_unlock,rank_up,Modkoll is unlocked after the messages
+fx,pw_cracked,award_avoid,The cracker bot got through the passphrase
+fx,pw_held,cheat_on,The passphrase held
+fx,pw_place,menu_select,A defence is placed
+fx,pw_kill,hit,An attacker is down
+fx,pw_badge,ban_hammer,Modkoll removes a fake moderator
+fx,pw_leak,hurt,An attacker reaches the database
+fx,pw_phish,mod_alert,A fake moderator phishes a defence
+fx,pw_gate_down,award_avoid,A 2FA-grind is chewed through
+fx,pw_wave,dialup_burst,A wave comes
+fx,pw_start,dialup_burst,The attack starts
+fx,pw_lost,award_avoid,The attack is over with a total leak
+fx,pw_clear,cheat_on,The report: the database held
+fx,pw_fail,error,The report: a total leak

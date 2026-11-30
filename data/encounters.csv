@@ -54,3 +54,4 @@ MOD,mod,moderator,1,1,ban
 FAKE,wild,mod_fake,1,10,battle
 B5,boss,boss_gate,1,1,battle
 MINI_DOOM,mini,,1,1,mini_doom
+MINI_PW,mini,,1,1,mini_pw

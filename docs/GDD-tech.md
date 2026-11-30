@@ -524,6 +524,7 @@ In the overworld the box follows the usual rule for its row (`tile_row` of the p
 | F8 | `god` | Flips invincibility and fills HP, without the Konami payout or its flag |
 | F9 | `warp` | The next room of `data/rooms.csv`, one tile inside the first door that leads to it (the room's start tile when none does) |
 | F10 | `mini` | Fridge Doom (section 36), page 1, through `EncounterManager`, as A on Kylskåpet in the bag starts it |
+| F1 | `pw` | The password mini-game (section 38) from step 1; Shift+F1 starts step 2 at once with Modkoll open and an Okej passphrase, and pays nothing |
 
 Fight, stage, rank, god, warp and mini wait for a free overworld (no encounter, no dialogue, not locked, no step or fade) and print `ignored` otherwise; zones and likes work anywhere in a game. Fight and stage lock the overworld before `EncounterManager.start` the way a rolled encounter does, so `encounter_finished()` hands control back.
 
@@ -1332,3 +1333,88 @@ the Moderator's in other colours, so a player never mistakes the real one for a 
 **Not done.** No web play test of the act's middle (the guards, the CAPTCHA, the monitor; `check_hack.gd` plays them headless), no Windows run and no Firefox run of it; no tune of its own (the
 boss uses `boss_stage` and `final_boss`); the map screen shows the guards nowhere; Leonardo pictures for the two new battle sprites
 were not tried; `docs/GDD-levels.md` and the world sketch do not show S5's interior.
+
+## 38. The password mini-game (1.4.0, the climax of the hack act)
+
+**Purpose.** Dennis, 30 Nov: a mini-game about protecting the Swec password database, in two steps, first the player's own password and
+then the database. It is the second mini-game after fridge Doom (section 36) and uses the same frame: an encounter of kind `mini`
+(the row `MINI_PW` of `data/encounters.csv`, mode `mini_pw`, boot line `mini_pw_boot`), `begin(ctx)`, `finished(result)`, `event_played({fx})`
+routed through `data/audio_routes.csv`, the group `no_pause` with a pause box of its own, an answer of `clear`, `fail` or `flee` and never
+`lose`, the HP handed back as it came, and only its first clear paying (`PW_CLEAR_LIKES`, `PW_CLEAR_POINTS`; the flag `mini_pw_p1_clear` and
+the record `mini_pw:p1` are the Session's). The story is the act's: the kids hold the old, salted copy of the member register and cannot
+read it (`hack_mod_brief_6`), so this is their second attempt, on today's database, and the player sits at Grindvakten's open admin console
+and stops it. **No real password is ever typed or asked for**: the player only picks words from a bank, the screen says so (`mini_pw_pass_warn`),
+and only the strength tier and the leak tier leave the mode.
+
+**Where it starts.** `HackAct` listens to `room_changed` and `stepped`: on the first step into S5 after the CAPTCHA (`raid_due()`: the act
+runs, `hack_s5_open`, not `hack_pw_done`) it waits for a free overworld, says the three boxes of `mini_pw_raid` and asks for the encounter
+through `Overworld.request_encounter({kind: mini, mini_id: MINI_PW})`. The mini-game is therefore played once, before boss 5, and nothing
+can be walked around: the trigger also fires from a save made inside S5 (`stepped`). On `resolved` `HackAct._on_raid_done` sets
+`hack_leak_<tier>` (one of the four, the others cleared) and `hack_pw_done`, autosaves, emits `raided(tier)` and says `mini_pw_after_<tier>`.
+A flee counts as played with the worst leak (`result.leak_tier` is 3), so Logga ut is a way out with a price and never a soft lock. The
+quest "Hacket" has the step `pw` ("Försvara databasen i Nya funktioner", the flag `hack_pw_done`) between the CAPTCHA and the boss. A run
+started from outside the act (the debug key) sets none of the act's flags. The debug key **F1** starts it (Shift+F1: straight to step 2
+with Modkoll open and an Okej passphrase, `ctx.step` 2 and `ctx.pass_tier`), the web hook `sweclockersTest.miniPw(2, tier)` does the same
+for the play tests.
+
+**Step 1: Ditt konto** (`MiniPw`, `scripts/modes/mini_pw.gd`; the data is `pw_mail.csv` and `pw_words.csv`, the rules `PwMail` and `PwPass`).
+Five private messages (`PW_MAILS`, `PW_MAIL_FAKES` of them from fake moderators, picked and shuffled from the eight of the pool by
+`ctx.seed`) are sorted Äkta or Falsk with the cross and A. A fake one has a wrong rank badge (white or a plain Medlem, or a typo in the
+title), a made-up rule, rush, or a zero in the name, and always asks for the password; a real one has the violet badge and asks for
+nothing. The answer box names the tell in two lines. `PW_MAIL_NEED` (4) right unlock **Modkoll** in step 2. Then the passphrase: four
+words (`PW_WORDS_PICK`) from a bank of twelve, each with its guessing bits (`pw_words.csv`: the ones everyone knows are 1 to 4 bits, the
+odd compounds 17), tipped by a line under the strength bar. The sum gives the tier (Dåligt, Svagt, Okej, Starkt at `PW_BITS_T1` to `T3`)
+and a cracker bot tries it live: the letters appear as stars until found and a timer bar runs (`PW_BITS_PER_SEC`, `PW_CRACK_LIMIT_SEC`;
+A held speeds it up); a Starkt passphrase holds out. The player may change the words. The tier gives free Saltkar in step 2
+(`PW_SALT_T0` to `T3`: 0, 1, 2, 3).
+
+**Step 2: Databasen** (`PwSim`, `scripts/modes/pw_sim.gd`, with `PwView` drawing it and the tables `pw_defences.csv`, `pw_attackers.csv`,
+`pw_matchups.csv` and `pw_waves.csv`). Four cables (lanes) lead to the database, eight cells long. Four waves of attackers come down them
+(52 attacks): **Brute force-bots** (many, fast, weak), **Falska moderatorer** (slow, tough, they ask a defence for its password and switch it
+off for `PW_PHISH_SEC`) and **SQL-maskar** (big, they chew gates and shrug off the limiter). The player places **Saltkar** (2 credits, shoot
+salt; the free ones from step 1 cost nothing), **Fartspärr** (3, slows and hurts brute force), **2FA-grind** (4, blocks the cable, cannot be
+phished, hurts the fake moderators) and **Modkoll** (3, removes a fake moderator that gets next to it; locked until step 1 was sorted right).
+Bandwidth is the credit (`PW_CREDITS_START`, `PW_CREDITS_INCOME`, `PW_CREDITS_MAX`); A on a placed defence takes it away for
+`PW_REFUND_PCT` of its price (not within `PW_REMOVE_GUARD_SEC`), B cycles the defence, A on the database starts the attack. An attacker that
+reaches the end leaks its `leak` points of the 52 and is gone; **the leak meter** is the share leaked, and its tier is the result: Tät
+(at most `PW_LEAK_TIER0`, 8 %), Liten läcka (25 %), Stor läcka (55 %), Totalläcka. From Stor läcka the report asks whether to try step 2
+again with the same passphrase. The sim has no dice and a fixed 0.05 s step is the same as any other, so a bot and a person can be
+compared: **`tools/pw_bot.gd`** reads the cables and the wave banners `lead` seconds ahead and places like a person who has understood
+the cells. Measured with the final numbers (`check_minigame_pw.gd`, part `play`): nothing placed is a Totalläcka; a careless layout is Stor
+läcka or worse in every setup; a sharp player is Liten läcka or better with three Saltkar and Modkoll and **Tät** with all the help of
+step 1 (4.5 %), a Stor läcka at worst with none; Modkoll never makes it worse and is worth up to 16 points of leak.
+
+**What the leak does.** `BossGate.setup` reads the flags: Grindvakten's HP and hits are multiplied by `BB_GATE_LEAK_HP_<tier>` (0.85, 1.0,
+1.12, 1.25) and `BB_GATE_LEAK_ATK_<tier>` (0.9, 1.0, 1.1, 1.2), and his opening has a line, `boss_gate_leak_<tier>`. **No flag at all is the old
+balance** (tier 1 is 1.0): a save from before this section, a run from the debug key and a boss reached without the mini-game keep every number
+of `docs/GDD-bosses.md` section 3.5, so the bands of `check_hack` and the policies' win rates did not move.
+
+**The screens** are trees of nodes on the 320x180 screen, like the rest of the game, so the page's touch pad (section 35) plays it by
+the same keys: the cross, A, B and the pause key. A button that closes a box (an answer of the Behåll or Logga ut question) is ignored for
+`ASK_GUARD_SEC` (a press that picks the answer would otherwise also press in the screen under the box; the check found it), and a
+card ignores A for `GUARD_SEC` after it appears. The sprites are one sheet, `assets/tiles/ts_pw_sprites.png` (256x32, the forge, run 23,
+`tools/forge_art/pwgame.py`): the four defences, the three attackers, the cracker, the database (2x2 cells, drawn at 2x), the lock, check,
+cross, alert, phish bubble, spark, puff and a cracked gate. The field's static part is drawn once into an `ImageTexture`.
+
+**Sound.** The mode makes the `pw_*` sounds of `data/audio_routes.csv` from the sounds the game already has; the music is the chase tune
+(`mode,mini_pw,chase`) and the start sound `dialup_burst` through the new route key `start,mini:mini_pw`
+(`AudioDirector._on_encounter_started` tries `<kind>:<mode>` before `<kind>`, so fridge Doom's `start,mini` is untouched).
+
+**Text.** `locale/sections/minigame_pw_s1.csv` (the console, the messages, the passphrase and the cracker) and `minigame_pw_s2.csv`
+(step 2, the report, the raid and what follows), prefix `mini_pw_`; the boss's lines are `boss_gate_leak_*` in `boss_gate.csv` and the quest step
+`quest_h_pw`. The defence plates take 9 characters (`Saltkar`, `Fartspärr`, `2FA-grind`, `Modkoll`), the long names are in the descriptions.
+
+**Checks.** `tools/check_minigame_pw.gd` in five parts: `data` (the tables, the stubs, the sheet, the constants, every sound and text),
+`rules` (`PwPass`, `PwMail`, the placing, refund, guard time, tiers, determinism), `play` (the bands above on the bot), `main` (the real `Main`: F1, the
+boot line, the pause box and the flee that pays nothing, step 1 by the controls with the messages answered right, the passphrase picked,
+the cracker run and Behåll, step 2 to the report by the bot at eight times the speed, the first clear paying once with its flag, record and
+save, Shift+F1, a replay paying nothing, Grindvakten's numbers by the leak) and `act` (the raid on the first step into S5, its boxes, a
+flee as the worst leak, no second raid, a played run's tier on the save, the boss's context). `check_hack.gd` and `check_playthrough.gd` count the
+mini-game as played before the first step into S5 (a bot with no hands for it would wait in the console for ever). `tools/shoot_pw.gd` takes the
+first frame of every screen under `xvfb-run`. `tools/smoke_pw_web.cjs` plays step 1 and the start of step 2 in the web export through the
+page's touch pad in Chromium's phone emulation (`NODE_PATH=$(npm root -g) node tools/smoke_pw_web.cjs`; `SHOTS=<folder>` keeps a picture of each
+screen): every phase is reached with the pad alone, the test hook `sweclockersTest.pwState()` prints `[PW] state` so the smoke test can say which
+screen it is on, and Paus and Logga ut end it as a flee.
+
+**Not done.** No tune of its own and no new sound; no Firefox or Windows run; no real phone (only Chromium's emulation of one, so the finger,
+the frame pacing and the sound of a real device are for a person with the phone); the rank perks and Specials do not touch it; no second page.

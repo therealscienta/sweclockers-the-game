@@ -30,3 +30,7 @@ battle_trick_fake_intent,Fejkmodden ber om ditt lösenord!,"Fejkmodden's '!' tur
 battle_trick_fake_refuse,Du vägrar. Ingen riktig moderator\nfrågar om lösenord. Avslöjad!,Håll god ton on the password: he is exposed and takes TRICK_FAKE_EXPOSED_MULT for the rest of the fight.,72
 battle_trick_fake_refuse_again,Du vägrar igen. Fejkmodden svettas.,Håll god ton on the password once he is exposed already.,36
 battle_trick_fake_phish,Du svarade! Fejkmodden loggar in.\n-{hp} HP och -{n} Fokus.,"The password given away: a hit and every FOCUS point. {hp} HP lost, {n} FOCUS lost.",72
+boss_gate_leak_0,Databasen höll. Grindvakten har\ninga konton att gömma sig bakom.,"Narration after the opening line of boss 5 when the password mini-game ended Tät (leak tier 0, docs/GDD-tech.md section 38): he is weaker (BB_GATE_LEAK_HP_0 and BB_GATE_LEAK_ATK_0).",63
+boss_gate_leak_1,Lite läckte. Grindvakten har ett\nfåtal konton att spela med.,"Narration after his opening line, leak tier 1 (Liten läcka): his baseline numbers.",59
+boss_gate_leak_2,Mycket läckte. Grindvakten har\nmånga konton att spela med.,"Narration after his opening line, leak tier 2 (Stor läcka): he is stronger (BB_GATE_LEAK_HP_2, BB_GATE_LEAK_ATK_2).",57
+boss_gate_leak_3,Allt läckte. Grindvakten loggar\nin som vem som helst. Akta dig.,"Narration after his opening line, leak tier 3 (Totalläcka, also a flee): he is much stronger (BB_GATE_LEAK_HP_3, BB_GATE_LEAK_ATK_3).",62
